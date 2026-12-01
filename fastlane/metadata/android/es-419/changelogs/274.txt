@@ -1,0 +1,4 @@
+• Busca contactos y agrega varios a favoritos a la vez.
+• Busca un país por nombre en el calendario de festivos. En el marcador también puedes buscar por prefijo telefónico.
+• Los contactos sin foto muestran las mismas iniciales en las listas, las llamadas y el widget de favoritos.
+• En las notas de solo lectura, el botón del recordatorio indica que puedes consultarlo.

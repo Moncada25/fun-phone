@@ -1,0 +1,4 @@
+• Busque contatos e adicione vários aos favoritos de uma só vez.
+• Procure um país pelo nome no calendário de feriados. No discador, você também pode buscar pelo código de discagem.
+• Contatos sem foto mostram as mesmas iniciais nas listas, nas chamadas e no widget de favoritos.
+• Nas notas somente leitura, o botão do lembrete indica que você pode consultá-lo.

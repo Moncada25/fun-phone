@@ -1,7 +1,7 @@
 # Google Play listing source
 
 **Listing copy:** 3.21.1/270 behavior; saved in Play Console on 2026-11-19
-**Release notes candidate below:** 3.21.4 (273)
+**Release notes candidate below:** 3.21.5 (274)
 **Graphics candidate:** current 3.19.6/259 UI; not a Play publication claim
 **Primary markets:** English global and Spanish LATAM
 **Available app languages:** English, Spanish, Portuguese, French and German
@@ -232,47 +232,42 @@ Privado por natureza: contatos, chamadas, notas e senhas são processados no apa
 
 Para começar, abra Status do dispositivo após instalar, conceda as permissões e escolha o Fun Phone como app de telefone padrão. Alguns recursos dependem do aparelho e da versão do Android.
 
-## What's new — 3.21.4
+## What's new — 3.21.5
 
 ### English
 
-• After opening the app from a widget or shortcut, rotating your phone keeps you on the current screen.
-• Background contact lookups no longer show permission prompts over other apps.
-• Search now gives haptic feedback. Expense transactions use the same search bar as Notes.
-• Tool Order presets are easier to read.
-• In Colombia, you can support the project with Bre-B from the About screen.
+• Search for contacts and add several to your favorites at once.
+• Find a country by name in the holiday calendar. In the dialer, you can also search by calling code.
+• Contacts without photos show consistent initials in lists, calls and the favorites widget.
+• Read-only notes now label the reminder action “View reminder”.
 
 ### Español
 
-• Si abres la app desde un widget o un acceso directo, al girar el teléfono sigues en la misma pantalla.
-• Las consultas de contactos en segundo plano ya no piden permisos sobre otras apps.
-• Ahora sientes una vibración al abrir la búsqueda. Los movimientos de gastos usan la misma barra de búsqueda que las notas.
-• Los ajustes predefinidos del orden de herramientas son más legibles.
-• En Colombia puedes apoyar el proyecto con Bre-B desde «Acerca de».
+• Busca contactos y agrega varios a favoritos a la vez.
+• Busca un país por nombre en el calendario de festivos. En el marcador también puedes buscar por prefijo telefónico.
+• Los contactos sin foto muestran las mismas iniciales en las listas, las llamadas y el widget de favoritos.
+• En las notas de solo lectura, el botón del recordatorio indica que puedes consultarlo.
 
 ### Deutsch
 
-• Nach dem Start über ein Widget oder eine Verknüpfung bleibt beim Drehen die aktuelle Ansicht geöffnet.
-• Kontaktabfragen im Hintergrund blenden keine Berechtigungsdialoge mehr über anderen Apps ein.
-• Beim Öffnen der Suche gibt es haptisches Feedback. Ausgaben nutzen dieselbe Suchleiste wie Notizen.
-• Die Voreinstellungen für die Reihenfolge der Werkzeuge sind besser lesbar.
-• In Kolumbien kannst du das Projekt unter „Info“ mit Bre-B unterstützen.
+• Suche nach Kontakten und füge mehrere gleichzeitig zu deinen Favoriten hinzu.
+• Suche im Feiertagskalender nach Ländernamen. Im Ziffernblock kannst du auch nach der Ländervorwahl suchen.
+• Kontakte ohne Foto zeigen in Listen, bei Anrufen und im Favoriten-Widget dieselben Initialen.
+• In schreibgeschützten Notizen ist jetzt klarer, wie du eine Erinnerung ansehen kannst.
 
 ### Français
 
-• Après un lancement depuis un widget ou un raccourci, vous restez sur le même écran en tournant le téléphone.
-• Les recherches de contacts en arrière-plan ne demandent plus d’autorisation par-dessus les autres applis.
-• Ouvrir la recherche déclenche une vibration. Les dépenses utilisent la même barre de recherche que les notes.
-• Les préréglages d’ordre des outils sont plus lisibles.
-• En Colombie, vous pouvez soutenir le projet avec Bre-B depuis « À propos ».
+• Recherchez des contacts et ajoutez-en plusieurs à vos favoris en une seule fois.
+• Recherchez un pays par nom dans le calendrier des jours fériés ou par nom et par indicatif dans le pavé de numérotation.
+• Les contacts sans photo affichent les mêmes initiales dans les listes, les appels et le widget des favoris.
+• Dans les notes en lecture seule, le bouton indique que vous pouvez consulter le rappel.
 
 ### Português
 
-• Ao abrir o app por um widget ou atalho, você continua na mesma tela ao girar o aparelho.
-• Consultas de contatos em segundo plano não pedem mais permissão sobre outros apps.
-• Abrir a busca agora dá uma resposta tátil. Os lançamentos de despesas usam a mesma barra de busca das notas.
-• As opções predefinidas de ordem das ferramentas estão mais legíveis.
-• Na Colômbia, você pode apoiar o projeto com Bre-B na tela Sobre.
+• Busque contatos e adicione vários aos favoritos de uma só vez.
+• Procure um país pelo nome no calendário de feriados. No discador, você também pode buscar pelo código de discagem.
+• Contatos sem foto mostram as mesmas iniciais nas listas, nas chamadas e no widget de favoritos.
+• Nas notas somente leitura, o botão do lembrete indica que você pode consultá-lo.
 
 ## Screenshot order
 
@@ -364,7 +359,7 @@ The guard checks title/short/full limits, export freshness, native fixture cover
 set for every language. Limits are 30, 80 and 4,000 characters respectively, per
 [Google Play product-detail guidance](https://support.google.com/googleplay/android-developer/answer/9859152?hl=en).
 The full descriptions consistently disclose optional social previews, holiday requests, Android
-speech providers and account-managed contact synchronization. The 3.21.1 release notes above are ready for this local candidate; generating text does not upload it.
+speech providers and account-managed contact synchronization. The release notes above are ready for this local candidate; generating text does not upload it.
 
 ## Custom listing drafts — publish only after source publication
 

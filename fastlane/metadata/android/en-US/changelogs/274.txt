@@ -1,0 +1,4 @@
+• Search for contacts and add several to your favorites at once.
+• Find a country by name in the holiday calendar. In the dialer, you can also search by calling code.
+• Contacts without photos show consistent initials in lists, calls and the favorites widget.
+• Read-only notes now label the reminder action “View reminder”.
