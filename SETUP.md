@@ -11,7 +11,7 @@ This guide will help you set up Fun Phone for local development.
 | Herramienta          | Versión mínima              |
 |----------------------|-----------------------------|
 | Android Studio       | Ladybug (2024.2) o superior |
-| JDK                  | 21                          |
+| JDK                  | 25                          |
 | Android SDK          | API 37 (compileSdk)         |
 | Dispositivo/Emulador | API 29+ (minSdk)            |
 | Git                  | 2.x                         |
