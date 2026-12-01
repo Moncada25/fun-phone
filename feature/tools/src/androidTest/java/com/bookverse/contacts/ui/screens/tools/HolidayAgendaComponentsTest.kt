@@ -28,14 +28,14 @@ class HolidayAgendaComponentsTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun countrySheetHighlightsCurrentCountryAndDismissesOnSelection() {
+    fun countryDialogHighlightsCurrentCountryAndDismissesOnSelection() {
         val countries = Countries.getCountryList(composeRule.activity).associateBy { it.countryCode }
         val current = countries.getValue("US")
         val next = countries.getValue("CO")
         var selected: String? = null
         var dismissed = false
         composeRule.setContent {
-            HolidayCountrySheet(
+            HolidayCountryDialog(
                 selectedCountry = current,
                 onSelect = { selected = it.countryCode },
                 onDismiss = { dismissed = true },

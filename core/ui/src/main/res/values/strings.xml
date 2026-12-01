@@ -33,6 +33,7 @@
     <string name="voicemail_call_error">Couldn\'t call voicemail</string>
     <string name="country_selector">Country 🌍</string>
     <string name="search_country_or_code">Search country or calling code</string>
+    <string name="search_country">Search country</string>
     <string name="country_code_selector">Country Code</string>
     <string name="no_country_code">No country code</string>
     <string name="country_section_popular">Most used</string>

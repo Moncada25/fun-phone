@@ -30,6 +30,7 @@
     <string name="voicemail_call_error">Mailbox konnte nicht angerufen werden</string>
     <string name="country_selector">Land 🌍</string>
     <string name="search_country_or_code">Land oder Vorwahl suchen</string>
+    <string name="search_country">Land suchen</string>
     <string name="country_code_selector">Ländervorwahl</string>
     <string name="no_country_code">Keine Ländervorwahl</string>
     <string name="country_section_popular">Am häufigsten verwendet</string>

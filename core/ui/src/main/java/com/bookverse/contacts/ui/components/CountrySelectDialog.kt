@@ -22,6 +22,9 @@ fun CountrySelectDialog(
     onDismiss: () -> Unit,
     onCountrySelected: (Country?) -> Unit,
     selectedCountry: Country?,
+    title: String = stringResource(R.string.country_code_selector),
+    searchLabel: String = stringResource(R.string.search_country_or_code),
+    callingCodes: Boolean = true,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val noCode = stringResource(R.string.no_country_code)
@@ -30,10 +33,10 @@ fun CountrySelectDialog(
         onDismiss()
     }
     SearchableSelectionDialog(
-        title = stringResource(R.string.country_code_selector),
+        title = title,
         query = query,
         onQueryChange = { query = it },
-        searchLabel = stringResource(R.string.search_country_or_code),
+        searchLabel = searchLabel,
         closeLabel = stringResource(R.string.close),
         clearSearchLabel = stringResource(R.string.clear),
         onDismiss = onDismiss,
@@ -41,8 +44,7 @@ fun CountrySelectDialog(
         CountryOptionList(
             modifier = Modifier.selectableGroup(),
             query = query,
-            headerHorizontalPadding = SelectionDialogHorizontalPadding,
-            firstItem = if (noCode.contains(query.trim(), ignoreCase = true)) {
+            firstItem = if (callingCodes && noCode.contains(query.trim(), ignoreCase = true)) {
                 {
                     SelectionDialogRow(
                         label = noCode,
@@ -63,7 +65,7 @@ fun CountrySelectDialog(
         ) { country ->
             SelectionDialogRow(
                 label = country.name,
-                supportingText = country.code,
+                supportingText = country.code.takeIf { callingCodes },
                 selected = selectedCountry?.countryCode == country.countryCode,
                 onClick = { select(country) },
                 leadingContent = {
