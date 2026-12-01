@@ -4,12 +4,18 @@ import android.app.Application
 import android.os.Build
 import android.os.StrictMode
 import androidx.core.content.edit
+import com.bookverse.contacts.data.launcher.LauncherIconBackgroundApplier
 import com.bookverse.contacts.data.service.ReminderBootWorker
 import com.bookverse.contacts.integration.AppContainer
 import com.bookverse.contacts.integration.createAppContainer
+import com.bookverse.contacts.security.autofill.VaultGate
+import com.bookverse.contacts.service.DefaultCallRepository
 import com.bookverse.contacts.settings.LocaleController
+import com.bookverse.contacts.ui.navigation.DynamicShortcuts
 import com.bookverse.contacts.widget.WidgetSync
 import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class App : Application() {
     lateinit var container: AppContainer
@@ -39,6 +45,15 @@ class App : Application() {
         cleanupAppCheckStateOnUpdate()
         ReminderBootWorker.enqueueReschedule(this)
         WidgetSync.start(this)
+        LauncherIconBackgroundApplier.register(
+            application = this,
+            canApply = { DefaultCallRepository.activeCall.value == null },
+            onApplied = {
+                withContext(Dispatchers.IO) {
+                    DynamicShortcuts.publish(this@App, VaultGate.isEnabled(this@App))
+                }
+            },
+        )
     }
 
     private fun cleanupAppCheckStateOnUpdate() {

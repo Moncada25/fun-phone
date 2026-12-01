@@ -6,6 +6,7 @@ import androidx.compose.material.icons.automirrored.filled.NoteAdd
 import androidx.compose.material.icons.automirrored.filled.VolumeDown
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AppBlocking
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.BlurOn
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.ColorLens
@@ -58,6 +59,7 @@ internal data class SettingsSectionsState(
     val themeValue: String,
     val accentStyleValue: String,
     val accentColorValue: String,
+    val launcherIconValue: String,
     val fontValue: String,
     val fontScaleValue: String,
     val listDensityValue: String,
@@ -90,6 +92,7 @@ internal data class SettingsSectionsActions(
     val onTheme: () -> Unit,
     val onAccentStyle: () -> Unit,
     val onAccentColor: () -> Unit,
+    val onLauncherIcon: () -> Unit,
     val onFont: () -> Unit,
     val onFontScale: () -> Unit,
     val onListDensity: () -> Unit,
@@ -164,6 +167,7 @@ internal fun buildSettingsSections(
             SettingsItemModel("theme", Icons.Default.DarkMode, stringResource(R.string.theme), stringResource(R.string.theme_description), actions.onTheme, state.themeValue),
             SettingsItemModel("accent_style", Icons.Default.Tune, stringResource(R.string.accent_usage_title), stringResource(R.string.accent_usage_description), actions.onAccentStyle, state.accentStyleValue),
             SettingsItemModel("accent_color", Icons.Default.ColorLens, stringResource(R.string.accent_color), stringResource(R.string.accent_color_description), actions.onAccentColor, state.accentColorValue),
+            SettingsItemModel("launcher_icon", Icons.Default.Apps, stringResource(R.string.launcher_icon_title), stringResource(R.string.launcher_icon_description), actions.onLauncherIcon, state.launcherIconValue),
             SettingsItemModel("font", Icons.Default.FontDownload, stringResource(R.string.font_type), stringResource(R.string.font_type_description), actions.onFont, state.fontValue),
             SettingsItemModel("font_scale", Lucide.AArrowUp, stringResource(R.string.font_scale), stringResource(R.string.font_scale_description), actions.onFontScale, state.fontScaleValue),
             SettingsItemModel("list_density", Lucide.AlignJustify, stringResource(R.string.list_density), stringResource(R.string.list_density_description), actions.onListDensity, state.listDensityValue),
