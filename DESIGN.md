@@ -400,6 +400,8 @@ Las búsquedas Modernas comparten `SearchFieldSurface` tanto en reposo como dura
 cristal neutro, reflejos que se desvanecen entre tramos y texto/iconos nítidos. Se aplica a Contactos, Historial,
 Notas, Contraseñas, Checklist, Ajustes y los selectores de favoritos, etiquetas y marcación rápida.
 Los diálogos conservan el acabado sólido con brillo; no capturan el fondo de otra ventana.
+Sobre la superficie clara de un diálogo ese acabado añade un filo de contacto tenue, porque los
+reflejos blancos no contrastan con el fondo; en oscuro no cambia.
 En ventanas de menos de 480 dp de alto usa la barra compacta para reservar espacio al contenido. La variante compacta
 no consume desplazamientos del formulario. `AppBarStateRegistry` conserva solo offsets de barras
 y listas por ruta/carpeta; nunca guarda contenido de formularios. Las cuatro pestañas conservan

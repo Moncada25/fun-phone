@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.settings.Countries
@@ -29,6 +30,7 @@ fun CountryOptionList(
     modifier: Modifier = Modifier,
     query: String = "",
     firstItem: (@Composable () -> Unit)? = null,
+    headerHorizontalPadding: Dp = 0.dp,
     countryRow: @Composable (Country) -> Unit,
 ) {
     val listState = rememberLazyListState()
@@ -92,11 +94,11 @@ fun CountryOptionList(
                 item { firstItem() }
             }
             if (popularCountries.isNotEmpty()) {
-                stickyHeader { CountrySectionHeader(popularHeader) }
+                stickyHeader { CountrySectionHeader(popularHeader, headerHorizontalPadding) }
                 items(popularCountries, key = { it.countryCode }) { country -> countryRow(country) }
             }
             if (otherCountries.isNotEmpty()) {
-                stickyHeader { CountrySectionHeader(otherHeader) }
+                stickyHeader { CountrySectionHeader(otherHeader, headerHorizontalPadding) }
                 items(otherCountries, key = { it.countryCode }) { country -> countryRow(country) }
             }
         }
@@ -114,16 +116,21 @@ fun CountryOptionList(
 @Composable
 private fun CountrySectionHeader(
     title: String,
+    horizontalPadding: Dp,
 ) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface)
-            .padding(vertical = 6.dp),
+            .padding(horizontal = horizontalPadding, vertical = 6.dp),
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            style = if (horizontalPadding > 0.dp) {
+                MaterialTheme.typography.labelLarge
+            } else {
+                MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+            },
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

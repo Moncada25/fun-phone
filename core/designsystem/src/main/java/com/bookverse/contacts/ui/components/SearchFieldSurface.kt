@@ -24,7 +24,7 @@ fun SearchFieldSurface(
     if (LocalAppChromeStyle.current == AccentBarStyle.MODERN) {
         val backdrop = if (allowBackdrop && LocalBackdropAllowed.current) LocalAppBackdrop.current else null
         CompositionLocalProvider(LocalAppBackdrop provides backdrop) {
-            LiquidGlassSurface(modifier) {
+            LiquidGlassSurface(modifier, contactEdge = !allowBackdrop) {
                 Box(Modifier.fillMaxWidth().align(Alignment.Center), contentAlignment = Alignment.CenterStart, content = content)
             }
         }

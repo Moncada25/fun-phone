@@ -34,18 +34,27 @@ fun CountrySelectDialog(
         query = query,
         onQueryChange = { query = it },
         searchLabel = stringResource(R.string.search_country_or_code),
+        closeLabel = stringResource(R.string.close),
+        clearSearchLabel = stringResource(R.string.clear),
         onDismiss = onDismiss,
     ) {
         CountryOptionList(
             modifier = Modifier.selectableGroup(),
             query = query,
+            headerHorizontalPadding = SelectionDialogHorizontalPadding,
             firstItem = if (noCode.contains(query.trim(), ignoreCase = true)) {
                 {
                     SelectionDialogRow(
                         label = noCode,
                         selected = selectedCountry == null,
                         onClick = { select(null) },
-                        leadingContent = { Icon(Icons.Default.Public, contentDescription = null) },
+                        leadingContent = {
+                            Icon(
+                                imageVector = Icons.Default.Public,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        },
                     )
                 }
             } else {

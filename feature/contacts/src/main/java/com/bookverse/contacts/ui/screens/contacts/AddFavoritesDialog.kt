@@ -4,11 +4,10 @@ import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -16,7 +15,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -100,24 +98,18 @@ internal fun AddFavoritesDialog(
         query = query,
         onQueryChange = { query = it },
         searchLabel = stringResource(R.string.search_contacts),
+        closeLabel = stringResource(CoreUiR.string.close),
+        clearSearchLabel = stringResource(CoreUiR.string.clear),
         onDismiss = onDismiss,
         actions = {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            Button(
+                onClick = {
+                    onAddFavorites(selectedIds.toList())
+                    onDismiss()
+                },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
-                OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(CoreUiR.string.cancel))
-                }
-                Button(
-                    onClick = {
-                        onAddFavorites(selectedIds.toList())
-                        onDismiss()
-                    },
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Text(stringResource(CoreUiR.string.apply))
-                }
+                Text(stringResource(CoreUiR.string.apply))
             }
         },
     ) {
@@ -131,7 +123,6 @@ internal fun AddFavoritesDialog(
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     state = listState,
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     items(filtered, key = { it.id }) { contact ->
                         val selected = contact.id in selectedIds

@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
@@ -51,13 +52,13 @@ class AddFavoritesDialogTest {
     }
 
     @Test
-    fun cancelDiscardsPendingChanges() {
+    fun closeDiscardsPendingChanges() {
         var dismissed = false
         rule.setContent {
             AddFavoritesDialog(contacts, { null }, { dismissed = true }, { error("Unexpected apply") })
         }
         rule.onNodeWithText("Ada").performClick().assertIsOff()
-        rule.onNodeWithText(rule.activity.getString(R.string.cancel)).performClick()
+        rule.onNodeWithContentDescription(rule.activity.getString(R.string.close)).performClick()
         rule.runOnIdle { assertTrue(dismissed) }
     }
 }
