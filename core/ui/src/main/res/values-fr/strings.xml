@@ -30,6 +30,7 @@
     <string name="voicemail_call_error">Impossible d\'appeler la messagerie vocale</string>
     <string name="country_selector">Pays 🌍</string>
     <string name="search_country_or_code">Rechercher un pays ou un indicatif</string>
+    <string name="search_country">Rechercher un pays</string>
     <string name="country_code_selector">Indicatif pays</string>
     <string name="no_country_code">Pas d\'indicatif</string>
     <string name="country_section_popular">Plus utilisés</string>
