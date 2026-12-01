@@ -64,6 +64,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
@@ -81,9 +82,11 @@ import com.bookverse.contacts.domain.holidays.BirthdayAgendaEntry
 import com.bookverse.contacts.domain.holidays.BirthdayCalendarPolicy
 import com.bookverse.contacts.settings.Country
 import com.bookverse.contacts.settings.LocaleController
-import com.bookverse.contacts.ui.components.CountrySelectDialog
+import com.bookverse.contacts.ui.components.CountryOptionList
 import com.bookverse.contacts.ui.components.MessageDialog
 import com.bookverse.contacts.ui.components.SecondaryTopBar
+import com.bookverse.contacts.ui.screens.settings.SettingsChoiceRow
+import com.bookverse.contacts.ui.screens.settings.SettingsSheetScaffold
 import com.bookverse.contacts.ui.viewmodel.HolidaysUiState
 import com.bookverse.contacts.ui.viewmodel.HolidaysViewModel
 import com.bookverse.contacts.utils.PermissionUtils
@@ -361,10 +364,10 @@ fun HolidaysScreen(
     }
 
     if (showCountrySelector) {
-        CountrySelectDialog(
-            onDismiss = { showCountrySelector = false },
-            onCountrySelected = viewModel::selectCountry,
+        HolidayCountrySheet(
             selectedCountry = state.selectedCountry,
+            onSelect = viewModel::selectCountry,
+            onDismiss = { showCountrySelector = false },
         )
     }
 
@@ -424,6 +427,30 @@ fun HolidaysScreen(
         )
     }
 
+}
+
+@Composable
+internal fun HolidayCountrySheet(
+    selectedCountry: Country?,
+    onSelect: (Country) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    SettingsSheetScaffold(
+        title = stringResource(CoreUiR.string.country_selector),
+        onDismiss = onDismiss,
+    ) {
+        CountryOptionList(modifier = Modifier.weight(1f, fill = false)) { country ->
+            SettingsChoiceRow(
+                label = country.name,
+                selected = country.countryCode == selectedCountry?.countryCode,
+                leadingContent = { Text(country.flag, modifier = Modifier.clearAndSetSemantics {}) },
+                onClick = {
+                    onSelect(country)
+                    onDismiss()
+                },
+            )
+        }
+    }
 }
 
 @Composable

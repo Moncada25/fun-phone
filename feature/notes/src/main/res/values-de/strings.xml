@@ -97,6 +97,7 @@
     <string name="add_item">Element hinzufügen</string>
     <string name="what_type_note">Notiz erstellen</string>
     <string name="reminder">Erinnerung</string>
+    <string name="view_reminder">Erinnerung ansehen</string>
     <string name="create_reminder">Erinnerung erstellen</string>
     <string name="reminder_in_progress">Erinnerung läuft</string>
     <string name="reminder_expired">Erinnerung abgelaufen</string>

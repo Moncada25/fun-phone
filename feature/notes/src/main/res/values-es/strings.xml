@@ -105,6 +105,7 @@
     <string name="add_item">Agregar elemento</string>
     <string name="what_type_note">Crear nota</string>
     <string name="reminder">Recordatorio</string>
+    <string name="view_reminder">Ver recordatorio</string>
     <string name="create_reminder">Crear Recordatorio</string>
     <string name="reminder_in_progress">Recordatorio en Curso</string>
     <string name="reminder_expired">Recordatorio Expirado</string>

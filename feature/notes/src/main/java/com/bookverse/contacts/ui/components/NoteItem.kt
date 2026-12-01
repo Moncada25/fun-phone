@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
@@ -78,6 +79,7 @@ fun NoteItem(
     updatedAt: Long = 0L,
     timestamp: Long = System.currentTimeMillis(),
     subtitle: String? = null,
+    isReminder: Boolean = false,
     isNormalNote: Boolean = false,
     onTransformToAudio: (() -> Unit)? = null,
     onMoveToFolderClick: (() -> Unit)? = null,
@@ -302,8 +304,8 @@ fun NoteItem(
             },
             if (!replaceDeleteWithCustom) {
                 OptionsDialogItem(
-                    label = stringResource(CoreUiR.string.edit),
-                    icon = Icons.Default.EditNote,
+                    label = stringResource(if (isReminder) R.string.view_reminder else CoreUiR.string.edit),
+                    icon = if (isReminder) Icons.Default.Visibility else Icons.Default.EditNote,
                     onClick = onClick,
                 )
             } else {

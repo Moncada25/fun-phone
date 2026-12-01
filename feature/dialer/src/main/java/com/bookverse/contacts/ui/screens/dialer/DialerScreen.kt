@@ -583,7 +583,6 @@ fun DialerScreen(
                 selectedCountryIso = country?.countryCode
             },
             selectedCountry = selectedCountry,
-            showCountryCode = true,
         )
     }
 }
