@@ -10,6 +10,11 @@ internal object VaultGate {
     private val enabledKey = booleanPreferencesKey("password_manager_enabled")
     private val methodKey = stringPreferencesKey("password_auth_method")
 
+    suspend fun isEnabled(context: Context): Boolean {
+        val preferences = AppDataStore.getDataStore(context.applicationContext).data.first()
+        return preferences[enabledKey] ?: true
+    }
+
     suspend fun isConfigured(context: Context): Boolean {
         val preferences = AppDataStore.getDataStore(context.applicationContext).data.first()
         val method = preferences[methodKey]

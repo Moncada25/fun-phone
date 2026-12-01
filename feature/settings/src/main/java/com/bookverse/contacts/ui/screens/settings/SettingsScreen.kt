@@ -105,6 +105,8 @@ import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.ContactsViewModel
 import com.bookverse.contacts.ui.viewmodel.NotesViewModel
 import com.bookverse.contacts.ui.viewmodel.calls.CallSettingsViewModel
+import com.bookverse.contacts.ui.viewmodel.launcher.LauncherIconEvent
+import com.bookverse.contacts.ui.viewmodel.launcher.LauncherIconViewModel
 import com.bookverse.contacts.ui.screens.contacts.ContactVCardResultHost
 import com.bookverse.contacts.ui.screens.contacts.VCARD_MIME_TYPE
 import com.bookverse.contacts.ui.screens.contacts.VCARD_OPEN_MIME_TYPES
@@ -191,6 +193,27 @@ fun SettingsScreen(
         ),
     )
     val callSettings by callSettingsViewModel.uiState.collectAsStateWithLifecycle()
+    val launcherIconViewModel: LauncherIconViewModel = viewModel(
+        factory = LauncherIconViewModel.provideFactory(
+            context.applicationContext as android.app.Application,
+        ),
+    )
+    val launcherIconState by launcherIconViewModel.uiState.collectAsStateWithLifecycle()
+    var showLauncherIconSheet by remember { mutableStateOf(false) }
+    LaunchedEffect(launcherIconViewModel) {
+        launcherIconViewModel.events.collect { event ->
+            when (event) {
+                LauncherIconEvent.Scheduled -> snackbar.show(
+                    message = resources.getString(R.string.launcher_icon_scheduled),
+                    type = SnackbarType.Success,
+                )
+                LauncherIconEvent.Failed -> snackbar.show(
+                    message = resources.getString(R.string.launcher_icon_change_failed),
+                    type = SnackbarType.Error,
+                )
+            }
+        }
+    }
     var showCallSimSheet by remember { mutableStateOf(false) }
     var showSpamFilterSheet by remember { mutableStateOf(false) }
     val requestCallScreeningRole = rememberCallScreeningRoleRequest(
@@ -513,6 +536,7 @@ fun SettingsScreen(
             themeValue = themeValue,
             accentStyleValue = stringResource(accentStyleLabelRes(accentBarStyle)),
             accentColorValue = settingsColorName(selectedColorKey),
+            launcherIconValue = stringResource(launcherIconLabelRes(launcherIconState.selected)),
             fontValue = settingsFontDisplayName(fontType),
             fontScaleValue = stringResource(R.string.font_scale_value, fontScalePercent(fontScale)),
             listDensityValue = listDensityLabel(listDensity),
@@ -547,6 +571,7 @@ fun SettingsScreen(
             onTheme = { activePreferenceSheet = SettingsPreferenceSheet.THEME },
             onAccentStyle = { activePreferenceSheet = SettingsPreferenceSheet.ACCENT_STYLE },
             onAccentColor = { activePreferenceSheet = SettingsPreferenceSheet.COLOR },
+            onLauncherIcon = { showLauncherIconSheet = true },
             onFont = { activePreferenceSheet = SettingsPreferenceSheet.FONT },
             onFontScale = { activePreferenceSheet = SettingsPreferenceSheet.FONT_SCALE },
             onListDensity = { activePreferenceSheet = SettingsPreferenceSheet.LIST_DENSITY },
@@ -961,6 +986,14 @@ fun SettingsScreen(
             onUnblockContact = contactsViewModel::unblockContact,
             onUnblockNumber = contactsViewModel::unblockNumber,
             onBlockNumber = contactsViewModel::blockNumber,
+        )
+    }
+    if (showLauncherIconSheet) {
+        LauncherIconSheet(
+            state = launcherIconState,
+            onLoadPreviews = launcherIconViewModel::loadPreviews,
+            onSelected = launcherIconViewModel::select,
+            onDismiss = { showLauncherIconSheet = false },
         )
     }
     if (showCallSimSheet) {
