@@ -124,7 +124,7 @@ fun FavoritesScreen(
     val snackbar = rememberAppSnackbarState()
     val context = LocalContext.current
     var showSettingsSheet by rememberSaveable { mutableStateOf(false) }
-    var showAddFavoritesDialog by remember { mutableStateOf(false) }
+    var showAddFavoritesDialog by rememberSaveable { mutableStateOf(false) }
     val cardShape = remember(cardShapeMode) { cardShapeMode.toComposeShape() }
     val favorites = remember(contacts) {
         contacts.filter { it.isFavorite }
@@ -349,7 +349,8 @@ fun FavoritesScreen(
                         }
                     }
                 },
-                contactsViewModel = contactsViewModel,
+                contacts = contacts,
+                loadContactPhoto = contactsViewModel::loadContactPhoto,
             )
         }
 

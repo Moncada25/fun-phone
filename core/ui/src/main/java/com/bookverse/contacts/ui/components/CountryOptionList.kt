@@ -3,6 +3,7 @@ package com.bookverse.contacts.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -14,7 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -22,16 +22,32 @@ import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.settings.Countries
 import com.bookverse.contacts.settings.Country
+import com.bookverse.contacts.settings.LocaleController
 
 @Composable
 fun CountryOptionList(
     modifier: Modifier = Modifier,
-    headerColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    query: String = "",
     firstItem: (@Composable () -> Unit)? = null,
     countryRow: @Composable (Country) -> Unit,
 ) {
     val listState = rememberLazyListState()
-    val countries = Countries.getCountryList(LocalContext.current)
+    val context = LocalContext.current
+    val locale = LocaleController.effectiveLocale(context)
+    val allCountries = remember(context, locale) { Countries.getCountryList(context) }
+    val filter = query.trim()
+    val countries = remember(allCountries, filter) {
+        allCountries.filter { country ->
+            country.name.contains(filter, ignoreCase = true) ||
+                country.countryCode.equals(filter, ignoreCase = true) || country.code.contains(filter)
+        }
+    }
+    if (countries.isEmpty() && firstItem == null) {
+        Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text(stringResource(R.string.no_results), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        return
+    }
     val popularCodes = Countries.popularCountryCodes.toSet()
     val countriesByIso = countries.associateBy { it.countryCode }
     val popularCountries = Countries.popularCountryCodes.mapNotNull { countriesByIso[it] }
@@ -76,11 +92,11 @@ fun CountryOptionList(
                 item { firstItem() }
             }
             if (popularCountries.isNotEmpty()) {
-                stickyHeader { CountrySectionHeader(popularHeader, headerColor) }
+                stickyHeader { CountrySectionHeader(popularHeader) }
                 items(popularCountries, key = { it.countryCode }) { country -> countryRow(country) }
             }
             if (otherCountries.isNotEmpty()) {
-                stickyHeader { CountrySectionHeader(otherHeader, headerColor) }
+                stickyHeader { CountrySectionHeader(otherHeader) }
                 items(otherCountries, key = { it.countryCode }) { country -> countryRow(country) }
             }
         }
@@ -98,7 +114,6 @@ fun CountryOptionList(
 @Composable
 private fun CountrySectionHeader(
     title: String,
-    color: Color,
 ) {
     Box(
         modifier = Modifier
@@ -109,7 +124,7 @@ private fun CountrySectionHeader(
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            color = color,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

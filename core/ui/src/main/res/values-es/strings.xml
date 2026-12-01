@@ -7,6 +7,7 @@
     <string name="voicemail">Buzón de voz</string>
     <string name="voicemail_call_error">No se pudo llamar al buzón de voz</string>
     <string name="country_selector">País 🌍</string>
+    <string name="search_country_or_code">Buscar país o prefijo</string>
     <string name="country_code_selector">Código de País</string>
     <string name="no_country_code">Sin código de país</string>
     <string name="country_section_popular">Más usados</string>

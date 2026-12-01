@@ -103,7 +103,7 @@ fun DialerScreen(
     val speedDialContacts by appSettingsViewModel.speedDialContacts.collectAsStateWithLifecycle()
 
     val coroutineScope = rememberCoroutineScope()
-    var showCountryModal by remember { mutableStateOf(false) }
+    var showCountryModal by rememberSaveable { mutableStateOf(false) }
     val snackbar = rememberAppSnackbarState()
     var phoneFieldValue by remember {
         mutableStateOf(

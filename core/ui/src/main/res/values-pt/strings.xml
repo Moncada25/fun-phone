@@ -29,6 +29,7 @@
     <string name="voicemail">Caixa postal</string>
     <string name="voicemail_call_error">Não foi possível ligar para a caixa postal</string>
     <string name="country_selector">País 🌍</string>
+    <string name="search_country_or_code">Buscar país ou prefixo</string>
     <string name="country_code_selector">Código do país</string>
     <string name="no_country_code">Sem código do país</string>
     <string name="country_section_popular">Mais usados</string>
