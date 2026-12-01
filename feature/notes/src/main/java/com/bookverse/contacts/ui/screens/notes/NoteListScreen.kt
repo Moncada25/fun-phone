@@ -1085,6 +1085,7 @@ fun NoteListScreen(
                                     listDensity = listDensity,
                                     timestamp = note.timestamp,
                                     subtitle = subtitle,
+                                    isReminder = note.isReminder,
                                     isNormalNote = !note.isChecklist && !note.isReminder && !note.isRecording,
                                     onTransformToAudio = if (!note.isChecklist && !note.isReminder && !note.isRecording && onTransformToAudio != null) {
                                         {

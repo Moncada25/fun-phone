@@ -97,6 +97,7 @@
     <string name="add_item">Add item</string>
     <string name="what_type_note">Create note</string>
     <string name="reminder">Reminder</string>
+    <string name="view_reminder">View reminder</string>
     <string name="create_reminder">Create Reminder</string>
     <string name="reminder_in_progress">Reminder in Progress</string>
     <string name="reminder_expired">Reminder Expired</string>

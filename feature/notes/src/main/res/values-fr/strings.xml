@@ -100,6 +100,7 @@
     <string name="add_item">Ajouter un élément</string>
     <string name="what_type_note">Créer une note</string>
     <string name="reminder">Rappel</string>
+    <string name="view_reminder">Voir le rappel</string>
     <string name="create_reminder">Créer un rappel</string>
     <string name="reminder_in_progress">Rappel en cours</string>
     <string name="reminder_expired">Rappel expiré</string>

@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -13,6 +14,8 @@ import androidx.compose.ui.test.performClick
 import com.bookverse.contacts.domain.holidays.BirthdayAgendaEntry
 import com.bookverse.contacts.domain.holidays.CalendarSource
 import com.bookverse.contacts.feature.tools.R
+import com.bookverse.contacts.settings.Countries
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -23,6 +26,29 @@ import com.bookverse.contacts.core.ui.R as CoreUiR
 class HolidayAgendaComponentsTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    @Test
+    fun countrySheetHighlightsCurrentCountryAndDismissesOnSelection() {
+        val countries = Countries.getCountryList(composeRule.activity).associateBy { it.countryCode }
+        val current = countries.getValue("US")
+        val next = countries.getValue("CO")
+        var selected: String? = null
+        var dismissed = false
+        composeRule.setContent {
+            HolidayCountrySheet(
+                selectedCountry = current,
+                onSelect = { selected = it.countryCode },
+                onDismiss = { dismissed = true },
+            )
+        }
+
+        composeRule.onNodeWithText(current.name).assertIsSelected()
+        composeRule.onNodeWithText(next.name).performClick()
+        composeRule.runOnIdle {
+            assertEquals(next.countryCode, selected)
+            assertTrue(dismissed)
+        }
+    }
 
     @Test
     fun birthdayRowShowsContactAndLocalizedBadge() {

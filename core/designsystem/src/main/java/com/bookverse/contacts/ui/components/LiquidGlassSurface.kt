@@ -44,6 +44,7 @@ enum class LiquidGlassShape { CAPSULE, TOP_BAR, SHEET }
 fun LiquidGlassSurface(
     modifier: Modifier = Modifier,
     shape: LiquidGlassShape = LiquidGlassShape.CAPSULE,
+    contactEdge: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -78,7 +79,7 @@ fun LiquidGlassSurface(
         Box(
             Modifier.matchParentSize()
                 .then(if (sheet) Modifier.clip(outline) else Modifier)
-                .glassFinish(dark, shape, scheme.scrim, sheetCornerPx),
+                .glassFinish(dark, shape, scheme.scrim, sheetCornerPx, contactEdge && !dark && !topBar && !sheet),
         )
         content()
     }
@@ -121,6 +122,7 @@ private fun Modifier.glassFinish(
     shape: LiquidGlassShape,
     shade: Color,
     sheetCornerPx: Float,
+    contactEdge: Boolean,
 ): Modifier = drawWithCache {
     val topBar = shape == LiquidGlassShape.TOP_BAR
     val sheet = shape == LiquidGlassShape.SHEET
@@ -180,6 +182,16 @@ private fun Modifier.glassFinish(
             // A full-bleed header catches light only along its exposed lower edge.
             drawLine(highlight, Offset(0f, size.height - stroke / 2), Offset(size.width, size.height - stroke / 2), strokeWidth = stroke, alpha = 0.24f)
         } else {
+            if (contactEdge) {
+                val edge = 1.dp.toPx()
+                drawRoundRect(
+                    color = shade.copy(alpha = 0.16f),
+                    topLeft = Offset(-edge / 2f, -edge / 2f),
+                    size = Size(size.width + edge, size.height + edge),
+                    cornerRadius = CornerRadius(radius.x + edge / 2f),
+                    style = Stroke(edge),
+                )
+            }
             drawRoundRect(
                 brush = highlight,
                 topLeft = Offset(stroke / 2f, stroke / 2f),

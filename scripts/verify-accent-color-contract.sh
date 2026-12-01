@@ -79,7 +79,7 @@ grep -Fq 'LocalAppChromeStyle.current == AccentBarStyle.MODERN' "$search_field" 
   grep -Fq 'SearchFieldSurface(' "$search_field" &&
   grep -Fq 'SearchFieldSurface(' "$search_action" &&
   grep -Fq 'LocalAppChromeStyle.current == AccentBarStyle.MODERN' "$search_surface" &&
-  grep -Fq 'LiquidGlassSurface(modifier)' "$search_surface" &&
+  grep -Fq 'LiquidGlassSurface(modifier, contactEdge = !allowBackdrop)' "$search_surface" &&
   grep -Fq 'allowBackdrop && LocalBackdropAllowed.current' "$search_surface" &&
   grep -Fq 'modifier.background(legacyColor, CircleShape)' "$search_surface" &&
   grep -Fq 'val glassColor = if (topBar) scheme.background else if (dark) scheme.surfaceContainer else scheme.surfaceContainerHigh' "$glass_surface" &&

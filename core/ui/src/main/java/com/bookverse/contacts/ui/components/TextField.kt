@@ -122,7 +122,6 @@ fun TextField(
                 onCountrySelected(country)
                 showCountryDialog = false
             },
-            showCountryCode = true,
             selectedCountry = selectedCountry
         )
     }

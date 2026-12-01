@@ -18,8 +18,8 @@ This project is maintained in **Spanish** as the primary language. PRs, issues, 
 
 ### Requisitos previos
 - **Android Studio** Ladybug o superior
-- **JDK 21**
-- **Android SDK 36**
+- **JDK 25**
+- **Android SDK 37** (API 37)
 - Dispositivo físico o emulador con **API 29+**
 
 ### Configuración del proyecto
@@ -98,13 +98,14 @@ Formato de commits (Conventional Commits):
 - Espera la revisión de un maintainer.
 
 ### 7. Publicación / Releases
-Los maintainers publican cada versión en Google Play, GitHub Releases y F-Droid desde un tag de
-`main`, siguiendo [RELEASING.md](RELEASING.md). Los PRs de contribución no cambian
-`release.properties` ni las notas de versión.
+Los maintainers publican cada versión en Google Play y GitHub Releases desde un tag de `main`,
+siguiendo [RELEASING.md](RELEASING.md). Fun Phone todavía no está en F-Droid; su inclusión está
+prevista para principios de 2027. Los PRs de contribución no cambian `release.properties` ni las
+notas de versión.
 
-Maintainers ship every version to Google Play, GitHub Releases and F-Droid from a tag on `main`,
-following [RELEASING.md](RELEASING.md). Contribution PRs don't change `release.properties` or the
-release notes.
+Maintainers ship every version to Google Play and GitHub Releases from a tag on `main`, following
+[RELEASING.md](RELEASING.md). Fun Phone is not on F-Droid yet; the listing is planned for early 2027.
+Contribution PRs don't change `release.properties` or the release notes.
 
 ---
 
