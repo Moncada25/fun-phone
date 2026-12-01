@@ -1,0 +1,4 @@
+• Recherchez des contacts et ajoutez-en plusieurs à vos favoris en une seule fois.
+• Recherchez un pays par nom dans le calendrier des jours fériés ou par nom et par indicatif dans le pavé de numérotation.
+• Les contacts sans photo affichent les mêmes initiales dans les listes, les appels et le widget des favoris.
+• Dans les notes en lecture seule, le bouton indique que vous pouvez consulter le rappel.

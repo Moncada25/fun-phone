@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.21.5] - 2026-11-30
+
+### Changed
+- Search for contacts and select several favorites before applying the selection.
+- Search by country name in the holiday calendar or by country name or calling code in the dialer.
+- In read-only notes, the reminder action is labeled “View reminder”.
+
+### Fixed
+- Contacts without photos now show consistent initials across contact lists, calls and the favorites widget.
+- Search fields in light glass dialogs have a clearer edge against white backgrounds.
+
 ## [3.21.4] - 2026-11-23
 
 ### Added

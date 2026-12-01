@@ -1,0 +1,4 @@
+• Suche nach Kontakten und füge mehrere gleichzeitig zu deinen Favoriten hinzu.
+• Suche im Feiertagskalender nach Ländernamen. Im Ziffernblock kannst du auch nach der Ländervorwahl suchen.
+• Kontakte ohne Foto zeigen in Listen, bei Anrufen und im Favoriten-Widget dieselben Initialen.
+• In schreibgeschützten Notizen ist jetzt klarer, wie du eine Erinnerung ansehen kannst.
