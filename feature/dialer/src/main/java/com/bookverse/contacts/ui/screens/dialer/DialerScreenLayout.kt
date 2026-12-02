@@ -408,20 +408,22 @@ private fun DialerControlPanel(
                 }
             }
 
-            NumberKeypad(
-                modifier = Modifier.fillMaxWidth(),
-                onKeyPressed = onDigit,
-                onOneLongPress = onOneLongPress,
-                onNumberLongPress = onNumberLongPress,
-                vibrationDuration = vibrationDuration,
-                vibrationPattern = vibrationPattern,
-                accentColor = accentColor,
-                fontType = fontType,
-                accentBarStyle = accentBarStyle,
-                dtmfTonesEnabled = dtmfTonesEnabled,
-                buttonSize = keypadButtonSize,
-                keySpacing = keypadSpacing,
-            )
+            CollapsibleDialerKeypad {
+                NumberKeypad(
+                    modifier = Modifier.fillMaxWidth(),
+                    onKeyPressed = onDigit,
+                    onOneLongPress = onOneLongPress,
+                    onNumberLongPress = onNumberLongPress,
+                    vibrationDuration = vibrationDuration,
+                    vibrationPattern = vibrationPattern,
+                    accentColor = accentColor,
+                    fontType = fontType,
+                    accentBarStyle = accentBarStyle,
+                    dtmfTonesEnabled = dtmfTonesEnabled,
+                    buttonSize = keypadButtonSize,
+                    keySpacing = keypadSpacing,
+                )
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),

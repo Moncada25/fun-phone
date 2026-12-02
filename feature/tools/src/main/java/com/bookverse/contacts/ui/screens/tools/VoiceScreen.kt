@@ -9,10 +9,10 @@ import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
@@ -50,6 +49,9 @@ import androidx.compose.material3.OutlinedButton
 import com.bookverse.contacts.feature.tools.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
@@ -60,6 +62,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -111,6 +116,8 @@ fun VoiceScreen(
     val snackbarState = rememberAppSnackbarState()
     val scrollBehavior = com.bookverse.contacts.ui.components.rememberAppBarScrollBehavior(expandable = false)
 
+    var songMode by rememberSaveable { mutableStateOf(false) }
+    var readAloud by rememberSaveable(initialTextToSpeak) { mutableStateOf(initialTextToSpeak != null) }
     var isListening by remember { mutableStateOf(false) }
     var transcriptionText by remember { mutableStateOf("") }
     var partialTranscription by remember { mutableStateOf("") }
@@ -155,31 +162,31 @@ fun VoiceScreen(
             return
         }
         partialTranscription = ""
+        var firstPhrase = true
+        isListening = true
         speechUtils.startListening(
             onResult = { result ->
-                transcriptionText = result
+                transcriptionText = if (firstPhrase) result else "$transcriptionText\n$result"
+                firstPhrase = false
                 partialTranscription = ""
-                isListening = false
             },
             onError = { error ->
                 validationMessage = error
                 showValidationDialog = true
                 isListening = false
             },
-            onStart = { isListening = true },
-            onEnd = { isListening = false },
-            onPartial = { partial ->
-                if (transcriptionText.isEmpty()) partialTranscription = partial
+            onEnd = {
+                isListening = false
+                partialTranscription = ""
             },
-            continuous = false,
+            onPartial = { partialTranscription = it },
+            songMode = songMode,
             languageCode = selectedLanguage?.code,
         )
     }
 
     fun stopSpeechRecognition() {
         speechUtils.stopListening()
-        isListening = false
-        partialTranscription = ""
     }
 
     fun speakText() {
@@ -222,6 +229,12 @@ fun VoiceScreen(
         onDispose { speechUtils.destroy() }
     }
 
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        speechUtils.cancelListening()
+        isListening = false
+        partialTranscription = ""
+    }
+
     BackHandler { onBackClick() }
 
     Scaffold(
@@ -249,61 +262,9 @@ fun VoiceScreen(
             ) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        if (expanded) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                verticalAlignment = Alignment.Top,
-                            ) {
-                                TextToSpeechCard(
-                                    modifier = Modifier.weight(1f),
-                                    textToSpeak = textToSpeak,
-                                    onTextChange = { textToSpeak = it },
-                                    selectedVoice = selectedVoice,
-                                    isSpeaking = isSpeaking,
-                                    accentColor = accentColor,
-                                    onSelectVoice = { showVoiceSelector = true },
-                                    onShare = {
-                                        shareAudio(
-                                            context = context,
-                                            text = textToSpeak.trim(),
-                                            voice = selectedVoice,
-                                            speechUtils = speechUtils,
-                                            onError = { error ->
-                                                validationMessage = error
-                                                showValidationDialog = true
-                                            },
-                                        )
-                                    },
-                                    onSpeak = {
-                                        if (isSpeaking) {
-                                            speechUtils.stopSpeaking()
-                                            isSpeaking = false
-                                        } else {
-                                            speakText()
-                                        }
-                                    },
-                                )
-                                SpeechToTextCard(
-                                    modifier = Modifier.weight(1f),
-                                    isListening = isListening,
-                                    partialTranscription = partialTranscription,
-                                    selectedLanguage = selectedLanguage,
-                                    accentColor = accentColor,
-                                    onSelectLanguage = { showLanguageSelector = true },
-                                    onListen = {
-                                        if (isListening) {
-                                            stopSpeechRecognition()
-                                        } else if (hasAudioPermission()) {
-                                            startSpeechRecognition()
-                                        } else {
-                                            permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                                        }
-                                    },
-                                )
-                            }
-                        } else {
+                        val synthesis: @Composable (Modifier) -> Unit = { cardModifier ->
                             TextToSpeechCard(
+                                modifier = cardModifier,
                                 textToSpeak = textToSpeak,
                                 onTextChange = { textToSpeak = it },
                                 selectedVoice = selectedVoice,
@@ -331,7 +292,12 @@ fun VoiceScreen(
                                     }
                                 },
                             )
+                        }
+                        val recognition: @Composable (Modifier) -> Unit = { cardModifier ->
                             SpeechToTextCard(
+                                modifier = cardModifier,
+                                songMode = songMode,
+                                onSongModeChange = { songMode = it },
                                 isListening = isListening,
                                 partialTranscription = partialTranscription,
                                 selectedLanguage = selectedLanguage,
@@ -348,8 +314,35 @@ fun VoiceScreen(
                                 },
                             )
                         }
+                        if (expanded) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                                synthesis(Modifier.weight(1f))
+                                recognition(Modifier.weight(1f))
+                            }
+                        } else {
+                            PrimaryTabRow(selectedTabIndex = if (readAloud) 1 else 0) {
+                                Tab(
+                                    selected = !readAloud,
+                                    onClick = {
+                                        speechUtils.stopSpeaking()
+                                        isSpeaking = false
+                                        readAloud = false
+                                    },
+                                    text = { Text(stringResource(R.string.speech_recognition_title)) },
+                                )
+                                Tab(
+                                    selected = readAloud,
+                                    onClick = {
+                                        if (isListening) stopSpeechRecognition()
+                                        readAloud = true
+                                    },
+                                    text = { Text(stringResource(R.string.voice_title)) },
+                                )
+                            }
+                            if (readAloud) synthesis(Modifier) else recognition(Modifier)
+                        }
 
-                        if (transcriptionText.isNotEmpty()) {
+                        if (transcriptionText.isNotEmpty() && (expanded || !readAloud)) {
                             TranscriptionCard(
                                 transcriptionText = transcriptionText,
                                 accentColor = accentColor,
@@ -432,7 +425,6 @@ internal fun TextToSpeechCard(
         modifier = modifier,
         title = stringResource(R.string.voice_title),
         icon = Icons.Default.RecordVoiceOver,
-        accentColor = accentColor,
     ) {
         TextField(
             value = textToSpeak,
@@ -449,8 +441,8 @@ internal fun TextToSpeechCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp),
-            border = BorderStroke(1.dp, accentColor.copy(alpha = 0.55f)),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = accentColor),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
         ) {
             Icon(
                 imageVector = Icons.Default.RecordVoiceOver,
@@ -496,8 +488,8 @@ internal fun TextToSpeechCard(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 48.dp),
-                border = BorderStroke(1.dp, accentColor.copy(alpha = 0.55f)),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = accentColor),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
             ) {
                 Icon(imageVector = Icons.Default.Share, contentDescription = null)
                 Text(
@@ -518,6 +510,8 @@ internal fun SpeechToTextCard(
     onSelectLanguage: () -> Unit,
     onListen: () -> Unit,
     modifier: Modifier = Modifier,
+    songMode: Boolean = false,
+    onSongModeChange: (Boolean) -> Unit = {},
 ) {
     val statusText = if (isListening) {
         stringResource(R.string.listening_status)
@@ -528,15 +522,15 @@ internal fun SpeechToTextCard(
         modifier = modifier,
         title = stringResource(R.string.speech_recognition_title),
         icon = Icons.Default.Mic,
-        accentColor = accentColor,
     ) {
         OutlinedButton(
             onClick = onSelectLanguage,
+            enabled = !isListening,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp),
-            border = BorderStroke(1.dp, accentColor.copy(alpha = 0.55f)),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = accentColor),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
         ) {
             Icon(imageVector = Icons.Default.Language, contentDescription = null)
             Text(
@@ -545,6 +539,18 @@ internal fun SpeechToTextCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .toggleable(value = songMode, enabled = !isListening, role = Role.Switch, onValueChange = onSongModeChange),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(stringResource(R.string.song_capture), modifier = Modifier.weight(1f))
+            Switch(checked = songMode, onCheckedChange = null, enabled = !isListening)
         }
 
         FilledIconButton(
@@ -708,7 +714,6 @@ internal fun TranscriptionCard(
 private fun VoiceToolCard(
     title: String,
     icon: ImageVector,
-    accentColor: Color,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -729,16 +734,7 @@ private fun VoiceToolCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Surface(
-                    modifier = Modifier.size(40.dp),
-                    shape = CircleShape,
-                    color = accentColor.copy(alpha = 0.14f),
-                    contentColor = accentColor,
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(imageVector = icon, contentDescription = null)
-                    }
-                }
+                Icon(imageVector = icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleLarge,

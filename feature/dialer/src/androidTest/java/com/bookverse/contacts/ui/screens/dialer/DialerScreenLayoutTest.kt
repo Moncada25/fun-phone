@@ -14,6 +14,9 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
@@ -86,6 +89,26 @@ class DialerScreenLayoutTest {
             .performClick()
 
         assertEquals("5550100", calledNumber.get())
+    }
+
+    @Test
+    fun swipingTheHandleHidesAndRestoresDigitsWhileKeepingResultsAndCallAvailable() {
+        val number = "5550199"
+        showLayout(dialedNumber = number)
+        val collapse = composeRule.activity.getString(R.string.collapse_keypad)
+        val expand = composeRule.activity.getString(R.string.expand_keypad)
+        val result = composeRule.activity.getString(R.string.add_contact)
+
+        composeRule.onNodeWithContentDescription(collapse).performTouchInput {
+            swipeDown(startY = 1f, endY = height - 1f)
+        }
+        composeRule.onNodeWithText("2").assertDoesNotExist()
+        composeRule.onNodeWithText(result).assertIsDisplayed()
+        composeRule.onNodeWithText(composeRule.activity.getString(CoreUiR.string.call)).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(expand).performTouchInput {
+            swipeUp(startY = height - 1f, endY = 1f)
+        }
+        composeRule.onNodeWithText("2").assertIsDisplayed()
     }
 
     @Test

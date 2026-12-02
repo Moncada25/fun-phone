@@ -255,4 +255,5 @@
     <string name="holidays_past_agenda_title">Mais cedo neste mês</string>
     <string name="holidays_no_upcoming_agenda">Não há eventos futuros neste mês.</string>
     <string name="paint_size">Tamanho</string>
+    <string name="song_capture">Transcrição de músicas</string>
 </resources>

@@ -165,7 +165,7 @@ internal fun DialerModernKeypadSheet(
         val colorScheme = MaterialTheme.colorScheme
         val keyGap = if (maxHeight < 680.dp) 6.dp else 8.dp
         val contentWidth = min(maxWidth, SheetContentMaxWidth)
-        val fixedHeight = SheetTopPadding + NumberRowHeight + NumberRowGap + ActionRowGap +
+        val fixedHeight = DialerHandleHeight + SheetTopPadding + NumberRowHeight + NumberRowGap + ActionRowGap +
             SheetBottomPadding + keyGap * 3
         val minKeyHeight = max(MinKeyHeight, KeyContentHeight * density.fontScale)
         val keyHeight = (((maxHeight - bottomInset) * 0.66f - fixedHeight) / 5).coerceIn(
@@ -219,22 +219,24 @@ internal fun DialerModernKeypadSheet(
                         onLongDelete = onLongDelete,
                     )
                     Spacer(modifier = Modifier.height(NumberRowGap))
-                    NumberKeypad(
-                        modifier = Modifier.fillMaxWidth(),
-                        onKeyPressed = onDigit,
-                        onOneLongPress = onOneLongPress,
-                        onNumberLongPress = onNumberLongPress,
-                        vibrationDuration = vibrationDuration,
-                        vibrationPattern = vibrationPattern,
-                        accentColor = accentColor,
-                        fontType = fontType,
-                        accentBarStyle = AccentBarStyle.MODERN,
-                        dtmfTonesEnabled = dtmfTonesEnabled,
-                        buttonSize = keyHeight,
-                        keySpacing = keyGap,
-                        keyContainerColor = keyContainerColor,
-                        digitFontWeight = FontWeight.Medium,
-                    )
+                    CollapsibleDialerKeypad {
+                        NumberKeypad(
+                            modifier = Modifier.fillMaxWidth(),
+                            onKeyPressed = onDigit,
+                            onOneLongPress = onOneLongPress,
+                            onNumberLongPress = onNumberLongPress,
+                            vibrationDuration = vibrationDuration,
+                            vibrationPattern = vibrationPattern,
+                            accentColor = accentColor,
+                            fontType = fontType,
+                            accentBarStyle = AccentBarStyle.MODERN,
+                            dtmfTonesEnabled = dtmfTonesEnabled,
+                            buttonSize = keyHeight,
+                            keySpacing = keyGap,
+                            keyContainerColor = keyContainerColor,
+                            digitFontWeight = FontWeight.Medium,
+                        )
+                    }
                     Spacer(modifier = Modifier.height(ActionRowGap))
                     Row(
                         modifier = Modifier.fillMaxWidth(),

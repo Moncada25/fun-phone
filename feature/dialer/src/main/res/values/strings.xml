@@ -31,4 +31,6 @@
     <string name="history_search_empty_description">Try another name or phone number, or clear the search to see all records.</string>
     <string name="dialer_calling_code_description">Calling code %1$s, %2$s</string>
     <string name="dialer_matched_contact_description">Saved contact: %1$s</string>
+    <string name="collapse_keypad">Collapse keypad</string>
+    <string name="expand_keypad">Expand keypad</string>
 </resources>

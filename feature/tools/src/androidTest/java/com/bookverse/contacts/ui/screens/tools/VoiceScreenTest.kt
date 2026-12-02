@@ -3,6 +3,9 @@ package com.bookverse.contacts.ui.screens.tools
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -76,6 +79,30 @@ class VoiceScreenTest {
 
         assertEquals(1, listenCount.get())
         assertEquals(1, copyCount.get())
+    }
+
+    @Test
+    fun songCaptureLocksDuringRecordingAndShowsTheCurrentLyric() {
+        val songMode = mutableStateOf(false)
+        val listening = mutableStateOf(false)
+        showContent {
+            SpeechToTextCard(
+                isListening = listening.value,
+                partialTranscription = "Current lyric",
+                selectedLanguage = null,
+                accentColor = Color(0xFF6750A4),
+                onSelectLanguage = {},
+                onListen = { listening.value = true },
+                songMode = songMode.value,
+                onSongModeChange = { songMode.value = it },
+            )
+        }
+
+        val toggle = composeRule.onNodeWithText(text(R.string.song_capture))
+        toggle.performClick().assertIsOn()
+        composeRule.onNodeWithContentDescription(text(R.string.cd_start_listening)).performClick()
+        toggle.assertIsNotEnabled()
+        composeRule.onNodeWithText("Current lyric", substring = true).assertIsDisplayed()
     }
 
     @Test
