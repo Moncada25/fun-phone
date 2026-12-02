@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.21.6] - 2026-12-02
+
+### Added
+- Settings › Personalization › App icon offers twelve phone-themed launcher icons besides the
+  classic one, all with a monochrome layer for themed icons. The new icon is applied after leaving
+  the app and never during a call, and dynamic shortcuts follow it.
+- The dial pad collapses: swipe down from a digit to hide the keys and give contact suggestions more
+  room, and swipe up from the call row to bring them back, in the Modern, Minimal and Retro styles.
+  Accessibility services get expand and collapse actions.
+
+### Changed
+- Song transcription keeps successive phrases as separate lines, shows the current partial lyric and
+  waits longer between phrases. On Android 13 and later, compatible recognition services return
+  segments within one microphone session. Recognition stops when the screen leaves the foreground.
+- On phones, Voice Tools switches between transcription and read-aloud with the app's segmented
+  selector or by swiping between pages.
+- `scripts/cloud-setup.sh` and SETUP.md document how to prepare Claude Code cloud sessions. No
+  user-visible change.
+
 ## [3.21.5] - 2026-11-30
 
 ### Changed
