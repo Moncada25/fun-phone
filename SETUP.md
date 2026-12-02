@@ -203,6 +203,42 @@ fun-phone/
 
 ---
 
+## 8. Claude Code en la nube / Claude Code on the web
+
+Las sesiones de Claude Code en la nube (claude.ai/code o la app móvil de Claude) corren en una VM
+Ubuntu 24.04 x86_64 que trae JDK 21 y no trae Android SDK. `scripts/cloud-setup.sh` instala el
+JDK 25 (Temurin) y el Android SDK 37 con checksums fijos, para que Gradle compile y ejecute los
+tests JVM.
+
+Configura el entorno cloud del repositorio en claude.ai/code:
+
+1. **Setup script:** pega el contenido de `scripts/cloud-setup.sh` o súbelo con "Choose file". Se
+   ejecuta como root antes de cada sesión nueva, y el resultado queda en caché unos siete días.
+2. **Network access:** `Limited`, con "Allow package managers" activado y estos dominios en
+   "Allowed domains":
+
+   ```text
+   dl.google.com
+   jitpack.io
+   ```
+
+3. **Environment variables:**
+
+   ```text
+   JAVA_HOME=/opt/jdk-25
+   ANDROID_HOME=/opt/android-sdk
+   ```
+
+Con esto funcionan los unit tests, `assembleCommunityDebug`, lint, ktlint y los scripts
+`verify-*`. No hay emulador, así que los tests instrumentados, la matriz Telecom y la validación
+en dispositivo siguen siendo locales. No subas keystores ni credenciales de firma al entorno
+cloud: las builds release solo se hacen en local.
+
+Al actualizar el JDK o el SDK, cambia la versión y el checksum en el script y vuelve a pegarlo en
+el entorno.
+
+---
+
 ## Solución de problemas / Troubleshooting
 
 ### Aparece una referencia heredada a `google-services.json`
