@@ -25,6 +25,10 @@
     <string name="transition_rotate">Drehen</string>
     <string name="transition_zoom_blur">Zoom</string>
     <string name="transition_wave">Welle</string>
+    <string name="transition_shared_axis">Gemeinsame Achse</string>
+    <string name="transition_fade_through">Überblenden</string>
+    <string name="transition_cube">Würfel</string>
+    <string name="transition_stack">Stapel</string>
     <string name="phone_status_title">Gerätestatus</string>
     <string name="settings_results">Gefundene Einstellungen</string>
     <string name="all_settings">Alle Einstellungen</string>

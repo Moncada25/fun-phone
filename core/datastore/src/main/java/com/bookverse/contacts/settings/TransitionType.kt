@@ -11,7 +11,11 @@ enum class TransitionType {
     CIRCLE_REVEAL,
     ROTATE,
     ZOOM_BLUR,
-    WAVE;
+    WAVE,
+    SHARED_AXIS,
+    FADE_THROUGH,
+    CUBE,
+    STACK;
 
     companion object {
         fun fromName(name: String?): TransitionType = entries.find {
