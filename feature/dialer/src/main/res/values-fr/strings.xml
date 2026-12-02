@@ -31,4 +31,6 @@
     <string name="history_search_empty_description">Essayez un autre nom ou numéro de téléphone, ou effacez la recherche pour voir tous les enregistrements.</string>
     <string name="dialer_calling_code_description">Indicatif %1$s, %2$s</string>
     <string name="dialer_matched_contact_description">Contact enregistré : %1$s</string>
+    <string name="collapse_keypad">Replier le clavier</string>
+    <string name="expand_keypad">Déployer le clavier</string>
 </resources>

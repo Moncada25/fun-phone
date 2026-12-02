@@ -31,4 +31,6 @@
     <string name="history_search_empty_description">Tente outro nome ou número de telefone, ou limpe a pesquisa para ver todos os registros.</string>
     <string name="dialer_calling_code_description">Código de discagem %1$s, %2$s</string>
     <string name="dialer_matched_contact_description">Contato salvo: %1$s</string>
+    <string name="collapse_keypad">Recolher teclado</string>
+    <string name="expand_keypad">Expandir teclado</string>
 </resources>

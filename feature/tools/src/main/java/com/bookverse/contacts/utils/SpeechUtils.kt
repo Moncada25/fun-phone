@@ -2,6 +2,8 @@ package com.bookverse.contacts.utils
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.speech.RecognitionListener
@@ -22,9 +24,9 @@ class SpeechUtils(private val context: Context) {
     private val localizedContext = LocaleController.localizedContext(context)
     private var textToSpeech: TextToSpeech? = null
     private var speechRecognizer: SpeechRecognizer? = null
-    private var isListening = false
+    private val handler = Handler(Looper.getMainLooper())
+    private var finishCapture: (() -> Unit)? = null
     private var isInitialized = false
-    private var shouldContinue = false
 
     suspend fun initializeTextToSpeech(): Boolean = suspendCancellableCoroutine { cont ->
         try {
@@ -165,117 +167,152 @@ class SpeechUtils(private val context: Context) {
     fun startListening(
         onResult: (String) -> Unit,
         onError: (String) -> Unit,
-        onStart: () -> Unit = {},
-        onEnd: () -> Unit = {},
-        onPartial: (String) -> Unit = {},
-        retryCount: Int = 0,
-        continuous: Boolean = true,
-        languageCode: String? = null
+        onEnd: () -> Unit,
+        onPartial: (String) -> Unit,
+        songMode: Boolean,
+        languageCode: String?,
     ) {
-        if (isListening) {
-            onError(localizedContext.getString(R.string.speech_recognition_unavailable))
-            return
-        }
+        cancelListening()
         try {
-            stopListening()
-            if (!SpeechRecognizer.isRecognitionAvailable(context)) {
-                onError(localizedContext.getString(R.string.speech_recognition_unavailable))
-                return
+            val recognizer = SpeechRecognizer.createSpeechRecognizer(context)
+            speechRecognizer = recognizer
+            val intent = createSpeechIntent(languageCode, songMode)
+            var stopping = false
+            var betweenPhrases = false
+            var silentPhrases = 0
+            var receivedSegment = false
+            var partial = ""
+
+            fun finish() {
+                if (speechRecognizer !== recognizer) return
+                cancelListening()
+                onEnd()
             }
-            shouldContinue = continuous
-            speechRecognizer = SpeechRecognizer.createSpeechRecognizer(context)
-            if (speechRecognizer == null) {
-                onError(localizedContext.getString(R.string.speech_recognition_unavailable))
-                return
-            }
-            speechRecognizer?.setRecognitionListener(object : RecognitionListener {
-                override fun onReadyForSpeech(params: android.os.Bundle?) {
-                    isListening = true
-                    onStart()
+
+            fun requestPhrase() {
+                if (speechRecognizer !== recognizer) return
+                betweenPhrases = false
+                receivedSegment = false
+                try {
+                    recognizer.startListening(intent)
+                } catch (_: RuntimeException) {
+                    finish()
+                    onError(localizedContext.getString(R.string.speech_recognition_unavailable))
                 }
+            }
+
+            fun commitSegment(text: String) {
+                if (text.isNotBlank()) {
+                    onResult(text)
+                    receivedSegment = true
+                }
+                partial = ""
+                onPartial("")
+            }
+
+            fun phraseEnded(text: String) {
+                if (speechRecognizer !== recognizer || betweenPhrases) return
+                commitSegment(text)
+                silentPhrases = if (receivedSegment) 0 else silentPhrases + 1
+                if (songMode && !stopping && silentPhrases < 3) {
+                    betweenPhrases = true
+                    handler.postDelayed({ requestPhrase() }, 250)
+                } else {
+                    finish()
+                }
+            }
+
+            finishCapture = {
+                stopping = true
+                if (betweenPhrases) {
+                    finish()
+                } else {
+                    handler.postDelayed({ phraseEnded(partial) }, 3000)
+                    try {
+                        recognizer.stopListening()
+                    } catch (_: RuntimeException) {
+                        phraseEnded(partial)
+                    }
+                }
+            }
+            recognizer.setRecognitionListener(object : RecognitionListener {
+                override fun onReadyForSpeech(params: Bundle?) {}
                 override fun onBeginningOfSpeech() {}
                 override fun onRmsChanged(rmsdB: Float) {}
                 override fun onBufferReceived(buffer: ByteArray?) {}
-                override fun onEndOfSpeech() { isListening = false }
+                override fun onEndOfSpeech() {}
+                override fun onEvent(eventType: Int, params: Bundle?) {}
+
+                private fun bestText(results: Bundle?): String? =
+                    results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull { it.isNotBlank() }
+
+                override fun onPartialResults(partialResults: Bundle?) {
+                    if (speechRecognizer !== recognizer || betweenPhrases) return
+                    bestText(partialResults)?.let {
+                        partial = it
+                        onPartial(it)
+                    }
+                }
+
+                override fun onSegmentResults(segmentResults: Bundle) {
+                    if (speechRecognizer !== recognizer || betweenPhrases) return
+                    commitSegment(bestText(segmentResults) ?: partial)
+                }
+
+                override fun onEndOfSegmentedSession() = phraseEnded(partial)
+
+                override fun onResults(results: Bundle?) = phraseEnded(bestText(results) ?: partial)
+
                 override fun onError(error: Int) {
-                    isListening = false
-                    val errorMessage = when (error) {
-                        SpeechRecognizer.ERROR_AUDIO -> if (retryCount < 2) null else localizedContext.getString(R.string.speech_recognition_unavailable)
-                        SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> if (retryCount < 1) null else localizedContext.getString(R.string.speech_recognition_unavailable)
-                        SpeechRecognizer.ERROR_CLIENT -> localizedContext.getString(R.string.speech_recognition_unavailable)
-                        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> localizedContext.getString(CoreUiR.string.microphone_permission_message)
-                        SpeechRecognizer.ERROR_NETWORK -> localizedContext.getString(R.string.speech_recognition_unavailable)
-                        SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> localizedContext.getString(R.string.speech_recognition_unavailable)
-                        SpeechRecognizer.ERROR_NO_MATCH -> null
-                        SpeechRecognizer.ERROR_SERVER -> localizedContext.getString(R.string.speech_recognition_unavailable)
-                        SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> null
-                        else -> localizedContext.getString(R.string.speech_recognition_unavailable)
-                    }
-                    if (errorMessage == null) {
-                        if (retryCount < 3 && shouldContinue) {
-                            Handler(Looper.getMainLooper()).postDelayed({
-                                startListening(onResult, onError, onStart, onEnd, onPartial, retryCount + 1, continuous, languageCode)
-                            }, 400)
-                            return
-                        } else {
-                            onEnd()
-                            return
-                        }
+                    if (speechRecognizer !== recognizer || betweenPhrases) return
+                    if (stopping || error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
+                        phraseEnded(partial)
                     } else {
-                        onError(errorMessage)
-                        onEnd()
+                        finish()
+                        val message = if (error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
+                            CoreUiR.string.microphone_permission_message
+                        } else {
+                            R.string.speech_recognition_unavailable
+                        }
+                        onError(localizedContext.getString(message))
                     }
                 }
-                override fun onResults(results: android.os.Bundle?) {
-                    isListening = false
-                    val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-                    if (!matches.isNullOrEmpty()) {
-                        onResult(matches.first())
-                    }
-                    onEnd()
-                    if (shouldContinue) {
-                        Handler(Looper.getMainLooper()).postDelayed({
-                            if (shouldContinue) startListening(onResult, onError, onStart, onEnd, onPartial, 0, continuous, languageCode)
-                        }, 250)
-                    }
-                }
-                override fun onPartialResults(partialResults: android.os.Bundle?) {
-                    val partial = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-                    if (!partial.isNullOrEmpty()) onPartial(partial.first())
-                }
-                override fun onEvent(eventType: Int, params: android.os.Bundle?) {}
             })
-            val intent = createSpeechIntent(languageCode)
-            speechRecognizer?.startListening(intent)
-        } catch (_: Exception) {
-            isListening = false
-            onError(localizedContext.getString(R.string.speech_recognition_unavailable))
+            requestPhrase()
+        } catch (_: RuntimeException) {
+            cancelListening()
             onEnd()
+            onError(localizedContext.getString(R.string.speech_recognition_unavailable))
         }
     }
 
-    private fun createSpeechIntent(languageCode: String? = null): Intent {
+    private fun createSpeechIntent(languageCode: String?, songMode: Boolean): Intent {
         return Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, languageCode ?: getCurrentLanguage())
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L)
-            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, if (songMode) 4500L else 2000L)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, if (songMode) 3000L else 1500L)
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 300L)
-            putExtra(RecognizerIntent.EXTRA_PROMPT, localizedContext.getString(R.string.speech_prompt))
+            if (songMode && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS)
+            }
             putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName)
         }
     }
 
     fun stopListening() {
-        try {
-            shouldContinue = false
-            isListening = false
-            speechRecognizer?.stopListening()
-            speechRecognizer?.destroy()
-            speechRecognizer = null
-        } catch (_: Exception) { }
+        finishCapture?.invoke()
+        finishCapture = null
+    }
+
+    fun cancelListening() {
+        handler.removeCallbacksAndMessages(null)
+        finishCapture = null
+        val recognizer = speechRecognizer
+        speechRecognizer = null
+        recognizer?.destroy()
     }
 
     fun getCurrentLanguage(): String {
@@ -337,7 +374,7 @@ class SpeechUtils(private val context: Context) {
 
     fun destroy() {
         try {
-            stopListening()
+            cancelListening()
             stopSpeaking()
             textToSpeech?.shutdown()
             textToSpeech = null
