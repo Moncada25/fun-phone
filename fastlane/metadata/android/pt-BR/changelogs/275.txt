@@ -1,0 +1,6 @@
+• Escolha entre 12 novos ícones para o app.
+• Deslize o teclado para baixo para ocultar os dígitos e ver mais contatos. Deslize para cima para mostrá-los de novo.
+• A transcrição de músicas coloca cada frase em sua própria linha. Deslize para trocar de ferramenta de voz.
+• Adicione vários contatos aos favoritos de uma só vez.
+• Procure um país pelo nome no calendário de feriados ou pelo código no discador.
+• Contatos sem foto mostram as mesmas iniciais em todo o app.
