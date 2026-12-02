@@ -295,19 +295,7 @@ class AppSettingsViewModel(
     val themeModes = listOf(ThemeMode.LIGHT, ThemeMode.DARK, ThemeMode.SYSTEM)
     val darkModeStyles = listOf(DarkModeStyle.AMOLED, DarkModeStyle.DARK_GRAY, DarkModeStyle.DIM)
     val appLanguageOptions = AppLanguage.entries.toList()
-    val transitionOptions = listOf(
-        TransitionType.SCALE,
-        TransitionType.SLIDE,
-        TransitionType.FADE,
-        TransitionType.FLIP,
-        TransitionType.SHRINK,
-        TransitionType.EXPAND,
-        TransitionType.ELASTIC,
-        TransitionType.CIRCLE_REVEAL,
-        TransitionType.ROTATE,
-        TransitionType.ZOOM_BLUR,
-        TransitionType.WAVE
-    )
+    val transitionOptions = TransitionType.entries.toList()
 
     val availableColors = mapOf(
         "blue" to Color(0xFF1E88E5),
@@ -980,11 +968,7 @@ class AppSettingsViewModel(
                 } catch (_: Exception) {
                     _themeMode.value = ThemeMode.SYSTEM
                 }
-                try {
-                    _transitionType.value = TransitionType.valueOf(backup.transitionType)
-                } catch (_: Exception) {
-                    _transitionType.value = TransitionType.SLIDE
-                }
+                _transitionType.value = TransitionType.fromName(backup.transitionType)
                 _defaultDialerConsent.value = backup.defaultDialerConsent
                 _passwordManagerEnabled.value = backup.passwordManagerEnabled
                 _sensitiveSectionsLockEnabled.value = backup.sensitiveSectionsLockEnabled

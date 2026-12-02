@@ -7,18 +7,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalAnimationApi
-import androidx.compose.animation.core.EaseInElastic
-import androidx.compose.animation.core.EaseOutElastic
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -43,7 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -67,7 +54,6 @@ import com.bookverse.contacts.service.birthday.BirthdayReminderScheduler
 import com.bookverse.contacts.settings.AnimationSpeed.Companion.LocalAnimationSpeed
 import com.bookverse.contacts.settings.Country
 import com.bookverse.contacts.settings.Fonts
-import com.bookverse.contacts.settings.TransitionType
 import com.bookverse.contacts.ui.auth.PasswordAuthDialogs
 import com.bookverse.contacts.ui.auth.rememberPasswordAuthState
 import com.bookverse.contacts.ui.components.CallStateBanner
@@ -76,7 +62,9 @@ import com.bookverse.contacts.ui.navigation.HomeShortcutDestination
 import com.bookverse.contacts.ui.navigation.MainTabsScaffold
 import com.bookverse.contacts.ui.navigation.NavigationEffects
 import com.bookverse.contacts.ui.navigation.NavigationItem
+import com.bookverse.contacts.ui.navigation.ScreenTransitionLayer
 import com.bookverse.contacts.ui.navigation.SecondaryScreenContent
+import com.bookverse.contacts.ui.navigation.screenContentTransform
 import com.bookverse.contacts.ui.theme.ContactsAppTheme
 import com.bookverse.contacts.ui.theme.accentPalette
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
@@ -441,93 +429,6 @@ fun MainScreen(
         authMethod = passwordAuthMethod
     )
 
-    fun getTransitionSpec(slideDirection: Int) = when (transitionType) {
-        TransitionType.SCALE -> scaleIn(animationSpec = tween(duration)) togetherWith scaleOut(
-            animationSpec = tween(duration)
-        )
-
-        TransitionType.SLIDE -> {
-            if (slideDirection > 0) {
-                slideInHorizontally(animationSpec = tween(duration)) { it } togetherWith slideOutHorizontally(
-                    animationSpec = tween(duration)
-                ) { -it }
-            } else {
-                slideInHorizontally(animationSpec = tween(duration)) { -it } togetherWith slideOutHorizontally(
-                    animationSpec = tween(duration)
-                ) { it }
-            }
-        }
-
-        TransitionType.FADE -> fadeIn(animationSpec = tween(duration)) togetherWith fadeOut(
-            animationSpec = tween(duration)
-        )
-
-        TransitionType.FLIP -> slideInVertically(animationSpec = tween(duration)) { it * slideDirection } togetherWith slideOutVertically(
-            animationSpec = tween(duration)
-        ) { -it * slideDirection }
-
-        TransitionType.SHRINK -> scaleIn(
-            animationSpec = tween(duration),
-            initialScale = if (slideDirection > 0) 0.5f else 0f
-        ) togetherWith scaleOut(animationSpec = tween(duration), targetScale = if (slideDirection > 0) 0f else 0.5f)
-
-        TransitionType.EXPAND -> scaleIn(
-            animationSpec = tween(duration),
-            initialScale = if (slideDirection > 0) 1.5f else 2f
-        ) togetherWith scaleOut(animationSpec = tween(duration), targetScale = if (slideDirection > 0) 2f else 1.5f)
-
-        TransitionType.ELASTIC -> scaleIn(
-            animationSpec = tween(
-                duration,
-                easing = EaseOutElastic
-            )
-        ) togetherWith scaleOut(animationSpec = tween(duration, easing = EaseInElastic))
-
-        TransitionType.CIRCLE_REVEAL -> scaleIn(
-            animationSpec = tween(duration),
-            initialScale = if (slideDirection > 0) 0.1f else 1.5f,
-            transformOrigin = TransformOrigin(0.5f, 0.5f)
-        ) + fadeIn(
-            animationSpec = tween(duration / 2, delayMillis = duration / 4)
-        ) togetherWith scaleOut(
-            animationSpec = tween(duration / 2),
-            targetScale = if (slideDirection > 0) 1.5f else 0.1f,
-            transformOrigin = TransformOrigin(0.5f, 0.5f)
-        ) + fadeOut(
-            animationSpec = tween(duration / 2)
-        )
-
-        TransitionType.ROTATE -> slideInHorizontally(
-            animationSpec = tween(duration)
-        ) { it / 2 * slideDirection } + scaleIn(
-            animationSpec = tween(duration),
-            initialScale = 0.8f
-        ) togetherWith slideOutHorizontally(
-            animationSpec = tween(duration)
-        ) { -it / 2 * slideDirection } + scaleOut(
-            animationSpec = tween(duration),
-            targetScale = 0.8f
-        )
-
-        TransitionType.ZOOM_BLUR -> scaleIn(
-            animationSpec = tween(duration),
-            initialScale = if (slideDirection > 0) 1.2f else 0.8f
-        ) + fadeIn(animationSpec = tween(duration)) togetherWith scaleOut(
-            animationSpec = tween(duration),
-            targetScale = if (slideDirection > 0) 0.8f else 1.2f
-        ) + fadeOut(animationSpec = tween(duration))
-
-        TransitionType.WAVE -> slideInVertically(
-            animationSpec = tween(duration)
-        ) { it / 3 * slideDirection } + slideInHorizontally(
-            animationSpec = tween(duration)
-        ) { -it / 3 * slideDirection } togetherWith slideOutVertically(
-            animationSpec = tween(duration)
-        ) { -it / 3 * slideDirection } + slideOutHorizontally(
-            animationSpec = tween(duration)
-        ) { it / 3 * slideDirection }
-    }
-
     BackHandler {
         if (secondaryScreen != null) {
             navigationViewModel.navigateBack()
@@ -567,11 +468,12 @@ fun MainScreen(
                             .background(backgroundColor)
                             .padding(paddingValues)
                     ) {
+                        val transitionDirection = if (navState.direction == com.bookverse.contacts.ui.viewmodel.NavigationDirection.FORWARD) 1 else -1
                         AnimatedContent(
                             targetState = secondaryScreen,
-                            transitionSpec = { getTransitionSpec(if (navState.direction == com.bookverse.contacts.ui.viewmodel.NavigationDirection.FORWARD) 1 else -1) },
+                            transitionSpec = { screenContentTransform(transitionType, duration, transitionDirection) },
                             modifier = Modifier.fillMaxSize()
-                        ) { screen ->
+                        ) { screen -> ScreenTransitionLayer(this, transitionType, duration, transitionDirection) {
                             when (screen) {
                                 null -> routeStateHolder.SaveableStateProvider("main") { MainTabsScaffold(
                                     isMainTab = isMainTab,
@@ -679,7 +581,7 @@ fun MainScreen(
                                     onFontChange = onFontChange,
                                     settingsListState = settingsListState,
                                 ) } }
-                            }
+                            } }
                         }
 
                         if (accentBarStyle != AccentBarStyle.MODERN) {

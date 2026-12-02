@@ -294,6 +294,10 @@ internal fun transitionTypeLabelRes(transition: TransitionType): Int = when (tra
     TransitionType.ROTATE -> R.string.transition_rotate
     TransitionType.ZOOM_BLUR -> R.string.transition_zoom_blur
     TransitionType.WAVE -> R.string.transition_wave
+    TransitionType.SHARED_AXIS -> R.string.transition_shared_axis
+    TransitionType.FADE_THROUGH -> R.string.transition_fade_through
+    TransitionType.CUBE -> R.string.transition_cube
+    TransitionType.STACK -> R.string.transition_stack
 }
 
 internal fun fontScalePercent(scale: Float): Int = (scale * 100).roundToInt()

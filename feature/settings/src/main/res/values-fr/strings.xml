@@ -26,6 +26,10 @@
     <string name="transition_rotate">Rotation</string>
     <string name="transition_zoom_blur">Zoom</string>
     <string name="transition_wave">Vague</string>
+    <string name="transition_shared_axis">Axe partagé</string>
+    <string name="transition_fade_through">Fondu enchaîné</string>
+    <string name="transition_cube">Cube</string>
+    <string name="transition_stack">Pile</string>
     <string name="phone_status_title">État de l\'appareil</string>
     <string name="settings_results">Paramètres trouvés</string>
     <string name="all_settings">Tous les paramètres</string>

@@ -111,6 +111,7 @@ EXACT_VALUE_ALLOWLIST.update(
         "reset_label": ("Reset", {"de"}, "technical action term"),
         "tag_color": ("Color", {"es"}, "Spanish palette label"),
         "theme_system": ("System", {"de"}, "technical platform value"),
+        "transition_cube": ("Cube", {"fr"}, "French lexical form"),
         "website": ("Website", {"de"}, "web term"),
         "websites": ("Websites", {"de"}, "web term"),
     }

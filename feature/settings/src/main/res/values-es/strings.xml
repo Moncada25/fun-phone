@@ -36,10 +36,14 @@
     <string name="transition_shrink">Encoger</string>
     <string name="transition_expand">Expandir</string>
     <string name="transition_elastic">Elástico</string>
-    <string name="transition_circle_reveal">Revelad</string>
+    <string name="transition_circle_reveal">Revelar</string>
     <string name="transition_rotate">Rotar</string>
     <string name="transition_zoom_blur">Zoom</string>
     <string name="transition_wave">Ola</string>
+    <string name="transition_shared_axis">Eje compartido</string>
+    <string name="transition_fade_through">Fundido cruzado</string>
+    <string name="transition_cube">Cubo</string>
+    <string name="transition_stack">Apilar</string>
     <string name="phone_status_title">Estado del Dispositivo</string>
     <string name="settings_results">Ajustes encontrados</string>
     <string name="all_settings">Todos los ajustes</string>

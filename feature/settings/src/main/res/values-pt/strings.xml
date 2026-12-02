@@ -26,6 +26,10 @@
     <string name="transition_rotate">Girar</string>
     <string name="transition_zoom_blur">Zoom</string>
     <string name="transition_wave">Onda</string>
+    <string name="transition_shared_axis">Eixo compartilhado</string>
+    <string name="transition_fade_through">Esmaecer</string>
+    <string name="transition_cube">Cubo</string>
+    <string name="transition_stack">Pilha</string>
     <string name="phone_status_title">Status do dispositivo</string>
     <string name="settings_results">Configurações encontradas</string>
     <string name="all_settings">Todas as configurações</string>
