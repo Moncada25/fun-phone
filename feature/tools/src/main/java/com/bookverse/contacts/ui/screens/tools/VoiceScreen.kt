@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,6 +25,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -60,6 +61,7 @@ import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -119,7 +121,9 @@ fun VoiceScreen(
     val scrollBehavior = com.bookverse.contacts.ui.components.rememberAppBarScrollBehavior(expandable = false)
 
     var songMode by rememberSaveable { mutableStateOf(false) }
-    var readAloud by rememberSaveable(initialTextToSpeak) { mutableStateOf(initialTextToSpeak != null) }
+    val modePager = key(initialTextToSpeak) {
+        rememberPagerState(initialPage = if (initialTextToSpeak == null) 0 else 1) { 2 }
+    }
     var isListening by remember { mutableStateOf(false) }
     var transcriptionText by remember { mutableStateOf("") }
     var partialTranscription by remember { mutableStateOf("") }
@@ -257,96 +261,117 @@ fun VoiceScreen(
                 .padding(paddingValues),
         ) {
             val expanded = maxWidth >= 840.dp
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        val synthesis: @Composable (Modifier) -> Unit = { cardModifier ->
-                            TextToSpeechCard(
-                                modifier = cardModifier,
-                                textToSpeak = textToSpeak,
-                                onTextChange = { textToSpeak = it },
-                                selectedVoice = selectedVoice,
-                                isSpeaking = isSpeaking,
-                                accentColor = accentColor,
-                                onSelectVoice = { showVoiceSelector = true },
-                                onShare = {
-                                    shareAudio(
-                                        context = context,
-                                        text = textToSpeak.trim(),
-                                        voice = selectedVoice,
-                                        speechUtils = speechUtils,
-                                        onError = { error ->
-                                            validationMessage = error
-                                            showValidationDialog = true
-                                        },
-                                    )
-                                },
-                                onSpeak = {
-                                    if (isSpeaking) {
-                                        speechUtils.stopSpeaking()
-                                        isSpeaking = false
-                                    } else {
-                                        speakText()
-                                    }
-                                },
-                            )
-                        }
-                        val recognition: @Composable (Modifier) -> Unit = { cardModifier ->
-                            SpeechToTextCard(
-                                modifier = cardModifier,
-                                songMode = songMode,
-                                onSongModeChange = { songMode = it },
-                                isListening = isListening,
-                                partialTranscription = partialTranscription,
-                                selectedLanguage = selectedLanguage,
-                                accentColor = accentColor,
-                                onSelectLanguage = { showLanguageSelector = true },
-                                onListen = {
-                                    if (isListening) {
-                                        stopSpeechRecognition()
-                                    } else if (hasAudioPermission()) {
-                                        startSpeechRecognition()
-                                    } else {
-                                        permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                                    }
-                                },
-                            )
-                        }
-                        if (expanded) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                                synthesis(Modifier.weight(1f))
-                                recognition(Modifier.weight(1f))
-                            }
+            val synthesis: @Composable (Modifier) -> Unit = { cardModifier ->
+                TextToSpeechCard(
+                    modifier = cardModifier,
+                    textToSpeak = textToSpeak,
+                    onTextChange = { textToSpeak = it },
+                    selectedVoice = selectedVoice,
+                    isSpeaking = isSpeaking,
+                    accentColor = accentColor,
+                    onSelectVoice = { showVoiceSelector = true },
+                    onShare = {
+                        shareAudio(
+                            context = context,
+                            text = textToSpeak.trim(),
+                            voice = selectedVoice,
+                            speechUtils = speechUtils,
+                            onError = { error ->
+                                validationMessage = error
+                                showValidationDialog = true
+                            },
+                        )
+                    },
+                    onSpeak = {
+                        if (isSpeaking) {
+                            speechUtils.stopSpeaking()
+                            isSpeaking = false
                         } else {
-                            VoiceModeSelector(readAloud = readAloud) { selectReadAloud ->
-                                if (selectReadAloud && isListening) stopSpeechRecognition()
-                                if (!selectReadAloud && isSpeaking) {
-                                    speechUtils.stopSpeaking()
-                                    isSpeaking = false
-                                }
-                                readAloud = selectReadAloud
-                            }
-                            if (readAloud) synthesis(Modifier) else recognition(Modifier)
+                            speakText()
                         }
-
-                        if (transcriptionText.isNotEmpty() && (expanded || !readAloud)) {
-                            TranscriptionCard(
-                                transcriptionText = transcriptionText,
-                                accentColor = accentColor,
-                                showTranscription = showTranscription,
-                                onCopy = {
-                                    ClipboardUtils.copyToClipboard(
-                                        context = context,
-                                        text = transcriptionText,
-                                        label = resources.getString(R.string.label_transcribed_text),
-                                    )
-                                },
-                                onToggle = { showTranscription = !showTranscription },
+                    },
+                )
+            }
+            val recognition: @Composable (Modifier) -> Unit = { cardModifier ->
+                SpeechToTextCard(
+                    modifier = cardModifier,
+                    songMode = songMode,
+                    onSongModeChange = { songMode = it },
+                    isListening = isListening,
+                    partialTranscription = partialTranscription,
+                    selectedLanguage = selectedLanguage,
+                    accentColor = accentColor,
+                    onSelectLanguage = { showLanguageSelector = true },
+                    onListen = {
+                        if (isListening) {
+                            stopSpeechRecognition()
+                        } else if (hasAudioPermission()) {
+                            startSpeechRecognition()
+                        } else {
+                            permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                        }
+                    },
+                )
+            }
+            val transcript: @Composable () -> Unit = {
+                if (transcriptionText.isNotEmpty()) {
+                    TranscriptionCard(
+                        transcriptionText = transcriptionText,
+                        accentColor = accentColor,
+                        showTranscription = showTranscription,
+                        onCopy = {
+                            ClipboardUtils.copyToClipboard(
+                                context = context,
+                                text = transcriptionText,
+                                label = resources.getString(R.string.label_transcribed_text),
                             )
+                        },
+                        onToggle = { showTranscription = !showTranscription },
+                    )
+                }
+            }
+            if (expanded) {
+                Column(
+                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        synthesis(Modifier.weight(1f))
+                        recognition(Modifier.weight(1f))
+                    }
+                    transcript()
+                }
+            } else {
+                LaunchedEffect(modePager.settledPage) {
+                    if (modePager.settledPage == 1 && isListening) stopSpeechRecognition()
+                    if (modePager.settledPage == 0 && isSpeaking) {
+                        speechUtils.stopSpeaking()
+                        isSpeaking = false
+                    }
+                }
+                Column(modifier = Modifier.fillMaxSize().padding(top = 12.dp)) {
+                    VoiceModeSelector(
+                        readAloud = modePager.currentPage == 1,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    ) { readAloud ->
+                        coroutineScope.launch { modePager.animateScrollToPage(if (readAloud) 1 else 0) }
+                    }
+                    HorizontalPager(
+                        state = modePager,
+                        modifier = Modifier.fillMaxSize(),
+                        verticalAlignment = Alignment.Top,
+                    ) { page ->
+                        Column(
+                            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            if (page == 0) {
+                                recognition(Modifier)
+                                transcript()
+                            } else {
+                                synthesis(Modifier)
+                            }
                         }
                     }
                 }
@@ -400,7 +425,7 @@ fun VoiceScreen(
 }
 
 @Composable
-private fun VoiceModeSelector(readAloud: Boolean, onModeSelected: (Boolean) -> Unit) {
+private fun VoiceModeSelector(readAloud: Boolean, modifier: Modifier, onModeSelected: (Boolean) -> Unit) {
     val labels = listOf(R.string.speech_recognition_title, R.string.voice_title)
     val colors = SegmentedButtonDefaults.colors(
         activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -409,7 +434,7 @@ private fun VoiceModeSelector(readAloud: Boolean, onModeSelected: (Boolean) -> U
         inactiveContentColor = MaterialTheme.colorScheme.onSurface,
     )
     SingleChoiceSegmentedButtonRow(
-        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        modifier = modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
     ) {
         labels.forEachIndexed { index, label ->
             val isReadAloud = label == R.string.voice_title

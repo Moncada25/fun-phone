@@ -10,6 +10,17 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.performClick
 import com.bookverse.contacts.feature.tools.R
 import org.junit.Assert.assertEquals
@@ -20,6 +31,24 @@ import java.util.concurrent.atomic.AtomicInteger
 class VoiceScreenTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    @Test
+    fun swipingBetweenVoiceModesUpdatesTheSelectedChipAndVisibleTool() {
+        showContent {
+            Box(Modifier.widthIn(max = 500.dp)) { VoiceScreen(onBackClick = {}) }
+        }
+        val recognition = composeRule.onNode(isSelectable() and hasText(text(R.string.speech_recognition_title)))
+        val synthesis = composeRule.onNode(isSelectable() and hasText(text(R.string.voice_title)))
+        recognition.assertIsSelected()
+        val pager = composeRule.onNode(hasScrollToIndexAction())
+        pager.performTouchInput { swipeLeft() }
+        synthesis.assertIsSelected()
+        composeRule.onNodeWithText(text(R.string.select_voice)).assertIsDisplayed()
+        pager.performTouchInput { swipeRight() }
+        recognition.assertIsSelected()
+        composeRule.onNodeWithText(text(R.string.song_capture)).assertIsDisplayed()
+        synthesis.performClick().assertIsSelected()
+    }
 
     @Test
     fun textToSpeechCardKeepsVoiceAndPlaybackActionsAvailable() {
