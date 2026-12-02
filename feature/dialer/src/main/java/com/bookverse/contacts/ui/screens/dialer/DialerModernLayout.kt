@@ -25,10 +25,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Backspace
 import androidx.compose.material.icons.outlined.Call
@@ -42,7 +40,10 @@ import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -161,11 +162,12 @@ internal fun DialerModernKeypadSheet(
         modifier = modifier,
         contentAlignment = Alignment.BottomCenter,
     ) {
+        var expanded by rememberSaveable { mutableStateOf(true) }
         val density = LocalDensity.current
         val colorScheme = MaterialTheme.colorScheme
         val keyGap = if (maxHeight < 680.dp) 6.dp else 8.dp
         val contentWidth = min(maxWidth, SheetContentMaxWidth)
-        val fixedHeight = DialerHandleHeight + SheetTopPadding + NumberRowHeight + NumberRowGap + ActionRowGap +
+        val fixedHeight = SheetTopPadding + NumberRowHeight + NumberRowGap + ActionRowGap +
             SheetBottomPadding + keyGap * 3
         val minKeyHeight = max(MinKeyHeight, KeyContentHeight * density.fontScale)
         val keyHeight = (((maxHeight - bottomInset) * 0.66f - fixedHeight) / 5).coerceIn(
@@ -193,7 +195,7 @@ internal fun DialerModernKeypadSheet(
                         .fillMaxWidth()
                         .heightIn(max = maxSheetHeight)
                         .clip(RoundedCornerShape(topStart = AppChrome.sheetCorner, topEnd = AppChrome.sheetCorner))
-                        .verticalScroll(rememberScrollState())
+                        .dialerPanelScroll(expanded) { expanded = it }
                         .padding(
                             start = SheetHorizontalPadding,
                             end = SheetHorizontalPadding,
@@ -218,10 +220,9 @@ internal fun DialerModernKeypadSheet(
                         onDelete = onDelete,
                         onLongDelete = onLongDelete,
                     )
-                    Spacer(modifier = Modifier.height(NumberRowGap))
-                    CollapsibleDialerKeypad {
+                    CollapsibleDialerKeypad(expanded) {
                         NumberKeypad(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().padding(top = NumberRowGap),
                             onKeyPressed = onDigit,
                             onOneLongPress = onOneLongPress,
                             onNumberLongPress = onNumberLongPress,

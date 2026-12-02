@@ -23,10 +23,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Person
@@ -41,8 +39,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -133,15 +134,7 @@ internal fun DialerScreenLayout(
             DialerControlPanel(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .then(
-                        if (compactHeight) {
-                            Modifier
-                                .heightIn(max = availableHeight)
-                                .verticalScroll(rememberScrollState())
-                        } else {
-                            Modifier
-                        }
-                    ),
+                    .heightIn(max = availableHeight),
                 accentColor = accentColor,
                 accentBarStyle = accentBarStyle,
                 fontType = fontType,
@@ -306,6 +299,7 @@ private fun DialerControlPanel(
     keypadSpacing: androidx.compose.ui.unit.Dp,
 ) {
     val colorScheme = MaterialTheme.colorScheme
+    var expanded by rememberSaveable { mutableStateOf(true) }
     val isMinimal = accentBarStyle.chromePolicy.neutralControls
     val density = LocalDensity.current
     val dialerTextSize = if (keypadButtonSize != null) {
@@ -325,12 +319,14 @@ private fun DialerControlPanel(
         border = panelBorder,
     ) {
         Column(
-            modifier = Modifier.padding(
-                start = if (keypadButtonSize != null) 12.dp else 20.dp,
-                end = if (keypadButtonSize != null) 12.dp else 20.dp,
-                top = if (keypadButtonSize != null) 12.dp else 18.dp,
-                bottom = if (keypadButtonSize != null) 16.dp else 24.dp,
-            ),
+            modifier = Modifier
+                .dialerPanelScroll(expanded) { expanded = it }
+                .padding(
+                    start = if (keypadButtonSize != null) 12.dp else 20.dp,
+                    end = if (keypadButtonSize != null) 12.dp else 20.dp,
+                    top = if (keypadButtonSize != null) 12.dp else 18.dp,
+                    bottom = if (keypadButtonSize != null) 16.dp else 24.dp,
+                ),
             verticalArrangement = Arrangement.spacedBy(if (keypadButtonSize != null) 10.dp else 16.dp),
         ) {
             if (!numberContext.isEmpty || onCountryClick != null) {
@@ -408,7 +404,7 @@ private fun DialerControlPanel(
                 }
             }
 
-            CollapsibleDialerKeypad {
+            CollapsibleDialerKeypad(expanded) {
                 NumberKeypad(
                     modifier = Modifier.fillMaxWidth(),
                     onKeyPressed = onDigit,

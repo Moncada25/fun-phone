@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -92,23 +93,30 @@ class DialerScreenLayoutTest {
     }
 
     @Test
-    fun swipingTheHandleHidesAndRestoresDigitsWhileKeepingResultsAndCallAvailable() {
-        val number = "5550199"
-        showLayout(dialedNumber = number)
-        val collapse = composeRule.activity.getString(R.string.collapse_keypad)
-        val expand = composeRule.activity.getString(R.string.expand_keypad)
+    fun swipeFromDigitCollapsesAndSwipeFromCallRestoresKeypad() {
         val result = composeRule.activity.getString(R.string.add_contact)
+        val call = composeRule.onNodeWithText(composeRule.activity.getString(CoreUiR.string.call))
+        val digit = composeRule.onNodeWithText("2")
+        val pressed = AtomicReference<String>()
+        val called = AtomicBoolean(false)
 
-        composeRule.onNodeWithContentDescription(collapse).performTouchInput {
-            swipeDown(startY = 1f, endY = height - 1f)
+        for (style in listOf(AccentBarStyle.MINIMAL, AccentBarStyle.RETRO)) {
+            pressed.set(null)
+            showLayout(
+                dialedNumber = "5550199",
+                accentBarStyle = style,
+                onDigit = pressed::set,
+                onCall = { called.set(true) },
+            )
+            digit.performTouchInput { swipeDown(startY = centerY, endY = centerY + 80.dp.toPx()) }
+            digit.assertDoesNotExist()
+            assertEquals(null, pressed.get())
+            composeRule.onNodeWithText(result).assertIsDisplayed()
+            call.assertIsDisplayed().performTouchInput { swipeUp(startY = centerY, endY = centerY - 80.dp.toPx()) }
+            assertEquals(false, called.get())
+            digit.assertIsDisplayed().performTouchInput { click() }
+            assertEquals("2", pressed.get())
         }
-        composeRule.onNodeWithText("2").assertDoesNotExist()
-        composeRule.onNodeWithText(result).assertIsDisplayed()
-        composeRule.onNodeWithText(composeRule.activity.getString(CoreUiR.string.call)).assertIsDisplayed()
-        composeRule.onNodeWithContentDescription(expand).performTouchInput {
-            swipeUp(startY = height - 1f, endY = 1f)
-        }
-        composeRule.onNodeWithText("2").assertIsDisplayed()
     }
 
     @Test
@@ -209,6 +217,8 @@ class DialerScreenLayoutTest {
         filteredContacts: List<DialerContactSearchIndex> = emptyList(),
         onContactCall: (String) -> Unit = {},
         onAddContact: () -> Unit = {},
+        onCall: () -> Unit = {},
+        onDigit: (String) -> Unit = {},
         numberContext: DialerNumberContext = DialerNumberContext(),
         accentBarStyle: AccentBarStyle = AccentBarStyle.MINIMAL,
     ) {
@@ -235,11 +245,11 @@ class DialerScreenLayoutTest {
                     registerEditText = {},
                     onContactCall = onContactCall,
                     onAddContact = onAddContact,
-                    onCall = {},
+                    onCall = onCall,
                     onWhatsApp = {},
                     onDelete = {},
                     onLongDelete = {},
-                    onDigit = {},
+                    onDigit = onDigit,
                     onOneLongPress = {},
                     onNumberLongPress = {},
                     loadContactPhoto = { null },
