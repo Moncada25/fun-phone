@@ -20,6 +20,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Density
@@ -57,6 +59,25 @@ class DialerModernLayoutTest {
                 node.boundsInRoot.height >= minimumPixels,
             )
         }
+    }
+
+    @Test
+    fun swipeFromDigitCollapsesAndSwipeFromCallRestoresKeypad() {
+        val called = AtomicBoolean(false)
+        val pressed = AtomicReference<String>()
+        showSheet(dialedNumber = "5550199", onCall = { called.set(true) }, onDigit = pressed::set)
+
+        val digit = composeRule.onNodeWithText("2")
+        val delete = composeRule.onNodeWithContentDescription(composeRule.activity.getString(CoreUiR.string.delete))
+        val gap = digit.fetchSemanticsNode().boundsInRoot.top - delete.fetchSemanticsNode().boundsInRoot.bottom
+        assertTrue("Unexpected gap between number and keys", gap < with(composeRule.density) { 48.dp.toPx() })
+        digit.performTouchInput { swipeDown(startY = centerY, endY = centerY + 80.dp.toPx()) }
+        digit.assertDoesNotExist()
+        assertEquals(null, pressed.get())
+        composeRule.onNodeWithText(composeRule.activity.getString(CoreUiR.string.call))
+            .assertIsDisplayed().performTouchInput { swipeUp(startY = centerY, endY = centerY - 80.dp.toPx()) }
+        digit.assertIsDisplayed()
+        assertEquals(false, called.get())
     }
 
     @Test
@@ -252,6 +273,7 @@ class DialerModernLayoutTest {
     private fun showSheet(
         dialedNumber: String = "",
         onCall: () -> Unit = {},
+        onDigit: (String) -> Unit = {},
         onWhatsApp: () -> Unit = {},
         onDelete: () -> Unit = {},
         onLongDelete: () -> Unit = {},
@@ -284,7 +306,7 @@ class DialerModernLayoutTest {
                         onWhatsApp = onWhatsApp,
                         onDelete = onDelete,
                         onLongDelete = onLongDelete,
-                        onDigit = {},
+                        onDigit = onDigit,
                         onOneLongPress = {},
                         onNumberLongPress = {},
                         numberContext = numberContext,
