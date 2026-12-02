@@ -12,6 +12,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -49,8 +50,9 @@ import androidx.compose.material3.OutlinedButton
 import com.bookverse.contacts.feature.tools.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
-import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Tab
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -320,24 +322,13 @@ fun VoiceScreen(
                                 recognition(Modifier.weight(1f))
                             }
                         } else {
-                            PrimaryTabRow(selectedTabIndex = if (readAloud) 1 else 0) {
-                                Tab(
-                                    selected = !readAloud,
-                                    onClick = {
-                                        speechUtils.stopSpeaking()
-                                        isSpeaking = false
-                                        readAloud = false
-                                    },
-                                    text = { Text(stringResource(R.string.speech_recognition_title)) },
-                                )
-                                Tab(
-                                    selected = readAloud,
-                                    onClick = {
-                                        if (isListening) stopSpeechRecognition()
-                                        readAloud = true
-                                    },
-                                    text = { Text(stringResource(R.string.voice_title)) },
-                                )
+                            VoiceModeSelector(readAloud = readAloud) { selectReadAloud ->
+                                if (selectReadAloud && isListening) stopSpeechRecognition()
+                                if (!selectReadAloud && isSpeaking) {
+                                    speechUtils.stopSpeaking()
+                                    isSpeaking = false
+                                }
+                                readAloud = selectReadAloud
                             }
                             if (readAloud) synthesis(Modifier) else recognition(Modifier)
                         }
@@ -405,6 +396,32 @@ fun VoiceScreen(
             onButtonClick = { showPermissionDialog = false },
             onDismiss = { showPermissionDialog = false },
         )
+    }
+}
+
+@Composable
+private fun VoiceModeSelector(readAloud: Boolean, onModeSelected: (Boolean) -> Unit) {
+    val labels = listOf(R.string.speech_recognition_title, R.string.voice_title)
+    val colors = SegmentedButtonDefaults.colors(
+        activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+        activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        inactiveContainerColor = MaterialTheme.colorScheme.surface,
+        inactiveContentColor = MaterialTheme.colorScheme.onSurface,
+    )
+    SingleChoiceSegmentedButtonRow(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+    ) {
+        labels.forEachIndexed { index, label ->
+            val isReadAloud = label == R.string.voice_title
+            SegmentedButton(
+                selected = isReadAloud == readAloud,
+                onClick = { if (isReadAloud != readAloud) onModeSelected(isReadAloud) },
+                shape = SegmentedButtonDefaults.itemShape(index, labels.size),
+                colors = colors,
+            ) {
+                Text(stringResource(label), maxLines = 1, softWrap = false)
+            }
+        }
     }
 }
 
