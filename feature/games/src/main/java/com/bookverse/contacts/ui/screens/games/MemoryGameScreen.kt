@@ -8,8 +8,6 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -34,7 +32,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Help
@@ -47,7 +44,6 @@ import com.bookverse.contacts.feature.games.R
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -60,11 +56,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -104,6 +96,10 @@ import com.bookverse.contacts.ui.viewmodel.MemoryGameViewModel
 import com.bookverse.contacts.utils.VibrationUtils
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.RotateCcw
+import androidx.compose.ui.graphics.graphicsLayer
+import com.bookverse.contacts.ui.components.GameBoard
+import com.bookverse.contacts.ui.components.GameSurfaceDefaults
+import com.bookverse.contacts.ui.components.GameInfoChip
 
 private const val MEMORY_MIN_CARD_SIZE_DP = 48
 private const val MEMORY_GRID_SPACING_DP = 6
@@ -248,13 +244,11 @@ fun MemoryGameScreen(
                 onBackClick = ::exitGame,
                 scrollBehavior = scrollBehavior,
                 actions = {
-                    if (!anyDialogVisible && !showWinDialog) {
-                        IconAction(
-                            imageVector = Lucide.RotateCcw,
-                            contentDescription = stringResource(R.string.cd_restart_game),
-                            onClick = ::restartGame,
-                        )
-                    }
+                    IconAction(
+                        imageVector = Lucide.RotateCcw,
+                        contentDescription = stringResource(R.string.cd_restart_game),
+                        onClick = ::restartGame,
+                    )
                 },
             )
         },
@@ -272,7 +266,7 @@ fun MemoryGameScreen(
                         .fillMaxSize()
                         .padding(20.dp),
                     horizontalArrangement = Arrangement.spacedBy(24.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     MemoryBoardStage(
                         cards = cards,
@@ -280,9 +274,7 @@ fun MemoryGameScreen(
                         matchedPairs = matchedPairs,
                         totalPairs = totalPairs,
                         isBoardLocked = isBoardLocked,
-                        accentColor = accentColor,
                         animationSpeed = animationSpeed,
-                        themeLabel = selectedThemeLabel,
                         boardSizeLabel = selectedBoardSizeLabel,
                         wideLayout = true,
                         onCardClick = ::onCardClick,
@@ -291,11 +283,11 @@ fun MemoryGameScreen(
                             .fillMaxHeight(),
                     )
                     MemorySidePanel(
+                        themeLabel = selectedThemeLabel,
                         moves = moves,
                         bestMoves = bestMoves,
                         matchedPairs = matchedPairs,
                         totalPairs = totalPairs,
-                        accentColor = accentColor,
                         modifier = Modifier
                             .widthIn(min = 240.dp, max = 320.dp)
                             .fillMaxHeight()
@@ -306,11 +298,15 @@ fun MemoryGameScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .verticalScroll(rememberScrollState())
+                        .padding(GameSurfaceDefaults.ScreenPadding),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(GameSurfaceDefaults.SectionSpacing),
                 ) {
+                    GameInfoChip(
+                        label = stringResource(R.string.memory_style_label),
+                        value = selectedThemeLabel,
+                    )
                     MemoryStatsCard(
                         moves = moves,
                         bestMoves = bestMoves,
@@ -323,9 +319,7 @@ fun MemoryGameScreen(
                         matchedPairs = matchedPairs,
                         totalPairs = totalPairs,
                         isBoardLocked = isBoardLocked,
-                        accentColor = accentColor,
                         animationSpeed = animationSpeed,
-                        themeLabel = selectedThemeLabel,
                         boardSizeLabel = selectedBoardSizeLabel,
                         wideLayout = false,
                         onCardClick = ::onCardClick,
@@ -411,11 +405,11 @@ fun MemoryGameScreen(
 
 @Composable
 private fun MemorySidePanel(
+    themeLabel: String,
     moves: Int,
     bestMoves: Int,
     matchedPairs: Int,
     totalPairs: Int,
-    accentColor: Color,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -423,6 +417,10 @@ private fun MemorySidePanel(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        GameInfoChip(
+            label = stringResource(R.string.memory_style_label),
+            value = themeLabel,
+        )
         MemoryStatsCard(
             moves = moves,
             bestMoves = bestMoves,
@@ -432,7 +430,6 @@ private fun MemorySidePanel(
         MemoryProgressCard(
             matchedPairs = matchedPairs,
             totalPairs = totalPairs,
-            accentColor = accentColor,
         )
         MemoryRulesCard()
     }
@@ -473,9 +470,7 @@ private fun MemoryBoardStage(
     matchedPairs: Int,
     totalPairs: Int,
     isBoardLocked: Boolean,
-    accentColor: Color,
     animationSpeed: AnimationSpeed,
-    themeLabel: String,
     boardSizeLabel: String,
     wideLayout: Boolean,
     onCardClick: (MemoryCard) -> Unit,
@@ -489,9 +484,7 @@ private fun MemoryBoardStage(
         MemoryStageHeader(
             matchedPairs = matchedPairs,
             totalPairs = totalPairs,
-            themeLabel = themeLabel,
             boardSizeLabel = boardSizeLabel,
-            accentColor = accentColor,
         )
         MemoryBoard(
             cards = cards,
@@ -499,7 +492,6 @@ private fun MemoryBoardStage(
             matchedPairs = matchedPairs,
             totalPairs = totalPairs,
             isBoardLocked = isBoardLocked,
-            accentColor = accentColor,
             animationSpeed = animationSpeed,
             onCardClick = onCardClick,
             modifier = if (wideLayout) {
@@ -517,124 +509,62 @@ private fun MemoryBoardStage(
 private fun MemoryStageHeader(
     matchedPairs: Int,
     totalPairs: Int,
-    themeLabel: String,
     boardSizeLabel: String,
-    accentColor: Color,
 ) {
     val progress = if (totalPairs > 0) {
         (matchedPairs.toFloat() / totalPairs).coerceIn(0f, 1f)
     } else {
         0f
     }
+    val animatedProgress by animateFloatAsState(
+        targetValue = progress,
+        label = "memory_progress",
+    )
     val progressDescription = stringResource(
         R.string.memory_progress_description,
         matchedPairs,
         totalPairs,
     )
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 2.dp,
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.28f)),
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics {
+                contentDescription = progressDescription
+                liveRegion = LiveRegionMode.Polite
+            },
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-                .semantics {
-                    contentDescription = progressDescription
-                    liveRegion = LiveRegionMode.Polite
-                },
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.memory_stage_kicker),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = accentColor,
-                        letterSpacing = MaterialTheme.typography.labelSmall.letterSpacing,
-                    )
-                    Text(
-                        text = stringResource(R.string.memory_stage_title),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = accentColor.copy(alpha = 0.14f),
-                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.3f)),
-                ) {
-                    Text(
-                        text = stringResource(
-                            R.string.memory_pairs_value,
-                            matchedPairs,
-                            totalPairs,
-                        ),
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = accentColor,
-                    )
-                }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                MemoryStagePill(
-                    label = stringResource(R.string.memory_style_label),
-                    value = themeLabel,
-                    modifier = Modifier.weight(1f),
-                )
+            Row(modifier = Modifier.weight(1f)) {
                 MemoryStagePill(
                     label = stringResource(R.string.memory_board_size_short_label),
                     value = boardSizeLabel,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f, fill = false),
                 )
             }
-            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = stringResource(R.string.memory_progress_label),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = "${(progress * 100).toInt()}%",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = accentColor,
-                    )
-                }
-                LinearProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp)
-                        .clip(RoundedCornerShape(999.dp)),
-                    color = accentColor,
-                    trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
-                )
-            }
+            Text(
+                text = "${(progress * 100).toInt()}%",
+                style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
+        LinearProgressIndicator(
+            progress = { animatedProgress },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(6.dp)
+                .clip(CircleShape),
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            gapSize = 0.dp,
+            drawStopIndicator = {},
+        )
     }
 }
 
@@ -646,28 +576,25 @@ private fun MemoryStagePill(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
-        border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.11f),
-        ),
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = value,
                 style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -680,7 +607,6 @@ private fun MemoryStagePill(
 private fun MemoryProgressCard(
     matchedPairs: Int,
     totalPairs: Int,
-    accentColor: Color,
 ) {
     val progress = if (totalPairs > 0) {
         (matchedPairs.toFloat() / totalPairs).coerceIn(0f, 1f)
@@ -690,9 +616,8 @@ private fun MemoryProgressCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        color = accentColor.copy(alpha = 0.1f),
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.25f)),
+        shape = GameSurfaceDefaults.BoardShape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -706,8 +631,7 @@ private fun MemoryProgressCard(
                 Text(
                     text = stringResource(R.string.memory_progress_label),
                     style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
                     text = stringResource(
@@ -716,18 +640,20 @@ private fun MemoryProgressCard(
                         totalPairs,
                     ),
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = accentColor,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
             LinearProgressIndicator(
                 progress = { progress },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(999.dp)),
-                color = accentColor,
-                trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+                    .height(6.dp)
+                    .clip(CircleShape),
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                gapSize = 0.dp,
+                drawStopIndicator = {},
             )
         }
     }
@@ -737,12 +663,8 @@ private fun MemoryProgressCard(
 private fun MemoryRulesCard() {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
-        ),
+        shape = GameSurfaceDefaults.BoardShape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -751,13 +673,12 @@ private fun MemoryRulesCard() {
             Text(
                 text = stringResource(R.string.memory_rules_label),
                 style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
                 text = stringResource(R.string.memory_instructions_text),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 5,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -772,7 +693,6 @@ private fun MemoryBoard(
     matchedPairs: Int,
     totalPairs: Int,
     isBoardLocked: Boolean,
-    accentColor: Color,
     animationSpeed: AnimationSpeed,
     onCardClick: (MemoryCard) -> Unit,
     modifier: Modifier = Modifier,
@@ -787,8 +707,6 @@ private fun MemoryBoard(
         matchedPairs,
         totalPairs,
     )
-    val boardShape = RoundedCornerShape(28.dp)
-    val neutralDecorationColor = MaterialTheme.colorScheme.onSurface
 
     BoxWithConstraints(modifier = modifier) {
         val availableBoardSize = if (maxHeight != Dp.Infinity) {
@@ -803,7 +721,7 @@ private fun MemoryBoard(
                 .horizontalScroll(rememberScrollState()),
             contentAlignment = Alignment.Center,
         ) {
-            Surface(
+            GameBoard(
                 modifier = Modifier
                     .width(boardWidth)
                     .aspectRatio(1f)
@@ -811,66 +729,23 @@ private fun MemoryBoard(
                         contentDescription = boardDescription
                         liveRegion = LiveRegionMode.Polite
                     },
-                shape = boardShape,
-                color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 3.dp,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                contentPadding = MEMORY_BOARD_PADDING_DP.dp,
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    MaterialTheme.colorScheme.surface,
-                                    MaterialTheme.colorScheme.background,
-                                ),
-                            ),
-                        ),
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(boardSize.columns),
+                    modifier = Modifier.fillMaxSize(),
+                    userScrollEnabled = false,
+                    horizontalArrangement = Arrangement.spacedBy(MEMORY_GRID_SPACING_DP.dp),
+                    verticalArrangement = Arrangement.spacedBy(MEMORY_GRID_SPACING_DP.dp),
                 ) {
-                    Canvas(modifier = Modifier.fillMaxSize()) {
-                        val gridColor = neutralDecorationColor.copy(alpha = 0.055f)
-                        val gridStep = size.minDimension / 8f
-                        for (index in 1..7) {
-                            val position = gridStep * index
-                            drawLine(
-                                color = gridColor,
-                                start = Offset(position, 0f),
-                                end = Offset(position, size.height),
-                                strokeWidth = 1f,
-                            )
-                            drawLine(
-                                color = gridColor,
-                                start = Offset(0f, position),
-                                end = Offset(size.width, position),
-                                strokeWidth = 1f,
-                            )
-                        }
-                        drawCircle(
-                            color = neutralDecorationColor.copy(alpha = 0.045f),
-                            radius = size.minDimension * 0.34f,
-                            center = Offset(size.width / 2f, size.height / 2f),
+                    items(cards, key = { it.id }) { card ->
+                        MemoryCardView(
+                            card = card,
+                            onClick = { onCardClick(card) },
+                            animationSpeed = animationSpeed,
+                            boardSize = boardSize,
+                            enabled = !isBoardLocked,
                         )
-                    }
-                    LazyVerticalGrid(
-                        columns = GridCells.Fixed(boardSize.columns),
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(12.dp),
-                        userScrollEnabled = false,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        items(cards, key = { it.id }) { card ->
-                            MemoryCardView(
-                                card = card,
-                                onClick = { onCardClick(card) },
-                                accentColor = accentColor,
-                                animationSpeed = animationSpeed,
-                                boardSize = boardSize,
-                                enabled = !isBoardLocked,
-                            )
-                        }
                     }
                 }
             }
@@ -882,7 +757,6 @@ private fun MemoryBoard(
 private fun MemoryCardView(
     card: MemoryCard,
     onClick: () -> Unit,
-    accentColor: Color,
     animationSpeed: AnimationSpeed,
     boardSize: BoardSize,
     enabled: Boolean,
@@ -895,7 +769,7 @@ private fun MemoryCardView(
     )
     val scale by animateFloatAsState(
         targetValue = when (card.state) {
-            CardState.HIDDEN -> 0.97f
+            CardState.HIDDEN -> 1f
             CardState.VISIBLE -> 1f
             CardState.MATCHED -> 0.94f
         },
@@ -912,31 +786,32 @@ private fun MemoryCardView(
         CardState.VISIBLE -> stringResource(R.string.memory_card_revealed_description, card.name)
         CardState.MATCHED -> stringResource(R.string.memory_card_matched_description, card.name)
     }
-    val cardShape = RoundedCornerShape(16.dp)
-    val borderColor = when (card.state) {
-        CardState.HIDDEN -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.24f)
-        CardState.VISIBLE -> accentColor.copy(alpha = 0.82f)
-        CardState.MATCHED -> accentColor
-    }
-    val cardColor = when (card.state) {
-        CardState.HIDDEN -> MaterialTheme.colorScheme.surface
-        CardState.VISIBLE -> MaterialTheme.colorScheme.surface
-        CardState.MATCHED -> accentColor.copy(alpha = 0.16f)
+    val cardColor = when {
+        rotation <= 90f -> MaterialTheme.colorScheme.primaryContainer
+        card.state == CardState.MATCHED -> GameSurfaceDefaults.slotColor
+        else -> GameSurfaceDefaults.tileColor
     }
     val textStyle = when (boardSize) {
-        BoardSize.SMALL -> MaterialTheme.typography.displayLarge
+        BoardSize.SMALL -> MaterialTheme.typography.displayMedium
         BoardSize.LARGE -> MaterialTheme.typography.headlineLarge
     }
     val backIconSize = when (boardSize) {
-        BoardSize.SMALL -> 44.dp
-        BoardSize.LARGE -> 28.dp
+        BoardSize.SMALL -> 28.dp
+        BoardSize.LARGE -> 20.dp
     }
 
-    Surface(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(1f)
-            .scale(scale)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+                rotationY = rotation
+                cameraDistance = 12f * density
+            }
+            .clip(GameSurfaceDefaults.CellShape)
+            .background(cardColor)
             .clickable(
                 enabled = enabled && card.state == CardState.HIDDEN,
                 role = Role.Button,
@@ -947,92 +822,21 @@ private fun MemoryCardView(
                 contentDescription = cardDescription
                 stateDescription = cardStateLabel
             },
-        shape = cardShape,
-        color = cardColor,
-        tonalElevation = if (card.state == CardState.MATCHED) 2.dp else 4.dp,
-        border = BorderStroke(
-            width = if (card.state == CardState.MATCHED) 2.dp else 1.dp,
-            color = borderColor,
-        ),
-    ) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (rotation <= 90f) {
-                MemoryCardBack(
-                    rotation = rotation,
-                    accentColor = accentColor,
-                    iconSize = backIconSize,
-                )
-            } else {
-                MemoryCardFront(
-                    name = card.name,
-                    rotation = rotation - 180f,
-                    textStyle = textStyle,
-                    accentColor = accentColor,
-                    matched = card.state == CardState.MATCHED,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun MemoryCardBack(
-    rotation: Float,
-    accentColor: Color,
-    iconSize: Dp,
-) {
-    val colors = MaterialTheme.colorScheme
-    val neutralDecorationColor = colors.onSurface
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .rotate(rotation)
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(
-                        colors.primaryContainer,
-                        colors.surface,
-                    ),
-                ),
-            ),
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val lineColor = neutralDecorationColor.copy(alpha = 0.11f)
-            val step = size.minDimension / 4f
-            for (index in -4..4) {
-                val offset = index * step
-                drawLine(
-                    color = lineColor,
-                    start = Offset(offset, 0f),
-                    end = Offset(offset + size.height, size.height),
-                    strokeWidth = 1f,
-                )
-                drawLine(
-                    color = lineColor,
-                    start = Offset(size.width - offset, 0f),
-                    end = Offset(size.width - offset - size.height, size.height),
-                    strokeWidth = 1f,
-                )
-            }
-        }
-        Surface(
-            modifier = Modifier.size(iconSize),
-            shape = CircleShape,
-            color = accentColor.copy(alpha = 0.16f),
-            border = BorderStroke(1.dp, accentColor.copy(alpha = 0.7f)),
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.Help,
-                    contentDescription = null,
-                    tint = accentColor,
-                    modifier = Modifier.size(iconSize * 0.56f),
-                )
-            }
+        if (rotation <= 90f) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.Help,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f),
+                modifier = Modifier.size(backIconSize),
+            )
+        } else {
+            MemoryCardFront(
+                name = card.name,
+                textStyle = textStyle,
+                matched = card.state == CardState.MATCHED,
+            )
         }
     }
 }
@@ -1040,15 +844,13 @@ private fun MemoryCardBack(
 @Composable
 private fun MemoryCardFront(
     name: String,
-    rotation: Float,
     textStyle: androidx.compose.ui.text.TextStyle,
-    accentColor: Color,
     matched: Boolean,
 ) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .rotate(rotation)
+            .graphicsLayer { rotationY = 180f }
             .padding(6.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -1056,24 +858,23 @@ private fun MemoryCardFront(
             text = name,
             style = textStyle,
             textAlign = TextAlign.Center,
-            color = accentColor,
+            modifier = Modifier.graphicsLayer { alpha = if (matched) 0.55f else 1f },
         )
         if (matched) {
-            Surface(
+            Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .size(24.dp),
-                shape = CircleShape,
-                color = accentColor,
+                    .size(20.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary),
+                contentAlignment = Alignment.Center,
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Default.Check,
-                        contentDescription = null,
-                        tint = contentColorFor(accentColor),
-                        modifier = Modifier.size(15.dp),
-                    )
-                }
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(13.dp),
+                )
             }
         }
     }

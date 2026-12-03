@@ -29,6 +29,7 @@
     <string name="qr_history_load_error">Could not load QR history.</string>
     <string name="qr_history_operation_error">Could not update QR history.</string>
     <string name="qr_history_title">QR History</string>
+    <string name="qr_history_search">Search history</string>
     <string name="qr_history_empty">You don\'t have any QRs in the history yet</string>
     <string name="qr_history_clear">Clear history</string>
     <string name="qr_history_clear_title">Clear all history</string>

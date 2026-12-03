@@ -5,22 +5,18 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.feature.games.R
@@ -64,6 +60,12 @@ import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.RotateCcw
 import kotlin.math.abs
 import kotlin.random.Random
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.material3.ColorScheme
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import com.bookverse.contacts.ui.components.GameBoard
+import com.bookverse.contacts.ui.components.GameSurfaceDefaults
 
 @OptIn(ExperimentalMaterial3Api::class)
 @SuppressLint("UnusedBoxWithConstraintsScope")
@@ -73,7 +75,6 @@ fun Game2048Screen(
     gameStatsRepository: GameStatsRepository,
 ) {
     val backgroundColor = MaterialTheme.colorScheme.background
-    val textColor = MaterialTheme.colorScheme.onBackground
     val gameSession = rememberGameSessionRecorder(GameId.GAME_2048, gameStatsRepository)
     val stats by gameStatsRepository.stats.collectAsStateWithLifecycle(
         initialValue = GameStatsSnapshot(),
@@ -286,9 +287,10 @@ fun Game2048Screen(
                 .fillMaxSize()
                 .background(backgroundColor)
                 .padding(padding)
+                .padding(GameSurfaceDefaults.ScreenPadding)
                 .blur(blurRadius),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.spacedBy(GameSurfaceDefaults.SectionSpacing)
         ) {
             ScoreCard(
                 entries = listOf(
@@ -301,43 +303,29 @@ fun Game2048Screen(
                         value = highScore.toString()
                     )
                 ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 16.dp)
+                modifier = Modifier.fillMaxWidth()
             )
 
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center
+            val colorScheme = MaterialTheme.colorScheme
+            val slotColor = GameSurfaceDefaults.slotColor
+            GameBoard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1f)
             ) {
                 @Suppress("COMPOSE_APPLIER_CALL_MISMATCH")
-                BoxWithConstraints(
-                    modifier = Modifier
-                        .fillMaxWidth(0.9f)
-                        .aspectRatio(1f)
-                        .background(
-                            color = Color.Transparent,
-                            shape = RoundedCornerShape(16.dp)
-                        )
-                        .border(
-                            width = 2.dp,
-                            color = textColor.copy(alpha = 0.2f),
-                            shape = RoundedCornerShape(16.dp)
-                        )
-                ) {
-                    val cellSpacing = 8.dp
-                    val gridPadding = 8.dp
-                    val tileSize: Dp =
-                        (maxWidth - gridPadding * 2 - cellSpacing * (size - 1)) / size
+                BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                    val cellSpacing = GameSurfaceDefaults.CellSpacing
+                    val tileSize: Dp = (maxWidth - cellSpacing * (size - 1)) / size
                     val animSpec =
                         tween<Dp>(durationMillis = 140, easing = LinearOutSlowInEasing)
                     val density = LocalDensity.current
                     val threshold = with(density) { 24.dp.toPx() }
+                    val tileShape = GameSurfaceDefaults.CellShape
 
                     Box(
                         modifier = Modifier
                             .matchParentSize()
-                            .padding(gridPadding)
                             .pointerInput(values) {
                                 var dx = 0f
                                 var dy = 0f
@@ -358,8 +346,6 @@ fun Game2048Screen(
                                 )
                             }
                     ) {
-                        val tileShape = RoundedCornerShape(12.dp)
-
                         Column(
                             modifier = Modifier.matchParentSize(),
                             verticalArrangement = Arrangement.spacedBy(cellSpacing),
@@ -376,7 +362,7 @@ fun Game2048Screen(
                                             modifier = Modifier
                                                 .size(tileSize)
                                                 .clip(tileShape)
-                                                .background(Color(0xFFCDC1B4).copy(alpha = 0.8f))
+                                                .background(slotColor)
                                         )
                                     }
                                 }
@@ -395,8 +381,8 @@ fun Game2048Screen(
 
                         tiles.forEach { t ->
                             key(t.id) {
-                                val xTarget = gridPadding + (tileSize + cellSpacing) * t.col
-                                val yTarget = gridPadding + (tileSize + cellSpacing) * t.row
+                                val xTarget = (tileSize + cellSpacing) * t.col
+                                val yTarget = (tileSize + cellSpacing) * t.row
                                 val animX by androidx.compose.animation.core.animateDpAsState(
                                     xTarget,
                                     animSpec,
@@ -407,29 +393,39 @@ fun Game2048Screen(
                                     animSpec,
                                     label = "y"
                                 )
-                                    Box(
-                                        modifier = Modifier
+                                val (tileBackground, tileContent) = remember(t.value, colorScheme) {
+                                    tileColors(t.value, colorScheme)
+                                }
+                                val animatedBackground by animateColorAsState(
+                                    targetValue = tileBackground,
+                                    label = "tile_background"
+                                )
+                                Box(
+                                    modifier = Modifier
                                         .offset {
                                             IntOffset(
-                                                x = (animX - gridPadding).roundToPx(),
-                                                y = (animY - gridPadding).roundToPx(),
+                                                x = animX.roundToPx(),
+                                                y = animY.roundToPx(),
                                             )
                                         }
                                         .size(tileSize)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(tileBgColor(t.value)),
+                                        .clip(tileShape)
+                                        .background(animatedBackground),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     val base = when {
-                                        t.value < 128 -> tileSize.value * 0.42f
-                                        t.value < 1024 -> tileSize.value * 0.36f
-                                        else -> tileSize.value * 0.30f
+                                        t.value < 128 -> tileSize.value * 0.40f
+                                        t.value < 1024 -> tileSize.value * 0.34f
+                                        else -> tileSize.value * 0.28f
                                     }
                                     Text(
                                         text = t.value.toString(),
-                                        color = tileTextColor(t.value),
-                                        fontWeight = FontWeight.ExtraBold,
+                                        color = tileContent,
+                                        fontWeight = FontWeight.SemiBold,
                                         fontSize = base.sp,
+                                        style = MaterialTheme.typography.headlineLarge.copy(
+                                            fontFeatureSettings = "tnum"
+                                        ),
                                         textAlign = TextAlign.Center
                                     )
                                 }
@@ -438,8 +434,6 @@ fun Game2048Screen(
                     }
                 }
             }
-
-            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 
@@ -470,22 +464,29 @@ private enum class Dir { UP, DOWN, LEFT, RIGHT }
 
 private data class TileItem(val id: Long, val value: Int, val row: Int, val col: Int)
 
-private fun tileBgColor(value: Int): Color = when (value) {
-    2 -> Color(0xFFEEE4DA)
-    4 -> Color(0xFFEDE0C8)
-    8 -> Color(0xFFF2B179)
-    16 -> Color(0xFFF59563)
-    32 -> Color(0xFFF67C5F)
-    64 -> Color(0xFFF65E3B)
-    128 -> Color(0xFFEDCF72)
-    256 -> Color(0xFFEDCC61)
-    512 -> Color(0xFFEDC850)
-    1024 -> Color(0xFFEDC53F)
-    2048 -> Color(0xFFEDC22E)
-    else -> Color(0xFF3C3A32)
+private fun tileColors(value: Int, scheme: ColorScheme): Pair<Color, Color> {
+    val level = (31 - Integer.numberOfLeadingZeros(value.coerceAtLeast(2))).coerceIn(1, 11)
+    val progress = (level - 1) / 10f
+    val background = when {
+        progress < 0.4f -> lerp(
+            scheme.surfaceContainerHighest,
+            scheme.primaryContainer,
+            progress / 0.4f,
+        )
+        progress < 0.8f -> lerp(
+            scheme.primaryContainer,
+            scheme.primary,
+            (progress - 0.4f) / 0.4f,
+        )
+        else -> scheme.primary
+    }
+    val content = listOf(scheme.onSurface, scheme.onPrimaryContainer, scheme.onPrimary)
+        .maxBy { contrastRatio(it, background) }
+    return background to content
 }
 
-private fun tileTextColor(value: Int): Color = when (value) {
-    2, 4 -> Color(0xFF776E65)
-    else -> Color.White
+private fun contrastRatio(first: Color, second: Color): Float {
+    val a = first.luminance() + 0.05f
+    val b = second.luminance() + 0.05f
+    return if (a > b) a / b else b / a
 }

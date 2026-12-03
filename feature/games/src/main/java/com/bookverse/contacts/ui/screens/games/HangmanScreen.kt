@@ -6,7 +6,6 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -88,7 +87,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bookverse.contacts.data.hangman.HangmanWords
@@ -121,6 +119,11 @@ import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.RotateCcw
 import java.util.Locale
 import kotlin.math.max
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.shape.CircleShape
+import com.bookverse.contacts.ui.components.GameBoard
+import com.bookverse.contacts.ui.components.GameSurfaceDefaults
+import com.bookverse.contacts.ui.components.GameInfoChip
 
 private const val HANGMAN_KEY_SIZE_DP = 48
 private const val HANGMAN_KEY_SPACING_DP = 4
@@ -272,13 +275,12 @@ fun HangmanScreen(
                 onBackClick = ::exitGame,
                 scrollBehavior = scrollBehavior,
                 actions = {
-                    if (targetWord.isNotEmpty() && !anyDialogVisible && !showResultDialog) {
-                        IconAction(
-                            imageVector = Lucide.RotateCcw,
-                            contentDescription = stringResource(R.string.cd_restart_game),
-                            onClick = ::resetRound,
-                        )
-                    }
+                    IconAction(
+                        imageVector = Lucide.RotateCcw,
+                        contentDescription = stringResource(R.string.cd_restart_game),
+                        onClick = ::resetRound,
+                        enabled = targetWord.isNotEmpty(),
+                    )
                 },
             )
         },
@@ -311,9 +313,9 @@ fun HangmanScreen(
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         if (selectedCategory.isNotEmpty()) {
-                            HangmanCategoryBadge(
-                                category = selectedCategoryLabel,
-                                accentColor = accentColor,
+                            GameInfoChip(
+                                label = stringResource(R.string.hangman_category_label),
+                                value = selectedCategoryLabel,
                             )
                         }
                         HangmanStatsCard(
@@ -324,7 +326,6 @@ fun HangmanScreen(
                             targetWord = targetWord,
                             guessedLetters = guessedLetters,
                             selectedLocale = selectedLocale,
-                            accentColor = accentColor,
                             animationSpeed = animationSpeed,
                         )
                         HangmanKeyboardPanel(
@@ -335,14 +336,12 @@ fun HangmanScreen(
                             isLost = isLost,
                             isHardMode = isHardMode,
                             selectedLocale = selectedLocale,
-                            accentColor = accentColor,
                             animationSpeed = animationSpeed,
                             onLetterClick = ::submitLetter,
                         )
                         HangmanGuessFeedback(
                             feedback = guessFeedback,
                             outcome = lastGuessOutcome,
-                            accentColor = accentColor,
                         )
                     }
                 }
@@ -351,14 +350,14 @@ fun HangmanScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .padding(GameSurfaceDefaults.ScreenPadding),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(GameSurfaceDefaults.SectionSpacing),
                 ) {
                     if (selectedCategory.isNotEmpty()) {
-                        HangmanCategoryBadge(
-                            category = selectedCategoryLabel,
-                            accentColor = accentColor,
+                        GameInfoChip(
+                            label = stringResource(R.string.hangman_category_label),
+                            value = selectedCategoryLabel,
                         )
                     }
                     HangmanStatsCard(
@@ -375,7 +374,6 @@ fun HangmanScreen(
                         targetWord = targetWord,
                         guessedLetters = guessedLetters,
                         selectedLocale = selectedLocale,
-                        accentColor = accentColor,
                         animationSpeed = animationSpeed,
                     )
                     HangmanKeyboardPanel(
@@ -386,14 +384,12 @@ fun HangmanScreen(
                         isLost = isLost,
                         isHardMode = isHardMode,
                         selectedLocale = selectedLocale,
-                        accentColor = accentColor,
                         animationSpeed = animationSpeed,
                         onLetterClick = ::submitLetter,
                     )
                     HangmanGuessFeedback(
                         feedback = guessFeedback,
                         outcome = lastGuessOutcome,
-                        accentColor = accentColor,
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                 }
@@ -561,42 +557,6 @@ private fun HangmanStatsCard(
 }
 
 @Composable
-private fun HangmanCategoryBadge(
-    category: String,
-    accentColor: Color,
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = accentColor.copy(alpha = 0.12f),
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.28f)),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(R.string.hangman_category_label),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = category,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = accentColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-        }
-    }
-}
-
-@Composable
 private fun HangmanBoardPanel(
     mistakes: Int,
     animationSpeed: AnimationSpeed,
@@ -619,29 +579,19 @@ private fun HangmanBoardPanel(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Surface(
+        GameBoard(
             modifier = Modifier
                 .fillMaxWidth()
                 .widthIn(max = 380.dp)
                 .aspectRatio(1f)
                 .semantics { contentDescription = drawingDescription },
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 3.dp,
-            border = BorderStroke(1.dp, accentColor.copy(alpha = 0.18f)),
+            contentPadding = 24.dp,
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(20.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                HangmanDrawing(
-                    mistakes = animatedMistakes,
-                    modifier = Modifier.fillMaxSize(),
-                    color = accentColor,
-                )
-            }
+            HangmanDrawing(
+                mistakes = animatedMistakes,
+                modifier = Modifier.fillMaxSize(),
+                color = accentColor,
+            )
         }
         HangmanAttemptMeter(
             mistakes = mistakes,
@@ -684,7 +634,7 @@ private fun HangmanAttemptMeter(
             Text(
                 text = stringResource(R.string.hangman_attempts_label),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
                 text = stringResource(
@@ -705,13 +655,13 @@ private fun HangmanAttemptMeter(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .height(8.dp)
-                        .clip(RoundedCornerShape(999.dp))
+                        .height(6.dp)
+                        .clip(CircleShape)
                         .background(
                             if (index < remainingAttempts) {
                                 remainingColor
                             } else {
-                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+                                MaterialTheme.colorScheme.surfaceContainerHigh
                             },
                         ),
                 )
@@ -725,7 +675,6 @@ private fun HangmanWordPanel(
     targetWord: String,
     guessedLetters: Set<Char>,
     selectedLocale: Locale,
-    accentColor: Color,
     animationSpeed: AnimationSpeed,
 ) {
     val maskedWord = targetWord.map { letter ->
@@ -740,53 +689,41 @@ private fun HangmanWordPanel(
         maskedWord.ifEmpty { "—" },
     )
 
-    Surface(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(
-            1.dp,
-            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
-        ),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+        Text(
+            text = stringResource(R.string.hangman_word_label),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .semantics { contentDescription = wordDescription },
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = stringResource(R.string.hangman_word_label),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .semantics { contentDescription = wordDescription },
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (targetWord.isEmpty()) {
-                    Text(
-                        text = "—",
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
-                    )
-                } else {
-                    targetWord.forEachIndexed { index, letter ->
-                        if (letter.isWhitespace()) {
-                            Spacer(modifier = Modifier.width(12.dp))
-                        } else {
-                            HangmanLetterTile(
-                                letter = letter,
-                                revealed = letter.lowercaseChar() in guessedLetters,
-                                selectedLocale = selectedLocale,
-                                accentColor = accentColor,
-                                animationSpeed = animationSpeed,
-                                index = index,
-                            )
-                        }
+            if (targetWord.isEmpty()) {
+                Text(
+                    text = "—",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                targetWord.forEachIndexed { index, letter ->
+                    if (letter.isWhitespace()) {
+                        Spacer(modifier = Modifier.width(12.dp))
+                    } else {
+                        HangmanLetterTile(
+                            letter = letter,
+                            revealed = letter.lowercaseChar() in guessedLetters,
+                            selectedLocale = selectedLocale,
+                            animationSpeed = animationSpeed,
+                            index = index,
+                        )
                     }
                 }
             }
@@ -799,7 +736,6 @@ private fun HangmanLetterTile(
     letter: Char,
     revealed: Boolean,
     selectedLocale: Locale,
-    accentColor: Color,
     animationSpeed: AnimationSpeed,
     index: Int,
 ) {
@@ -808,36 +744,37 @@ private fun HangmanLetterTile(
         animationSpec = hangmanFloatAnimationSpec(animationSpeed),
         label = "hangman_letter_$index",
     )
-    val shape = RoundedCornerShape(14.dp)
-    Surface(
+    val tileColor by animateColorAsState(
+        targetValue = if (revealed) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            GameSurfaceDefaults.slotColor
+        },
+        label = "hangman_tile_$index",
+    )
+    Box(
         modifier = Modifier
-            .size(width = 42.dp, height = 52.dp)
-            .scale(scale),
-        shape = shape,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(
-            width = 1.5.dp,
-            color = if (revealed) {
-                accentColor.copy(alpha = 0.9f)
-            } else {
-                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
-            },
-        ),
+            .size(width = 40.dp, height = 50.dp)
+            .scale(scale)
+            .clip(RoundedCornerShape(12.dp))
+            .background(tileColor),
+        contentAlignment = Alignment.Center,
     ) {
-        Box(contentAlignment = Alignment.Center) {
+        if (revealed) {
             Text(
-                text = if (revealed) {
-                    letter.toString().uppercase(selectedLocale)
-                } else {
-                    "_"
-                },
+                text = letter.toString().uppercase(selectedLocale),
                 style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = if (revealed) {
-                    accentColor
-                } else {
-                    MaterialTheme.colorScheme.onSurface
-                },
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        } else {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 10.dp)
+                    .size(width = 16.dp, height = 2.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.outline),
             )
         }
     }
@@ -852,70 +789,57 @@ private fun HangmanKeyboardPanel(
     isLost: Boolean,
     isHardMode: Boolean,
     selectedLocale: Locale,
-    accentColor: Color,
     animationSpeed: AnimationSpeed,
     onLetterClick: (Char) -> Unit,
 ) {
     val letters = remember { HANGMAN_ALPHABET }
 
-    Surface(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(
-            1.dp,
-            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
-        ),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.hangman_keyboard_label),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
+        Text(
+            text = stringResource(R.string.hangman_keyboard_label),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val columns = max(
+                1,
+                ((maxWidth.value + HANGMAN_KEY_SPACING_DP) /
+                    (HANGMAN_KEY_SIZE_DP + HANGMAN_KEY_SPACING_DP)).toInt(),
             )
-            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                val columns = max(
-                    1,
-                    ((maxWidth.value + HANGMAN_KEY_SPACING_DP) /
-                        (HANGMAN_KEY_SIZE_DP + HANGMAN_KEY_SPACING_DP)).toInt(),
-                )
-                val rows = (letters.size + columns - 1) / columns
-                val gridHeight = (
-                    rows * HANGMAN_KEY_SIZE_DP +
-                        (rows - 1) * HANGMAN_KEY_SPACING_DP
-                    ).dp
+            val rows = (letters.size + columns - 1) / columns
+            val gridHeight = (
+                rows * HANGMAN_KEY_SIZE_DP +
+                    (rows - 1) * HANGMAN_KEY_SPACING_DP
+                ).dp
 
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(columns),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(gridHeight),
-                    contentPadding = PaddingValues(0.dp),
-                    horizontalArrangement = Arrangement.spacedBy(HANGMAN_KEY_SPACING_DP.dp),
-                    verticalArrangement = Arrangement.spacedBy(HANGMAN_KEY_SPACING_DP.dp),
-                    userScrollEnabled = false,
-                ) {
-                    items(
-                        items = letters,
-                        key = { letter -> letter.code },
-                    ) { letter ->
-                        HangmanKeyboardKey(
-                            letter = letter,
-                            targetWord = targetWord,
-                            guessedLetters = guessedLetters,
-                            showUsedState = !isHardMode,
-                            enabled = hasStarted && !isWon && !isLost &&
-                                (letter !in guessedLetters || isHardMode),
-                            selectedLocale = selectedLocale,
-                            accentColor = accentColor,
-                            animationSpeed = animationSpeed,
-                            onClick = { onLetterClick(letter) },
-                        )
-                    }
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(columns),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(gridHeight),
+                contentPadding = PaddingValues(0.dp),
+                horizontalArrangement = Arrangement.spacedBy(HANGMAN_KEY_SPACING_DP.dp),
+                verticalArrangement = Arrangement.spacedBy(HANGMAN_KEY_SPACING_DP.dp),
+                userScrollEnabled = false,
+            ) {
+                items(
+                    items = letters,
+                    key = { letter -> letter.code },
+                ) { letter ->
+                    HangmanKeyboardKey(
+                        letter = letter,
+                        targetWord = targetWord,
+                        guessedLetters = guessedLetters,
+                        showUsedState = !isHardMode,
+                        enabled = hasStarted && !isWon && !isLost &&
+                            (letter !in guessedLetters || isHardMode),
+                        selectedLocale = selectedLocale,
+                        animationSpeed = animationSpeed,
+                        onClick = { onLetterClick(letter) },
+                    )
                 }
             }
         }
@@ -930,7 +854,6 @@ private fun HangmanKeyboardKey(
     showUsedState: Boolean,
     enabled: Boolean,
     selectedLocale: Locale,
-    accentColor: Color,
     animationSpeed: AnimationSpeed,
     onClick: () -> Unit,
 ) {
@@ -961,19 +884,14 @@ private fun HangmanKeyboardKey(
         label = "hangman_key_$letter",
     )
     val keyColor = when {
-        isCorrect -> accentColor.copy(alpha = 0.16f)
+        isCorrect -> MaterialTheme.colorScheme.primaryContainer
         isIncorrect -> MaterialTheme.colorScheme.errorContainer
-        else -> MaterialTheme.colorScheme.surface
+        else -> MaterialTheme.colorScheme.surfaceContainerHigh
     }
     val contentColor = when {
-        isCorrect -> accentColor
-        isIncorrect -> MaterialTheme.colorScheme.error
+        isCorrect -> MaterialTheme.colorScheme.onPrimaryContainer
+        isIncorrect -> MaterialTheme.colorScheme.onErrorContainer
         else -> MaterialTheme.colorScheme.onSurface
-    }
-    val borderColor = when {
-        isCorrect -> accentColor.copy(alpha = 0.55f)
-        isIncorrect -> MaterialTheme.colorScheme.error.copy(alpha = 0.55f)
-        else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f)
     }
 
     Surface(
@@ -992,10 +910,9 @@ private fun HangmanKeyboardKey(
                 enabled = enabled,
                 onClick = onClick,
             ),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(12.dp),
         color = keyColor,
         contentColor = contentColor,
-        border = BorderStroke(1.dp, borderColor),
     ) {
         Box(
             modifier = Modifier.fillMaxSize(),
@@ -1004,7 +921,7 @@ private fun HangmanKeyboardKey(
             Text(
                 text = keyLabel,
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 color = contentColor,
             )
             when {
@@ -1012,7 +929,7 @@ private fun HangmanKeyboardKey(
                     Icon(
                         imageVector = Icons.Default.Check,
                         contentDescription = null,
-                        tint = accentColor,
+                        tint = contentColor,
                         modifier = Modifier
                             .align(Alignment.TopEnd)
                             .padding(3.dp)
@@ -1024,7 +941,7 @@ private fun HangmanKeyboardKey(
                     Icon(
                         imageVector = Icons.Default.Close,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.error,
+                        tint = contentColor,
                         modifier = Modifier
                             .align(Alignment.TopEnd)
                             .padding(3.dp)
@@ -1040,7 +957,6 @@ private fun HangmanKeyboardKey(
 private fun HangmanGuessFeedback(
     feedback: String?,
     outcome: HangmanGuessOutcome?,
-    accentColor: Color,
 ) {
     if (feedback == null || outcome == null) return
 
@@ -1049,9 +965,9 @@ private fun HangmanGuessFeedback(
         modifier = Modifier
             .fillMaxWidth()
             .semantics { liveRegion = LiveRegionMode.Polite },
-        shape = RoundedCornerShape(16.dp),
+        shape = CircleShape,
         color = if (isCorrect) {
-            accentColor.copy(alpha = 0.12f)
+            MaterialTheme.colorScheme.primaryContainer
         } else {
             MaterialTheme.colorScheme.errorContainer
         },
@@ -1061,7 +977,11 @@ private fun HangmanGuessFeedback(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
-            color = if (isCorrect) accentColor else MaterialTheme.colorScheme.error,
+            color = if (isCorrect) {
+                MaterialTheme.colorScheme.onPrimaryContainer
+            } else {
+                MaterialTheme.colorScheme.onErrorContainer
+            },
             textAlign = TextAlign.Center,
         )
     }

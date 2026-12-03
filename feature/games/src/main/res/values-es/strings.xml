@@ -59,8 +59,6 @@
     <string name="memory_style_label">Estilo</string>
     <string name="best_moves_label">Mejor resultado</string>
     <string name="memory_board_size_short_label">Tablero</string>
-    <string name="memory_stage_kicker">MAZO DE MEMORIA</string>
-    <string name="memory_stage_title">Encuentra los pares</string>
     <string name="memory_progress_label">Progreso de parejas</string>
     <string name="memory_progress_description">Progreso de memoria: %1$d de %2$d pares encontrados.</string>
     <string name="memory_rules_label">Cómo jugar</string>

@@ -11,23 +11,14 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import com.bookverse.contacts.feature.games.R
-import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -82,6 +73,10 @@ import com.bookverse.contacts.ui.components.SecondaryTopBar
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.random.Random
+import com.bookverse.contacts.ui.components.GameSurfaceDefaults
+import com.bookverse.contacts.ui.components.GamePauseAction
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.RotateCcw
 
 private enum class FunBirdPhase { Ready, Playing, Paused, GameOver }
 
@@ -206,7 +201,6 @@ fun FunBirdScreen(
         bestScore = max(bestScore, stats.games[GameId.FUN_BIRD]?.bestScore ?: 0)
     }
 
-    val accentColor = MaterialTheme.colorScheme.primary
     val currentLevel = ((score / SCORE_PER_LEVEL) + 1).coerceAtMost(MAX_LEVEL)
     val levelStyles = remember {
         listOf(
@@ -555,31 +549,7 @@ fun FunBirdScreen(
         }
     }
 
-    val primaryLabel = when (phase) {
-        FunBirdPhase.Ready -> stringResource(R.string.play_label)
-        FunBirdPhase.Playing -> stringResource(CoreUiR.string.pause_label)
-        FunBirdPhase.Paused -> stringResource(CoreUiR.string.resume_label)
-        FunBirdPhase.GameOver -> stringResource(R.string.play_label)
-    }
-    val primaryAction: () -> Unit = when (phase) {
-        FunBirdPhase.Ready -> {
-            { startGame() }
-        }
-
-        FunBirdPhase.Playing -> {
-            { pauseGame() }
-        }
-
-        FunBirdPhase.Paused -> {
-            { resumeGame() }
-        }
-
-        FunBirdPhase.GameOver -> {
-            { resetGame(); startGame() }
-        }
-    }
     val resetEnabled = phase != FunBirdPhase.Ready || score > 0
-
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -587,7 +557,15 @@ fun FunBirdScreen(
             SecondaryTopBar(
                 title = stringResource(R.string.fun_bird_title),
                 onBackClick = onBackClick,
-                scrollBehavior = scrollBehavior
+                scrollBehavior = scrollBehavior,
+                actions = {
+                    IconAction(
+                        imageVector = Lucide.RotateCcw,
+                        contentDescription = stringResource(R.string.cd_restart_game),
+                        onClick = { resetGame() },
+                        enabled = resetEnabled
+                    )
+                }
             )
         }
     ) { paddingValues ->
@@ -595,10 +573,10 @@ fun FunBirdScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(horizontal = 20.dp, vertical = 16.dp)
+                .padding(GameSurfaceDefaults.ScreenPadding)
                 .blur(blurRadius),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+            verticalArrangement = Arrangement.spacedBy(GameSurfaceDefaults.SectionSpacing)
         ) {
             ScoreCard(
                 entries = listOf(
@@ -614,23 +592,16 @@ fun FunBirdScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Card(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(1f),
-                shape = RoundedCornerShape(36.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface.copy(
-                        alpha = 0.35f
-                    )
-                )
+                    .aspectRatio(1f)
+                    .clip(GameSurfaceDefaults.BoardShape)
+                    .background(GameSurfaceDefaults.boardColor)
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .clip(RoundedCornerShape(36.dp))
                         .pointerInput(phase) {
                             detectTapGestures { handleFlap() }
                         }
@@ -748,36 +719,12 @@ fun FunBirdScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                FilledTonalButton(
-                    onClick = primaryAction,
-                    modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = accentColor.copy(alpha = 0.5f),
-                        contentColor = MaterialTheme.colorScheme.onBackground
-                    )
-                ) {
-                    Text(text = primaryLabel, style = MaterialTheme.typography.labelLarge)
-                }
-                OutlinedButton(
-                    onClick = { resetGame() },
-                    enabled = resetEnabled,
-                    modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = MaterialTheme.colorScheme.onBackground
-                    )
-                ) {
-                    Text(
-                        text = stringResource(CoreUiR.string.reset_label),
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                }
+            if (phase == FunBirdPhase.Playing || phase == FunBirdPhase.Paused) {
+                val paused = phase == FunBirdPhase.Paused
+                GamePauseAction(
+                    paused = paused,
+                    onToggle = { if (paused) resumeGame() else pauseGame() },
+                )
             }
         }
     }
