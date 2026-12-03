@@ -210,6 +210,27 @@
     <string name="reminder_first_occurrence">Première occurrence</string>
     <string name="reminder_next_occurrence">Prochaine occurrence</string>
     <string name="reminder_repeat_list">%1$s • prochaine %2$s</string>
+    <string name="reminder_repeat_custom">Personnalisé</string>
+    <string name="reminder_repeat_every_label">Répéter tous les</string>
+    <string name="reminder_repeat_unit_days">Jours</string>
+    <string name="reminder_repeat_unit_weeks">Semaines</string>
+    <string name="reminder_repeat_unit_months">Mois</string>
+    <string name="reminder_repeat_every_invalid">Indiquez la fréquence de répétition du rappel, de 1 à %1$d.</string>
+    <plurals name="reminder_repeat_every_days">
+        <item quantity="one">Tous les %d jour</item>
+        <item quantity="many">Tous les %d jours</item>
+        <item quantity="other">Tous les %d jours</item>
+    </plurals>
+    <plurals name="reminder_repeat_every_weeks">
+        <item quantity="one">Toutes les %d semaine</item>
+        <item quantity="many">Toutes les %d semaines</item>
+        <item quantity="other">Toutes les %d semaines</item>
+    </plurals>
+    <plurals name="reminder_repeat_every_months">
+        <item quantity="one">Tous les %d mois</item>
+        <item quantity="many">Tous les %d mois</item>
+        <item quantity="other">Tous les %d mois</item>
+    </plurals>
     <string name="note_tags_manager_description">Créez, renommez, recolorez et supprimez les étiquettes de vos notes</string>
     <string name="note_tag_delete_confirmation">Supprimer l’étiquette \"%1$s\" ? Elle sera retirée de toutes les notes.</string>
     <string name="note_tag_name_exists">Une étiquette portant ce nom existe déjà</string>

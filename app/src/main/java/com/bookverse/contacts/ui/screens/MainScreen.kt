@@ -203,6 +203,7 @@ fun MainScreen(
     var editorNoteId by rememberSaveable { mutableStateOf<Long?>(null) }
     var editNoteData by remember { mutableStateOf<Pair<Note?, List<ChecklistItem>>?>(null) }
     var editReminderData by remember { mutableStateOf<Pair<Note?, ReminderData?>?>(null) }
+    var newReminderDate by rememberSaveable { mutableStateOf<Long?>(null) }
     var editRecordingData by remember { mutableStateOf<Pair<Note?, RecordingData?>?>(null) }
     var pendingLockedNote by remember { mutableStateOf<Note?>(null) }
     val widgetNoteScope = rememberCoroutineScope()
@@ -570,7 +571,20 @@ fun MainScreen(
                                     editNoteData = editNoteData,
                                     onEditNoteDataChange = { editNoteData = it; editorNoteId = it?.first?.id?.takeIf { id -> id > 0 } },
                                     editReminderData = editReminderData,
-                                    onEditReminderDataChange = { editReminderData = it; editorNoteId = it?.first?.id?.takeIf { id -> id > 0 } },
+                                    onEditReminderDataChange = { editReminderData = it; newReminderDate = null; editorNoteId = it?.first?.id?.takeIf { id -> id > 0 } },
+                                    newReminderDate = newReminderDate,
+                                    onCreateReminderForDate = { date ->
+                                        editReminderData = null to null
+                                        editorNoteId = null
+                                        newReminderDate = date
+                                        navigationViewModel.openSecondary(SecondaryScreen.REMINDER)
+                                    },
+                                    onOpenNote = { noteId ->
+                                        widgetNoteScope.launch {
+                                            val note = noteLookup.findById(noteId) ?: return@launch
+                                            if (note.isLocked) pendingLockedNote = note else openNoteScreen(note)
+                                        }
+                                    },
                                     editRecordingData = editRecordingData,
                                     onEditRecordingDataChange = { editRecordingData = it; editorNoteId = it?.first?.id?.takeIf { id -> id > 0 } },
                                     pendingIncomingId = pendingIncomingId,

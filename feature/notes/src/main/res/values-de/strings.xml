@@ -206,6 +206,24 @@
     <string name="reminder_first_occurrence">Erster Termin</string>
     <string name="reminder_next_occurrence">Nächster Termin</string>
     <string name="reminder_repeat_list">%1$s • nächste %2$s</string>
+    <string name="reminder_repeat_custom">Benutzerdefiniert</string>
+    <string name="reminder_repeat_every_label">Wiederholen alle</string>
+    <string name="reminder_repeat_unit_days">Tage</string>
+    <string name="reminder_repeat_unit_weeks">Wochen</string>
+    <string name="reminder_repeat_unit_months">Monate</string>
+    <string name="reminder_repeat_every_invalid">Gib an, wie oft sich die Erinnerung wiederholt, von 1 bis %1$d.</string>
+    <plurals name="reminder_repeat_every_days">
+        <item quantity="one">Jeden %d. Tag</item>
+        <item quantity="other">Alle %d Tage</item>
+    </plurals>
+    <plurals name="reminder_repeat_every_weeks">
+        <item quantity="one">Jede %d. Woche</item>
+        <item quantity="other">Alle %d Wochen</item>
+    </plurals>
+    <plurals name="reminder_repeat_every_months">
+        <item quantity="one">Jeden %d. Monat</item>
+        <item quantity="other">Alle %d Monate</item>
+    </plurals>
     <string name="note_tags_manager_description">Erstelle, benenne und färbe die Tags deiner Notizen um oder lösche sie</string>
     <string name="note_tag_delete_confirmation">Tag \"%1$s\" löschen? Er wird von allen Notizen entfernt.</string>
     <string name="note_tag_name_exists">Ein Tag mit diesem Namen existiert bereits</string>

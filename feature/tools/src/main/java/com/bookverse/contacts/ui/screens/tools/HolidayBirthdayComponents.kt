@@ -1,6 +1,7 @@
 package com.bookverse.contacts.ui.screens.tools
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cake
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -37,6 +40,8 @@ internal fun CalendarDayCell(
     hasBirthday: Boolean,
     accentColor: Color,
     modifier: Modifier = Modifier,
+    hasReminder: Boolean = false,
+    onClick: (() -> Unit)? = null,
 ) {
     val background = when {
         isToday -> accentColor
@@ -56,7 +61,14 @@ internal fun CalendarDayCell(
             else -> R.string.holidays_calendar_day
         },
         day,
-    )
+    ).let { description ->
+        if (hasReminder) {
+            stringResource(R.string.holidays_calendar_day_reminder, description)
+        } else {
+            description
+        }
+    }
+    val createReminderLabel = stringResource(R.string.holidays_create_reminder_action)
 
     Box(
         modifier = modifier
@@ -65,6 +77,17 @@ internal fun CalendarDayCell(
             .padding(3.dp)
             .clip(CircleShape)
             .background(background)
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable(
+                        onClickLabel = createReminderLabel,
+                        role = Role.Button,
+                        onClick = onClick,
+                    )
+                } else {
+                    Modifier
+                },
+            )
             .semantics { contentDescription = dayDescription },
         contentAlignment = Alignment.Center,
     ) {
@@ -83,6 +106,17 @@ internal fun CalendarDayCell(
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 1.dp)
                     .size(14.dp),
+            )
+        }
+        if (hasReminder) {
+            Icon(
+                imageVector = Icons.Default.NotificationsActive,
+                contentDescription = null,
+                tint = if (isToday) foreground else accentColor,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 3.dp)
+                    .size(10.dp),
             )
         }
         if (hasEvent) {

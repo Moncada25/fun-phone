@@ -79,6 +79,10 @@ import com.bookverse.contacts.data.model.CalendarEvent
 import com.bookverse.contacts.data.model.PublicHoliday
 import com.bookverse.contacts.domain.holidays.BirthdayAgendaEntry
 import com.bookverse.contacts.domain.holidays.BirthdayCalendarPolicy
+import com.bookverse.contacts.domain.holidays.ReminderAgendaEntry
+import com.bookverse.contacts.domain.holidays.ReminderCalendarPolicy
+import com.bookverse.contacts.data.notes.Note
+import com.bookverse.contacts.data.notes.ReminderData
 import com.bookverse.contacts.settings.Country
 import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.ui.components.CountrySelectDialog
@@ -93,6 +97,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
+import java.time.ZonedDateTime
 import java.time.format.TextStyle
 
 private const val MAX_CALENDAR_WEEKS = 6
@@ -103,11 +108,17 @@ fun HolidaysScreen(
     onBackClick: () -> Unit,
     contactsFlow: StateFlow<List<Contact>>,
     profileFlow: StateFlow<Contact?>,
+    notesFlow: StateFlow<List<Note>>,
+    remindersFlow: StateFlow<Map<Long, ReminderData>>,
     viewModel: HolidaysViewModel,
+    onCreateReminder: (Long) -> Unit,
+    onOpenReminder: (Long) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val contacts by contactsFlow.collectAsStateWithLifecycle()
     val profile by profileFlow.collectAsStateWithLifecycle()
+    val notes by notesFlow.collectAsStateWithLifecycle()
+    val remindersByNoteId by remindersFlow.collectAsStateWithLifecycle()
     val accentColor = MaterialTheme.colorScheme.primary
     val monthPagerScope = rememberCoroutineScope()
     val pagerBaseMonth = remember { state.selectedMonth }
@@ -240,13 +251,25 @@ fun HolidaysScreen(
                     emptyList()
                 }
             }
+            val reminders = remember(notes, remindersByNoteId, state.selectedMonth) {
+                ReminderCalendarPolicy.entriesForMonth(
+                    notes = notes,
+                    remindersByNoteId = remindersByNoteId,
+                    month = state.selectedMonth,
+                )
+            }
             val monthItems = remember(
                 state.holidays,
                 state.calendarEvents,
                 state.selectedMonth,
                 birthdays,
+                reminders,
             ) {
-                agendaItems(state, birthdays)
+                agendaItems(state, birthdays, reminders)
+            }
+            val onDayClick: (LocalDate) -> Unit = { date ->
+                ReminderCalendarPolicy.defaultReminderTime(date, ZonedDateTime.now())
+                    ?.let(onCreateReminder)
             }
 
             LazyColumn(
@@ -314,7 +337,9 @@ fun HolidaysScreen(
                                 holidays = state.holidays,
                                 events = state.calendarEvents,
                                 birthdays = birthdays,
+                                reminders = reminders,
                                 accentColor = accentColor,
+                                onDayClick = onDayClick,
                                 modifier = Modifier.weight(1f),
                             )
                             AgendaPanel(
@@ -328,6 +353,7 @@ fun HolidaysScreen(
                                     viewModel.refreshCalendarSources()
                                     viewModel.refreshCalendarEvents()
                                 },
+                                onReminderClick = onOpenReminder,
                                 modifier = Modifier.weight(1f),
                             )
                         }
@@ -339,7 +365,9 @@ fun HolidaysScreen(
                                 holidays = state.holidays,
                                 events = state.calendarEvents,
                                 birthdays = birthdays,
+                                reminders = reminders,
                                 accentColor = accentColor,
+                                onDayClick = onDayClick,
                             )
                             AgendaPanel(
                                 items = monthItems,
@@ -352,6 +380,7 @@ fun HolidaysScreen(
                                     viewModel.refreshCalendarSources()
                                     viewModel.refreshCalendarEvents()
                                 },
+                                onReminderClick = onOpenReminder,
                             )
                         }
                     }
@@ -525,7 +554,9 @@ private fun MonthCalendarPager(
     holidays: List<PublicHoliday>,
     events: List<CalendarEvent>,
     birthdays: List<BirthdayAgendaEntry>,
+    reminders: List<ReminderAgendaEntry>,
     accentColor: Color,
+    onDayClick: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     HorizontalPager(
@@ -539,7 +570,9 @@ private fun MonthCalendarPager(
             holidays = holidays,
             events = events,
             birthdays = birthdays,
+            reminders = reminders,
             accentColor = accentColor,
+            onDayClick = onDayClick,
         )
     }
 }
@@ -550,7 +583,9 @@ private fun MonthCalendarCard(
     holidays: List<PublicHoliday>,
     events: List<CalendarEvent>,
     birthdays: List<BirthdayAgendaEntry>,
+    reminders: List<ReminderAgendaEntry>,
     accentColor: Color,
+    onDayClick: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val locale = LocaleController.effectiveLocale(LocalContext.current)
@@ -566,6 +601,7 @@ private fun MonthCalendarCard(
         }.toSet()
     }
     val birthdayDates = remember(birthdays) { birthdays.mapTo(mutableSetOf(), BirthdayAgendaEntry::date) }
+    val reminderDates = remember(reminders) { reminders.mapTo(mutableSetOf(), ReminderAgendaEntry::date) }
     val firstDay = month.atDay(1)
     val leadingCells = firstDay.dayOfWeek.value - DayOfWeek.MONDAY.value
     val today = LocalDate.now()
@@ -608,7 +644,13 @@ private fun MonthCalendarCard(
                                 isHoliday = date in holidayDates,
                                 hasEvent = date in eventDates,
                                 hasBirthday = date in birthdayDates,
+                                hasReminder = date in reminderDates,
                                 accentColor = accentColor,
+                                onClick = if (ReminderCalendarPolicy.canCreateReminder(date, today)) {
+                                    { onDayClick(date) }
+                                } else {
+                                    null
+                                },
                                 modifier = Modifier.weight(1f),
                             )
                         } else {
@@ -634,6 +676,7 @@ private fun AgendaPanel(
     accentColor: Color,
     onManageCalendars: () -> Unit,
     onRetryCalendars: () -> Unit,
+    onReminderClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var selectedHoliday by remember { mutableStateOf<PublicHoliday?>(null) }
@@ -691,6 +734,12 @@ private fun AgendaPanel(
                     )
                 }
             }
+
+            Text(
+                text = stringResource(R.string.holidays_create_reminder_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
 
             if (!hasCalendarPermission) {
                 Text(
@@ -767,6 +816,7 @@ private fun AgendaPanel(
                         accentColor = accentColor,
                         onHolidayClick = { selectedHoliday = it },
                         onEventClick = { selectedEvent = it },
+                        onReminderClick = onReminderClick,
                     )
                 }
 
@@ -784,6 +834,7 @@ private fun AgendaPanel(
                             accentColor = accentColor,
                             onHolidayClick = { selectedHoliday = it },
                             onEventClick = { selectedEvent = it },
+                            onReminderClick = onReminderClick,
                         )
                     }
                 }
@@ -814,6 +865,7 @@ private fun AgendaDay(
     accentColor: Color,
     onHolidayClick: (PublicHoliday) -> Unit,
     onEventClick: (CalendarEvent) -> Unit,
+    onReminderClick: (Long) -> Unit,
 ) {
     val locale = LocaleController.effectiveLocale(LocalContext.current)
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -840,6 +892,12 @@ private fun AgendaDay(
                 is HolidayAgendaItem.Birthday -> AgendaBirthdayRow(
                     birthday = item.value,
                     accentColor = accentColor,
+                )
+
+                is HolidayAgendaItem.Reminder -> AgendaReminderRow(
+                    reminder = item.value,
+                    accentColor = accentColor,
+                    onClick = { onReminderClick(item.value.noteId) },
                 )
             }
             if (index != items.lastIndex) {
@@ -1052,6 +1110,7 @@ private fun InlineErrorCard(
 private fun agendaItems(
     state: HolidaysUiState,
     birthdays: List<BirthdayAgendaEntry>,
+    reminders: List<ReminderAgendaEntry>,
 ): List<HolidayAgendaItem> {
     val month = state.selectedMonth
     val holidays = state.holidays.mapNotNull { holiday ->
@@ -1068,5 +1127,6 @@ private fun agendaItems(
         HolidayAgendaItem.Event(event, date)
     }
     val birthdayItems = birthdays.map { HolidayAgendaItem.Birthday(it, it.date) }
-    return holidays + birthdayItems + events
+    val reminderItems = reminders.map { HolidayAgendaItem.Reminder(it, it.date) }
+    return holidays + birthdayItems + reminderItems + events
 }

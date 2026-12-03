@@ -249,6 +249,11 @@
     <string name="holidays_calendar_day_event">Jour %1$d, événement du calendrier</string>
     <string name="holidays_calendar_day_birthday">Jour %1$d, anniversaire</string>
     <string name="holidays_calendar_day_birthday_event">Jour %1$d, anniversaire et événement du calendrier</string>
+    <string name="holidays_calendar_day_reminder">%1$s, rappel</string>
+    <string name="holidays_reminder_badge">Rappel</string>
+    <string name="holidays_locked_reminder">Rappel verrouillé</string>
+    <string name="holidays_create_reminder_action">Créer un rappel</string>
+    <string name="holidays_create_reminder_hint">Touchez aujourd’hui ou un jour à venir pour créer un rappel. Il est enregistré dans Mes notes.</string>
     <string name="holidays_contacts_permission_hint">Autorisez l’accès aux contacts pour afficher les anniversaires dans cet agenda.</string>
     <string name="holidays_show_past_agenda">Afficher les éléments précédents de ce mois (%1$d)</string>
     <string name="holidays_hide_past_agenda">Masquer les éléments précédents de ce mois</string>

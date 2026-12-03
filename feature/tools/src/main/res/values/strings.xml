@@ -246,6 +246,11 @@
     <string name="holidays_calendar_day_event">Day %1$d, calendar event</string>
     <string name="holidays_calendar_day_birthday">Day %1$d, birthday</string>
     <string name="holidays_calendar_day_birthday_event">Day %1$d, birthday and calendar event</string>
+    <string name="holidays_calendar_day_reminder">%1$s, reminder</string>
+    <string name="holidays_reminder_badge">Reminder</string>
+    <string name="holidays_locked_reminder">Locked reminder</string>
+    <string name="holidays_create_reminder_action">Create reminder</string>
+    <string name="holidays_create_reminder_hint">Tap today or a future day to create a reminder. It is saved in Notes.</string>
     <string name="holidays_contacts_permission_hint">Allow contact access to show birthdays in this agenda.</string>
     <string name="holidays_show_past_agenda">Show earlier this month (%1$d)</string>
     <string name="holidays_hide_past_agenda">Hide earlier this month</string>

@@ -78,7 +78,6 @@ import com.bookverse.contacts.data.notes.NoteTag
 import com.bookverse.contacts.data.notes.RecordingData
 import com.bookverse.contacts.data.notes.ReminderData
 import com.bookverse.contacts.data.notes.ReminderType
-import com.bookverse.contacts.data.notes.effectiveRepeat
 import com.bookverse.contacts.data.notes.nextOccurrence
 import com.bookverse.contacts.data.notes.repeats
 import com.bookverse.contacts.data.notes.searchNotes
@@ -847,11 +846,11 @@ fun NoteListScreen(
                                         } else if (data.repeats) {
                                             val nextOccurrence = data.nextOccurrence(System.currentTimeMillis())
                                             if (nextOccurrence == null) {
-                                                reminderRepeatLabel(data.effectiveRepeat)
+                                                reminderRepeatLabel(data)
                                             } else {
                                                 stringResource(
                                                     R.string.reminder_repeat_list,
-                                                    reminderRepeatLabel(data.effectiveRepeat),
+                                                    reminderRepeatLabel(data),
                                                     reminderOccurrenceFormatter.format(Date(nextOccurrence)),
                                                 )
                                             }
