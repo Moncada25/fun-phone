@@ -17,7 +17,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,12 +34,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import com.bookverse.contacts.feature.games.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
@@ -63,7 +58,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -102,6 +96,13 @@ import kotlinx.coroutines.isActive
 import java.io.File
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.layout.heightIn
+import com.bookverse.contacts.ui.components.GameBoard
+import com.bookverse.contacts.ui.components.GameSecondaryAction
+import com.bookverse.contacts.ui.components.GameSurfaceDefaults
+import com.bookverse.contacts.ui.theme.AppChrome
+import com.composables.icons.lucide.Eye
 
 @OptIn(ExperimentalMaterial3Api::class)
 @SuppressLint("DefaultLocale", "UnusedBoxWithConstraintsScope")
@@ -324,15 +325,14 @@ fun PuzzleScreen(
                 title = stringResource(R.string.puzzle_title),
                 onBackClick = onBackClick,
                 actions = {
-                    if (puzzleMode == PuzzleMode.Numbers) {
-                        IconAction(
-                            imageVector = Lucide.RotateCcw,
-                            contentDescription = stringResource(R.string.cd_restart_game),
-                            onClick = {
-                                startPuzzle(puzzleMode, null)
-                            }
-                        )
-                    }
+                    IconAction(
+                        imageVector = Lucide.RotateCcw,
+                        contentDescription = stringResource(R.string.cd_restart_game),
+                        onClick = {
+                            val bitmap = if (puzzleMode == PuzzleMode.Image) imageBitmap else null
+                            startPuzzle(puzzleMode, bitmap)
+                        }
+                    )
                 }
             )
         }
@@ -342,11 +342,11 @@ fun PuzzleScreen(
                 .fillMaxSize()
                 .background(backgroundColor)
                 .padding(padding)
+                .padding(GameSurfaceDefaults.ScreenPadding)
                 .blur(blurRadius),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.spacedBy(GameSurfaceDefaults.SectionSpacing)
         ) {
-            Spacer(modifier = Modifier.height(16.dp))
             val formattedTime =
                 String.format("%02d:%02d", elapsedSeconds / 60, elapsedSeconds % 60)
             val scoreEntries = mutableListOf(
@@ -371,35 +371,27 @@ fun PuzzleScreen(
             )
             ScoreCard(
                 entries = scoreEntries,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            val isImageMode = puzzleMode == PuzzleMode.Image
+            val cellSpacing = if (isImageMode) 3.dp else GameSurfaceDefaults.CellSpacing
+            val tileShape = if (isImageMode) RoundedCornerShape(8.dp) else GameSurfaceDefaults.CellShape
+            val slotColor = GameSurfaceDefaults.slotColor
+            val tileColor = GameSurfaceDefaults.tileColor
+            val placedColor = MaterialTheme.colorScheme.primaryContainer
+            val placedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+            val tileContentColor = MaterialTheme.colorScheme.onSurface
+
+            GameBoard(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center
+                    .aspectRatio(1f),
+                contentPadding = if (isImageMode) 6.dp else GameSurfaceDefaults.BoardPadding
             ) {
                 @Suppress("COMPOSE_APPLIER_CALL_MISMATCH")
-                BoxWithConstraints(
-                    modifier = Modifier
-                        .fillMaxWidth(0.9f)
-                        .aspectRatio(1f)
-                        .background(
-                            color = Color.Transparent,
-                            shape = RoundedCornerShape(16.dp)
-                        )
-                        .border(
-                            width = 2.dp,
-                            color = textColor.copy(alpha = 0.2f),
-                            shape = RoundedCornerShape(16.dp)
-                        )
-                ) {
-                    val cellSpacing = if (puzzleMode == PuzzleMode.Image) 2.dp else 8.dp
-                    val gridPadding = if (puzzleMode == PuzzleMode.Image) 4.dp else 8.dp
-                    val tileSize: Dp =
-                        (maxWidth - gridPadding * 2 - cellSpacing * (gridSize - 1)) / gridSize
+                BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                    val tileSize: Dp = (maxWidth - cellSpacing * (gridSize - 1)) / gridSize
                     val animSpec =
                         tween<Dp>(durationMillis = 140, easing = LinearOutSlowInEasing)
                     val density = LocalDensity.current
@@ -408,7 +400,6 @@ fun PuzzleScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(gridPadding)
                             .pointerInput(board) {
                                 var dx = 0f
                                 var dy = 0f
@@ -433,8 +424,6 @@ fun PuzzleScreen(
                                 )
                             }
                     ) {
-                        val tileShape = RoundedCornerShape(12.dp)
-
                         Column(
                             modifier = Modifier.fillMaxSize(),
                             verticalArrangement = Arrangement.spacedBy(cellSpacing),
@@ -451,7 +440,7 @@ fun PuzzleScreen(
                                             modifier = Modifier
                                                 .size(tileSize)
                                                 .clip(tileShape)
-                                                .background(Color(0xFFCDC1B4).copy(alpha = 0.3f))
+                                                .background(slotColor)
                                         )
                                     }
                                 }
@@ -489,8 +478,17 @@ fun PuzzleScreen(
                                     animSpec,
                                     label = "y"
                                 )
+                                val isPlaced = t.value == (t.row * gridSize + t.col + 1).toString()
+                                val containerColor by animateColorAsState(
+                                    targetValue = if (isPlaced) placedColor else tileColor,
+                                    label = "puzzle_tile_color"
+                                )
+                                val contentColor by animateColorAsState(
+                                    targetValue = if (isPlaced) placedContentColor else tileContentColor,
+                                    label = "puzzle_tile_content"
+                                )
 
-                                Card(
+                                Box(
                                     modifier = Modifier
                                         .offset {
                                             IntOffset(
@@ -498,69 +496,53 @@ fun PuzzleScreen(
                                                 y = animY.roundToPx(),
                                             )
                                         }
-                                        .size(tileSize),
-                                    shape = RoundedCornerShape(12.dp),
-                                    colors = CardDefaults.cardColors(
-                                        containerColor = backgroundColor
-                                    ),
-                                    elevation = CardDefaults.cardElevation(
-                                        defaultElevation = 8.dp
-                                    )
+                                        .size(tileSize)
+                                        .clip(tileShape)
+                                        .background(containerColor),
+                                    contentAlignment = Alignment.Center
                                 ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .background(
-                                                color = accentColor.copy(alpha = 0.2f),
-                                                shape = RoundedCornerShape(12.dp)
-                                            )
-                                            .border(
-                                                width = 2.dp,
-                                                color = textColor.copy(alpha = 0.5f),
-                                                shape = RoundedCornerShape(12.dp)
+                                    if (puzzleMode == PuzzleMode.Numbers) {
+                                        Text(
+                                            text = t.value,
+                                            fontSize = (tileSize.value * 0.38f).sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            style = MaterialTheme.typography.headlineLarge.copy(
+                                                fontFeatureSettings = "tnum"
                                             ),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        if (puzzleMode == PuzzleMode.Numbers) {
-                                            Text(
-                                                text = t.value,
-                                                fontSize = (tileSize.value * 0.4f).sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = accentColor,
-                                            )
-                                        } else {
-                                            val bmp = imageBitmap
-                                            if (bmp != null && t.value.isNotEmpty()) {
-                                                Canvas(modifier = Modifier.fillMaxSize()) {
-                                                    val idx = t.value.toInt() - 1
-                                                    val srcW = bmp.width
-                                                    val srcH = bmp.height
-                                                    val tileSrcW = srcW / gridSize
-                                                    val tileSrcH = srcH / gridSize
-                                                    val srcCol = idx % gridSize
-                                                    val srcRow = idx / gridSize
-                                                    val srcX = srcCol * tileSrcW
-                                                    val srcY = srcRow * tileSrcH
-                                                    drawImage(
-                                                        image = bmp,
-                                                        srcOffset = IntOffset(
-                                                            srcX,
-                                                            srcY
-                                                        ),
-                                                        srcSize = androidx.compose.ui.unit.IntSize(
-                                                            tileSrcW,
-                                                            tileSrcH
-                                                        ),
-                                                        dstOffset = IntOffset(
-                                                            0,
-                                                            0
-                                                        ),
-                                                        dstSize = androidx.compose.ui.unit.IntSize(
-                                                            size.width.toInt(),
-                                                            size.height.toInt()
-                                                        )
+                                            color = contentColor,
+                                        )
+                                    } else {
+                                        val bmp = imageBitmap
+                                        if (bmp != null && t.value.isNotEmpty()) {
+                                            Canvas(modifier = Modifier.fillMaxSize()) {
+                                                val idx = t.value.toInt() - 1
+                                                val srcW = bmp.width
+                                                val srcH = bmp.height
+                                                val tileSrcW = srcW / gridSize
+                                                val tileSrcH = srcH / gridSize
+                                                val srcCol = idx % gridSize
+                                                val srcRow = idx / gridSize
+                                                val srcX = srcCol * tileSrcW
+                                                val srcY = srcRow * tileSrcH
+                                                drawImage(
+                                                    image = bmp,
+                                                    srcOffset = IntOffset(
+                                                        srcX,
+                                                        srcY
+                                                    ),
+                                                    srcSize = androidx.compose.ui.unit.IntSize(
+                                                        tileSrcW,
+                                                        tileSrcH
+                                                    ),
+                                                    dstOffset = IntOffset(
+                                                        0,
+                                                        0
+                                                    ),
+                                                    dstSize = androidx.compose.ui.unit.IntSize(
+                                                        size.width.toInt(),
+                                                        size.height.toInt()
                                                     )
-                                                }
+                                                )
                                             }
                                         }
                                     }
@@ -571,55 +553,17 @@ fun PuzzleScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
-            val hasPreviewAction = puzzleMode == PuzzleMode.Image
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                horizontalArrangement = if (hasPreviewAction) Arrangement.spacedBy(16.dp) else Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (hasPreviewAction) {
-                    FilledTonalButton(
-                        onClick = {
-                            views++
-                            previewIsHint = true
-                            showImagePreviewDialog = true
-                        },
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = accentColor.copy(alpha = 0.5f),
-                            contentColor = MaterialTheme.colorScheme.onBackground
-                        )
-                    ) {
-                        Text(
-                            text = stringResource(R.string.puzzle_hint_button),
-                            style = MaterialTheme.typography.labelLarge
-                        )
-                    }
-                }
-                if (puzzleMode == PuzzleMode.Image) {
-                    OutlinedButton(
-                        onClick = {
-                            val bitmap = if (puzzleMode == PuzzleMode.Image) imageBitmap else null
-                            startPuzzle(puzzleMode, bitmap)
-                        },
-                        modifier = if (hasPreviewAction) {
-                            Modifier.weight(1f)
-                        } else {
-                            Modifier.fillMaxWidth()
-                        },
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = MaterialTheme.colorScheme.onBackground
-                        )
-                    ) {
-                        Text(
-                            text = stringResource(CoreUiR.string.reset_label),
-                            style = MaterialTheme.typography.labelLarge
-                        )
-                    }
-                }
+            if (isImageMode) {
+                GameSecondaryAction(
+                    text = stringResource(R.string.puzzle_hint_button),
+                    icon = Lucide.Eye,
+                    onClick = {
+                        views++
+                        previewIsHint = true
+                        showImagePreviewDialog = true
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
         if (won) {
@@ -752,7 +696,6 @@ fun PuzzleScreen(
                 subtitle = subtitleText,
                 buttonLabel = buttonText,
                 bitmap = bitmap,
-                accentColor = accentColor,
                 onDismiss = {
                     if (!previewIsHint) {
                         hasStarted = true
@@ -777,16 +720,10 @@ private fun ImagePreviewDialog(
     subtitle: String,
     buttonLabel: String,
     bitmap: ImageBitmap,
-    accentColor: Color,
     onDismiss: () -> Unit
 ) {
     val backgroundColor = MaterialTheme.colorScheme.surface
-    val textColor = MaterialTheme.colorScheme.onBackground
-    val buttonContentColor = if (accentColor.luminance() > 0.5f) {
-        Color.Black
-    } else {
-        Color.White
-    }
+    val textColor = MaterialTheme.colorScheme.onSurface
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -796,7 +733,7 @@ private fun ImagePreviewDialog(
         )
     ) {
         Surface(
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(AppChrome.sheetCorner),
             color = backgroundColor
         ) {
             Column(
@@ -807,7 +744,7 @@ private fun ImagePreviewDialog(
             ) {
                 Text(
                     text = title,
-                    fontSize = 22.sp,
+                    style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
                     color = textColor
@@ -817,9 +754,9 @@ private fun ImagePreviewDialog(
 
                 Text(
                     text = subtitle,
-                    fontSize = 16.sp,
+                    style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,
-                    color = textColor
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 Spacer(modifier = Modifier.height(20.dp))
@@ -830,7 +767,7 @@ private fun ImagePreviewDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(1f)
-                        .clip(RoundedCornerShape(18.dp)),
+                        .clip(GameSurfaceDefaults.BoardShape),
                     contentScale = ContentScale.Crop
                 )
 
@@ -839,11 +776,13 @@ private fun ImagePreviewDialog(
                 Button(
                     onClick = onDismiss,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = accentColor,
-                        contentColor = buttonContentColor
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
                     ),
                     shape = RoundedCornerShape(999.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
                 ) {
                     Text(text = buttonLabel)
                 }

@@ -506,6 +506,28 @@ Moderno la cuadrícula se desplaza por detrás del encabezado de cristal.
 - El negro del bisel y las scanlines pertenecen al arte de las pantallas CRT, que siempre es oscuro;
   no se propagan como color de superficie a otras pantallas.
 
+## Contrato de partidas — 2026-12-03
+
+Las pantallas de juego comparten un lenguaje plano y tonal, separado de la metáfora arcade del
+catálogo. Los tokens viven en `GameSurfaceDefaults` (`:feature:games`).
+
+- Reiniciar es siempre un `IconAction` `RotateCcw` permanente en la barra; se deshabilita cuando
+  aún no hay partida, pero no desaparece. Pausar/Reanudar va junto a él en los juegos de acción.
+  Un CTA de resultado dentro del contenido (Buscaminas) se mantiene además del de la barra.
+- El contenido usa márgenes de 16/12 dp y secciones separadas por 16 dp: marcador, tablero y,
+  solo si existen, acciones propias del juego (pista, borrar) como botones píldora tonales.
+- `ScoreCard` es una superficie `surfaceContainer` sin borde; las etiquetas usan
+  `onSurfaceVariant` y los valores cifras tabulares.
+- `GameBoard` agrupa tableros, lienzos y arenas: `surfaceContainerLow`, esquinas de 24 dp, sin
+  borde, sombra ni decoración de rejilla. Las casillas vacías usan `surfaceContainer` y las fichas
+  `surfaceContainerHighest`, con esquinas de 14 dp y 8 dp de separación.
+- Selección, acierto o ficha colocada usan `primaryContainer`; la ficha ganadora o el máximo de
+  2048 usa `primary`; error y derrota usan `errorContainer`. 2048 deriva su escala del acento y
+  elige el color de contenido por contraste.
+- Los controles direccionales son círculos tonales que pasan a `primaryContainer` al pulsarse.
+- El arte de cada juego (serpiente, ladrillos, pájaro, escenarios) puede conservar su color propio;
+  la interfaz que lo rodea no.
+
 ## Contrato de formularios y herramientas planas — 2026-11-19
 
 El formulario de contacto/perfil y Pomodoro siguen el lenguaje del detalle de contacto: sin cards

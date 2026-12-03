@@ -22,27 +22,14 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.RadioButtonDefaults
 import com.bookverse.contacts.feature.games.R
-import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -76,11 +63,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -110,6 +93,9 @@ import com.composables.icons.lucide.Pause
 import com.composables.icons.lucide.Play
 import kotlin.math.abs
 import kotlin.math.min
+import com.bookverse.contacts.ui.components.GameSetupDialog
+import com.bookverse.contacts.ui.components.GameSetupOption
+import com.bookverse.contacts.ui.components.GameSurfaceDefaults
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -249,7 +235,6 @@ fun SnakeScreen(
                         SnakeScoreCard(state)
                         SnakeControls(
                             state = state,
-                            accentColor = accentColor,
                             onDirection = { direction ->
                                 viewModel.onEvent(SnakeEvent.ChangeDirection(direction))
                             },
@@ -261,9 +246,9 @@ fun SnakeScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .padding(GameSurfaceDefaults.ScreenPadding),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(GameSurfaceDefaults.SectionSpacing),
                 ) {
                     SnakeScoreCard(state)
                     SnakeBoard(
@@ -279,7 +264,6 @@ fun SnakeScreen(
                     )
                     SnakeControls(
                         state = state,
-                        accentColor = accentColor,
                         onDirection = { direction ->
                             viewModel.onEvent(SnakeEvent.ChangeDirection(direction))
                         },
@@ -372,22 +356,19 @@ private fun SnakeBoard(
         label = "snake_food_scale",
     )
     val foodPulse = if (animationSpeed == AnimationSpeed.OFF) 1f else animatedPulse
-    val boardShape = RoundedCornerShape(24.dp)
-    val borderWidth = if (state.boundaryMode == SnakeBoundaryMode.WALLS) 3.dp else 1.dp
+    val boardShape = GameSurfaceDefaults.BoardShape
     val neutralDecorationColor = MaterialTheme.colorScheme.onSurface
+    val wallModifier = if (state.boundaryMode == SnakeBoundaryMode.WALLS) {
+        Modifier.border(2.dp, MaterialTheme.colorScheme.outline, boardShape)
+    } else {
+        Modifier
+    }
 
     Box(
         modifier = modifier
             .clip(boardShape)
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        MaterialTheme.colorScheme.surface,
-                        MaterialTheme.colorScheme.background,
-                    )
-                )
-            )
-            .border(borderWidth, accentColor.copy(alpha = 0.78f), boardShape)
+            .background(GameSurfaceDefaults.boardColor)
+            .then(wallModifier)
             .semantics { contentDescription = boardDescription },
     ) {
         Canvas(
@@ -434,14 +415,12 @@ private fun DrawScope.drawSnakeGrid(
 ) {
     val cellWidth = size.width / SNAKE_BOARD_WIDTH
     val cellHeight = size.height / SNAKE_BOARD_HEIGHT
-    val gridColor = neutralColor.copy(alpha = 0.045f)
-    for (index in 1 until SNAKE_BOARD_WIDTH) {
-        val x = index * cellWidth
-        drawLine(gridColor, Offset(x, 0f), Offset(x, size.height), 1f)
-    }
-    for (index in 1 until SNAKE_BOARD_HEIGHT) {
-        val y = index * cellHeight
-        drawLine(gridColor, Offset(0f, y), Offset(size.width, y), 1f)
+    val dotColor = neutralColor.copy(alpha = 0.08f)
+    val dotRadius = min(cellWidth, cellHeight) * 0.06f
+    for (column in 1 until SNAKE_BOARD_WIDTH) {
+        for (row in 1 until SNAKE_BOARD_HEIGHT) {
+            drawCircle(dotColor, dotRadius, Offset(column * cellWidth, row * cellHeight))
+        }
     }
     if (boundaryMode == SnakeBoundaryMode.WRAP) {
         val portalColor = accentColor.copy(alpha = 0.45f)
@@ -608,7 +587,6 @@ private fun playSnakeSound(soundId: Int, soundPool: SoundPool, rate: Float = 1f)
 @Composable
 private fun SnakeControls(
     state: SnakeGameState,
-    accentColor: Color,
     onDirection: (SnakeDirection) -> Unit,
 ) {
     val controlsEnabled = state.phase == SnakePhase.RUNNING
@@ -620,25 +598,22 @@ private fun SnakeControls(
             onClick = { onDirection(SnakeDirection.UP) },
             icon = Lucide.ArrowUp,
             contentDescription = stringResource(R.string.snake_up),
-            accentColor = accentColor,
-            size = 56.dp,
+            size = 60.dp,
             enabled = controlsEnabled && state.canRequest(SnakeDirection.UP),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(64.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(68.dp)) {
             GameButton(
                 onClick = { onDirection(SnakeDirection.LEFT) },
                 icon = Lucide.ArrowLeft,
                 contentDescription = stringResource(R.string.snake_left),
-                accentColor = accentColor,
-                size = 56.dp,
+                size = 60.dp,
                 enabled = controlsEnabled && state.canRequest(SnakeDirection.LEFT),
             )
             GameButton(
                 onClick = { onDirection(SnakeDirection.RIGHT) },
                 icon = Lucide.ArrowRight,
                 contentDescription = stringResource(R.string.snake_right),
-                accentColor = accentColor,
-                size = 56.dp,
+                size = 60.dp,
                 enabled = controlsEnabled && state.canRequest(SnakeDirection.RIGHT),
             )
         }
@@ -646,8 +621,7 @@ private fun SnakeControls(
             onClick = { onDirection(SnakeDirection.DOWN) },
             icon = Lucide.ArrowDown,
             contentDescription = stringResource(R.string.snake_down),
-            accentColor = accentColor,
-            size = 56.dp,
+            size = 60.dp,
             enabled = controlsEnabled && state.canRequest(SnakeDirection.DOWN),
         )
     }
@@ -660,139 +634,32 @@ private fun SnakeSetupDialog(
     onStart: (SnakeBoundaryMode) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var selectedModeName by rememberSaveable(initialMode) { mutableStateOf(initialMode.name) }
-    val selectedMode = SnakeBoundaryMode.valueOf(selectedModeName)
-    val onAccent = contentColorFor(accentColor)
-
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(dismissOnClickOutside = false, usePlatformDefaultWidth = false),
-    ) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(0.9f).heightIn(max = 620.dp),
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surface,
-        ) {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()).padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(18.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.snake_setup_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
-                )
-                Text(
-                    text = stringResource(R.string.snake_instructions_text),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
-                )
-                SnakeModeOption(
-                    selected = selectedMode == SnakeBoundaryMode.WALLS,
+    val modes = SnakeBoundaryMode.entries
+    var selectedIndex by rememberSaveable(initialMode) {
+        mutableIntStateOf(modes.indexOf(initialMode).coerceAtLeast(0))
+    }
+    GameSetupDialog(
+        gameTitle = stringResource(R.string.snake_title),
+        title = stringResource(R.string.snake_setup_title),
+        instructions = stringResource(R.string.snake_instructions_text),
+        options = modes.map { mode ->
+            when (mode) {
+                SnakeBoundaryMode.WALLS -> GameSetupOption(
                     title = stringResource(R.string.snake_mode_walls_title),
                     description = stringResource(R.string.snake_mode_walls_description),
-                    accentColor = accentColor,
-                    onClick = { selectedModeName = SnakeBoundaryMode.WALLS.name },
                 )
-                SnakeModeOption(
-                    selected = selectedMode == SnakeBoundaryMode.WRAP,
+                SnakeBoundaryMode.WRAP -> GameSetupOption(
                     title = stringResource(R.string.snake_mode_wrap_title),
                     description = stringResource(R.string.snake_mode_wrap_description),
-                    accentColor = accentColor,
-                    onClick = { selectedModeName = SnakeBoundaryMode.WRAP.name },
                 )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    OutlinedButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                        ),
-                    ) {
-                        Text(stringResource(CoreUiR.string.cancel))
-                    }
-                    Button(
-                        onClick = { onStart(selectedMode) },
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = accentColor,
-                            contentColor = onAccent,
-                        ),
-                    ) {
-                        Icon(Lucide.Play, contentDescription = null)
-                        Text(stringResource(R.string.play_game))
-                    }
-                }
             }
-        }
-    }
-}
-
-@Composable
-private fun SnakeModeOption(
-    selected: Boolean,
-    title: String,
-    description: String,
-    accentColor: Color,
-    onClick: () -> Unit,
-) {
-    val shape = RoundedCornerShape(16.dp)
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .selectable(selected = selected, onClick = onClick)
-            .border(
-                width = if (selected) 2.dp else 1.dp,
-                color = if (selected) {
-                    accentColor
-                } else {
-                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f)
-                },
-                shape = shape,
-            ),
-        shape = shape,
-        color = if (selected) {
-            MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f)
-        } else {
-            MaterialTheme.colorScheme.surface
         },
-    ) {
-        Row(
-            modifier = Modifier.padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            RadioButton(
-                selected = selected,
-                onClick = null,
-                colors = RadioButtonDefaults.colors(
-                    selectedColor = accentColor,
-                    unselectedColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-                ),
-            )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.74f),
-                )
-            }
-        }
-    }
+        selectedIndex = selectedIndex,
+        onOptionSelected = { selectedIndex = it },
+        accentColor = accentColor,
+        onStart = { onStart(modes[selectedIndex]) },
+        onDismiss = onDismiss,
+    )
 }
 
 @Composable

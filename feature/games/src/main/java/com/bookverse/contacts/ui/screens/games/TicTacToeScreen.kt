@@ -9,7 +9,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,14 +19,11 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.feature.games.R
@@ -67,6 +63,15 @@ import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.RotateCcw
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.material3.ripple
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import com.bookverse.contacts.ui.components.GameBoard
+import com.bookverse.contacts.ui.components.GameSurfaceDefaults
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -776,26 +781,17 @@ private fun TicTacToeBoard(
     onCellClick: (Int, Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val boardShape = RoundedCornerShape(24.dp)
-    Surface(
-        modifier = modifier,
-        shape = boardShape,
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 2.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
+    GameBoard(modifier = modifier) {
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(GameSurfaceDefaults.CellSpacing),
         ) {
             for (row in 0..2) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(GameSurfaceDefaults.CellSpacing),
                 ) {
                     for (col in 0..2) {
                         TicTacToeCell(
@@ -821,8 +817,14 @@ private fun TicTacToeCell(
     modifier: Modifier = Modifier,
 ) {
     val hasContent = value.isNotEmpty()
+    var displayedValue by remember { mutableStateOf(value) }
+    LaunchedEffect(value) {
+        if (value.isNotEmpty()) displayedValue = value
+    }
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (hasContent) 1f else 0.94f,
+        targetValue = if (isPressed) 0.95f else 1f,
         animationSpec = spring(
             dampingRatio = 0.6f,
             stiffness = 800f,
@@ -830,30 +832,20 @@ private fun TicTacToeCell(
         label = "cellScale",
     )
 
-    val elevation by animateFloatAsState(
+    val containerColor by animateColorAsState(
         targetValue = when {
-            isWinning -> 0f
-            hasContent -> 6f
-            else -> 2f
+            isWinning -> MaterialTheme.colorScheme.primary
+            isSelected -> MaterialTheme.colorScheme.primaryContainer
+            hasContent -> GameSurfaceDefaults.tileColor
+            else -> GameSurfaceDefaults.slotColor
         },
-        animationSpec = tween(300),
-        label = "cellElevation",
+        animationSpec = tween(220),
+        label = "cellContainer",
     )
-
-    val containerColor = when {
-        isWinning -> MaterialTheme.colorScheme.primary
-        isSelected -> MaterialTheme.colorScheme.primaryContainer
-        else -> MaterialTheme.colorScheme.surface
-    }
-    val borderColor = when {
-        isWinning -> MaterialTheme.colorScheme.primary
-        isSelected -> MaterialTheme.colorScheme.primary
-        else -> MaterialTheme.colorScheme.outlineVariant
-    }
-    val borderWidth = if (isWinning || isSelected) 2.dp else 1.dp
     val pieceColor = when {
         isWinning -> MaterialTheme.colorScheme.onPrimary
-        value == "X" -> MaterialTheme.colorScheme.primary
+        isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
+        displayedValue == "X" -> MaterialTheme.colorScheme.primary
         else -> MaterialTheme.colorScheme.onSurface
     }
 
@@ -861,50 +853,37 @@ private fun TicTacToeCell(
         modifier = modifier
             .aspectRatio(1f)
             .scale(scale)
-            .padding(2.dp),
+            .clip(GameSurfaceDefaults.CellShape)
+            .background(containerColor)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = ripple(),
+                role = Role.Button,
+                onClick = onClick,
+            ),
+        contentAlignment = Alignment.Center,
     ) {
-        Card(
-            modifier = Modifier.fillMaxSize(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = containerColor,
-                contentColor = pieceColor,
-            ),
-            border = BorderStroke(borderWidth, borderColor),
-            elevation = CardDefaults.cardElevation(
-                defaultElevation = elevation.dp,
-            ),
-            onClick = onClick,
+        AnimatedVisibility(
+            visible = hasContent,
+            enter = scaleIn(
+                animationSpec = spring(
+                    dampingRatio = 0.7f,
+                    stiffness = 1000f,
+                ),
+            ) + fadeIn(animationSpec = tween(200)),
+            exit = scaleOut(
+                animationSpec = spring(
+                    dampingRatio = 0.7f,
+                    stiffness = 1000f,
+                ),
+            ) + fadeOut(animationSpec = tween(200)),
         ) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (hasContent) {
-                    this@Card.AnimatedVisibility(
-                        visible = true,
-                        enter = scaleIn(
-                            animationSpec = spring(
-                                dampingRatio = 0.7f,
-                                stiffness = 1000f,
-                            ),
-                        ) + fadeIn(animationSpec = tween(200)),
-                        exit = scaleOut(
-                            animationSpec = spring(
-                                dampingRatio = 0.7f,
-                                stiffness = 1000f,
-                            ),
-                        ) + fadeOut(animationSpec = tween(200)),
-                    ) {
-                        Text(
-                            text = value,
-                            style = MaterialTheme.typography.displayMedium,
-                            fontWeight = FontWeight.Black,
-                            color = pieceColor,
-                        )
-                    }
-                }
-            }
+            Text(
+                text = displayedValue,
+                style = MaterialTheme.typography.displayMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = pieceColor,
+            )
         }
     }
 }

@@ -155,8 +155,6 @@
     <string name="memory_style_label">Apparence</string>
     <string name="best_moves_label">Meilleur score</string>
     <string name="memory_board_size_short_label">Plateau</string>
-    <string name="memory_stage_kicker">JEU DE MÉMOIRE</string>
-    <string name="memory_stage_title">Trouvez les paires</string>
     <string name="memory_progress_label">Progression des paires</string>
     <string name="memory_progress_description">Progression du jeu de mémoire : %1$d paire(s) trouvée(s) sur %2$d.</string>
     <string name="memory_rules_label">Comment jouer</string>

@@ -156,8 +156,6 @@
     <string name="memory_style_label">Style</string>
     <string name="best_moves_label">Best moves</string>
     <string name="memory_board_size_short_label">Board</string>
-    <string name="memory_stage_kicker">MEMORY DECK</string>
-    <string name="memory_stage_title">Find the matching pairs</string>
     <string name="memory_progress_label">Match progress</string>
     <string name="memory_progress_description" tools:ignore="PluralsCandidate">Memory progress: %1$d of %2$d pairs matched.</string>
     <string name="memory_rules_label">How to play</string>

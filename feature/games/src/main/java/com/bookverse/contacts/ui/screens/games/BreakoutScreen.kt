@@ -76,6 +76,8 @@ import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Pause
 import com.composables.icons.lucide.Play
 import kotlin.math.min
+import androidx.compose.ui.draw.clip
+import com.bookverse.contacts.ui.components.GameSurfaceDefaults
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -234,7 +236,6 @@ fun BreakoutScreen(
                     )
                     BreakoutSidePanel(
                         state = state,
-                        accentColor = accentColor,
                         onEvent = viewModel::onEvent,
                         modifier = Modifier.widthIn(min = 240.dp, max = 320.dp),
                     )
@@ -243,7 +244,7 @@ fun BreakoutScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .padding(GameSurfaceDefaults.ScreenPadding),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
@@ -251,7 +252,7 @@ fun BreakoutScreen(
                     Text(
                         text = breakoutPhaseLabel(state.phase),
                         style = MaterialTheme.typography.labelLarge,
-                        color = accentColor,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     BreakoutArena(
                         state = state,
@@ -264,7 +265,6 @@ fun BreakoutScreen(
                     )
                     BreakoutControls(
                         enabled = state.phase == BreakoutPhase.RUNNING,
-                        accentColor = accentColor,
                         onEvent = viewModel::onEvent,
                     )
                 }
@@ -310,7 +310,6 @@ private fun play8Bit(soundId: Int, soundPool: SoundPool, rate: Float = 1f) {
 @Composable
 private fun BreakoutSidePanel(
     state: BreakoutGameState,
-    accentColor: Color,
     onEvent: (BreakoutEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -322,13 +321,12 @@ private fun BreakoutSidePanel(
         BreakoutStats(state)
         BreakoutControls(
             enabled = state.phase == BreakoutPhase.RUNNING,
-            accentColor = accentColor,
             onEvent = onEvent,
         )
         Text(
             text = breakoutPhaseLabel(state.phase),
             style = MaterialTheme.typography.labelLarge,
-            color = accentColor,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -355,7 +353,6 @@ private fun BreakoutStats(state: BreakoutGameState) {
 @Composable
 private fun BreakoutControls(
     enabled: Boolean,
-    accentColor: Color,
     onEvent: (BreakoutEvent) -> Unit,
 ) {
     Row(
@@ -372,7 +369,6 @@ private fun BreakoutControls(
             onPressEnd = { onEvent(BreakoutEvent.ReleasePaddle) },
             icon = Lucide.ArrowLeft,
             contentDescription = stringResource(R.string.cd_move_left),
-            accentColor = accentColor,
             size = 64.dp,
             enabled = enabled,
         )
@@ -383,7 +379,6 @@ private fun BreakoutControls(
             onPressEnd = { onEvent(BreakoutEvent.ReleasePaddle) },
             icon = Lucide.ArrowRight,
             contentDescription = stringResource(R.string.cd_move_right),
-            accentColor = accentColor,
             size = 64.dp,
             enabled = enabled,
         )
@@ -404,7 +399,6 @@ private fun BreakoutArena(
         state.score,
         state.highScore,
     )
-    val neutralDecorationColor = MaterialTheme.colorScheme.onSurface
     val animationsEnabled = animationSpeed != AnimationSpeed.OFF
 
     var particles by remember { mutableStateOf(listOf<BreakoutBreakParticle>()) }
@@ -463,13 +457,14 @@ private fun BreakoutArena(
 
     Box(
         modifier = modifier
+            .clip(GameSurfaceDefaults.BoardShape)
+            .background(GameSurfaceDefaults.boardColor)
             .semantics {
                 contentDescription = description
                 liveRegion = LiveRegionMode.Polite
             },
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            drawArenaGrid(neutralDecorationColor)
             state.bricks.forEach { brick -> drawBrick(brick, accentColor) }
             particles.forEach { particle -> drawBreakParticle(particle) }
             drawPaddle(state.paddleX, accentColor)
@@ -486,18 +481,6 @@ private data class BreakoutBreakParticle(
     val color: Color,
     val ttl: Int,
 )
-
-private fun DrawScope.drawArenaGrid(neutralColor: Color) {
-    val lineColor = neutralColor.copy(alpha = 0.055f)
-    repeat(10) { index ->
-        val y = size.height * (index + 1) / 11f
-        drawLine(lineColor, Offset(0f, y), Offset(size.width, y), 1f)
-    }
-    repeat(6) { index ->
-        val x = size.width * (index + 1) / 7f
-        drawLine(lineColor, Offset(x, 0f), Offset(x, size.height), 1f)
-    }
-}
 
 private fun brickTone(accentColor: Color, row: Int): Color {
     val depth = ((row % 6) + 6) % 6

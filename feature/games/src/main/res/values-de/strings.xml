@@ -155,8 +155,6 @@
     <string name="memory_style_label">Stil</string>
     <string name="best_moves_label">Beste Züge</string>
     <string name="memory_board_size_short_label">Spielfeld</string>
-    <string name="memory_stage_kicker">MEMORY-SPIEL</string>
-    <string name="memory_stage_title">Finde die passenden Paare</string>
     <string name="memory_progress_label">Paarfortschritt</string>
     <string name="memory_progress_description">Memory-Fortschritt: %1$d von %2$d Paaren gefunden.</string>
     <string name="memory_rules_label">So wird gespielt</string>

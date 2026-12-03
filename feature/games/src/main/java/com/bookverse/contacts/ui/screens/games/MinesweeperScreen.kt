@@ -3,48 +3,33 @@ package com.bookverse.contacts.ui.screens.games
 import android.annotation.SuppressLint
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import com.bookverse.contacts.feature.games.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,8 +40,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -64,7 +47,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.bookverse.contacts.domain.games.GameCompletion
 import com.bookverse.contacts.domain.games.GameId
 import com.bookverse.contacts.domain.games.GameOutcome
@@ -75,6 +57,25 @@ import com.bookverse.contacts.ui.components.ScoreCardEntry
 import com.bookverse.contacts.ui.components.SecondaryTopBar
 import com.bookverse.contacts.ui.components.retroGameDialogBlur
 import kotlin.random.Random
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import com.bookverse.contacts.ui.components.GameBoard
+import com.bookverse.contacts.ui.components.GamePrimaryAction
+import com.bookverse.contacts.ui.components.GameSurfaceDefaults
+import com.composables.icons.lucide.Bomb
+import com.composables.icons.lucide.Flag
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.RotateCcw
+import com.composables.icons.lucide.Trophy
 
 data class Cell(
     val row: Int,
@@ -93,7 +94,6 @@ fun MinesweeperScreen(
     gameStatsRepository: GameStatsRepository,
 ) {
     val scrollBehavior = com.bookverse.contacts.ui.components.rememberAppBarScrollBehavior(expandable = false)
-    val accentColor = MaterialTheme.colorScheme.primary
     val haptic = LocalHapticFeedback.current
     val gameSession = rememberGameSessionRecorder(GameId.MINESWEEPER, gameStatsRepository)
 
@@ -137,7 +137,17 @@ fun MinesweeperScreen(
             SecondaryTopBar(
                 title = stringResource(R.string.minesweeper_title),
                 onBackClick = onBackClick,
-                scrollBehavior = scrollBehavior
+                scrollBehavior = scrollBehavior,
+                actions = {
+                    IconAction(
+                        imageVector = Lucide.RotateCcw,
+                        contentDescription = stringResource(R.string.cd_restart_game),
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            resetGame()
+                        }
+                    )
+                }
             )
         }
     ) { paddingValues ->
@@ -146,11 +156,11 @@ fun MinesweeperScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(16.dp)
                 .verticalScroll(columnScrollState)
+                .padding(GameSurfaceDefaults.ScreenPadding)
                 .blur(blurRadius),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(GameSurfaceDefaults.SectionSpacing)
         ) {
             ScoreCard(
                 entries = listOf(
@@ -166,158 +176,79 @@ fun MinesweeperScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            @Suppress("COMPOSE_APPLIER_CALL_MISMATCH")
-            BoxWithConstraints(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center
+            val darkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+            GameBoard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1f),
+                contentPadding = 8.dp
             ) {
-                val gridSpacing = 2.dp
-                val boardPadding = 8.dp
-                val boardWidth = maxWidth
-                val cellSize =
-                    (boardWidth - (boardPadding * 2) - gridSpacing * (gridSize - 1)) / gridSize
-                val boardHeight =
-                    cellSize * gridSize + gridSpacing * (gridSize - 1) + boardPadding * 2
-
-                Surface(
-                    modifier = Modifier
-                        .width(boardWidth)
-                        .height(boardHeight),
-                    shape = RoundedCornerShape(16.dp),
-                    tonalElevation = 4.dp,
-                    color = MaterialTheme.colorScheme.surfaceColorAtElevation(6.dp),
-                    border = BorderStroke(
-                        1.dp,
-                        MaterialTheme.colorScheme.outline.copy(alpha = 0.15f)
-                    )
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(gridSize),
+                    modifier = Modifier.fillMaxSize(),
+                    userScrollEnabled = false,
+                    horizontalArrangement = Arrangement.spacedBy(MINESWEEPER_CELL_SPACING),
+                    verticalArrangement = Arrangement.spacedBy(MINESWEEPER_CELL_SPACING)
                 ) {
-                    LazyVerticalGrid(
-                        columns = GridCells.Fixed(gridSize),
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(boardPadding),
-                        userScrollEnabled = false,
-                        horizontalArrangement = Arrangement.spacedBy(gridSpacing),
-                        verticalArrangement = Arrangement.spacedBy(gridSpacing)
-                    ) {
-                        items(gridSize * gridSize) { index ->
-                            val row = index / gridSize
-                            val col = index % gridSize
-                            val cell = board[row][col]
+                    items(gridSize * gridSize) { index ->
+                        val row = index / gridSize
+                        val col = index % gridSize
+                        val cell = board[row][col]
 
-                            CellItem(
-                                cell = cell,
-                                accentColor = accentColor,
-                                onCellClick = {
-                                    if (!gameOver && !gameWon && !cell.isFlagged && !cell.isRevealed) {
-                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                        if (cell.isMine) {
-                                            gameOver = true
-                                            board = revealAllMines(board)
-                                        } else {
-                                            board = revealCellImmutable(board, row, col, gridSize)
-                                            if (checkWin(board, totalMines)) {
-                                                gameWon = true
-                                            }
+                        CellItem(
+                            cell = cell,
+                            darkSurface = darkSurface,
+                            onCellClick = {
+                                if (!gameOver && !gameWon && !cell.isFlagged && !cell.isRevealed) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    if (cell.isMine) {
+                                        gameOver = true
+                                        board = revealAllMines(board)
+                                    } else {
+                                        board = revealCellImmutable(board, row, col, gridSize)
+                                        if (checkWin(board, totalMines)) {
+                                            gameWon = true
                                         }
                                     }
-                                },
-                                onCellLongClick = {
-                                    if (!gameOver && !gameWon && !cell.isRevealed) {
-                                        val currentFlags = board.flatten().count { it.isFlagged }
-                                        val canAddFlag =
-                                            !cell.isFlagged && currentFlags < totalMines
-                                        val canRemoveFlag = cell.isFlagged
+                                }
+                            },
+                            onCellLongClick = {
+                                if (!gameOver && !gameWon && !cell.isRevealed) {
+                                    val currentFlags = board.flatten().count { it.isFlagged }
+                                    val canAddFlag =
+                                        !cell.isFlagged && currentFlags < totalMines
+                                    val canRemoveFlag = cell.isFlagged
 
-                                        if (canAddFlag || canRemoveFlag) {
-                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                            board = board.map { rowList ->
-                                                rowList.map { c ->
-                                                    if (c.row == row && c.col == col) {
-                                                        c.copy(isFlagged = !c.isFlagged)
-                                                    } else c
-                                                }
+                                    if (canAddFlag || canRemoveFlag) {
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        board = board.map { rowList ->
+                                            rowList.map { c ->
+                                                if (c.row == row && c.col == col) {
+                                                    c.copy(isFlagged = !c.isFlagged)
+                                                } else c
                                             }
                                         }
                                     }
                                 }
-                            )
-                        }
+                            }
+                        )
                     }
                 }
             }
 
-            Crossfade(
-                targetState = gameOver || gameWon,
+            AnimatedVisibility(
+                visible = gameOver || gameWon,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically(),
                 modifier = Modifier.fillMaxWidth()
-            ) { showResult ->
-                if (showResult) {
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .shadow(8.dp, RoundedCornerShape(16.dp)),
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (gameWon) accentColor.copy(alpha = 0.15f)
-                            else MaterialTheme.colorScheme.errorContainer
-                        ),
-                        shape = RoundedCornerShape(16.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(20.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Text(
-                                text = if (gameWon) "🎉" else "💥",
-                                fontSize = 48.sp
-                            )
-                            Text(
-                                text = if (gameWon) stringResource(R.string.minesweeper_win_message)
-                                else stringResource(R.string.minesweeper_game_over),
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = if (gameWon) accentColor else MaterialTheme.colorScheme.error
-                            )
-                            FilledTonalButton(
-                                onClick = { resetGame() },
-                                colors = ButtonDefaults.filledTonalButtonColors(
-                                    containerColor = accentColor.copy(alpha = 0.5f),
-                                    contentColor = accentColor
-                                )
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Refresh,
-                                    contentDescription = stringResource(CoreUiR.string.reset_label),
-                                    modifier = Modifier.size(18.dp),
-                                    tint = Color.White
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = stringResource(CoreUiR.string.reset_label),
-                                    color = Color.White
-                                )
-                            }
-                        }
+            ) {
+                MinesweeperResultPanel(
+                    won = gameWon,
+                    onReset = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        resetGame()
                     }
-                } else {
-                    OutlinedButton(
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            resetGame()
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = MaterialTheme.colorScheme.onBackground
-                        )
-                    ) {
-                        Text(
-                            text = stringResource(CoreUiR.string.reset_label),
-                            style = MaterialTheme.typography.labelLarge
-                        )
-                    }
-                }
+                )
             }
         }
     }
@@ -335,41 +266,84 @@ fun MinesweeperScreen(
     }
 }
 
+@Composable
+private fun MinesweeperResultPanel(
+    won: Boolean,
+    onReset: () -> Unit,
+) {
+    val container = if (won) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.errorContainer
+    }
+    val content = if (won) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onErrorContainer
+    }
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        shape = GameSurfaceDefaults.BoardShape,
+        color = container,
+        contentColor = content,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = if (won) Lucide.Trophy else Lucide.Bomb,
+                contentDescription = null,
+                modifier = Modifier.size(28.dp),
+            )
+            Text(
+                text = if (won) {
+                    stringResource(R.string.minesweeper_win_message)
+                } else {
+                    stringResource(R.string.minesweeper_game_over)
+                },
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f),
+            )
+            GamePrimaryAction(
+                text = stringResource(CoreUiR.string.reset_label),
+                icon = Lucide.RotateCcw,
+                onClick = onReset,
+            )
+        }
+    }
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CellItem(
     cell: Cell,
-    accentColor: Color,
+    darkSurface: Boolean,
     onCellClick: () -> Unit,
     onCellLongClick: () -> Unit
 ) {
     val haptic = LocalHapticFeedback.current
-    val scale by animateFloatAsState(
-        targetValue = if (cell.isRevealed) 0.92f else 1f,
-        label = "cellScale",
-        animationSpec = spring()
+    val colors = MaterialTheme.colorScheme
+    val cellColor by animateColorAsState(
+        targetValue = when {
+            cell.isRevealed && cell.isMine -> colors.errorContainer
+            cell.isRevealed -> colors.surfaceContainerLow
+            cell.isFlagged -> colors.primaryContainer
+            else -> GameSurfaceDefaults.tileColor
+        },
+        label = "minesweeper_cell_color"
     )
+    val cellShape = RoundedCornerShape(8.dp)
 
-    val surfaceColor = MaterialTheme.colorScheme.surface
-    val onBackgroundColor = MaterialTheme.colorScheme.onBackground
-    val outlineColor = MaterialTheme.colorScheme.outline
-
-    val cellColor = when {
-        cell.isRevealed && cell.isMine -> Color(0xFFFF6B6B)
-        cell.isRevealed -> MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)
-        else -> surfaceColor
-    }
-
-    val borderColor = when {
-        cell.isRevealed -> outlineColor.copy(alpha = 0.3f)
-        else -> onBackgroundColor.copy(alpha = 0.15f)
-    }
-
-    Surface(
+    Box(
         modifier = Modifier
             .aspectRatio(1f)
-            .scale(scale)
-            .clip(RoundedCornerShape(6.dp))
+            .clip(cellShape)
+            .background(cellColor)
             .combinedClickable(
                 onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -380,51 +354,45 @@ fun CellItem(
                     onCellLongClick()
                 }
             ),
-        color = cellColor,
-        shape = RoundedCornerShape(6.dp),
-        shadowElevation = if (cell.isRevealed) 0.dp else 2.dp,
-        border = BorderStroke(1.5.dp, borderColor)
+        contentAlignment = Alignment.Center
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.fillMaxSize()
+        AnimatedVisibility(
+            visible = cell.isFlagged && !cell.isRevealed,
+            enter = scaleIn(spring()),
+            exit = scaleOut()
         ) {
-            AnimatedVisibility(
-                visible = cell.isFlagged && !cell.isRevealed,
-                enter = scaleIn(spring()),
-                exit = scaleOut()
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Flag,
-                    contentDescription = stringResource(R.string.minesweeper_flagged),
-                    tint = accentColor,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
+            Icon(
+                imageVector = Lucide.Flag,
+                contentDescription = stringResource(R.string.minesweeper_flagged),
+                tint = colors.onPrimaryContainer,
+                modifier = Modifier.size(16.dp)
+            )
+        }
 
-            AnimatedVisibility(
-                visible = cell.isRevealed && cell.isMine,
-                enter = scaleIn(spring()),
-                exit = scaleOut()
-            ) {
-                Text(
-                    text = "💣",
-                    fontSize = 20.sp
-                )
-            }
+        AnimatedVisibility(
+            visible = cell.isRevealed && cell.isMine,
+            enter = scaleIn(spring()),
+            exit = scaleOut()
+        ) {
+            Icon(
+                imageVector = Lucide.Bomb,
+                contentDescription = null,
+                tint = colors.onErrorContainer,
+                modifier = Modifier.size(16.dp)
+            )
+        }
 
-            AnimatedVisibility(
-                visible = cell.isRevealed && cell.adjacentMines > 0 && !cell.isMine,
-                enter = scaleIn(spring()),
-                exit = scaleOut()
-            ) {
-                Text(
-                    text = cell.adjacentMines.toString(),
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = getNumberColor(cell.adjacentMines)
-                )
-            }
+        AnimatedVisibility(
+            visible = cell.isRevealed && cell.adjacentMines > 0 && !cell.isMine,
+            enter = scaleIn(spring()),
+            exit = scaleOut()
+        ) {
+            Text(
+                text = cell.adjacentMines.toString(),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = getNumberColor(cell.adjacentMines, darkSurface)
+            )
         }
     }
 }
@@ -517,15 +485,31 @@ fun checkWin(board: List<List<Cell>>, totalMines: Int): Boolean {
     return revealedSafeCells == totalSafeCells
 }
 
-fun getNumberColor(number: Int): Color {
-    return when (number) {
-        1 -> Color(0xFF1976D2)
-        2 -> Color(0xFF388E3C)
-        3 -> Color(0xFFD32F2F)
-        4 -> Color(0xFF7B1FA2)
-        5 -> Color(0xFFFF6F00)
-        6 -> Color(0xFF0097A7)
-        7 -> Color(0xFF424242)
-        else -> Color.Black
-    }
+fun getNumberColor(number: Int, darkSurface: Boolean = false): Color {
+    val palette = if (darkSurface) MINESWEEPER_DARK_NUMBER_COLORS else MINESWEEPER_LIGHT_NUMBER_COLORS
+    return palette[(number - 1).coerceIn(0, palette.lastIndex)]
 }
+
+private val MINESWEEPER_CELL_SPACING = 4.dp
+
+private val MINESWEEPER_LIGHT_NUMBER_COLORS = listOf(
+    Color(0xFF1976D2),
+    Color(0xFF388E3C),
+    Color(0xFFD32F2F),
+    Color(0xFF7B1FA2),
+    Color(0xFFE65100),
+    Color(0xFF00838F),
+    Color(0xFF424242),
+    Color(0xFF212121),
+)
+
+private val MINESWEEPER_DARK_NUMBER_COLORS = listOf(
+    Color(0xFF64B5F6),
+    Color(0xFF81C784),
+    Color(0xFFE57373),
+    Color(0xFFCE93D8),
+    Color(0xFFFFB74D),
+    Color(0xFF4DD0E1),
+    Color(0xFFBDBDBD),
+    Color(0xFFEEEEEE),
+)
