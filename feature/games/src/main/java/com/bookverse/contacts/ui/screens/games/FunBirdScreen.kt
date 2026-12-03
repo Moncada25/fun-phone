@@ -74,10 +74,12 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.random.Random
 import com.bookverse.contacts.ui.components.GameSurfaceDefaults
+import com.bookverse.contacts.ui.components.GameSecondaryAction
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Pause
 import com.composables.icons.lucide.Play
 import com.composables.icons.lucide.RotateCcw
+import com.bookverse.contacts.core.ui.R as CoreUiR
 
 private enum class FunBirdPhase { Ready, Playing, Paused, GameOver }
 
@@ -552,7 +554,6 @@ fun FunBirdScreen(
 
     val resetEnabled = phase != FunBirdPhase.Ready || score > 0
 
-
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
@@ -561,23 +562,6 @@ fun FunBirdScreen(
                 onBackClick = onBackClick,
                 scrollBehavior = scrollBehavior,
                 actions = {
-                    if (phase == FunBirdPhase.Playing || phase == FunBirdPhase.Paused) {
-                        IconAction(
-                            imageVector = if (phase == FunBirdPhase.Paused) {
-                                Lucide.Play
-                            } else {
-                                Lucide.Pause
-                            },
-                            contentDescription = if (phase == FunBirdPhase.Paused) {
-                                stringResource(R.string.cd_resume_game)
-                            } else {
-                                stringResource(R.string.cd_pause_game)
-                            },
-                            onClick = {
-                                if (phase == FunBirdPhase.Paused) resumeGame() else pauseGame()
-                            }
-                        )
-                    }
                     IconAction(
                         imageVector = Lucide.RotateCcw,
                         contentDescription = stringResource(R.string.cd_restart_game),
@@ -736,6 +720,15 @@ fun FunBirdScreen(
                         }
                     }
                 }
+            }
+
+            if (phase == FunBirdPhase.Playing || phase == FunBirdPhase.Paused) {
+                val paused = phase == FunBirdPhase.Paused
+                GameSecondaryAction(
+                    text = stringResource(if (paused) CoreUiR.string.resume_label else CoreUiR.string.pause_label),
+                    icon = if (paused) Lucide.Play else Lucide.Pause,
+                    onClick = { if (paused) resumeGame() else pauseGame() },
+                )
             }
         }
     }
