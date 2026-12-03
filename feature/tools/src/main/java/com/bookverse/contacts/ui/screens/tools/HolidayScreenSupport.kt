@@ -18,6 +18,7 @@ import com.bookverse.contacts.data.model.CalendarEvent
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.model.PublicHoliday
 import com.bookverse.contacts.domain.holidays.BirthdayAgendaEntry
+import com.bookverse.contacts.domain.holidays.ReminderAgendaEntry
 import com.bookverse.contacts.feature.tools.R
 import com.bookverse.contacts.ui.state.HolidaysUiError
 import java.time.LocalDate
@@ -78,6 +79,11 @@ internal sealed interface HolidayAgendaItem {
 
     data class Birthday(
         val value: BirthdayAgendaEntry,
+        override val date: LocalDate,
+    ) : HolidayAgendaItem
+
+    data class Reminder(
+        val value: ReminderAgendaEntry,
         override val date: LocalDate,
     ) : HolidayAgendaItem
 }

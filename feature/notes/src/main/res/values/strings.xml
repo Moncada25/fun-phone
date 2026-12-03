@@ -206,6 +206,24 @@
     <string name="reminder_first_occurrence">First occurrence</string>
     <string name="reminder_next_occurrence">Next occurrence</string>
     <string name="reminder_repeat_list">%1$s • next %2$s</string>
+    <string name="reminder_repeat_custom">Custom</string>
+    <string name="reminder_repeat_every_label">Repeat every</string>
+    <string name="reminder_repeat_unit_days">Days</string>
+    <string name="reminder_repeat_unit_weeks">Weeks</string>
+    <string name="reminder_repeat_unit_months">Months</string>
+    <string name="reminder_repeat_every_invalid">Enter how often the reminder repeats, from 1 to %1$d.</string>
+    <plurals name="reminder_repeat_every_days">
+        <item quantity="one">Every %d day</item>
+        <item quantity="other">Every %d days</item>
+    </plurals>
+    <plurals name="reminder_repeat_every_weeks">
+        <item quantity="one">Every %d week</item>
+        <item quantity="other">Every %d weeks</item>
+    </plurals>
+    <plurals name="reminder_repeat_every_months">
+        <item quantity="one">Every %d month</item>
+        <item quantity="other">Every %d months</item>
+    </plurals>
     <string name="note_tags_more" translatable="false">+%1$d</string>
     <string name="note_tags_manager_description">Create, rename, recolor and delete the tags used on your notes</string>
     <string name="note_tag_delete_confirmation">Delete tag \"%1$s\"? It will be removed from all notes.</string>

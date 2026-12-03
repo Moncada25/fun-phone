@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Public Holidays: tap today or a future day in the calendar to create a reminder for that date. It
+  is saved as a reminder note, and reminders are marked in the month grid and listed in the agenda.
+  Locked reminders show a generic label and still ask for authentication before opening.
+- One-off reminders can repeat on a custom interval, such as every 2 days, every 3 weeks or every
+  6 months. Backups keep the interval.
+
 ## [3.21.6] - 2026-12-02
 
 ### Added

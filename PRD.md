@@ -117,7 +117,7 @@ repository/data boundaries across feature and core Gradle modules.
 
 ### 3.2 Notes & Reminders (NR)
 - **NR-001**: Compose editor with rich text, headings, locked mode, checklist support, images, folders, tags, global search, and archived states.
-- **NR-002**: Reminder scheduling via `NotificationService` + AlarmManager supporting one-off, periodic, and advance notifications with exact-alarm requests when required.
+- **NR-002**: Reminder scheduling via `NotificationService` + AlarmManager supporting one-off, periodic, and advance notifications with exact-alarm requests when required. One-off reminders repeat daily, weekly, monthly or on a custom interval (every N days, weeks or months).
 - **NR-003**: Audio recordings per note captured in `RecordingData`, with playback, rename, delete, and share flows.
 - **NR-004**: Import/export pipelines using `NotesBackupUtils` (HTML, JSON, or ZIP, including folders and tags) with share intents and validation of unsupported formats.
 - **NR-005**: Provide locking/unlock-all controls that respect biometric or PIN requirements configured in settings.
@@ -149,6 +149,7 @@ repository/data boundaries across feature and core Gradle modules.
 - **HI-003**: Optional read-only CalendarContract integration that lists events from selected calendars, respecting READ_CALENDAR access.
 - **HI-004**: Present contextual errors (client, server, offline) and retry flows.
 - **HI-005**: Project contact birthdays into the monthly agenda on their exact date without creating duplicate calendar events.
+- **HI-006**: Tapping today or a future day opens the reminder editor preset to that date; the reminder is stored as a regular reminder note. Reminder occurrences are marked in the month grid and listed in the agenda, and locked reminders show a generic label.
 
 ### 3.7 Games, Paint & Entertainment (GE)
 - **GE-001**: Games hub grid listing the 10 Compose games with hero art, quick launch, and stats modal.

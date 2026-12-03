@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -38,6 +39,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -64,6 +66,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -71,9 +75,11 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookverse.contacts.data.notes.Note
+import com.bookverse.contacts.data.notes.REMINDER_REPEAT_EVERY_MAX
 import com.bookverse.contacts.data.notes.ReminderData
 import com.bookverse.contacts.data.notes.ReminderRepeat
 import com.bookverse.contacts.data.notes.effectiveRepeat
+import com.bookverse.contacts.data.notes.effectiveRepeatEvery
 import com.bookverse.contacts.data.notes.nextOccurrence
 import com.bookverse.contacts.data.notes.repeats
 import com.bookverse.contacts.integration.NotesViewModelFactory
@@ -100,6 +106,7 @@ import java.util.Date
 fun ReminderScreen(
     note: Note?,
     reminderData: ReminderData? = null,
+    initialDate: Long? = null,
     onSave: (Note, ReminderData) -> Unit,
     onCancel: () -> Unit,
     appSettingsViewModel: AppSettingsViewModel = viewModel()
@@ -137,7 +144,7 @@ fun ReminderScreen(
 
     var selectedDate by remember {
         mutableLongStateOf(
-            reminderData?.date ?: System.currentTimeMillis()
+            reminderData?.date ?: initialDate ?: System.currentTimeMillis()
         )
     }
     var showDatePicker by remember { mutableStateOf(false) }
@@ -148,11 +155,23 @@ fun ReminderScreen(
     )
 
     var reminderType by remember {
-        mutableStateOf(reminderData?.type ?: ReminderType.PERIODIC)
+        mutableStateOf(
+            reminderData?.type
+                ?: if (initialDate != null) ReminderType.SINGLE_EVENT else ReminderType.PERIODIC
+        )
     }
 
     var repeatMode by remember {
         mutableStateOf(reminderData?.repeatMode ?: ReminderRepeat.NONE)
+    }
+    var customRepeat by remember {
+        mutableStateOf((reminderData?.effectiveRepeatEvery ?: 1) > 1)
+    }
+    var customRepeatEvery by remember {
+        mutableStateOf(
+            reminderData?.effectiveRepeatEvery?.takeIf { it > 1 }?.toString()
+                ?: DEFAULT_CUSTOM_REPEAT_EVERY.toString()
+        )
     }
 
     val intervalOptions = listOf(60, 600, 1800, 3600, -1)
@@ -209,7 +228,7 @@ fun ReminderScreen(
     val protectedDraft = if (note?.isLocked == true) com.bookverse.contacts.ui.auth.encryptedDraft("reminder-draft-${note.id}", appSettingsViewModel) else null
     com.bookverse.contacts.ui.auth.BindProtectedDraft(
         draft = protectedDraft,
-        snapshot = { mapOf("title" to title, "message" to message, "date" to selectedDate.toString(), "type" to reminderType.name, "intervalIndex" to selectedIntervalIndex.toString(), "interval" to customInterval, "advanceIndex" to selectedAdvanceIndex.toString(), "advance" to customAdvanceMinutes, "repeat" to repeatMode.name) },
+        snapshot = { mapOf("title" to title, "message" to message, "date" to selectedDate.toString(), "type" to reminderType.name, "intervalIndex" to selectedIntervalIndex.toString(), "interval" to customInterval, "advanceIndex" to selectedAdvanceIndex.toString(), "advance" to customAdvanceMinutes, "repeat" to repeatMode.name, "repeatCustom" to customRepeat.toString(), "repeatEvery" to customRepeatEvery) },
         restore = { fields ->
             title = fields["title"].orEmpty()
             message = fields["message"].orEmpty()
@@ -220,6 +239,8 @@ fun ReminderScreen(
             selectedAdvanceIndex = (fields["advanceIndex"]?.toIntOrNull() ?: 0).coerceIn(advanceNotificationOptions.indices)
             customAdvanceMinutes = fields["advance"].orEmpty()
             repeatMode = ReminderRepeat.entries.firstOrNull { it.name == fields["repeat"] } ?: repeatMode
+            customRepeat = fields["repeatCustom"]?.toBooleanStrictOrNull() ?: customRepeat
+            customRepeatEvery = fields["repeatEvery"] ?: customRepeatEvery
         },
     )
 
@@ -257,6 +278,8 @@ fun ReminderScreen(
             } else {
                 intervalOptions[selectedIntervalIndex]
             }
+        } else if (customRepeat && repeatMode != ReminderRepeat.NONE) {
+            parseCustomRepeatEvery(customRepeatEvery) ?: 1
         } else {
             0
         }
@@ -402,6 +425,19 @@ fun ReminderScreen(
                 return
             }
 
+            if (
+                reminderType == ReminderType.SINGLE_EVENT &&
+                customRepeat &&
+                parseCustomRepeatEvery(customRepeatEvery) == null
+            ) {
+                validationMessage = resources.getString(
+                    R.string.reminder_repeat_every_invalid,
+                    REMINDER_REPEAT_EVERY_MAX,
+                )
+                showValidationDialog = true
+                return
+            }
+
             applyPermissionAction(currentPermissionAction())
         } else {
             onCancel()
@@ -513,7 +549,7 @@ fun ReminderScreen(
                 }
                 val detailRepeat = stableReminderData?.effectiveRepeat ?: ReminderRepeat.NONE
                 val repeatText = if (stableReminderData?.type == ReminderType.SINGLE_EVENT) {
-                    reminderRepeatLabel(detailRepeat)
+                    reminderRepeatLabel(stableReminderData!!)
                 } else null
                 val nextOccurrenceText = stableReminderData
                     ?.takeIf { it.repeats }
@@ -803,19 +839,23 @@ fun ReminderScreen(
 
                     Column(Modifier.selectableGroup()) {
                         ReminderRepeat.entries.forEach { mode ->
+                            val selected = !customRepeat && repeatMode == mode
                             Row(
                                 Modifier
                                     .fillMaxWidth()
                                     .height(56.dp)
                                     .selectable(
-                                        selected = repeatMode == mode,
-                                        onClick = { repeatMode = mode },
+                                        selected = selected,
+                                        onClick = {
+                                            repeatMode = mode
+                                            customRepeat = false
+                                        },
                                         role = Role.RadioButton
                                     ),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 RadioButton(
-                                    selected = repeatMode == mode,
+                                    selected = selected,
                                     onClick = null,
                                     colors = RadioButtonDefaults.colors(
                                         selectedColor = accentColor,
@@ -830,9 +870,54 @@ fun ReminderScreen(
                                 )
                             }
                         }
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(56.dp)
+                                .selectable(
+                                    selected = customRepeat,
+                                    onClick = {
+                                        if (!customRepeat) {
+                                            customRepeat = true
+                                            if (repeatMode == ReminderRepeat.NONE) {
+                                                repeatMode = ReminderRepeat.DAILY
+                                            }
+                                        }
+                                    },
+                                    role = Role.RadioButton
+                                ),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = customRepeat,
+                                onClick = null,
+                                colors = RadioButtonDefaults.colors(
+                                    selectedColor = accentColor,
+                                    unselectedColor = textColor
+                                )
+                            )
+                            Text(
+                                text = stringResource(R.string.reminder_repeat_custom),
+                                style = MaterialTheme.typography.bodyLarge,
+                                modifier = Modifier.padding(start = 16.dp),
+                                color = textColor
+                            )
+                        }
                     }
 
-                    if (repeatMode != ReminderRepeat.NONE) {
+                    if (customRepeat) {
+                        CustomRepeatEditor(
+                            every = customRepeatEvery,
+                            onEveryChange = { value ->
+                                customRepeatEvery = value.filter(Char::isDigit).take(3)
+                            },
+                            unit = repeatMode,
+                            onUnitChange = { repeatMode = it },
+                            isError = parseCustomRepeatEvery(customRepeatEvery) == null,
+                        )
+                    }
+
+                    if (customRepeat || repeatMode != ReminderRepeat.NONE) {
                         Text(
                             text = stringResource(R.string.reminder_repeat_hint),
                             style = MaterialTheme.typography.bodySmall,
@@ -1038,3 +1123,65 @@ fun ReminderScreen(
         Spacer(Modifier.height(16.dp))
     }
 }
+
+private const val DEFAULT_CUSTOM_REPEAT_EVERY = 2
+
+internal fun parseCustomRepeatEvery(value: String): Int? =
+    value.trim().toIntOrNull()?.takeIf { it in 1..REMINDER_REPEAT_EVERY_MAX }
+
+@Composable
+private fun CustomRepeatEditor(
+    every: String,
+    onEveryChange: (String) -> Unit,
+    unit: ReminderRepeat,
+    onUnitChange: (ReminderRepeat) -> Unit,
+    isError: Boolean,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp, bottom = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        TextField(
+            value = every,
+            onValueChange = onEveryChange,
+            label = stringResource(R.string.reminder_repeat_every_label),
+            keyboardType = KeyboardType.Number,
+            isError = isError,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            CUSTOM_REPEAT_UNITS.forEach { option ->
+                FilterChip(
+                    selected = unit == option,
+                    onClick = { onUnitChange(option) },
+                    label = { Text(reminderRepeatUnitLabel(option)) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .semantics { role = Role.RadioButton },
+                )
+            }
+        }
+        val count = parseCustomRepeatEvery(every)
+        if (count != null) {
+            Text(
+                text = reminderRepeatLabel(unit, count),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+private val CUSTOM_REPEAT_UNITS = listOf(
+    ReminderRepeat.DAILY,
+    ReminderRepeat.WEEKLY,
+    ReminderRepeat.MONTHLY,
+)

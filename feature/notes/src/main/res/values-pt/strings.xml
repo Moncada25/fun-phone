@@ -210,6 +210,27 @@
     <string name="reminder_first_occurrence">Primeira ocorrência</string>
     <string name="reminder_next_occurrence">Próxima ocorrência</string>
     <string name="reminder_repeat_list">%1$s • seguinte %2$s</string>
+    <string name="reminder_repeat_custom">Personalizado</string>
+    <string name="reminder_repeat_every_label">Repetir a cada</string>
+    <string name="reminder_repeat_unit_days">Dias</string>
+    <string name="reminder_repeat_unit_weeks">Semanas</string>
+    <string name="reminder_repeat_unit_months">Meses</string>
+    <string name="reminder_repeat_every_invalid">Indique com que frequência o lembrete se repete, de 1 a %1$d.</string>
+    <plurals name="reminder_repeat_every_days">
+        <item quantity="one">A cada %d dia</item>
+        <item quantity="many">A cada %d dias</item>
+        <item quantity="other">A cada %d dias</item>
+    </plurals>
+    <plurals name="reminder_repeat_every_weeks">
+        <item quantity="one">A cada %d semana</item>
+        <item quantity="many">A cada %d semanas</item>
+        <item quantity="other">A cada %d semanas</item>
+    </plurals>
+    <plurals name="reminder_repeat_every_months">
+        <item quantity="one">A cada %d mês</item>
+        <item quantity="many">A cada %d meses</item>
+        <item quantity="other">A cada %d meses</item>
+    </plurals>
     <string name="note_tags_manager_description">Crie, renomeie, mude a cor e elimine as etiquetas das suas notas</string>
     <string name="note_tag_delete_confirmation">Eliminar a etiqueta \"%1$s\"? Será removida de todas as notas.</string>
     <string name="note_tag_name_exists">Já existe uma etiqueta com esse nome</string>

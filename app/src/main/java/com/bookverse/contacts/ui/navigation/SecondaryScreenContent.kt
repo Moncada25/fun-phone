@@ -111,6 +111,9 @@ fun SecondaryScreenContent(
     onEditNoteDataChange: (Pair<Note?, List<ChecklistItem>>?) -> Unit,
     editReminderData: Pair<Note?, ReminderData?>?,
     onEditReminderDataChange: (Pair<Note?, ReminderData?>?) -> Unit,
+    newReminderDate: Long?,
+    onCreateReminderForDate: (Long) -> Unit,
+    onOpenNote: (Long) -> Unit,
     editRecordingData: Pair<Note?, RecordingData?>?,
     onEditRecordingDataChange: (Pair<Note?, RecordingData?>?) -> Unit,
     pendingIncomingId: String?,
@@ -314,16 +317,24 @@ fun SecondaryScreenContent(
             )
         }
 
-        SecondaryScreen.REMINDER -> ReminderScreen(
-            note = editReminderData?.first,
-            reminderData = editReminderData?.second,
-            onSave = { note, reminderData ->
-                notesViewModel.addNoteWithReminder(note, reminderData)
-                navigationViewModel.replaceSecondary(SecondaryScreen.NOTES)
-            },
-            onCancel = { navigationViewModel.navigateBack() },
-            appSettingsViewModel = appSettingsViewModel
-        )
+        SecondaryScreen.REMINDER -> {
+            val calendarDate = newReminderDate?.takeIf { editReminderData?.first == null }
+            ReminderScreen(
+                note = editReminderData?.first,
+                reminderData = editReminderData?.second,
+                initialDate = calendarDate,
+                onSave = { note, reminderData ->
+                    notesViewModel.addNoteWithReminder(note, reminderData)
+                    if (calendarDate != null) {
+                        navigationViewModel.navigateBack()
+                    } else {
+                        navigationViewModel.replaceSecondary(SecondaryScreen.NOTES)
+                    }
+                },
+                onCancel = { navigationViewModel.navigateBack() },
+                appSettingsViewModel = appSettingsViewModel
+            )
+        }
 
         SecondaryScreen.RECORDING -> RecordingScreen(
             note = editRecordingData?.first,
@@ -500,7 +511,11 @@ fun SecondaryScreenContent(
             onBackClick = { navigationViewModel.navigateBack() },
             contactsFlow = contactsViewModel.contacts,
             profileFlow = contactsViewModel.profile,
+            notesFlow = notesViewModel.notes,
+            remindersFlow = notesViewModel.remindersByNoteId,
             viewModel = holidaysViewModel,
+            onCreateReminder = onCreateReminderForDate,
+            onOpenReminder = onOpenNote,
         )
 
         SecondaryScreen.MENSTRUAL_CALENDAR -> MenstrualCalendarScreen(

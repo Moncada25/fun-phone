@@ -246,6 +246,11 @@
     <string name="holidays_calendar_day_event">Tag %1$d, Kalendertermin</string>
     <string name="holidays_calendar_day_birthday">Tag %1$d, Geburtstag</string>
     <string name="holidays_calendar_day_birthday_event">Tag %1$d, Geburtstag und Kalendertermin</string>
+    <string name="holidays_calendar_day_reminder">%1$s, Erinnerung</string>
+    <string name="holidays_reminder_badge">Erinnerung</string>
+    <string name="holidays_locked_reminder">Gesperrte Erinnerung</string>
+    <string name="holidays_create_reminder_action">Erinnerung erstellen</string>
+    <string name="holidays_create_reminder_hint">Tippe auf heute oder einen späteren Tag, um eine Erinnerung zu erstellen. Sie wird in Notizen gespeichert.</string>
     <string name="holidays_contacts_permission_hint">Erlaube den Kontaktzugriff, um Geburtstage in dieser Übersicht zu sehen.</string>
     <string name="holidays_show_past_agenda">Frühere Einträge dieses Monats anzeigen (%1$d)</string>
     <string name="holidays_hide_past_agenda">Frühere Einträge dieses Monats ausblenden</string>
