@@ -10,7 +10,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,12 +42,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
@@ -96,6 +97,8 @@ import kotlin.math.min
 import com.bookverse.contacts.ui.components.GameSetupDialog
 import com.bookverse.contacts.ui.components.GameSetupOption
 import com.bookverse.contacts.ui.components.GameSurfaceDefaults
+import com.bookverse.contacts.ui.components.GameInfoChip
+import com.bookverse.contacts.ui.theme.AppChrome
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -232,6 +235,7 @@ fun SnakeScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(20.dp),
                     ) {
+                        SnakeModeChip(state)
                         SnakeScoreCard(state)
                         SnakeControls(
                             state = state,
@@ -250,6 +254,7 @@ fun SnakeScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(GameSurfaceDefaults.SectionSpacing),
                 ) {
+                    SnakeModeChip(state)
                     SnakeScoreCard(state)
                     SnakeBoard(
                         state = state,
@@ -301,17 +306,23 @@ fun SnakeScreen(
 }
 
 @Composable
+private fun SnakeModeChip(state: SnakeGameState) {
+    GameInfoChip(
+        label = stringResource(R.string.snake_mode_label),
+        value = when (state.boundaryMode) {
+            SnakeBoundaryMode.WALLS -> stringResource(R.string.snake_mode_walls_title)
+            SnakeBoundaryMode.WRAP -> stringResource(R.string.snake_mode_wrap_title)
+        },
+    )
+}
+
+@Composable
 private fun SnakeScoreCard(state: SnakeGameState) {
-    val modeLabel = when (state.boundaryMode) {
-        SnakeBoundaryMode.WALLS -> stringResource(R.string.snake_mode_walls_title)
-        SnakeBoundaryMode.WRAP -> stringResource(R.string.snake_mode_wrap_title)
-    }
     val phaseLabel = snakePhaseLabel(state.phase)
     ScoreCard(
         entries = listOf(
             ScoreCardEntry(stringResource(R.string.score_label), state.score.toString()),
             ScoreCardEntry(stringResource(R.string.best_score_label), state.highScore.toString()),
-            ScoreCardEntry(stringResource(R.string.snake_mode_label), modeLabel),
         ),
         modifier = Modifier
             .fillMaxWidth()
@@ -356,19 +367,22 @@ private fun SnakeBoard(
         label = "snake_food_scale",
     )
     val foodPulse = if (animationSpeed == AnimationSpeed.OFF) 1f else animatedPulse
-    val boardShape = GameSurfaceDefaults.BoardShape
     val neutralDecorationColor = MaterialTheme.colorScheme.onSurface
-    val wallModifier = if (state.boundaryMode == SnakeBoundaryMode.WALLS) {
-        Modifier.border(2.dp, MaterialTheme.colorScheme.outline, boardShape)
+    val edgeColor = if (state.boundaryMode == SnakeBoundaryMode.WALLS) {
+        MaterialTheme.colorScheme.outline
     } else {
-        Modifier
+        accentColor.copy(alpha = 0.6f)
     }
+    val dashed = state.boundaryMode == SnakeBoundaryMode.WRAP
 
     Box(
         modifier = modifier
-            .clip(boardShape)
+            .clip(GameSurfaceDefaults.BoardShape)
             .background(GameSurfaceDefaults.boardColor)
-            .then(wallModifier)
+            .drawWithContent {
+                drawContent()
+                drawBoardEdge(edgeColor, dashed)
+            }
             .semantics { contentDescription = boardDescription },
     ) {
         Canvas(
@@ -395,24 +409,37 @@ private fun SnakeBoard(
                             direction?.let(onDirection)
                         },
                     )
-                },
+                }
+                .padding(GameSurfaceDefaults.BoardPadding),
         ) {
-            drawSnakeGrid(
-                neutralColor = neutralDecorationColor,
-                accentColor = accentColor,
-                boundaryMode = state.boundaryMode,
-            )
+            drawSnakeGrid(neutralColor = neutralDecorationColor)
             drawOrganicSnake(state, accentColor)
             state.food?.let { food -> drawSnakeFood(food, foodPulse) }
         }
     }
 }
 
-private fun DrawScope.drawSnakeGrid(
-    neutralColor: Color,
-    accentColor: Color,
-    boundaryMode: SnakeBoundaryMode,
-) {
+private fun DrawScope.drawBoardEdge(color: Color, dashed: Boolean) {
+    val strokeWidth = 2.dp.toPx()
+    val inset = strokeWidth / 2f
+    val cornerRadius = AppChrome.groupCorner.toPx() - inset
+    drawRoundRect(
+        color = color,
+        topLeft = Offset(inset, inset),
+        size = Size(size.width - strokeWidth, size.height - strokeWidth),
+        cornerRadius = CornerRadius(cornerRadius),
+        style = Stroke(
+            width = strokeWidth,
+            pathEffect = if (dashed) {
+                PathEffect.dashPathEffect(floatArrayOf(10.dp.toPx(), 8.dp.toPx()))
+            } else {
+                null
+            },
+        ),
+    )
+}
+
+private fun DrawScope.drawSnakeGrid(neutralColor: Color) {
     val cellWidth = size.width / SNAKE_BOARD_WIDTH
     val cellHeight = size.height / SNAKE_BOARD_HEIGHT
     val dotColor = neutralColor.copy(alpha = 0.08f)
@@ -421,14 +448,6 @@ private fun DrawScope.drawSnakeGrid(
         for (row in 1 until SNAKE_BOARD_HEIGHT) {
             drawCircle(dotColor, dotRadius, Offset(column * cellWidth, row * cellHeight))
         }
-    }
-    if (boundaryMode == SnakeBoundaryMode.WRAP) {
-        val portalColor = accentColor.copy(alpha = 0.45f)
-        val inset = min(cellWidth, cellHeight) * 0.28f
-        drawLine(portalColor, Offset(0f, inset), Offset(0f, size.height - inset), inset)
-        drawLine(portalColor, Offset(size.width, inset), Offset(size.width, size.height - inset), inset)
-        drawLine(portalColor, Offset(inset, 0f), Offset(size.width - inset, 0f), inset)
-        drawLine(portalColor, Offset(inset, size.height), Offset(size.width - inset, size.height), inset)
     }
 }
 
