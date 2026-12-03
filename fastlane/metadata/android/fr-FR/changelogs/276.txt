@@ -1,0 +1,3 @@
+• Touchez aujourd’hui ou un jour à venir dans le calendrier des jours fériés pour créer un rappel.
+• Les rappels peuvent se répéter tous les quelques jours, semaines ou mois.
+• Nouvelles transitions : Axe partagé, Fondu enchaîné, Cube et Pile. Les transitions existantes ont désormais l’effet promis.

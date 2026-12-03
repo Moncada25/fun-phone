@@ -7,12 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.21.7] - 2026-12-02
+
 ### Added
 - Public Holidays: tap today or a future day in the calendar to create a reminder for that date. It
   is saved as a reminder note, and reminders are marked in the month grid and listed in the agenda.
   Locked reminders show a generic label and still ask for authentication before opening.
 - One-off reminders can repeat on a custom interval, such as every 2 days, every 3 weeks or every
   6 months. Backups keep the interval.
+- Settings › Personalization › Transition style adds Shared axis, Fade through, Cube and Stack.
+
+### Fixed
+- Flip, Rotate, Reveal and Zoom transitions now show the 3D card flip, rotation, circular reveal and
+  blur their names describe. Scale, Shrink, Expand, Elastic and Wave cross-fade instead of
+  overlapping two opaque screens. The Spanish label for Reveal is corrected.
 
 ## [3.21.6] - 2026-12-02
 

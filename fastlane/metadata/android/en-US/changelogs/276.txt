@@ -1,0 +1,3 @@
+• Tap today or a future day in the holiday calendar to create a reminder.
+• Reminders can repeat every few days, weeks or months.
+• New transition styles: Shared axis, Fade through, Cube and Stack. Flip, Rotate, Reveal and Zoom now look as their names promise.
