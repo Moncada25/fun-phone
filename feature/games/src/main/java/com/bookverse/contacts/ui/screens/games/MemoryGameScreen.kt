@@ -99,6 +99,7 @@ import com.composables.icons.lucide.RotateCcw
 import androidx.compose.ui.graphics.graphicsLayer
 import com.bookverse.contacts.ui.components.GameBoard
 import com.bookverse.contacts.ui.components.GameSurfaceDefaults
+import com.bookverse.contacts.ui.components.GameInfoChip
 
 private const val MEMORY_MIN_CARD_SIZE_DP = 48
 private const val MEMORY_GRID_SPACING_DP = 6
@@ -274,7 +275,6 @@ fun MemoryGameScreen(
                         totalPairs = totalPairs,
                         isBoardLocked = isBoardLocked,
                         animationSpeed = animationSpeed,
-                        themeLabel = selectedThemeLabel,
                         boardSizeLabel = selectedBoardSizeLabel,
                         wideLayout = true,
                         onCardClick = ::onCardClick,
@@ -283,6 +283,7 @@ fun MemoryGameScreen(
                             .fillMaxHeight(),
                     )
                     MemorySidePanel(
+                        themeLabel = selectedThemeLabel,
                         moves = moves,
                         bestMoves = bestMoves,
                         matchedPairs = matchedPairs,
@@ -302,6 +303,10 @@ fun MemoryGameScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(GameSurfaceDefaults.SectionSpacing),
                 ) {
+                    GameInfoChip(
+                        label = stringResource(R.string.memory_style_label),
+                        value = selectedThemeLabel,
+                    )
                     MemoryStatsCard(
                         moves = moves,
                         bestMoves = bestMoves,
@@ -315,7 +320,6 @@ fun MemoryGameScreen(
                         totalPairs = totalPairs,
                         isBoardLocked = isBoardLocked,
                         animationSpeed = animationSpeed,
-                        themeLabel = selectedThemeLabel,
                         boardSizeLabel = selectedBoardSizeLabel,
                         wideLayout = false,
                         onCardClick = ::onCardClick,
@@ -401,6 +405,7 @@ fun MemoryGameScreen(
 
 @Composable
 private fun MemorySidePanel(
+    themeLabel: String,
     moves: Int,
     bestMoves: Int,
     matchedPairs: Int,
@@ -412,6 +417,10 @@ private fun MemorySidePanel(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        GameInfoChip(
+            label = stringResource(R.string.memory_style_label),
+            value = themeLabel,
+        )
         MemoryStatsCard(
             moves = moves,
             bestMoves = bestMoves,
@@ -462,7 +471,6 @@ private fun MemoryBoardStage(
     totalPairs: Int,
     isBoardLocked: Boolean,
     animationSpeed: AnimationSpeed,
-    themeLabel: String,
     boardSizeLabel: String,
     wideLayout: Boolean,
     onCardClick: (MemoryCard) -> Unit,
@@ -476,7 +484,6 @@ private fun MemoryBoardStage(
         MemoryStageHeader(
             matchedPairs = matchedPairs,
             totalPairs = totalPairs,
-            themeLabel = themeLabel,
             boardSizeLabel = boardSizeLabel,
         )
         MemoryBoard(
@@ -502,7 +509,6 @@ private fun MemoryBoardStage(
 private fun MemoryStageHeader(
     matchedPairs: Int,
     totalPairs: Int,
-    themeLabel: String,
     boardSizeLabel: String,
 ) {
     val progress = if (totalPairs > 0) {
@@ -534,15 +540,7 @@ private fun MemoryStageHeader(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier.weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                MemoryStagePill(
-                    label = stringResource(R.string.memory_style_label),
-                    value = themeLabel,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
+            Row(modifier = Modifier.weight(1f)) {
                 MemoryStagePill(
                     label = stringResource(R.string.memory_board_size_short_label),
                     value = boardSizeLabel,

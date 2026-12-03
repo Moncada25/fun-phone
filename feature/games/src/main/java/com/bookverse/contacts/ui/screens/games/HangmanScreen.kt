@@ -87,7 +87,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bookverse.contacts.data.hangman.HangmanWords
@@ -124,6 +123,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.shape.CircleShape
 import com.bookverse.contacts.ui.components.GameBoard
 import com.bookverse.contacts.ui.components.GameSurfaceDefaults
+import com.bookverse.contacts.ui.components.GameInfoChip
 
 private const val HANGMAN_KEY_SIZE_DP = 48
 private const val HANGMAN_KEY_SPACING_DP = 4
@@ -313,8 +313,9 @@ fun HangmanScreen(
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         if (selectedCategory.isNotEmpty()) {
-                            HangmanCategoryBadge(
-                                category = selectedCategoryLabel,
+                            GameInfoChip(
+                                label = stringResource(R.string.hangman_category_label),
+                                value = selectedCategoryLabel,
                             )
                         }
                         HangmanStatsCard(
@@ -354,8 +355,9 @@ fun HangmanScreen(
                     verticalArrangement = Arrangement.spacedBy(GameSurfaceDefaults.SectionSpacing),
                 ) {
                     if (selectedCategory.isNotEmpty()) {
-                        HangmanCategoryBadge(
-                            category = selectedCategoryLabel,
+                        GameInfoChip(
+                            label = stringResource(R.string.hangman_category_label),
+                            value = selectedCategoryLabel,
                         )
                     }
                     HangmanStatsCard(
@@ -552,36 +554,6 @@ private fun HangmanStatsCard(
         ),
         modifier = Modifier.fillMaxWidth(),
     )
-}
-
-@Composable
-private fun HangmanCategoryBadge(
-    category: String,
-) {
-    Surface(
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(R.string.hangman_category_label),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = category,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
 }
 
 @Composable
