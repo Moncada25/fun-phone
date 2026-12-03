@@ -27,6 +27,7 @@
     <string name="qr_pick_image">Escolher imagem da galeria</string>
     <string name="contact_qr_error">Erro ao ler o contato pelo QR</string>
     <string name="qr_history_title">Histórico de QR</string>
+    <string name="qr_history_search">Pesquisar no histórico</string>
     <string name="qr_history_empty">Você ainda não tem QRs no histórico</string>
     <string name="qr_history_clear">Limpar histórico</string>
     <string name="qr_history_clear_title">Limpar todo o histórico</string>

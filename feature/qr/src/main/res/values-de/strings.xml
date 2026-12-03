@@ -27,6 +27,7 @@
     <string name="qr_pick_image">Bild aus Galerie wählen</string>
     <string name="contact_qr_error">Fehler beim Lesen des Kontakts aus dem QR</string>
     <string name="qr_history_title">QR-Verlauf</string>
+    <string name="qr_history_search">Verlauf durchsuchen</string>
     <string name="qr_history_empty">Du hast noch keine QR-Codes im Verlauf</string>
     <string name="qr_history_clear">Verlauf löschen</string>
     <string name="qr_history_clear_title">Gesamten Verlauf löschen</string>

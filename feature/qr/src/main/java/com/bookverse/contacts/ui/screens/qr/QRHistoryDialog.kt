@@ -25,20 +25,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cancel
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.DeleteForever
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
@@ -83,9 +78,22 @@ import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.EnumMap
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import com.bookverse.contacts.ui.components.SearchableSelectionDialog
+import com.bookverse.contacts.ui.components.SelectionDialogHorizontalPadding
+import com.composables.icons.lucide.History
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.QrCode
+import com.composables.icons.lucide.ScanLine
+import com.composables.icons.lucide.Trash2
 import com.bookverse.contacts.core.ui.R as CoreUiR
 
-@OptIn(ExperimentalMaterial3Api::class)
+private val QRHistoryRowInset = 12.dp
+
 @Composable
 fun QRHistoryDialog(
     onDismiss: () -> Unit,
@@ -109,129 +117,82 @@ fun QRHistoryDialog(
         }
     }
 
+    var query by rememberSaveable { mutableStateOf("") }
     var showClearConfirmation by remember { mutableStateOf(false) }
     var selectedQR by remember { mutableStateOf<QRHistoryEntity?>(null) }
+    val filter = query.trim()
+    val filtered = remember(qrHistoryList, filter) {
+        if (filter.isEmpty()) qrHistoryList else qrHistoryList.filter { it.content.contains(filter, ignoreCase = true) }
+    }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            dismissOnBackPress = true,
-            dismissOnClickOutside = true
-        )
-    ) {
-        Card(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp),
-            colors = CardDefaults.cardColors(containerColor = backgroundColor),
-            shape = RoundedCornerShape(16.dp)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(24.dp)
+    SearchableSelectionDialog(
+        title = stringResource(R.string.qr_history_title),
+        query = query,
+        onQueryChange = { query = it },
+        searchLabel = stringResource(R.string.qr_history_search),
+        closeLabel = stringResource(CoreUiR.string.close),
+        clearSearchLabel = stringResource(CoreUiR.string.clear),
+        onDismiss = onDismiss,
+        actions = {
+            Button(
+                onClick = { showClearConfirmation = true },
+                enabled = qrHistoryList.isNotEmpty() && !uiState.isLoading,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                ),
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                Icon(
+                    imageVector = Lucide.Trash2,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(
+                    text = stringResource(R.string.qr_history_clear),
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
+        },
+    ) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            when {
+                uiState.isLoading -> CircularProgressIndicator(color = accentColor)
+                uiState.loadFailed -> Text(
+                    text = stringResource(R.string.qr_history_load_error),
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = SelectionDialogHorizontalPadding),
+                )
+                qrHistoryList.isEmpty() -> Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.padding(horizontal = SelectionDialogHorizontalPadding),
                 ) {
-                    Text(
-                        text = stringResource(R.string.qr_history_title),
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = textColor
+                    Icon(
+                        imageVector = Lucide.History,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(40.dp),
                     )
-
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        if (qrHistoryList.isNotEmpty()) {
-                            IconButton(onClick = { showClearConfirmation = true }) {
-                                Icon(
-                                    imageVector = Icons.Default.DeleteForever,
-                                    contentDescription = stringResource(R.string.qr_history_clear),
-                                    tint = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.size(24.dp)
-                                )
-                            }
-                        }
-                        IconButton(onClick = onDismiss) {
-                            Icon(
-                                imageVector = Icons.Default.Cancel,
-                                contentDescription = stringResource(CoreUiR.string.cancel),
-                                tint = textColor,
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
-                    }
+                    Text(
+                        text = stringResource(R.string.qr_history_empty),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyLarge,
+                        textAlign = TextAlign.Center,
+                    )
                 }
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                if (uiState.isLoading) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        CircularProgressIndicator(color = accentColor)
-                    }
-                } else if (uiState.loadFailed) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.qr_history_load_error),
-                            color = MaterialTheme.colorScheme.error,
-                            textAlign = TextAlign.Center,
+                filtered.isEmpty() -> Text(
+                    text = stringResource(CoreUiR.string.no_results),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                else -> LazyColumn(modifier = Modifier.fillMaxSize()) {
+                    items(filtered, key = { it.id }) { qrItem ->
+                        QRHistoryItem(
+                            qrHistoryEntity = qrItem,
+                            onViewQR = { selectedQR = it },
+                            onDelete = { qrHistoryViewModel.deleteQRHistory(it.id) },
                         )
-                    }
-                } else if (qrHistoryList.isEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.History,
-                                contentDescription = null,
-                                tint = accentColor,
-                                modifier = Modifier.size(64.dp)
-                            )
-                            Text(
-                                text = stringResource(R.string.qr_history_empty),
-                                color = textColor.copy(alpha = 0.6f),
-                                fontSize = 16.sp,
-                                textAlign = TextAlign.Center
-                            )
-                        }
-                    }
-                } else {
-                    LazyColumn(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        items(qrHistoryList, key = { it.id }) { qrItem ->
-                            QRHistoryItem(
-                                qrHistoryEntity = qrItem,
-                                onViewQR = { selectedQR = it },
-                                onDelete = { qrHistoryViewModel.deleteQRHistory(it.id) },
-                                accentColor = accentColor,
-                                textColor = textColor
-                            )
-                        }
                     }
                 }
             }
@@ -260,93 +221,67 @@ fun QRHistoryDialog(
 }
 
 @Composable
-fun QRHistoryItem(
+private fun QRHistoryItem(
     qrHistoryEntity: QRHistoryEntity,
     onViewQR: (QRHistoryEntity) -> Unit,
     onDelete: (QRHistoryEntity) -> Unit,
-    accentColor: Color,
-    textColor: Color
 ) {
     val locale = LocaleController.effectiveLocale(LocalContext.current)
     val dateFormat = remember(locale) { SimpleDateFormat("dd/MM/yyyy HH:mm", locale) }
-    val formattedDate = remember(qrHistoryEntity.timestamp) {
+    val formattedDate = remember(qrHistoryEntity.timestamp, dateFormat) {
         dateFormat.format(Date(qrHistoryEntity.timestamp))
     }
+    val generated = qrHistoryEntity.type == QRType.GENERATED
+    val typeLabel = stringResource(if (generated) R.string.qr_history_generated else R.string.qr_history_scanned)
 
-    val truncatedContent = remember(qrHistoryEntity.content) {
-        if (qrHistoryEntity.content.length > 100) {
-            "${qrHistoryEntity.content.take(100)}..."
-        } else {
-            qrHistoryEntity.content
-        }
-    }
-
-    Surface(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onViewQR(qrHistoryEntity) },
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 2.dp
+            .padding(horizontal = QRHistoryRowInset)
+            .clip(MaterialTheme.shapes.large)
+            .clickable(role = Role.Button) { onViewQR(qrHistoryEntity) }
+            .heightIn(min = 64.dp)
+            .padding(start = SelectionDialogHorizontalPadding - QRHistoryRowInset, top = 10.dp, bottom = 10.dp, end = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
+        Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            contentAlignment = Alignment.Center,
         ) {
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = if (qrHistoryEntity.type == QRType.GENERATED) {
-                            stringResource(R.string.qr_history_generated)
-                        } else {
-                            stringResource(R.string.qr_history_scanned)
-                        },
-                        fontWeight = FontWeight.Bold,
-                        color = accentColor,
-                        fontSize = 12.sp
-                    )
-                    Text(
-                        text = "•",
-                        color = textColor.copy(alpha = 0.5f),
-                        fontSize = 12.sp
-                    )
-                    Text(
-                        text = formattedDate,
-                        color = textColor.copy(alpha = 0.7f),
-                        fontSize = 12.sp
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(6.dp))
-
-                Text(
-                    text = truncatedContent,
-                    color = textColor,
-                    fontSize = 14.sp,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            IconButton(
-                onClick = { onDelete(qrHistoryEntity) },
-                modifier = Modifier.size(40.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Delete,
-                    contentDescription = stringResource(CoreUiR.string.delete),
-                    tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
+            Icon(
+                imageVector = if (generated) Lucide.QrCode else Lucide.ScanLine,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = qrHistoryEntity.content,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = "$typeLabel · $formattedDate",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        IconButton(onClick = { onDelete(qrHistoryEntity) }) {
+            Icon(
+                imageVector = Lucide.Trash2,
+                contentDescription = stringResource(CoreUiR.string.delete),
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier.size(20.dp),
+            )
         }
     }
 }
