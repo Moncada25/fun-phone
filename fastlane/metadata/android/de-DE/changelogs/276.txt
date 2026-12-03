@@ -1,0 +1,3 @@
+• Tippe im Feiertagskalender auf heute oder einen späteren Tag, um eine Erinnerung zu erstellen.
+• Erinnerungen können sich alle paar Tage, Wochen oder Monate wiederholen.
+• Neue Übergänge: Gemeinsame Achse, Überblenden, Würfel und Stapel. Bestehende Übergänge zeigen jetzt den versprochenen Effekt.

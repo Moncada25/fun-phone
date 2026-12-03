@@ -1,7 +1,7 @@
 # Google Play listing source
 
 **Listing copy:** 3.21.1/270 behavior; saved in Play Console on 2026-11-19
-**Release notes candidate below:** 3.21.6 (275); also covers 3.21.5, whose Play notes were not updated
+**Release notes candidate below:** 3.21.7 (276)
 **Graphics candidate:** current 3.19.6/259 UI; not a Play publication claim
 **Primary markets:** English global and Spanish LATAM
 **Available app languages:** English, Spanish, Portuguese, French and German
@@ -232,52 +232,37 @@ Privado por natureza: contatos, chamadas, notas e senhas são processados no apa
 
 Para começar, abra Status do dispositivo após instalar, conceda as permissões e escolha o Fun Phone como app de telefone padrão. Alguns recursos dependem do aparelho e da versão do Android.
 
-## What's new — 3.21.6
+## What's new — 3.21.7
 
 ### English
 
-• Choose from 12 new phone-themed app icons.
-• Swipe down on the dial pad to hide the digits and see more contacts. Swipe up to bring them back.
-• Song transcription puts each phrase on its own line. Swipe to switch voice tools.
-• Search for contacts and add several to your favorites at once.
-• Find a country by name in the holiday calendar, or by calling code in the dialer.
-• Contacts without photos show consistent initials in lists, calls and widgets.
+• Tap today or a future day in the holiday calendar to create a reminder.
+• Reminders can repeat every few days, weeks or months.
+• New transition styles: Shared axis, Fade through, Cube and Stack. Flip, Rotate, Reveal and Zoom now look as their names promise.
 
 ### Español
 
-• Elige entre 12 nuevos iconos para la app.
-• Desliza el teclado hacia abajo para ocultar los dígitos y ver más contactos. Desliza hacia arriba para mostrarlos.
-• La transcripción de canciones separa cada frase en una línea. Desliza para cambiar de herramienta de voz.
-• Busca contactos y agrega varios a favoritos a la vez.
-• Busca un país por nombre en el calendario de festivos o por prefijo en el marcador.
-• Los contactos sin foto muestran las mismas iniciales en todas partes.
+• Toca hoy o un día futuro en el calendario de festivos para crear un recordatorio.
+• Los recordatorios pueden repetirse cada cierto número de días, semanas o meses.
+• Nuevas transiciones: Eje compartido, Fundido cruzado, Cubo y Apilar. Voltear, Rotar, Revelar y Zoom ahora se ven como prometen.
 
 ### Deutsch
 
-• Wähle aus 12 neuen App-Symbolen.
-• Wische den Ziffernblock nach unten, um die Ziffern auszublenden und mehr Kontakte zu sehen. Nach oben holst du sie zurück.
-• Beim Transkribieren von Liedern steht jede Phrase in einer eigenen Zeile. Wische, um das Sprachwerkzeug zu wechseln.
-• Füge mehrere Kontakte auf einmal zu deinen Favoriten hinzu.
-• Suche Länder im Feiertagskalender nach Namen, im Ziffernblock nach Vorwahl.
-• Kontakte ohne Foto zeigen überall dieselben Initialen.
+• Tippe im Feiertagskalender auf heute oder einen späteren Tag, um eine Erinnerung zu erstellen.
+• Erinnerungen können sich alle paar Tage, Wochen oder Monate wiederholen.
+• Neue Übergänge: Gemeinsame Achse, Überblenden, Würfel und Stapel. Bestehende Übergänge zeigen jetzt den versprochenen Effekt.
 
 ### Français
 
-• Choisissez parmi 12 nouvelles icônes d’app.
-• Balayez le pavé vers le bas pour masquer les chiffres et voir plus de contacts. Vers le haut, ils reviennent.
-• La transcription de chansons place chaque phrase sur sa propre ligne. Balayez pour changer d’outil vocal.
-• Ajoutez plusieurs contacts à vos favoris en une fois.
-• Cherchez un pays par nom dans les jours fériés ou par indicatif dans le pavé.
-• Les contacts sans photo affichent partout les mêmes initiales.
+• Touchez aujourd’hui ou un jour à venir dans le calendrier des jours fériés pour créer un rappel.
+• Les rappels peuvent se répéter tous les quelques jours, semaines ou mois.
+• Nouvelles transitions : Axe partagé, Fondu enchaîné, Cube et Pile. Les transitions existantes ont désormais l’effet promis.
 
 ### Português
 
-• Escolha entre 12 novos ícones para o app.
-• Deslize o teclado para baixo para ocultar os dígitos e ver mais contatos. Deslize para cima para mostrá-los de novo.
-• A transcrição de músicas coloca cada frase em sua própria linha. Deslize para trocar de ferramenta de voz.
-• Adicione vários contatos aos favoritos de uma só vez.
-• Procure um país pelo nome no calendário de feriados ou pelo código no discador.
-• Contatos sem foto mostram as mesmas iniciais em todo o app.
+• Toque em hoje ou em um dia futuro no calendário de feriados para criar um lembrete.
+• Os lembretes podem se repetir a cada alguns dias, semanas ou meses.
+• Novas transições: Eixo compartilhado, Esmaecer, Cubo e Pilha. As transições existentes agora têm o efeito prometido.
 
 ## Screenshot order
 

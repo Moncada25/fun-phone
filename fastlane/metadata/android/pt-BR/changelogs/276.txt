@@ -1,0 +1,3 @@
+• Toque em hoje ou em um dia futuro no calendário de feriados para criar um lembrete.
+• Os lembretes podem se repetir a cada alguns dias, semanas ou meses.
+• Novas transições: Eixo compartilhado, Esmaecer, Cubo e Pilha. As transições existentes agora têm o efeito prometido.

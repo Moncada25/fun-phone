@@ -1,0 +1,3 @@
+• Toca hoy o un día futuro en el calendario de festivos para crear un recordatorio.
+• Los recordatorios pueden repetirse cada cierto número de días, semanas o meses.
+• Nuevas transiciones: Eje compartido, Fundido cruzado, Cubo y Apilar. Voltear, Rotar, Revelar y Zoom ahora se ven como prometen.
