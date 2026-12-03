@@ -32,11 +32,16 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.ui.theme.AppChrome
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Pause
+import com.composables.icons.lucide.Play
+import com.bookverse.contacts.core.ui.R as CoreUiR
 
 object GameSurfaceDefaults {
     val BoardShape: Shape = RoundedCornerShape(AppChrome.groupCorner)
@@ -183,6 +188,20 @@ fun GamePrimaryAction(
             modifier = Modifier.padding(start = 8.dp),
         )
     }
+}
+
+@Composable
+fun GamePauseAction(
+    paused: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    GameSecondaryAction(
+        text = stringResource(if (paused) CoreUiR.string.resume_label else CoreUiR.string.pause_label),
+        icon = if (paused) Lucide.Play else Lucide.Pause,
+        onClick = onToggle,
+        modifier = modifier,
+    )
 }
 
 @Composable

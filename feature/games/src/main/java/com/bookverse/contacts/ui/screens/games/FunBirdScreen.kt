@@ -74,12 +74,9 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.random.Random
 import com.bookverse.contacts.ui.components.GameSurfaceDefaults
-import com.bookverse.contacts.ui.components.GameSecondaryAction
+import com.bookverse.contacts.ui.components.GamePauseAction
 import com.composables.icons.lucide.Lucide
-import com.composables.icons.lucide.Pause
-import com.composables.icons.lucide.Play
 import com.composables.icons.lucide.RotateCcw
-import com.bookverse.contacts.core.ui.R as CoreUiR
 
 private enum class FunBirdPhase { Ready, Playing, Paused, GameOver }
 
@@ -724,10 +721,9 @@ fun FunBirdScreen(
 
             if (phase == FunBirdPhase.Playing || phase == FunBirdPhase.Paused) {
                 val paused = phase == FunBirdPhase.Paused
-                GameSecondaryAction(
-                    text = stringResource(if (paused) CoreUiR.string.resume_label else CoreUiR.string.pause_label),
-                    icon = if (paused) Lucide.Play else Lucide.Pause,
-                    onClick = { if (paused) resumeGame() else pauseGame() },
+                GamePauseAction(
+                    paused = paused,
+                    onToggle = { if (paused) resumeGame() else pauseGame() },
                 )
             }
         }

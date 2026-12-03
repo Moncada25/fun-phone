@@ -120,8 +120,6 @@
     <string name="snake_down">Down</string>
     <string name="snake_left">Left</string>
     <string name="snake_right">Right</string>
-    <string name="cd_pause_game">Pause game</string>
-    <string name="cd_resume_game">Resume game</string>
     <string name="score_label">Score</string>
     <string name="tictactoe_score_title">Score %1$s</string>
     <string name="tictactoe_player_x">X</string>

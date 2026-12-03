@@ -119,8 +119,6 @@
     <string name="snake_down">Bas</string>
     <string name="snake_left">Gauche</string>
     <string name="snake_right">Droite</string>
-    <string name="cd_pause_game">Mettre en pause</string>
-    <string name="cd_resume_game">Reprendre la partie</string>
     <string name="score_label">Points</string>
     <string name="tictactoe_score_title">Points de %1$s</string>
     <string name="tictactoe_player_x">X</string>
