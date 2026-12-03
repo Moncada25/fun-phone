@@ -73,11 +73,12 @@ import com.bookverse.contacts.ui.viewmodel.BreakoutViewModel
 import com.composables.icons.lucide.ArrowLeft
 import com.composables.icons.lucide.ArrowRight
 import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Pause
+import com.composables.icons.lucide.Play
 import com.composables.icons.lucide.RotateCcw
 import kotlin.math.min
 import androidx.compose.ui.draw.clip
 import com.bookverse.contacts.ui.components.GameSurfaceDefaults
-import com.bookverse.contacts.ui.components.GamePauseAction
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -182,17 +183,28 @@ fun BreakoutScreen(
     }
     BackHandler { onBackClick() }
 
+    val inProgress = state.phase == BreakoutPhase.RUNNING || state.phase == BreakoutPhase.PAUSED
+
     Scaffold(
         topBar = {
             SecondaryTopBar(
                 title = stringResource(R.string.breakout_title),
                 onBackClick = onBackClick,
                 actions = {
+                    if (inProgress) {
+                        IconAction(
+                            imageVector = if (state.phase == BreakoutPhase.PAUSED) Lucide.Play else Lucide.Pause,
+                            contentDescription = stringResource(
+                                if (state.phase == BreakoutPhase.PAUSED) R.string.cd_resume_game else R.string.cd_pause_game,
+                            ),
+                            onClick = { viewModel.onEvent(BreakoutEvent.TogglePause) },
+                        )
+                    }
                     IconAction(
                         imageVector = Lucide.RotateCcw,
                         contentDescription = stringResource(R.string.cd_restart_game),
                         onClick = { viewModel.onEvent(BreakoutEvent.Restart) },
-                        enabled = state.phase == BreakoutPhase.RUNNING || state.phase == BreakoutPhase.PAUSED,
+                        enabled = inProgress,
                     )
                 },
             )
@@ -249,13 +261,12 @@ fun BreakoutScreen(
                         animationSpeed = animationSpeed,
                         modifier = Modifier
                             .weight(1f, fill = false)
-                            .fillMaxWidth()
-                            .aspectRatio(0.72f),
+                            .aspectRatio(0.72f, matchHeightConstraintsFirst = true),
                     )
-                    BreakoutPauseAction(state, viewModel::onEvent)
                     BreakoutControls(
                         enabled = state.phase == BreakoutPhase.RUNNING,
                         onEvent = viewModel::onEvent,
+                        modifier = Modifier.padding(top = 4.dp, bottom = 20.dp),
                     )
                 }
             }
@@ -298,19 +309,6 @@ private fun play8Bit(soundId: Int, soundPool: SoundPool, rate: Float = 1f) {
 }
 
 @Composable
-private fun BreakoutPauseAction(
-    state: BreakoutGameState,
-    onEvent: (BreakoutEvent) -> Unit,
-) {
-    if (state.phase == BreakoutPhase.RUNNING || state.phase == BreakoutPhase.PAUSED) {
-        GamePauseAction(
-            paused = state.phase == BreakoutPhase.PAUSED,
-            onToggle = { onEvent(BreakoutEvent.TogglePause) },
-        )
-    }
-}
-
-@Composable
 private fun BreakoutSidePanel(
     state: BreakoutGameState,
     onEvent: (BreakoutEvent) -> Unit,
@@ -322,7 +320,6 @@ private fun BreakoutSidePanel(
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         BreakoutStats(state)
-        BreakoutPauseAction(state, onEvent)
         BreakoutControls(
             enabled = state.phase == BreakoutPhase.RUNNING,
             onEvent = onEvent,
@@ -358,9 +355,10 @@ private fun BreakoutStats(state: BreakoutGameState) {
 private fun BreakoutControls(
     enabled: Boolean,
     onEvent: (BreakoutEvent) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween,

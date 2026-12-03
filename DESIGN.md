@@ -512,9 +512,10 @@ Las pantallas de juego comparten un lenguaje plano y tonal, separado de la metá
 catálogo. Los tokens viven en `GameSurfaceDefaults` (`:feature:games`).
 
 - Reiniciar es siempre un `IconAction` `RotateCcw` permanente en la barra; se deshabilita cuando
-  aún no hay partida, pero no desaparece. La barra no lleva otras acciones de partida.
-- Pausar/Reanudar es un `GamePauseAction` justo debajo del tablero en los juegos de acción y solo
-  aparece mientras hay partida en curso. Un CTA de resultado dentro del contenido (Buscaminas) se
+  aún no hay partida, pero no desaparece.
+- Pausar/Reanudar es un `GamePauseAction` justo debajo del tablero y solo aparece mientras hay
+  partida en curso. Excepción: Snake y Breakout lo llevan como `IconAction` en la barra, junto a
+  Reiniciar, para no desplazar los controles de movimiento. Un CTA de resultado dentro del contenido (Buscaminas) se
   mantiene además del reinicio de la barra.
 - Los ajustes elegidos al empezar (categoría, estilo, modo) se muestran en un `GameInfoChip`
   sobre el marcador, no como columnas del `ScoreCard`.

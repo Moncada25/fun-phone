@@ -90,13 +90,14 @@ import com.composables.icons.lucide.ArrowLeft
 import com.composables.icons.lucide.ArrowRight
 import com.composables.icons.lucide.ArrowUp
 import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Pause
+import com.composables.icons.lucide.Play
 import com.composables.icons.lucide.RotateCcw
 import kotlin.math.abs
 import kotlin.math.min
 import com.bookverse.contacts.ui.components.GameSetupDialog
 import com.bookverse.contacts.ui.components.GameSetupOption
 import com.bookverse.contacts.ui.components.GameSurfaceDefaults
-import com.bookverse.contacts.ui.components.GamePauseAction
 import com.bookverse.contacts.ui.components.GameInfoChip
 import com.bookverse.contacts.ui.theme.AppChrome
 
@@ -186,6 +187,15 @@ fun SnakeScreen(
                 title = stringResource(R.string.snake_title),
                 onBackClick = onBackClick,
                 actions = {
+                    if (inProgress) {
+                        IconAction(
+                            imageVector = if (state.phase == SnakePhase.PAUSED) Lucide.Play else Lucide.Pause,
+                            contentDescription = stringResource(
+                                if (state.phase == SnakePhase.PAUSED) R.string.cd_resume_game else R.string.cd_pause_game,
+                            ),
+                            onClick = { viewModel.onEvent(SnakeEvent.TogglePause) },
+                        )
+                    }
                     IconAction(
                         imageVector = Lucide.RotateCcw,
                         contentDescription = stringResource(R.string.cd_restart_game),
@@ -230,12 +240,6 @@ fun SnakeScreen(
                     ) {
                         SnakeModeChip(state)
                         SnakeScoreCard(state)
-                        if (inProgress) {
-                            GamePauseAction(
-                                paused = state.phase == SnakePhase.PAUSED,
-                                onToggle = { viewModel.onEvent(SnakeEvent.TogglePause) },
-                            )
-                        }
                         SnakeControls(
                             state = state,
                             onDirection = { direction ->
@@ -266,12 +270,6 @@ fun SnakeScreen(
                             .fillMaxWidth()
                             .aspectRatio(1f),
                     )
-                    if (inProgress) {
-                        GamePauseAction(
-                            paused = state.phase == SnakePhase.PAUSED,
-                            onToggle = { viewModel.onEvent(SnakeEvent.TogglePause) },
-                        )
-                    }
                     SnakeControls(
                         state = state,
                         onDirection = { direction ->

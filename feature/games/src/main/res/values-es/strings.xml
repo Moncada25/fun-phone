@@ -212,6 +212,8 @@
     <string name="snake_down">Abajo</string>
     <string name="snake_left">Izquierda</string>
     <string name="snake_right">Derecha</string>
+    <string name="cd_pause_game">Pausar juego</string>
+    <string name="cd_resume_game">Reanudar juego</string>
     <string name="hangman_mode_easy">Fácil 🥱</string>
     <string name="hangman_mode_hard">Difícil 💪</string>
     <string name="hangman_mode_easy_description">Repetir una letra no cuesta intentos.</string>
