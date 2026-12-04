@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.21.8] - 2026-12-04
+
+### Changed
+- Games share one flat, tonal design: boards and tiles drop their borders, restart stays in the top
+  bar, and the 2048 palette follows the accent color. Memory style, Hangman category and Snake mode
+  appear as chips above the score so long names are no longer cut off.
+- Snake keeps its board corners visible and draws walls as a solid edge and wraparound as a dashed
+  edge. The Breakout arena fits the screen and its paddle controls sit higher.
+- QR history opens in the searchable dialog: filter entries by content, open or delete each one, and
+  clear the history after confirming.
+- Share options, vCard photo options, contact accounts and the remaining option pickers use the same
+  sheet style as Settings, with icons. Sharing a contact as a QR code opens a sheet.
+
 ## [3.21.7] - 2026-12-02
 
 ### Added

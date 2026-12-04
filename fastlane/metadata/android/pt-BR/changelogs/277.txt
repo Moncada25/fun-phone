@@ -1,0 +1,3 @@
+• Os jogos têm um visual mais limpo e unificado, com reiniciar sempre na barra superior.
+• Pesquise no histórico de QR e abra ou exclua cada item.
+• Os menus de compartilhar e de opções seguem o estilo das Configurações, e o QR do contato abre em uma folha.

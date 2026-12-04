@@ -1,7 +1,7 @@
 # Google Play listing source
 
 **Listing copy:** 3.21.1/270 behavior; saved in Play Console on 2026-11-19
-**Release notes candidate below:** 3.21.7 (276)
+**Release notes candidate below:** 3.21.8 (277)
 **Graphics candidate:** current 3.19.6/259 UI; not a Play publication claim
 **Primary markets:** English global and Spanish LATAM
 **Available app languages:** English, Spanish, Portuguese, French and German
@@ -232,37 +232,37 @@ Privado por natureza: contatos, chamadas, notas e senhas são processados no apa
 
 Para começar, abra Status do dispositivo após instalar, conceda as permissões e escolha o Fun Phone como app de telefone padrão. Alguns recursos dependem do aparelho e da versão do Android.
 
-## What's new — 3.21.7
+## What's new — 3.21.8
 
 ### English
 
-• Tap today or a future day in the holiday calendar to create a reminder.
-• Reminders can repeat every few days, weeks or months.
-• New transition styles: Shared axis, Fade through, Cube and Stack. Flip, Rotate, Reveal and Zoom now look as their names promise.
+• Games have a cleaner, unified look, with restart always in the top bar.
+• Search your QR history, and open or delete each entry.
+• Share and option menus match the Settings style, and contact QR codes open in a sheet.
 
 ### Español
 
-• Toca hoy o un día futuro en el calendario de festivos para crear un recordatorio.
-• Los recordatorios pueden repetirse cada cierto número de días, semanas o meses.
-• Nuevas transiciones: Eje compartido, Fundido cruzado, Cubo y Apilar. Voltear, Rotar, Revelar y Zoom ahora se ven como prometen.
+• Los juegos tienen un diseño más limpio y unificado, con reiniciar siempre en la barra superior.
+• Busca en tu historial de QR y abre o elimina cada entrada.
+• Los menús de compartir y de opciones siguen el estilo de Ajustes, y el QR del contacto se abre en una hoja.
 
 ### Deutsch
 
-• Tippe im Feiertagskalender auf heute oder einen späteren Tag, um eine Erinnerung zu erstellen.
-• Erinnerungen können sich alle paar Tage, Wochen oder Monate wiederholen.
-• Neue Übergänge: Gemeinsame Achse, Überblenden, Würfel und Stapel. Bestehende Übergänge zeigen jetzt den versprochenen Effekt.
+• Spiele haben ein klareres, einheitliches Design; Neustart ist immer oben in der Leiste.
+• Durchsuche deinen QR-Verlauf und öffne oder lösche einzelne Einträge.
+• Teilen- und Optionsmenüs folgen dem Stil der Einstellungen; der Kontakt-QR-Code öffnet sich in einem Blatt.
 
 ### Français
 
-• Touchez aujourd’hui ou un jour à venir dans le calendrier des jours fériés pour créer un rappel.
-• Les rappels peuvent se répéter tous les quelques jours, semaines ou mois.
-• Nouvelles transitions : Axe partagé, Fondu enchaîné, Cube et Pile. Les transitions existantes ont désormais l’effet promis.
+• Les jeux ont un design plus épuré et unifié, avec Recommencer toujours dans la barre du haut.
+• Recherchez dans votre historique QR, puis ouvrez ou supprimez chaque entrée.
+• Les menus de partage et d’options suivent le style des Paramètres, et le QR du contact s’ouvre dans un panneau.
 
 ### Português
 
-• Toque em hoje ou em um dia futuro no calendário de feriados para criar um lembrete.
-• Os lembretes podem se repetir a cada alguns dias, semanas ou meses.
-• Novas transições: Eixo compartilhado, Esmaecer, Cubo e Pilha. As transições existentes agora têm o efeito prometido.
+• Os jogos têm um visual mais limpo e unificado, com reiniciar sempre na barra superior.
+• Pesquise no histórico de QR e abra ou exclua cada item.
+• Os menus de compartilhar e de opções seguem o estilo das Configurações, e o QR do contato abre em uma folha.
 
 ## Screenshot order
 
