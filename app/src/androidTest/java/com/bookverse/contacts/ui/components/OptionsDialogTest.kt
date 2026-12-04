@@ -19,10 +19,13 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.test.platform.app.InstrumentationRegistry
 import com.bookverse.contacts.core.ui.R
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 class OptionsDialogTest {
     @get:Rule
@@ -144,5 +147,33 @@ class OptionsDialogTest {
         composeRule.onNode(hasScrollAction()).performScrollToIndex(39)
         composeRule.onNodeWithText("Option 39").assertIsDisplayed()
         composeRule.onAllNodesWithText("Option 39").assertCountEquals(1)
+    }
+
+    @Test
+    fun labelOptionsUseSettingsSheetShellAndReportTheSelectedIndex() {
+        val selected = AtomicInteger(-1)
+        val dismissed = AtomicBoolean(false)
+        composeRule.setContent {
+            MaterialTheme {
+                OptionsDialog(
+                    title = "Share contact",
+                    options = listOf("By QR code", "By vCard"),
+                    icons = listOf(Icons.Default.Settings, null),
+                    onOptionSelected = { index -> selected.set(index) },
+                    onDismiss = { dismissed.set(true) },
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription(
+            InstrumentationRegistry.getInstrumentation().targetContext
+                .getString(Material3R.string.m3c_bottom_sheet_drag_handle_description)
+        ).assertIsDisplayed()
+        composeRule.onNodeWithText("By vCard")
+            .assert(hasClickAction())
+            .performClick()
+
+        assertEquals(1, selected.get())
+        assertFalse(dismissed.get())
     }
 }

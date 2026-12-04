@@ -21,10 +21,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ContactPage
+import androidx.compose.material.icons.filled.HideImage
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Share
@@ -34,11 +36,7 @@ import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
@@ -58,7 +56,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.model.RecentType
 import com.bookverse.contacts.data.model.SocialMediaType
@@ -502,77 +499,17 @@ fun ProfileScreen(
                 }
             }
 
-            if (qrBitmap != null && showQrDialog) {
-                AlertDialog(
-                    onDismissRequest = {
+            val currentQrBitmap = qrBitmap
+            if (currentQrBitmap != null && showQrDialog) {
+                ContactQrShareSheet(
+                    title = stringResource(R.string.share_profile),
+                    subtitle = contact.name.takeIf(String::isNotBlank),
+                    qrBitmap = currentQrBitmap,
+                    onShare = { shareQRCode(currentQrBitmap) },
+                    onDismiss = {
                         showQrDialog = false
                         qrBitmap = null
                     },
-                    title = {
-                        Box(
-                            modifier = Modifier.fillMaxWidth(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = stringResource(R.string.share_profile),
-                                fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Center
-                            )
-                        }
-                    },
-                    text = {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Image(
-                                    bitmap = qrBitmap!!.asImageBitmap(),
-                                    contentDescription = stringResource(R.string.cd_qr_code),
-                                    modifier = Modifier.size(250.dp)
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.height(16.dp))
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.Center
-                            ) {
-                                Button(
-                                    onClick = {
-                                        shareQRCode(qrBitmap!!)
-                                    },
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = accentColor,
-                                        contentColor = textColor
-                                    ),
-                                    shape = RoundedCornerShape(999.dp)
-                                ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(
-                                            imageVector = Icons.Default.Share,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(22.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = stringResource(CoreUiR.string.share),
-                                            fontSize = 18.sp
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    confirmButton = {},
-                    containerColor = backgroundColor,
-                    textContentColor = textColor
                 )
             }
 
@@ -583,6 +520,7 @@ fun ProfileScreen(
                         stringResource(R.string.share_qr),
                         stringResource(R.string.share_vcard)
                     ),
+                    icons = listOf(Icons.Default.QrCode2, Icons.Default.ContactPage),
                     onOptionSelected = { index ->
                         showShareOptionsDialog = false
                         when (index) {
@@ -617,6 +555,7 @@ fun ProfileScreen(
                         stringResource(R.string.share_vcard_with_photo),
                         stringResource(R.string.share_vcard_without_photo)
                     ),
+                    icons = listOf(Icons.Default.Image, Icons.Default.HideImage),
                     onOptionSelected = { idx ->
                         showVCardPhotoChoiceDialog = false
                         contactsViewModel.shareProfileCard(context, includePhoto = idx == 0)

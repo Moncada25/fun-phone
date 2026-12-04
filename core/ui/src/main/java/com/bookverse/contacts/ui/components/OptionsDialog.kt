@@ -6,9 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -18,17 +16,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,77 +31,31 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.bookverse.contacts.core.ui.R
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OptionsDialog(
     title: String,
     options: List<String>,
     onOptionSelected: (Int) -> Unit,
     onDismiss: () -> Unit,
+    icons: List<ImageVector?> = emptyList(),
 ) {
-    val textColor = MaterialTheme.colorScheme.onBackground
-    val sheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = false
+    val currentOnOptionSelected by rememberUpdatedState(onOptionSelected)
+    OptionsDialog(
+        title = title,
+        options = options.mapIndexed { index, label ->
+            OptionsDialogItem(
+                label = label,
+                icon = icons.getOrNull(index),
+                onClick = { currentOnOptionSelected(index) },
+            )
+        },
+        onDismiss = onDismiss,
+        dismissOnOptionClick = false,
     )
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 32.dp)
-                .padding(bottom = 48.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                title,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-                color = textColor,
-                textAlign = TextAlign.Center
-            )
-
-            HorizontalDivider(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 16.dp),
-                color = textColor,
-                thickness = 1.dp
-            )
-
-            options.forEachIndexed { index, option ->
-                Button(
-                    onClick = { onOptionSelected(index) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                    ),
-                    shape = RoundedCornerShape(999.dp)
-                ) {
-                    Text(
-                        text = option,
-                        overflow = TextOverflow.Ellipsis,
-                        maxLines = 1,
-                    )
-                }
-                if (index < options.size - 1) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
-            }
-        }
-    }
 }
 
 @Immutable
@@ -126,6 +74,7 @@ fun OptionsDialog(
     title: String,
     options: List<OptionsDialogItem>,
     onDismiss: () -> Unit,
+    dismissOnOptionClick: Boolean = true,
 ) {
     ButtonSheetScaffold(
         title = title,
@@ -143,7 +92,7 @@ fun OptionsDialog(
             ) { _, option ->
                 OptionRow(
                     option = option,
-                    onDismiss = onDismiss,
+                    onDismiss = if (dismissOnOptionClick) onDismiss else ({}),
                 )
             }
         }
