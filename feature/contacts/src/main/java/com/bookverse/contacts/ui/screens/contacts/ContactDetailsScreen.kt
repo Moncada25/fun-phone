@@ -28,6 +28,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ContactPage
+import androidx.compose.material.icons.filled.HideImage
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.automirrored.outlined.StickyNote2
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
@@ -41,7 +45,6 @@ import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -49,7 +52,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Text
@@ -90,6 +92,7 @@ import com.bookverse.contacts.ui.components.FullScreenImage
 import com.bookverse.contacts.ui.components.HistoryItem
 import com.bookverse.contacts.ui.components.LoaderDialog
 import com.bookverse.contacts.ui.components.OptionsDialog
+import com.bookverse.contacts.ui.components.OptionsDialogItem
 import com.bookverse.contacts.ui.components.SecondaryTopBar
 import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.TagChip
@@ -815,61 +818,27 @@ fun ContactDetailsScreen(
             }
 
             if (showAccountsDialog && contactAccounts.size > 1) {
-                ModalBottomSheet(
-                    onDismissRequest = { showAccountsDialog = false },
-                    containerColor = MaterialTheme.colorScheme.surface
-                ) {
-                    Column(
-                        modifier = Modifier.padding(24.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.multiple_account_title),
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = textColor,
-                            modifier = Modifier.padding(bottom = 16.dp)
+                OptionsDialog(
+                    title = stringResource(R.string.multiple_account_title),
+                    options = contactAccounts.map { account ->
+                        OptionsDialogItem(
+                            label = if (account.isLocal) {
+                                stringResource(CoreUiR.string.device)
+                            } else {
+                                account.displayName
+                            },
+                            icon = if (account.isLocal) {
+                                Icons.Default.PhoneAndroid
+                            } else if (account.type == ContactAccount.WHATSAPP) {
+                                Icons.Default.Whatsapp
+                            } else {
+                                Icons.Default.Email
+                            },
+                            onClick = {},
                         )
-
-                        contactAccounts.forEach { account ->
-                            TextButton(
-                                onClick = { showAccountsDialog = false },
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(
-                                        imageVector = if (account.isLocal) {
-                                            Icons.Default.PhoneAndroid
-                                        } else if (account.type == ContactAccount.WHATSAPP) {
-                                            Icons.Default.Whatsapp
-                                        } else {
-                                            Icons.Default.Email
-                                        },
-                                        contentDescription = null,
-                                        tint = accentColor,
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(16.dp))
-                                    Text(
-                                        text = if (account.isLocal) {
-                                            stringResource(CoreUiR.string.device)
-                                        } else {
-                                            account.displayName
-                                        },
-                                        color = textColor,
-                                        fontSize = 18.sp
-                                    )
-                                }
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(16.dp))
-                    }
-                }
+                    },
+                    onDismiss = { showAccountsDialog = false },
+                )
             }
 
             if (showPhoneSelectionDialog) {
@@ -902,77 +871,17 @@ fun ContactDetailsScreen(
                 }
             }
 
-            if (qrBitmap != null && showQrDialog) {
-                AlertDialog(
-                    onDismissRequest = {
+            val currentQrBitmap = qrBitmap
+            if (currentQrBitmap != null && showQrDialog) {
+                ContactQrShareSheet(
+                    title = stringResource(R.string.share_contact),
+                    subtitle = contact.name.takeIf(String::isNotBlank),
+                    qrBitmap = currentQrBitmap,
+                    onShare = { contactsViewModel.shareQRCode(currentQrBitmap) },
+                    onDismiss = {
                         showQrDialog = false
                         qrBitmap = null
                     },
-                    title = {
-                        Box(
-                            modifier = Modifier.fillMaxWidth(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = stringResource(R.string.share_contact),
-                                fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Center
-                            )
-                        }
-                    },
-                    text = {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Image(
-                                    bitmap = qrBitmap!!.asImageBitmap(),
-                                    contentDescription = stringResource(R.string.cd_qr_code),
-                                    modifier = Modifier.size(250.dp)
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.height(16.dp))
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.Center
-                            ) {
-                                Button(
-                                    onClick = {
-                                        contactsViewModel.shareQRCode(qrBitmap!!)
-                                    },
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = accentColor,
-                                        contentColor = textColor
-                                    ),
-                                    shape = RoundedCornerShape(999.dp)
-                                ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(
-                                            imageVector = Icons.Default.Share,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(22.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = stringResource(CoreUiR.string.share),
-                                            fontSize = 18.sp
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    confirmButton = {},
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    textContentColor = textColor
                 )
             }
 
@@ -983,6 +892,7 @@ fun ContactDetailsScreen(
                         stringResource(R.string.share_qr),
                         stringResource(R.string.share_vcard)
                     ),
+                    icons = listOf(Icons.Default.QrCode2, Icons.Default.ContactPage),
                     onOptionSelected = { index ->
                         showShareOptionsDialog = false
                         when (index) {
@@ -1021,6 +931,7 @@ fun ContactDetailsScreen(
                         stringResource(R.string.share_vcard_with_photo),
                         stringResource(R.string.share_vcard_without_photo)
                     ),
+                    icons = listOf(Icons.Default.Image, Icons.Default.HideImage),
                     onOptionSelected = { idx ->
                         showVCardPhotoChoiceDialog = false
                         contactsViewModel.shareContactCard(
