@@ -1,0 +1,3 @@
+• Spiele haben ein klareres, einheitliches Design; Neustart ist immer oben in der Leiste.
+• Durchsuche deinen QR-Verlauf und öffne oder lösche einzelne Einträge.
+• Teilen- und Optionsmenüs folgen dem Stil der Einstellungen; der Kontakt-QR-Code öffnet sich in einem Blatt.

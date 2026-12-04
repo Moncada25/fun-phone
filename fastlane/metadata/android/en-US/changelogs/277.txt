@@ -1,0 +1,3 @@
+• Games have a cleaner, unified look, with restart always in the top bar.
+• Search your QR history, and open or delete each entry.
+• Share and option menus match the Settings style, and contact QR codes open in a sheet.

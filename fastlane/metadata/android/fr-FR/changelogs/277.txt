@@ -1,0 +1,3 @@
+• Les jeux ont un design plus épuré et unifié, avec Recommencer toujours dans la barre du haut.
+• Recherchez dans votre historique QR, puis ouvrez ou supprimez chaque entrée.
+• Les menus de partage et d’options suivent le style des Paramètres, et le QR du contact s’ouvre dans un panneau.

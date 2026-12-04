@@ -1,0 +1,3 @@
+• Los juegos tienen un diseño más limpio y unificado, con reiniciar siempre en la barra superior.
+• Busca en tu historial de QR y abre o elimina cada entrada.
+• Los menús de compartir y de opciones siguen el estilo de Ajustes, y el QR del contacto se abre en una hoja.
