@@ -418,4 +418,11 @@
     <string name="call_duration_minutes">%1$d min.</string>
     <string name="call_duration_second">%1$d seg</string>
     <string name="call_duration_seconds">%1$d seg</string>
+    <string name="full_backup_passphrase_label">Frase de contraseña</string>
+    <string name="full_backup_passphrase_repeat">Repite la frase</string>
+    <plurals name="full_backup_passphrase_min">
+        <item quantity="one">Al menos %1$d carácter</item>
+        <item quantity="many">Al menos %1$d de caracteres</item>
+        <item quantity="other">Al menos %1$d caracteres</item>
+    </plurals>
 </resources>

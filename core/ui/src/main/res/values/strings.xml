@@ -434,4 +434,10 @@
     <string name="call_duration_minutes" tools:ignore="PluralsCandidate">%1$d min</string>
     <string name="call_duration_second" tools:ignore="PluralsCandidate">%1$d sec</string>
     <string name="call_duration_seconds" tools:ignore="PluralsCandidate">%1$d sec</string>
+    <string name="full_backup_passphrase_label">Passphrase</string>
+    <string name="full_backup_passphrase_repeat">Repeat the passphrase</string>
+    <plurals name="full_backup_passphrase_min">
+        <item quantity="one">At least %1$d character</item>
+        <item quantity="other">At least %1$d characters</item>
+    </plurals>
 </resources>

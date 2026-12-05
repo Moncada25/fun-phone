@@ -417,8 +417,6 @@
     <string name="full_backup_passphrase_new_message">La sauvegarde ne peut être ouverte qu’avec cette phrase secrète. Elle n’est stockée nulle part et ne peut pas être récupérée.</string>
     <string name="full_backup_passphrase_enter_title">Saisissez la phrase secrète de la sauvegarde</string>
     <string name="full_backup_restore_message">Les éléments déjà présents sont conservés et les doublons détectables sont ignorés.</string>
-    <string name="full_backup_passphrase_label">Phrase secrète</string>
-    <string name="full_backup_passphrase_repeat">Répétez la phrase secrète</string>
     <string name="full_backup_working">Traitement de la sauvegarde…</string>
     <string name="full_backup_export_done_title">Sauvegarde créée</string>
     <string name="full_backup_restore_done_title">Sauvegarde restaurée</string>
@@ -428,11 +426,6 @@
     <string name="full_backup_not_a_backup">Ce fichier n’est pas une sauvegarde complète Fun Phone</string>
     <string name="full_backup_export_failed">Impossible de créer la sauvegarde</string>
     <string name="full_backup_restore_failed">Impossible de restaurer la sauvegarde</string>
-    <plurals name="full_backup_passphrase_min">
-        <item quantity="one">Au moins %1$d caractère</item>
-        <item quantity="many">Au moins %1$d de caractères</item>
-        <item quantity="other">Au moins %1$d caractères</item>
-    </plurals>
     <string name="about_open_source_title">Logiciel libre</string>
     <string name="about_open_source_description">Un logiciel libre développé en public. Lisez le code, suivez les progrès et aidez à façonner la suite.</string>
     <string name="about_source_code">Code source</string>

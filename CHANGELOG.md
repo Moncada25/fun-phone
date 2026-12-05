@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Password exports can be saved as an encrypted `.funphonevault` file protected with a passphrase.
+  Importing accepts these files, full Fun Phone backups and the previous JSON exports. The
+  unencrypted JSON export stays available, with a warning, for moving to another password manager.
+
+### Security
+- Files created when sharing a single password are removed from the app cache on the next share or
+  app start.
+
 ## [3.21.8] - 2026-12-04
 
 ### Changed

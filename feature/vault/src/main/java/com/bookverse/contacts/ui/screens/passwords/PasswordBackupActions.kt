@@ -1,5 +1,7 @@
 package com.bookverse.contacts.ui.screens.passwords
 
+import android.content.Context
+import android.content.res.Resources
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -16,6 +18,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bookverse.contacts.domain.backup.BackupFormatException
+import com.bookverse.contacts.domain.backup.BackupPassphraseException
+import com.bookverse.contacts.domain.passwords.PasswordImportResult
+import com.bookverse.contacts.domain.passwords.PasswordVaultFile
+import com.bookverse.contacts.domain.passwords.PasswordVaultFileEmptyException
 import com.bookverse.contacts.feature.vault.R
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.PasswordsViewModel
@@ -23,8 +30,18 @@ import com.bookverse.contacts.utils.PasswordJsonUtils
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
-data class PasswordBackupActions(val importBackup: () -> Unit, val exportBackup: () -> Unit)
+data class PasswordBackupActions(
+    val importBackup: () -> Unit,
+    val exportBackup: () -> Unit,
+    val exportEncrypted: (CharArray) -> Unit = { it.fill('\u0000') },
+    val importNeedsPassphrase: Boolean = false,
+    val submitImportPassphrase: (CharArray) -> Unit = { it.fill('\u0000') },
+    val cancelImport: () -> Unit = {},
+)
+
+private enum class TransferMode { IMPORT, EXPORT_PLAIN, EXPORT_ENCRYPTED }
 
 /** Register above the auth boundary: the document picker backgrounds and locks the vault. */
 @Composable
@@ -39,49 +56,140 @@ fun rememberPasswordBackupActions(
     val unlocked by settings.protectedSessionUnlocked.collectAsStateWithLifecycle(minActiveState = Lifecycle.State.CREATED)
     val enabled by settings.passwordManagerEnabled.collectAsStateWithLifecycle(minActiveState = Lifecycle.State.CREATED)
     var pendingUri by rememberSaveable { mutableStateOf<String?>(null) }
-    var importing by rememberSaveable { mutableStateOf(false) }
+    var mode by rememberSaveable { mutableStateOf(TransferMode.IMPORT) }
+    var encryptedImportUri by rememberSaveable { mutableStateOf<String?>(null) }
+    var exportPassphrase by remember { mutableStateOf<CharArray?>(null) }
     var transferJob by remember { mutableStateOf<Job?>(null) }
+
+    fun wipeExportPassphrase() {
+        exportPassphrase?.fill('\u0000')
+        exportPassphrase = null
+    }
+
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        importing = true
+        mode = TransferMode.IMPORT
         pendingUri = uri?.toString()
     }
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        importing = false
+        mode = TransferMode.EXPORT_PLAIN
+        pendingUri = uri?.toString()
+    }
+    val encryptedExportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument(PasswordVaultFile.MIME_TYPE),
+    ) { uri ->
+        mode = TransferMode.EXPORT_ENCRYPTED
+        if (uri == null) wipeExportPassphrase()
         pendingUri = uri?.toString()
     }
     LaunchedEffect(pendingUri, unlocked, enabled, active) {
         if (!active || !unlocked || !enabled) {
             transferJob?.cancel()
-            if (!active || !enabled) pendingUri = null
+            if (!active || !enabled) {
+                pendingUri = null
+                encryptedImportUri = null
+                wipeExportPassphrase()
+            }
             return@LaunchedEffect
         }
         val uri = pendingUri?.let(Uri::parse) ?: return@LaunchedEffect
         if (!settings.protectedSessionUnlocked.value) return@LaunchedEffect
-        val isImport = importing
+        val currentMode = mode
         pendingUri = null
         passwords.unlock()
         transferJob = scope.launch {
             try {
-                if (isImport) {
-                    val result = PasswordJsonUtils.importPasswords(context, uri, passwords)
-                    val message = when {
-                        result.skipped > 0 -> resources.getString(R.string.passwords_json_import_summary, result.imported, result.skipped)
-                        result.imported > 0 -> resources.getQuantityString(R.plurals.passwords_json_import_success, result.imported, result.imported)
-                        else -> null
+                when (currentMode) {
+                    TransferMode.IMPORT -> when (val content = PasswordJsonUtils.inspectBackup(context, uri)) {
+                        PasswordVaultFile.Content.Encrypted -> encryptedImportUri = uri.toString()
+                        is PasswordVaultFile.Content.PlainJson -> showImportResult(
+                            context,
+                            resources,
+                            PasswordJsonUtils.importPasswordsJson(context, content.json, passwords),
+                        )
                     }
-                    message?.let { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
-                } else {
-                    PasswordJsonUtils.exportPasswords(context, passwords.getAllForBackup(), passwords.getFoldersForBackup(), uri)
+                    TransferMode.EXPORT_PLAIN -> PasswordJsonUtils.exportPasswords(
+                        context,
+                        passwords.getAllForBackup(),
+                        passwords.getFoldersForBackup(),
+                        uri,
+                    )
+                    TransferMode.EXPORT_ENCRYPTED -> {
+                        val passphrase = exportPassphrase
+                        exportPassphrase = null
+                        if (passphrase == null) {
+                            toast(context, resources.getString(R.string.passwords_json_saved_error))
+                        } else {
+                            try {
+                                PasswordJsonUtils.exportEncryptedPasswords(
+                                    context,
+                                    passwords.getAllForBackup(),
+                                    passwords.getFoldersForBackup(),
+                                    uri,
+                                    passphrase,
+                                )
+                            } finally {
+                                passphrase.fill('\u0000')
+                            }
+                        }
+                    }
                 }
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
-                Toast.makeText(context, resources.getString(if (isImport) R.string.passwords_json_import_error else R.string.passwords_json_saved_error), Toast.LENGTH_SHORT).show()
+                val isImport = currentMode == TransferMode.IMPORT
+                toast(context, resources.getString(if (isImport) R.string.passwords_json_import_error else R.string.passwords_json_saved_error))
             }
         }
     }
     return PasswordBackupActions(
-        importBackup = { importLauncher.launch(arrayOf("application/json")) },
+        importBackup = { importLauncher.launch(arrayOf("*/*")) },
         exportBackup = { exportLauncher.launch("passwords_backup.json") },
+        exportEncrypted = { passphrase ->
+            wipeExportPassphrase()
+            exportPassphrase = passphrase
+            encryptedExportLauncher.launch("passwords-${LocalDate.now()}.${PasswordVaultFile.FILE_EXTENSION}")
+        },
+        importNeedsPassphrase = encryptedImportUri != null && active && unlocked && enabled,
+        submitImportPassphrase = { passphrase ->
+            val uri = encryptedImportUri?.let(Uri::parse)
+            encryptedImportUri = null
+            if (uri == null) {
+                passphrase.fill('\u0000')
+            } else {
+                passwords.unlock()
+                transferJob = scope.launch {
+                    try {
+                        val json = PasswordJsonUtils.readEncryptedBackup(context, uri, passphrase)
+                        showImportResult(context, resources, PasswordJsonUtils.importPasswordsJson(context, json, passwords))
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (error: Exception) {
+                        val message = when (error) {
+                            is BackupPassphraseException -> R.string.passwords_import_wrong_passphrase
+                            is PasswordVaultFileEmptyException -> R.string.passwords_import_no_passwords
+                            is BackupFormatException -> R.string.passwords_import_no_passwords
+                            else -> R.string.passwords_json_import_error
+                        }
+                        toast(context, resources.getString(message))
+                    } finally {
+                        passphrase.fill('\u0000')
+                    }
+                }
+            }
+        },
+        cancelImport = { encryptedImportUri = null },
     )
+}
+
+private fun showImportResult(context: Context, resources: Resources, result: PasswordImportResult) {
+    val message = when {
+        result.skipped > 0 -> resources.getString(R.string.passwords_json_import_summary, result.imported, result.skipped)
+        result.imported > 0 -> resources.getQuantityString(R.plurals.passwords_json_import_success, result.imported, result.imported)
+        else -> null
+    }
+    message?.let { toast(context, it) }
+}
+
+private fun toast(context: Context, message: String) {
+    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
 }

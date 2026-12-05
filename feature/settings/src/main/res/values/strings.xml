@@ -413,8 +413,6 @@
     <string name="full_backup_passphrase_new_message">The backup can only be opened with this passphrase. It is not stored anywhere and cannot be recovered.</string>
     <string name="full_backup_passphrase_enter_title">Enter the backup passphrase</string>
     <string name="full_backup_restore_message">Items already on this device are kept and duplicates are skipped where they can be detected.</string>
-    <string name="full_backup_passphrase_label">Passphrase</string>
-    <string name="full_backup_passphrase_repeat">Repeat the passphrase</string>
     <string name="full_backup_working">Working on the backup…</string>
     <string name="full_backup_export_done_title">Backup created</string>
     <string name="full_backup_restore_done_title">Backup restored</string>
@@ -424,10 +422,6 @@
     <string name="full_backup_not_a_backup">This file is not a Fun Phone full backup</string>
     <string name="full_backup_export_failed">The backup could not be created</string>
     <string name="full_backup_restore_failed">The backup could not be restored</string>
-    <plurals name="full_backup_passphrase_min">
-        <item quantity="one">At least %1$d character</item>
-        <item quantity="other">At least %1$d characters</item>
-    </plurals>
     <string name="about_version_short" translatable="false">v%1$s</string>
     <string name="about_license_short" translatable="false">GPL-3.0</string>
     <string name="about_repository_path" translatable="false">github.com/Moncada25/fun-phone</string>

@@ -417,8 +417,6 @@
     <string name="full_backup_passphrase_new_message">El respaldo solo se puede abrir con esta frase. No se guarda en ningún sitio y no se puede recuperar.</string>
     <string name="full_backup_passphrase_enter_title">Introduce la frase del respaldo</string>
     <string name="full_backup_restore_message">Se conserva lo que ya hay en este dispositivo y se omiten los duplicados cuando se pueden detectar.</string>
-    <string name="full_backup_passphrase_label">Frase de contraseña</string>
-    <string name="full_backup_passphrase_repeat">Repite la frase</string>
     <string name="full_backup_working">Procesando el respaldo…</string>
     <string name="full_backup_export_done_title">Respaldo creado</string>
     <string name="full_backup_restore_done_title">Respaldo restaurado</string>
@@ -428,11 +426,6 @@
     <string name="full_backup_not_a_backup">Este archivo no es un respaldo completo de Fun Phone</string>
     <string name="full_backup_export_failed">No se pudo crear el respaldo</string>
     <string name="full_backup_restore_failed">No se pudo restaurar el respaldo</string>
-    <plurals name="full_backup_passphrase_min">
-        <item quantity="one">Al menos %1$d carácter</item>
-        <item quantity="many">Al menos %1$d de caracteres</item>
-        <item quantity="other">Al menos %1$d caracteres</item>
-    </plurals>
     <string name="about_open_source_title">Código abierto</string>
     <string name="about_open_source_description">Software libre desarrollado en abierto. Lee el código, sigue el progreso y ayuda a definir lo que viene.</string>
     <string name="about_source_code">Código fuente</string>

@@ -117,4 +117,15 @@
     <string name="autofill_option_enabled">Activado: Fun Phone rellena formularios de inicio de sesión tras desbloquear la bóveda</string>
     <string name="autofill_option_disabled">Desactivado: toca para elegir Fun Phone en los ajustes del sistema</string>
     <string name="autofill_option_unsupported">Este dispositivo no admite servicios de autocompletado</string>
+    <string name="passwords_export_choice_title">Exportar contraseñas</string>
+    <string name="passwords_export_encrypted">Archivo cifrado (recomendado)</string>
+    <string name="passwords_export_encrypted_description">Protegido con una frase de contraseña. Puedes volver a importarlo en Fun Phone.</string>
+    <string name="passwords_export_plain">JSON sin cifrar</string>
+    <string name="passwords_export_plain_description">Cualquiera puede leerlo. Úsalo solo para pasarte a otro gestor de contraseñas.</string>
+    <string name="passwords_export_passphrase_title">Protege tu exportación</string>
+    <string name="passwords_export_passphrase_message">Elige una frase de contraseña. La necesitarás para importar este archivo y no se puede recuperar si la olvidas.</string>
+    <string name="passwords_import_passphrase_title">Archivo cifrado</string>
+    <string name="passwords_import_passphrase_message">Escribe la frase de contraseña que elegiste al crear este archivo.</string>
+    <string name="passwords_import_wrong_passphrase">Frase incorrecta o archivo dañado</string>
+    <string name="passwords_import_no_passwords">Este archivo no contiene contraseñas</string>
 </resources>
