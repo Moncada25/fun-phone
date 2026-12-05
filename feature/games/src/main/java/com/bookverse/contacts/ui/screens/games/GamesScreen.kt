@@ -55,7 +55,6 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -96,6 +95,7 @@ import com.bookverse.contacts.domain.games.GameStatsSnapshot
 import com.bookverse.contacts.domain.games.gameRecordKinds
 import com.bookverse.contacts.feature.games.R
 import com.bookverse.contacts.ui.components.ArcadeDialogHeader
+import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.SecondaryTopBar
 import com.bookverse.contacts.ui.components.arcadeLabelStyle
 import com.bookverse.contacts.ui.components.arcadeScoreStyle
@@ -326,7 +326,6 @@ fun GamesScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun GamesInfoSheet(
     sheet: GamesSheet,
@@ -335,12 +334,28 @@ private fun GamesInfoSheet(
     numberFormat: NumberFormat,
     onDismiss: () -> Unit,
 ) {
+    when (sheet) {
+        GamesSheet.FunFacts -> FunFactsSheet(onDismiss = onDismiss)
+        GamesSheet.Dashboard -> DashboardSheet(
+            stats = stats,
+            records = records,
+            numberFormat = numberFormat,
+            onDismiss = onDismiss,
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DashboardSheet(
+    stats: GameStatsSnapshot,
+    records: Map<GameId, GameRecord>,
+    numberFormat: NumberFormat,
+    onDismiss: () -> Unit,
+) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val sheetScrollState = rememberScrollState()
     val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
-    LaunchedEffect(sheet) {
-        sheetScrollState.scrollTo(0)
-    }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -355,24 +370,35 @@ private fun GamesInfoSheet(
                 .padding(bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            when (sheet) {
-                GamesSheet.FunFacts -> FunFactsContent()
-                GamesSheet.Dashboard -> DashboardContent(
-                    stats = stats,
-                    records = records,
-                    numberFormat = numberFormat,
-                )
-            }
+            DashboardContent(
+                stats = stats,
+                records = records,
+                numberFormat = numberFormat,
+            )
+        }
+    }
+}
+
+@Composable
+private fun FunFactsSheet(onDismiss: () -> Unit) {
+    ButtonSheetScaffold(
+        title = stringResource(R.string.games_fun_facts_title),
+        onDismiss = onDismiss,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            FunFactsContent()
         }
     }
 }
 
 @Composable
 private fun FunFactsContent() {
-    ArcadeDialogHeader(
-        title = stringResource(R.string.games_fun_facts_title),
-        onClose = null,
-    )
     gameFunFacts.forEach { fact ->
         val entry = catalogById.getValue(fact.gameId)
         Row(
