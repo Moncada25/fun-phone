@@ -74,8 +74,8 @@
     <string name="brush_style_sketch">Sketch</string>
     <string name="brush_style_glow">Glow</string>
     <string name="fill_shape">Fill shape</string>
-    <string name="erase">Clear Canvas</string>
-    <string name="save_drawing">Save Drawing</string>
+    <string name="erase">Clear canvas</string>
+    <string name="save_drawing">Save drawing</string>
     <string name="drawing_saved_success">Image saved successfully in Pictures folder</string>
     <string name="drawing_saved_error">Error saving drawing</string>
     <string name="save_options">Save Options</string>

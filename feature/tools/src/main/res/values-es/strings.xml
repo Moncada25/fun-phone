@@ -71,8 +71,8 @@
     <string name="brush_style_sketch">Boceto</string>
     <string name="brush_style_glow">Brillo</string>
     <string name="fill_shape">Rellenar forma</string>
-    <string name="erase">Limpiar Lienzo</string>
-    <string name="save_drawing">Guardar Dibujo</string>
+    <string name="erase">Limpiar lienzo</string>
+    <string name="save_drawing">Guardar dibujo</string>
     <string name="drawing_saved_success">Imagen guardada correctamente en la carpeta Pictures</string>
     <string name="drawing_saved_error">Error al guardar dibujo</string>
     <string name="save_options">Opciones de Guardado</string>
