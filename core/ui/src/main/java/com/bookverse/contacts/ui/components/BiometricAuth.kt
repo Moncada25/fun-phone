@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.components
 
+import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -41,10 +42,14 @@ fun BiometricAuthLauncher(
             }
         }
         val prompt = BiometricPrompt(activity, executor, callback)
+        val authenticators = BiometricAuthenticatorPolicy.allowed(BiometricManager.from(context))
         val info = BiometricPrompt.PromptInfo.Builder()
             .setTitle(title)
             .setSubtitle(subtitle)
-            .setNegativeButtonText(negative)
+            .setAllowedAuthenticators(authenticators)
+            .apply {
+                if (BiometricAuthenticatorPolicy.needsNegativeButton(authenticators)) setNegativeButtonText(negative)
+            }
             .build()
         prompt.authenticate(info)
         onDispose { active = false; prompt.cancelAuthentication() }

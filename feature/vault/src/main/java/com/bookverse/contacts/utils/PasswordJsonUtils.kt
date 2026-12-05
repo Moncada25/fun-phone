@@ -11,6 +11,8 @@ import com.bookverse.contacts.data.password.PasswordFolder
 import com.bookverse.contacts.domain.passwords.PasswordImportPolicy
 import com.bookverse.contacts.domain.passwords.Totp
 import com.bookverse.contacts.domain.passwords.PasswordImportResult
+import com.bookverse.contacts.domain.passwords.PasswordVaultFile
+import com.bookverse.contacts.domain.passwords.SharedCredentialFiles
 import com.bookverse.contacts.feature.vault.R
 import com.bookverse.contacts.security.CryptoManager
 import com.bookverse.contacts.ui.viewmodel.PasswordsViewModel
@@ -69,7 +71,11 @@ object PasswordJsonUtils {
         withContext(Dispatchers.IO) {
             try {
                 val json = gson.toJson(passwordCredentialToMap(credential))
-                val file = File(context.cacheDir, "password_${UUID.randomUUID()}.json")
+                SharedCredentialFiles.purgeStale(context.cacheDir, System.currentTimeMillis())
+                val file = File(
+                    context.cacheDir,
+                    "${SharedCredentialFiles.PREFIX}${UUID.randomUUID()}${SharedCredentialFiles.SUFFIX}",
+                )
                 FileOutputStream(file).use { it.write(json.toByteArray()) }
                 val uri =
                     FileProvider.getUriForFile(context, context.packageName + ".provider", file)
@@ -127,6 +133,55 @@ object PasswordJsonUtils {
             }
         }
 
+    suspend fun exportEncryptedPasswords(
+        context: Context,
+        credentials: List<PasswordCredential>,
+        folders: List<PasswordFolder>,
+        uri: Uri,
+        passphrase: CharArray,
+    ): Boolean =
+        withContext(Dispatchers.IO) {
+            try {
+                val json = buildPasswordsBackupJson(credentials, folders)
+                val output = context.contentResolver.openOutputStream(uri)
+                    ?: throw IllegalStateException("No output stream")
+                output.use { PasswordVaultFile.write(it, passphrase, json) }
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.passwords_json_saved_success),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+                true
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.passwords_json_saved_error),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+                false
+            }
+        }
+
+    suspend fun inspectBackup(context: Context, uri: Uri): PasswordVaultFile.Content =
+        withContext(Dispatchers.IO) {
+            val input = context.contentResolver.openInputStream(uri)
+                ?: throw IllegalStateException("No input stream")
+            input.use { PasswordVaultFile.inspect(it) }
+        }
+
+    suspend fun readEncryptedBackup(context: Context, uri: Uri, passphrase: CharArray): String =
+        withContext(Dispatchers.IO) {
+            val input = context.contentResolver.openInputStream(uri)
+                ?: throw IllegalStateException("No input stream")
+            input.use { PasswordVaultFile.readJson(it, passphrase) }
+        }
+
     /** Compatibility overload for callers that only have the legacy credential list. */
     suspend fun exportPasswords(
         context: Context,
@@ -134,16 +189,13 @@ object PasswordJsonUtils {
         uri: Uri,
     ) = exportPasswords(context, credentials, emptyList(), uri)
 
-    suspend fun importPasswords(
+    suspend fun importPasswordsJson(
         context: Context,
-        uri: Uri,
+        json: String,
         viewModel: PasswordsViewModel,
     ): PasswordImportResult =
         withContext(Dispatchers.IO) {
             try {
-                val json =
-                    context.contentResolver.openInputStream(uri)?.bufferedReader()?.readText()
-                        ?: return@withContext PasswordImportResult(imported = 0, skipped = 0)
                 val root = JSONTokener(json).nextValue()
                 val credentialsArray = when (root) {
                     is JSONArray -> root

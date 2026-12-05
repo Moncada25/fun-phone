@@ -115,4 +115,15 @@
     <string name="autofill_option_enabled">On: Fun Phone fills sign-in forms after you unlock the vault</string>
     <string name="autofill_option_disabled">Off: tap to choose Fun Phone in system settings</string>
     <string name="autofill_option_unsupported">This device does not support autofill services</string>
+    <string name="passwords_export_choice_title">Export passwords</string>
+    <string name="passwords_export_encrypted">Encrypted file (recommended)</string>
+    <string name="passwords_export_encrypted_description">Protected with a passphrase. You can import it again in Fun Phone.</string>
+    <string name="passwords_export_plain">Unencrypted JSON</string>
+    <string name="passwords_export_plain_description">Anyone can read it. Use it only to move to another password manager.</string>
+    <string name="passwords_export_passphrase_title">Protect your export</string>
+    <string name="passwords_export_passphrase_message">Choose a passphrase. You will need it to import this file, and it can\'t be recovered if you forget it.</string>
+    <string name="passwords_import_passphrase_title">Encrypted file</string>
+    <string name="passwords_import_passphrase_message">Enter the passphrase you chose when you created this file.</string>
+    <string name="passwords_import_wrong_passphrase">Wrong passphrase or damaged file</string>
+    <string name="passwords_import_no_passwords">This file doesn\'t contain passwords</string>
 </resources>

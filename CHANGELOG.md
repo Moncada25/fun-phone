@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Password exports can be saved as an encrypted `.funphonevault` file protected with a passphrase.
+  Importing accepts these files, full Fun Phone backups and the previous JSON exports. The
+  unencrypted JSON export stays available, with a warning, for moving to another password manager.
+
+### Changed
+- Vault PINs can have 4 to 8 digits; existing 4-digit PINs keep working. After each round of five
+  wrong PINs the wait grows from 30 seconds to 1, 5 and 15 minutes, up to 1 hour, and a correct PIN
+  resets it.
+- The vault's biometric prompt only accepts strong (class 3) biometrics. The device PIN, pattern or
+  password is offered only when no strong biometric is enrolled, so nobody loses access; on
+  Android 10 the previous biometrics keep working alongside it. Biometric protection can only be
+  set up with enrolled biometrics.
+
+### Security
+- Files created when sharing a single password are removed from the app cache on the next share or
+  app start.
+
 ## [3.21.8] - 2026-12-04
 
 ### Changed

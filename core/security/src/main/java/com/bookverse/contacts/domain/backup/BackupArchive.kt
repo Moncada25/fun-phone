@@ -38,6 +38,11 @@ object BackupArchive {
     fun isPassphraseAcceptable(passphrase: CharArray): Boolean =
         passphrase.size >= MIN_PASSPHRASE_LENGTH
 
+    val MAGIC_SIZE: Int get() = MAGIC.size
+
+    fun hasMagic(prefix: ByteArray): Boolean =
+        prefix.size >= MAGIC.size && prefix.copyOfRange(0, MAGIC.size).contentEquals(MAGIC)
+
     fun write(
         output: OutputStream,
         passphrase: CharArray,

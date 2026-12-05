@@ -310,6 +310,12 @@
         <item quantity="many">Trop de tentatives. Réessayez dans %1$d secondes.</item>
         <item quantity="other">Trop de tentatives. Réessayez dans %1$d secondes.</item>
     </plurals>
+    <plurals name="auth_pin_wait_minutes">
+        <item quantity="one">Trop de tentatives. Réessayez dans %1$d minute.</item>
+        <item quantity="many">Trop de tentatives. Réessayez dans %1$d minutes.</item>
+        <item quantity="other">Trop de tentatives. Réessayez dans %1$d minutes.</item>
+    </plurals>
+    <string name="auth_pin_length_hint">Utilisez de %1$d à %2$d chiffres. À partir de %3$d, c\'est plus sûr.</string>
 
     <!-- Modern appearance -->
     <string name="sim_chooser_title">Choisir la SIM pour cet appel</string>
@@ -369,4 +375,11 @@
     <string name="call_duration_minutes">%1$d min.</string>
     <string name="call_duration_second">%1$d s</string>
     <string name="call_duration_seconds">%1$d s</string>
+    <string name="full_backup_passphrase_label">Phrase secrète</string>
+    <string name="full_backup_passphrase_repeat">Répétez la phrase secrète</string>
+    <plurals name="full_backup_passphrase_min">
+        <item quantity="one">Au moins %1$d caractère</item>
+        <item quantity="many">Au moins %1$d de caractères</item>
+        <item quantity="other">Au moins %1$d caractères</item>
+    </plurals>
 </resources>

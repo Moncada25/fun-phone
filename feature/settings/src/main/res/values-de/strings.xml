@@ -411,8 +411,6 @@
     <string name="full_backup_passphrase_new_message">Die Sicherung lässt sich nur mit dieser Passphrase öffnen. Sie wird nirgends gespeichert und kann nicht wiederhergestellt werden.</string>
     <string name="full_backup_passphrase_enter_title">Passphrase der Sicherung eingeben</string>
     <string name="full_backup_restore_message">Vorhandene Einträge bleiben erhalten und erkennbare Duplikate werden übersprungen.</string>
-    <string name="full_backup_passphrase_label">Passwortsatz</string>
-    <string name="full_backup_passphrase_repeat">Passphrase wiederholen</string>
     <string name="full_backup_working">Sicherung wird verarbeitet…</string>
     <string name="full_backup_export_done_title">Sicherung erstellt</string>
     <string name="full_backup_restore_done_title">Sicherung wiederhergestellt</string>
@@ -422,10 +420,6 @@
     <string name="full_backup_not_a_backup">Diese Datei ist keine Fun Phone Komplettsicherung</string>
     <string name="full_backup_export_failed">Die Sicherung konnte nicht erstellt werden</string>
     <string name="full_backup_restore_failed">Die Sicherung konnte nicht wiederhergestellt werden</string>
-    <plurals name="full_backup_passphrase_min">
-        <item quantity="one">Mindestens %1$d Zeichen lang</item>
-        <item quantity="other">Mindestens %1$d Zeichen</item>
-    </plurals>
     <string name="about_open_source_title">Open Source</string>
     <string name="about_open_source_description">Freie Software, offen entwickelt. Lies den Code, verfolge den Fortschritt und gestalte die Zukunft mit.</string>
     <string name="about_source_code">Quellcode</string>

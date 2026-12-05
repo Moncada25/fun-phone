@@ -5,18 +5,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,13 +19,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bookverse.contacts.data.backup.AppBackupManager
 import com.bookverse.contacts.data.backup.AppBackupSummary
@@ -43,12 +32,12 @@ import com.bookverse.contacts.ui.auth.PasswordAuthState
 import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.LoaderDialog
 import com.bookverse.contacts.ui.components.MessageDialog
+import com.bookverse.contacts.ui.components.PassphraseDialog
 import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-import com.bookverse.contacts.core.ui.R as CoreUiR
 
 private enum class BackupStep { IDLE, EXPORT_PASSPHRASE, RESTORE_PASSPHRASE, WORKING }
 
@@ -217,66 +206,5 @@ internal fun ProtectionBackupHost(
             onButtonClick = { resultSummary = null },
             onDismiss = { resultSummary = null },
         )
-    }
-}
-
-@Composable
-private fun PassphraseDialog(
-    title: String,
-    message: String,
-    confirm: Boolean,
-    onDismiss: () -> Unit,
-    onSubmit: (CharArray) -> Unit,
-) {
-    var passphrase by remember { mutableStateOf("") }
-    var repeated by remember { mutableStateOf("") }
-    val longEnough = passphrase.length >= BackupArchive.MIN_PASSPHRASE_LENGTH
-    val matches = !confirm || passphrase == repeated
-    Dialog(onDismissRequest = onDismiss) {
-        Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surface) {
-            Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text(message, style = MaterialTheme.typography.bodyMedium)
-                OutlinedTextField(
-                    value = passphrase,
-                    onValueChange = { passphrase = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.full_backup_passphrase_label)) },
-                    supportingText = {
-                        Text(
-                            pluralStringResource(
-                                R.plurals.full_backup_passphrase_min,
-                                BackupArchive.MIN_PASSPHRASE_LENGTH,
-                                BackupArchive.MIN_PASSPHRASE_LENGTH,
-                            ),
-                        )
-                    },
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    singleLine = true,
-                )
-                if (confirm) {
-                    OutlinedTextField(
-                        value = repeated,
-                        onValueChange = { repeated = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text(stringResource(R.string.full_backup_passphrase_repeat)) },
-                        isError = repeated.isNotEmpty() && !matches,
-                        visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        singleLine = true,
-                    )
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = onDismiss) { Text(stringResource(CoreUiR.string.cancel)) }
-                    Button(
-                        enabled = longEnough && matches,
-                        onClick = { onSubmit(passphrase.toCharArray()) },
-                    ) {
-                        Text(stringResource(CoreUiR.string.action_continue))
-                    }
-                }
-            }
-        }
     }
 }

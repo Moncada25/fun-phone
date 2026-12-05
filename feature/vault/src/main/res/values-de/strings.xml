@@ -115,4 +115,15 @@
     <string name="autofill_option_enabled">Aktiv: Fun Phone füllt Anmeldeformulare aus, nachdem du den Tresor entsperrt hast</string>
     <string name="autofill_option_disabled">Aus: Tippe, um Fun Phone in den Systemeinstellungen auszuwählen</string>
     <string name="autofill_option_unsupported">Dieses Gerät unterstützt keine Dienste für automatisches Ausfüllen</string>
+    <string name="passwords_export_choice_title">Passwörter exportieren</string>
+    <string name="passwords_export_encrypted">Verschlüsselte Datei (empfohlen)</string>
+    <string name="passwords_export_encrypted_description">Mit einer Passphrase geschützt. Du kannst sie in Fun Phone wieder importieren.</string>
+    <string name="passwords_export_plain">Unverschlüsseltes JSON</string>
+    <string name="passwords_export_plain_description">Jeder kann sie lesen. Nur für den Umzug zu einem anderen Passwortmanager verwenden.</string>
+    <string name="passwords_export_passphrase_title">Export schützen</string>
+    <string name="passwords_export_passphrase_message">Wähle eine Passphrase. Du brauchst sie zum Importieren dieser Datei. Vergessene Passphrasen lassen sich nicht wiederherstellen.</string>
+    <string name="passwords_import_passphrase_title">Verschlüsselte Datei</string>
+    <string name="passwords_import_passphrase_message">Gib die Passphrase ein, die du beim Erstellen dieser Datei gewählt hast.</string>
+    <string name="passwords_import_wrong_passphrase">Falsche Passphrase oder beschädigte Datei</string>
+    <string name="passwords_import_no_passwords">Diese Datei enthält keine Passwörter</string>
 </resources>

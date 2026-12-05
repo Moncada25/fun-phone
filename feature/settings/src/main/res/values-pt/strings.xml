@@ -417,8 +417,6 @@
     <string name="full_backup_passphrase_new_message">O backup só pode ser aberto com esta frase. Ela não é armazenada em lugar nenhum e não pode ser recuperada.</string>
     <string name="full_backup_passphrase_enter_title">Digite a frase do backup</string>
     <string name="full_backup_restore_message">O que já existe neste dispositivo é mantido e as duplicatas detectáveis são ignoradas.</string>
-    <string name="full_backup_passphrase_label">Frase secreta</string>
-    <string name="full_backup_passphrase_repeat">Repita a frase</string>
     <string name="full_backup_working">Processando o backup…</string>
     <string name="full_backup_export_done_title">Backup criado</string>
     <string name="full_backup_restore_done_title">Backup restaurado</string>
@@ -428,11 +426,6 @@
     <string name="full_backup_not_a_backup">Este arquivo não é um backup completo do Fun Phone</string>
     <string name="full_backup_export_failed">Não foi possível criar o backup</string>
     <string name="full_backup_restore_failed">Não foi possível restaurar o backup</string>
-    <plurals name="full_backup_passphrase_min">
-        <item quantity="one">Pelo menos %1$d caractere</item>
-        <item quantity="many">Pelo menos %1$d de caracteres</item>
-        <item quantity="other">Pelo menos %1$d caracteres</item>
-    </plurals>
     <string name="about_open_source_title">Código aberto</string>
     <string name="about_open_source_description">Software livre desenvolvido de forma aberta. Leia o código, acompanhe o progresso e ajude a definir o que vem a seguir.</string>
     <string name="about_source_code">Código-fonte</string>

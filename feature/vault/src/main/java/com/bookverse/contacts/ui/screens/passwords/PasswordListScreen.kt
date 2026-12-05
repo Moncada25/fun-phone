@@ -98,6 +98,7 @@ import com.bookverse.contacts.ui.components.FloatingOptionItem
 import com.bookverse.contacts.ui.components.FloatingOptions
 import com.bookverse.contacts.ui.components.OptionsDialog
 import com.bookverse.contacts.ui.components.OptionsDialogItem
+import com.bookverse.contacts.ui.components.PassphraseDialog
 import com.bookverse.contacts.ui.components.SecondaryTopBar
 import com.bookverse.contacts.ui.components.SelectBottomSheet
 import com.bookverse.contacts.ui.components.SnackbarType
@@ -162,6 +163,7 @@ fun PasswordListScreen(
     val focusRequester = remember { FocusRequester() }
     var showStrengthSheet by remember { mutableStateOf(false) }
     var showExportWarning by rememberSaveable { mutableStateOf(false) }
+    var showExportChoice by rememberSaveable { mutableStateOf(false) }
     val userCopiedStr = stringResource(R.string.user_copied)
     val passCopyStr = stringResource(R.string.password_copy_text)
     val totpCopiedStr = stringResource(R.string.password_totp_copied)
@@ -331,7 +333,7 @@ fun PasswordListScreen(
                     label = stringResource(CoreUiR.string.action_export_short),
                     icon = Icons.Default.Backup
                 ) {
-                    showExportWarning = true
+                    showExportChoice = true
                 },
                 FloatingOptionItem(
                     label = stringResource(CoreUiR.string.action_create_short),
@@ -460,6 +462,53 @@ fun PasswordListScreen(
             reusedCount = currentCredentials.count { it.id in reusedIds },
             accentColor = accentColor,
             onDismiss = { showStrengthSheet = false },
+        )
+    }
+
+    if (showExportChoice) {
+        OptionsDialog(
+            title = stringResource(R.string.passwords_export_choice_title),
+            options = listOf(
+                OptionsDialogItem(
+                    label = stringResource(R.string.passwords_export_encrypted),
+                    icon = Icons.Default.Lock,
+                    description = stringResource(R.string.passwords_export_encrypted_description),
+                    onClick = {
+                        showExportChoice = false
+                        backupActions.exportEncrypted()
+                    },
+                ),
+                OptionsDialogItem(
+                    label = stringResource(R.string.passwords_export_plain),
+                    icon = Icons.Default.Backup,
+                    description = stringResource(R.string.passwords_export_plain_description),
+                    onClick = {
+                        showExportChoice = false
+                        showExportWarning = true
+                    },
+                ),
+            ),
+            onDismiss = { showExportChoice = false },
+        )
+    }
+
+    if (backupActions.exportNeedsPassphrase) {
+        PassphraseDialog(
+            title = stringResource(R.string.passwords_export_passphrase_title),
+            message = stringResource(R.string.passwords_export_passphrase_message),
+            confirm = true,
+            onDismiss = backupActions.cancelExport,
+            onSubmit = backupActions.submitExportPassphrase,
+        )
+    }
+
+    if (backupActions.importNeedsPassphrase) {
+        PassphraseDialog(
+            title = stringResource(R.string.passwords_import_passphrase_title),
+            message = stringResource(R.string.passwords_import_passphrase_message),
+            confirm = false,
+            onDismiss = backupActions.cancelImport,
+            onSubmit = backupActions.submitImportPassphrase,
         )
     }
 

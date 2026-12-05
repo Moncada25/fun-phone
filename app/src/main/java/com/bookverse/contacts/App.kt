@@ -6,6 +6,7 @@ import android.os.StrictMode
 import androidx.core.content.edit
 import com.bookverse.contacts.data.launcher.LauncherIconBackgroundApplier
 import com.bookverse.contacts.data.service.ReminderBootWorker
+import com.bookverse.contacts.domain.passwords.SharedCredentialFiles
 import com.bookverse.contacts.integration.AppContainer
 import com.bookverse.contacts.integration.createAppContainer
 import com.bookverse.contacts.security.autofill.VaultGate
@@ -43,6 +44,7 @@ class App : Application() {
             )
         }
         cleanupAppCheckStateOnUpdate()
+        Thread { SharedCredentialFiles.purgeStale(cacheDir, System.currentTimeMillis()) }.start()
         ReminderBootWorker.enqueueReschedule(this)
         WidgetSync.start(this)
         LauncherIconBackgroundApplier.register(

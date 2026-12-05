@@ -23,4 +23,18 @@ class PinVerifierTest {
         assertTrue(PinVerifier.verify("1234", "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4"))
         assertFalse(PinVerifier.verify("12345", first))
     }
+
+    @Test
+    fun acceptsFourToEightDigitsOnly() {
+        listOf("1234", "123456", "12345678").forEach { pin ->
+            assertTrue(PinVerifier.isAcceptable(pin))
+            assertTrue(PinVerifier.verify(pin, PinVerifier.create(pin)))
+        }
+        listOf("", "123", "123456789", "12a4", "١٢٣٤", " 1234").forEach { pin ->
+            assertFalse(PinVerifier.isAcceptable(pin))
+        }
+        val six = PinVerifier.create("123456")
+        assertFalse(PinVerifier.verify("1234", six))
+        assertFalse(PinVerifier.verify("1234567", six))
+    }
 }
