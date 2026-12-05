@@ -38,6 +38,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.ui.theme.AppChrome
+import com.bookverse.contacts.ui.theme.LocalAppChromeStyle
+import com.bookverse.contacts.ui.theme.chromePolicy
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Pause
 import com.composables.icons.lucide.Play
@@ -111,20 +113,44 @@ fun GameControlButton(
         isPressed -> colors.onPrimaryContainer
         else -> colors.onSurface
     }
-    Box(
-        modifier = modifier
-            .size(size)
-            .scale(scale)
-            .clip(CircleShape)
-            .background(container),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = contentDescription,
-            tint = content,
-            modifier = Modifier.size(size * 0.42f),
-        )
+    val glass = LocalAppChromeStyle.current.chromePolicy.floatingDock
+    if (glass) {
+        LiquidGlassSurface(
+            modifier = modifier
+                .size(size)
+                .scale(scale),
+        ) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .clip(CircleShape)
+                    .background(if (isPressed && enabled) colors.primaryContainer else Color.Transparent),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = contentDescription,
+                    tint = content,
+                    modifier = Modifier.size(size * 0.42f),
+                )
+            }
+        }
+    } else {
+        Box(
+            modifier = modifier
+                .size(size)
+                .scale(scale)
+                .clip(CircleShape)
+                .background(container),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                tint = content,
+                modifier = Modifier.size(size * 0.42f),
+            )
+        }
     }
 }
 

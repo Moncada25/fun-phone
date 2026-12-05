@@ -2,6 +2,7 @@ package com.bookverse.contacts.domain.expenses
 
 import android.net.Uri
 import com.bookverse.contacts.data.expenses.ExpenseCsvHeaders
+import com.bookverse.contacts.data.expenses.ExpenseCsvImportSummary
 import com.bookverse.contacts.data.expenses.ExpenseExportSummary
 import com.bookverse.contacts.data.expenses.ExpenseTransaction
 import com.bookverse.contacts.data.expenses.ExpensesStore
@@ -23,4 +24,6 @@ class ManageExpenseTransactionsUseCase(
         headers: ExpenseCsvHeaders,
         currencyCode: String,
     ): ExpenseExportSummary = repository.exportTransactionsCsv(uri, headers, currencyCode)
+
+    suspend fun importCsv(uri: Uri): ExpenseCsvImportSummary = repository.importTransactionsCsv(uri)
 }

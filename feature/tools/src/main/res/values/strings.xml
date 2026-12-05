@@ -29,7 +29,7 @@
     <string name="paint_expand_controls">Expand tool controls</string>
     <string name="paint_add_shape">Add shape</string>
     <string name="cd_redo">Redo</string>
-    <string name="paint_import_image">Import image</string>
+    <string name="paint_import_image">Add image</string>
     <string name="paint_import_unavailable">The canvas is still getting ready, try again in a moment.</string>
     <string name="paint_import_error">We couldn\'t load the selected image.</string>
     <string name="paint_image_adjust_hint">Drag to move, pinch to resize, and rotate with two fingers. Tap Continue when you\'re ready.</string>

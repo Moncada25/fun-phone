@@ -29,7 +29,7 @@
     <string name="paint_expand_controls">Expandir controles de ferramentas</string>
     <string name="paint_add_shape">Adicionar forma</string>
     <string name="cd_redo">Refazer</string>
-    <string name="paint_import_image">Importar imagem</string>
+    <string name="paint_import_image">Adicionar imagem</string>
     <string name="paint_import_unavailable">A tela ainda está sendo preparada, tente em alguns instantes.</string>
     <string name="paint_import_error">Não conseguimos carregar a imagem selecionada.</string>
     <string name="paint_image_adjust_hint">Arraste para mover, pince para redimensionar e gire com dois dedos. Toque em Continuar quando estiver pronto.</string>

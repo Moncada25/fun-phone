@@ -4,10 +4,8 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.Rect
 import android.os.Environment
 import android.provider.MediaStore
-import android.view.View
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -23,6 +21,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -70,15 +69,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -88,7 +89,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.FileProvider
-import androidx.core.view.drawToBitmap
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
@@ -149,7 +149,6 @@ fun PaintScreen(onBackClick: () -> Unit, appSettingsViewModel: AppSettingsViewMo
     val onAccent = contentColorFor(accentColor)
     val surfaceColor = MaterialTheme.colorScheme.surface
     val onSurface = MaterialTheme.colorScheme.onSurface
-    val rootView = LocalView.current
     val snackbarState = rememberAppSnackbarState()
 
     var canvasWidth by remember { mutableIntStateOf(0) }
@@ -158,7 +157,6 @@ fun PaintScreen(onBackClick: () -> Unit, appSettingsViewModel: AppSettingsViewMo
     var showTextDialog by remember { mutableStateOf(false) }
     var textToAdd by remember { mutableStateOf("") }
     var textSize by remember { mutableFloatStateOf(48f) }
-    var canvasBounds by remember { mutableStateOf<Rect?>(null) }
     var textColor by remember { mutableStateOf(Color.Unspecified) }
     var textBackgroundColor by remember { mutableStateOf(Color.White) }
     var textHasBackground by remember { mutableStateOf(false) }
@@ -176,6 +174,7 @@ fun PaintScreen(onBackClick: () -> Unit, appSettingsViewModel: AppSettingsViewMo
     var selectedShape by rememberSaveable { mutableStateOf(PathType.CIRCLE) }
     var shapeFilled by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val canvasCaptureLayer = rememberGraphicsLayer()
 
     val handleBack: () -> Unit = {
         when {
@@ -335,25 +334,26 @@ fun PaintScreen(onBackClick: () -> Unit, appSettingsViewModel: AppSettingsViewMo
                 stringResource(CoreUiR.string.share)
             ),
             onOptionSelected = { index ->
-                val bounds = canvasBounds
-                val capturedBitmap = captureCanvasBitmap(rootView, bounds)
-                if (capturedBitmap == null) {
-                    snackbarState.show(
-                        message = resources.getString(R.string.drawing_saved_error),
-                        type = SnackbarType.Error
-                    )
-                } else {
-                    when (index) {
-                        0 -> saveDrawingToGallery(
-                            context,
-                            capturedBitmap,
-                            snackbarState
+                showOptionsDialog = false
+                scope.launch {
+                    val capturedBitmap = captureCanvasBitmap(canvasCaptureLayer)
+                    if (capturedBitmap == null) {
+                        snackbarState.show(
+                            message = resources.getString(R.string.drawing_saved_error),
+                            type = SnackbarType.Error
                         )
+                    } else {
+                        when (index) {
+                            0 -> saveDrawingToGallery(
+                                context,
+                                capturedBitmap,
+                                snackbarState
+                            )
 
-                        1 -> shareDrawing(context, capturedBitmap, snackbarState)
+                            1 -> shareDrawing(context, capturedBitmap, snackbarState)
+                        }
                     }
                 }
-                showOptionsDialog = false
             },
             onDismiss = { showOptionsDialog = false },
         )
@@ -559,26 +559,35 @@ fun PaintScreen(onBackClick: () -> Unit, appSettingsViewModel: AppSettingsViewMo
             )
         },
         snackbarHost = {
-            AppSnackbarHost(state = snackbarState.hostState)
+            AppSnackbarHost(state = snackbarState.hostState, modifier = Modifier.padding(bottom = 72.dp))
         },
-        bottomBar = {
-            TopControlsBar(
-                state = PaintControlsState(
-                    category = selectedToolCategory,
-                    selectedColor = state.selectedColor,
-                    brushSize = state.brushSize,
-                    brushStyle = state.brushStyle,
-                    blurBrushSize = state.blurBrushSize,
-                    blurIntensity = state.blurIntensity,
-                    selectedShape = selectedShape,
-                    shapeFilled = shapeFilled,
-                    enabled = controlsEnabled,
-                ),
-                onEvent = onControlsEvent,
-                appSettingsViewModel = appSettingsViewModel,
-                backgroundColor = backgroundColor,
-                initiallyExpanded = false,
-            )
+        contentOverlay = { padding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .navigationBarsPadding()
+                    .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                contentAlignment = Alignment.BottomCenter,
+            ) {
+                TopControlsBar(
+                    state = PaintControlsState(
+                        category = selectedToolCategory,
+                        selectedColor = state.selectedColor,
+                        brushSize = state.brushSize,
+                        brushStyle = state.brushStyle,
+                        blurBrushSize = state.blurBrushSize,
+                        blurIntensity = state.blurIntensity,
+                        selectedShape = selectedShape,
+                        shapeFilled = shapeFilled,
+                        enabled = controlsEnabled,
+                    ),
+                    onEvent = onControlsEvent,
+                    appSettingsViewModel = appSettingsViewModel,
+                    backgroundColor = backgroundColor,
+                    initiallyExpanded = false,
+                )
+            }
         },
     ) { padding ->
         Box(
@@ -592,22 +601,18 @@ fun PaintScreen(onBackClick: () -> Unit, appSettingsViewModel: AppSettingsViewMo
                     .onSizeChanged { size ->
                         canvasWidth = size.width
                         canvasHeight = size.height
-                    }
-                    .onGloballyPositioned { coordinates ->
-                        val bounds = coordinates.boundsInRoot()
-                        canvasBounds = Rect(
-                            bounds.left.roundToInt(),
-                            bounds.top.roundToInt(),
-                            bounds.right.roundToInt(),
-                            bounds.bottom.roundToInt()
-                        )
                     },
                 contentAlignment = Alignment.Center
             ) {
                 DrawingCanvas(
                     state = state,
                     onAction = viewModel::onAction,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .drawWithContent {
+                            canvasCaptureLayer.record { this@drawWithContent.drawContent() }
+                            drawLayer(canvasCaptureLayer)
+                        }
                 )
 
                 Box(
@@ -739,7 +744,7 @@ fun PaintScreen(onBackClick: () -> Unit, appSettingsViewModel: AppSettingsViewMo
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(16.dp)
+                        .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp)
                 ) {
                     val pendingTextState = state.pendingText
                     androidx.compose.animation.AnimatedVisibility(
@@ -1039,19 +1044,12 @@ private fun recycleBitmaps(bitmaps: List<Bitmap>) {
     }
 }
 
-private fun captureCanvasBitmap(view: View, bounds: Rect?): Bitmap? {
-    if (bounds == null || bounds.width() <= 0 || bounds.height() <= 0) return null
+private suspend fun captureCanvasBitmap(layer: GraphicsLayer): Bitmap? {
+    if (layer.size.width <= 0 || layer.size.height <= 0) return null
     return try {
-        val fullBitmap = view.drawToBitmap(Bitmap.Config.ARGB_8888)
-        val left = bounds.left.coerceIn(0, fullBitmap.width - 1)
-        val top = bounds.top.coerceIn(0, fullBitmap.height - 1)
-        val right = bounds.right.coerceIn(left + 1, fullBitmap.width)
-        val bottom = bounds.bottom.coerceIn(top + 1, fullBitmap.height)
-        val cropped = Bitmap.createBitmap(fullBitmap, left, top, right - left, bottom - top)
-        if (cropped != fullBitmap) {
-            fullBitmap.recycle()
-        }
-        cropped
+        layer.toImageBitmap().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false)
+    } catch (error: CancellationException) {
+        throw error
     } catch (_: Exception) {
         DiagnosticLog.error(DiagnosticEvent.PAINT_CAPTURE_FAILED)
         null

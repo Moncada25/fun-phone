@@ -1,6 +1,16 @@
 package com.bookverse.contacts.ui.components
 
 import androidx.annotation.StringRes
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.draw.shadow
+import com.bookverse.contacts.ui.theme.chromePolicy
+import com.bookverse.contacts.ui.theme.LocalAppChromeStyle
+import com.bookverse.contacts.ui.theme.AppChrome
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.snap
@@ -26,7 +36,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -37,7 +46,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
@@ -160,25 +168,29 @@ fun TopControlsBar(
     val swipeThreshold = with(LocalDensity.current) { 32.dp.toPx() }
     val panelVisible = controlsExpanded && state.category != PaintToolCategory.TEXT
 
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surface,
+    Column(
+        modifier = modifier.widthIn(max = AppChrome.dockMaxWidth),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(bottom = 8.dp),
+        AnimatedVisibility(
+            visible = panelVisible,
+            enter = if (duration == 0) {
+                fadeIn(snap())
+            } else {
+                expandVertically(tween(duration), expandFrom = Alignment.Bottom) +
+                    fadeIn(tween(duration)) + scaleIn(tween(duration), initialScale = 0.92f)
+            },
+            exit = if (duration == 0) {
+                fadeOut(snap())
+            } else {
+                shrinkVertically(tween(duration), shrinkTowards = Alignment.Bottom) +
+                    fadeOut(tween(duration)) + scaleOut(tween(duration), targetScale = 0.92f)
+            },
         ) {
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            PanelHandle(
-                expanded = panelVisible,
-                onToggle = { controlsExpanded = !controlsExpanded },
-            )
-            AnimatedVisibility(
-                visible = panelVisible,
-                enter = if (duration == 0) fadeIn(snap()) else expandVertically(tween(duration)) + fadeIn(tween(duration)),
-                exit = if (duration == 0) fadeOut(snap()) else shrinkVertically(tween(duration)) + fadeOut(tween(duration)),
+            PaintFloatingSurface(
+                modifier = Modifier.fillMaxWidth(),
+                panel = true,
             ) {
                 AnimatedContent(
                     targetState = state.category,
@@ -189,7 +201,7 @@ fun TopControlsBar(
                     },
                     label = "paintToolPanel",
                 ) { category ->
-                    Box(modifier = Modifier.padding(bottom = 8.dp)) {
+                    Box(modifier = Modifier.padding(vertical = 8.dp)) {
                         when (category) {
                             PaintToolCategory.PENCIL -> PencilPanel(
                                 state = state,
@@ -222,43 +234,41 @@ fun TopControlsBar(
                     }
                 }
             }
+        }
+        PaintFloatingSurface(
+            modifier = Modifier
+                .testTag(PAINT_CONTROLS_HEADER_TAG)
+                .pointerInput(swipeThreshold) {
+                    var totalDrag = 0f
+                    detectVerticalDragGestures(
+                        onDragStart = { totalDrag = 0f },
+                        onVerticalDrag = { change, dragAmount ->
+                            change.consume()
+                            totalDrag += dragAmount
+                        },
+                        onDragEnd = {
+                            when {
+                                totalDrag >= swipeThreshold -> controlsExpanded = false
+                                totalDrag <= -swipeThreshold -> controlsExpanded = true
+                            }
+                        },
+                    )
+                },
+        ) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag(PAINT_CONTROLS_HEADER_TAG)
-                    .pointerInput(swipeThreshold) {
-                        var totalDrag = 0f
-                        detectVerticalDragGestures(
-                            onDragStart = { totalDrag = 0f },
-                            onVerticalDrag = { change, dragAmount ->
-                                change.consume()
-                                totalDrag += dragAmount
-                            },
-                            onDragEnd = {
-                                when {
-                                    totalDrag >= swipeThreshold -> controlsExpanded = false
-                                    totalDrag <= -swipeThreshold -> controlsExpanded = true
-                                }
-                            },
-                        )
-                    }
-                    .heightIn(min = 56.dp)
-                    .padding(horizontal = 8.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 PaintToolCategory.entries.forEach { category ->
+                    val selected = state.category == category
                     ToolButton(
                         category = category,
-                        selected = state.category == category,
+                        selected = selected,
                         enabled = state.enabled,
-                        modifier = Modifier.weight(1f),
+                        panelExpanded = selected && panelVisible,
                         onClick = {
-                            if (state.category == category) {
-                                controlsExpanded = !controlsExpanded
-                            } else {
-                                controlsExpanded = true
-                            }
+                            controlsExpanded = if (selected) !controlsExpanded else true
                             onEvent(PaintControlsEvent.SelectCategory(category))
                         },
                     )
@@ -295,28 +305,44 @@ fun TopControlsBar(
 }
 
 @Composable
-private fun PanelHandle(expanded: Boolean, onToggle: () -> Unit) {
-    val description = stringResource(
-        if (expanded) R.string.paint_collapse_controls else R.string.paint_expand_controls,
-    )
-    Box(
-        modifier = Modifier.fillMaxWidth(),
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(width = 96.dp, height = 28.dp)
-                .clip(RoundedCornerShape(14.dp))
-                .clickable(role = Role.Button, onClick = onToggle)
-                .semantics { contentDescription = description },
-            contentAlignment = Alignment.Center,
-        ) {
+private fun PaintFloatingSurface(
+    modifier: Modifier = Modifier,
+    panel: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val glass = LocalAppChromeStyle.current.chromePolicy.floatingDock
+    when {
+        glass && !panel -> LiquidGlassSurface(modifier = modifier) { content() }
+        glass -> {
+            val shape = RoundedCornerShape(AppChrome.groupCorner)
+            val dark = scheme.surface.luminance() < 0.5f
             Box(
-                modifier = Modifier
-                    .size(width = 32.dp, height = 4.dp)
-                    .background(MaterialTheme.colorScheme.outlineVariant, CircleShape),
-            )
+                modifier = modifier
+                    .shadow(
+                        elevation = 8.dp,
+                        shape = shape,
+                        ambientColor = scheme.scrim.copy(alpha = 0.12f),
+                        spotColor = scheme.scrim.copy(alpha = 0.20f),
+                    )
+                    .clip(shape)
+                    .appBackdropSurface(
+                        color = if (dark) scheme.surfaceContainer else scheme.surfaceContainerHigh,
+                        tintAlpha = if (dark) 0.76f else 0.58f,
+                        blurRadius = 10.dp,
+                    )
+                    .border(1.dp, scheme.outlineVariant.copy(alpha = 0.5f), shape),
+            ) {
+                CompositionLocalProvider(LocalContentColor provides scheme.onSurface) { content() }
+            }
         }
+        else -> Surface(
+            modifier = modifier,
+            shape = RoundedCornerShape(AppChrome.groupCorner),
+            color = scheme.surfaceContainerHigh,
+            contentColor = scheme.onSurface,
+            shadowElevation = 6.dp,
+        ) { content() }
     }
 }
 
@@ -326,49 +352,51 @@ private fun ToolButton(
     category: PaintToolCategory,
     selected: Boolean,
     enabled: Boolean,
+    panelExpanded: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val label = stringResource(category.labelRes)
+    val toggleLabel = stringResource(
+        if (panelExpanded) R.string.paint_collapse_controls else R.string.paint_expand_controls,
+    )
     val tooltipState = rememberTooltipState()
     val scope = rememberCoroutineScope()
     val colors = MaterialTheme.colorScheme
     val contentColor = when {
         !enabled -> colors.onSurface.copy(alpha = 0.38f)
         selected -> colors.onPrimaryContainer
-        else -> colors.onSurfaceVariant
+        else -> colors.onSurface
     }
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        TooltipBox(
-            positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
-            tooltip = { PlainTooltip { Text(label) } },
-            state = tooltipState,
-            focusable = false,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(width = 56.dp, height = 40.dp)
-                    .clip(CircleShape)
-                    .background(if (selected) colors.primaryContainer else Color.Transparent)
-                    .combinedClickable(
-                        enabled = enabled,
-                        role = Role.Tab,
-                        onClick = onClick,
-                        onLongClick = { scope.launch { tooltipState.show() } },
-                    )
-                    .semantics {
-                        contentDescription = label
-                        this.selected = selected
-                    },
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = category.icon,
-                    contentDescription = null,
-                    tint = contentColor,
-                    modifier = Modifier.size(22.dp),
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+        tooltip = { PlainTooltip { Text(label) } },
+        state = tooltipState,
+        focusable = false,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(AppChrome.touchTarget)
+                .clip(CircleShape)
+                .background(if (selected) colors.primaryContainer else Color.Transparent)
+                .combinedClickable(
+                    enabled = enabled,
+                    role = Role.Tab,
+                    onClickLabel = if (selected) toggleLabel else null,
+                    onClick = onClick,
+                    onLongClick = { scope.launch { tooltipState.show() } },
                 )
-            }
+                .semantics {
+                    contentDescription = label
+                    this.selected = selected
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = category.icon,
+                contentDescription = null,
+                tint = contentColor,
+                modifier = Modifier.size(22.dp),
+            )
         }
     }
 }

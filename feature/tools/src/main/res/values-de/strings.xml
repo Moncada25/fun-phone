@@ -29,7 +29,7 @@
     <string name="paint_expand_controls">Werkzeugsteuerung ausklappen</string>
     <string name="paint_add_shape">Form hinzufügen</string>
     <string name="cd_redo">Wiederholen</string>
-    <string name="paint_import_image">Bild importieren</string>
+    <string name="paint_import_image">Bild hinzufügen</string>
     <string name="paint_import_unavailable">Die Leinwand wird noch vorbereitet, versuche es gleich nochmal.</string>
     <string name="paint_import_error">Das ausgewählte Bild konnte nicht geladen werden.</string>
     <string name="paint_image_adjust_hint">Ziehen zum Verschieben, kneifen zum Skalieren, mit zwei Fingern drehen. Tippe auf Weiter, wenn du fertig bist.</string>

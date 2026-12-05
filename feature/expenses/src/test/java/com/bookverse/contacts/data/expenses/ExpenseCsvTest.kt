@@ -2,6 +2,9 @@ package com.bookverse.contacts.data.expenses
 
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -186,6 +189,86 @@ class ExpenseCsvTest {
         assertEquals("x\"y\r\nz", records[1][5])
         assertEquals("'@home", records[2][4])
         assertEquals(",,,", records[2][5])
+    }
+
+    @Test
+    fun readRestoresWhatWriteExported() {
+        val original = listOf(
+            transaction(categoryName = "a,b", note = "x\"y\r\nz"),
+            transaction(categoryName = "@home", note = "-2+3"),
+            transaction(
+                type = ExpenseType.INCOME,
+                amount = 1500.5,
+                categoryName = "Salary",
+                date = LocalDate.of(2026, 3, 5),
+                isFixed = true,
+            ),
+        )
+        val out = StringBuilder()
+        ExpenseCsv.write(out, headers, original, "USD")
+
+        val rows = ExpenseCsv.read(out.toString())
+
+        assertEquals(original.size, rows.size)
+        original.zip(rows).forEach { (transaction, row) ->
+            assertEquals(transaction.date, row.date)
+            assertEquals(transaction.type, row.type)
+            assertEquals(transaction.amount, row.amount, 0.0)
+            assertEquals(transaction.categoryName, row.category)
+            assertEquals(transaction.note, row.note)
+            assertEquals(transaction.isFixed, row.isFixed)
+            assertEquals(ExpenseCsv.duplicateKey(transaction), ExpenseCsv.duplicateKey(row))
+        }
+    }
+
+    @Test
+    fun readAcceptsLfLineBreaksAndNoHeader() {
+        val rows = ExpenseCsv.read("2026-01-15,expense,12.5,USD,Food,Lunch,false\n2026-01-16,INCOME,3,USD,Bonus,,true\n")
+
+        assertEquals(2, rows.size)
+        assertEquals(ExpenseType.EXPENSE, rows[0].type)
+        assertEquals("Lunch", rows[0].note)
+        assertNull(rows[1].note)
+        assertTrue(rows[1].isFixed)
+    }
+
+    @Test
+    fun readSkipsInvalidRows() {
+        val rows = ExpenseCsv.read(
+            "Date,Type,Amount,Currency,Category,Note,Recurring\r\n" +
+                "not-a-date,EXPENSE,1,USD,Food,,false\r\n" +
+                "2026-01-15,OTHER,1,USD,Food,,false\r\n" +
+                "2026-01-15,EXPENSE,0,USD,Food,,false\r\n" +
+                "2026-01-15,EXPENSE,1,USD,,,false\r\n" +
+                "2026-01-15,EXPENSE,1,USD\r\n" +
+                "2026-01-15,EXPENSE,7,USD,Food,,false\r\n",
+        )
+
+        assertEquals(1, rows.size)
+        assertEquals(7.0, rows[0].amount, 0.0)
+    }
+
+    @Test
+    fun readRejectsFilesWithoutTransactions() {
+        assertThrows(IllegalArgumentException::class.java) { ExpenseCsv.read("") }
+        assertThrows(IllegalArgumentException::class.java) {
+            ExpenseCsv.read("\uFEFFDate,Type,Amount,Currency,Category,Note,Recurring\r\n")
+        }
+        assertThrows(IllegalArgumentException::class.java) { ExpenseCsv.read("{\"type\":\"fixed_transactions\"}") }
+    }
+
+    @Test
+    fun duplicateKeyIgnoresCategoryCaseButNotAmount() {
+        val base = transaction(categoryName = "Food")
+
+        assertEquals(
+            ExpenseCsv.duplicateKey(base),
+            ExpenseCsv.duplicateKey(transaction(categoryName = "food")),
+        )
+        assertNotEquals(
+            ExpenseCsv.duplicateKey(base),
+            ExpenseCsv.duplicateKey(transaction(categoryName = "Food", amount = 13.0)),
+        )
     }
 
     private fun parse(text: String): List<List<String>> {

@@ -190,6 +190,56 @@ class ExpensesRepository(
         }
         ExpenseExportSummary(count)
     }
+
+    override suspend fun importTransactionsCsv(uri: Uri): ExpenseCsvImportSummary = withContext(Dispatchers.IO) {
+        val text = context.contentResolver.openInputStream(uri)?.use { stream ->
+            stream.readBytes().toString(Charsets.UTF_8)
+        } ?: throw IOException("Unable to open input stream")
+        val rows = ExpenseCsv.read(text)
+        val categories = dao.getCategories().map { it.toDomain() }.toMutableList()
+        val existing = dao.getTransactionsForExport()
+            .groupingBy { ExpenseCsv.duplicateKey(it.toDomain()) }
+            .eachCount()
+            .toMutableMap()
+        var imported = 0
+        var duplicates = 0
+        rows.forEach { row ->
+            val key = ExpenseCsv.duplicateKey(row)
+            val remaining = existing[key] ?: 0
+            if (remaining > 0) {
+                existing[key] = remaining - 1
+                duplicates++
+                return@forEach
+            }
+            val category = categories.firstOrNull {
+                it.type == row.type && it.name.equals(row.category, ignoreCase = true)
+            } ?: ExpenseCategory(
+                name = row.category,
+                colorHex = IMPORTED_CATEGORY_COLOR,
+                type = row.type,
+            ).let { created ->
+                created.copy(id = upsertCategory(created)).also(categories::add)
+            }
+            upsertTransaction(
+                ExpenseTransaction(
+                    type = row.type,
+                    amount = row.amount,
+                    categoryId = category.id,
+                    categoryName = category.name,
+                    categoryColor = category.colorHex,
+                    date = row.date,
+                    note = row.note,
+                    isFixed = row.isFixed,
+                )
+            )
+            imported++
+        }
+        ExpenseCsvImportSummary(imported = imported, duplicates = duplicates)
+    }
+
+    private companion object {
+        const val IMPORTED_CATEGORY_COLOR = "#607D8B"
+    }
 }
 
 private fun BudgetWithCategory.toCategoryDomain(): ExpenseCategory? {

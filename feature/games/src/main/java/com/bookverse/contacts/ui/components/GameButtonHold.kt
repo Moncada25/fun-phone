@@ -7,12 +7,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.semantics.Role
 
 @Composable
@@ -43,7 +41,6 @@ fun GameButtonHold(
         enabled = enabled,
         interactionSource = interactionSource,
         modifier = modifier
-            .clip(CircleShape)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,

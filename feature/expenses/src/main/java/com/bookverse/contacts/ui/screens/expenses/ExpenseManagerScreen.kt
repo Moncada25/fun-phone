@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AttachMoney
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.MonetizationOn
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -204,7 +205,8 @@ fun ExpenseManagerScreen(
             sectionPageIds[focusedPage]
         }
     }
-    val selectedSection = focusedSection.takeIf { currentSection in sectionPageIds }
+    val showSectionChrome = currentSection in sectionPageIds
+    val selectedSection = focusedSection.takeIf { showSectionChrome }
     var pagerReady by remember { mutableStateOf(false) }
 
     LaunchedEffect(sectionPageIds, currentSection) {
@@ -318,6 +320,40 @@ fun ExpenseManagerScreen(
         })
     }
 
+    val csvImportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            coroutineScope.launch {
+                val result = expensesViewModel.importTransactionsCsv(uri).await()
+                result.fold(onSuccess = { summary ->
+                    val message = if (summary.imported == 0) {
+                        resources.getString(R.string.expense_csv_import_nothing_new)
+                    } else {
+                        resources.getQuantityString(
+                            R.plurals.expense_csv_import_success,
+                            summary.imported,
+                            summary.imported,
+                        )
+                    }
+                    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                }, onFailure = { error ->
+                    DiagnosticLog.error(DiagnosticEvent.EXPENSE_IMPORT_FAILED)
+                    val messageRes = if (error is IllegalArgumentException) {
+                        R.string.expense_csv_import_error_invalid
+                    } else {
+                        R.string.expense_csv_import_error
+                    }
+                    Toast.makeText(
+                        context,
+                        resources.getString(messageRes),
+                        Toast.LENGTH_LONG
+                    ).show()
+                })
+            }
+        }
+    }
+
     val importLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -358,10 +394,12 @@ fun ExpenseManagerScreen(
                 expandable = true,
                 title = stringResource(R.string.expense_manager_title),
                 onBackClick = handleBack,
-                searchAction = AppBarSearchAction(
-                    label = stringResource(R.string.expense_search_title),
-                    onClick = { currentSection = ExpenseSection.SEARCH },
-                ),
+                searchAction = if (showSectionChrome) {
+                    AppBarSearchAction(
+                        label = stringResource(R.string.expense_search_title),
+                        onClick = { currentSection = ExpenseSection.SEARCH },
+                    )
+                } else null,
                 actions = {
                     IconAction(
                         imageVector = Icons.Filled.MoreVert,
@@ -390,24 +428,25 @@ fun ExpenseManagerScreen(
                 } else null
             )
         },
-        topBarFooter = {
-            val segments = navItems.map { IconSegment(stringResource(it.labelRes), it.icon) }
-            IconSegmentedRow(
-                segments = segments,
-                selectedIndex = navItems.indexOfFirst { it.section == selectedSection },
-                onSelected = { index ->
-                    val item = navItems[index]
-                    currentSection = item.section
-                    editingTransactionId = null
-                    if (item.section == ExpenseSection.ADD) {
-                        isFixedMode = false
-                        transactionReturnSection = ExpenseSection.HOME
-                    }
-                },
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            )
-
-        },
+        topBarFooter = if (showSectionChrome) {
+            {
+                val segments = navItems.map { IconSegment(stringResource(it.labelRes), it.icon) }
+                IconSegmentedRow(
+                    segments = segments,
+                    selectedIndex = navItems.indexOfFirst { it.section == selectedSection },
+                    onSelected = { index ->
+                        val item = navItems[index]
+                        currentSection = item.section
+                        editingTransactionId = null
+                        if (item.section == ExpenseSection.ADD) {
+                            isFixedMode = false
+                            transactionReturnSection = ExpenseSection.HOME
+                        }
+                    },
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+            }
+        } else null,
         floatingActionButton = {
             if (currentSection == ExpenseSection.HOME) {
                 val isMinimalFab = accentBarStyle.chromePolicy.neutralControls
@@ -710,6 +749,13 @@ fun ExpenseManagerScreen(
                             "transactions_${exportDateFormatter.format(Date())}.csv"
                         )
                     }
+                }
+            ),
+            OptionsDialogItem(
+                label = stringResource(R.string.expense_csv_import_action),
+                icon = Icons.Default.FileUpload,
+                onClick = {
+                    csvImportLauncher.launch(ExpenseCsv.IMPORT_MIME_TYPES)
                 }
             ),
             OptionsDialogItem(

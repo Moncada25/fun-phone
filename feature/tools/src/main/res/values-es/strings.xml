@@ -25,7 +25,7 @@
     <string name="paint_expand_controls">Expandir controles de herramientas</string>
     <string name="paint_add_shape">Añadir forma</string>
     <string name="cd_redo">Rehacer</string>
-    <string name="paint_import_image">Importar imagen</string>
+    <string name="paint_import_image">Agregar imagen</string>
     <string name="paint_import_unavailable">El lienzo aún se está preparando, inténtalo en un momento.</string>
     <string name="paint_import_error">No se pudo cargar la imagen seleccionada.</string>
     <string name="paint_image_adjust_hint">Arrastra para mover, pellizca para ajustar el tamaño y gira con dos dedos para rotar la imagen. Pulsa Continuar cuando termines.</string>
