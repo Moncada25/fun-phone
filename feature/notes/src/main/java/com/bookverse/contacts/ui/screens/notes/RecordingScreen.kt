@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -29,16 +28,23 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.feature.notes.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import com.bookverse.contacts.ui.theme.AppChrome
+import com.bookverse.contacts.ui.screens.notes.workspace.formatAudioTime
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -51,14 +57,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -396,159 +399,135 @@ fun RecordingScreen(
                 NoteTitle(
                     value = title,
                     onValueChange = { title = it },
-                    modifier = Modifier.focusRequester(focusRequester),
-                    accentColor = accentColor
+                    modifier = Modifier
+                        .padding(horizontal = 20.dp)
+                        .focusRequester(focusRequester),
                 )
             }
 
-            Row(
+            ElevatedCard(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 8.dp),
-                horizontalArrangement = Arrangement.Center
+                    .padding(horizontal = 20.dp),
+                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = RoundedCornerShape(AppChrome.groupCorner),
             ) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(0.9f),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    shape = RoundedCornerShape(16.dp)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 32.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(20.dp),
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        if (currentRecordingData != null || isRecording) {
-                            val displayDuration =
-                                if (isRecording) currentDuration else currentRecordingData!!.duration
-                            val durationSeconds = displayDuration / 1000
-                            val minutes = durationSeconds / 60
-                            val seconds = durationSeconds % 60
-
-                            Text(
-                                text = stringResource(
-                                    R.string.recording_duration,
-                                    "${minutes}:${seconds.toString().padStart(2, '0')}"
-                                ),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = textColor,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
-
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            if (!isRecording) {
-                                IconButton(
-                                    onClick = {
-                                        if (hasAudioPermission()) {
-                                            if (!startRecordingLogic()) {
-                                                validationMessage =
-                                                    resources.getString(R.string.recording_error_start)
-                                                showValidationDialog = true
-                                            }
-                                        } else {
-                                            permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                                        }
-                                    },
-                                    modifier = Modifier
-                                        .size(64.dp)
-                                        .clip(CircleShape)
-                                        .background(accentColor)
-                                ) {
-                                    Icon(
-                                        imageVector = Lucide.Mic,
-                                        contentDescription = stringResource(R.string.cd_record),
-                                        tint = Color.White,
-                                        modifier = Modifier.size(32.dp)
-                                    )
-                                }
+                    val displayDuration = if (isRecording) currentDuration else currentRecordingData?.duration ?: 0L
+                    Text(
+                        text = formatAudioTime(displayDuration),
+                        style = MaterialTheme.typography.displayMedium.copy(fontFeatureSettings = "tnum"),
+                        color = if (currentRecordingData != null || isRecording) {
+                            textColor
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                    )
+                    if (isRecording || currentRecordingData == null) {
+                        Text(
+                            text = stringResource(
+                                if (isRecording) R.string.recording_in_progress else R.string.recording_tap_to_start,
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (isRecording) {
+                                MaterialTheme.colorScheme.error
                             } else {
-                                IconButton(
-                                    onClick = {
-                                        if (!stopRecordingLogic()) {
-                                            validationMessage =
-                                                resources.getString(R.string.recording_error_stop)
-                                            showValidationDialog = true
-                                        }
-                                    },
-                                    modifier = Modifier
-                                        .size(64.dp)
-                                        .clip(CircleShape)
-                                        .background(Color.Red)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Stop,
-                                        contentDescription = stringResource(R.string.cd_stop_recording),
-                                        tint = Color.White,
-                                        modifier = Modifier.size(32.dp)
-                                    )
-                                }
-                            }
-
-                            if (currentRecordingData != null && !isRecording) {
-                                IconButton(
-                                    onClick = {
-                                        when {
-                                            isPlaying -> mediaPlayer?.pause()
-                                                .also { isPaused = true; isPlaying = false }
-
-                                            isPaused -> mediaPlayer?.start()
-                                                .also { isPaused = false; isPlaying = true }
-
-                                            else -> startPlayingLogic()
-                                        }
-                                    },
-                                    modifier = Modifier
-                                        .size(48.dp)
-                                        .clip(CircleShape)
-                                        .background(accentColor)
-                                ) {
-                                    Icon(
-                                        imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                                        contentDescription = stringResource(
-                                            if (isPlaying) R.string.cd_pause_recording else R.string.cd_play_recording,
-                                        ),
-                                        tint = Color.White
-                                    )
-                                }
-
-                                IconButton(
-                                    onClick = { deleteRecordingLogic() },
-                                    modifier = Modifier
-                                        .size(48.dp)
-                                        .clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.errorContainer)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Delete,
-                                        contentDescription = stringResource(R.string.cd_delete_recording),
-                                        tint = MaterialTheme.colorScheme.onErrorContainer
-                                    )
-                                }
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        )
+                    }
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(24.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        val hasClip = currentRecordingData != null && !isRecording
+                        if (hasClip) {
+                            FilledTonalIconButton(
+                                onClick = { deleteRecordingLogic() },
+                                modifier = Modifier.size(56.dp),
+                                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                                ),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Delete,
+                                    contentDescription = stringResource(R.string.cd_delete_recording),
+                                )
                             }
                         }
-
-                        if (isRecording) {
-                            Text(
-                                text = stringResource(R.string.recording_in_progress),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = Color.Red,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(top = 8.dp)
+                        FilledIconButton(
+                            onClick = {
+                                if (isRecording) {
+                                    if (!stopRecordingLogic()) {
+                                        validationMessage = resources.getString(R.string.recording_error_stop)
+                                        showValidationDialog = true
+                                    }
+                                } else if (hasAudioPermission()) {
+                                    if (!startRecordingLogic()) {
+                                        validationMessage = resources.getString(R.string.recording_error_start)
+                                        showValidationDialog = true
+                                    }
+                                } else {
+                                    permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                }
+                            },
+                            modifier = Modifier.size(80.dp),
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = if (isRecording) {
+                                    MaterialTheme.colorScheme.error
+                                } else {
+                                    MaterialTheme.colorScheme.primary
+                                },
+                                contentColor = if (isRecording) {
+                                    MaterialTheme.colorScheme.onError
+                                } else {
+                                    MaterialTheme.colorScheme.onPrimary
+                                },
+                            ),
+                        ) {
+                            Icon(
+                                imageVector = if (isRecording) Icons.Default.Stop else Lucide.Mic,
+                                contentDescription = stringResource(
+                                    if (isRecording) R.string.cd_stop_recording else R.string.cd_record,
+                                ),
+                                modifier = Modifier.size(36.dp),
                             )
                         }
+                        if (hasClip) {
+                            FilledTonalIconButton(
+                                onClick = {
+                                    when {
+                                        isPlaying -> mediaPlayer?.pause()
+                                            .also { isPaused = true; isPlaying = false }
 
-                        if (currentRecordingData == null && !isRecording) {
-                            Text(
-                                text = stringResource(R.string.recording_tap_to_start),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = textColor.copy(alpha = 0.7f),
-                                textAlign = TextAlign.Center
-                            )
+                                        isPaused -> mediaPlayer?.start()
+                                            .also { isPaused = false; isPlaying = true }
+
+                                        else -> startPlayingLogic()
+                                    }
+                                },
+                                modifier = Modifier.size(56.dp),
+                                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                ),
+                            ) {
+                                Icon(
+                                    imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                                    contentDescription = stringResource(
+                                        if (isPlaying) R.string.cd_pause_recording else R.string.cd_play_recording,
+                                    ),
+                                )
+                            }
                         }
                     }
                 }

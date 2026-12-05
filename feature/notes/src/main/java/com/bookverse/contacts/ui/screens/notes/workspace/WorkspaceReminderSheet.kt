@@ -70,7 +70,7 @@ private val ADVANCE_OPTIONS = listOf(0, 5, 10, 15, 30, 60)
 private enum class ReminderGateDialog { NOTIFICATION_PERMISSION, NOTIFICATION_SETTINGS, EXACT_ALARM, SILENT_CHANNEL }
 
 @Composable
-private fun advanceLabel(minutes: Int): String = when (minutes) {
+internal fun advanceLabel(minutes: Int): String = when (minutes) {
     0 -> stringResource(R.string.no_advance_notification)
     5 -> stringResource(R.string.advance_5_min)
     10 -> stringResource(R.string.advance_10_min)

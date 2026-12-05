@@ -66,7 +66,7 @@ import com.bookverse.contacts.ui.theme.chromePolicy
 enum class WorkspaceBarMode { ACTIONS, FORMAT, RECORDING }
 
 @Composable
-private fun WorkspaceBarSurface(
+internal fun WorkspaceBarSurface(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {

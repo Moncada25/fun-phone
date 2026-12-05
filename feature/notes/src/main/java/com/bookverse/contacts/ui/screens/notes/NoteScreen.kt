@@ -5,57 +5,39 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.FormatAlignLeft
-import androidx.compose.material.icons.automirrored.filled.FormatAlignRight
-import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.FormatAlignCenter
-import androidx.compose.material.icons.filled.FormatBold
-import androidx.compose.material.icons.filled.FormatItalic
-import androidx.compose.material.icons.filled.FormatListNumbered
-import androidx.compose.material.icons.filled.FormatSize
-import androidx.compose.material.icons.filled.FormatUnderlined
-import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import com.bookverse.contacts.feature.notes.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.ui.graphics.SolidColor
+import com.mohamedrejeb.richeditor.ui.BasicRichTextEditor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -66,7 +48,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -78,20 +59,13 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.ParagraphStyle
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.isUnspecified
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookverse.contacts.data.notes.Note
@@ -112,7 +86,6 @@ import com.composables.icons.lucide.Code
 import com.composables.icons.lucide.Lucide
 import com.mohamedrejeb.richeditor.model.rememberRichTextState
 import com.mohamedrejeb.richeditor.ui.BasicRichText
-import com.mohamedrejeb.richeditor.ui.material3.RichTextEditor
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -145,38 +118,8 @@ fun NoteScreen(
     var selectedFolderId by rememberSaveable(note?.id) { mutableStateOf(note?.folderId) }
     var showFolderDialog by remember { mutableStateOf(false) }
 
-    val isBold = editorState.currentSpanStyle.fontWeight == FontWeight.Bold
-    val isItalic = editorState.currentSpanStyle.fontStyle == FontStyle.Italic
-    val isUnderline = editorState.currentSpanStyle.textDecoration == TextDecoration.Underline
-    val isRed = editorState.currentSpanStyle.color == Color.Red
-    val isAlignLeft = editorState.currentParagraphStyle.textAlign == TextAlign.Start
-    val isAlignCenter = editorState.currentParagraphStyle.textAlign == TextAlign.Center
-    val isAlignRight = editorState.currentParagraphStyle.textAlign == TextAlign.End
     val isLink = editorState.isLink
 
-    val normalHeadingLabel = stringResource(CoreUiR.string.normal)
-    val headingOptions = remember(normalHeadingLabel) {
-        listOf(
-            HeadingOption(
-                key = HEADING_OPTION_NORMAL,
-                    label = normalHeadingLabel,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Normal
-            ),
-            HeadingOption(key = "h1", label = "h1", fontSize = 36.sp, fontWeight = FontWeight.Bold),
-            HeadingOption(key = "h2", label = "h2", fontSize = 33.sp, fontWeight = FontWeight.Bold),
-            HeadingOption(key = "h3", label = "h3", fontSize = 30.sp, fontWeight = FontWeight.Bold),
-            HeadingOption(key = "h4", label = "h4", fontSize = 28.sp, fontWeight = FontWeight.Bold),
-            HeadingOption(key = "h5", label = "h5", fontSize = 26.sp, fontWeight = FontWeight.Bold),
-            HeadingOption(key = "h6", label = "h6", fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        )
-    }
-    val currentFontSize = editorState.currentSpanStyle.fontSize
-    val currentFontWeight = editorState.currentSpanStyle.fontWeight ?: FontWeight.Normal
-    val selectedHeading = headingOptions.firstOrNull {
-        it.matches(currentFontSize, currentFontWeight)
-    } ?: headingOptions.first()
-    val isHeadingActive = selectedHeading.key != HEADING_OPTION_NORMAL
 
     var showColorDialog by remember { mutableStateOf(false) }
     var selectedColor by remember { mutableStateOf(Color.Black) }
@@ -385,237 +328,6 @@ fun NoteScreen(
                 .background(backgroundColor)
                 .padding(padding)
         ) {
-            if (isEditing) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    val controlsEnabled = isEditing
-                    IconButton(
-                        onClick = { editorState.toggleSpanStyle(SpanStyle(fontWeight = FontWeight.Bold)) },
-                        enabled = controlsEnabled,
-                        colors = IconButtonDefaults.iconButtonColors(
-                            containerColor = if (isBold) accentColor.copy(
-                                alpha = 0.2f
-                            ) else Color.Transparent
-                        )
-                    ) {
-                        Icon(
-                            Icons.Filled.FormatBold,
-                            contentDescription = stringResource(R.string.note_format_bold),
-                            tint = if (isBold) accentColor else textColor
-                        )
-                    }
-                    IconButton(
-                        onClick = { editorState.toggleSpanStyle(SpanStyle(fontStyle = FontStyle.Italic)) },
-                        enabled = controlsEnabled,
-                        colors = IconButtonDefaults.iconButtonColors(
-                            containerColor = if (isItalic) accentColor.copy(
-                                alpha = 0.2f
-                            ) else Color.Transparent
-                        )
-                    ) {
-                        Icon(
-                            Icons.Filled.FormatItalic,
-                            contentDescription = stringResource(R.string.note_format_italic),
-                            tint = if (isItalic) accentColor else textColor
-                        )
-                    }
-                    IconButton(
-                        onClick = { editorState.toggleSpanStyle(SpanStyle(textDecoration = TextDecoration.Underline)) },
-                        enabled = controlsEnabled,
-                        colors = IconButtonDefaults.iconButtonColors(
-                            containerColor = if (isUnderline) accentColor.copy(
-                                alpha = 0.2f
-                            ) else Color.Transparent
-                        )
-                    ) {
-                        Icon(
-                            Icons.Filled.FormatUnderlined,
-                            contentDescription = stringResource(R.string.note_format_underline),
-                            tint = if (isUnderline) accentColor else textColor
-                        )
-                    }
-                    var showTitleMenu by remember { mutableStateOf(false) }
-                    if (!controlsEnabled && showTitleMenu) {
-                        showTitleMenu = false
-                    }
-                    Box {
-                        IconButton(
-                            onClick = { showTitleMenu = true },
-                            enabled = controlsEnabled,
-                            colors = IconButtonDefaults.iconButtonColors(
-                                containerColor = if (isHeadingActive) accentColor.copy(alpha = 0.2f) else Color.Transparent
-                            )
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.FormatSize,
-                                contentDescription = stringResource(R.string.note_format_heading),
-                                tint = if (isHeadingActive) accentColor else textColor
-                            )
-                        }
-                        DropdownMenu(
-                            expanded = showTitleMenu,
-                            modifier = Modifier
-                                .background(MaterialTheme.colorScheme.surface),
-                            onDismissRequest = { showTitleMenu = false }) {
-                            headingOptions.forEach { option ->
-                                val isSelected = option.matches(currentFontSize, currentFontWeight)
-                                DropdownMenuItem(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(
-                                            if (isSelected) accentColor.copy(alpha = 0.15f)
-                                            else Color.Transparent
-                                        ),
-                                    text = {
-                                        Text(
-                                            text = option.label,
-                                            fontSize = option.fontSize,
-                                            fontWeight = option.fontWeight,
-                                            color = if (isSelected) accentColor else textColor
-                                        )
-                                    },
-                                    trailingIcon = if (isSelected) {
-                                        {
-                                            Icon(
-                                                imageVector = Icons.Filled.Check,
-                                                contentDescription = stringResource(CoreUiR.string.selected_single),
-                                                tint = accentColor
-                                            )
-                                        }
-                                    } else null,
-                                    onClick = {
-                                        editorState.toggleSpanStyle(
-                                            SpanStyle(
-                                                fontSize = option.fontSize,
-                                                fontWeight = option.fontWeight
-                                            )
-                                        )
-                                        showTitleMenu = false
-                                    },
-                                    colors = MenuDefaults.itemColors(
-                                        textColor = if (isSelected) accentColor else textColor
-                                    )
-                                )
-                            }
-                        }
-                    }
-                    IconButton(
-                        onClick = { showColorDialog = true },
-                        enabled = controlsEnabled,
-                        colors = IconButtonDefaults.iconButtonColors(
-                            containerColor = if (isRed) accentColor.copy(alpha = 0.2f) else Color.Transparent
-                        )
-                    ) {
-                        Box {
-                            Icon(
-                                imageVector = Icons.Filled.ColorLens,
-                                contentDescription = stringResource(R.string.note_format_color),
-                                tint = textColor
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .size(10.dp)
-                                    .clip(CircleShape)
-                                    .background(selectedColor)
-                                    .align(Alignment.BottomEnd)
-                            )
-                        }
-                    }
-                    IconButton(
-                        onClick = { editorState.toggleParagraphStyle(ParagraphStyle(textAlign = TextAlign.Start)) },
-                        enabled = controlsEnabled,
-                        colors = IconButtonDefaults.iconButtonColors(
-                            containerColor = if (isAlignLeft) accentColor.copy(
-                                alpha = 0.2f
-                            ) else Color.Transparent
-                        )
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.FormatAlignLeft,
-                            contentDescription = stringResource(R.string.note_format_align_left),
-                            tint = if (isAlignLeft) accentColor else textColor
-                        )
-                    }
-                    IconButton(
-                        onClick = { editorState.toggleParagraphStyle(ParagraphStyle(textAlign = TextAlign.Center)) },
-                        enabled = controlsEnabled,
-                        colors = IconButtonDefaults.iconButtonColors(
-                            containerColor = if (isAlignCenter) accentColor.copy(
-                                alpha = 0.2f
-                            ) else Color.Transparent
-                        )
-                    ) {
-                        Icon(
-                            Icons.Filled.FormatAlignCenter,
-                            contentDescription = stringResource(R.string.note_format_align_center),
-                            tint = if (isAlignCenter) accentColor else textColor
-                        )
-                    }
-                    IconButton(
-                        onClick = { editorState.toggleParagraphStyle(ParagraphStyle(textAlign = TextAlign.End)) },
-                        enabled = controlsEnabled,
-                        colors = IconButtonDefaults.iconButtonColors(
-                            containerColor = if (isAlignRight) accentColor.copy(
-                                alpha = 0.2f
-                            ) else Color.Transparent
-                        )
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.FormatAlignRight,
-                            contentDescription = stringResource(R.string.note_format_align_right),
-                            tint = if (isAlignRight) accentColor else textColor
-                        )
-                    }
-                    IconButton(
-                        onClick = { editorState.toggleOrderedList() },
-                        enabled = controlsEnabled
-                    ) {
-                        Icon(
-                            Icons.Filled.FormatListNumbered,
-                            contentDescription = stringResource(R.string.note_format_ordered_list)
-                        )
-                    }
-                    IconButton(
-                        onClick = { editorState.toggleUnorderedList() },
-                        enabled = controlsEnabled
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.FormatListBulleted,
-                            contentDescription = stringResource(R.string.note_format_unordered_list)
-                        )
-                    }
-                    IconButton(
-                        onClick = { imagePicker.launch(imageRequestKey) },
-                        enabled = controlsEnabled && imagesLoaded && !importingImages,
-                    ) {
-                        Icon(
-                            Icons.Filled.AddPhotoAlternate,
-                            contentDescription = stringResource(R.string.note_image_add),
-                            tint = textColor
-                        )
-                    }
-                    IconButton(
-                        onClick = { showLinkDialog = true },
-                        enabled = controlsEnabled,
-                        colors = IconButtonDefaults.iconButtonColors(
-                            containerColor = if (isLink) accentColor.copy(
-                                alpha = 0.2f
-                            ) else Color.Transparent
-                        )
-                    ) {
-                        Icon(
-                            Icons.Filled.Link,
-                            contentDescription = stringResource(R.string.note_format_link),
-                            tint = if (isLink) accentColor else textColor
-                        )
-                    }
-                }
-            }
             if (showColorDialog && isEditing) {
                 ColorPickerDialog(
                     initialColor = selectedColor,
@@ -688,7 +400,7 @@ fun NoteScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 18.dp)
+                    .padding(horizontal = 20.dp)
                     .imePadding()
                     .then(
                         if (!isEditing) {
@@ -728,10 +440,11 @@ fun NoteScreen(
                     fontFamily = MaterialTheme.typography.headlineLarge.fontFamily
                 )
                 if (isEditing) {
-                    RichTextEditor(
+                    BasicRichTextEditor(
                         state = editorState,
                         modifier = Modifier
                             .fillMaxSize()
+                            .padding(top = 8.dp, bottom = 76.dp)
                             .focusRequester(focusRequester),
                         textStyle = richTextStyle,
                         keyboardOptions = KeyboardOptions(
@@ -739,7 +452,20 @@ fun NoteScreen(
                             autoCorrectEnabled = true,
                             keyboardType = KeyboardType.Text,
                             imeAction = ImeAction.Default
-                        )
+                        ),
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                        decorationBox = { innerTextField ->
+                            Box(Modifier.fillMaxSize()) {
+                                if (editorState.annotatedString.text.isEmpty()) {
+                                    Text(
+                                        text = stringResource(R.string.workspace_text_hint),
+                                        style = richTextStyle,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                innerTextField()
+                            }
+                        },
                     )
                 } else if (showMarkdownPreview) {
                     SelectionContainer {
@@ -747,6 +473,7 @@ fun NoteScreen(
                             state = markdownPreviewState,
                             modifier = Modifier
                                 .fillMaxSize()
+                                .padding(top = 8.dp)
                                 .verticalScroll(rememberScrollState()),
                             style = richTextStyle
                         )
@@ -757,6 +484,7 @@ fun NoteScreen(
                             state = editorState,
                             modifier = Modifier
                                 .fillMaxSize()
+                                .padding(top = 8.dp)
                                 .verticalScroll(rememberScrollState()),
                             style = richTextStyle
                         )
@@ -764,6 +492,23 @@ fun NoteScreen(
                 }
             }
         }
+    }
+
+    if (isEditing) {
+        NoteFormatBar(
+            editorState = editorState,
+            selectedColor = selectedColor,
+            imageEnabled = imagesLoaded && !importingImages,
+            onPickColor = { showColorDialog = true },
+            onAddImage = { imagePicker.launch(imageRequestKey) },
+            onEditLink = { showLinkDialog = true },
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .imePadding()
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 12.dp),
+        )
     }
 
     openedImage?.let { fileName ->
@@ -840,22 +585,5 @@ fun NoteScreen(
             options = options,
             onDismiss = { showMoreOptions = false },
         )
-    }
-}
-
-private const val HEADING_OPTION_NORMAL = "normal"
-
-private data class HeadingOption(
-    val key: String,
-    val label: String,
-    val fontSize: TextUnit,
-    val fontWeight: FontWeight
-)
-
-private fun HeadingOption.matches(fontSize: TextUnit, fontWeight: FontWeight): Boolean {
-    return if (key == HEADING_OPTION_NORMAL) {
-        fontSize.isUnspecified || (fontSize == this.fontSize && fontWeight == this.fontWeight)
-    } else {
-        fontSize == this.fontSize && fontWeight == this.fontWeight
     }
 }

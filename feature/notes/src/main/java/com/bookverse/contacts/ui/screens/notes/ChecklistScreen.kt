@@ -27,17 +27,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -49,6 +45,11 @@ import com.bookverse.contacts.feature.notes.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.FilledIconButton
+import com.bookverse.contacts.ui.components.NoteRoundCheckbox
+import com.bookverse.contacts.ui.theme.AppChrome
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -329,18 +330,37 @@ fun ChecklistScreen(
                 .background(backgroundColor)
                 .padding(padding)
         ) {
-            Row(
+            NoteTitle(
+                value = title,
+                onValueChange = { title = it },
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp),
-                horizontalArrangement = Arrangement.Center
-            ) {
-                NoteTitle(
-                    value = title,
-                    onValueChange = { title = it },
-                    modifier = Modifier.focusRequester(titleFocusRequester),
-                    accentColor = accentColor
-                )
+                    .padding(horizontal = 20.dp)
+                    .focusRequester(titleFocusRequester),
+            )
+            val checkedCount = checklistState.count { it.isChecked }
+            val progress by animateFloatAsState(
+                targetValue = if (checklistState.isEmpty()) 0f else checkedCount / checklistState.size.toFloat(),
+                label = "Checklist progress",
+            )
+            if (checklistState.isNotEmpty()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    LinearProgressIndicator(
+                        progress = { progress },
+                        modifier = Modifier.weight(1f),
+                        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    )
+                    Text(
+                        text = "$checkedCount/${checklistState.size}",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
 
             LazyColumn(
@@ -358,7 +378,7 @@ fun ChecklistScreen(
                         }
                         ElevatedCard(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(AppChrome.groupCorner),
                             colors = CardDefaults.elevatedCardColors(
                                 containerColor = MaterialTheme.colorScheme.surface
                             ),
@@ -373,7 +393,14 @@ fun ChecklistScreen(
                                     placeholder = {
                                         Text(
                                             stringResource(R.string.add_item),
-                                            color = Color.Gray
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = Icons.Default.Add,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     },
                                     modifier = Modifier
@@ -416,7 +443,7 @@ fun ChecklistScreen(
                                 )
 
                                 if (newChecklistText.isNotBlank()) {
-                                    IconButton(
+                                    FilledIconButton(
                                         onClick = {
                                             checklistState.add(
                                                 ChecklistItem(
@@ -429,12 +456,12 @@ fun ChecklistScreen(
                                             newChecklistText = ""
                                             addItemFocusRequester.requestFocus()
                                             keyboardController?.show()
-                                        }
+                                        },
+                                        modifier = Modifier.padding(end = 8.dp)
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Default.Add,
-                                            contentDescription = stringResource(R.string.add_item),
-                                            tint = textColor
+                                            imageVector = Icons.Default.Check,
+                                            contentDescription = stringResource(R.string.add_item)
                                         )
                                     }
                                 }
@@ -459,7 +486,7 @@ fun ChecklistScreen(
                                     Icon(
                                         imageVector = Lucide.SearchX,
                                         contentDescription = stringResource(R.string.checklist_no_results_icon),
-                                        tint = accentColor,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(40.dp)
                                     )
                                 Text(
@@ -470,7 +497,7 @@ fun ChecklistScreen(
                                 )
                                 Text(
                                     text = stringResource(R.string.checklist_no_results_subtitle),
-                                    color = textColor.copy(alpha = 0.7f),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     style = MaterialTheme.typography.bodyMedium,
                                     textAlign = TextAlign.Center
                                 )
@@ -489,22 +516,17 @@ fun ChecklistScreen(
                                             searchText = trimmedQuery
                                         }
                                     },
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = accentColor.copy(0.5f)
-                                    )
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Add,
-                                        contentDescription = stringResource(R.string.add_item),
-                                        tint = textColor
+                                        contentDescription = null
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
                                         text = stringResource(
                                             R.string.checklist_add_search_item,
                                             trimmedQuery
-                                        ),
-                                        color = textColor
+                                        )
                                     )
                                 }
                             }
@@ -520,7 +542,7 @@ fun ChecklistScreen(
                         ElevatedCard(
                             modifier = Modifier
                                 .fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(AppChrome.groupCorner),
                             colors = CardDefaults.elevatedCardColors(
                                 containerColor = MaterialTheme.colorScheme.surface
                             ),
@@ -528,8 +550,9 @@ fun ChecklistScreen(
                             Row(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Checkbox(
+                                NoteRoundCheckbox(
                                     checked = item.isChecked,
+                                    label = item.text,
                                     onCheckedChange = { checked ->
                                         checklistState[originalIndex] =
                                             item.copy(isChecked = checked)
@@ -537,10 +560,6 @@ fun ChecklistScreen(
                                             context, vibrationDuration, vibrationPattern
                                         )
                                     },
-                                    colors = CheckboxDefaults.colors(
-                                        checkedColor = accentColor,
-                                        checkmarkColor = backgroundColor
-                                    )
                                 )
                                 androidx.compose.runtime.CompositionLocalProvider(
                                     LocalTextSelectionColors provides TextSelectionColors(
@@ -558,7 +577,12 @@ fun ChecklistScreen(
                                         modifier = Modifier.weight(1f),
                                         singleLine = true,
                                         textStyle = TextStyle(
-                                            color = if (item.isChecked) textColor.copy(alpha = 0.5f) else textColor,
+                                            color = if (item.isChecked) {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            } else {
+                                                textColor
+                                            },
+                                            fontSize = MaterialTheme.typography.bodyLarge.fontSize,
                                             fontFamily = MaterialTheme.typography.headlineLarge.fontFamily,
                                             textDecoration = if (item.isChecked) TextDecoration.LineThrough else TextDecoration.None
                                         ),
@@ -584,7 +608,7 @@ fun ChecklistScreen(
                                     Icon(
                                         imageVector = Icons.Default.Edit,
                                         contentDescription = stringResource(CoreUiR.string.edit),
-                                        tint = textColor
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                                 IconButton(onClick = {
@@ -593,9 +617,9 @@ fun ChecklistScreen(
                                 }
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Default.Delete,
+                                        imageVector = Icons.Default.Close,
                                         contentDescription = stringResource(CoreUiR.string.delete),
-                                        tint = MaterialTheme.colorScheme.error
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }

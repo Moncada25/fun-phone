@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   unencrypted JSON export stays available, with a warning, for moving to another password manager.
 
 ### Changed
+- Note, checklist, reminder and recording editors share a refreshed design: borderless titles, a
+  floating format bar at the bottom of text notes, round checkboxes and a progress bar in
+  checklists, chips instead of radio lists in reminders, and a larger timer with clearer controls
+  in recordings.
 - Vault PINs can have 4 to 8 digits; existing 4-digit PINs keep working. After each round of five
   wrong PINs the wait grows from 30 seconds to 1, 5 and 15 minutes, up to 1 hour, and a correct PIN
   resets it.

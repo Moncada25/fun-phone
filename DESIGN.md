@@ -551,9 +551,24 @@ medidas) y las acciones de selección son filas `DetailRow` con título y valor.
 
 ## Contrato Lienzo — 2026-12-05
 
-Lienzo (Canvas en inglés; `Workspace` en el código) es un tipo de nota adicional: un documento vertical de bloques (texto enriquecido,
-to-do, imagen, audio y un único recordatorio). Vive en `ui/screens/notes/workspace/` de
-`:feature:notes` y no cambia las pantallas de nota, checklist, recordatorio ni grabación.
+Lienzo (Canvas en inglés; `Workspace` en el código) es un tipo de nota adicional: un documento
+vertical de bloques (texto enriquecido, to-do, imagen, audio y un único recordatorio). Vive en
+`ui/screens/notes/workspace/` de `:feature:notes`.
+
+Los editores de nota, checklist, recordatorio y grabación comparten su lenguaje visual:
+
+- El título es `NoteTitle`: texto `headlineSmall` sin contenedor, alineado al inicio, con
+  placeholder en `onSurfaceVariant`.
+- La nota de texto escribe sobre `background` sin caja ni subrayado; el formato vive en
+  `NoteFormatBar`, una barra flotante inferior desplazable con la misma superficie que la de
+  Lienzo y estados activos en `primaryContainer`.
+- El checklist usa `NoteRoundCheckbox` (el mismo control circular que los to-dos de Lienzo), una
+  barra de progreso bajo el título y acciones de fila en `onSurfaceVariant`.
+- Las opciones excluyentes del recordatorio (intervalo, repetición, aviso anticipado) son
+  `FilterChip` de 48 dp en un `FlowRow`, no listas de radio. Fecha y hora son botones tonales que
+  muestran el valor elegido.
+- La grabación muestra el tiempo en `displayMedium` tabular; grabar es la acción `primary`
+  (`error` mientras graba), reproducir usa `primaryContainer` y borrar `errorContainer`.
 
 - El lienzo es `background` plano; el texto y los to-dos no llevan card. Imagen, audio y
   recordatorio son cards `surfaceContainer` con `AppChrome.groupCorner`, separadas por 12 dp, cada
