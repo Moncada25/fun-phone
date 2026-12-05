@@ -2,22 +2,11 @@ package com.bookverse.contacts.ui.screens.expenses
 
 import com.bookverse.contacts.ui.components.IconSegmentedRow
 import com.bookverse.contacts.ui.components.IconSegment
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Notes
-import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.Category
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Payments
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -28,11 +17,17 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -56,8 +51,11 @@ import com.bookverse.contacts.feature.expenses.R
 import com.bookverse.contacts.ui.components.ConfirmDialog
 import com.bookverse.contacts.ui.components.DatePickerDialog
 import com.bookverse.contacts.ui.components.SelectBottomSheet
+import com.bookverse.contacts.ui.components.SelectionButton
 import com.bookverse.contacts.ui.components.TextField
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
+import com.composables.icons.lucide.Coins
+import com.composables.icons.lucide.Lucide
 import java.text.DecimalFormatSymbols
 import java.time.Instant
 import java.time.LocalDate
@@ -149,14 +147,17 @@ fun AddTransactionScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(backgroundColor)
-            .imePadding()
     ) {
         LazyColumn(
             modifier = Modifier
-                .align(Alignment.TopCenter)
-                .widthIn(max = 760.dp)
-                .fillMaxSize(),
-            contentPadding = PaddingValues(top = 16.dp, bottom = 96.dp),
+                .fillMaxSize()
+                .imePadding()
+                .padding(horizontal = 16.dp),
+            contentPadding = PaddingValues(
+                top = 24.dp,
+                bottom = 24.dp
+            ),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item(key = "transaction_header") {
                 val title = if (transaction == null) {
@@ -164,51 +165,149 @@ fun AddTransactionScreen(
                 } else {
                     stringResource(R.string.expense_edit_transaction_title)
                 }
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = FormHorizontalPadding, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ElevatedCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.elevatedCardColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                    ),
+                    shape = ExpenseCardShape,
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Text(
-                            text = title,
-                            modifier = Modifier.weight(1f),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        if (isFixedMode) {
-                            RecurringTransactionBadge(accentColor = accentColor)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Surface(
+                                modifier = Modifier.size(44.dp),
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Lucide.Coins,
+                                        contentDescription = null,
+                                    )
+                                }
+                            }
+                            Text(
+                                text = title,
+                                modifier = Modifier.weight(1f),
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            if (isFixedMode) {
+                                RecurringTransactionBadge(accentColor = accentColor)
+                            }
                         }
-                    }
-                    if (isFixedMode) {
-                        Text(
-                            text = stringResource(R.string.expense_fixed_hint),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        if (isFixedMode) {
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(20.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.expense_fixed_hint),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                                    modifier = Modifier.padding(16.dp),
+                                )
+                            }
+                        }
                     }
                 }
             }
 
-            item(key = "transaction_type") {
-                val entries = ExpenseType.entries
-                IconSegmentedRow(
-                    segments = entries.map { IconSegment(stringResource(it.labelRes()), it.icon()) },
-                    selectedIndex = entries.indexOf(type),
-                    onSelected = { type = entries[it] },
-                    modifier = Modifier.padding(horizontal = FormHorizontalPadding, vertical = 8.dp),
-                )
-            }
-
             item(key = "transaction_fields") {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    ExpenseFormFieldRow(icon = Icons.Outlined.Payments) {
+                ElevatedCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.elevatedCardColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                    ),
+                    shape = ExpenseCardShape,
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        val entries = ExpenseType.entries
+                        IconSegmentedRow(
+                            segments = entries.map { IconSegment(stringResource(it.labelRes()), it.icon()) },
+                            selectedIndex = entries.indexOf(type),
+                            onSelected = { type = entries[it] },
+                        )
+
+                        if (filteredCategories.isEmpty()) {
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(20.dp),
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.expense_no_categories_for_type),
+                                    modifier = Modifier.padding(16.dp),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                                )
+                            }
+                            SelectionButton(
+                                label = stringResource(R.string.expense_date_label),
+                                value = formattedDate,
+                                onClick = { showDatePicker = true },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        } else {
+                            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                                if (maxWidth < 600.dp) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                        SelectionButton(
+                                            label = stringResource(R.string.expense_category_label),
+                                            value = selectedCategory?.localizedName()
+                                                ?: stringResource(R.string.expense_category_placeholder),
+                                            onClick = { showCategoryDialog = true },
+                                            modifier = Modifier.fillMaxWidth(),
+                                        )
+                                        SelectionButton(
+                                            label = stringResource(R.string.expense_date_label),
+                                            value = formattedDate,
+                                            onClick = { showDatePicker = true },
+                                            modifier = Modifier.fillMaxWidth(),
+                                        )
+                                    }
+                                } else {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    ) {
+                                        SelectionButton(
+                                            label = stringResource(R.string.expense_category_label),
+                                            value = selectedCategory?.localizedName()
+                                                ?: stringResource(R.string.expense_category_placeholder),
+                                            onClick = { showCategoryDialog = true },
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                        SelectionButton(
+                                            label = stringResource(R.string.expense_date_label),
+                                            value = formattedDate,
+                                            onClick = { showDatePicker = true },
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
                         TextField(
                             value = amountRaw,
                             onValueChange = { input ->
@@ -225,32 +324,7 @@ fun AddTransactionScreen(
                             modifier = Modifier.fillMaxWidth(),
                             visualTransformation = amountVisualTransformation,
                         )
-                    }
 
-                    if (filteredCategories.isEmpty()) {
-                        ExpenseFormDetailRow(
-                            icon = Icons.Outlined.Category,
-                            headline = stringResource(R.string.expense_category_label),
-                            supporting = stringResource(R.string.expense_no_categories_for_type),
-                        )
-                    } else {
-                        ExpenseFormDetailRow(
-                            icon = Icons.Outlined.Category,
-                            headline = stringResource(R.string.expense_category_label),
-                            supporting = selectedCategory?.localizedName()
-                                ?: stringResource(R.string.expense_category_placeholder),
-                            onClick = { showCategoryDialog = true },
-                        )
-                    }
-
-                    ExpenseFormDetailRow(
-                        icon = Icons.Outlined.CalendarToday,
-                        headline = stringResource(R.string.expense_date_label),
-                        supporting = formattedDate,
-                        onClick = { showDatePicker = true },
-                    )
-
-                    ExpenseFormFieldRow(icon = Icons.AutoMirrored.Outlined.Notes) {
                         TextField(
                             value = note,
                             onValueChange = { note = it },
@@ -258,60 +332,45 @@ fun AddTransactionScreen(
                             singleLine = false,
                             modifier = Modifier.fillMaxWidth(),
                         )
-                    }
-                }
-            }
 
-            if (showDeleteButton) {
-                item(key = "transaction_delete") {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = FormHorizontalPadding, vertical = 12.dp),
-                            color = MaterialTheme.colorScheme.outlineVariant,
-                        )
-                        ExpenseFormDetailRow(
-                            icon = Icons.Outlined.Delete,
-                            headline = stringResource(R.string.expense_delete_transaction),
-                            headlineColor = MaterialTheme.colorScheme.error,
-                            iconTint = MaterialTheme.colorScheme.error,
-                            onClick = { showDeleteDialog = true },
-                        )
-                    }
-                }
-            }
-        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            OutlinedButton(
+                                onClick = onCancel,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 52.dp),
+                            ) {
+                                Text(text = stringResource(CoreUiR.string.cancel))
+                            }
+                            Button(
+                                onClick = ::handleSave,
+                                enabled = canSave,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 52.dp),
+                            ) {
+                                Text(text = stringResource(CoreUiR.string.save))
+                            }
+                        }
 
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .background(backgroundColor)
-        ) {
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Row(
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .widthIn(max = 760.dp)
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                OutlinedButton(
-                    onClick = onCancel,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 52.dp),
-                ) {
-                    Text(text = stringResource(CoreUiR.string.cancel))
-                }
-                Button(
-                    onClick = ::handleSave,
-                    enabled = canSave,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 52.dp),
-                ) {
-                    Text(text = stringResource(CoreUiR.string.save))
+                        if (showDeleteButton) {
+                            OutlinedButton(
+                                onClick = { showDeleteDialog = true },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 52.dp),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    contentColor = MaterialTheme.colorScheme.error,
+                                ),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                            ) {
+                                Text(text = stringResource(R.string.expense_delete_transaction))
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -351,76 +410,3 @@ fun AddTransactionScreen(
         )
     }
 }
-
-private val FormHorizontalPadding = 24.dp
-private val FormIconSize = 24.dp
-private val FormIconGap = 20.dp
-
-@Composable
-private fun ExpenseFormFieldRow(
-    icon: ImageVector,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = FormHorizontalPadding, vertical = 4.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-                .padding(top = 24.dp)
-                .size(FormIconSize),
-        )
-        Spacer(modifier = Modifier.width(FormIconGap))
-        Column(
-            modifier = Modifier.weight(1f),
-            content = content,
-        )
-    }
-}
-
-@Composable
-private fun ExpenseFormDetailRow(
-    icon: ImageVector,
-    headline: String,
-    supporting: String? = null,
-    headlineColor: Color = MaterialTheme.colorScheme.onSurface,
-    iconTint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-    onClick: (() -> Unit)? = null,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .heightIn(min = 56.dp)
-            .padding(horizontal = FormHorizontalPadding, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = iconTint,
-            modifier = Modifier.size(FormIconSize),
-        )
-        Spacer(modifier = Modifier.width(FormIconGap))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = headline,
-                style = MaterialTheme.typography.bodyLarge,
-                color = headlineColor,
-            )
-            if (supporting != null) {
-                Text(
-                    text = supporting,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
-}
-

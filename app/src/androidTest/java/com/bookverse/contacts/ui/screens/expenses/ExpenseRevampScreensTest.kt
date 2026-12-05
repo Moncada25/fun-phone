@@ -177,7 +177,7 @@ class ExpenseRevampScreensTest {
             }
         }
 
-        composeRule.onNodeWithText(text(R.string.save)).assertIsDisplayed()
+        composeRule.onNodeWithText(text(R.string.save)).performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText(text(ExpensesR.string.expense_delete_transaction))
             .performScrollTo()
             .assertIsDisplayed()
