@@ -235,4 +235,39 @@
     <string name="note_image_import_error">Einige Bilder konnten nicht hinzugefügt werden</string>
     <string name="notes_search_all_folders">Ergebnisse aus allen Ordnern</string>
     <string name="notes_search_in_folder">Ordner: %1$s</string>
+    <string name="workspace">Leinwand</string>
+    <plurals name="workspace_image_count">
+        <item quantity="one">%d Bild</item>
+        <item quantity="other">%d Bilder</item>
+    </plurals>
+    <plurals name="workspace_audio_count">
+        <item quantity="one">%d Aufnahme</item>
+        <item quantity="other">%d Aufnahmen</item>
+    </plurals>
+    <string name="workspace_text_hint">Schreib los…</string>
+    <string name="workspace_todo_hint">Aufgabe</string>
+    <string name="workspace_add_title">Zur Leinwand hinzufügen</string>
+    <string name="workspace_add_photos">Fotos hinzufügen</string>
+    <string name="workspace_add_audio">Sprachnotiz</string>
+    <string name="workspace_reminder_limit">Diese Leinwand hat bereits eine Erinnerung</string>
+    <string name="workspace_format">Textformat</string>
+    <string name="workspace_add_todo_action">Aufgabe hinzufügen</string>
+    <string name="workspace_record_action">Sprachnotiz aufnehmen</string>
+    <string name="workspace_add_action">Inhalt hinzufügen</string>
+    <string name="workspace_heading_level">Überschrift %1$d</string>
+    <string name="workspace_open_image">Bild öffnen</string>
+    <string name="workspace_block_options">Blockoptionen</string>
+    <string name="workspace_block_removed">Block entfernt</string>
+    <string name="workspace_undo">Rückgängig</string>
+    <string name="workspace_move_up">Nach oben</string>
+    <string name="workspace_move_down">Nach unten</string>
+    <string name="workspace_insert_text_below">Text darunter einfügen</string>
+    <string name="workspace_remove_block">Entfernen</string>
+    <string name="workspace_new_title">Neue Leinwand</string>
+    <string name="workspace_audio_position">Wiedergabeposition</string>
+    <string name="workspace_recording_discard">Aufnahme verwerfen</string>
+    <string name="workspace_reminder_message_hint">Woran sollen wir dich erinnern?</string>
+    <string name="workspace_reminder_empty_message">Schreibe, woran du erinnert werden möchtest.</string>
+    <string name="workspace_reminder_remove">Erinnerung entfernen</string>
+    <string name="workspace_reminder_edit">Erinnerung bearbeiten</string>
 </resources>

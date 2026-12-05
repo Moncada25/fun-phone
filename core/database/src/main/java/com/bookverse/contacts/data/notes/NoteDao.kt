@@ -188,6 +188,7 @@ interface NoteDao {
             deleteRecordingDataForNote(noteId)
             deleteNoteTagCrossRefsForNote(noteId)
             deleteImagesForNote(noteId)
+            deleteWorkspaceBlocksForNote(noteId)
             deleteNote(it)
         }
     }
@@ -278,5 +279,43 @@ interface NoteDao {
         tagIds.forEach { tagId ->
             insertNoteTagCrossRef(NoteTagCrossRef(noteId = noteId, tagId = tagId))
         }
+    }
+
+    @Query("SELECT * FROM workspace_blocks WHERE noteId = :noteId ORDER BY position, id")
+    suspend fun getWorkspaceBlocks(noteId: Long): List<WorkspaceBlock>
+
+    @Query("SELECT * FROM workspace_blocks ORDER BY noteId, position, id")
+    fun getAllWorkspaceBlocks(): Flow<List<WorkspaceBlock>>
+
+    @Query("SELECT * FROM workspace_blocks ORDER BY noteId, position, id")
+    suspend fun getAllWorkspaceBlocksSync(): List<WorkspaceBlock>
+
+    @Insert
+    suspend fun insertWorkspaceBlocks(blocks: List<WorkspaceBlock>)
+
+    @Query("DELETE FROM workspace_blocks WHERE noteId = :noteId")
+    suspend fun deleteWorkspaceBlocksForNote(noteId: Long)
+
+    @Transaction
+    suspend fun saveWorkspace(
+        note: Note,
+        blocks: List<WorkspaceBlock>,
+        reminderData: ReminderData?,
+    ): Long {
+        val noteId = if (note.id == 0L) {
+            insertNote(note)
+        } else {
+            updateNote(note)
+            note.id
+        }
+        deleteWorkspaceBlocksForNote(noteId)
+        insertWorkspaceBlocks(
+            blocks.mapIndexed { index, block ->
+                block.copy(id = 0, noteId = noteId, position = index)
+            },
+        )
+        deleteReminderDataForNote(noteId)
+        reminderData?.let { insertReminderData(it.copy(id = 0, noteId = noteId)) }
+        return noteId
     }
 }

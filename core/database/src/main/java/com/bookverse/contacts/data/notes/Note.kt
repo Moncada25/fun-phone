@@ -26,5 +26,7 @@ data class Note(
     @ColumnInfo(defaultValue = "0")
     val createdAt: Long = 0L,
     @ColumnInfo(defaultValue = "0")
-    val updatedAt: Long = 0L
+    val updatedAt: Long = 0L,
+    @ColumnInfo(defaultValue = "0")
+    val isWorkspace: Boolean = false,
 )

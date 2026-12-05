@@ -26,6 +26,7 @@ import com.bookverse.contacts.data.notes.NoteTag
 import com.bookverse.contacts.data.notes.NoteTagCrossRef
 import com.bookverse.contacts.data.notes.ReminderData
 import com.bookverse.contacts.data.notes.RecordingData
+import com.bookverse.contacts.data.notes.WorkspaceBlock
 import com.bookverse.contacts.data.password.PasswordDao
 import com.bookverse.contacts.data.password.PasswordEntity
 import com.bookverse.contacts.data.password.PasswordFolder
@@ -55,8 +56,9 @@ import com.bookverse.contacts.data.qr.QRHistoryEntity
         NoteTag::class,
         NoteTagCrossRef::class,
         NoteImage::class,
+        WorkspaceBlock::class,
     ],
-    version = 32,
+    version = 33,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 8, to = 9),
@@ -79,6 +81,7 @@ import com.bookverse.contacts.data.qr.QRHistoryEntity
         AutoMigration(from = 25, to = 26),
         AutoMigration(from = 26, to = 27),
         AutoMigration(from = 27, to = 28),
+        AutoMigration(from = 32, to = 33),
     ]
 )
 @TypeConverters(Converters::class)

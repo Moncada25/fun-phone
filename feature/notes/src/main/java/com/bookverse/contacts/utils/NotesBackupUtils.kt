@@ -9,7 +9,9 @@ import com.bookverse.contacts.data.notes.NoteDao
 import com.bookverse.contacts.data.notes.NoteFolder
 import com.bookverse.contacts.data.notes.NoteImage
 import com.bookverse.contacts.data.notes.NoteTag
+import com.bookverse.contacts.data.notes.WorkspaceBlockType
 import com.bookverse.contacts.feature.notes.R
+import com.bookverse.contacts.service.NotificationService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -81,11 +83,15 @@ object NotesBackupUtils {
         noteDao: NoteDao,
         zip: ZipOutputStream,
         prefix: String = "",
+        includeWorkspaceMedia: Boolean = false,
     ): ExportSummary = withContext(Dispatchers.IO) {
         val allNotes = noteDao.getAllNotesSync()
-        val textNotes = allNotes.filter { !it.isChecklist && !it.isReminder && !it.isRecording }
-        val checklistNotes = allNotes.filter { it.isChecklist }
-        val exportedNoteIds = (textNotes + checklistNotes).map { it.id }.toSet()
+        val workspaceNotes = allNotes.filter { it.isWorkspace }
+        val textNotes = allNotes.filter {
+            !it.isWorkspace && !it.isChecklist && !it.isReminder && !it.isRecording
+        }
+        val checklistNotes = allNotes.filter { it.isChecklist && !it.isWorkspace }
+        val exportedNoteIds = (textNotes + checklistNotes + workspaceNotes).map { it.id }.toSet()
         val tags = noteDao.getNoteTagsSync()
         val tagIdsByNoteId = noteDao.getNoteTagCrossRefsSync()
             .filter { it.noteId in exportedNoteIds }
@@ -97,6 +103,30 @@ object NotesBackupUtils {
                     NotesImageStore.fileFor(context, image.fileName)?.isFile == true
             }
             .groupBy({ it.noteId }, { it.fileName })
+        val workspaceNoteIds = workspaceNotes.map { it.id }.toSet()
+        val workspaceBlocksByNoteId = noteDao.getAllWorkspaceBlocksSync()
+            .filter { it.noteId in workspaceNoteIds }
+            .groupBy { it.noteId }
+        val workspaceBackups = workspaceNotes.map { note ->
+            WorkspaceBackupNote(
+                note = note,
+                tagIds = tagIdsByNoteId[note.id].orEmpty(),
+                blocks = workspaceBlocksByNoteId[note.id].orEmpty()
+                    .exportableForNotesBackup(includeWorkspaceMedia),
+                reminder = if (includeWorkspaceMedia) noteDao.getReminderDataForNote(note.id) else null,
+            )
+        }
+        val workspaceAudio = workspaceBackups
+            .flatMap { it.blocks }
+            .filter { it.type == WorkspaceBlockType.AUDIO }
+            .map { it.fileName }
+            .filter { WorkspaceAudioStore.fileFor(context, it)?.isFile == true }
+            .distinct()
+        val workspaceImages = workspaceBackups
+            .flatMap { it.blocks }
+            .filter { it.type == WorkspaceBlockType.IMAGE }
+            .map { it.fileName }
+            .filter { NotesImageStore.fileFor(context, it)?.isFile == true }
 
         zip.writeTextEntry(
             prefix + NOTES_BACKUP_FOLDERS_ENTRY,
@@ -112,6 +142,18 @@ object NotesBackupUtils {
                 tagIdsByNoteId = tagIdsByNoteId,
             ),
         )
+        if (workspaceBackups.isNotEmpty()) {
+            zip.writeTextEntry(
+                prefix + NOTES_BACKUP_WORKSPACES_ENTRY,
+                encodeWorkspacesBackup(workspaceBackups, includeWorkspaceMedia),
+            )
+        }
+        workspaceAudio.forEach { fileName ->
+            val file = WorkspaceAudioStore.fileFor(context, fileName) ?: return@forEach
+            zip.putNextEntry(ZipEntry(prefix + NOTES_BACKUP_AUDIO_DIRECTORY + fileName))
+            file.inputStream().use { input -> input.copyTo(zip) }
+            zip.closeEntry()
+        }
         val usedNames = mutableSetOf<String>()
         textNotes.forEach { note ->
             val document = NoteShareUtils.buildNoteHtmlDocument(note, note.content)
@@ -125,7 +167,7 @@ object NotesBackupUtils {
             zip.writeTextEntry(prefix + uniqueNoteFileName(note, usedNames), document)
         }
         var exportedImages = 0
-        imagesByNoteId.values.flatten().distinct().forEach { fileName ->
+        (imagesByNoteId.values.flatten() + workspaceImages).distinct().forEach { fileName ->
             val file = NotesImageStore.fileFor(context, fileName) ?: return@forEach
             zip.putNextEntry(ZipEntry(prefix + NOTES_BACKUP_IMAGES_DIRECTORY + fileName))
             file.inputStream().use { input -> input.copyTo(zip) }
@@ -134,7 +176,7 @@ object NotesBackupUtils {
         }
 
         ExportSummary(
-            notes = textNotes.size,
+            notes = textNotes.size + workspaceBackups.size,
             checklists = checklistNotes.size,
             tags = tags.size,
             images = exportedImages,
@@ -183,9 +225,11 @@ object NotesBackupUtils {
         noteDao: NoteDao,
         file: File,
         prefix: String = "",
+        restoreWorkspaceMedia: Boolean = false,
     ): ImportSummary = withContext(Dispatchers.IO) {
         val importedNotes = mutableListOf<ParsedNote>()
         val importedChecklists = mutableListOf<ParsedChecklist>()
+        var importedWorkspaces = 0
         var importedImages = 0
         var tagMapping: Map<Long, Long> = emptyMap()
 
@@ -205,6 +249,8 @@ object NotesBackupUtils {
                 when {
                     name.startsWith(NOTES_BACKUP_IMAGES_DIRECTORY) -> Unit
 
+                    name.startsWith(NOTES_BACKUP_AUDIO_DIRECTORY) -> Unit
+
                     name.endsWith(".html", ignoreCase = true) -> {
                         val html = zip.readEntryAsString(entry)
                         parseNoteHtml(html, context)?.let { parsed ->
@@ -218,7 +264,8 @@ object NotesBackupUtils {
 
                     name.endsWith(".json", ignoreCase = true) &&
                         !name.equals(NOTES_BACKUP_FOLDERS_ENTRY, ignoreCase = true) &&
-                        !name.equals(NOTES_BACKUP_TAGS_ENTRY, ignoreCase = true) -> {
+                        !name.equals(NOTES_BACKUP_TAGS_ENTRY, ignoreCase = true) &&
+                        !name.equals(NOTES_BACKUP_WORKSPACES_ENTRY, ignoreCase = true) -> {
                         importedChecklists += parseChecklistsJson(
                             zip.readEntryAsString(entry),
                             context,
@@ -233,8 +280,62 @@ object NotesBackupUtils {
                 }
             }
 
-            if (importedNotes.isEmpty() && importedChecklists.isEmpty()) {
+            val workspaces = entries.findIgnoreCase(NOTES_BACKUP_WORKSPACES_ENTRY)
+                ?.let { decodeWorkspacesBackup(zip.readEntryAsString(it), restoreWorkspaceMedia) }
+                .orEmpty()
+
+            if (importedNotes.isEmpty() && importedChecklists.isEmpty() && workspaces.isEmpty()) {
                 throw IllegalArgumentException("No importable notes found in backup")
+            }
+
+            workspaces.forEach { workspace ->
+                val storedImages = mutableListOf<String>()
+                val storedAudio = mutableListOf<String>()
+                val blocks = workspace.blocks.mapNotNull { block ->
+                    if (block.type == WorkspaceBlockType.AUDIO) {
+                        val entry = entries[NOTES_BACKUP_AUDIO_DIRECTORY + block.fileName]
+                            ?: return@mapNotNull null
+                        val stored = WorkspaceAudioStore.newFileName()
+                        val target = WorkspaceAudioStore.fileFor(context, stored) ?: return@mapNotNull null
+                        val copied = runCatching {
+                            zip.getInputStream(entry).use { input ->
+                                target.outputStream().use { output -> input.copyBounded(output, MAX_IMPORT_BYTES) }
+                            }
+                        }.isSuccess
+                        if (!copied) {
+                            target.delete()
+                            return@mapNotNull null
+                        }
+                        storedAudio += stored
+                        return@mapNotNull block.copy(fileName = stored)
+                    }
+                    if (block.type != WorkspaceBlockType.IMAGE) return@mapNotNull block
+                    val entry = entries[NOTES_BACKUP_IMAGES_DIRECTORY + block.fileName]
+                    val extension = NotesImageStore.extensionOf(block.fileName)
+                    if (entry == null || extension == null) return@mapNotNull null
+                    val stored = zip.getInputStream(entry).use { input ->
+                        NotesImageStore.importFromStream(context, input, extension)
+                    } ?: return@mapNotNull null
+                    storedImages += stored
+                    block.copy(fileName = stored)
+                }
+                if (blocks.isEmpty()) return@forEach
+                val note = workspace.note.copy(
+                    id = 0,
+                    folderId = workspace.note.folderId?.let { folderMapping[it] },
+                )
+                val noteId = noteDao.saveWorkspace(note, blocks, workspace.reminder)
+                noteDao.getReminderDataForNote(noteId)?.let { stored ->
+                    runCatching {
+                        NotificationService.scheduleNotification(context, note.copy(id = noteId), stored)
+                    }
+                }
+                storedImages.forEach { fileName ->
+                    noteDao.insertNoteImage(NoteImage(noteId = noteId, fileName = fileName))
+                }
+                assignImportedTags(noteDao, noteId, workspace.tagIds, tagMapping)
+                importedWorkspaces++
+                importedImages += storedImages.size
             }
 
             importedNotes.forEach { parsed ->
@@ -263,7 +364,7 @@ object NotesBackupUtils {
         }
 
         ImportSummary(
-            notes = importedNotes.size,
+            notes = importedNotes.size + importedWorkspaces,
             checklists = importedChecklists.size,
             tags = tagMapping.size,
             images = importedImages,

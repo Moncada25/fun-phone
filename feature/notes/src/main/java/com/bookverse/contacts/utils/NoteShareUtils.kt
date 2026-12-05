@@ -6,6 +6,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.core.content.FileProvider
 import com.bookverse.contacts.data.notes.ChecklistItem
 import com.bookverse.contacts.data.notes.Note
+import com.bookverse.contacts.data.notes.WorkspaceBlock
 import com.bookverse.contacts.data.notes.RecordingData
 import com.bookverse.contacts.data.notes.ReminderData
 import kotlinx.coroutines.Dispatchers
@@ -61,6 +62,24 @@ object NoteShareUtils {
             mimeType = "text/html",
             bytes = content.toByteArray(Charsets.UTF_8)
         )
+    }
+
+    fun buildWorkspacePayload(note: Note, blocks: List<WorkspaceBlock>): NoteSharePayload =
+        NoteSharePayload(
+            fileName = buildFileName("workspace", note.title, note.timestamp, "txt"),
+            mimeType = "text/plain",
+            bytes = buildWorkspaceShareText(note.title, blocks).toByteArray(Charsets.UTF_8),
+        )
+
+    suspend fun shareWorkspace(
+        context: Context,
+        note: Note,
+        blocks: List<WorkspaceBlock>,
+        shareNoteLauncher: ActivityResultLauncher<Intent>,
+    ) {
+        val payload = buildWorkspacePayload(note, blocks)
+        val file = writePayloadToTempFile(context, payload)
+        launchShareIntent(context, file, payload.mimeType, shareNoteLauncher)
     }
 
     fun buildChecklistPayload(note: Note, checklist: List<ChecklistItem>): NoteSharePayload {

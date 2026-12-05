@@ -50,7 +50,7 @@ fun ProtectedScreenHost(
     val authMethod by settings.passwordAuthMethod.collectAsStateWithLifecycle()
     val enabled by settings.passwordManagerEnabled.collectAsStateWithLifecycle()
     val vault = screen in setOf(SecondaryScreen.PASSWORD_LIST, SecondaryScreen.PASSWORDS_NEW, SecondaryScreen.PASSWORD_FOLDERS, SecondaryScreen.PASSWORD_RECYCLE_BIN)
-    val sensitive = (lockedNote && screen in setOf(SecondaryScreen.NOTE, SecondaryScreen.CHECKLIST, SecondaryScreen.REMINDER, SecondaryScreen.RECORDING)) || vault || (sensitiveLock && screen in setOf(SecondaryScreen.EXPENSES, SecondaryScreen.MENSTRUAL_CALENDAR))
+    val sensitive = (lockedNote && screen in setOf(SecondaryScreen.NOTE, SecondaryScreen.CHECKLIST, SecondaryScreen.REMINDER, SecondaryScreen.RECORDING, SecondaryScreen.WORKSPACE)) || vault || (sensitiveLock && screen in setOf(SecondaryScreen.EXPENSES, SecondaryScreen.MENSTRUAL_CALENDAR))
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val stateHolder = rememberSaveableStateHolder()

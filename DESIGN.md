@@ -548,3 +548,32 @@ medidas) y las acciones de selección son filas `DetailRow` con título y valor.
 - Pomodoro usa un anillo fino (`primary` sobre `outlineVariant`) con cifras tabulares, un indicador
   del ciclo hasta el descanso largo, métricas separadas por un divisor y controles circulares con
   etiqueta visible: Pausar/Reanudar en `primary` y Reiniciar/Saltar en superficie neutra.
+
+## Contrato Lienzo — 2026-12-05
+
+Lienzo (Canvas en inglés; `Workspace` en el código) es un tipo de nota adicional: un documento vertical de bloques (texto enriquecido,
+to-do, imagen, audio y un único recordatorio). Vive en `ui/screens/notes/workspace/` de
+`:feature:notes` y no cambia las pantallas de nota, checklist, recordatorio ni grabación.
+
+- El lienzo es `background` plano; el texto y los to-dos no llevan card. Imagen, audio y
+  recordatorio son cards `surfaceContainer` con `AppChrome.groupCorner`, separadas por 12 dp, cada
+  una con su botón de opciones de 48 dp. Play/pausa y el icono del recordatorio usan
+  `primaryContainer`; el resto es neutro.
+- Las acciones viven en una barra flotante centrada sobre el teclado: formato, to-do, grabar y
+  añadir. Formato despliega encima una segunda píldora (negrita, cursiva, subrayado, H1–H3, lista)
+  que solo se habilita con un bloque de texto enfocado; los botones activos usan
+  `primaryContainer`. Al grabar, la barra se transforma en descartar, tiempo con punto `error`
+  pulsante y confirmar. En Moderno la barra es `LiquidGlassSurface`; como el editor es contenido
+  protegible, usa el fallback sólido (sin backdrop), igual que el resto de editores de notas. En
+  Minimal y Retro es un `Surface` `surfaceContainerHigh`.
+- Un bloque nuevo se inserta debajo del bloque enfocado; nunca parte el texto en el cursor. Dos
+  textos adyacentes se fusionan y siempre queda un texto al final.
+- Reordenar: pulsación larga sobre una card (o sobre el círculo de un to-do) la levanta (escala
+  1.03, sombra 8 dp, háptico) y la arrastra con auto-scroll; al soltar asienta con spring. Las
+  mismas acciones (subir, bajar, quitar) existen en el menú del bloque y como acciones
+  personalizadas de accesibilidad. Quitar muestra un snackbar con Deshacer.
+- Las transiciones (barra, play/pausa, levantar) usan `LocalAnimationSpeed` con tope de 260 ms;
+  los elementos de lista usan `animateItem()`.
+- Añadir abre una sheet `ButtonSheetScaffold` con tiles; el recordatorio se edita en una sheet con
+  mensaje, fecha, hora, repetición y aviso previo, y reutiliza los diálogos de permisos de
+  recordatorios. La notificación de un Lienzo muestra solo el mensaje del recordatorio.

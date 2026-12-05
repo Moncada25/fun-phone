@@ -8,7 +8,7 @@ fun SecondaryScreen.allowsBackdrop(): Boolean = when (this) {
     SecondaryScreen.PASSWORD_FOLDERS, SecondaryScreen.PASSWORD_RECYCLE_BIN,
     SecondaryScreen.NOTE, SecondaryScreen.NOTE_FOLDERS,
     SecondaryScreen.RECYCLE_BIN, SecondaryScreen.CHECKLIST, SecondaryScreen.REMINDER,
-    SecondaryScreen.RECORDING, SecondaryScreen.MENSTRUAL_CALENDAR,
+    SecondaryScreen.RECORDING, SecondaryScreen.WORKSPACE, SecondaryScreen.MENSTRUAL_CALENDAR,
     SecondaryScreen.INCOMING_CALL, SecondaryScreen.IN_CALL,
     SecondaryScreen.QR_SCANNER, SecondaryScreen.PAINT, SecondaryScreen.VOICE_RECOGNITION,
     SecondaryScreen.TIC_TAC_TOE, SecondaryScreen.PUZZLE, SecondaryScreen.HANGMAN,

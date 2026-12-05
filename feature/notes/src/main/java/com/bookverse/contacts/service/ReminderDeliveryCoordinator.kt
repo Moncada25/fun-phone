@@ -11,12 +11,20 @@ import androidx.core.content.ContextCompat
 import com.bookverse.contacts.feature.notes.R
 import com.bookverse.contacts.navigation.AppEntryPoints
 import com.bookverse.contacts.data.db.AppDatabase
+import com.bookverse.contacts.data.notes.Note
+import com.bookverse.contacts.data.notes.ReminderData
 import com.bookverse.contacts.data.notes.nextOccurrence
 import com.bookverse.contacts.data.notes.repeats
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
 import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.core.ui.R as CoreUiR
+
+internal fun reminderNotificationTitle(note: Note, reminderData: ReminderData): String =
+    if (note.isWorkspace) reminderData.message else note.title
+
+internal fun reminderNotificationBody(note: Note, reminderData: ReminderData): String =
+    if (note.isWorkspace) "" else reminderData.message
 
 class ReminderDeliveryCoordinator(
     private val context: Context,
@@ -52,7 +60,11 @@ class ReminderDeliveryCoordinator(
         ) {
             ReminderDeliveryAction.CANCEL -> NotificationService.cancelNotification(context, noteId)
             ReminderDeliveryAction.SHOW_PERIODIC -> {
-                showPeriodicNotification(noteId, note.title, reminderData.message)
+                showPeriodicNotification(
+                    noteId,
+                    reminderNotificationTitle(note, reminderData),
+                    reminderNotificationBody(note, reminderData),
+                )
                 resolveNextPeriodicNotificationTime(
                     currentTime = currentTime,
                     intervalSeconds = reminderData.interval,
@@ -68,7 +80,11 @@ class ReminderDeliveryCoordinator(
                 }
             }
             ReminderDeliveryAction.SHOW_ALARM -> {
-                showAlarmNotification(noteId, note.title, reminderData.message)
+                showAlarmNotification(
+                    noteId,
+                    reminderNotificationTitle(note, reminderData),
+                    reminderNotificationBody(note, reminderData),
+                )
                 if (reminderData.repeats) {
                     NotificationService.scheduleEventOccurrence(
                         context,
@@ -86,7 +102,7 @@ class ReminderDeliveryCoordinator(
                     reminderData.message,
                     reminderData.advanceNotificationMinutes,
                 )
-                showAdvanceNotification(noteId, note.title, message)
+                showAdvanceNotification(noteId, reminderNotificationTitle(note, reminderData), message)
             }
             ReminderDeliveryAction.IGNORE -> Unit
         }

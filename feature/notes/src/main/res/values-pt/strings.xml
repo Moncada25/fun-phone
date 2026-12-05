@@ -242,4 +242,41 @@
     <string name="note_image_import_error">Não foi possível adicionar algumas imagens</string>
     <string name="notes_search_all_folders">Resultados de todas as pastas</string>
     <string name="notes_search_in_folder">Pasta: %1$s</string>
+    <string name="workspace">Tela</string>
+    <plurals name="workspace_image_count">
+        <item quantity="one">%d imagem</item>
+        <item quantity="many">%d imagens</item>
+        <item quantity="other">%d imagens</item>
+    </plurals>
+    <plurals name="workspace_audio_count">
+        <item quantity="one">%d áudio</item>
+        <item quantity="many">%d áudios</item>
+        <item quantity="other">%d áudios</item>
+    </plurals>
+    <string name="workspace_text_hint">Comece a escrever…</string>
+    <string name="workspace_todo_hint">Tarefa</string>
+    <string name="workspace_add_title">Adicionar à tela</string>
+    <string name="workspace_add_photos">Imagens</string>
+    <string name="workspace_add_audio">Áudio</string>
+    <string name="workspace_reminder_limit">Esta tela já tem um lembrete</string>
+    <string name="workspace_format">Formato do texto</string>
+    <string name="workspace_add_todo_action">Adicionar tarefa</string>
+    <string name="workspace_record_action">Gravar áudio</string>
+    <string name="workspace_add_action">Adicionar conteúdo</string>
+    <string name="workspace_heading_level">Cabeçalho %1$d</string>
+    <string name="workspace_open_image">Abrir imagem</string>
+    <string name="workspace_block_options">Opções do bloco</string>
+    <string name="workspace_block_removed">Bloco removido</string>
+    <string name="workspace_undo">Desfazer</string>
+    <string name="workspace_move_up">Mover para cima</string>
+    <string name="workspace_move_down">Mover para baixo</string>
+    <string name="workspace_insert_text_below">Inserir texto abaixo</string>
+    <string name="workspace_remove_block">Remover</string>
+    <string name="workspace_new_title">Nova tela</string>
+    <string name="workspace_audio_position">Posição de reprodução</string>
+    <string name="workspace_recording_discard">Descartar gravação</string>
+    <string name="workspace_reminder_message_hint">O que devemos lembrar você?</string>
+    <string name="workspace_reminder_empty_message">Escreva o que você quer lembrar.</string>
+    <string name="workspace_reminder_remove">Remover lembrete</string>
+    <string name="workspace_reminder_edit">Editar lembrete</string>
 </resources>

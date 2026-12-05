@@ -38,7 +38,7 @@ object ReminderCalendarPolicy {
                 reminder.occurrencesBetween(start, end, zoneId).asSequence().map { occurrence ->
                     ReminderAgendaEntry(
                         noteId = note.id,
-                        title = note.title,
+                        title = if (note.isWorkspace) reminder.message else note.title,
                         isLocked = note.isLocked,
                         occurrenceMillis = occurrence,
                         date = Instant.ofEpochMilli(occurrence).atZone(zoneId).toLocalDate(),

@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Canvas, a new note type that keeps rich text, to-dos, pictures, voice clips and one reminder in a
+  single document. Blocks can be reordered by long-pressing and dragging, a floating bar at the
+  bottom holds formatting and insert actions, and removing a block can be undone. Canvas notes
+  support folders, tags, pinning, locking, the recycle bin, sharing as text and backups; voice clips
+  and the reminder travel only in the encrypted full backup.
 - Password exports can be saved as an encrypted `.funphonevault` file protected with a passphrase.
   Importing accepts these files, full Fun Phone backups and the previous JSON exports. The
   unencrypted JSON export stays available, with a warning, for moving to another password manager.

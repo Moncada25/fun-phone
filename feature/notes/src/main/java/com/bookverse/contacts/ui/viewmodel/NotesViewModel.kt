@@ -15,6 +15,7 @@ import com.bookverse.contacts.data.notes.NotesExportSummary
 import com.bookverse.contacts.data.notes.NotesImportSummary
 import com.bookverse.contacts.data.notes.NotesRepository
 import com.bookverse.contacts.data.notes.ReminderData
+import com.bookverse.contacts.data.notes.WorkspaceBlock
 import com.bookverse.contacts.data.notes.RecordingData
 import com.bookverse.contacts.data.notes.buildNoteSearchIndex
 import com.bookverse.contacts.data.notes.nextOccurrence
@@ -72,6 +73,14 @@ class NotesViewModel(
         repository.recordingData.map { items ->
             items.associateBy { it.noteId }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+
+    val workspaceBlocksByNoteId: StateFlow<Map<Long, List<WorkspaceBlock>>> =
+        repository.workspaceBlocks.map { items ->
+            items.groupBy { it.noteId }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+
+    suspend fun getWorkspaceBlocks(noteId: Long): List<WorkspaceBlock> =
+        repository.getWorkspaceBlocks(noteId)
 
     val noteSearchIndex: StateFlow<Map<Long, String>> = combine(
         repository.notes,
@@ -228,6 +237,13 @@ class NotesViewModel(
     ) {
         NoteShareUtils.shareNote(getApplication(), note, htmlContent, shareNoteLauncher)
     }
+
+    suspend fun shareWorkspace(note: Note, shareNoteLauncher: ActivityResultLauncher<Intent>) {
+        NoteShareUtils.shareWorkspace(getApplication(), note, getWorkspaceBlocks(note.id), shareNoteLauncher)
+    }
+
+    suspend fun buildWorkspacePayload(note: Note): NoteShareUtils.NoteSharePayload =
+        NoteShareUtils.buildWorkspacePayload(note, getWorkspaceBlocks(note.id))
 
     suspend fun shareChecklist(
         note: Note,

@@ -62,6 +62,12 @@ compatibility but are never fetched.
   locking removes that content and its optical layer. Backgrounding drops the backdrop state.
   This render layer is not saved, exported, logged or transmitted; protected editors keep the
   solid fallback.
+- Canvas notes (`Workspace` in code) keep their blocks in the app database and their voice clips in app-private
+  storage (`files/recordings`); a clip is deleted when its block is removed and saved; clips no longer referenced by any note
+  (for example after a note is permanently deleted) are removed the next time the Canvas editor
+  starts, once they are 24 hours old. A Canvas reminder
+  notification shows only the reminder message, never document text. Voice clips and the reminder
+  travel only in the encrypted full backup, not in the plain notes export.
 - Room stays at 30; encryption keys, vault ciphertext and backup formats are unchanged.
 - Returning from the vault's document picker requires a new authenticated session before its URI
   is processed. Pending picker state contains metadata only; a locked vault cannot export an empty

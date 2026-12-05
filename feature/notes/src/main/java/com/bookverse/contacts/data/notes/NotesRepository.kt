@@ -22,6 +22,7 @@ interface NotesRepository : NoteLookup {
     val recordingData: Flow<List<RecordingData>>
     val noteTags: Flow<List<NoteTag>>
     val noteTagCrossRefs: Flow<List<NoteTagCrossRef>>
+    val workspaceBlocks: Flow<List<WorkspaceBlock>>
 
     suspend fun getChecklistForNote(noteId: Long): List<ChecklistItem>
     suspend fun getReminderDataForNote(noteId: Long): ReminderData?
@@ -53,4 +54,8 @@ interface NotesRepository : NoteLookup {
     suspend fun saveNoteImages(noteId: Long, fileNames: List<String>)
     suspend fun discardUnsavedNoteImages(fileNames: List<String>)
     suspend fun pruneOrphanNoteImages()
+    suspend fun getWorkspaceBlocks(noteId: Long): List<WorkspaceBlock>
+    suspend fun saveWorkspace(note: Note, blocks: List<WorkspaceBlock>, reminderData: ReminderData?): Long
+    suspend fun deleteWorkspaceAudio(fileNames: List<String>)
+    suspend fun pruneOrphanWorkspaceAudio()
 }

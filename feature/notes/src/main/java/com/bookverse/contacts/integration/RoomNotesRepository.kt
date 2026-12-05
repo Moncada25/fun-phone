@@ -12,8 +12,11 @@ import com.bookverse.contacts.data.notes.NotesImportSummary
 import com.bookverse.contacts.data.notes.NotesRepository
 import com.bookverse.contacts.data.notes.ReminderData
 import com.bookverse.contacts.data.notes.RecordingData
+import com.bookverse.contacts.data.notes.WorkspaceBlock
+import com.bookverse.contacts.data.notes.WorkspaceBlockType
 import com.bookverse.contacts.utils.NotesBackupUtils
 import com.bookverse.contacts.utils.NotesImageStore
+import com.bookverse.contacts.utils.WorkspaceAudioStore
 
 class RoomNotesRepository(context: Context) : NotesRepository {
     private val appContext = context.applicationContext
@@ -27,6 +30,7 @@ class RoomNotesRepository(context: Context) : NotesRepository {
     override val recordingData = noteDao.getAllRecordingData()
     override val noteTags = noteDao.getNoteTags()
     override val noteTagCrossRefs = noteDao.getNoteTagCrossRefs()
+    override val workspaceBlocks = noteDao.getAllWorkspaceBlocks()
 
     override suspend fun findById(noteId: Long): Note? = noteDao.getNoteById(noteId)
 
@@ -45,8 +49,12 @@ class RoomNotesRepository(context: Context) : NotesRepository {
 
     override suspend fun permanentlyDeleteNote(noteId: Long) {
         val imageFileNames = noteDao.getImagesForNote(noteId).map { it.fileName }
+        val audioFileNames = noteDao.getWorkspaceBlocks(noteId)
+            .filter { it.type == WorkspaceBlockType.AUDIO }
+            .map { it.fileName }
         noteDao.permanentlyDeleteNote(noteId)
         NotesImageStore.delete(appContext, imageFileNames)
+        WorkspaceAudioStore.delete(appContext, audioFileNames)
     }
 
     override suspend fun addNoteWithChecklist(
@@ -150,4 +158,25 @@ class RoomNotesRepository(context: Context) : NotesRepository {
 
     override suspend fun pruneOrphanNoteImages() =
         NotesImageStore.deleteOrphans(appContext, noteDao.getAllNoteImageFileNames().toSet())
+
+    override suspend fun getWorkspaceBlocks(noteId: Long): List<WorkspaceBlock> =
+        noteDao.getWorkspaceBlocks(noteId)
+
+    override suspend fun saveWorkspace(
+        note: Note,
+        blocks: List<WorkspaceBlock>,
+        reminderData: ReminderData?,
+    ): Long = noteDao.saveWorkspace(note, blocks, reminderData)
+
+    override suspend fun deleteWorkspaceAudio(fileNames: List<String>) =
+        WorkspaceAudioStore.delete(appContext, fileNames)
+
+    override suspend fun pruneOrphanWorkspaceAudio() =
+        WorkspaceAudioStore.deleteOrphans(
+            appContext,
+            noteDao.getAllWorkspaceBlocksSync()
+                .filter { it.type == WorkspaceBlockType.AUDIO }
+                .map { it.fileName }
+                .toSet(),
+        )
 }

@@ -59,6 +59,7 @@ import com.bookverse.contacts.ui.screens.notes.FoldersNotesScreen
 import com.bookverse.contacts.ui.screens.notes.NoteListScreen
 import com.bookverse.contacts.ui.screens.notes.NoteScreen
 import com.bookverse.contacts.ui.screens.notes.RecordingScreen
+import com.bookverse.contacts.ui.screens.notes.workspace.WorkspaceScreen
 import com.bookverse.contacts.ui.screens.notes.RecycleBinScreen
 import com.bookverse.contacts.ui.screens.notes.ReminderScreen
 import com.bookverse.contacts.ui.screens.passwords.PasswordEditScreen
@@ -223,7 +224,13 @@ fun SecondaryScreenContent(
             onBackClick = { navigationViewModel.navigateBack() },
             onEditNoteClick = { note, checklist, noteType ->
                 onEditNoteDataChange(note to checklist)
-                navigationViewModel.openSecondary(if (noteType == "checklist") SecondaryScreen.CHECKLIST else SecondaryScreen.NOTE)
+                navigationViewModel.openSecondary(
+                    when (noteType) {
+                        "checklist" -> SecondaryScreen.CHECKLIST
+                        "workspace" -> SecondaryScreen.WORKSPACE
+                        else -> SecondaryScreen.NOTE
+                    },
+                )
             },
             onEditReminderClick = { note, reminderData ->
                 onEditReminderDataChange(note to reminderData)
@@ -257,6 +264,11 @@ fun SecondaryScreenContent(
                         onEditRecordingDataChange(null to null); navigationViewModel.openSecondary(
                             SecondaryScreen.RECORDING
                         )
+                    }
+
+                    "workspace" -> {
+                        onEditNoteDataChange(null to emptyList())
+                        navigationViewModel.openSecondary(SecondaryScreen.WORKSPACE)
                     }
                 }
             },
@@ -298,6 +310,20 @@ fun SecondaryScreenContent(
                 },
                 onCancel = { navigationViewModel.navigateBack() },
                 appSettingsViewModel = appSettingsViewModel
+            )
+        }
+
+        SecondaryScreen.WORKSPACE -> key(editNoteData?.first?.id) {
+            WorkspaceScreen(
+                note = editNoteData?.first,
+                onClose = { saved ->
+                    if (saved) {
+                        navigationViewModel.replaceSecondary(SecondaryScreen.NOTES)
+                    } else {
+                        navigationViewModel.navigateBack()
+                    }
+                },
+                appSettingsViewModel = appSettingsViewModel,
             )
         }
 
