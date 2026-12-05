@@ -204,7 +204,8 @@ fun ExpenseManagerScreen(
             sectionPageIds[focusedPage]
         }
     }
-    val selectedSection = focusedSection.takeIf { currentSection in sectionPageIds }
+    val showSectionChrome = currentSection in sectionPageIds
+    val selectedSection = focusedSection.takeIf { showSectionChrome }
     var pagerReady by remember { mutableStateOf(false) }
 
     LaunchedEffect(sectionPageIds, currentSection) {
@@ -358,10 +359,12 @@ fun ExpenseManagerScreen(
                 expandable = true,
                 title = stringResource(R.string.expense_manager_title),
                 onBackClick = handleBack,
-                searchAction = AppBarSearchAction(
-                    label = stringResource(R.string.expense_search_title),
-                    onClick = { currentSection = ExpenseSection.SEARCH },
-                ),
+                searchAction = if (showSectionChrome) {
+                    AppBarSearchAction(
+                        label = stringResource(R.string.expense_search_title),
+                        onClick = { currentSection = ExpenseSection.SEARCH },
+                    )
+                } else null,
                 actions = {
                     IconAction(
                         imageVector = Icons.Filled.MoreVert,
@@ -390,24 +393,25 @@ fun ExpenseManagerScreen(
                 } else null
             )
         },
-        topBarFooter = {
-            val segments = navItems.map { IconSegment(stringResource(it.labelRes), it.icon) }
-            IconSegmentedRow(
-                segments = segments,
-                selectedIndex = navItems.indexOfFirst { it.section == selectedSection },
-                onSelected = { index ->
-                    val item = navItems[index]
-                    currentSection = item.section
-                    editingTransactionId = null
-                    if (item.section == ExpenseSection.ADD) {
-                        isFixedMode = false
-                        transactionReturnSection = ExpenseSection.HOME
-                    }
-                },
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            )
-
-        },
+        topBarFooter = if (showSectionChrome) {
+            {
+                val segments = navItems.map { IconSegment(stringResource(it.labelRes), it.icon) }
+                IconSegmentedRow(
+                    segments = segments,
+                    selectedIndex = navItems.indexOfFirst { it.section == selectedSection },
+                    onSelected = { index ->
+                        val item = navItems[index]
+                        currentSection = item.section
+                        editingTransactionId = null
+                        if (item.section == ExpenseSection.ADD) {
+                            isFixedMode = false
+                            transactionReturnSection = ExpenseSection.HOME
+                        }
+                    },
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+            }
+        } else null,
         floatingActionButton = {
             if (currentSection == ExpenseSection.HOME) {
                 val isMinimalFab = accentBarStyle.chromePolicy.neutralControls
