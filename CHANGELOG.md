@@ -18,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   unencrypted JSON export stays available, with a warning, for moving to another password manager.
 
 ### Changed
+- The notes and passwords lists share a new look: folders are scrollable tabs with their color and
+  item count, and each row shows when it was last edited next to a preview of the note or the
+  strength of the password. Locked notes never show their content in the list.
 - Note, checklist, reminder and recording editors share a refreshed design: borderless titles, a
   floating format bar at the bottom of text notes, round checkboxes and a progress bar in
   checklists, chips instead of radio lists in reminders, and a larger timer with clearer controls

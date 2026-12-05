@@ -244,15 +244,7 @@ fun RecycleBinScreen(
                             else -> null
                         }
 
-                        val lockBadge = when {
-                            !note.isLocked -> null
-                            else -> stringResource(R.string.note_locked_badge)
-                        }
-
-                        val subtitle = listOfNotNull(
-                            lockBadge,
-                            detailSubtitle
-                        ).takeIf { it.isNotEmpty() }?.joinToString(" • ")
+                        val subtitle = detailSubtitle
 
                         NoteItem(
                             icon = icon,

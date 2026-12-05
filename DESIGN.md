@@ -549,6 +549,21 @@ medidas) y las acciones de selección son filas `DetailRow` con título y valor.
   del ciclo hasta el descanso largo, métricas separadas por un divisor y controles circulares con
   etiqueta visible: Pausar/Reanudar en `primary` y Reiniciar/Saltar en superficie neutra.
 
+## Contrato de listas con carpetas — 2026-12-05
+
+Las listas de notas y de contraseñas comparten carpetas y filas:
+
+- Las carpetas son pestañas tipo píldora en una fila desplazable (`FolderFilterRow` de `:core:ui`):
+  punto con el color de la carpeta (o icono de bandeja para "sin carpeta"), nombre y conteo. La
+  seleccionada usa `primaryContainer`/`onPrimaryContainer`; el resto, superficie neutra. Cada
+  pestaña mide 48 dp de alto, expone `Role.Tab` y la fila se desplaza sola hasta la seleccionada.
+- Cada fila es una card con `AppChrome.groupCorner`: avatar en `primaryContainer`, título
+  `titleMedium` de una línea y una segunda línea `bodyMedium` en `onSurfaceVariant` que empieza por
+  la fecha corta (`shortDateLabel`: hora si es hoy, día y mes este año, con año si no). En notas le
+  sigue un extracto del contenido o el detalle del tipo; una nota bloqueada muestra un candado y
+  nunca su contenido. En contraseñas le sigue la fortaleza con su color semántico.
+- Las acciones de fila (copiar, más opciones) miden 48 dp y usan `onSurfaceVariant`.
+
 ## Contrato Lienzo — 2026-12-05
 
 Lienzo (Canvas en inglés; `Workspace` en el código) es un tipo de nota adicional: un documento

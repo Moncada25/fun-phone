@@ -76,6 +76,7 @@ import com.bookverse.contacts.data.notes.Note
 import com.bookverse.contacts.ui.screens.notes.workspace.workspaceListSummary
 import com.bookverse.contacts.integration.NotesViewModelFactory
 import com.bookverse.contacts.data.notes.NoteFolder
+import com.bookverse.contacts.data.notes.notePreview
 import com.bookverse.contacts.data.notes.NoteTag
 import com.bookverse.contacts.data.notes.RecordingData
 import com.bookverse.contacts.data.notes.ReminderData
@@ -658,8 +659,8 @@ fun NoteListScreen(
                         },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        accentColor = accentColor
+                            .padding(vertical = 8.dp),
+                        notes = notes,
                     )
                 }
                 TagFilterBar(
@@ -887,12 +888,7 @@ fun NoteListScreen(
                                         )
                                     }
 
-                                    else -> null
-                                }
-
-                                val lockBadge = when {
-                                    !note.isLocked -> null
-                                    else -> stringResource(R.string.note_locked_badge)
+                                    else -> if (note.isLocked) null else remember(note.title, note.content) { notePreview(note.title, note.content) }
                                 }
 
                                 val folderLabel = if (globalSearchActive) {
@@ -904,7 +900,7 @@ fun NoteListScreen(
                                 }
 
                                 val subtitle = listOfNotNull(
-                                    folderLabel, detailSubtitle, lockBadge
+                                    folderLabel, detailSubtitle
                                 ).takeIf { it.isNotEmpty() }?.joinToString(" • ")
 
                                 val openNoteAction: () -> Unit = {
