@@ -48,8 +48,8 @@ message.
    3. A custom rule in `:ktlint-rules` for Kotlin source (`ktlint-rules/src/main/kotlin/...`,
       registered in `FunPhoneRuleSetProvider`).
    4. A guard in `scripts/verify-*.sh` for what ktlint cannot parse: XML resources, the manifest,
-      Gradle files or checks that cross files. Add it to `.github/workflows/pr-checks.yml` and, if
-      it runs in under a second, to `scripts/agent-hooks/post-edit.sh`.
+      Gradle files or checks that cross files. Add it to the `guards` list of `scripts/check.sh`
+      (which CI runs) and, if it runs in under a second, to `scripts/agent-hooks/post-edit.sh`.
    5. A hook in `scripts/agent-hooks/` for agent actions, such as commands or files the agent must
       not touch.
 

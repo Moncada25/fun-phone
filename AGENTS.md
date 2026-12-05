@@ -311,6 +311,11 @@ Compose UI
 
 Ejecuta desde la raíz y selecciona como mínimo las filas que correspondan al cambio.
 
+`./scripts/check.sh` es el comando único: corre las guardas de `scripts/`, los casos de los hooks y
+las tareas Gradle de los módulos cambiados desde `origin/main`, igual que
+`.github/workflows/pr-checks.yml`. `--guards` omite Gradle (segundos) y `--full` corre todos los
+módulos. Cada fallo nombra la convención o el documento que hay que seguir.
+
 | Cambio | Validación mínima |
 | --- | --- |
 | documentación | `git diff --check` y revisión de enlaces/rutas |
@@ -323,12 +328,14 @@ Ejecuta desde la raíz y selecciona como mínimo las filas que correspondan al c
 | Room | build que exporte schemas + tests de migración instrumentados |
 | Telecom | `./scripts/verify-telecom-contract.sh`, unit tests y `TELECOM_REGRESSION_MATRIX.md` |
 | privacidad o dependencias | `./scripts/verify-zero-collection.sh` y revisión de `PRIVACY_DATA_FLOW.md` |
-| PR amplio | misma secuencia que `.github/workflows/pr-checks.yml` |
+| PR amplio | `./scripts/check.sh` (misma secuencia que `.github/workflows/pr-checks.yml`) |
 | release Play | gates de la especificación progresiva y tareas release guardadas |
 
 Comandos de referencia habituales:
 
 ```bash
+./scripts/check.sh
+./scripts/check.sh --guards
 ./gradlew assembleCommunityDebug
 ./gradlew assembleRelease
 ./gradlew installDebug
@@ -372,7 +379,8 @@ el cambio y ampliar según el riesgo.
 
 1. Revisar `git diff --check`, `git diff --stat` y el diff de cada archivo propio.
 2. Confirmar que no entraron secretos, artefactos, schemas inesperados o cambios ajenos.
-3. Ejecutar la matriz de validación proporcional.
+3. Ejecutar la matriz de validación proporcional; como mínimo `./scripts/check.sh --guards`, y
+   `./scripts/check.sh` cuando el cambio toca código Kotlin, recursos o Gradle.
 4. Verificar localización, accesibilidad, seguridad y migraciones cuando correspondan.
 5. No hacer commit salvo petición explícita.
 

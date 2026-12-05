@@ -12,8 +12,9 @@ Reviewers review what the change does, not every line. The pull request must sho
 
 1. Confirm the branch is not `main`, the work is committed and the user asked to push. Run
    `gh auth status` and make sure the active account owns the repository before `git push -u`.
-2. Run the validation that AGENTS.md §7 requires for the change, at least the checks of
-   `.github/workflows/pr-checks.yml` for the affected modules. Record each command and its result.
+2. Run `./scripts/check.sh` (the same checks as `.github/workflows/pr-checks.yml`) plus any row
+   of AGENTS.md §7 it does not cover, such as instrumented tests. Record each command and its
+   result.
 3. Gather evidence for anything a user can see or hear:
    - UI: screenshots or a short recording, before and after, in light and dark when the change
      touches color. Capture from an emulator with `adb exec-out screencap -p > after.png` or
