@@ -3,7 +3,7 @@
     <string name="dialer_suggestions_title">Sugerencias</string>
     <string name="dialer_contacts_title">Tus contactos</string>
     <string name="add_contact">Añadir contacto</string>
-    <string name="recents_title">Mi Historial</string>
+    <string name="recents_title">Historial</string>
     <string name="no_recent_operations">Sin operaciones recientes</string>
     <string name="delete_recents_title">Eliminar historial</string>
     <string name="delete_recents_message">¿Estás seguro de eliminar los registros seleccionados?</string>

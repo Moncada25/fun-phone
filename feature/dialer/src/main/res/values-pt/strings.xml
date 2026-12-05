@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="recents_title">Meu histórico</string>
+    <string name="recents_title">Histórico</string>
     <string name="dialer_suggestions_title">Sugestões</string>
     <string name="dialer_contacts_title">Seus contatos</string>
     <string name="add_contact">Adicionar contato</string>

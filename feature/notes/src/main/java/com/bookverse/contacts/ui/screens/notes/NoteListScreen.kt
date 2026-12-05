@@ -660,7 +660,6 @@ fun NoteListScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 8.dp),
-                        notes = notes,
                     )
                 }
                 TagFilterBar(

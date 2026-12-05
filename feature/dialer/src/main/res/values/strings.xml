@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="recents_title">My History</string>
+    <string name="recents_title">History</string>
     <string name="dialer_suggestions_title">Suggestions</string>
     <string name="dialer_contacts_title">Your contacts</string>
     <string name="add_contact">Add contact</string>

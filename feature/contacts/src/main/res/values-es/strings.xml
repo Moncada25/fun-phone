@@ -14,8 +14,8 @@
     <string name="blocked_number_unblocked">Número desbloqueado</string>
     <string name="blocked_number_unblock_error">No se pudo desbloquear el número</string>
     <string name="contacts_empty_description">Comienza agregando contactos o importa tu lista existente</string>
-    <string name="favorites_title">Mis Favoritos</string>
-    <string name="contacts_title">Mis Contactos</string>
+    <string name="favorites_title">Favoritos</string>
+    <string name="contacts_title">Contactos</string>
     <string name="favorites_settings_title">Opciones de favoritos</string>
     <string name="favorites_large_cards">Favoritos grandes</string>
     <string name="favorites_large_cards_description">Muestra tarjetas amplias en dos columnas.</string>
