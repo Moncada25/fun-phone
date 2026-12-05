@@ -564,6 +564,14 @@ Las listas de notas y de contraseñas comparten carpetas y filas:
   nunca su contenido. En contraseñas le sigue la fortaleza con su color semántico.
 - Las acciones de fila (copiar, más opciones) miden 48 dp y usan `onSurfaceVariant`.
 
+## Contrato del selector segmentado — 2026-12-05
+
+Los selectores de dos o tres opciones excluyentes de Gastos y Herramientas de voz usan
+`IconSegmentedRow` de `:core:designsystem`: cada segmento lleva icono y etiqueta, el seleccionado
+usa `primaryContainer`/`onPrimaryContainer` y el resto superficie neutra. No muestra el check de
+Material: el color y la transición bastan, y el estado seleccionado sigue expuesto a accesibilidad.
+No crear `SegmentedButton` sueltos ni colorearlos con la semilla de acento.
+
 ## Contrato Lienzo — 2026-12-05
 
 Lienzo (Canvas en inglés; `Workspace` en el código) es un tipo de nota adicional: un documento

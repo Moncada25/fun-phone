@@ -2,6 +2,8 @@
 
 package com.bookverse.contacts.ui.screens.tools
 
+import com.bookverse.contacts.ui.components.IconSegmentedRow
+import com.bookverse.contacts.ui.components.IconSegment
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -12,7 +14,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -51,9 +52,6 @@ import androidx.compose.material3.OutlinedButton
 import com.bookverse.contacts.feature.tools.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -426,28 +424,16 @@ fun VoiceScreen(
 
 @Composable
 private fun VoiceModeSelector(readAloud: Boolean, modifier: Modifier, onModeSelected: (Boolean) -> Unit) {
-    val labels = listOf(R.string.speech_recognition_title, R.string.voice_title)
-    val colors = SegmentedButtonDefaults.colors(
-        activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
-        activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        inactiveContainerColor = MaterialTheme.colorScheme.surface,
-        inactiveContentColor = MaterialTheme.colorScheme.onSurface,
+    val segments = listOf(
+        IconSegment(stringResource(R.string.speech_recognition_title), Icons.Default.Mic),
+        IconSegment(stringResource(R.string.voice_title), Icons.Default.RecordVoiceOver),
     )
-    SingleChoiceSegmentedButtonRow(
-        modifier = modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-    ) {
-        labels.forEachIndexed { index, label ->
-            val isReadAloud = label == R.string.voice_title
-            SegmentedButton(
-                selected = isReadAloud == readAloud,
-                onClick = { if (isReadAloud != readAloud) onModeSelected(isReadAloud) },
-                shape = SegmentedButtonDefaults.itemShape(index, labels.size),
-                colors = colors,
-            ) {
-                Text(stringResource(label), maxLines = 1, softWrap = false)
-            }
-        }
-    }
+    IconSegmentedRow(
+        segments = segments,
+        selectedIndex = if (readAloud) 1 else 0,
+        onSelected = { index -> if ((index == 1) != readAloud) onModeSelected(index == 1) },
+        modifier = modifier,
+    )
 }
 
 @Composable
