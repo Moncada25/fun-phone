@@ -82,11 +82,11 @@ class TopControlsBarTest {
             }
         }
 
-        composeRule.onNodeWithContentDescription(text(R.string.paint_collapse_controls)).performClick()
+        composeRule.onNodeWithContentDescription(text(R.string.paint_tool_pencil)).performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithContentDescription(text(R.string.brush_color)).assertDoesNotExist()
 
-        composeRule.onNodeWithContentDescription(text(R.string.paint_expand_controls)).performClick()
+        composeRule.onNodeWithContentDescription(text(R.string.paint_tool_pencil)).performClick()
         composeRule.onNodeWithContentDescription(text(R.string.brush_color)).assertIsDisplayed()
     }
 

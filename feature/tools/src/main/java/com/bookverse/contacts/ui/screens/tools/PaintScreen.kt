@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -559,26 +560,35 @@ fun PaintScreen(onBackClick: () -> Unit, appSettingsViewModel: AppSettingsViewMo
             )
         },
         snackbarHost = {
-            AppSnackbarHost(state = snackbarState.hostState)
+            AppSnackbarHost(state = snackbarState.hostState, modifier = Modifier.padding(bottom = 72.dp))
         },
-        bottomBar = {
-            TopControlsBar(
-                state = PaintControlsState(
-                    category = selectedToolCategory,
-                    selectedColor = state.selectedColor,
-                    brushSize = state.brushSize,
-                    brushStyle = state.brushStyle,
-                    blurBrushSize = state.blurBrushSize,
-                    blurIntensity = state.blurIntensity,
-                    selectedShape = selectedShape,
-                    shapeFilled = shapeFilled,
-                    enabled = controlsEnabled,
-                ),
-                onEvent = onControlsEvent,
-                appSettingsViewModel = appSettingsViewModel,
-                backgroundColor = backgroundColor,
-                initiallyExpanded = false,
-            )
+        contentOverlay = { padding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .navigationBarsPadding()
+                    .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                contentAlignment = Alignment.BottomCenter,
+            ) {
+                TopControlsBar(
+                    state = PaintControlsState(
+                        category = selectedToolCategory,
+                        selectedColor = state.selectedColor,
+                        brushSize = state.brushSize,
+                        brushStyle = state.brushStyle,
+                        blurBrushSize = state.blurBrushSize,
+                        blurIntensity = state.blurIntensity,
+                        selectedShape = selectedShape,
+                        shapeFilled = shapeFilled,
+                        enabled = controlsEnabled,
+                    ),
+                    onEvent = onControlsEvent,
+                    appSettingsViewModel = appSettingsViewModel,
+                    backgroundColor = backgroundColor,
+                    initiallyExpanded = false,
+                )
+            }
         },
     ) { padding ->
         Box(
@@ -739,7 +749,7 @@ fun PaintScreen(onBackClick: () -> Unit, appSettingsViewModel: AppSettingsViewMo
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(16.dp)
+                        .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp)
                 ) {
                     val pendingTextState = state.pendingText
                     androidx.compose.animation.AnimatedVisibility(
