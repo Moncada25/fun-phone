@@ -98,6 +98,7 @@ EXACT_VALUE_ALLOWLIST: Dict[str, Tuple[str, Set[str], str]] = {
 EXACT_VALUE_ALLOWLIST.update(
     {
         "avatar_label_doctor": ("Doctor", {"es"}, "Spanish lexical form"),
+        "contacts_title": ("Contacts", {"fr"}, "French lexical form"),
         "cyan": ("Cyan", {"de", "fr"}, "shared palette value"),
         "error_title": ("Error", {"es"}, "Spanish technical status term"),
         "expense_category_color_label": ("Color", {"es"}, "Spanish palette label"),
@@ -109,6 +110,7 @@ EXACT_VALUE_ALLOWLIST.update(
         "note_folders_color_label": ("Color", {"es"}, "Spanish palette label"),
         "pink": ("Pink", {"de"}, "shared palette value"),
         "reset_label": ("Reset", {"de"}, "technical action term"),
+        "tab_contacts": ("Contacts", {"fr"}, "French lexical form"),
         "tag_color": ("Color", {"es"}, "Spanish palette label"),
         "theme_system": ("System", {"de"}, "technical platform value"),
         "transition_cube": ("Cube", {"fr"}, "French lexical form"),
