@@ -47,6 +47,9 @@ jobs:
     - name: Verify Android-only source
       run: ./scripts/verify-android-only.sh
 
+    - name: Verify agent hooks
+      run: ./scripts/agent-hooks/test-hooks.sh
+
     - name: Verify telecom manifest contract
       run: ./scripts/verify-telecom-contract.sh
 

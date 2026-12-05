@@ -391,6 +391,23 @@ El harness vive versionado en el repositorio y tiene una sola fuente por pieza:
 | --- | --- |
 | reglas para agentes | este `AGENTS.md`; `.github/instructions/copilot-instructions.md` y `.github/agents/FunPhoneDev.agent.md` solo remiten aquí |
 | skills | `.agents/skills/`; `./scripts/link-agent-harness.sh` las enlaza en `.claude/skills`, `.github/skills` y `.opencode/skills`, que no se versionan |
+| hooks de Claude Code | `.claude/settings.json` y `scripts/agent-hooks/`, con sus casos en `scripts/agent-hooks/test-hooks.sh` |
+
+Los hooks convierten reglas de este manual en comprobaciones que fallan antes o justo después de
+cada acción:
+
+- **Bloquean** imprimir o exportar el entorno, leer archivos de firma o credenciales locales,
+  `--force`, push directo a `main`, `--no-verify` y `fallbackToDestructiveMigration`, y que una
+  edición añada al catálogo o a un `*.gradle.kts` dependencias de DI, analítica, crash reporting o
+  tracking.
+- **Piden confirmación** para commit, push, `gh pr create|merge`, `reset --hard`, `clean -f`,
+  `./gradlew clean` y `ktlintFormat` (reglas 1 y 2).
+- **Validan después de editar** con los guards rápidos de `scripts/` que corresponden al archivo
+  tocado (localización, manifest Telecom, feature boundaries, accent color y quality contract).
+- Al iniciar sesión enlazan las skills con `link-agent-harness.sh`.
+
+Cuando un hook te bloquee, sigue el documento que nombra el mensaje. No lo esquives con otro
+comando equivalente.
 
 - No dupliques reglas, versiones ni inventarios en los archivos que remiten aquí.
 - Las skills de `.agents/skills/` son específicas de Fun Phone. No añadas skills genéricas que

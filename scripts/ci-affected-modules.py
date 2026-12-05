@@ -34,7 +34,10 @@ NON_GRADLE_FILES = {
 }
 
 NON_GRADLE_PREFIXES = (
+    ".agents/",
+    ".claude/",
     ".github/",
+    ".opencode/",
     "docs/",
     "fastlane/",
     "play-listing/",
