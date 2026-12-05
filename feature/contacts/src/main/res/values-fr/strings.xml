@@ -29,8 +29,8 @@
     <string name="favorites_order_empty_title">Aucun favori à trier</string>
     <string name="favorites_order_empty_description">Ajoutez des contacts aux favoris pour définir un ordre personnalisé.</string>
     <string name="favorites_settings_action">Réglages des favoris</string>
-    <string name="favorites_title">Mes favoris</string>
-    <string name="contacts_title">Mes contacts</string>
+    <string name="favorites_title">Favoris</string>
+    <string name="contacts_title">Contacts</string>
     <string name="search_contacts">Rechercher des contacts</string>
     <string name="use_avatar">Utiliser un avatar</string>
     <string name="avatar_selector_title">Choisissez un avatar</string>

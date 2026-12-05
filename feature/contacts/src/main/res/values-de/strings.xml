@@ -29,8 +29,8 @@
     <string name="favorites_order_empty_title">Keine Favoriten zum Sortieren</string>
     <string name="favorites_order_empty_description">Fügen Sie Kontakte zu den Favoriten hinzu, um eine eigene Reihenfolge festzulegen.</string>
     <string name="favorites_settings_action">Favoriten-Einstellungen</string>
-    <string name="favorites_title">Meine Favoriten</string>
-    <string name="contacts_title">Meine Kontakte</string>
+    <string name="favorites_title">Favoriten</string>
+    <string name="contacts_title">Kontakte</string>
     <string name="search_contacts">Kontakte suchen</string>
     <string name="use_avatar">Avatar verwenden</string>
     <string name="avatar_selector_title">Wähle einen Avatar</string>

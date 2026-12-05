@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Folder chips in Notes and Passwords no longer show an item count, since the top bar already
   shows the count for the selected folder.
 - Paint menu options "Save drawing" and "Clear canvas" now use sentence case.
+- The Favorites, Contacts and History screen titles drop the "My" prefix and now match their
+  bottom bar tabs in every language.
 
 ## [3.21.9] - 2026-12-05
 

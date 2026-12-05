@@ -29,8 +29,8 @@
     <string name="favorites_order_empty_title">No favorites to sort</string>
     <string name="favorites_order_empty_description">Add contacts to favorites to set a custom order.</string>
     <string name="favorites_settings_action">Favorites settings</string>
-    <string name="favorites_title">My Favorites</string>
-    <string name="contacts_title">My Contacts</string>
+    <string name="favorites_title">Favorites</string>
+    <string name="contacts_title">Contacts</string>
     <string name="search_contacts">Search contacts</string>
     <string name="use_avatar">Use avatar</string>
     <string name="avatar_selector_title">Choose an avatar</string>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="recents_title">Mein Verlauf</string>
+    <string name="recents_title">Verlauf</string>
     <string name="dialer_suggestions_title">Vorschläge</string>
     <string name="dialer_contacts_title">Deine Kontakte</string>
     <string name="add_contact">Kontakt hinzufügen</string>
