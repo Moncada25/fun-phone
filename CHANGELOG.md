@@ -8,11 +8,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Canvas, a new note type that keeps rich text, to-dos, pictures, voice clips and one reminder in a
+  single document. Blocks can be reordered by long-pressing and dragging, a floating bar at the
+  bottom holds formatting and insert actions, and removing a block can be undone. Canvas notes
+  support folders, tags, pinning, locking, the recycle bin, sharing as text and backups; voice clips
+  and the reminder travel only in the encrypted full backup.
 - Password exports can be saved as an encrypted `.funphonevault` file protected with a passphrase.
   Importing accepts these files, full Fun Phone backups and the previous JSON exports. The
   unencrypted JSON export stays available, with a warning, for moving to another password manager.
 
 ### Changed
+- The notes and passwords lists share a new look: folders are scrollable tabs with their color and
+  item count, and each row shows when it was last edited next to a preview of the note or the
+  strength of the password. Locked notes never show their content in the list.
+- Note, checklist, reminder and recording editors share a refreshed design: borderless titles, a
+  floating format bar at the bottom of text notes, round checkboxes and a progress bar in
+  checklists, chips instead of radio lists in reminders, and a larger timer with clearer controls
+  in recordings.
 - Vault PINs can have 4 to 8 digits; existing 4-digit PINs keep working. After each round of five
   wrong PINs the wait grows from 30 seconds to 1, 5 and 15 minutes, up to 1 hour, and a correct PIN
   resets it.

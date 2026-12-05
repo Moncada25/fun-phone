@@ -50,11 +50,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.bookverse.contacts.feature.notes.R
 import com.bookverse.contacts.settings.ListDensity
 import com.bookverse.contacts.settings.LocaleController
+import com.bookverse.contacts.ui.theme.AppChrome
 import com.bookverse.contacts.ui.utils.rememberHapticFeedback
+import com.bookverse.contacts.utils.shortDateLabel
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Tags
 import java.text.SimpleDateFormat
@@ -114,6 +115,10 @@ fun NoteItem(
     val formattedUpdatedDate = dateFormatter.format(Date(effectiveUpdatedAt))
     val formattedUpdatedTime = timeFormatter.format(Date(effectiveUpdatedAt))
 
+    val dateLabel = remember(effectiveUpdatedAt, locale) {
+        shortDateLabel(effectiveUpdatedAt, System.currentTimeMillis(), locale)
+    }
+
     var showOptionsSheet by remember { mutableStateOf(false) }
 
     ElevatedCard(
@@ -123,7 +128,7 @@ fun NoteItem(
                 onClick = onClick,
                 onLongClick = { showOptionsSheet = true }
             ),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(AppChrome.groupCorner),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         )
@@ -147,14 +152,14 @@ fun NoteItem(
                             modifier = Modifier
                                 .size(listDensity.avatarSize)
                                 .clip(CircleShape)
-                                .background(accentColor.copy(alpha = 0.15f)),
+                                .background(MaterialTheme.colorScheme.primaryContainer),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = icon,
                                 contentDescription = null,
-                                tint = accentColor,
-                                modifier = Modifier.size(20.dp)
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(22.dp)
                             )
                         }
 
@@ -171,34 +176,41 @@ fun NoteItem(
                                 Icon(
                                     imageVector = Icons.Filled.PushPin,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.surface,
+                                    tint = MaterialTheme.colorScheme.onPrimary,
                                     modifier = Modifier.size(11.dp)
                                 )
                             }
                         }
                     }
 
-                    Spacer(modifier = Modifier.width(16.dp))
+                    Spacer(modifier = Modifier.width(14.dp))
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = title,
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 18.sp
-                            ),
+                            text = title.substringBefore('\n'),
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                             color = textColor,
+                            overflow = TextOverflow.Ellipsis,
                             maxLines = 1
                         )
 
-                        if (subtitle != null) {
-                            Spacer(modifier = Modifier.height(2.dp))
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            if (isLocked) {
+                                Icon(
+                                    imageVector = Icons.Default.Lock,
+                                    contentDescription = stringResource(R.string.note_locked_badge),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                            }
                             Text(
-                                text = subtitle,
-                                style = MaterialTheme.typography.bodySmall.copy(
-                                    fontSize = 12.sp
-                                ),
-                                color = accentColor,
+                                text = listOfNotNull(dateLabel, subtitle).joinToString(" • "),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 overflow = TextOverflow.Ellipsis,
                                 maxLines = 1
                             )
@@ -219,12 +231,12 @@ fun NoteItem(
                             performHaptic()
                             showOptionsSheet = true
                         },
-                        modifier = Modifier.size(36.dp)
+                        modifier = Modifier.size(AppChrome.touchTarget)
                     ) {
                         Icon(
                             imageVector = Icons.Default.MoreVert,
                             contentDescription = stringResource(CoreUiR.string.more_options),
-                            tint = textColor,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(24.dp)
                         )
                     }

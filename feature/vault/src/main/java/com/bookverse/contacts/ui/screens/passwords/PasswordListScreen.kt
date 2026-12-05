@@ -57,6 +57,8 @@ import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import com.bookverse.contacts.ui.components.withoutTop
 import androidx.compose.material3.Text
+import com.bookverse.contacts.ui.theme.AppChrome
+import com.bookverse.contacts.utils.shortDateLabel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -315,8 +317,8 @@ fun PasswordListScreen(
                         unfiledId = PASSWORD_FOLDER_FILTER_ALL,
                         unfiledLabel = stringResource(R.string.password_folders_filter_all),
                         onFolderSelected = { selectedFolderId = it },
-                        accentColor = accentColor,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                        counts = remember(credentials) { credentials.groupingBy { it.folderId }.eachCount() },
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                     )
                 }
             }
@@ -674,6 +676,9 @@ private fun PasswordCard(
     val formattedUpdated = remember(credential.updatedAt) {
         dateFormatter.format(Date(credential.updatedAt))
     }
+    val listDateLabel = remember(credential.updatedAt, locale) {
+        shortDateLabel(credential.updatedAt, System.currentTimeMillis(), locale)
+    }
     val formattedCreatedTime = remember(credential.createdAt) {
         timeFormatter.format(Date(credential.createdAt))
     }
@@ -691,7 +696,7 @@ private fun PasswordCard(
                 }
             ),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(AppChrome.groupCorner)
     ) {
         Column(
             modifier = Modifier
@@ -701,7 +706,6 @@ private fun PasswordCard(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -711,7 +715,7 @@ private fun PasswordCard(
                         modifier = Modifier
                             .size(listDensity.avatarSize)
                             .clip(CircleShape)
-                            .background(accentColor.copy(alpha = 0.15f)),
+                            .background(MaterialTheme.colorScheme.primaryContainer),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
@@ -720,24 +724,30 @@ private fun PasswordCard(
                                 R.string.password_item_icon_description,
                                 credential.name
                             ),
-                            tint = accentColor,
-                            modifier = Modifier.size(20.dp)
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.size(22.dp)
                         )
                     }
-                    Spacer(modifier = Modifier.size(12.dp))
+                    Spacer(modifier = Modifier.size(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = credential.name,
-                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(
+                                text = listDateLabel,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                            )
+                            Text(
                                 text = strengthLabel,
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium,
                                 color = strengthColor,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -745,8 +755,8 @@ private fun PasswordCard(
                             if (reused) {
                                 Text(
                                     text = reusedLabel,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Medium,
                                     color = MaterialTheme.colorScheme.error,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -758,8 +768,9 @@ private fun PasswordCard(
                 IconButton(onClick = {
                     onCopyPass()
                     copied = true
-                }, modifier = Modifier.size(28.dp)) {
+                }, modifier = Modifier.size(AppChrome.touchTarget)) {
                     Icon(
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         imageVector = if (copied) Icons.Default.Check else Icons.Default.ContentCopy,
                         contentDescription = if (copied) {
                             stringResource(R.string.password_copied)
@@ -779,8 +790,9 @@ private fun PasswordCard(
                     IconButton(onClick = {
                         performHaptic()
                         showOptionsSheet = true
-                    }, modifier = Modifier.size(28.dp)) {
+                    }, modifier = Modifier.size(AppChrome.touchTarget)) {
                         Icon(
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             imageVector = Icons.Default.MoreVert,
                             contentDescription = stringResource(CoreUiR.string.more_options),
                             modifier = Modifier.size(24.dp)

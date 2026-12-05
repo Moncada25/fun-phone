@@ -67,6 +67,11 @@ internal class GlassNotesRepository : NotesRepository {
     override suspend fun saveNoteImages(noteId: Long, fileNames: List<String>) = unexpectedWrite()
     override suspend fun discardUnsavedNoteImages(fileNames: List<String>) = unexpectedWrite()
     override suspend fun pruneOrphanNoteImages() = Unit
+    override val workspaceBlocks = MutableStateFlow(emptyList<com.bookverse.contacts.data.notes.WorkspaceBlock>())
+    override suspend fun getWorkspaceBlocks(noteId: Long) = emptyList<com.bookverse.contacts.data.notes.WorkspaceBlock>()
+    override suspend fun saveWorkspace(note: Note, blocks: List<com.bookverse.contacts.data.notes.WorkspaceBlock>, reminderData: ReminderData?): Long = unexpectedWrite()
+    override suspend fun deleteWorkspaceAudio(fileNames: List<String>) = unexpectedWrite()
+    override suspend fun pruneOrphanWorkspaceAudio() = Unit
 }
 
 internal class GlassPasswordStore : PasswordStore {

@@ -236,4 +236,39 @@
     <string name="note_image_import_error">Some images could not be added</string>
     <string name="notes_search_all_folders">Results from all folders</string>
     <string name="notes_search_in_folder">Folder: %1$s</string>
+    <string name="workspace">Canvas</string>
+    <plurals name="workspace_image_count">
+        <item quantity="one">%d picture</item>
+        <item quantity="other">%d pictures</item>
+    </plurals>
+    <plurals name="workspace_audio_count">
+        <item quantity="one">%d audio clip</item>
+        <item quantity="other">%d audio clips</item>
+    </plurals>
+    <string name="workspace_text_hint">Start writing…</string>
+    <string name="workspace_todo_hint">To-do</string>
+    <string name="workspace_add_title">Add to canvas</string>
+    <string name="workspace_add_photos">Photos</string>
+    <string name="workspace_add_audio">Voice note</string>
+    <string name="workspace_reminder_limit">This canvas already has a reminder</string>
+    <string name="workspace_format">Text format</string>
+    <string name="workspace_add_todo_action">Add to-do</string>
+    <string name="workspace_record_action">Record voice note</string>
+    <string name="workspace_add_action">Add content</string>
+    <string name="workspace_heading_level">Heading %1$d</string>
+    <string name="workspace_open_image">Open image</string>
+    <string name="workspace_block_options">Block options</string>
+    <string name="workspace_block_removed">Block removed</string>
+    <string name="workspace_undo">Undo</string>
+    <string name="workspace_move_up">Move up</string>
+    <string name="workspace_move_down">Move down</string>
+    <string name="workspace_insert_text_below">Insert text below</string>
+    <string name="workspace_remove_block">Remove</string>
+    <string name="workspace_new_title">New canvas</string>
+    <string name="workspace_audio_position">Playback position</string>
+    <string name="workspace_recording_discard">Discard recording</string>
+    <string name="workspace_reminder_message_hint">What should we remind you about?</string>
+    <string name="workspace_reminder_empty_message">Write what you want to be reminded about.</string>
+    <string name="workspace_reminder_remove">Remove reminder</string>
+    <string name="workspace_reminder_edit">Edit reminder</string>
 </resources>

@@ -220,6 +220,49 @@ class AppDatabaseMigrationTest {
     }
 
     @Test
+    fun migrate32To33PreservesNotesAndCreatesWorkspaceBlocks() {
+        migrationHelper.createDatabase(WORKSPACE_SCHEMA_DB, 32).use { database ->
+            database.execSQL(
+                """
+                INSERT INTO notes
+                    (id, title, content, timestamp, isChecklist, isReminder, isRecording, folderId)
+                VALUES
+                    (701, 'plain', '<p>body</p>', 1234, 0, 0, 0, NULL),
+                    (702, 'pay rent', '', 1234, 0, 1, 0, NULL)
+                """.trimIndent(),
+            )
+            database.execSQL(
+                """
+                INSERT INTO reminder_data
+                    (id, noteId, date, interval, message, creationDate, type, advanceNotificationMinutes)
+                VALUES
+                    (703, 702, 5000, 0, 'rent', 1000, 'SINGLE_EVENT', 10)
+                """.trimIndent(),
+            )
+        }
+
+        migrationHelper.runMigrationsAndValidate(WORKSPACE_SCHEMA_DB, 33, true).use { database ->
+            database.query(
+                "SELECT title, content, isReminder, isWorkspace FROM notes ORDER BY id",
+            ).use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("plain", cursor.getString(0))
+                assertEquals("<p>body</p>", cursor.getString(1))
+                assertEquals(0, cursor.getInt(3))
+                assertTrue(cursor.moveToNext())
+                assertEquals("pay rent", cursor.getString(0))
+                assertEquals(1, cursor.getInt(2))
+                assertEquals(0, cursor.getInt(3))
+            }
+            assertRowExists(database, "reminder_data", 703)
+            database.query("SELECT COUNT(*) FROM workspace_blocks").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(0, cursor.getInt(0))
+            }
+        }
+    }
+
+    @Test
     fun migrateEveryLegacySchema2Through7To29PreservesAvailableUserData() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         for (version in 2..7) {
@@ -506,6 +549,7 @@ class AppDatabaseMigrationTest {
         const val PASSWORD_SCHEMA_DB = "password-folders-migration"
         const val CONTACT_BIN_SCHEMA_DB = "contact-recycle-bin-migration"
         const val VAULT_NOTES_SCHEMA_DB = "vault-notes-migration"
+        const val WORKSPACE_SCHEMA_DB = "workspace-migration"
         const val LEGACY_NOTE_ID = 501L
         const val LEGACY_CHECKLIST_ID = 502L
         const val LEGACY_RECENT_ID = 503L

@@ -1,5 +1,7 @@
 package com.bookverse.contacts.ui.screens.expenses
 
+import com.bookverse.contacts.ui.components.IconSegmentedRow
+import com.bookverse.contacts.ui.components.IconSegment
 import com.bookverse.contacts.ui.utils.rememberHapticClick
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -42,9 +44,6 @@ import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -722,28 +721,22 @@ private fun CategoryDialog(
                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
                 )
                 val types = ExpenseType.entries
-                SingleChoiceSegmentedButtonRow {
-                    types.forEachIndexed { index, type ->
-                        SegmentedButton(
-                            selected = selectedType == type,
-                            onClick = { selectedType = type },
-                            shape = SegmentedButtonDefaults.itemShape(index, types.size),
-                            colors = SegmentedButtonDefaults.colors(
-                                activeContainerColor = accentColor,
-                                activeContentColor = accentContentColor,
-                                inactiveContainerColor = MaterialTheme.colorScheme.surface,
-                                inactiveContentColor = MaterialTheme.colorScheme.onSurface
-                            )
-                        ) {
-                            Text(
-                                text = stringResourceSafe(
-                                    if (type == ExpenseType.INCOME) R.string.expense_category_type_income
-                                    else R.string.expense_category_type_expense
-                                )
-                            )
-                        }
-                    }
-                }
+                IconSegmentedRow(
+                    segments = types.map { type ->
+                        IconSegment(
+                            label = stringResourceSafe(
+                                if (type == ExpenseType.INCOME) {
+                                    R.string.expense_category_type_income
+                                } else {
+                                    R.string.expense_category_type_expense
+                                },
+                            ),
+                            icon = type.icon(),
+                        )
+                    },
+                    selectedIndex = types.indexOf(selectedType),
+                    onSelected = { selectedType = types[it] },
+                )
                 Text(
                     text = stringResourceSafe(R.string.expense_category_color_label),
                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)

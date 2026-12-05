@@ -71,9 +71,12 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookverse.contacts.data.notes.ChecklistItem
 import com.bookverse.contacts.data.notes.NOTE_FOLDER_FILTER_ALL
+import androidx.compose.material.icons.filled.SpaceDashboard
 import com.bookverse.contacts.data.notes.Note
+import com.bookverse.contacts.ui.screens.notes.workspace.workspaceListSummary
 import com.bookverse.contacts.integration.NotesViewModelFactory
 import com.bookverse.contacts.data.notes.NoteFolder
+import com.bookverse.contacts.data.notes.notePreview
 import com.bookverse.contacts.data.notes.NoteTag
 import com.bookverse.contacts.data.notes.RecordingData
 import com.bookverse.contacts.data.notes.ReminderData
@@ -140,6 +143,7 @@ fun NoteListScreen(
     val noteFolders by notesViewModel.noteFolders.collectAsStateWithLifecycle()
     val checklistsByNoteId by notesViewModel.checklistsByNoteId.collectAsStateWithLifecycle()
     val remindersByNoteId by notesViewModel.remindersByNoteId.collectAsStateWithLifecycle()
+    val workspaceBlocksByNoteId by notesViewModel.workspaceBlocksByNoteId.collectAsStateWithLifecycle()
     val recordingsByNoteId by notesViewModel.recordingsByNoteId.collectAsStateWithLifecycle()
     val noteTags by notesViewModel.noteTags.collectAsStateWithLifecycle()
     val tagIdsByNoteId by notesViewModel.tagIdsByNoteId.collectAsStateWithLifecycle()
@@ -307,10 +311,10 @@ fun NoteListScreen(
     val passwordManagerEnabled by appSettingsViewModel.passwordManagerEnabled.collectAsStateWithLifecycle()
 
     val hasExportableNotes by remember(notes) {
-        derivedStateOf { notes.any { !it.isReminder && !it.isRecording } }
+        derivedStateOf { notes.any { it.isWorkspace || (!it.isReminder && !it.isRecording) } }
     }
     val requiresAuthForExport by remember(notes) {
-        derivedStateOf { notes.any { it.isLocked && !it.isReminder && !it.isRecording } }
+        derivedStateOf { notes.any { it.isLocked && (it.isWorkspace || (!it.isReminder && !it.isRecording)) } }
     }
 
     fun openExportPicker() {
@@ -397,6 +401,7 @@ fun NoteListScreen(
     }
 
     fun lockPromptRes(note: Note): Int = when {
+        note.isWorkspace -> R.string.note_lock_open_prompt_note
         note.isReminder -> R.string.note_lock_open_prompt_reminder
         note.isRecording -> R.string.note_lock_open_prompt_recording
         note.isChecklist -> R.string.note_lock_open_prompt_checklist
@@ -404,6 +409,7 @@ fun NoteListScreen(
     }
 
     fun lockMessageRes(note: Note, shouldLock: Boolean): Int = when {
+        note.isWorkspace -> if (shouldLock) R.string.note_lock_enabled_note else R.string.note_lock_disabled_note
         note.isReminder -> if (shouldLock) R.string.note_lock_enabled_reminder else R.string.note_lock_disabled_reminder
         note.isRecording -> if (shouldLock) R.string.note_lock_enabled_recording else R.string.note_lock_disabled_recording
         note.isChecklist -> if (shouldLock) R.string.note_lock_enabled_checklist else R.string.note_lock_disabled_checklist
@@ -653,8 +659,8 @@ fun NoteListScreen(
                         },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        accentColor = accentColor
+                            .padding(vertical = 8.dp),
+                        notes = notes,
                     )
                 }
                 TagFilterBar(
@@ -684,6 +690,8 @@ fun NoteListScreen(
                     label = stringResource(R.string.reminder), icon = Icons.Default.Notifications
                 ) {
                     onCreateNoteClick("reminder")
+                }, FloatingOptionItem(label = stringResource(R.string.workspace), icon = Icons.Default.SpaceDashboard) {
+                    onCreateNoteClick("workspace")
                 })
             FloatingOptions(
                 state = floatingOptionsState,
@@ -818,12 +826,14 @@ fun NoteListScreen(
                                 val reminderData = remindersByNoteId[note.id]
                                 val recordingData = recordingsByNoteId[note.id]
                                 val icon = when {
+                                    note.isWorkspace -> Icons.Default.SpaceDashboard
                                     note.isChecklist -> Icons.Default.Checklist
                                     note.isReminder -> Icons.Default.Notifications
                                     note.isRecording -> Lucide.Mic
                                     else -> Lucide.NotebookPen
                                 }
                                 val detailSubtitle = when {
+                                    note.isWorkspace -> workspaceListSummary(workspaceBlocksByNoteId[note.id].orEmpty())
                                     note.isChecklist && checklist.isNotEmpty() -> {
                                         val completedCount = checklist.count { it.isChecked }
                                         val totalCount = checklist.size
@@ -878,12 +888,7 @@ fun NoteListScreen(
                                         )
                                     }
 
-                                    else -> null
-                                }
-
-                                val lockBadge = when {
-                                    !note.isLocked -> null
-                                    else -> stringResource(R.string.note_locked_badge)
+                                    else -> if (note.isLocked) null else remember(note.title, note.content) { notePreview(note.title, note.content) }
                                 }
 
                                 val folderLabel = if (globalSearchActive) {
@@ -895,11 +900,12 @@ fun NoteListScreen(
                                 }
 
                                 val subtitle = listOfNotNull(
-                                    folderLabel, detailSubtitle, lockBadge
+                                    folderLabel, detailSubtitle
                                 ).takeIf { it.isNotEmpty() }?.joinToString(" • ")
 
                                 val openNoteAction: () -> Unit = {
                                     when {
+                                        note.isWorkspace -> onEditNoteClick(note, emptyList(), "workspace")
                                         note.isReminder -> onEditReminderClick(note, reminderData)
                                         note.isRecording -> onEditRecordingClick(
                                             note, recordingData
@@ -935,6 +941,7 @@ fun NoteListScreen(
                                             coroutineScope.launch {
                                                 val result = runCatching {
                                                     when {
+                                                        note.isWorkspace -> notesViewModel.shareWorkspace(note, shareNoteLauncher)
                                                         note.isReminder -> {
                                                             val data = reminderData
                                                                 ?: notesViewModel.getReminderDataForNote(
@@ -997,6 +1004,7 @@ fun NoteListScreen(
                                             coroutineScope.launch {
                                                 val payloadResult = runCatching {
                                                     when {
+                                                        note.isWorkspace -> notesViewModel.buildWorkspacePayload(note)
                                                         note.isReminder -> {
                                                             val data = reminderData
                                                                 ?: notesViewModel.getReminderDataForNote(
@@ -1084,9 +1092,9 @@ fun NoteListScreen(
                                     listDensity = listDensity,
                                     timestamp = note.timestamp,
                                     subtitle = subtitle,
-                                    isReminder = note.isReminder,
-                                    isNormalNote = !note.isChecklist && !note.isReminder && !note.isRecording,
-                                    onTransformToAudio = if (!note.isChecklist && !note.isReminder && !note.isRecording && onTransformToAudio != null) {
+                                    isReminder = note.isReminder && !note.isWorkspace,
+                                    isNormalNote = !note.isWorkspace && !note.isChecklist && !note.isReminder && !note.isRecording,
+                                    onTransformToAudio = if (!note.isWorkspace && !note.isChecklist && !note.isReminder && !note.isRecording && onTransformToAudio != null) {
                                         {
                                             val performTransform = {
                                                 val plainText = android.text.Html.fromHtml(
@@ -1175,7 +1183,8 @@ fun NoteListScreen(
                 stringResource(R.string.note),
                 stringResource(R.string.checklist),
                 stringResource(R.string.recording),
-                stringResource(R.string.reminder)
+                stringResource(R.string.reminder),
+                stringResource(R.string.workspace),
             )
             OptionsDialog(
                 title = stringResource(R.string.what_type_note),
@@ -1186,6 +1195,7 @@ fun NoteListScreen(
                         1 -> onCreateNoteClick("checklist")
                         2 -> onCreateNoteClick("recording")
                         3 -> onCreateNoteClick("reminder")
+                        4 -> onCreateNoteClick("workspace")
                     }
                     showCreateOptionsDialog = false
                 },
@@ -1317,6 +1327,7 @@ fun NoteListScreen(
         if (showDeleteDialog && noteToDelete != null) {
             DiagnosticLog.debug(DiagnosticEvent.NOTE_DELETE_DIALOG_OPENED)
             val message = when {
+                noteToDelete!!.isWorkspace -> stringResource(R.string.note_deleted)
                 noteToDelete!!.isChecklist -> stringResource(R.string.checklist_deleted)
                 noteToDelete!!.isReminder -> stringResource(R.string.reminder_deleted)
                 noteToDelete!!.isRecording -> stringResource(R.string.recording_deleted)

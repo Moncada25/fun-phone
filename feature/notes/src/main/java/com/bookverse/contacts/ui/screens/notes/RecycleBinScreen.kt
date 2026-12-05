@@ -46,7 +46,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookverse.contacts.data.notes.ChecklistItem
+import androidx.compose.material.icons.filled.SpaceDashboard
 import com.bookverse.contacts.data.notes.Note
+import com.bookverse.contacts.data.notes.NoteKind
+import com.bookverse.contacts.data.notes.WorkspaceBlock
+import com.bookverse.contacts.data.notes.kind
+import com.bookverse.contacts.ui.screens.notes.workspace.workspaceListSummary
 import com.bookverse.contacts.integration.NotesViewModelFactory
 import com.bookverse.contacts.data.notes.RecordingData
 import com.bookverse.contacts.data.notes.ReminderData
@@ -87,6 +92,7 @@ fun RecycleBinScreen(
     var noteToDeletePermanently by remember { mutableStateOf<Note?>(null) }
 
     fun deletedPermanentlyMessageRes(note: Note): Int = when {
+        note.isWorkspace -> R.string.note_permanently_deleted
         note.isReminder -> R.string.reminder_permanently_deleted
         note.isRecording -> R.string.recording_permanently_deleted
         note.isChecklist -> R.string.checklist_permanently_deleted
@@ -167,18 +173,23 @@ fun RecycleBinScreen(
                         var checklist by remember { mutableStateOf(emptyList<ChecklistItem>()) }
                         var reminderData by remember { mutableStateOf<ReminderData?>(null) }
                         var recordingData by remember { mutableStateOf<RecordingData?>(null) }
+                        var workspaceBlocks by remember { mutableStateOf(emptyList<WorkspaceBlock>()) }
 
                         LaunchedEffect(note.id) {
                             checklist = notesViewModel.getChecklistForNote(note.id)
-                            if (note.isReminder) {
+                            if (note.isReminder && !note.isWorkspace) {
                                 reminderData = notesViewModel.getReminderDataForNote(note.id)
                             }
                             if (note.isRecording) {
                                 recordingData = notesViewModel.getRecordingDataForNote(note.id)
                             }
+                            if (note.isWorkspace) {
+                                workspaceBlocks = notesViewModel.getWorkspaceBlocks(note.id)
+                            }
                         }
 
                         val icon = when {
+                            note.isWorkspace -> Icons.Default.SpaceDashboard
                             note.isChecklist -> Icons.Default.Checklist
                             note.isReminder -> Icons.Default.Notifications
                             note.isRecording -> Lucide.Mic
@@ -186,6 +197,7 @@ fun RecycleBinScreen(
                         }
 
                         val detailSubtitle = when {
+                            note.isWorkspace -> workspaceListSummary(workspaceBlocks)
                             note.isChecklist && checklist.isNotEmpty() -> {
                                 val completedCount = checklist.count { it.isChecked }
                                 val totalCount = checklist.size
@@ -232,15 +244,7 @@ fun RecycleBinScreen(
                             else -> null
                         }
 
-                        val lockBadge = when {
-                            !note.isLocked -> null
-                            else -> stringResource(R.string.note_locked_badge)
-                        }
-
-                        val subtitle = listOfNotNull(
-                            lockBadge,
-                            detailSubtitle
-                        ).takeIf { it.isNotEmpty() }?.joinToString(" • ")
+                        val subtitle = detailSubtitle
 
                         NoteItem(
                             icon = icon,
@@ -278,6 +282,7 @@ fun RecycleBinScreen(
 
         if (showRestoreDialog && noteToRestore != null) {
             val message = when {
+                noteToRestore!!.isWorkspace -> stringResource(R.string.note_restored)
                 noteToRestore!!.isChecklist -> stringResource(R.string.checklist_restored)
                 noteToRestore!!.isReminder -> stringResource(R.string.reminder_restored)
                 noteToRestore!!.isRecording -> stringResource(R.string.recording_restored)
@@ -350,24 +355,27 @@ fun RecycleBinScreen(
                 NoteTypeCount(
                     icon = Lucide.NotebookPen,
                     label = stringResource(R.string.note),
-                    count = deletedNotes.count {
-                        !it.isChecklist && !it.isReminder && !it.isRecording
-                    },
+                    count = deletedNotes.count { it.kind == NoteKind.TEXT },
                 ),
                 NoteTypeCount(
                     icon = Icons.Default.Checklist,
                     label = stringResource(R.string.checklist),
-                    count = deletedNotes.count { it.isChecklist },
+                    count = deletedNotes.count { it.kind == NoteKind.CHECKLIST },
                 ),
                 NoteTypeCount(
                     icon = Icons.Default.Notifications,
                     label = stringResource(R.string.reminder),
-                    count = deletedNotes.count { it.isReminder },
+                    count = deletedNotes.count { it.kind == NoteKind.REMINDER },
                 ),
                 NoteTypeCount(
                     icon = Lucide.Mic,
                     label = stringResource(R.string.recording),
-                    count = deletedNotes.count { it.isRecording },
+                    count = deletedNotes.count { it.kind == NoteKind.RECORDING },
+                ),
+                NoteTypeCount(
+                    icon = Icons.Default.SpaceDashboard,
+                    label = stringResource(R.string.workspace),
+                    count = deletedNotes.count { it.kind == NoteKind.WORKSPACE },
                 ),
             ),
             accentColor = accentColor,

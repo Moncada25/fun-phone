@@ -548,3 +548,70 @@ medidas) y las acciones de selección son filas `DetailRow` con título y valor.
 - Pomodoro usa un anillo fino (`primary` sobre `outlineVariant`) con cifras tabulares, un indicador
   del ciclo hasta el descanso largo, métricas separadas por un divisor y controles circulares con
   etiqueta visible: Pausar/Reanudar en `primary` y Reiniciar/Saltar en superficie neutra.
+
+## Contrato de listas con carpetas — 2026-12-05
+
+Las listas de notas y de contraseñas comparten carpetas y filas:
+
+- Las carpetas son pestañas tipo píldora en una fila desplazable (`FolderFilterRow` de `:core:ui`):
+  punto con el color de la carpeta (o icono de bandeja para "sin carpeta"), nombre y conteo. La
+  seleccionada usa `primaryContainer`/`onPrimaryContainer`; el resto, superficie neutra. Cada
+  pestaña mide 48 dp de alto, expone `Role.Tab` y la fila se desplaza sola hasta la seleccionada.
+- Cada fila es una card con `AppChrome.groupCorner`: avatar en `primaryContainer`, título
+  `titleMedium` de una línea y una segunda línea `bodyMedium` en `onSurfaceVariant` que empieza por
+  la fecha corta (`shortDateLabel`: hora si es hoy, día y mes este año, con año si no). En notas le
+  sigue un extracto del contenido o el detalle del tipo; una nota bloqueada muestra un candado y
+  nunca su contenido. En contraseñas le sigue la fortaleza con su color semántico.
+- Las acciones de fila (copiar, más opciones) miden 48 dp y usan `onSurfaceVariant`.
+
+## Contrato del selector segmentado — 2026-12-05
+
+Los selectores de dos o tres opciones excluyentes de Gastos y Herramientas de voz usan
+`IconSegmentedRow` de `:core:designsystem`: cada segmento lleva icono y etiqueta, el seleccionado
+usa `primaryContainer`/`onPrimaryContainer` y el resto superficie neutra. No muestra el check de
+Material: el color y la transición bastan, y el estado seleccionado sigue expuesto a accesibilidad.
+No crear `SegmentedButton` sueltos ni colorearlos con la semilla de acento.
+
+## Contrato Lienzo — 2026-12-05
+
+Lienzo (Canvas en inglés; `Workspace` en el código) es un tipo de nota adicional: un documento
+vertical de bloques (texto enriquecido, to-do, imagen, audio y un único recordatorio). Vive en
+`ui/screens/notes/workspace/` de `:feature:notes`.
+
+Los editores de nota, checklist, recordatorio y grabación comparten su lenguaje visual:
+
+- El título es `NoteTitle`: texto `headlineSmall` sin contenedor, alineado al inicio, con
+  placeholder en `onSurfaceVariant`.
+- La nota de texto escribe sobre `background` sin caja ni subrayado; el formato vive en
+  `NoteFormatBar`, una barra flotante inferior desplazable con la misma superficie que la de
+  Lienzo y estados activos en `primaryContainer`.
+- El checklist usa `NoteRoundCheckbox` (el mismo control circular que los to-dos de Lienzo), una
+  barra de progreso bajo el título y acciones de fila en `onSurfaceVariant`.
+- Las opciones excluyentes del recordatorio (intervalo, repetición, aviso anticipado) son
+  `FilterChip` de 48 dp en un `FlowRow`, no listas de radio. Fecha y hora son botones tonales que
+  muestran el valor elegido.
+- La grabación muestra el tiempo en `displayMedium` tabular; grabar es la acción `primary`
+  (`error` mientras graba), reproducir usa `primaryContainer` y borrar `errorContainer`.
+
+- El lienzo es `background` plano; el texto y los to-dos no llevan card. Imagen, audio y
+  recordatorio son cards `surfaceContainer` con `AppChrome.groupCorner`, separadas por 12 dp, cada
+  una con su botón de opciones de 48 dp. Play/pausa y el icono del recordatorio usan
+  `primaryContainer`; el resto es neutro.
+- Las acciones viven en una barra flotante centrada sobre el teclado: formato, to-do, grabar y
+  añadir. Formato despliega encima una segunda píldora (negrita, cursiva, subrayado, H1–H3, lista)
+  que solo se habilita con un bloque de texto enfocado; los botones activos usan
+  `primaryContainer`. Al grabar, la barra se transforma en descartar, tiempo con punto `error`
+  pulsante y confirmar. En Moderno la barra es `LiquidGlassSurface`; como el editor es contenido
+  protegible, usa el fallback sólido (sin backdrop), igual que el resto de editores de notas. En
+  Minimal y Retro es un `Surface` `surfaceContainerHigh`.
+- Un bloque nuevo se inserta debajo del bloque enfocado; nunca parte el texto en el cursor. Dos
+  textos adyacentes se fusionan y siempre queda un texto al final.
+- Reordenar: pulsación larga sobre una card (o sobre el círculo de un to-do) la levanta (escala
+  1.03, sombra 8 dp, háptico) y la arrastra con auto-scroll; al soltar asienta con spring. Las
+  mismas acciones (subir, bajar, quitar) existen en el menú del bloque y como acciones
+  personalizadas de accesibilidad. Quitar muestra un snackbar con Deshacer.
+- Las transiciones (barra, play/pausa, levantar) usan `LocalAnimationSpeed` con tope de 260 ms;
+  los elementos de lista usan `animateItem()`.
+- Añadir abre una sheet `ButtonSheetScaffold` con tiles; el recordatorio se edita en una sheet con
+  mensaje, fecha, hora, repetición y aviso previo, y reutiliza los diálogos de permisos de
+  recordatorios. La notificación de un Lienzo muestra solo el mensaje del recordatorio.

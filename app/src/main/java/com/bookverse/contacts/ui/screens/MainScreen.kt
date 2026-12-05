@@ -213,6 +213,10 @@ fun MainScreen(
         widgetNoteScope.launch {
             val noteId = note.id
             when {
+                note.isWorkspace -> {
+                    editNoteData = note to emptyList()
+                    navigationViewModel.openSecondary(SecondaryScreen.WORKSPACE)
+                }
                 note.isReminder -> {
                     val reminderData = withContext(Dispatchers.IO) {
                         notesViewModel.getReminderDataForNote(noteId)
@@ -243,7 +247,7 @@ fun MainScreen(
     }
 
     val awaitingEditorReference = editorNoteId != null && when (secondaryScreen) {
-        SecondaryScreen.NOTE, SecondaryScreen.CHECKLIST -> editNoteData == null
+        SecondaryScreen.NOTE, SecondaryScreen.CHECKLIST, SecondaryScreen.WORKSPACE -> editNoteData == null
         SecondaryScreen.REMINDER -> editReminderData == null
         SecondaryScreen.RECORDING -> editRecordingData == null
         else -> false
@@ -266,6 +270,10 @@ fun MainScreen(
             return@LaunchedEffect
         }
         when {
+            note.isWorkspace -> {
+                editNoteData = note to emptyList()
+                navigationViewModel.openSecondary(SecondaryScreen.WORKSPACE)
+            }
             note.isReminder -> {
                 val reminderData = withContext(Dispatchers.IO) {
                     notesViewModel.getReminderDataForNote(noteId)

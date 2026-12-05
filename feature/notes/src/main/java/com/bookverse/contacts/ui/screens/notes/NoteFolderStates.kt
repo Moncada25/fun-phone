@@ -12,11 +12,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.NoteAdd
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import com.bookverse.contacts.data.notes.Note
+import com.bookverse.contacts.ui.components.folders.FolderFilterRow
+import com.bookverse.contacts.ui.components.folders.FolderUiModel
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,8 +32,6 @@ import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.data.notes.NOTE_FOLDER_FILTER_ALL
 import com.bookverse.contacts.data.notes.NoteFolder
 import com.bookverse.contacts.feature.notes.R
-import com.bookverse.contacts.ui.components.folders.FolderFilterRow
-import com.bookverse.contacts.ui.components.folders.FolderUiModel
 
 internal data class NoteFolderFilterState(
     val options: List<NoteFolder?>,
@@ -51,14 +53,13 @@ internal fun buildNoteFolderFilterState(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun NoteFolderFilterRow(
     folders: List<NoteFolder>,
     selectedFolderId: Long,
     onFolderSelected: (Long) -> Unit,
+    notes: List<Note>,
     modifier: Modifier = Modifier,
-    accentColor: Color,
 ) {
     FolderFilterRow(
         folders = folders.map { folder ->
@@ -68,8 +69,8 @@ internal fun NoteFolderFilterRow(
         unfiledId = NOTE_FOLDER_FILTER_ALL,
         unfiledLabel = stringResource(R.string.note_folders_filter_all),
         onFolderSelected = onFolderSelected,
+        counts = remember(notes) { notes.groupingBy { it.folderId }.eachCount() },
         modifier = modifier,
-        accentColor = accentColor,
     )
 }
 

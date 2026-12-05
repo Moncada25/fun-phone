@@ -2,7 +2,6 @@ package com.bookverse.contacts.ui.components.folders
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -25,17 +23,28 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.contentColorFor
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material.icons.filled.Inbox
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.semantics.Role
+import com.bookverse.contacts.settings.AnimationSpeed.Companion.LocalAnimationSpeed
+import com.bookverse.contacts.ui.theme.AppChrome
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -86,7 +95,6 @@ fun Color.toFolderColorHex(): String {
     return String.format("#%02X%02X%02X", redValue, greenValue, blueValue)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FolderFilterRow(
     folders: List<FolderUiModel>,
@@ -94,39 +102,93 @@ fun FolderFilterRow(
     unfiledId: Long,
     unfiledLabel: String,
     onFolderSelected: (Long) -> Unit,
-    accentColor: Color,
+    counts: Map<Long?, Int>,
     modifier: Modifier = Modifier,
 ) {
     val options = remember(folders) { folders + null }
     val selectedIndex = options.indexOfFirst { option ->
         (option == null && selectedFolderId == unfiledId) || option?.id == selectedFolderId
     }.takeIf { it >= 0 } ?: 0
-    SingleChoiceSegmentedButtonRow(
-        modifier = modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState()),
+    val listState = rememberLazyListState()
+    LaunchedEffect(selectedIndex) {
+        listState.animateScrollToItem(selectedIndex)
+    }
+    LazyRow(
+        modifier = modifier.selectableGroup(),
+        state = listState,
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        options.forEachIndexed { index, folder ->
-            val activeColor = folder?.colorHex?.let { parseFolderColor(it, accentColor) } ?: accentColor
-            SegmentedButton(
+        itemsIndexed(options, key = { _, folder -> folder?.id ?: unfiledId }) { index, folder ->
+            FolderTab(
+                name = folder?.name ?: unfiledLabel,
+                count = counts[folder?.id] ?: 0,
+                color = folder?.let { parseFolderColor(it.colorHex, MaterialTheme.colorScheme.primary) },
                 selected = index == selectedIndex,
                 onClick = { onFolderSelected(folder?.id ?: unfiledId) },
-                shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                colors = SegmentedButtonDefaults.colors(
-                    activeContainerColor = activeColor,
-                    activeContentColor = contentColorFor(activeColor),
-                    inactiveContainerColor = MaterialTheme.colorScheme.surface,
-                    inactiveContentColor = MaterialTheme.colorScheme.onSurface,
-                ),
-            ) {
-                Text(
-                    text = folder?.name ?: unfiledLabel,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    softWrap = false,
-                    style = MaterialTheme.typography.labelLarge,
+            )
+        }
+    }
+}
+
+@Composable
+private fun FolderTab(
+    name: String,
+    count: Int,
+    color: Color?,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val duration = LocalAnimationSpeed.current.durationMs.coerceAtMost(220)
+    val container by animateColorAsState(
+        if (selected) scheme.primaryContainer else scheme.surface,
+        tween(duration),
+        label = "Folder tab container",
+    )
+    val content by animateColorAsState(
+        if (selected) scheme.onPrimaryContainer else scheme.onSurface,
+        tween(duration),
+        label = "Folder tab content",
+    )
+    Surface(
+        modifier = Modifier
+            .heightIn(min = AppChrome.touchTarget)
+            .widthIn(max = 220.dp)
+            .clip(CircleShape)
+            .selectable(selected = selected, role = Role.Tab, onClick = onClick),
+        shape = CircleShape,
+        color = container,
+        contentColor = content,
+        shadowElevation = if (selected) 0.dp else 1.dp,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (color != null) {
+                Box(Modifier.size(10.dp).background(color, CircleShape))
+            } else {
+                Icon(
+                    imageVector = Icons.Default.Inbox,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
                 )
             }
+            Text(
+                text = name,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            Text(
+                text = count.toString(),
+                style = MaterialTheme.typography.labelMedium,
+                color = if (selected) content else scheme.onSurfaceVariant,
+            )
         }
     }
 }

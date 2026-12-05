@@ -121,6 +121,7 @@ repository/data boundaries across feature and core Gradle modules.
 - **NR-003**: Audio recordings per note captured in `RecordingData`, with playback, rename, delete, and share flows.
 - **NR-004**: Import/export pipelines using `NotesBackupUtils` (HTML, JSON, or ZIP, including folders and tags) with share intents and validation of unsupported formats.
 - **NR-005**: Provide locking/unlock-all controls that respect biometric or PIN requirements configured in settings.
+- **NR-007**: Canvas notes (`Workspace` in code) combine rich text, to-dos, images, voice clips and one reminder as ordered blocks in a single document, with a floating format/insert bar, drag reordering, and full-backup support for their audio and reminder. The other note types are unchanged.
 - **NR-006**: Keep deleted notes in a recycle bin and offer a Quick Settings tile and widget for fast note capture.
 
 ### 3.3 Password Vault (PV)
@@ -329,7 +330,7 @@ repository/data boundaries across feature and core Gradle modules.
 - **CachedContactEntity / DeletedContactEntity / ContactUsageStats**: Room entities for offline copies, the contact recycle bin and local usage ordering.
 - **ContactTag / ContactTagCrossRef / IgnoredDuplicatePair**: tags and dismissed duplicate pairs.
 - **RecentOperation**: Room history entries for call/operation timeline.
-- **Note / ChecklistItem / ReminderData / RecordingData / NoteFolder / NoteTag / NoteTagCrossRef / NoteImage**: Room entities for the notes domain.
+- **Note / ChecklistItem / ReminderData / RecordingData / NoteFolder / NoteTag / NoteTagCrossRef / NoteImage / WorkspaceBlock**: Room entities for the notes domain.
 - **PasswordEntity / PasswordFolder**: Encrypted credentials, folders, timestamps, optional notes.
 - **ExpenseCategoryEntity / ExpenseTransactionEntity / ExpenseBudgetEntity**: Room entities for expenses.
 - **QRHistoryEntity**: local QR history.

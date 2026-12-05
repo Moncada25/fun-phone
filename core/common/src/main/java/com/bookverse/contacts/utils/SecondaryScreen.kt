@@ -28,6 +28,7 @@ enum class SecondaryScreen {
     CHECKLIST,
     REMINDER,
     RECORDING,
+    WORKSPACE,
     RECYCLE_BIN,
     ADD_CONTACT,
     UPDATE_CONTACT,

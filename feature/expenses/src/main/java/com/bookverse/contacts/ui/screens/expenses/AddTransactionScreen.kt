@@ -1,5 +1,7 @@
 package com.bookverse.contacts.ui.screens.expenses
 
+import com.bookverse.contacts.ui.components.IconSegmentedRow
+import com.bookverse.contacts.ui.components.IconSegment
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -24,9 +26,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
@@ -243,31 +242,11 @@ fun AddTransactionScreen(
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         val entries = ExpenseType.entries
-                        val segmentedColors = SegmentedButtonDefaults.colors(
-                            activeContainerColor = accentColor,
-                            activeContentColor = accentContentColor,
-                            inactiveContainerColor = MaterialTheme.colorScheme.surface,
-                            inactiveContentColor = MaterialTheme.colorScheme.onSurface,
+                        IconSegmentedRow(
+                            segments = entries.map { IconSegment(stringResource(it.labelRes()), it.icon()) },
+                            selectedIndex = entries.indexOf(type),
+                            onSelected = { type = entries[it] },
                         )
-                        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                            entries.forEachIndexed { index, entry ->
-                                SegmentedButton(
-                                    selected = type == entry,
-                                    onClick = { type = entry },
-                                    shape = SegmentedButtonDefaults.itemShape(index, entries.size),
-                                    colors = segmentedColors,
-                                    label = {
-                                        Text(
-                                            text = if (entry == ExpenseType.INCOME) {
-                                                stringResource(R.string.expense_type_income)
-                                            } else {
-                                                stringResource(R.string.expense_type_expense)
-                                            },
-                                        )
-                                    },
-                                )
-                            }
-                        }
 
                         if (filteredCategories.isEmpty()) {
                             Surface(

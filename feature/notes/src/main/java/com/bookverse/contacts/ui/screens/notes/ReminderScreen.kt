@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -34,8 +33,6 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.Update
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -43,11 +40,15 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.RadioButtonDefaults
 import com.bookverse.contacts.feature.notes.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.foundation.layout.FlowRow
+import com.bookverse.contacts.ui.theme.AppChrome
+import com.bookverse.contacts.ui.screens.notes.workspace.advanceLabel
+import java.text.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -153,6 +154,10 @@ fun ReminderScreen(
         "EEEE, dd MMMM yyyy - hh:mm a",
         LocaleController.effectiveLocale(LocalContext.current),
     )
+
+    val pickerLocale = LocaleController.effectiveLocale(LocalContext.current)
+    val dayFormatter = remember(pickerLocale) { SimpleDateFormat("EEE, d MMM yyyy", pickerLocale) }
+    val timeFormatter = remember(pickerLocale) { DateFormat.getTimeInstance(DateFormat.SHORT, pickerLocale) }
 
     var reminderType by remember {
         mutableStateOf(
@@ -505,12 +510,10 @@ fun ReminderScreen(
                         value = title,
                         onValueChange = { title = it },
                         modifier = Modifier.focusRequester(focusRequester),
-                        accentColor = accentColor
                     )
                 } else {
                     NoteTitle(
                         value = title,
-                        accentColor = accentColor,
                         editable = false
                     )
                 }
@@ -534,15 +537,7 @@ fun ReminderScreen(
                     } else null
                 val advanceText =
                     if (stableReminderData != null && stableReminderData!!.type == ReminderType.SINGLE_EVENT) {
-                        when (stableReminderData!!.advanceNotificationMinutes) {
-                            0 -> stringResource(R.string.no_advance_notification)
-                            5 -> "5 min antes"
-                            10 -> "10 min antes"
-                            15 -> "15 min antes"
-                            30 -> "30 min antes"
-                            60 -> "1 hora antes"
-                            else -> "${stableReminderData!!.advanceNotificationMinutes} min antes"
-                        }
+                        advanceLabel(stableReminderData!!.advanceNotificationMinutes)
                     } else null
                 val creationText = stableReminderData?.let {
                     dateFormatter.format(Date(it.creationDate))
@@ -647,9 +642,15 @@ fun ReminderScreen(
                     Card(
                         onClick = { reminderType = ReminderType.PERIODIC },
                         modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(AppChrome.groupCorner),
                         colors = CardDefaults.cardColors(
+                            contentColor = if (reminderType == ReminderType.PERIODIC) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
                             containerColor = if (reminderType == ReminderType.PERIODIC)
-                                accentColor.copy(alpha = 0.2f)
+                                MaterialTheme.colorScheme.primaryContainer
                             else MaterialTheme.colorScheme.surface
                         )
                     ) {
@@ -662,14 +663,12 @@ fun ReminderScreen(
                             Text(
                                 text = stringResource(R.string.multiple_event_type),
                                 style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = textColor
+                                fontWeight = FontWeight.Bold
                             )
                             Spacer(Modifier.height(4.dp))
                             Text(
                                 text = stringResource(R.string.multiple_event_description),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = textColor.copy(alpha = 0.7f),
                                 textAlign = TextAlign.Center
                             )
                         }
@@ -678,9 +677,15 @@ fun ReminderScreen(
                     Card(
                         onClick = { reminderType = ReminderType.SINGLE_EVENT },
                         modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(AppChrome.groupCorner),
                         colors = CardDefaults.cardColors(
+                            contentColor = if (reminderType == ReminderType.SINGLE_EVENT) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
                             containerColor = if (reminderType == ReminderType.SINGLE_EVENT)
-                                accentColor.copy(alpha = 0.2f)
+                                MaterialTheme.colorScheme.primaryContainer
                             else MaterialTheme.colorScheme.surface
                         )
                     ) {
@@ -693,14 +698,12 @@ fun ReminderScreen(
                             Text(
                                 text = stringResource(R.string.one_event_type),
                                 style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = textColor
+                                fontWeight = FontWeight.Bold
                             )
                             Spacer(Modifier.height(4.dp))
                             Text(
                                 text = stringResource(R.string.one_event_description),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = textColor.copy(alpha = 0.7f),
                                 textAlign = TextAlign.Center
                             )
                         }
@@ -718,51 +721,36 @@ fun ReminderScreen(
 
                 Spacer(Modifier.height(8.dp))
 
-                Text(
-                    text = dateFormatter.format(Date(selectedDate)),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = textColor,
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                Spacer(Modifier.height(8.dp))
-
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Button(
+                    FilledTonalButton(
                         onClick = { showDatePicker = true },
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = accentColor,
-                            contentColor = textColor
-                        ),
-                        shape = RoundedCornerShape(999.dp)
+                        modifier = Modifier
+                            .weight(1.4f)
+                            .heightIn(min = 56.dp),
                     ) {
                         Icon(
                             imageVector = Icons.Default.DateRange,
                             contentDescription = stringResource(CoreUiR.string.select_date)
                         )
                         Spacer(modifier = Modifier.width(10.dp))
-                        Text(stringResource(CoreUiR.string.select_date))
+                        Text(dayFormatter.format(Date(selectedDate)), maxLines = 1)
                     }
 
-                    Button(
+                    FilledTonalButton(
                         onClick = { showTimePicker = true },
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = accentColor,
-                            contentColor = textColor
-                        ),
-                        shape = RoundedCornerShape(999.dp)
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 56.dp),
                     ) {
                         Icon(
                             imageVector = Icons.Default.AccessTime,
                             contentDescription = stringResource(CoreUiR.string.select_time)
                         )
                         Spacer(modifier = Modifier.width(10.dp))
-                        Text(stringResource(CoreUiR.string.select_time))
+                        Text(timeFormatter.format(Date(selectedDate)), maxLines = 1)
                     }
                 }
 
@@ -778,35 +766,12 @@ fun ReminderScreen(
 
                     Spacer(Modifier.height(8.dp))
 
-                    Column(Modifier.selectableGroup()) {
-                        intervalOptions.forEachIndexed { index, _ ->
-                            Row(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(56.dp)
-                                    .selectable(
-                                        selected = selectedIntervalIndex == index,
-                                        onClick = { selectedIntervalIndex = index },
-                                        role = Role.RadioButton
-                                    ),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                RadioButton(
-                                    selected = selectedIntervalIndex == index,
-                                    onClick = null,
-                                    colors = RadioButtonDefaults.colors(
-                                        selectedColor = accentColor,
-                                        unselectedColor = textColor
-                                    )
-                                )
-                                Text(
-                                    text = intervalLabels[index],
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    modifier = Modifier.padding(start = 16.dp),
-                                    color = textColor
-                                )
-                            }
-                        }
+                    Column {
+                        ReminderChoiceChips(
+                            labels = intervalLabels,
+                            selectedIndex = selectedIntervalIndex,
+                            onSelect = { selectedIntervalIndex = it },
+                        )
 
                         if (selectedIntervalIndex == 4) {
                             TextField(
@@ -837,73 +802,27 @@ fun ReminderScreen(
 
                     Spacer(Modifier.height(8.dp))
 
-                    Column(Modifier.selectableGroup()) {
-                        ReminderRepeat.entries.forEach { mode ->
-                            val selected = !customRepeat && repeatMode == mode
-                            Row(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(56.dp)
-                                    .selectable(
-                                        selected = selected,
-                                        onClick = {
-                                            repeatMode = mode
-                                            customRepeat = false
-                                        },
-                                        role = Role.RadioButton
-                                    ),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                RadioButton(
-                                    selected = selected,
-                                    onClick = null,
-                                    colors = RadioButtonDefaults.colors(
-                                        selectedColor = accentColor,
-                                        unselectedColor = textColor
-                                    )
-                                )
-                                Text(
-                                    text = reminderRepeatLabel(mode),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    modifier = Modifier.padding(start = 16.dp),
-                                    color = textColor
-                                )
+                    ReminderChoiceChips(
+                        labels = ReminderRepeat.entries.map { reminderRepeatLabel(it) } +
+                            stringResource(R.string.reminder_repeat_custom),
+                        selectedIndex = if (customRepeat) {
+                            ReminderRepeat.entries.size
+                        } else {
+                            ReminderRepeat.entries.indexOf(repeatMode)
+                        },
+                        onSelect = { index ->
+                            val mode = ReminderRepeat.entries.getOrNull(index)
+                            if (mode != null) {
+                                repeatMode = mode
+                                customRepeat = false
+                            } else if (!customRepeat) {
+                                customRepeat = true
+                                if (repeatMode == ReminderRepeat.NONE) {
+                                    repeatMode = ReminderRepeat.DAILY
+                                }
                             }
-                        }
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .height(56.dp)
-                                .selectable(
-                                    selected = customRepeat,
-                                    onClick = {
-                                        if (!customRepeat) {
-                                            customRepeat = true
-                                            if (repeatMode == ReminderRepeat.NONE) {
-                                                repeatMode = ReminderRepeat.DAILY
-                                            }
-                                        }
-                                    },
-                                    role = Role.RadioButton
-                                ),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            RadioButton(
-                                selected = customRepeat,
-                                onClick = null,
-                                colors = RadioButtonDefaults.colors(
-                                    selectedColor = accentColor,
-                                    unselectedColor = textColor
-                                )
-                            )
-                            Text(
-                                text = stringResource(R.string.reminder_repeat_custom),
-                                style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier.padding(start = 16.dp),
-                                color = textColor
-                            )
-                        }
-                    }
+                        },
+                    )
 
                     if (customRepeat) {
                         CustomRepeatEditor(
@@ -939,35 +858,12 @@ fun ReminderScreen(
 
                     Spacer(Modifier.height(8.dp))
 
-                    Column(Modifier.selectableGroup()) {
-                        advanceNotificationOptions.forEachIndexed { index, _ ->
-                            Row(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(56.dp)
-                                    .selectable(
-                                        selected = selectedAdvanceIndex == index,
-                                        onClick = { selectedAdvanceIndex = index },
-                                        role = Role.RadioButton
-                                    ),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                RadioButton(
-                                    selected = selectedAdvanceIndex == index,
-                                    onClick = null,
-                                    colors = RadioButtonDefaults.colors(
-                                        selectedColor = accentColor,
-                                        unselectedColor = textColor
-                                    )
-                                )
-                                Text(
-                                    text = advanceNotificationLabels[index],
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    modifier = Modifier.padding(start = 16.dp),
-                                    color = textColor
-                                )
-                            }
-                        }
+                    Column {
+                        ReminderChoiceChips(
+                            labels = advanceNotificationLabels,
+                            selectedIndex = selectedAdvanceIndex,
+                            onSelect = { selectedAdvanceIndex = it },
+                        )
 
                         if (selectedAdvanceIndex == 6) {
                             TextField(
@@ -1185,3 +1081,24 @@ private val CUSTOM_REPEAT_UNITS = listOf(
     ReminderRepeat.WEEKLY,
     ReminderRepeat.MONTHLY,
 )
+
+@Composable
+private fun ReminderChoiceChips(
+    labels: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        labels.forEachIndexed { index, label ->
+            FilterChip(
+                selected = selectedIndex == index,
+                onClick = { onSelect(index) },
+                label = { Text(label) },
+                modifier = Modifier.heightIn(min = 48.dp).semantics { role = Role.RadioButton },
+            )
+        }
+    }
+}

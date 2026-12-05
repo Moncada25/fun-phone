@@ -1,5 +1,11 @@
 package com.bookverse.contacts.ui.screens.expenses
 
+import androidx.compose.material.icons.automirrored.filled.TrendingDown
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
+import androidx.compose.material.icons.filled.SwapVert
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.bookverse.contacts.ui.components.IconSegmentedRow
+import com.bookverse.contacts.ui.components.IconSegment
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,9 +32,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.contentColorFor
@@ -311,7 +314,10 @@ private fun RemovableFilterChip(
     )
 }
 
-private fun ExpenseType.labelRes(): Int =
+internal fun ExpenseType.icon(): ImageVector =
+    if (this == ExpenseType.INCOME) Icons.AutoMirrored.Filled.TrendingUp else Icons.AutoMirrored.Filled.TrendingDown
+
+internal fun ExpenseType.labelRes(): Int =
     if (this == ExpenseType.INCOME) R.string.expense_type_income else R.string.expense_type_expense
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
@@ -364,36 +370,28 @@ private fun ExpenseFilterSheet(
         ) {
             FilterSectionTitle(text = stringResource(R.string.expense_filter_type_label))
             val typeOptions = listOf<ExpenseType?>(null, ExpenseType.INCOME, ExpenseType.EXPENSE)
-            val segmentedColors = SegmentedButtonDefaults.colors(
-                activeContainerColor = accentColor,
-                activeContentColor = accentContentColor,
-                inactiveContainerColor = MaterialTheme.colorScheme.surface,
-                inactiveContentColor = MaterialTheme.colorScheme.onSurface,
-            )
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                typeOptions.forEachIndexed { index, option ->
-                    SegmentedButton(
-                        selected = filter.type == option,
-                        onClick = {
-                            val allowedIds = categories
-                                .filter { option == null || it.type == option }
-                                .map { it.id }
-                                .toSet()
-                            onFilterChange(
-                                filter.copy(
-                                    type = option,
-                                    categoryIds = filter.categoryIds intersect allowedIds,
-                                )
-                            )
-                        },
-                        shape = SegmentedButtonDefaults.itemShape(index, typeOptions.size),
-                        colors = segmentedColors,
-                        label = {
-                            Text(text = stringResource(option?.labelRes() ?: CoreUiR.string.all_filter))
-                        },
+            IconSegmentedRow(
+                segments = typeOptions.map { option ->
+                    IconSegment(
+                        label = stringResource(option?.labelRes() ?: CoreUiR.string.all_filter),
+                        icon = option?.icon() ?: Icons.Default.SwapVert,
                     )
-                }
-            }
+                },
+                selectedIndex = typeOptions.indexOf(filter.type),
+                onSelected = { index ->
+                    val option = typeOptions[index]
+                    val allowedIds = categories
+                        .filter { option == null || it.type == option }
+                        .map { it.id }
+                        .toSet()
+                    onFilterChange(
+                        filter.copy(
+                            type = option,
+                            categoryIds = filter.categoryIds intersect allowedIds,
+                        ),
+                    )
+                },
+            )
 
             FilterSectionTitle(text = stringResource(R.string.expense_nav_categories))
             if (visibleCategories.isEmpty()) {

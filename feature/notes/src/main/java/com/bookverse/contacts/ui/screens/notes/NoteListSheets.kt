@@ -7,7 +7,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
+import androidx.compose.material.icons.filled.SpaceDashboard
 import com.bookverse.contacts.data.notes.Note
+import com.bookverse.contacts.data.notes.NoteKind
+import com.bookverse.contacts.data.notes.kind
 import com.bookverse.contacts.data.notes.NoteTag
 import com.bookverse.contacts.feature.notes.R
 import com.bookverse.contacts.ui.components.TagAssignmentDialog
@@ -71,22 +74,27 @@ internal fun NoteListTagAndCountSheets(
                 NoteTypeCount(
                     icon = Lucide.NotebookPen,
                     label = stringResource(R.string.note),
-                    count = notes.count { !it.isChecklist && !it.isReminder && !it.isRecording },
+                    count = notes.count { it.kind == NoteKind.TEXT },
                 ),
                 NoteTypeCount(
                     icon = Icons.Default.Checklist,
                     label = stringResource(R.string.checklist),
-                    count = notes.count { it.isChecklist },
+                    count = notes.count { it.kind == NoteKind.CHECKLIST },
                 ),
                 NoteTypeCount(
                     icon = Icons.Default.Notifications,
                     label = stringResource(R.string.reminder),
-                    count = notes.count { it.isReminder },
+                    count = notes.count { it.kind == NoteKind.REMINDER },
                 ),
                 NoteTypeCount(
                     icon = Lucide.Mic,
                     label = stringResource(R.string.recording),
-                    count = notes.count { it.isRecording },
+                    count = notes.count { it.kind == NoteKind.RECORDING },
+                ),
+                NoteTypeCount(
+                    icon = Icons.Default.SpaceDashboard,
+                    label = stringResource(R.string.workspace),
+                    count = notes.count { it.kind == NoteKind.WORKSPACE },
                 ),
             ),
             accentColor = MaterialTheme.colorScheme.primary,

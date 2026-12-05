@@ -242,4 +242,41 @@
     <string name="note_image_import_error">Certaines images n’ont pas pu être ajoutées</string>
     <string name="notes_search_all_folders">Résultats de tous les dossiers</string>
     <string name="notes_search_in_folder">Dossier : %1$s</string>
+    <string name="workspace">Toile</string>
+    <plurals name="workspace_image_count">
+        <item quantity="one">%d image</item>
+        <item quantity="many">%d images</item>
+        <item quantity="other">%d images</item>
+    </plurals>
+    <plurals name="workspace_audio_count">
+        <item quantity="one">%d audio</item>
+        <item quantity="many">%d audios</item>
+        <item quantity="other">%d audios</item>
+    </plurals>
+    <string name="workspace_text_hint">Commencez à écrire…</string>
+    <string name="workspace_todo_hint">Tâche</string>
+    <string name="workspace_add_title">Ajouter à la toile</string>
+    <string name="workspace_add_photos">Images</string>
+    <string name="workspace_add_audio">Note vocale</string>
+    <string name="workspace_reminder_limit">Cette toile a déjà un rappel</string>
+    <string name="workspace_format">Format du texte</string>
+    <string name="workspace_add_todo_action">Ajouter une tâche</string>
+    <string name="workspace_record_action">Enregistrer une note vocale</string>
+    <string name="workspace_add_action">Ajouter du contenu</string>
+    <string name="workspace_heading_level">Titre %1$d</string>
+    <string name="workspace_open_image">Ouvrir l’image</string>
+    <string name="workspace_block_options">Options du bloc</string>
+    <string name="workspace_block_removed">Bloc supprimé</string>
+    <string name="workspace_undo">Annuler</string>
+    <string name="workspace_move_up">Monter</string>
+    <string name="workspace_move_down">Descendre</string>
+    <string name="workspace_insert_text_below">Insérer du texte en dessous</string>
+    <string name="workspace_remove_block">Retirer</string>
+    <string name="workspace_new_title">Nouvelle toile</string>
+    <string name="workspace_audio_position">Position de lecture</string>
+    <string name="workspace_recording_discard">Supprimer l’enregistrement</string>
+    <string name="workspace_reminder_message_hint">Que faut-il vous rappeler ?</string>
+    <string name="workspace_reminder_empty_message">Écrivez ce dont vous voulez vous souvenir.</string>
+    <string name="workspace_reminder_remove">Supprimer le rappel</string>
+    <string name="workspace_reminder_edit">Modifier le rappel</string>
 </resources>

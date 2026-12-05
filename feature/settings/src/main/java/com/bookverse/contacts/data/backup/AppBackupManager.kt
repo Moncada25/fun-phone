@@ -81,10 +81,10 @@ class AppBackupManager(
             val (statInts, statLongs) = gameStats.exportRaw()
             val preferences = AppDataStore.getDataStore(appContext).data.first()
             val allNotes = noteDao.getAllNotesSync()
-            val reminders = allNotes.filter { it.isReminder }.mapNotNull { note ->
+            val reminders = allNotes.standaloneReminderNotes().mapNotNull { note ->
                 noteDao.getReminderDataForNote(note.id)?.let { note to it }
             }
-            val recordings = allNotes.filter { it.isRecording }.mapNotNull { note ->
+            val recordings = allNotes.standaloneRecordingNotes().mapNotNull { note ->
                 noteDao.getRecordingDataForNote(note.id)?.let { note to it }
             }
             val recordingItems = recordings.mapIndexed { index, (note, data) ->
@@ -145,6 +145,7 @@ class AppBackupManager(
                         noteDao,
                         zip,
                         BackupPayload.NOTES_PREFIX,
+                        includeWorkspaceMedia = true,
                     )
                     noteCount = notesSummary.notes + notesSummary.checklists
                 }
@@ -225,6 +226,7 @@ class AppBackupManager(
                         database.noteDao(),
                         notesZipFile,
                         BackupPayload.NOTES_PREFIX,
+                        restoreWorkspaceMedia = true,
                     )
                     summary.notes + summary.checklists
                 } else {
@@ -367,7 +369,7 @@ class AppBackupManager(
 
     private suspend fun restoreReminders(backup: RemindersBackup): Int {
         val dao = database.noteDao()
-        val known = dao.getAllNotesSync().filter { it.isReminder }.mapNotNull { note ->
+        val known = dao.getAllNotesSync().standaloneReminderNotes().mapNotNull { note ->
             dao.getReminderDataForNote(note.id)?.let { Triple(note.title, it.message, it.date) }
         }.toHashSet()
         var restored = 0
@@ -406,7 +408,7 @@ class AppBackupManager(
 
     private suspend fun restoreRecordings(backup: RecordingsBackup, audio: Map<String, File>): Int {
         val dao = database.noteDao()
-        val known = dao.getAllNotesSync().filter { it.isRecording }.mapNotNull { note ->
+        val known = dao.getAllNotesSync().standaloneRecordingNotes().mapNotNull { note ->
             dao.getRecordingDataForNote(note.id)?.let { Triple(note.title, it.createdAt, it.duration) }
         }.toHashSet()
         val directory = File(appContext.filesDir, "recordings").apply { mkdirs() }
@@ -509,3 +511,7 @@ class AppBackupManager(
         )
     }
 }
+
+internal fun List<Note>.standaloneReminderNotes(): List<Note> = filter { it.isReminder && !it.isWorkspace }
+
+internal fun List<Note>.standaloneRecordingNotes(): List<Note> = filter { it.isRecording && !it.isWorkspace }

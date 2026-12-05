@@ -39,6 +39,22 @@ class ReminderCalendarPolicyTest {
     )
 
     @Test
+    fun workspaceEntryUsesReminderMessageAsTitle() {
+        val notes = listOf(Note(id = 9, title = "Private first line", isWorkspace = true, isReminder = true))
+        val reminders = mapOf(
+            9L to ReminderData(
+                noteId = 9,
+                date = at(2026, 5, 10, 9),
+                interval = 1,
+                message = "Call mom",
+                type = ReminderType.SINGLE_EVENT,
+            ),
+        )
+        val entries = ReminderCalendarPolicy.entriesForMonth(notes, reminders, YearMonth.of(2026, 5), zone)
+        assertEquals(listOf("Call mom"), entries.map { it.title })
+    }
+
+    @Test
     fun monthEntriesExpandRepeatsAndSkipDeletedOrOrphanNotes() {
         val notes = listOf(
             note(1, "Water plants"),

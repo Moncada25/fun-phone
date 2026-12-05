@@ -80,6 +80,7 @@ fun buildNoteSearchText(
     val parts = buildList {
         add(note.title)
         when {
+            note.isWorkspace -> add(note.content)
             note.isChecklist -> checklist.forEach { add(it.text) }
             note.isReminder -> add(reminder?.message ?: note.content)
             note.isRecording -> add(recording?.transcription.orEmpty())
