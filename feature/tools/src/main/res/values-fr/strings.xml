@@ -29,7 +29,7 @@
     <string name="paint_expand_controls">Développer les commandes des outils</string>
     <string name="paint_add_shape">Ajouter une forme</string>
     <string name="cd_redo">Rétablir</string>
-    <string name="paint_import_image">Importer une image</string>
+    <string name="paint_import_image">Ajouter une image</string>
     <string name="paint_import_unavailable">Le canevas est encore en préparation, réessayez dans un instant.</string>
     <string name="paint_import_error">Impossible de charger l\'image sélectionnée.</string>
     <string name="paint_image_adjust_hint">Faites glisser pour déplacer, pincez pour redimensionner et pivotez avec deux doigts. Touchez Continuer quand vous êtes prêt.</string>

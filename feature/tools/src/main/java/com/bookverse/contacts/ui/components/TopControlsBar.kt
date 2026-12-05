@@ -1,6 +1,10 @@
 package com.bookverse.contacts.ui.components
 
 import androidx.annotation.StringRes
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.draw.shadow
 import com.bookverse.contacts.ui.theme.chromePolicy
 import com.bookverse.contacts.ui.theme.LocalAppChromeStyle
 import com.bookverse.contacts.ui.theme.AppChrome
@@ -185,8 +189,8 @@ fun TopControlsBar(
             },
         ) {
             PaintFloatingSurface(
-                shape = LiquidGlassShape.SHEET,
                 modifier = Modifier.fillMaxWidth(),
+                panel = true,
             ) {
                 AnimatedContent(
                     targetState = state.category,
@@ -303,17 +307,40 @@ fun TopControlsBar(
 @Composable
 private fun PaintFloatingSurface(
     modifier: Modifier = Modifier,
-    shape: LiquidGlassShape = LiquidGlassShape.CAPSULE,
+    panel: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    if (LocalAppChromeStyle.current.chromePolicy.floatingDock) {
-        LiquidGlassSurface(modifier = modifier, shape = shape) { content() }
-    } else {
-        Surface(
+    val scheme = MaterialTheme.colorScheme
+    val glass = LocalAppChromeStyle.current.chromePolicy.floatingDock
+    when {
+        glass && !panel -> LiquidGlassSurface(modifier = modifier) { content() }
+        glass -> {
+            val shape = RoundedCornerShape(AppChrome.groupCorner)
+            val dark = scheme.surface.luminance() < 0.5f
+            Box(
+                modifier = modifier
+                    .shadow(
+                        elevation = 8.dp,
+                        shape = shape,
+                        ambientColor = scheme.scrim.copy(alpha = 0.12f),
+                        spotColor = scheme.scrim.copy(alpha = 0.20f),
+                    )
+                    .clip(shape)
+                    .appBackdropSurface(
+                        color = if (dark) scheme.surfaceContainer else scheme.surfaceContainerHigh,
+                        tintAlpha = if (dark) 0.76f else 0.58f,
+                        blurRadius = 10.dp,
+                    )
+                    .border(1.dp, scheme.outlineVariant.copy(alpha = 0.5f), shape),
+            ) {
+                CompositionLocalProvider(LocalContentColor provides scheme.onSurface) { content() }
+            }
+        }
+        else -> Surface(
             modifier = modifier,
             shape = RoundedCornerShape(AppChrome.groupCorner),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            contentColor = MaterialTheme.colorScheme.onSurface,
+            color = scheme.surfaceContainerHigh,
+            contentColor = scheme.onSurface,
             shadowElevation = 6.dp,
         ) { content() }
     }
