@@ -1,6 +1,7 @@
 package com.bookverse.contacts.data.expenses
 
 import java.math.BigDecimal
+import java.time.LocalDate
 
 data class ExpenseCsvHeaders(
     val date: String,
@@ -14,11 +15,29 @@ data class ExpenseCsvHeaders(
     fun toRow(): List<String> = listOf(date, type, amount, currency, category, note, recurring)
 }
 
+data class ExpenseCsvRow(
+    val date: LocalDate,
+    val type: ExpenseType,
+    val amount: Double,
+    val category: String,
+    val note: String?,
+    val isFixed: Boolean,
+)
+
+data class ExpenseCsvImportSummary(val imported: Int, val duplicates: Int)
+
 object ExpenseCsv {
     const val DELIMITER = ','
     const val LINE_BREAK = "\r\n"
     const val BYTE_ORDER_MARK = "\uFEFF"
     const val MIME_TYPE = "text/csv"
+    val IMPORT_MIME_TYPES = arrayOf(
+        MIME_TYPE,
+        "text/comma-separated-values",
+        "application/csv",
+        "text/plain",
+        "application/octet-stream",
+    )
 
     private const val QUOTE = '"'
     private const val FORMULA_GUARD = '\''
@@ -76,4 +95,112 @@ object ExpenseCsv {
         }
         return count
     }
+
+    private const val COLUMN_COUNT = 7
+
+    fun restoreFormula(value: String): String =
+        if (value.length > 1 && value[0] == FORMULA_GUARD && value[1] in formulaTriggers) value.substring(1) else value
+
+    fun parseRecords(text: String): List<List<String>> {
+        val input = text.removePrefix(BYTE_ORDER_MARK)
+        val records = mutableListOf<List<String>>()
+        var fields = mutableListOf<String>()
+        val field = StringBuilder()
+        var inQuotes = false
+        var fieldStarted = false
+        var index = 0
+        fun endField() {
+            fields.add(field.toString())
+            field.setLength(0)
+            fieldStarted = false
+        }
+        fun endRecord() {
+            endField()
+            if (fields.size > 1 || fields[0].isNotEmpty()) records.add(fields)
+            fields = mutableListOf()
+        }
+        while (index < input.length) {
+            val char = input[index]
+            if (inQuotes) {
+                if (char == QUOTE) {
+                    if (index + 1 < input.length && input[index + 1] == QUOTE) {
+                        field.append(QUOTE)
+                        index++
+                    } else {
+                        inQuotes = false
+                    }
+                } else {
+                    field.append(char)
+                }
+            } else {
+                when (char) {
+                    QUOTE -> if (!fieldStarted && field.isEmpty()) inQuotes = true else field.append(char)
+                    DELIMITER -> endField()
+                    '\r' -> {
+                        endRecord()
+                        if (index + 1 < input.length && input[index + 1] == '\n') index++
+                    }
+                    '\n' -> endRecord()
+                    else -> {
+                        field.append(char)
+                        fieldStarted = true
+                    }
+                }
+            }
+            index++
+        }
+        if (field.isNotEmpty() || fields.isNotEmpty()) endRecord()
+        return records
+    }
+
+    fun parseRow(fields: List<String>): ExpenseCsvRow? {
+        if (fields.size < COLUMN_COUNT) return null
+        val date = runCatching { LocalDate.parse(fields[0].trim()) }.getOrNull() ?: return null
+        val type = ExpenseType.entries.firstOrNull { it.name.equals(fields[1].trim(), ignoreCase = true) }
+            ?: return null
+        val amount = fields[2].trim().toBigDecimalOrNull()?.toDouble() ?: return null
+        if (amount <= 0.0 || amount.isInfinite()) return null
+        val category = restoreFormula(fields[4]).trim()
+        if (category.isEmpty()) return null
+        val note = restoreFormula(fields[5]).takeIf { it.isNotBlank() }
+        val isFixed = fields[6].trim().equals("true", ignoreCase = true)
+        return ExpenseCsvRow(date, type, amount, category, note, isFixed)
+    }
+
+    fun read(text: String): List<ExpenseCsvRow> {
+        val records = parseRecords(text)
+        if (records.isEmpty()) throw IllegalArgumentException("Empty CSV file")
+        val dataRecords = if (parseRow(records.first()) == null) records.drop(1) else records
+        val rows = dataRecords.mapNotNull(::parseRow)
+        if (rows.isEmpty()) throw IllegalArgumentException("No valid transactions found")
+        return rows
+    }
+
+    fun duplicateKey(
+        date: LocalDate,
+        type: ExpenseType,
+        amount: Double,
+        category: String,
+        note: String?,
+        isFixed: Boolean,
+    ): String = listOf(
+        date.toString(),
+        type.name,
+        formatAmount(amount),
+        category.trim().lowercase(),
+        note?.trim().orEmpty(),
+        isFixed.toString(),
+    ).joinToString("\u0000")
+
+    fun duplicateKey(row: ExpenseCsvRow): String =
+        duplicateKey(row.date, row.type, row.amount, row.category, row.note, row.isFixed)
+
+    fun duplicateKey(transaction: ExpenseTransaction): String = duplicateKey(
+        transaction.date,
+        transaction.type,
+        transaction.amount,
+        transaction.categoryName,
+        transaction.note,
+        transaction.isFixed,
+    )
 }

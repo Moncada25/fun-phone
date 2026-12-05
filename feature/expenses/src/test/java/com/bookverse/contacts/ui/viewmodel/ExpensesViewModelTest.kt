@@ -4,6 +4,7 @@ import android.net.Uri
 import com.bookverse.contacts.data.expenses.ExpenseBudget
 import com.bookverse.contacts.data.expenses.ExpenseCategory
 import com.bookverse.contacts.data.expenses.ExpenseCsvHeaders
+import com.bookverse.contacts.data.expenses.ExpenseCsvImportSummary
 import com.bookverse.contacts.data.expenses.ExpenseExportSummary
 import com.bookverse.contacts.data.expenses.ExpenseImportSummary
 import com.bookverse.contacts.data.expenses.ExpenseTransaction
@@ -179,5 +180,7 @@ class ExpensesViewModelTest {
             csvExports++
             return ExpenseExportSummary(0)
         }
+
+        override suspend fun importTransactionsCsv(uri: Uri) = ExpenseCsvImportSummary(0, 0)
     }
 }

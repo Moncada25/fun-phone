@@ -143,4 +143,13 @@
     </plurals>
     <string name="expense_csv_export_error">No se pudo exportar los movimientos</string>
     <string name="expense_csv_export_empty">No hay movimientos para exportar</string>
+    <string name="expense_csv_import_action">Importar movimientos (CSV)</string>
+    <plurals name="expense_csv_import_success">
+        <item quantity="one">Se importó %1$d movimiento</item>
+        <item quantity="many">Se importaron %1$d movimientos</item>
+        <item quantity="other">Se importaron %1$d movimientos</item>
+    </plurals>
+    <string name="expense_csv_import_nothing_new">Todos los movimientos de este archivo ya están en la app</string>
+    <string name="expense_csv_import_error">No se pudieron importar los movimientos</string>
+    <string name="expense_csv_import_error_invalid">El archivo seleccionado no es un CSV de movimientos válido</string>
 </resources>

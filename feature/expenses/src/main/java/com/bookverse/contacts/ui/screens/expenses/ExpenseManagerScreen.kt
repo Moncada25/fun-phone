@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AttachMoney
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.MonetizationOn
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -317,6 +318,40 @@ fun ExpenseManagerScreen(
                 Toast.LENGTH_LONG
             ).show()
         })
+    }
+
+    val csvImportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            coroutineScope.launch {
+                val result = expensesViewModel.importTransactionsCsv(uri).await()
+                result.fold(onSuccess = { summary ->
+                    val message = if (summary.imported == 0) {
+                        resources.getString(R.string.expense_csv_import_nothing_new)
+                    } else {
+                        resources.getQuantityString(
+                            R.plurals.expense_csv_import_success,
+                            summary.imported,
+                            summary.imported,
+                        )
+                    }
+                    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                }, onFailure = { error ->
+                    DiagnosticLog.error(DiagnosticEvent.EXPENSE_IMPORT_FAILED)
+                    val messageRes = if (error is IllegalArgumentException) {
+                        R.string.expense_csv_import_error_invalid
+                    } else {
+                        R.string.expense_csv_import_error
+                    }
+                    Toast.makeText(
+                        context,
+                        resources.getString(messageRes),
+                        Toast.LENGTH_LONG
+                    ).show()
+                })
+            }
+        }
     }
 
     val importLauncher = rememberLauncherForActivityResult(
@@ -714,6 +749,13 @@ fun ExpenseManagerScreen(
                             "transactions_${exportDateFormatter.format(Date())}.csv"
                         )
                     }
+                }
+            ),
+            OptionsDialogItem(
+                label = stringResource(R.string.expense_csv_import_action),
+                icon = Icons.Default.FileUpload,
+                onClick = {
+                    csvImportLauncher.launch(ExpenseCsv.IMPORT_MIME_TYPES)
                 }
             ),
             OptionsDialogItem(

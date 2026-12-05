@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.bookverse.contacts.data.expenses.ExpenseBudget
 import com.bookverse.contacts.data.expenses.ExpenseCategory
 import com.bookverse.contacts.data.expenses.ExpenseCsvHeaders
+import com.bookverse.contacts.data.expenses.ExpenseCsvImportSummary
 import com.bookverse.contacts.data.expenses.ExpenseExportSummary
 import com.bookverse.contacts.data.expenses.ExpenseImportSummary
 import com.bookverse.contacts.data.expenses.ExpenseTransaction
@@ -172,6 +173,18 @@ class ExpensesViewModel(
     fun importFixedTransactions(uri: Uri): kotlinx.coroutines.Deferred<Result<ExpenseImportSummary>> {
         return viewModelScope.async {
             runCatching { store.importFixedTransactions(uri) }
+        }
+    }
+
+    fun importTransactionsCsv(uri: Uri): kotlinx.coroutines.Deferred<Result<ExpenseCsvImportSummary>> {
+        return viewModelScope.async {
+            try {
+                Result.success(transactionsUseCase.importCsv(uri))
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Result.failure(error)
+            }
         }
     }
 

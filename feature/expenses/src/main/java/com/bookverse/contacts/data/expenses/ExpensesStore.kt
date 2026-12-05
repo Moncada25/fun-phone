@@ -31,4 +31,5 @@ interface ExpensesStore {
         headers: ExpenseCsvHeaders,
         currencyCode: String,
     ): ExpenseExportSummary
+    suspend fun importTransactionsCsv(uri: Uri): ExpenseCsvImportSummary
 }

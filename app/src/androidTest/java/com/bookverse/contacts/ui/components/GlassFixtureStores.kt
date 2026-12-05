@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import com.bookverse.contacts.data.expenses.ExpenseBudget
 import com.bookverse.contacts.data.expenses.ExpenseCategory
 import com.bookverse.contacts.data.expenses.ExpenseCsvHeaders
+import com.bookverse.contacts.data.expenses.ExpenseCsvImportSummary
 import com.bookverse.contacts.data.expenses.ExpenseTransaction
 import com.bookverse.contacts.data.expenses.ExpenseType
 import com.bookverse.contacts.data.expenses.ExpensesStore
@@ -112,6 +113,7 @@ internal class GlassExpensesStore : ExpensesStore {
     override suspend fun exportFixedTransactions(transactions: List<ExpenseTransaction>, uri: Uri) = unexpectedWrite()
     override suspend fun importFixedTransactions(uri: Uri) = unexpectedWrite()
     override suspend fun exportTransactionsCsv(uri: Uri, headers: ExpenseCsvHeaders, currencyCode: String) = unexpectedWrite()
+    override suspend fun importTransactionsCsv(uri: Uri): ExpenseCsvImportSummary = unexpectedWrite()
 }
 
 internal class GlassSettingsStore : AppSettingsStore, DataStore<Preferences> {

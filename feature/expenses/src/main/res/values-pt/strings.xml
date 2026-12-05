@@ -143,4 +143,13 @@
     </plurals>
     <string name="expense_csv_export_error">Falha ao exportar transações</string>
     <string name="expense_csv_export_empty">Nenhuma transação para exportar</string>
+    <string name="expense_csv_import_action">Importar transações (CSV)</string>
+    <plurals name="expense_csv_import_success">
+        <item quantity="one">Importada %1$d transação</item>
+        <item quantity="many">Importadas %1$d transações</item>
+        <item quantity="other">Importadas %1$d transações</item>
+    </plurals>
+    <string name="expense_csv_import_nothing_new">Todas as transações deste arquivo já estão no app</string>
+    <string name="expense_csv_import_error">Falha ao importar transações</string>
+    <string name="expense_csv_import_error_invalid">O arquivo selecionado não é um CSV de transações válido</string>
 </resources>
