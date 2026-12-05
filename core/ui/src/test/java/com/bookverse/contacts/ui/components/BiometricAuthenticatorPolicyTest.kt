@@ -10,22 +10,23 @@ import org.junit.Test
 
 class BiometricAuthenticatorPolicyTest {
     @Test
-    fun modernDevicesRequireStrongBiometricsWithDeviceCredentialFallback() {
-        listOf(30, 34, 37).forEach { sdk ->
-            listOf(true, false).forEach { strong ->
-                val allowed = BiometricAuthenticatorPolicy.allowed(sdk, strong)
-                assertEquals(BIOMETRIC_STRONG or DEVICE_CREDENTIAL, allowed)
-                assertEquals(0, allowed and BIOMETRIC_WEAK and BIOMETRIC_STRONG.inv())
-                assertFalse(BiometricAuthenticatorPolicy.needsNegativeButton(allowed))
-            }
+    fun strongBiometricsNeverAcceptTheDeviceCredential() {
+        listOf(29, 30, 34, 37).forEach { sdk ->
+            val allowed = BiometricAuthenticatorPolicy.allowed(sdk, strongAvailable = true)
+            assertEquals(BIOMETRIC_STRONG, allowed)
+            assertEquals(0, allowed and DEVICE_CREDENTIAL)
+            assertTrue(BiometricAuthenticatorPolicy.needsNegativeButton(allowed))
         }
     }
 
     @Test
-    fun android10UsesStrongBiometricsWhenAvailable() {
-        val allowed = BiometricAuthenticatorPolicy.allowed(29, strongAvailable = true)
-        assertEquals(BIOMETRIC_STRONG, allowed)
-        assertTrue(BiometricAuthenticatorPolicy.needsNegativeButton(allowed))
+    fun modernDevicesWithoutStrongBiometricsKeepAccessThroughDeviceCredential() {
+        listOf(30, 34, 37).forEach { sdk ->
+            val allowed = BiometricAuthenticatorPolicy.allowed(sdk, strongAvailable = false)
+            assertEquals(BIOMETRIC_STRONG or DEVICE_CREDENTIAL, allowed)
+            assertEquals(0, allowed and BIOMETRIC_WEAK and BIOMETRIC_STRONG.inv())
+            assertFalse(BiometricAuthenticatorPolicy.needsNegativeButton(allowed))
+        }
     }
 
     @Test
@@ -33,5 +34,15 @@ class BiometricAuthenticatorPolicyTest {
         val allowed = BiometricAuthenticatorPolicy.allowed(29, strongAvailable = false)
         assertEquals(BIOMETRIC_WEAK or DEVICE_CREDENTIAL, allowed)
         assertFalse(BiometricAuthenticatorPolicy.needsNegativeButton(allowed))
+    }
+
+    @Test
+    fun enrollmentRequiresRealBiometrics() {
+        listOf(29, 30, 37).forEach { sdk ->
+            assertTrue(BiometricAuthenticatorPolicy.canEnroll(sdk, strongAvailable = true, weakAvailable = true))
+            assertFalse(BiometricAuthenticatorPolicy.canEnroll(sdk, strongAvailable = false, weakAvailable = false))
+        }
+        assertTrue(BiometricAuthenticatorPolicy.canEnroll(29, strongAvailable = false, weakAvailable = true))
+        assertFalse(BiometricAuthenticatorPolicy.canEnroll(30, strongAvailable = false, weakAvailable = true))
     }
 }

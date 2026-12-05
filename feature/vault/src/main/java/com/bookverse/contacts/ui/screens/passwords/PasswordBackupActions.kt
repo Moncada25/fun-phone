@@ -3,6 +3,7 @@ package com.bookverse.contacts.ui.screens.passwords
 import android.content.Context
 import android.content.res.Resources
 import android.net.Uri
+import android.provider.DocumentsContract
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -35,13 +36,16 @@ import java.time.LocalDate
 data class PasswordBackupActions(
     val importBackup: () -> Unit,
     val exportBackup: () -> Unit,
-    val exportEncrypted: (CharArray) -> Unit = { it.fill('\u0000') },
+    val exportEncrypted: () -> Unit = {},
+    val exportNeedsPassphrase: Boolean = false,
+    val submitExportPassphrase: (CharArray) -> Unit = { it.fill('\u0000') },
+    val cancelExport: () -> Unit = {},
     val importNeedsPassphrase: Boolean = false,
     val submitImportPassphrase: (CharArray) -> Unit = { it.fill('\u0000') },
     val cancelImport: () -> Unit = {},
 )
 
-private enum class TransferMode { IMPORT, EXPORT_PLAIN, EXPORT_ENCRYPTED }
+private enum class TransferMode { IMPORT, EXPORT_PLAIN }
 
 /** Register above the auth boundary: the document picker backgrounds and locks the vault. */
 @Composable
@@ -58,12 +62,12 @@ fun rememberPasswordBackupActions(
     var pendingUri by rememberSaveable { mutableStateOf<String?>(null) }
     var mode by rememberSaveable { mutableStateOf(TransferMode.IMPORT) }
     var encryptedImportUri by rememberSaveable { mutableStateOf<String?>(null) }
-    var exportPassphrase by remember { mutableStateOf<CharArray?>(null) }
+    var encryptedExportUri by rememberSaveable { mutableStateOf<String?>(null) }
     var transferJob by remember { mutableStateOf<Job?>(null) }
 
-    fun wipeExportPassphrase() {
-        exportPassphrase?.fill('\u0000')
-        exportPassphrase = null
+    fun discardEncryptedExport() {
+        encryptedExportUri?.let { deleteDocument(context, Uri.parse(it)) }
+        encryptedExportUri = null
     }
 
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -77,9 +81,7 @@ fun rememberPasswordBackupActions(
     val encryptedExportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument(PasswordVaultFile.MIME_TYPE),
     ) { uri ->
-        mode = TransferMode.EXPORT_ENCRYPTED
-        if (uri == null) wipeExportPassphrase()
-        pendingUri = uri?.toString()
+        encryptedExportUri = uri?.toString()
     }
     LaunchedEffect(pendingUri, unlocked, enabled, active) {
         if (!active || !unlocked || !enabled) {
@@ -87,7 +89,7 @@ fun rememberPasswordBackupActions(
             if (!active || !enabled) {
                 pendingUri = null
                 encryptedImportUri = null
-                wipeExportPassphrase()
+                discardEncryptedExport()
             }
             return@LaunchedEffect
         }
@@ -113,25 +115,6 @@ fun rememberPasswordBackupActions(
                         passwords.getFoldersForBackup(),
                         uri,
                     )
-                    TransferMode.EXPORT_ENCRYPTED -> {
-                        val passphrase = exportPassphrase
-                        exportPassphrase = null
-                        if (passphrase == null) {
-                            toast(context, resources.getString(R.string.passwords_json_saved_error))
-                        } else {
-                            try {
-                                PasswordJsonUtils.exportEncryptedPasswords(
-                                    context,
-                                    passwords.getAllForBackup(),
-                                    passwords.getFoldersForBackup(),
-                                    uri,
-                                    passphrase,
-                                )
-                            } finally {
-                                passphrase.fill('\u0000')
-                            }
-                        }
-                    }
                 }
             } catch (error: CancellationException) {
                 throw error
@@ -144,11 +127,39 @@ fun rememberPasswordBackupActions(
     return PasswordBackupActions(
         importBackup = { importLauncher.launch(arrayOf("*/*")) },
         exportBackup = { exportLauncher.launch("passwords_backup.json") },
-        exportEncrypted = { passphrase ->
-            wipeExportPassphrase()
-            exportPassphrase = passphrase
+        exportEncrypted = {
             encryptedExportLauncher.launch("passwords-${LocalDate.now()}.${PasswordVaultFile.FILE_EXTENSION}")
         },
+        exportNeedsPassphrase = encryptedExportUri != null && active && unlocked && enabled,
+        submitExportPassphrase = { passphrase ->
+            val uri = encryptedExportUri?.let(Uri::parse)
+            encryptedExportUri = null
+            if (uri == null) {
+                passphrase.fill('\u0000')
+            } else {
+                passwords.unlock()
+                transferJob = scope.launch {
+                    var saved = false
+                    try {
+                        saved = PasswordJsonUtils.exportEncryptedPasswords(
+                            context,
+                            passwords.getAllForBackup(),
+                            passwords.getFoldersForBackup(),
+                            uri,
+                            passphrase,
+                        )
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (_: Exception) {
+                        toast(context, resources.getString(R.string.passwords_json_saved_error))
+                    } finally {
+                        passphrase.fill('\u0000')
+                        if (!saved) deleteDocument(context, uri)
+                    }
+                }
+            }
+        },
+        cancelExport = { discardEncryptedExport() },
         importNeedsPassphrase = encryptedImportUri != null && active && unlocked && enabled,
         submitImportPassphrase = { passphrase ->
             val uri = encryptedImportUri?.let(Uri::parse)
@@ -188,6 +199,10 @@ private fun showImportResult(context: Context, resources: Resources, result: Pas
         else -> null
     }
     message?.let { toast(context, it) }
+}
+
+private fun deleteDocument(context: Context, uri: Uri) {
+    runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) }
 }
 
 private fun toast(context: Context, message: String) {

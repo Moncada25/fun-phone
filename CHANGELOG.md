@@ -16,9 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Vault PINs can have 4 to 8 digits; existing 4-digit PINs keep working. After each round of five
   wrong PINs the wait grows from 30 seconds to 1, 5 and 15 minutes, up to 1 hour, and a correct PIN
   resets it.
-- The vault's biometric prompt only accepts strong (class 3) biometrics and offers the device PIN,
-  pattern or password as a fallback. On Android 10 devices without strong biometrics, the previous
-  biometrics keep working alongside the device credential.
+- The vault's biometric prompt only accepts strong (class 3) biometrics. The device PIN, pattern or
+  password is offered only when no strong biometric is enrolled, so nobody loses access; on
+  Android 10 the previous biometrics keep working alongside it. Biometric protection can only be
+  set up with enrolled biometrics.
 
 ### Security
 - Files created when sharing a single password are removed from the app cache on the next share or

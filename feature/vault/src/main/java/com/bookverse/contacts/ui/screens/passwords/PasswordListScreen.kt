@@ -164,7 +164,6 @@ fun PasswordListScreen(
     var showStrengthSheet by remember { mutableStateOf(false) }
     var showExportWarning by rememberSaveable { mutableStateOf(false) }
     var showExportChoice by rememberSaveable { mutableStateOf(false) }
-    var showExportPassphrase by remember { mutableStateOf(false) }
     val userCopiedStr = stringResource(R.string.user_copied)
     val passCopyStr = stringResource(R.string.password_copy_text)
     val totpCopiedStr = stringResource(R.string.password_totp_copied)
@@ -476,7 +475,7 @@ fun PasswordListScreen(
                     description = stringResource(R.string.passwords_export_encrypted_description),
                     onClick = {
                         showExportChoice = false
-                        showExportPassphrase = true
+                        backupActions.exportEncrypted()
                     },
                 ),
                 OptionsDialogItem(
@@ -493,16 +492,13 @@ fun PasswordListScreen(
         )
     }
 
-    if (showExportPassphrase) {
+    if (backupActions.exportNeedsPassphrase) {
         PassphraseDialog(
             title = stringResource(R.string.passwords_export_passphrase_title),
             message = stringResource(R.string.passwords_export_passphrase_message),
             confirm = true,
-            onDismiss = { showExportPassphrase = false },
-            onSubmit = { passphrase ->
-                showExportPassphrase = false
-                backupActions.exportEncrypted(passphrase)
-            },
+            onDismiss = backupActions.cancelExport,
+            onSubmit = backupActions.submitExportPassphrase,
         )
     }
 

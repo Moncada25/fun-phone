@@ -139,7 +139,7 @@ object PasswordJsonUtils {
         folders: List<PasswordFolder>,
         uri: Uri,
         passphrase: CharArray,
-    ) =
+    ): Boolean =
         withContext(Dispatchers.IO) {
             try {
                 val json = buildPasswordsBackupJson(credentials, folders)
@@ -153,6 +153,7 @@ object PasswordJsonUtils {
                         Toast.LENGTH_SHORT
                     ).show()
                 }
+                true
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
@@ -163,6 +164,7 @@ object PasswordJsonUtils {
                         Toast.LENGTH_SHORT
                     ).show()
                 }
+                false
             }
         }
 
