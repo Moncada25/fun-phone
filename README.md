@@ -30,6 +30,10 @@
 </p>
 
 <p align="center">
+  <a href="https://origintech.live/products/fun-phone" target="_blank"><img src="https://origintech.live/badge.svg" alt="Fun Phone — featured on Origin Tech" width="200" height="44"></a>
+</p>
+
+<p align="center">
   <img src="docs/media/dialer-en.gif" width="200" alt="Typing digits in the dialer finds Emma Wilson, then the call screen turns on the speaker">
   <img src="docs/media/vault-en.gif" width="200" alt="Unlocking the password vault with a PIN and showing a two-step code">
   <img src="docs/media/styles-en.gif" width="200" alt="Favorites in the Modern style, light and dark, then in the Minimal and Retro styles">
