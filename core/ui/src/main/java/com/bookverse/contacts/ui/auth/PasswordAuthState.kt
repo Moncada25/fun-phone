@@ -25,6 +25,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.ui.components.BiometricAuthLauncher
+import com.bookverse.contacts.ui.components.BiometricAuthenticatorPolicy
 import com.bookverse.contacts.ui.components.MessageDialog
 import com.bookverse.contacts.ui.components.OptionsDialog
 import com.bookverse.contacts.ui.components.PinInputDialog
@@ -343,13 +344,8 @@ class PasswordAuthState internal constructor(
         firstPin = ""
     }
 
-    private fun isBiometricAvailable(): Boolean {
-        val result = BiometricManager.from(appContext).canAuthenticate(
-            BiometricManager.Authenticators.BIOMETRIC_STRONG or
-                BiometricManager.Authenticators.BIOMETRIC_WEAK
-        )
-        return result == BiometricManager.BIOMETRIC_SUCCESS
-    }
+    private fun isBiometricAvailable(): Boolean =
+        BiometricAuthenticatorPolicy.isAvailable(BiometricManager.from(appContext))
 }
 
 @Composable
