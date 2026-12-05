@@ -1,0 +1,3 @@
+• Expenses: import transactions from a CSV file to move them to another phone.
+• Paint has a floating tool bar, and saved drawings no longer include it.
+• Snake and Breakout get glass controls, and folder chips, titles and count sheets were polished.

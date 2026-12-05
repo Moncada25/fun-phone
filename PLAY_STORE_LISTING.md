@@ -1,7 +1,7 @@
 # Google Play listing source
 
 **Listing copy:** 3.21.1/270 behavior; saved in Play Console on 2026-11-19
-**Release notes candidate below:** 3.21.9 (278)
+**Release notes candidate below:** 3.21.10 (279)
 **Graphics candidate:** current 3.19.6/259 UI; not a Play publication claim
 **Primary markets:** English global and Spanish LATAM
 **Available app languages:** English, Spanish, Portuguese, French and German
@@ -232,37 +232,37 @@ Privado por natureza: contatos, chamadas, notas e senhas são processados no apa
 
 Para começar, abra Status do dispositivo após instalar, conceda as permissões e escolha o Fun Phone como app de telefone padrão. Alguns recursos dependem do aparelho e da versão do Android.
 
-## What's new — 3.21.9
+## What's new — 3.21.10
 
 ### English
 
-• New Canvas notes: combine text, to-dos, pictures, voice clips and a reminder in one document.
-• Notes and passwords have a fresh look, with folder tabs and previews, and the note editors were redesigned.
-• Safer vault: encrypted password exports, PINs of up to 8 digits and strong biometrics only.
+• Expenses: import transactions from a CSV file to move them to another phone.
+• Paint has a floating tool bar, and saved drawings no longer include it.
+• Snake and Breakout get glass controls, and folder chips, titles and count sheets were polished.
 
 ### Español
 
-• Nuevas notas Lienzo: combina texto, tareas, imágenes, audios y un recordatorio en un solo documento.
-• Notas y contraseñas estrenan diseño, con pestañas de carpetas y vistas previas, y los editores de notas se renovaron.
-• Bóveda más segura: exportaciones de contraseñas cifradas, PIN de hasta 8 dígitos y solo biometría fuerte.
+• Gastos: importa movimientos desde un archivo CSV para pasarlos a otro teléfono.
+• Pintar tiene una barra de herramientas flotante que ya no aparece en los dibujos guardados.
+• Snake y Breakout estrenan controles de cristal, y se pulieron las carpetas, los títulos y las hojas de conteo.
 
 ### Deutsch
 
-• Neue Leinwand-Notizen: Text, Aufgaben, Bilder, Sprachaufnahmen und eine Erinnerung in einem Dokument.
-• Notizen und Passwörter haben ein neues Design mit Ordner-Tabs und Vorschauen; die Notiz-Editoren wurden überarbeitet.
-• Sicherer Tresor: verschlüsselte Passwort-Exporte, PINs mit bis zu 8 Ziffern und nur starke Biometrie.
+• Ausgaben: Buchungen aus einer CSV-Datei importieren, um sie auf ein anderes Handy zu übertragen.
+• Malen hat eine schwebende Werkzeugleiste, die nicht mehr in gespeicherten Bildern landet.
+• Snake und Breakout erhalten Glas-Steuerelemente; Ordner-Chips, Titel und Zähler-Blätter wurden verfeinert.
 
 ### Français
 
-• Nouvelles notes Toile : texte, tâches, images, clips vocaux et un rappel dans un seul document.
-• Les notes et les mots de passe ont un nouveau look, avec des onglets de dossiers et des aperçus ; les éditeurs de notes ont été repensés.
-• Coffre plus sûr : exports de mots de passe chiffrés, codes PIN jusqu’à 8 chiffres et biométrie forte uniquement.
+• Dépenses : importez des opérations depuis un fichier CSV pour les transférer sur un autre téléphone.
+• Dessin a une barre d’outils flottante, qui n’apparaît plus dans les dessins enregistrés.
+• Snake et Breakout ont des commandes en verre ; dossiers, titres et panneaux de comptage ont été peaufinés.
 
 ### Português
 
-• Novas notas Tela: combine texto, tarefas, imagens, áudios e um lembrete em um só documento.
-• Notas e senhas têm um novo visual, com abas de pastas e prévias, e os editores de notas foram renovados.
-• Cofre mais seguro: exportações de senhas criptografadas, PINs de até 8 dígitos e apenas biometria forte.
+• Despesas: importe transações de um arquivo CSV para levá-las a outro telefone.
+• Pintar tem uma barra de ferramentas flutuante, que não aparece mais nos desenhos salvos.
+• Snake e Breakout ganham controles de vidro, e pastas, títulos e painéis de contagem foram refinados.
 
 ## Screenshot order
 
