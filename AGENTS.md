@@ -425,5 +425,9 @@ comando equivalente.
 - Una convención que el código puede comprobar es una regla, no un párrafo: vive en `:ktlint-rules`
   o en un guard de `scripts/`, nombra su documento de `docs/conventions/` y la línea que la define
   en este manual lleva `Enforced by: <herramienta> · <regla>`.
+- Skills disponibles: `create-rule` (cada corrección se vuelve regla), `git-commit`,
+  `create-pull-request`, `create-plan` e `implement-plan-phase` (planes por fases en
+  `docs/plans/`), y los playbooks `room-migration`, `telecom-change` y `localized-ui`.
+- Cuando el usuario te corrija una convención, propón `create-rule` para que no vuelva a pasar.
 - Las skills de `.agents/skills/` son específicas de Fun Phone. No añadas skills genéricas que
   contradigan este manual, como DI con Hilt, Retrofit o estándares de Java.
