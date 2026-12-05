@@ -16,9 +16,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import com.bookverse.contacts.data.notes.Note
 import com.bookverse.contacts.ui.components.folders.FolderFilterRow
 import com.bookverse.contacts.ui.components.folders.FolderUiModel
 import androidx.compose.runtime.Composable
@@ -58,7 +55,6 @@ internal fun NoteFolderFilterRow(
     folders: List<NoteFolder>,
     selectedFolderId: Long,
     onFolderSelected: (Long) -> Unit,
-    notes: List<Note>,
     modifier: Modifier = Modifier,
 ) {
     FolderFilterRow(
@@ -69,7 +65,6 @@ internal fun NoteFolderFilterRow(
         unfiledId = NOTE_FOLDER_FILTER_ALL,
         unfiledLabel = stringResource(R.string.note_folders_filter_all),
         onFolderSelected = onFolderSelected,
-        counts = remember(notes) { notes.groupingBy { it.folderId }.eachCount() },
         modifier = modifier,
     )
 }

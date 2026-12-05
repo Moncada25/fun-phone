@@ -317,7 +317,6 @@ fun PasswordListScreen(
                         unfiledId = PASSWORD_FOLDER_FILTER_ALL,
                         unfiledLabel = stringResource(R.string.password_folders_filter_all),
                         onFolderSelected = { selectedFolderId = it },
-                        counts = remember(credentials) { credentials.groupingBy { it.folderId }.eachCount() },
                         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                     )
                 }

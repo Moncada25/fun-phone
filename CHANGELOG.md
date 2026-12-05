@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Folder chips in Notes and Passwords no longer show an item count, since the top bar already
+  shows the count for the selected folder.
+
 ## [3.21.9] - 2026-12-05
 
 ### Added

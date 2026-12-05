@@ -102,7 +102,6 @@ fun FolderFilterRow(
     unfiledId: Long,
     unfiledLabel: String,
     onFolderSelected: (Long) -> Unit,
-    counts: Map<Long?, Int>,
     modifier: Modifier = Modifier,
 ) {
     val options = remember(folders) { folders + null }
@@ -122,7 +121,6 @@ fun FolderFilterRow(
         itemsIndexed(options, key = { _, folder -> folder?.id ?: unfiledId }) { index, folder ->
             FolderTab(
                 name = folder?.name ?: unfiledLabel,
-                count = counts[folder?.id] ?: 0,
                 color = folder?.let { parseFolderColor(it.colorHex, MaterialTheme.colorScheme.primary) },
                 selected = index == selectedIndex,
                 onClick = { onFolderSelected(folder?.id ?: unfiledId) },
@@ -134,7 +132,6 @@ fun FolderFilterRow(
 @Composable
 private fun FolderTab(
     name: String,
-    count: Int,
     color: Color?,
     selected: Boolean,
     onClick: () -> Unit,
@@ -183,11 +180,6 @@ private fun FolderTab(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
-            )
-            Text(
-                text = count.toString(),
-                style = MaterialTheme.typography.labelMedium,
-                color = if (selected) content else scheme.onSurfaceVariant,
             )
         }
     }
