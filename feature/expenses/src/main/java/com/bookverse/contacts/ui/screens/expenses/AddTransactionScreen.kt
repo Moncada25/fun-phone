@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -28,7 +29,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -135,7 +135,6 @@ fun AddTransactionScreen(
         raw.replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
     }
     val showDeleteButton = transaction != null && onDelete != null
-    val accentContentColor = contentColorFor(accentColor)
 
     fun handleSave() {
         val amountDouble = amountValue ?: return
@@ -340,37 +339,29 @@ fun AddTransactionScreen(
                         ) {
                             OutlinedButton(
                                 onClick = onCancel,
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(999.dp),
-                                colors = ButtonDefaults.outlinedButtonColors(
-                                    contentColor = accentColor,
-                                ),
-                                border = BorderStroke(1.dp, accentColor),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 52.dp),
                             ) {
                                 Text(text = stringResource(CoreUiR.string.cancel))
                             }
                             Button(
                                 onClick = ::handleSave,
                                 enabled = canSave,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = accentColor,
-                                    contentColor = accentContentColor,
-                                ),
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(999.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 52.dp),
                             ) {
-                                Text(
-                                    text = stringResource(CoreUiR.string.save),
-                                    fontWeight = FontWeight.Bold,
-                                )
+                                Text(text = stringResource(CoreUiR.string.save))
                             }
                         }
 
                         if (showDeleteButton) {
                             OutlinedButton(
                                 onClick = { showDeleteDialog = true },
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(999.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 52.dp),
                                 colors = ButtonDefaults.outlinedButtonColors(
                                     contentColor = MaterialTheme.colorScheme.error,
                                 ),

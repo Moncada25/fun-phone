@@ -139,7 +139,6 @@ fun ExpenseCategoriesScreen(
                     .fillMaxWidth()
                     .weight(1f),
                 contentPadding = PaddingValues(bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 if (categories.isEmpty()) {
                     item {
@@ -432,7 +431,11 @@ private fun LinkedCategoryTransactions(
         }
 
         LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = if (transactions.isEmpty()) {
+                Arrangement.spacedBy(12.dp)
+            } else {
+                Arrangement.Top
+            },
         ) {
             if (transactions.isEmpty()) {
                 item {
@@ -503,7 +506,7 @@ private fun CategoryCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -527,42 +530,42 @@ private fun CategoryCard(
                 }
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
                     Text(
                         text = category.localizedName(),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
                         color = colorScheme.onSurface,
                         maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     )
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        CategoryMetaPill(
-                            label = stringResourceSafe(
-                                if (category.type == ExpenseType.INCOME) {
-                                    R.string.expense_category_type_income
-                                } else {
-                                    R.string.expense_category_type_expense
-                                },
-                            ),
-                            color = if (category.type == ExpenseType.INCOME) {
-                                accentColor
+                    Text(
+                        text = stringResourceSafe(
+                            if (category.type == ExpenseType.INCOME) {
+                                R.string.expense_category_type_income
                             } else {
-                                colorScheme.error
+                                R.string.expense_category_type_expense
                             },
-                        )
-                        CategoryMetaPill(
-                            label = if (category.isDefault) {
-                                stringResourceSafe(R.string.expense_category_default_badge)
-                            } else {
-                                stringResourceSafe(R.string.expense_category_custom_badge)
-                            },
-                            color = colorScheme.onSurface,
-                        )
-                    }
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (category.type == ExpenseType.INCOME) {
+                            accentColor
+                        } else {
+                            colorScheme.error
+                        },
+                        maxLines = 1,
+                    )
+                    Text(
+                        text = if (category.isDefault) {
+                            stringResourceSafe(R.string.expense_category_default_badge)
+                        } else {
+                            stringResourceSafe(R.string.expense_category_custom_badge)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colorScheme.onSurface.copy(alpha = 0.62f),
+                        maxLines = 1,
+                    )
                 }
                 Box {
                     IconButton(
@@ -627,25 +630,6 @@ private fun CategoryCard(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun CategoryMetaPill(
-    label: String,
-    color: Color,
-) {
-    Surface(
-        shape = RoundedCornerShape(10.dp),
-        color = color.copy(alpha = 0.1f),
-        contentColor = color,
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            maxLines = 1,
-        )
     }
 }
 
