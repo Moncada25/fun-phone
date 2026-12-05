@@ -1,7 +1,7 @@
 # Google Play listing source
 
 **Listing copy:** 3.21.1/270 behavior; saved in Play Console on 2026-11-19
-**Release notes candidate below:** 3.21.8 (277)
+**Release notes candidate below:** 3.21.9 (278)
 **Graphics candidate:** current 3.19.6/259 UI; not a Play publication claim
 **Primary markets:** English global and Spanish LATAM
 **Available app languages:** English, Spanish, Portuguese, French and German
@@ -232,37 +232,37 @@ Privado por natureza: contatos, chamadas, notas e senhas são processados no apa
 
 Para começar, abra Status do dispositivo após instalar, conceda as permissões e escolha o Fun Phone como app de telefone padrão. Alguns recursos dependem do aparelho e da versão do Android.
 
-## What's new — 3.21.8
+## What's new — 3.21.9
 
 ### English
 
-• Games have a cleaner, unified look, with restart always in the top bar.
-• Search your QR history, and open or delete each entry.
-• Share and option menus match the Settings style, and contact QR codes open in a sheet.
+• New Canvas notes: combine text, to-dos, pictures, voice clips and a reminder in one document.
+• Notes and passwords have a fresh look, with folder tabs and previews, and the note editors were redesigned.
+• Safer vault: encrypted password exports, PINs of up to 8 digits and strong biometrics only.
 
 ### Español
 
-• Los juegos tienen un diseño más limpio y unificado, con reiniciar siempre en la barra superior.
-• Busca en tu historial de QR y abre o elimina cada entrada.
-• Los menús de compartir y de opciones siguen el estilo de Ajustes, y el QR del contacto se abre en una hoja.
+• Nuevas notas Lienzo: combina texto, tareas, imágenes, audios y un recordatorio en un solo documento.
+• Notas y contraseñas estrenan diseño, con pestañas de carpetas y vistas previas, y los editores de notas se renovaron.
+• Bóveda más segura: exportaciones de contraseñas cifradas, PIN de hasta 8 dígitos y solo biometría fuerte.
 
 ### Deutsch
 
-• Spiele haben ein klareres, einheitliches Design; Neustart ist immer oben in der Leiste.
-• Durchsuche deinen QR-Verlauf und öffne oder lösche einzelne Einträge.
-• Teilen- und Optionsmenüs folgen dem Stil der Einstellungen; der Kontakt-QR-Code öffnet sich in einem Blatt.
+• Neue Leinwand-Notizen: Text, Aufgaben, Bilder, Sprachaufnahmen und eine Erinnerung in einem Dokument.
+• Notizen und Passwörter haben ein neues Design mit Ordner-Tabs und Vorschauen; die Notiz-Editoren wurden überarbeitet.
+• Sicherer Tresor: verschlüsselte Passwort-Exporte, PINs mit bis zu 8 Ziffern und nur starke Biometrie.
 
 ### Français
 
-• Les jeux ont un design plus épuré et unifié, avec Recommencer toujours dans la barre du haut.
-• Recherchez dans votre historique QR, puis ouvrez ou supprimez chaque entrée.
-• Les menus de partage et d’options suivent le style des Paramètres, et le QR du contact s’ouvre dans un panneau.
+• Nouvelles notes Toile : texte, tâches, images, clips vocaux et un rappel dans un seul document.
+• Les notes et les mots de passe ont un nouveau look, avec des onglets de dossiers et des aperçus ; les éditeurs de notes ont été repensés.
+• Coffre plus sûr : exports de mots de passe chiffrés, codes PIN jusqu’à 8 chiffres et biométrie forte uniquement.
 
 ### Português
 
-• Os jogos têm um visual mais limpo e unificado, com reiniciar sempre na barra superior.
-• Pesquise no histórico de QR e abra ou exclua cada item.
-• Os menus de compartilhar e de opções seguem o estilo das Configurações, e o QR do contato abre em uma folha.
+• Novas notas Tela: combine texto, tarefas, imagens, áudios e um lembrete em um só documento.
+• Notas e senhas têm um novo visual, com abas de pastas e prévias, e os editores de notas foram renovados.
+• Cofre mais seguro: exportações de senhas criptografadas, PINs de até 8 dígitos e apenas biometria forte.
 
 ## Screenshot order
 

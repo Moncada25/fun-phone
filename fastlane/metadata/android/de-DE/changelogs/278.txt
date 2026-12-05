@@ -1,0 +1,3 @@
+• Neue Leinwand-Notizen: Text, Aufgaben, Bilder, Sprachaufnahmen und eine Erinnerung in einem Dokument.
+• Notizen und Passwörter haben ein neues Design mit Ordner-Tabs und Vorschauen; die Notiz-Editoren wurden überarbeitet.
+• Sicherer Tresor: verschlüsselte Passwort-Exporte, PINs mit bis zu 8 Ziffern und nur starke Biometrie.

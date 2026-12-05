@@ -1,0 +1,3 @@
+• Nouvelles notes Toile : texte, tâches, images, clips vocaux et un rappel dans un seul document.
+• Les notes et les mots de passe ont un nouveau look, avec des onglets de dossiers et des aperçus ; les éditeurs de notes ont été repensés.
+• Coffre plus sûr : exports de mots de passe chiffrés, codes PIN jusqu’à 8 chiffres et biométrie forte uniquement.
