@@ -71,6 +71,7 @@ Convención de nombres:
 
 ### 4. Verifica tu trabajo
 ```bash
+./scripts/check.sh                        # Lo mismo que los PR checks de CI, en los módulos cambiados
 ./gradlew assembleCommunityDebug          # Compilación sin Firebase
 ./gradlew testCommunityDebugUnitTest testDebugUnitTest  # Tests unitarios de todos los módulos
 ./gradlew lintCommunityDebug              # Lint

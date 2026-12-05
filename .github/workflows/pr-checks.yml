@@ -44,29 +44,8 @@ jobs:
     - name: Validate Gradle wrapper
       uses: gradle/wrapper-validation-action@v3
 
-    - name: Verify Android-only source
-      run: ./scripts/verify-android-only.sh
-
-    - name: Verify telecom manifest contract
-      run: ./scripts/verify-telecom-contract.sh
-
-    - name: Verify feature boundaries
-      run: ./scripts/verify-feature-boundaries.sh
-
-    - name: Verify source formatting
-      run: ./scripts/verify-source-format.sh
-
-    - name: Verify quality contracts
-      run: ./scripts/verify-quality-contract.sh
-
-    - name: Verify performance tooling
-      run: ./scripts/verify-performance-tools.sh
-
-    - name: Verify Play listing localization
-      run: ./scripts/verify-play-listing.sh
-
-    - name: Verify current public readiness
-      run: ./scripts/verify-public-ready.sh --current-only
+    - name: Run repository guards and agent hook cases
+      run: ./scripts/check.sh --guards
 
     - name: Run Kotlin checks, build, tests and lint
       if: steps.plan.outputs.mode != 'none'

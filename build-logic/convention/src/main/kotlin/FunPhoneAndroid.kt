@@ -51,6 +51,10 @@ internal fun Project.configureAndroidApplication(extension: ApplicationExtension
     configureKotlinJvm()
 }
 
+internal fun Project.addFunPhoneKtlintRules() {
+    dependencies.add("ktlintRuleset", dependencies.project(mapOf("path" to ":ktlint-rules")))
+}
+
 internal fun Project.addComposeDependencies(bomConfiguration: String) {
     dependencies {
         val bom = platform(libs.findLibrary("androidx-compose-bom").get())

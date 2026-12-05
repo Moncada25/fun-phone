@@ -18,17 +18,21 @@ verdad ejecutable.
    sistema o librería existente lo requiera y el proyecto ya use ese bridge.
 5. **La inyección es manual.** Usar `AppContainer` y factories existentes; no añadir Hilt, Dagger ni
    otro contenedor DI sin una decisión explícita de arquitectura.
+   Enforced by: ktlint · `funphone:manual-dependency-injection`; hook `guard-files.sh`.
 6. **Privacidad local-first.** No añadir Firebase, analítica, publicidad, tracking, Crashlytics,
    backup cloud o rutas de red nuevas sin aprobación explícita y revisión de privacidad.
 7. **Proteger datos sensibles.** No hardcodear secretos ni registrar contactos, números,
    contraseñas, notas, audio, tokens o contenido personal.
+   Enforced by: ktlint · `funphone:no-android-log` (solo el registro en Logcat).
 8. **No debilitar seguridad ni persistencia.** Mantener Tink/Keystore, las puertas biométricas/PIN,
    las migraciones Room y la ausencia de fallback destructivo.
+   Enforced by: ktlint · `funphone:no-destructive-migration`; hook `guard-files.sh`.
 9. **Localizar toda UI.** El inglés es baseline; español, alemán, francés y portugués deben quedar
    sincronizados.
 10. **Validar proporcionalmente.** Ejecutar los checks correspondientes al riesgo del cambio y
     declarar con claridad cualquier validación omitida.
 11. **Sin comentarios en el código** salvo que el usuario los pida de forma explícita.
+    Enforced by: ktlint · `funphone:no-code-comments`.
 12. **Responder en el idioma del usuario.**
 13. **Redactar en inglés el título y la descripción de todos los pull requests**, tanto al crearlos
     como al actualizarlos, independientemente del idioma de la conversación.
@@ -54,6 +58,7 @@ la inconsistencia si está dentro del alcance.
 | producto y comportamiento esperado | [PRD.md](PRD.md) |
 | setup, signing y comandos operativos | [SETUP.md](SETUP.md) y [CHEATSHEET.md](CHEATSHEET.md) |
 | privacidad y límites de datos | [PRIVACY_DATA_FLOW.md](PRIVACY_DATA_FLOW.md) y [TELEMETRY.md](TELEMETRY.md) |
+| convenciones deterministas, su porqué y su baseline | [docs/conventions/](docs/conventions/README.md), reglas en `:ktlint-rules` y baseline al final de `.editorconfig` |
 
 No iniciar una release progresiva nueva hasta que la validación Play de su predecesora esté marcada
 como completa en la especificación de releases.
@@ -85,6 +90,8 @@ Módulos Gradle:
   `:feature:vault` y `:feature:tools`: pantallas, ViewModels, dominio y datos de cada feature;
   dependen de `:core:ui`.
 - `:baselineprofile`: generador de Baseline Profile y macrobenchmarks.
+- `:ktlint-rules`: módulo JVM con las reglas ktlint propias (`funphone:*`) que convierten
+  convenciones de este manual en checks; se ejecutan dentro de `ktlintCheck`.
 
 La configuración Gradle compartida vive en los convention plugins de `build-logic`:
 `funphone.android.application.compose` para `:app`, `funphone.android.library`,
@@ -132,6 +139,7 @@ Compose UI
 - Aplicar [DESIGN.md](DESIGN.md): tokens semánticos, componentes existentes, estados completos,
   accesibilidad y layouts adaptables.
 - Recoger flujos en Compose con `collectAsStateWithLifecycle()`.
+  Enforced by: ktlint · `funphone:lifecycle-aware-collection`.
 - Elevar estado durable o compartido; mantener local solo estado puramente visual y efímero.
 - Una ruta con datos asíncronos expone un `*UiState` inmutable con los estados aplicables.
 - Navegación, permisos y mensajes de una sola vez usan efectos transitorios, no Boolean durables.
@@ -196,6 +204,7 @@ Compose UI
 - `ContactsAppTheme` deriva los roles desde la semilla elegida. Las pantallas no deben recolectar ni
   propagar `accentColor`, crear containers con `primary.copy(alpha = ...)` ni depender de los roles
   `secondary`/`tertiary`. La semilla exacta se reserva para el selector y la barra Retro.
+  Enforced by: ktlint · `funphone:accent-hierarchy`; `scripts/verify-accent-color-contract.sh`.
 - Hoist state cuando tenga más de un consumidor, deba sobrevivir al flujo o represente datos
   durables.
 - Usar `rememberSaveable` para estado de presentación que deba sobrevivir recreación y tenga un
@@ -205,6 +214,7 @@ Compose UI
 - No usar `runBlocking` ni `coroutineScope.launch` dentro de composables: usar `LaunchedEffect`
   con las keys adecuadas. `LaunchedEffect(Unit)` solo para efectos realmente únicos (animaciones,
   colectores de `SharedFlow`); si el efecto depende de un valor, ese valor es la key.
+  Enforced by: ktlint · `funphone:no-run-blocking-in-composable` (solo `runBlocking`).
 - Mantener targets de 48 dp, labels localizados y semántica para controles accionables.
 - No realizar I/O bloqueante ni mutaciones de estado no controladas durante composición.
 
@@ -227,6 +237,8 @@ Compose UI
   con `com.bookverse.contacts.core.ui.R` (importado como `CoreUiR` junto al `R` de la feature).
   `:app` solo conserva recursos del manifest (tema, ícono, previews de widgets y configs `xml/`).
 - Nunca hardcodear texto en Kotlin.
+  Enforced by: ktlint · `funphone:no-hardcoded-ui-text` (solo `Text`, `BasicText` y
+  `contentDescription`).
 - Conservar nombres, placeholders, plurales y arrays exactamente alineados.
 - Usar formatters localizados para fecha, hora, números y moneda.
 - No ampliar allowlists de localización para ocultar traducciones ausentes.
@@ -299,6 +311,11 @@ Compose UI
 
 Ejecuta desde la raíz y selecciona como mínimo las filas que correspondan al cambio.
 
+`./scripts/check.sh` es el comando único: corre las guardas de `scripts/`, los casos de los hooks y
+las tareas Gradle de los módulos cambiados desde `origin/main`, igual que
+`.github/workflows/pr-checks.yml`. `--guards` omite Gradle (segundos) y `--full` corre todos los
+módulos. Cada fallo nombra la convención o el documento que hay que seguir.
+
 | Cambio | Validación mínima |
 | --- | --- |
 | documentación | `git diff --check` y revisión de enlaces/rutas |
@@ -306,17 +323,19 @@ Ejecuta desde la raíz y selecciona como mínimo las filas que correspondan al c
 | UI/Compose | unit tests aplicables, `./gradlew assembleCommunityDebug` y Compose tests relevantes |
 | strings/recursos localizados | `./scripts/verify-localization.sh` |
 | arquitectura o archivos de alto riesgo | `./scripts/verify-quality-contract.sh` |
-| formato Kotlin | `./gradlew ktlintCheck` o `./scripts/verify-source-format.sh` según el alcance |
+| formato Kotlin y convenciones `funphone:*` | `./gradlew ktlintCheck :ktlint-rules:test` o `./scripts/verify-source-format.sh` según el alcance |
 | Android/manifest/feature boundaries | guards específicos de `scripts/` y `./gradlew lintCommunityDebug` |
 | Room | build que exporte schemas + tests de migración instrumentados |
 | Telecom | `./scripts/verify-telecom-contract.sh`, unit tests y `TELECOM_REGRESSION_MATRIX.md` |
 | privacidad o dependencias | `./scripts/verify-zero-collection.sh` y revisión de `PRIVACY_DATA_FLOW.md` |
-| PR amplio | misma secuencia que `.github/workflows/pr-checks.yml` |
+| PR amplio | `./scripts/check.sh` (misma secuencia que `.github/workflows/pr-checks.yml`) |
 | release Play | gates de la especificación progresiva y tareas release guardadas |
 
 Comandos de referencia habituales:
 
 ```bash
+./scripts/check.sh
+./scripts/check.sh --guards
 ./gradlew assembleCommunityDebug
 ./gradlew assembleRelease
 ./gradlew installDebug
@@ -360,7 +379,8 @@ el cambio y ampliar según el riesgo.
 
 1. Revisar `git diff --check`, `git diff --stat` y el diff de cada archivo propio.
 2. Confirmar que no entraron secretos, artefactos, schemas inesperados o cambios ajenos.
-3. Ejecutar la matriz de validación proporcional.
+3. Ejecutar la matriz de validación proporcional; como mínimo `./scripts/check.sh --guards`, y
+   `./scripts/check.sh` cuando el cambio toca código Kotlin, recursos o Gradle.
 4. Verificar localización, accesibilidad, seguridad y migraciones cuando correspondan.
 5. No hacer commit salvo petición explícita.
 
@@ -383,8 +403,39 @@ La respuesta final debe resumir:
 - qué no se ejecutó y por qué;
 - riesgos, límites o verificación manual pendiente.
 
-## 10. Agente especializado opcional
+## 10. Harness del agente
 
-El repositorio incluye `.github/agents/FunPhoneDev.agent.md` para entornos compatibles. Es una ayuda
-especializada, no una fuente de verdad superior a este manual, al código o a los documentos
-canónicos listados arriba.
+El harness vive versionado en el repositorio y tiene una sola fuente por pieza:
+
+| Pieza | Dónde vive |
+| --- | --- |
+| reglas para agentes | este `AGENTS.md`; `.github/instructions/copilot-instructions.md` y `.github/agents/FunPhoneDev.agent.md` solo remiten aquí |
+| skills | `.agents/skills/`; `./scripts/link-agent-harness.sh` las enlaza en `.claude/skills`, `.github/skills` y `.opencode/skills`, que no se versionan |
+| hooks de Claude Code | `.claude/settings.json` y `scripts/agent-hooks/`, con sus casos en `scripts/agent-hooks/test-hooks.sh` |
+
+Los hooks convierten reglas de este manual en comprobaciones que fallan antes o justo después de
+cada acción:
+
+- **Bloquean** imprimir o exportar el entorno, leer archivos de firma o credenciales locales,
+  `--force`, push directo a `main`, `--no-verify` y `fallbackToDestructiveMigration`, y que una
+  edición añada al catálogo o a un `*.gradle.kts` dependencias de DI, analítica, crash reporting o
+  tracking.
+- **Piden confirmación** para commit, push, `gh pr create|merge`, `reset --hard`, `clean -f`,
+  `./gradlew clean` y `ktlintFormat` (reglas 1 y 2).
+- **Validan después de editar** con los guards rápidos de `scripts/` que corresponden al archivo
+  tocado (localización, manifest Telecom, feature boundaries, accent color y quality contract).
+- Al iniciar sesión enlazan las skills con `link-agent-harness.sh`.
+
+Cuando un hook te bloquee, sigue el documento que nombra el mensaje. No lo esquives con otro
+comando equivalente.
+
+- No dupliques reglas, versiones ni inventarios en los archivos que remiten aquí.
+- Una convención que el código puede comprobar es una regla, no un párrafo: vive en `:ktlint-rules`
+  o en un guard de `scripts/`, nombra su documento de `docs/conventions/` y la línea que la define
+  en este manual lleva `Enforced by: <herramienta> · <regla>`.
+- Skills disponibles: `create-rule` (cada corrección se vuelve regla), `git-commit`,
+  `create-pull-request`, `create-plan` e `implement-plan-phase` (planes por fases en
+  `docs/plans/`), y los playbooks `room-migration`, `telecom-change` y `localized-ui`.
+- Cuando el usuario te corrija una convención, propón `create-rule` para que no vuelva a pasar.
+- Las skills de `.agents/skills/` son específicas de Fun Phone. No añadas skills genéricas que
+  contradigan este manual, como DI con Hilt, Retrofit o estándares de Java.
