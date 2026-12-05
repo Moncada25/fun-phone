@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Paint menu options "Save drawing" and "Clear canvas" now use sentence case.
 - The Favorites, Contacts and History screen titles drop the "My" prefix and now match their
   bottom bar tabs in every language.
+- The count breakdown sheets opened from the top bar counter (contact accounts, note types,
+  password strength, history types) now use the same sheet style as the other option sheets.
 
 ## [3.21.9] - 2026-12-05
 
