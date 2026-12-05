@@ -383,8 +383,15 @@ La respuesta final debe resumir:
 - qué no se ejecutó y por qué;
 - riesgos, límites o verificación manual pendiente.
 
-## 10. Agente especializado opcional
+## 10. Harness del agente
 
-El repositorio incluye `.github/agents/FunPhoneDev.agent.md` para entornos compatibles. Es una ayuda
-especializada, no una fuente de verdad superior a este manual, al código o a los documentos
-canónicos listados arriba.
+El harness vive versionado en el repositorio y tiene una sola fuente por pieza:
+
+| Pieza | Dónde vive |
+| --- | --- |
+| reglas para agentes | este `AGENTS.md`; `.github/instructions/copilot-instructions.md` y `.github/agents/FunPhoneDev.agent.md` solo remiten aquí |
+| skills | `.agents/skills/`; `./scripts/link-agent-harness.sh` las enlaza en `.claude/skills`, `.github/skills` y `.opencode/skills`, que no se versionan |
+
+- No dupliques reglas, versiones ni inventarios en los archivos que remiten aquí.
+- Las skills de `.agents/skills/` son específicas de Fun Phone. No añadas skills genéricas que
+  contradigan este manual, como DI con Hilt, Retrofit o estándares de Java.
