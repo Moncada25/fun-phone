@@ -1,0 +1,3 @@
+• Novas notas Tela: combine texto, tarefas, imagens, áudios e um lembrete em um só documento.
+• Notas e senhas têm um novo visual, com abas de pastas e prévias, e os editores de notas foram renovados.
+• Cofre mais seguro: exportações de senhas criptografadas, PINs de até 8 dígitos e apenas biometria forte.

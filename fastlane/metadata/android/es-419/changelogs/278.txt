@@ -1,0 +1,3 @@
+• Nuevas notas Lienzo: combina texto, tareas, imágenes, audios y un recordatorio en un solo documento.
+• Notas y contraseñas estrenan diseño, con pestañas de carpetas y vistas previas, y los editores de notas se renovaron.
+• Bóveda más segura: exportaciones de contraseñas cifradas, PIN de hasta 8 dígitos y solo biometría fuerte.

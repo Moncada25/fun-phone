@@ -1,0 +1,3 @@
+• New Canvas notes: combine text, to-dos, pictures, voice clips and a reminder in one document.
+• Notes and passwords have a fresh look, with folder tabs and previews, and the note editors were redesigned.
+• Safer vault: encrypted password exports, PINs of up to 8 digits and strong biometrics only.

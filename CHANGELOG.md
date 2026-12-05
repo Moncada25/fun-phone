@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.21.9] - 2026-12-05
+
 ### Added
 - Canvas, a new note type that keeps rich text, to-dos, pictures, voice clips and one reminder in a
   single document. Blocks can be reordered by long-pressing and dragging, a floating bar at the
@@ -32,6 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   password is offered only when no strong biometric is enrolled, so nobody loses access; on
   Android 10 the previous biometrics keep working alongside it. Biometric protection can only be
   set up with enrolled biometrics.
+- Voice Tools mode and the Expenses tabs, transaction type, search filter and category type
+  selectors share one style: each option shows an icon and its label, without the check mark.
 
 ### Security
 - Files created when sharing a single password are removed from the app cache on the next share or
