@@ -32,9 +32,14 @@ if ! grep -Eq '^include\(":app"\)[[:space:]]*$' settings.gradle.kts; then
 fi
 
 unexpected_includes=$(grep -E '^[[:space:]]*include\(' settings.gradle.kts |
-    grep -Ev '^include\(":(app|baselineprofile|(core|feature):[a-z]+)"\)[[:space:]]*$' || true)
+    grep -Ev '^include\(":(app|baselineprofile|ktlint-rules|(core|feature):[a-z]+)"\)[[:space:]]*$' || true)
 if [ -n "$unexpected_includes" ]; then
-    fail "settings.gradle.kts includes modules other than :app, :core:* and :feature:* Android libraries and the Android :baselineprofile test module: $unexpected_includes"
+    fail "settings.gradle.kts includes modules other than :app, :core:* and :feature:* Android libraries, the Android :baselineprofile test module and the :ktlint-rules build tooling: $unexpected_includes"
+fi
+
+if grep -Eq '^include\(":ktlint-rules"\)[[:space:]]*$' settings.gradle.kts &&
+    ! grep -Eq 'libs\.plugins\.kotlin\.jvm' ktlint-rules/build.gradle.kts; then
+    fail ":ktlint-rules is build tooling and must stay a plain Kotlin JVM module"
 fi
 
 if ! grep -Eq 'libs\.plugins\.funphone\.android\.application' app/build.gradle.kts; then

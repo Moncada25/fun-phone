@@ -34,14 +34,14 @@ esac
 
 if [[ "$file_name" == *.kt && "$written" == *fallbackToDestructiveMigration* ]]; then
     deny "Room never falls back to a destructive migration. Add an auto-migration or a manual Migration and a migration test." \
-        "AGENTS.md §4 (Persistencia y trabajo durable)"
+        "docs/conventions/room-migrations.md"
 fi
 
 case "$file_name" in
     libs.versions.toml | *.gradle.kts)
         if grep -Eiq 'com\.google\.firebase|firebase-[a-z]|crashlytics|com\.google\.gms|google-services|play-services-(ads|analytics|measurement)|io\.sentry|com\.google\.dagger|dagger\.hilt|hilt-android|io\.insert-koin|amplitude|mixpanel|appcenter|segment\.analytics' <<<"$written"; then
             deny "this adds DI, analytics, crash reporting or cloud tracking, which need an explicit architecture and privacy decision." \
-                "AGENTS.md rules 5 and 6, PRIVACY_DATA_FLOW.md"
+                "docs/conventions/manual-dependency-injection.md, PRIVACY_DATA_FLOW.md"
         fi
         ;;
 esac

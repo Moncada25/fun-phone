@@ -10,6 +10,7 @@ class AndroidApplicationComposeConventionPlugin : Plugin<Project> {
             pluginManager.apply("com.android.application")
             pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
             pluginManager.apply("org.jlleitschuh.gradle.ktlint")
+            addFunPhoneKtlintRules()
             extensions.configure<ApplicationExtension> {
                 configureAndroidApplication(this)
                 buildFeatures {

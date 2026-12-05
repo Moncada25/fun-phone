@@ -9,6 +9,7 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
         with(target) {
             pluginManager.apply("com.android.library")
             pluginManager.apply("org.jlleitschuh.gradle.ktlint")
+            addFunPhoneKtlintRules()
             extensions.configure<LibraryExtension> {
                 configureAndroidLibrary(this)
             }

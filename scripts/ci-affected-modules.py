@@ -24,6 +24,7 @@ FULL_RUN_FILES = {
 FULL_RUN_PREFIXES = (
     "build-logic/",
     "gradle/",
+    "ktlint-rules/",
 )
 
 NON_GRADLE_FILES = {
@@ -46,6 +47,7 @@ NON_GRADLE_PREFIXES = (
 )
 
 APP_MODULE = ":app"
+KTLINT_RULES_MODULE = ":ktlint-rules"
 APP_LINT_VARIANTS = ("communityDebug", "playRelease")
 
 
@@ -122,6 +124,8 @@ def unit_test_task(repo: Path, module: str, module_dir: str) -> str | None:
     source = build_file(repo, module_dir)
     if "libs.plugins.android.test" in source:
         return None
+    if "libs.plugins.kotlin.jvm" in source:
+        return f"{module}:test"
     if "productFlavors" in source:
         return f"{module}:testCommunityDebugUnitTest"
     return f"{module}:testDebugUnitTest"
@@ -135,6 +139,8 @@ def gradle_tasks(repo: Path, affected: list[str], modules: dict[str, str]) -> li
         task = unit_test_task(repo, module, modules[module])
         if task is not None:
             tasks.append(task)
+    if affected and KTLINT_RULES_MODULE in modules and KTLINT_RULES_MODULE not in affected:
+        tasks.append(f"{KTLINT_RULES_MODULE}:test")
     if APP_MODULE in affected:
         tasks.extend(f"{APP_MODULE}:lint{variant[0].upper()}{variant[1:]}" for variant in APP_LINT_VARIANTS)
     return tasks

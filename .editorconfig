@@ -4,3 +4,226 @@ root = true
 # Keep ktlint focused as an import guard; Android Studio remains the formatter.
 ktlint_standard = disabled
 ktlint_standard_no-unused-imports = enabled
+
+# Fun Phone ktlint rules baseline: files that broke a rule the day it arrived.
+# It only shrinks. Fix the file and delete its entry; :ktlint-rules:test fails on stale entries.
+# Convention: docs/conventions/README.md
+
+[app/src/androidTest/java/com/bookverse/contacts/ExampleInstrumentedTest.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[app/src/androidTest/java/com/bookverse/contacts/ui/AccessibilityCoreContractTest.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[app/src/androidTest/java/com/bookverse/contacts/ui/components/DialerFloatingActionButtonTest.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[app/src/androidTest/java/com/bookverse/contacts/ui/components/GlassFixtureStores.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[app/src/androidTest/java/com/bookverse/contacts/ui/components/ModernSearchSurfaceTest.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[app/src/androidTest/java/com/bookverse/contacts/ui/screens/contacts/ContactDetailsAccountsTest.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[app/src/benchmark/java/com/bookverse/contacts/benchmark/BenchmarkSetupActivity.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[app/src/benchmark/java/com/bookverse/contacts/benchmark/StorePreviewActivity.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[app/src/main/java/com/bookverse/contacts/MainActivity.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[app/src/main/java/com/bookverse/contacts/integration/AndroidContactMergeGateway.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[app/src/main/java/com/bookverse/contacts/service/OngoingCallService.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[app/src/main/java/com/bookverse/contacts/ui/activities/LocalizedAppCompatActivity.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[app/src/main/java/com/bookverse/contacts/ui/components/CallStateBanner.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[app/src/main/java/com/bookverse/contacts/ui/navigation/BackdropPolicy.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[app/src/main/java/com/bookverse/contacts/ui/navigation/DialerLaunchRequest.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[app/src/main/java/com/bookverse/contacts/ui/navigation/MainNavigationScaffold.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[app/src/main/java/com/bookverse/contacts/ui/navigation/MainTabPagerSync.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[app/src/main/java/com/bookverse/contacts/ui/navigation/ModernNavigationDock.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[app/src/main/java/com/bookverse/contacts/ui/screens/MainScreen.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[app/src/main/java/com/bookverse/contacts/ui/screens/calls/InCallScreen.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[app/src/main/java/com/bookverse/contacts/ui/system/SystemBars.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[app/src/main/java/com/bookverse/contacts/ui/viewmodel/NavigationViewModel.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[app/src/main/java/com/bookverse/contacts/ui/viewmodel/calls/InCallViewModel.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[app/src/test/java/com/bookverse/contacts/ExampleUnitTest.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[app/src/test/java/com/bookverse/contacts/ui/viewmodel/calls/InCallViewModelTest.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[core/common/src/main/java/com/bookverse/contacts/diagnostics/DiagnosticLog.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[core/common/src/main/java/com/bookverse/contacts/service/ReceiverWorkEnqueue.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[core/common/src/main/java/com/bookverse/contacts/utils/ConnectivityChecker.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[core/datastore/src/main/java/com/bookverse/contacts/settings/ModernAppearanceMigration.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[core/designsystem/src/main/java/com/bookverse/contacts/ui/components/AppBackdrop.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[core/designsystem/src/main/java/com/bookverse/contacts/ui/components/AppBarScrollBehavior.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[core/designsystem/src/main/java/com/bookverse/contacts/ui/components/AppBarSearchAction.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[core/designsystem/src/main/java/com/bookverse/contacts/ui/components/AppBarStateRegistry.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[core/designsystem/src/main/java/com/bookverse/contacts/ui/components/AppScreenScaffold.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[core/designsystem/src/main/java/com/bookverse/contacts/ui/components/ButtonSheetScaffold.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[core/designsystem/src/main/java/com/bookverse/contacts/ui/components/LiquidGlassLens.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[core/designsystem/src/main/java/com/bookverse/contacts/ui/components/LiquidGlassSurface.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[core/designsystem/src/main/java/com/bookverse/contacts/ui/components/SearchFieldSurface.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[core/designsystem/src/main/java/com/bookverse/contacts/ui/components/StatusBarProtection.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[core/designsystem/src/main/java/com/bookverse/contacts/ui/components/TopBarSearchField.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[core/security/src/main/java/com/bookverse/contacts/security/PinAuthenticator.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[core/security/src/main/java/com/bookverse/contacts/security/PinVerifier.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[core/ui/src/main/java/com/bookverse/contacts/settings/LocaleController.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[core/ui/src/main/java/com/bookverse/contacts/ui/auth/EncryptedDraftViewModel.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[core/ui/src/main/java/com/bookverse/contacts/ui/auth/ProtectedScreenHost.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[core/ui/src/main/java/com/bookverse/contacts/ui/components/MainTopBar.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[core/ui/src/main/java/com/bookverse/contacts/ui/components/ModernTopBar.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[core/ui/src/main/java/com/bookverse/contacts/ui/viewmodel/AppSettingsViewModel.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[feature/contacts/src/main/java/com/bookverse/contacts/data/repository/InCallBackgroundStore.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[feature/contacts/src/main/java/com/bookverse/contacts/data/repository/IncomingCallBackgroundStore.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[feature/contacts/src/main/java/com/bookverse/contacts/domain/contacts/SocialLinkPolicy.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[feature/contacts/src/main/java/com/bookverse/contacts/service/birthday/BirthdayReminderDeliveryStore.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[feature/contacts/src/main/java/com/bookverse/contacts/service/birthday/BirthdayReminderReceiver.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[feature/contacts/src/main/java/com/bookverse/contacts/service/birthday/BirthdayReminderScheduler.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[feature/contacts/src/main/java/com/bookverse/contacts/ui/components/InCallBackgroundPreview.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[feature/contacts/src/main/java/com/bookverse/contacts/ui/screens/contacts/SocialMediaSearchDialog.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[feature/contacts/src/main/java/com/bookverse/contacts/utils/JsonUtils.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[feature/dialer/src/main/java/com/bookverse/contacts/ui/components/DialerFloatingActionButton.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[feature/dialer/src/main/java/com/bookverse/contacts/ui/screens/history/RecentOperationItem.kt]
+ktlint_funphone_accent-hierarchy = disabled
+
+[feature/games/src/main/java/com/bookverse/contacts/ui/screens/games/BreakoutScreen.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[feature/games/src/main/java/com/bookverse/contacts/ui/screens/games/FunBirdScreen.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[feature/games/src/main/java/com/bookverse/contacts/ui/screens/games/SnakeScreen.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[feature/settings/src/main/java/com/bookverse/contacts/ui/screens/settings/AboutScreen.kt]
+ktlint_funphone_accent-hierarchy = disabled
+
+[feature/settings/src/main/java/com/bookverse/contacts/ui/screens/settings/PhoneSetupActions.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[feature/settings/src/main/java/com/bookverse/contacts/ui/screens/settings/PhoneSetupController.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[feature/settings/src/main/java/com/bookverse/contacts/ui/screens/settings/SettingsComponents.kt]
+ktlint_funphone_accent-hierarchy = disabled
+
+[feature/tools/src/main/java/com/bookverse/contacts/ui/screens/tools/MenstrualCalendarPolicy.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[feature/tools/src/main/java/com/bookverse/contacts/ui/screens/tools/ToolsReorderScreen.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[feature/vault/src/main/java/com/bookverse/contacts/data/password/PasswordStore.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[feature/vault/src/main/java/com/bookverse/contacts/security/SensitiveClipboard.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[feature/vault/src/main/java/com/bookverse/contacts/ui/screens/passwords/PasswordBackupActions.kt]
+ktlint_funphone_no-code-comments = disabled
+
+[feature/vault/src/main/java/com/bookverse/contacts/ui/screens/passwords/PasswordServicePicker.kt]
+ktlint_funphone_accent-hierarchy = disabled
+
+[feature/vault/src/main/java/com/bookverse/contacts/utils/PasswordJsonUtils.kt]
+ktlint_funphone_no-code-comments = disabled
