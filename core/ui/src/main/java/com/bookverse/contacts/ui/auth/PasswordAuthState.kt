@@ -18,6 +18,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import com.bookverse.contacts.security.PinResult
+import com.bookverse.contacts.security.PinVerifier
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -395,6 +396,12 @@ fun PasswordAuthDialogs(
             title = stringResource(R.string.auth_set_pin),
             onDismiss = state::dismissPinSetupDialog,
             onSubmit = state::onPinSetupSubmit,
+            message = stringResource(
+                R.string.auth_pin_length_hint,
+                PinVerifier.MIN_LENGTH,
+                PinVerifier.MAX_LENGTH,
+                PinVerifier.RECOMMENDED_LENGTH,
+            ),
         )
     }
 
@@ -437,7 +444,7 @@ fun PasswordAuthDialogs(
     if (state.showAuthErrorDialog) {
         MessageDialog(
             title = stringResource(R.string.auth_failed_title),
-            message1 = if (state.storageFailure) stringResource(R.string.auth_failed_message) else if (state.waitSeconds > 0) pluralStringResource(R.plurals.auth_pin_wait, state.waitSeconds, state.waitSeconds) else stringResource(R.string.auth_pin_invalid),
+            message1 = if (state.storageFailure) stringResource(R.string.auth_failed_message) else if (state.waitSeconds > 60) pluralStringResource(R.plurals.auth_pin_wait_minutes, (state.waitSeconds + 59) / 60, (state.waitSeconds + 59) / 60) else if (state.waitSeconds > 0) pluralStringResource(R.plurals.auth_pin_wait, state.waitSeconds, state.waitSeconds) else stringResource(R.string.auth_pin_invalid),
             onDismiss = state::dismissAuthErrorDialog,
             onButtonClick = state::dismissAuthErrorDialog,
         )

@@ -33,12 +33,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
 import com.bookverse.contacts.core.ui.R
+import com.bookverse.contacts.security.PinVerifier
 
 @Composable
 fun PinInputDialog(
@@ -46,6 +48,7 @@ fun PinInputDialog(
     onDismiss: () -> Unit,
     onSubmit: (String) -> Unit,
     enabled: Boolean = true,
+    message: String? = null,
 ) {
     val accent = MaterialTheme.colorScheme.primary
     val textColor = MaterialTheme.colorScheme.onBackground
@@ -64,8 +67,16 @@ fun PinInputDialog(
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
                 Text(title, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = textColor)
+                message?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    repeat(4) { idx ->
+                    repeat(maxOf(PinVerifier.MIN_LENGTH, pin.length)) { idx ->
                         val filled = idx < pin.length
                         Box(
                             modifier = Modifier
@@ -115,7 +126,7 @@ fun PinInputDialog(
                                             .height(56.dp)
                                             .clip(RoundedCornerShape(16.dp))
                                             .background(accent.copy(alpha = 0.15f))
-                                            .clickable(enabled = enabled) { if (pin.length < 4) pin += key },
+                                            .clickable(enabled = enabled) { if (pin.length < PinVerifier.MAX_LENGTH) pin += key },
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(
@@ -139,8 +150,8 @@ fun PinInputDialog(
                         colors = ButtonDefaults.buttonColors(containerColor = accent.copy(alpha = 0.2f))
                     ) { Text(stringResource(R.string.cancel), color = textColor) }
                     Button(
-                        onClick = { if (pin.length == 4) { onSubmit(pin); pin = "" } },
-                        enabled = enabled && pin.length == 4,
+                        onClick = { if (PinVerifier.isAcceptable(pin)) { onSubmit(pin); pin = "" } },
+                        enabled = enabled && PinVerifier.isAcceptable(pin),
                         colors = ButtonDefaults.buttonColors(containerColor = accent)
                     ) { Text(stringResource(R.string.confirm), color = textColor) }
                 }

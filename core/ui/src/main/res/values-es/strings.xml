@@ -359,6 +359,12 @@
         <item quantity="many">Demasiados intentos. Reintenta en %1$d segundos.</item>
         <item quantity="other">Demasiados intentos. Reintenta en %1$d segundos.</item>
     </plurals>
+    <plurals name="auth_pin_wait_minutes">
+        <item quantity="one">Demasiados intentos. Reintenta en %1$d minuto.</item>
+        <item quantity="many">Demasiados intentos. Reintenta en %1$d minutos.</item>
+        <item quantity="other">Demasiados intentos. Reintenta en %1$d minutos.</item>
+    </plurals>
+    <string name="auth_pin_length_hint">Usa de %1$d a %2$d dígitos. Con %3$d o más es más seguro.</string>
 
     <!-- Modern appearance -->
     <string name="sim_chooser_title">Elige la SIM para esta llamada</string>

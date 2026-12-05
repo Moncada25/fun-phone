@@ -307,6 +307,11 @@
         <item quantity="one">Zu viele Versuche. In %1$d Sekunde erneut versuchen.</item>
         <item quantity="other">Zu viele Versuche. In %1$d Sekunden erneut versuchen.</item>
     </plurals>
+    <plurals name="auth_pin_wait_minutes">
+        <item quantity="one">Zu viele Versuche. In %1$d Minute erneut versuchen.</item>
+        <item quantity="other">Zu viele Versuche. In %1$d Minuten erneut versuchen.</item>
+    </plurals>
+    <string name="auth_pin_length_hint">Verwende %1$d bis %2$d Ziffern. Ab %3$d ist es sicherer.</string>
 
     <!-- Modern appearance -->
     <string name="sim_chooser_title">SIM für diesen Anruf wählen</string>
