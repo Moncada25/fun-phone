@@ -1,0 +1,3 @@
+• Despesas: importe transações de um arquivo CSV para levá-las a outro telefone.
+• Pintar tem uma barra de ferramentas flutuante, que não aparece mais nos desenhos salvos.
+• Snake e Breakout ganham controles de vidro, e pastas, títulos e painéis de contagem foram refinados.

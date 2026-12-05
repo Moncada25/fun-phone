@@ -1,0 +1,3 @@
+• Dépenses : importez des opérations depuis un fichier CSV pour les transférer sur un autre téléphone.
+• Dessin a une barre d’outils flottante, qui n’apparaît plus dans les dessins enregistrés.
+• Snake et Breakout ont des commandes en verre ; dossiers, titres et panneaux de comptage ont été peaufinés.

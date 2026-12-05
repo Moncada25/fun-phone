@@ -1,0 +1,3 @@
+• Gastos: importa movimientos desde un archivo CSV para pasarlos a otro teléfono.
+• Pintar tiene una barra de herramientas flotante que ya no aparece en los dibujos guardados.
+• Snake y Breakout estrenan controles de cristal, y se pulieron las carpetas, los títulos y las hojas de conteo.

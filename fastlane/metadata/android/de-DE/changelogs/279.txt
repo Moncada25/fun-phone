@@ -1,0 +1,3 @@
+• Ausgaben: Buchungen aus einer CSV-Datei importieren, um sie auf ein anderes Handy zu übertragen.
+• Malen hat eine schwebende Werkzeugleiste, die nicht mehr in gespeicherten Bildern landet.
+• Snake und Breakout erhalten Glas-Steuerelemente; Ordner-Chips, Titel und Zähler-Blätter wurden verfeinert.

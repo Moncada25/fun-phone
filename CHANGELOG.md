@@ -7,7 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.21.10] - 2026-12-05
+
+### Added
+- The expense manager menu can import transactions from a CSV file created by its CSV export, so
+  they can be moved to another phone. Invalid rows are skipped, categories are matched by name and
+  type (missing ones are created), and rows already present are skipped, so the same file can be
+  imported again without duplicates.
+
 ### Changed
+- Paint tools sit in a floating dock that matches the Canvas note toolbar, with the options panel
+  in a rounded card above it. "Import image" is now "Add image".
+- In the modern style, the Snake and Breakout control buttons are liquid glass circles.
+- The expense manager shows search and the Home/Budgets tabs only on those sections. Category rows
+  use the transaction row layout, and the transaction form buttons match the contact form.
 - Folder chips in Notes and Passwords no longer show an item count, since the top bar already
   shows the count for the selected folder.
 - Paint menu options "Save drawing" and "Clear canvas" now use sentence case.
@@ -16,6 +29,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The count breakdown sheets opened from the top bar counter (contact accounts, note types,
   password strength, history types) now use the same sheet style as the other option sheets. The
   Games fun facts sheet uses the same header.
+
+### Fixed
+- Saved and shared drawings in Paint contain only the canvas, without the tool dock.
 
 ## [3.21.9] - 2026-12-05
 
