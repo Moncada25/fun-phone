@@ -39,7 +39,14 @@ Bugs de contraste encontrados: Confirmar de `PinInputDialog` y Aplicar de `Brush
 - **Cada fase termina con una regla** cuando la convención es comprobable (skill `create-rule`),
   para que la incoherencia no vuelva.
 
-Pendientes de confirmar con el usuario (ver final).
+- **Juegos conservan su identidad arcade**: diálogos, cabeceras y chips arcade quedan como
+  excepción documentada en `DESIGN.md`; dentro de juegos solo se unifican botones, campos y el uso
+  del acento.
+- **Retro no cambia sheets ni confirmaciones**: `ConfirmDialog` pierde su cabecera Retro y todos
+  los sheets son iguales; Retro sigue aplicando a las barras superiores.
+- **Selectores de fecha, hora, PIN y frase de paso siguen como diálogos centrados** (son
+  decisiones bloqueantes, DESIGN.md §4) con un marco común `AppDialogSurface`: misma forma,
+  cabecera, tipografía del tema y `SheetActionRow`.
 
 ## Fases
 
@@ -75,7 +82,9 @@ Pendientes de confirmar con el usuario (ver final).
 ### Fase 3: confirmaciones, avisos y permisos con un solo aspecto
 - [ ] Contratos: `ConfirmDialog` reconstruido sobre `ButtonSheetScaffold` con `subtitle`,
       `dismissLabel` y `SheetActionRow`, sin `toastMessage` ni cabecera Retro propia;
-      `MessageDialog` con un solo `message` y tipografía del tema; nuevo
+      `MessageDialog` con un solo `message` y tipografía del tema; `AppDialogSurface` común para
+      `DatePickerDialog`, `TimePickerDialog`, `PinInputDialog`, `PassphraseDialog`,
+      `ColorPickerDialog` y `LoaderDialog`; nuevo
       `PermissionRationaleSheet` en `:core:ui`; `OptionsDialog` con el mismo comportamiento de
       cierre en sus dos overloads; `SelectBottomSheet` absorbido por `SettingsSelectionSheet`.
 - [ ] Archivos: `core/ui/.../components/{ConfirmDialog,MessageDialog,OptionsDialog,SelectBottomSheet}.kt`,
@@ -96,7 +105,7 @@ Pendientes de confirmar con el usuario (ver final).
       `QRHistoryDialog.QRViewDialog`, `ExpenseCharts.CategoryBreakdownDialog`,
       `ContactDetailsScreen` (recientes); selectores de Paint (`ShapeStyleDialog`,
       `BrushStyleDialog`, `CollageStyleDialog`, `BrushSizeDialog`), `DuplicateContactsScreen.MergeDialog`
-      y `GamesScreen.DashboardSheet`. `LoaderDialog` sustituye los overlays de
+      y los diálogos de juegos no arcade. `LoaderDialog` sustituye los overlays de
       `DuplicateContactsScreen` y `PaintScreen`.
 - [ ] Tests: Compose tests existentes de notas, gastos y QR; uno nuevo de `FormSheet`
       (descartar con cambios pide confirmación).
@@ -169,12 +178,3 @@ Pendientes de confirmar con el usuario (ver final).
 
 Claro y oscuro, fuente al 200 %, TalkBack en los componentes nuevos y una pasada por cada
 módulo tocado en un dispositivo. Las fases no tocan Room, Telecom ni seguridad.
-
-## Preguntas abiertas
-
-1. Juegos: ¿mantienen su identidad arcade (diálogos, cabeceras y chips propios) como excepción
-   documentada, o se alinean también?
-2. Estilo de barra Retro: ¿los sheets y confirmaciones deben reflejarlo (hoy solo lo hace
-   `ConfirmDialog`) o se quita para que todos sean iguales?
-3. Selectores de fecha, hora, PIN y frase de paso: ¿siguen como diálogos centrados con el
-   mismo marco y botones, o pasan también a sheet?
