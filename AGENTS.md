@@ -36,6 +36,8 @@ verdad ejecutable.
 12. **Responder en el idioma del usuario.**
 13. **Redactar en inglés el título y la descripción de todos los pull requests**, tanto al crearlos
     como al actualizarlos, independientemente del idioma de la conversación.
+14. **No incluir enlaces de sesión de agentes** (por ejemplo `claude.ai/code/session_…` o una línea
+    `Claude-Session:`) en mensajes de commit, títulos ni descripciones de pull requests.
 
 ## 2. Fuentes de verdad
 
