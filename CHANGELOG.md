@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   shows the address and opens it in the browser, and an empty state until something is typed. A
   pasted link switches to its platform. Website opens Google so you can search there, and the page
   you open from the results can be added directly.
+- About shows GitHub and Email for the developer instead of LinkedIn, explains that the app is
+  published as Bookverse, and closes with a single thank-you line. The copyright year now follows
+  the current year.
 
 ### Fixed
 - The website preview no longer blanks pages whose resource URLs the strict URL parser rejected:
