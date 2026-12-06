@@ -3,6 +3,7 @@ package com.bookverse.contacts.domain.contacts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SocialLinkPolicyTest {
@@ -38,5 +39,28 @@ class SocialLinkPolicyTest {
         for (url in listOf("https://localhost", "https://localhost.", "https://127.0.0.1", "https://192.168.0.1", "https://[::1]", "https://router.local", "https://private.internal", "https://2130706433")) {
             assertNull(url, SocialLinkPolicy.website(url))
         }
+    }
+
+    @Test
+    fun acceptsGithubAndFacebookNumericProfiles() {
+        assertEquals("https://www.github.com/octo-cat", SocialLinkPolicy.profile("github.com", "octo-cat"))
+        assertEquals("https://www.github.com/octo-cat", SocialLinkPolicy.profile("github.com", "https://github.com/octo-cat"))
+        assertEquals("https://www.facebook.com/profile.php?id=1234", SocialLinkPolicy.profile("facebook.com", "https://m.facebook.com/profile.php?id=1234&ref=x"))
+        assertNull(SocialLinkPolicy.profile("facebook.com", "https://facebook.com/profile.php?id=abc"))
+    }
+
+    @Test
+    fun subresourceHostsFollowThePageRulesWithoutStrictUriParsing() {
+        assertTrue(SocialLinkPolicy.isPublicHttps("https", "static.xx.fbcdn.net", -1))
+        assertFalse(SocialLinkPolicy.isPublicHttps("http", "static.xx.fbcdn.net", -1))
+        assertFalse(SocialLinkPolicy.isPublicHttps("https", "127.0.0.1", -1))
+        assertFalse(SocialLinkPolicy.isPublicHttps("https", "router.local", 443))
+        assertFalse(SocialLinkPolicy.isPublicHttps("https", "example.com", 8443))
+    }
+
+    @Test
+    fun displaysCompactAddresses() {
+        assertEquals("facebook.com/jane.doe", SocialLinkPolicy.display("https://www.facebook.com/jane.doe"))
+        assertEquals("example.com/a?b=1", SocialLinkPolicy.display("https://example.com/a/?b=1"))
     }
 }

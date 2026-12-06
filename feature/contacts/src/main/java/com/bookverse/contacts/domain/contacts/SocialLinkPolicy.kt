@@ -11,18 +11,24 @@ object SocialLinkPolicy {
         if (value.isBlank() || value.any { it.isWhitespace() || it.isISOControl() }) return null
         val candidate = if ("://" in value) value else "https://$value"
         val uri = runCatching { URI(candidate) }.getOrNull() ?: return null
-        if (!uri.scheme.equals("https", true) || uri.host.isNullOrBlank() ||
-            uri.rawUserInfo != null || uri.host.contains('\\') || uri.port !in listOf(-1, 443)
-        ) return null
-        val host = uri.host.lowercase(Locale.ROOT).trimEnd('.')
-        // Embedded previews only accept public host names; never IP literals or local names.
-        if (!host.contains('.') || host.any { it == ':' || it == '[' || it == ']' } ||
-            host.all { it.isDigit() || it == '.' } ||
-            listOf("localhost", "local", "internal", "lan", "home", "test", "invalid").any {
-                host == it || host.endsWith(".$it")
-            }
-        ) return null
+        if (uri.rawUserInfo != null || !isPublicHttps(uri.scheme, uri.host, uri.port)) return null
         return uri.toASCIIString()
+    }
+
+    fun isPublicHttps(scheme: String?, rawHost: String?, port: Int): Boolean {
+        if (!scheme.equals("https", true) || rawHost.isNullOrBlank() || rawHost.contains('\\') || port !in listOf(-1, 443)) return false
+        val host = rawHost.lowercase(Locale.ROOT).trimEnd('.')
+        return host.contains('.') && host.none { it == ':' || it == '[' || it == ']' || it.isWhitespace() } &&
+            !host.all { it.isDigit() || it == '.' } &&
+            LOCAL_SUFFIXES.none { host == it || host.endsWith(".$it") }
+    }
+
+    fun display(url: String): String {
+        val uri = website(url)?.let { runCatching { URI(it) }.getOrNull() } ?: return url
+        val host = uri.host.lowercase(Locale.ROOT).removePrefix("www.")
+        val path = uri.rawPath.orEmpty().trimEnd('/')
+        val query = uri.rawQuery?.let { "?$it" }.orEmpty()
+        return host + path + query
     }
 
     fun isDomain(raw: String, domain: String): Boolean {
@@ -41,6 +47,10 @@ object SocialLinkPolicy {
             val host = uri.host.lowercase(Locale.ROOT)
             if (host != domain && !host.endsWith(".$domain")) return null
             val parts = uri.path.trim('/').split('/')
+            if (domain == FACEBOOK && parts == listOf("profile.php")) {
+                val id = facebookProfileId(uri.rawQuery) ?: return null
+                return "${home(domain)}profile.php?id=$id"
+            }
             if (domain == "linkedin.com") {
                 if (parts.size != 2 || parts[0] != "in") return null
                 parts[1]
@@ -56,4 +66,12 @@ object SocialLinkPolicy {
         val prefix = if (domain == "linkedin.com") "in/" else ""
         return "${home(domain)}$prefix$encoded"
     }
+
+    private fun facebookProfileId(query: String?): String? = query
+        ?.split('&')
+        ?.firstNotNullOfOrNull { param -> param.removePrefix("id=").takeIf { param.startsWith("id=") } }
+        ?.takeIf { id -> id.isNotEmpty() && id.all { it.isDigit() } }
+
+    private const val FACEBOOK = "facebook.com"
+    private val LOCAL_SUFFIXES = listOf("localhost", "local", "internal", "lan", "home", "test", "invalid")
 }

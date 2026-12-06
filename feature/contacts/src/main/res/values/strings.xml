@@ -106,7 +106,7 @@
     <string name="contact_deleted">%1$s was deleted from your contacts</string>
     <string name="delete_contact_error">Couldn\'t delete the contact. Please try again.</string>
     <string name="profile_deleted">Profile deleted</string>
-    <string name="search_username">Search user</string>
+    <string name="search_profile">%1$s username or link</string>
     <string name="json_saved_success">JSON saved successfully</string>
     <string name="json_saved_error">Error saving JSON</string>
     <string name="json_share_chooser">Share contacts JSON</string>
@@ -189,7 +189,7 @@
         <item quantity="other">%1$d favorites selected</item>
     </plurals>
     <string name="multiple_contacts_modified">Favorites list updated</string>
-    <string name="search_website">Search website</string>
+    <string name="search_website">Website address</string>
     <string name="create_contact_cta">Create contact</string>
     <string name="recent_activity_title">Recent activity</string>
     <string name="show_full_history">View all history</string>
@@ -251,6 +251,9 @@
     <string name="social_preview_external">Open in browser</string>
     <string name="social_preview_unavailable">This page could not be displayed here. Try again or open it in your browser.</string>
     <string name="social_preview_invalid_url">Enter an HTTPS website or a profile from the selected network.</string>
+    <string name="social_preview_hint_profile">Type a username or paste a profile link to preview it here.</string>
+    <string name="social_preview_hint_website">Type a web address to preview it here.</string>
+    <string name="social_add">Add</string>
     <string name="blocked_number_added">Number blocked</string>
     <string name="blocked_number_add_error">Could not block the number</string>
     <string name="vcard_import_result_title">vCard import finished</string>
