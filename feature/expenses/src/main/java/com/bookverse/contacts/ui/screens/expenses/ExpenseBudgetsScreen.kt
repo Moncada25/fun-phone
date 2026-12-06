@@ -6,15 +6,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
@@ -35,19 +31,16 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.bookverse.contacts.data.expenses.ExpenseBudget
 import com.bookverse.contacts.data.expenses.ExpenseCategory
 import com.bookverse.contacts.data.expenses.ExpenseType
 import com.bookverse.contacts.domain.expenses.BudgetStatus
 import com.bookverse.contacts.domain.expenses.ExpenseCurrency
 import com.bookverse.contacts.feature.expenses.R
-import com.bookverse.contacts.ui.components.AppActionRow
 import com.bookverse.contacts.ui.components.AppButton
-import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.ConfirmDialog
 import com.bookverse.contacts.ui.components.CountBadge
+import com.bookverse.contacts.ui.components.FormSheet
 import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
 import com.bookverse.contacts.ui.components.SelectionButton
 import com.bookverse.contacts.ui.components.TextField
@@ -55,7 +48,6 @@ import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.PiggyBank
 import java.text.DecimalFormatSymbols
 import java.util.Locale
-import com.bookverse.contacts.core.ui.R as CoreUiR
 
 @Composable
 fun ExpenseBudgetsScreen(
@@ -156,7 +148,6 @@ fun ExpenseBudgetsScreen(
             selectedCategory = editingBudget.second,
             categories = expenseCategories,
             budgets = budgets.map { it.first },
-            accentColor = accentColor,
             currency = currency,
             onDismiss = { showDialog = false },
             onSave = {
@@ -252,7 +243,6 @@ private fun BudgetDialog(
     selectedCategory: ExpenseCategory?,
     categories: List<ExpenseCategory>,
     budgets: List<ExpenseBudget>,
-    accentColor: Color,
     currency: ExpenseCurrency,
     onDismiss: () -> Unit,
     onSave: (ExpenseBudget) -> Unit,
@@ -262,9 +252,8 @@ private fun BudgetDialog(
         runCatching { configuration.locales[0] }.getOrElse { Locale.ENGLISH }
     }
     val decimalSymbols = remember(locale) { DecimalFormatSymbols(locale) }
-    var amountText by remember(budget) {
-        mutableStateOf(formatRawAmount(budget?.limit, currency))
-    }
+    val initialAmountText = remember(budget, currency) { formatRawAmount(budget?.limit, currency) }
+    var amountText by remember(budget) { mutableStateOf(initialAmountText) }
     val amountVisualTransformation = remember(decimalSymbols) {
         AmountVisualTransformation(
             groupingSeparator = decimalSymbols.groupingSeparator,
@@ -275,108 +264,59 @@ private fun BudgetDialog(
         .filter { it.id != budget?.id }
         .map { it.categoryId }
         .toSet()
-    var category by remember(selectedCategory, categories) {
-        mutableStateOf(
-            selectedCategory ?: categories.firstOrNull { it.id !in usedCategories }
-        )
+    val initialCategory = remember(selectedCategory, categories) {
+        selectedCategory ?: categories.firstOrNull { it.id !in usedCategories }
     }
+    val initialCategoryId = initialCategory?.id
+    var category by remember(selectedCategory, categories) { mutableStateOf(initialCategory) }
     var showCategoryPicker by remember { mutableStateOf(false) }
     val amountValue = remember(amountText, currency) { parseAmountInput(amountText, currency) }
     val canSave = amountValue != null && amountValue > 0 && category != null
-    val accentContentColor = contentColorFor(accentColor)
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+    FormSheet(
+        title = if (budget == null) {
+            stringResourceSafe(R.string.expense_budget_new)
+        } else {
+            stringResourceSafe(R.string.expense_budget_edit)
+        },
+        onDismiss = onDismiss,
+        onConfirm = {
+            val selected = category ?: return@FormSheet
+            onSave(
+                ExpenseBudget(
+                    id = budget?.id ?: 0,
+                    categoryId = selected.id,
+                    limit = amountValue ?: 0.0,
+                    createdAt = budget?.createdAt ?: System.currentTimeMillis(),
+                    updatedAt = System.currentTimeMillis(),
+                ),
+            )
+        },
+        confirmEnabled = canSave,
+        hasUnsavedChanges = amountText != initialAmountText || category?.id != initialCategoryId,
     ) {
-        ElevatedCard(
-            modifier = Modifier
-                .fillMaxWidth(0.9f)
-                .heightIn(max = 560.dp),
-            shape = RoundedCornerShape(28.dp),
-            colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)
-        ) {
-            Column(
-                modifier = Modifier
-                    .padding(20.dp)
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Surface(
-                        modifier = Modifier.size(44.dp),
-                        shape = CircleShape,
-                        color = accentColor,
-                        contentColor = accentContentColor,
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(imageVector = Lucide.PiggyBank, contentDescription = null)
-                        }
-                    }
-                    Text(
-                        text = if (budget == null) {
-                            stringResourceSafe(R.string.expense_budget_new)
-                        } else {
-                            stringResourceSafe(R.string.expense_budget_edit)
-                        },
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-                SelectionButton(
-                    label = stringResourceSafe(R.string.expense_category_label),
-                    value = category?.localizedName()
-                        ?: stringResourceSafe(R.string.expense_category_placeholder),
-                    onClick = { showCategoryPicker = true },
-                    modifier = Modifier.fillMaxWidth(),
+        SelectionButton(
+            label = stringResourceSafe(R.string.expense_category_label),
+            value = category?.localizedName()
+                ?: stringResourceSafe(R.string.expense_category_placeholder),
+            onClick = { showCategoryPicker = true },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        TextField(
+            value = amountText,
+            onValueChange = {
+                amountText = sanitizeAmountInput(
+                    input = it,
+                    fractionDigits = currency.fractionDigits,
+                    groupingSeparator = decimalSymbols.groupingSeparator,
+                    decimalSeparator = decimalSymbols.decimalSeparator,
                 )
-                TextField(
-                    value = amountText,
-                    onValueChange = {
-                        amountText = sanitizeAmountInput(
-                            input = it,
-                            fractionDigits = currency.fractionDigits,
-                            groupingSeparator = decimalSymbols.groupingSeparator,
-                            decimalSeparator = decimalSymbols.decimalSeparator
-                        )
-                    },
-                    label = stringResourceSafe(R.string.expense_budget_amount_label),
-                    keyboardType = KeyboardType.Number,
-                    modifier = Modifier.fillMaxWidth(),
-                    visualTransformation = amountVisualTransformation
-                )
-                AppActionRow {
-                    AppButton(
-                        text = stringResourceSafe(CoreUiR.string.cancel),
-                        onClick = onDismiss,
-                        modifier = Modifier.weight(1f),
-                        variant = AppButtonVariant.Text,
-                    )
-                    AppButton(
-                        text = stringResourceSafe(CoreUiR.string.save),
-                        onClick = {
-                            val updated = ExpenseBudget(
-                                id = budget?.id ?: 0,
-                                categoryId = category?.id ?: return@AppButton,
-                                limit = amountValue ?: 0.0,
-                                createdAt = budget?.createdAt ?: System.currentTimeMillis(),
-                                updatedAt = System.currentTimeMillis(),
-                            )
-                            onSave(updated)
-                        },
-                        enabled = canSave,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-        }
+            },
+            label = stringResourceSafe(R.string.expense_budget_amount_label),
+            keyboardType = KeyboardType.Number,
+            modifier = Modifier.fillMaxWidth(),
+            visualTransformation = amountVisualTransformation,
+        )
     }
 
     if (showCategoryPicker) {

@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContactPage
 import androidx.compose.material.icons.filled.HideImage
@@ -45,8 +44,6 @@ import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -74,7 +71,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.model.ContactAccount
 import com.bookverse.contacts.data.model.RecentType
@@ -83,6 +79,7 @@ import com.bookverse.contacts.data.model.historyKey
 import com.bookverse.contacts.domain.call.SipAddressPolicy
 import com.bookverse.contacts.settings.Countries
 import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.AppSnackbarHost
@@ -949,74 +946,43 @@ fun ContactDetailsScreen(
             }
 
             if (showAllRecent) {
-                Dialog(
-                    onDismissRequest = { showAllRecent = false },
-                    properties = androidx.compose.ui.window.DialogProperties(
-                        usePlatformDefaultWidth = false,
-                        dismissOnBackPress = true,
-                        dismissOnClickOutside = true
-                    )
+                ButtonSheetScaffold(
+                    title = pluralStringResource(
+                        R.plurals.full_history,
+                        contactRecentOperations.size,
+                        contactRecentOperations.size,
+                        ContactDisplay.getFirstName(contact.name),
+                    ),
+                    onDismiss = { showAllRecent = false },
                 ) {
-                    Card(
+                    LazyColumn(
                         modifier = Modifier
-                            .fillMaxSize()
-                            .padding(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        shape = RoundedCornerShape(16.dp)
+                            .fillMaxWidth()
+                            .weight(1f, fill = false),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(24.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = pluralStringResource(
-                                        R.plurals.full_history,
-                                        contactRecentOperations.size,
-                                        contactRecentOperations.size,
-                                        ContactDisplay.getFirstName(contact.name),
-                                    ),
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    color = textColor
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(20.dp))
-                            Box(modifier = Modifier.weight(1f)) {
-                                LazyColumn(
-                                    modifier = Modifier.fillMaxSize(),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    items(contactRecentOperations, key = { it.historyKey }) { op ->
-                                        HistoryItem(
-                                            operation = op,
-                                            textColor = textColor,
-                                            secondaryTextColor = secondaryTextColor
-                                        )
-                                    }
-                                }
-                            }
-                            Spacer(modifier = Modifier.height(20.dp))
-                            AppActionRow {
-                                AppButton(
-                                    text = stringResource(CoreUiR.string.understood),
-                                    onClick = { showAllRecent = false },
-                                    modifier = Modifier.weight(1f),
-                                    variant = AppButtonVariant.Secondary,
-                                )
-                                AppButton(
-                                    text = stringResource(CoreUiR.string.delete),
-                                    onClick = { showConfirmDeleteHistory = true },
-                                    modifier = Modifier.weight(1f),
-                                    variant = AppButtonVariant.Destructive,
-                                )
-                            }
+                        items(contactRecentOperations, key = { it.historyKey }) { op ->
+                            HistoryItem(
+                                operation = op,
+                                textColor = textColor,
+                                secondaryTextColor = secondaryTextColor
+                            )
                         }
+                    }
+                    Spacer(modifier = Modifier.height(20.dp))
+                    AppActionRow {
+                        AppButton(
+                            text = stringResource(CoreUiR.string.understood),
+                            onClick = { showAllRecent = false },
+                            modifier = Modifier.weight(1f),
+                            variant = AppButtonVariant.Text,
+                        )
+                        AppButton(
+                            text = stringResource(CoreUiR.string.delete),
+                            onClick = { showConfirmDeleteHistory = true },
+                            modifier = Modifier.weight(1f),
+                            variant = AppButtonVariant.Destructive,
+                        )
                     }
                 }
             }

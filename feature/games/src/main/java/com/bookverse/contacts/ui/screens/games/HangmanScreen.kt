@@ -38,12 +38,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.feature.games.R
-import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -96,8 +94,6 @@ import com.bookverse.contacts.domain.games.isHangmanLost
 import com.bookverse.contacts.domain.games.isHangmanWon
 import com.bookverse.contacts.settings.AnimationSpeed
 import com.bookverse.contacts.settings.LocaleController
-import com.bookverse.contacts.ui.components.AppButton
-import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.MessageDialog
 import com.bookverse.contacts.ui.components.RetroGameOptionsDialog
 import com.bookverse.contacts.ui.components.GameSetupDialog
@@ -117,6 +113,7 @@ import androidx.compose.foundation.shape.CircleShape
 import com.bookverse.contacts.ui.components.GameBoard
 import com.bookverse.contacts.ui.components.GameSurfaceDefaults
 import com.bookverse.contacts.ui.components.GameInfoChip
+import com.bookverse.contacts.ui.components.FormSheet
 import com.bookverse.contacts.ui.components.TextField
 
 private const val HANGMAN_KEY_SIZE_DP = 48
@@ -988,65 +985,39 @@ private fun HangmanCustomWordDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val surfaceColor = MaterialTheme.colorScheme.surface
-    val onSurface = MaterialTheme.colorScheme.onSurface
-    val secondaryTextColor = onSurface.copy(alpha = 0.7f)
+    val initialValue = remember { value }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = surfaceColor,
-        titleContentColor = onSurface,
-        textContentColor = onSurface,
-        shape = RoundedCornerShape(24.dp),
-        title = {
+    FormSheet(
+        title = stringResource(R.string.hangman_custom_word_title),
+        onDismiss = onDismiss,
+        onConfirm = onConfirm,
+        confirmLabel = stringResource(R.string.hangman_custom_word_confirm),
+        confirmEnabled = value.isNotBlank(),
+        hasUnsavedChanges = value != initialValue,
+    ) {
+        TextField(
+            value = value,
+            onValueChange = onValueChange,
+            label = stringResource(R.string.hangman_custom_word_label),
+            placeholder = stringResource(R.string.hangman_custom_word_hint),
+            modifier = Modifier.fillMaxWidth(),
+            capitalization = KeyboardCapitalization.Words,
+            keyboardActions = KeyboardActions(onDone = { onConfirm() }),
+            isError = error != null,
+        )
+        Text(
+            text = stringResource(R.string.hangman_custom_word_description),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        error?.let { errorText ->
             Text(
-                text = stringResource(R.string.hangman_custom_word_title),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
+                text = errorText,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
             )
-        },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                TextField(
-                    value = value,
-                    onValueChange = onValueChange,
-                    label = stringResource(R.string.hangman_custom_word_label),
-                    placeholder = stringResource(R.string.hangman_custom_word_hint),
-                    modifier = Modifier.fillMaxWidth(),
-                    capitalization = KeyboardCapitalization.Words,
-                    keyboardActions = KeyboardActions(onDone = { onConfirm() }),
-                )
-                Text(
-                    text = stringResource(R.string.hangman_custom_word_description),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = secondaryTextColor,
-                )
-                error?.let { errorText ->
-                    Text(
-                        text = errorText,
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            AppButton(
-                text = stringResource(R.string.hangman_custom_word_confirm),
-                onClick = onConfirm,
-                enabled = value.isNotBlank(),
-            )
-        },
-        dismissButton = {
-            AppButton(
-                text = stringResource(CoreUiR.string.cancel),
-                onClick = onDismiss,
-                variant = AppButtonVariant.Text,
-            )
-        },
-    )
+        }
+    }
 }
 
 private fun hangmanFloatAnimationSpec(animationSpeed: AnimationSpeed): AnimationSpec<Float> =

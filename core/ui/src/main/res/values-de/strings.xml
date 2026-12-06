@@ -375,4 +375,8 @@
         <item quantity="one">Mindestens %1$d Zeichen lang</item>
         <item quantity="other">Mindestens %1$d Zeichen</item>
     </plurals>
+    <string name="form_discard_title">Änderungen verwerfen?</string>
+    <string name="form_discard_message">Was du in dieses Formular eingegeben hast, geht verloren.</string>
+    <string name="form_discard_action">Verwerfen</string>
+    <string name="form_keep_editing">Weiter bearbeiten</string>
 </resources>

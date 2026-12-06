@@ -445,4 +445,8 @@
         <item quantity="one">At least %1$d character</item>
         <item quantity="other">At least %1$d characters</item>
     </plurals>
+    <string name="form_discard_title">Discard changes?</string>
+    <string name="form_discard_message">What you typed in this form will be lost.</string>
+    <string name="form_discard_action">Discard</string>
+    <string name="form_keep_editing">Keep editing</string>
 </resources>

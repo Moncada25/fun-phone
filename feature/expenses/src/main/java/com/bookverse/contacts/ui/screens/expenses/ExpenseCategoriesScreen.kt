@@ -1,6 +1,5 @@
 package com.bookverse.contacts.ui.screens.expenses
 
-import com.bookverse.contacts.ui.components.AppActionRow
 import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.IconSegmentedRow
@@ -18,15 +17,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
@@ -59,8 +55,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.bookverse.contacts.data.expenses.ExpenseCategory
 import com.bookverse.contacts.data.expenses.ExpenseTransaction
 import com.bookverse.contacts.data.expenses.ExpenseType
@@ -68,6 +62,7 @@ import com.bookverse.contacts.domain.expenses.ExpenseCurrency
 import com.bookverse.contacts.feature.expenses.R
 import com.bookverse.contacts.ui.components.ConfirmDialog
 import com.bookverse.contacts.ui.components.CountBadge
+import com.bookverse.contacts.ui.components.FormSheet
 import com.bookverse.contacts.ui.components.TextField
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Tags
@@ -180,7 +175,6 @@ fun ExpenseCategoriesScreen(
     if (showDialog) {
         CategoryDialog(
             category = editingCategory,
-            accentColor = accentColor,
             onDismiss = { showDialog = false },
             onSave = { category ->
                 onSaveCategory(category)
@@ -622,134 +616,82 @@ private fun CategoryCard(
 @Composable
 private fun CategoryDialog(
     category: ExpenseCategory?,
-    accentColor: Color,
     onDismiss: () -> Unit,
     onSave: (ExpenseCategory) -> Unit,
 ) {
-    var name by remember(category) { mutableStateOf(category?.name ?: "") }
-    var colorHex by remember(category) {
-        mutableStateOf(
-            category?.colorHex ?: defaultCategoryColors.first()
-        )
-    }
-    var selectedType by remember(category) { mutableStateOf(category?.type ?: ExpenseType.EXPENSE) }
-    val accentContentColor = contentColorFor(accentColor)
+    val initialName = category?.name ?: ""
+    val initialColorHex = category?.colorHex ?: defaultCategoryColors.first()
+    val initialType = category?.type ?: ExpenseType.EXPENSE
+    var name by remember(category) { mutableStateOf(initialName) }
+    var colorHex by remember(category) { mutableStateOf(initialColorHex) }
+    var selectedType by remember(category) { mutableStateOf(initialType) }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+    FormSheet(
+        title = if (category == null) {
+            stringResourceSafe(R.string.expense_category_create)
+        } else {
+            stringResourceSafe(R.string.expense_category_edit)
+        },
+        onDismiss = onDismiss,
+        onConfirm = {
+            val base = category ?: ExpenseCategory(
+                id = 0,
+                name = name,
+                colorHex = colorHex,
+                isDefault = false,
+                type = selectedType,
+            )
+            onSave(base.copy(name = name, colorHex = colorHex, type = selectedType))
+        },
+        confirmEnabled = name.isNotBlank(),
+        hasUnsavedChanges = name != initialName ||
+            colorHex != initialColorHex ||
+            selectedType != initialType,
     ) {
-        ElevatedCard(
-            modifier = Modifier
-                .fillMaxWidth(0.9f)
-                .heightIn(max = 720.dp),
-            shape = RoundedCornerShape(28.dp),
-            colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)
-        ) {
-            Column(
-                modifier = Modifier
-                    .padding(20.dp)
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Surface(
-                        modifier = Modifier.size(44.dp),
-                        shape = CircleShape,
-                        color = accentColor,
-                        contentColor = accentContentColor,
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(imageVector = Lucide.Tags, contentDescription = null)
-                        }
-                    }
-                    Text(
-                        text = if (category == null) {
-                            stringResourceSafe(R.string.expense_category_create)
+        TextField(
+            value = name,
+            onValueChange = { name = it },
+            label = stringResourceSafe(R.string.expense_category_name_label),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+            text = stringResourceSafe(R.string.expense_category_type_label),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        val types = ExpenseType.entries
+        IconSegmentedRow(
+            segments = types.map { type ->
+                IconSegment(
+                    label = stringResourceSafe(
+                        if (type == ExpenseType.INCOME) {
+                            R.string.expense_category_type_income
                         } else {
-                            stringResourceSafe(R.string.expense_category_edit)
+                            R.string.expense_category_type_expense
                         },
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-                TextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = stringResourceSafe(R.string.expense_category_name_label),
-                    modifier = Modifier.fillMaxWidth()
+                    ),
+                    icon = type.icon(),
                 )
-                Text(
-                    text = stringResourceSafe(R.string.expense_category_type_label),
-                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
-                )
-                val types = ExpenseType.entries
-                IconSegmentedRow(
-                    segments = types.map { type ->
-                        IconSegment(
-                            label = stringResourceSafe(
-                                if (type == ExpenseType.INCOME) {
-                                    R.string.expense_category_type_income
-                                } else {
-                                    R.string.expense_category_type_expense
-                                },
-                            ),
-                            icon = type.icon(),
-                        )
-                    },
-                    selectedIndex = types.indexOf(selectedType),
-                    onSelected = { selectedType = types[it] },
-                )
-                Text(
-                    text = stringResourceSafe(R.string.expense_category_color_label),
-                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
-                )
-                ColorGrid(
-                    selectedColor = colorHex,
-                    accentColor = accentColor,
-                    onColorSelected = { colorHex = it }
-                )
-                AppActionRow {
-                    AppButton(
-                        text = stringResourceSafe(CoreUiR.string.cancel),
-                        onClick = onDismiss,
-                        modifier = Modifier.weight(1f),
-                        variant = AppButtonVariant.Text,
-                    )
-                    AppButton(
-                        text = stringResourceSafe(CoreUiR.string.save),
-                        onClick = {
-                            val base = category ?: ExpenseCategory(
-                                id = 0,
-                                name = name,
-                                colorHex = colorHex,
-                                isDefault = false,
-                                type = selectedType,
-                            )
-                            onSave(base.copy(name = name, colorHex = colorHex, type = selectedType))
-                        },
-                        enabled = name.isNotBlank(),
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-        }
+            },
+            selectedIndex = types.indexOf(selectedType),
+            onSelected = { selectedType = types[it] },
+        )
+        Text(
+            text = stringResourceSafe(R.string.expense_category_color_label),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        ColorGrid(
+            selectedColor = colorHex,
+            onColorSelected = { colorHex = it },
+        )
     }
 }
 
 @Composable
 private fun ColorGrid(
     selectedColor: String,
-    accentColor: Color,
     onColorSelected: (String) -> Unit
 ) {
+    val fallbackColor = MaterialTheme.colorScheme.primary
     val cellsPerRow = 4
     val rows = defaultCategoryColors.chunked(cellsPerRow)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -759,7 +701,7 @@ private fun ColorGrid(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 row.forEach { color ->
-                    val background = color.toColor(accentColor)
+                    val background = color.toColor(fallbackColor)
                     val colorIndex = defaultCategoryColors.indexOf(color) + 1
                     val colorDescription = stringResourceSafe(
                         R.string.expense_category_color_option,

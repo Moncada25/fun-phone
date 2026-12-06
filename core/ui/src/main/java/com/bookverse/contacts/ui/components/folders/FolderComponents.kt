@@ -1,7 +1,8 @@
 package com.bookverse.contacts.ui.components.folders
 
+import com.bookverse.contacts.ui.components.ColorChoiceRow
+import com.bookverse.contacts.ui.components.FormSheet
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,10 +58,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.core.graphics.toColorInt
-import com.bookverse.contacts.ui.components.AppActionRow
 import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.ColorPickerDialog
@@ -318,69 +316,48 @@ fun FolderFormDialog(
     var showColorPicker by remember { mutableStateOf(false) }
     val selectedColor = remember(colorHex, accentColor) { parseFolderColor(colorHex, accentColor) }
 
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(0.9f).padding(16.dp),
-            shape = RoundedCornerShape(24.dp),
-            color = MaterialTheme.colorScheme.surface,
-        ) {
-            Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                TextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = nameLabel,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                TextField(
-                    value = description,
-                    onValueChange = { description = it },
-                    label = descriptionLabel,
-                    singleLine = false,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Column {
-                    Text(colorLabel, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-                    Spacer(Modifier.height(6.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-                            .clickable { showColorPicker = true }.padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(selectedColor))
-                        Column(Modifier.weight(1f)) {
-                            Text(selectedColor.toFolderColorHex(), fontWeight = FontWeight.SemiBold)
-                            Text(editLabel, style = MaterialTheme.typography.labelMedium, color = accentColor)
-                        }
-                    }
-                }
-                AppActionRow {
-                    AppButton(
-                        text = cancelLabel,
-                        onClick = onDismiss,
-                        modifier = Modifier.weight(1f),
-                        variant = AppButtonVariant.Text,
-                    )
-                    AppButton(
-                        text = saveLabel,
-                        onClick = {
-                            onSave(
-                                FolderDraft(
-                                    id = folder?.id ?: 0,
-                                    name = name.trim(),
-                                    description = description.trim().takeIf { it.isNotBlank() },
-                                    colorHex = colorHex.ifBlank { accentColor.toFolderColorHex() },
-                                    createdAt = folder?.createdAt ?: System.currentTimeMillis(),
-                                ),
-                            )
-                        },
-                        modifier = Modifier.weight(1f),
-                        enabled = name.isNotBlank(),
-                    )
-                }
-            }
-        }
+    val initialColorHex = remember(folder?.id) { folder?.colorHex ?: accentColor.toFolderColorHex() }
+    FormSheet(
+        title = title,
+        onDismiss = onDismiss,
+        onConfirm = {
+            onSave(
+                FolderDraft(
+                    id = folder?.id ?: 0,
+                    name = name.trim(),
+                    description = description.trim().takeIf { it.isNotBlank() },
+                    colorHex = colorHex.ifBlank { accentColor.toFolderColorHex() },
+                    createdAt = folder?.createdAt ?: System.currentTimeMillis(),
+                ),
+            )
+        },
+        confirmLabel = saveLabel,
+        dismissLabel = cancelLabel,
+        confirmEnabled = name.isNotBlank(),
+        hasUnsavedChanges = name != folder?.name.orEmpty() ||
+            description != folder?.description.orEmpty() ||
+            colorHex != initialColorHex,
+    ) {
+        TextField(
+            value = name,
+            onValueChange = { name = it },
+            label = nameLabel,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        TextField(
+            value = description,
+            onValueChange = { description = it },
+            label = descriptionLabel,
+            singleLine = false,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        ColorChoiceRow(
+            label = colorLabel,
+            color = selectedColor,
+            valueText = selectedColor.toFolderColorHex(),
+            actionLabel = editLabel,
+            onClick = { showColorPicker = true },
+        )
     }
     if (showColorPicker) {
         ColorPickerDialog(

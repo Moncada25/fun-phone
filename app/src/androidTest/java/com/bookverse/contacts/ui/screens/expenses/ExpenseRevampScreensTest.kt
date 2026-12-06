@@ -210,6 +210,34 @@ class ExpenseRevampScreensTest {
     }
 
     @Test
+    fun categorySheetAsksBeforeDiscardingTypedName() {
+        composeRule.setContent {
+            MaterialTheme {
+                ExpenseCategoriesScreen(
+                    categories = listOf(CATEGORY),
+                    transactions = emptyList(),
+                    accentColor = ACCENT_COLOR,
+                    currency = CURRENCY,
+                    categoryUsage = emptyMap(),
+                    linkedCategoryId = null,
+                    onLinkedCategoryChange = {},
+                    onSaveCategory = {},
+                    onDeleteCategory = { _, _ -> },
+                    onEditTransaction = {},
+                    onDeleteTransaction = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText(text(ExpensesR.string.expense_category_create)).performClick()
+        composeRule.onNode(hasSetTextAction()).performTextInput("Travel")
+        composeRule.onNodeWithText(text(R.string.cancel)).performClick()
+        composeRule.onNodeWithText(text(R.string.form_discard_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(text(R.string.form_discard_action)).performClick()
+        composeRule.onAllNodesWithText(text(ExpensesR.string.expense_category_create)).assertCountEquals(1)
+    }
+
+    @Test
     fun backingOutOfExpenseSubsectionReturnsHomeBeforeLeavingManager() {
         val exited = AtomicBoolean(false)
         val expensesViewModel = ExpensesViewModel(InMemoryExpensesStore())

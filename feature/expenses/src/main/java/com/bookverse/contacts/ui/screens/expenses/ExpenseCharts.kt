@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -39,9 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.annotation.StringRes
-import androidx.compose.ui.window.DialogProperties
 import com.bookverse.contacts.data.expenses.ExpenseTransaction
 import com.bookverse.contacts.data.expenses.ExpenseType
 import com.bookverse.contacts.domain.expenses.CategoryShare
@@ -50,11 +47,16 @@ import com.bookverse.contacts.domain.expenses.MonthSummary
 import com.bookverse.contacts.domain.expenses.formatAsCurrency
 import com.bookverse.contacts.feature.expenses.R
 import com.bookverse.contacts.settings.LocaleController
+import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
+import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import kotlin.math.min
 import kotlin.math.roundToInt
 import androidx.core.graphics.toColorInt
 import java.time.format.TextStyle
 import java.util.Locale
+import com.bookverse.contacts.core.ui.R as CoreUiR
 
 @Composable
 fun ExpensePieChart(
@@ -164,7 +166,6 @@ fun ExpensePieChart(
                         transaction.categoryName == share.name
                     }
             },
-            accentColor = accentColor,
             currency = currency,
             onDismiss = { selectedShare = null }
         )
@@ -324,127 +325,104 @@ private fun CategoryShare.displayColor(accentColor: Color): Color =
 private fun CategoryBreakdownDialog(
     share: CategoryShare,
     transactions: List<ExpenseTransaction>,
-    accentColor: Color,
     currency: ExpenseCurrency,
     onDismiss: () -> Unit
 ) {
     val locale = LocaleController.effectiveLocale(LocalContext.current)
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            dismissOnBackPress = true,
-            dismissOnClickOutside = true
-        )
-    ) {
-        Surface(
-            shape = RoundedCornerShape(24.dp),
-            color = MaterialTheme.colorScheme.surface
-        ) {
-            Column(
+    val categoryColor = share.colorHex.toColor(MaterialTheme.colorScheme.primary)
+    ButtonSheetScaffold(
+        title = share.name,
+        subtitle = "${transactions.size} ${if (transactions.size == 1) stringResource(R.string.expense_transaction_single) else stringResource(R.string.expense_transaction_plural)}",
+        onDismiss = onDismiss,
+        navigationIcon = {
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth(0.9f)
-                    .padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                    .size(24.dp)
+                    .background(categoryColor, CircleShape)
+            )
+        },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(24.dp)
-                            .background(share.colorHex.toColor(accentColor), CircleShape)
-                    )
-                    Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
                         Text(
-                            text = share.name,
-                            style = MaterialTheme.typography.titleLarge,
+                            text = stringResource(R.string.expense_total),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = share.amount.formatAsCurrency(currency, locale),
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
                         Text(
-                            text = "${transactions.size} ${if (transactions.size == 1) stringResource(R.string.expense_transaction_single) else stringResource(R.string.expense_transaction_plural)}",
+                            text = stringResource(R.string.expense_percentage),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                    }
-                }
-
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = accentColor.copy(alpha = 0.1f)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                text = stringResource(R.string.expense_total),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = share.amount.formatAsCurrency(currency, locale),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = accentColor
-                            )
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                text = stringResource(R.string.expense_percentage),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = "${(share.percentage * 100).roundToInt()}%",
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    }
-                }
-
-                if (transactions.isNotEmpty()) {
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
                         Text(
-                            text = stringResource(R.string.expense_breakdown_title),
-                            style = MaterialTheme.typography.titleMedium,
+                            text = "${(share.percentage * 100).roundToInt()}%",
+                            style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
-
-                        Column(
-                            modifier = Modifier
-                                .heightIn(max = 300.dp)
-                                .verticalScroll(rememberScrollState()),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            val sortedTransactions = transactions.sortedByDescending { it.amount }
-                            sortedTransactions.forEach { transaction ->
-                                TransactionBreakdownItem(
-                                    transaction = transaction,
-                                    currency = currency,
-                                    locale = locale,
-                                )
-                            }
-                        }
                     }
                 }
             }
+
+            if (transactions.isNotEmpty()) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.expense_breakdown_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    val sortedTransactions = transactions.sortedByDescending { it.amount }
+                    sortedTransactions.forEach { transaction ->
+                        TransactionBreakdownItem(
+                            transaction = transaction,
+                            currency = currency,
+                            locale = locale,
+                        )
+                    }
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(20.dp))
+        AppActionRow {
+            AppButton(
+                text = stringResource(CoreUiR.string.close),
+                onClick = onDismiss,
+                modifier = Modifier.weight(1f),
+                variant = AppButtonVariant.Secondary,
+            )
         }
     }
 }

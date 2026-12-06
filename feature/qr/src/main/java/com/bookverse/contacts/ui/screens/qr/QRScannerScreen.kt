@@ -28,14 +28,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FlashOff
 import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.Image
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.core.ui.R as CoreUiR
@@ -69,9 +70,11 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.model.ContactAccount
 import com.bookverse.contacts.data.model.ContactPhone
+import com.bookverse.contacts.ui.components.AppActionRow
 import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.PermissionRationaleSheet
 import com.bookverse.contacts.ui.components.AppButtonVariant
+import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.LoaderDialog
 import com.bookverse.contacts.ui.components.SecondaryTopBar
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
@@ -624,32 +627,42 @@ fun QRContentDialog(
     onSaveToHistory: () -> Unit = {}
 ) {
     val context = LocalContext.current
-    AlertDialog(
-        onDismissRequest = {
+    val copyAndDismiss = {
+        onSaveToHistory()
+        ClipboardUtils.copyToClipboard(context, content)
+        onDismiss()
+    }
+    ButtonSheetScaffold(
+        title = stringResource(
+            if (contentType.isOpenable) {
+                R.string.qr_content_link
+            } else {
+                R.string.qr_content_text
+            }
+        ),
+        onDismiss = {
             onSaveToHistory()
             onDismiss()
         },
-        title = {
-            Text(
-                text = stringResource(
-                    if (contentType.isOpenable) {
-                        R.string.qr_content_link
-                    } else {
-                        R.string.qr_content_text
-                    }
-                ),
-                color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Bold
-            )
-        },
-        text = {
-            Text(
-                text = content,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        },
-        confirmButton = {
+    ) {
+        Text(
+            text = content,
+            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
+        )
+        Spacer(modifier = Modifier.height(20.dp))
+        AppActionRow {
             if (contentType.isOpenable) {
+                AppButton(
+                    text = stringResource(R.string.qr_copy_text),
+                    onClick = copyAndDismiss,
+                    modifier = Modifier.weight(1f),
+                    variant = AppButtonVariant.Text,
+                )
                 AppButton(
                     text = stringResource(R.string.qr_open_link),
                     onClick = {
@@ -657,28 +670,7 @@ fun QRContentDialog(
                         UrlUtils.openUrl(context, content)
                         onDismiss()
                     },
-                )
-            } else {
-                AppButton(
-                    text = stringResource(R.string.qr_copy_text),
-                    onClick = {
-                        onSaveToHistory()
-                        ClipboardUtils.copyToClipboard(context, content)
-                        onDismiss()
-                    },
-                )
-            }
-        },
-        dismissButton = {
-            if (contentType.isOpenable) {
-                AppButton(
-                    text = stringResource(R.string.qr_copy_text),
-                    onClick = {
-                        onSaveToHistory()
-                        ClipboardUtils.copyToClipboard(context, content)
-                        onDismiss()
-                    },
-                    variant = AppButtonVariant.Secondary,
+                    modifier = Modifier.weight(1f),
                 )
             } else {
                 AppButton(
@@ -687,13 +679,15 @@ fun QRContentDialog(
                         onSaveToHistory()
                         onDismiss()
                     },
+                    modifier = Modifier.weight(1f),
                     variant = AppButtonVariant.Text,
                 )
+                AppButton(
+                    text = stringResource(R.string.qr_copy_text),
+                    onClick = copyAndDismiss,
+                    modifier = Modifier.weight(1f),
+                )
             }
-        },
-        shape = RoundedCornerShape(28.dp),
-        containerColor = MaterialTheme.colorScheme.surface,
-        textContentColor = MaterialTheme.colorScheme.onSurface,
-        tonalElevation = 6.dp,
-    )
+        }
+    }
 }

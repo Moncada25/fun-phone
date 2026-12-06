@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.feature.notes.R
@@ -70,6 +69,7 @@ import com.bookverse.contacts.data.notes.Note
 import com.bookverse.contacts.integration.NotesViewModelFactory
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.ColorPickerDialog
+import com.bookverse.contacts.ui.components.FormSheet
 import com.bookverse.contacts.ui.components.MessageDialog
 import com.bookverse.contacts.ui.components.OptionsDialog
 import com.bookverse.contacts.ui.components.OptionsDialogItem
@@ -340,41 +340,40 @@ fun NoteScreen(
                 )
             }
             if (showLinkDialog && isEditing) {
-                AlertDialog(
-                    onDismissRequest = { showLinkDialog = false },
-                    title = { Text(stringResource(R.string.dialog_link_title)) },
-                    text = {
-                        TextField(
-                            value = linkUrl,
-                            onValueChange = { linkUrl = it },
-                            label = stringResource(R.string.dialog_link_label),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                val initialLinkUrl = remember { linkUrl }
+                FormSheet(
+                    title = stringResource(R.string.dialog_link_title),
+                    onDismiss = { showLinkDialog = false },
+                    onConfirm = {
+                        if (linkUrl.isNotBlank()) {
+                            if (isLink) editorState.updateLink(url = linkUrl) else editorState.addLinkToSelection(
+                                url = linkUrl
+                            )
+                        }
+                        showLinkDialog = false
                     },
-                    confirmButton = {
-                        AppButton(
-                            text = stringResource(CoreUiR.string.apply),
-                            onClick = {
-                                if (linkUrl.isNotBlank()) {
-                                    if (isLink) editorState.updateLink(url = linkUrl) else editorState.addLinkToSelection(
-                                        url = linkUrl
-                                    )
-                                }
-                                showLinkDialog = false
-                            },
-                        )
-                    },
-                    dismissButton = {
+                    confirmLabel = stringResource(CoreUiR.string.apply),
+                    hasUnsavedChanges = linkUrl != initialLinkUrl,
+                ) {
+                    TextField(
+                        value = linkUrl,
+                        onValueChange = { linkUrl = it },
+                        label = stringResource(R.string.dialog_link_label),
+                        modifier = Modifier.fillMaxWidth(),
+                        keyboardType = KeyboardType.Uri,
+                    )
+                    if (isLink) {
                         AppButton(
                             text = stringResource(R.string.dialog_link_remove),
                             onClick = {
-                                if (isLink) editorState.removeLink()
+                                editorState.removeLink()
                                 showLinkDialog = false
                             },
+                            modifier = Modifier.fillMaxWidth(),
                             variant = AppButtonVariant.Destructive,
                         )
                     }
-                )
+                }
             }
             if (showValidationDialog) {
                 MessageDialog(

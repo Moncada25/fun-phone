@@ -382,4 +382,8 @@
         <item quantity="many">Pelo menos %1$d de caracteres</item>
         <item quantity="other">Pelo menos %1$d caracteres</item>
     </plurals>
+    <string name="form_discard_title">Descartar as alterações?</string>
+    <string name="form_discard_message">O que você digitou neste formulário será perdido.</string>
+    <string name="form_discard_action">Descartar</string>
+    <string name="form_keep_editing">Continuar editando</string>
 </resources>

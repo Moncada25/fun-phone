@@ -16,11 +16,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
@@ -28,7 +28,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.RadioButtonDefaults
 import com.bookverse.contacts.feature.contacts.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
@@ -62,6 +61,8 @@ import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.ContactAvatarText
+import com.bookverse.contacts.ui.components.FormSheet
+import com.bookverse.contacts.ui.components.LoaderDialog
 import com.bookverse.contacts.ui.components.SecondaryTopBar
 import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
@@ -239,16 +240,7 @@ fun DuplicateContactsScreen(
             }
 
             if (mergeInProgress) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CircularProgressIndicator(
-                        color = accentColor,
-                    )
-                }
+                LoaderDialog(message = stringResource(CoreUiR.string.loading))
             }
         }
     }
@@ -256,7 +248,6 @@ fun DuplicateContactsScreen(
     if (showMergeDialog && selectedGroup != null) {
         MergeDialog(
             group = selectedGroup!!,
-            accentColor = accentColor,
             onConfirm = { primaryContactId ->
                 duplicateContactsViewModel.mergeContacts(
                     group = selectedGroup!!,
@@ -464,112 +455,88 @@ private fun ContactRow(
 @Composable
 private fun MergeDialog(
     group: DuplicateGroup,
-    accentColor: androidx.compose.ui.graphics.Color,
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var selectedContactId by remember { mutableStateOf(group.contacts.firstOrNull()?.id ?: "") }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = stringResource(R.string.select_primary_contact),
-                style = MaterialTheme.typography.titleLarge,
-            )
-        },
-        text = {
-            Column {
-                Text(
-                    text = stringResource(R.string.merge_explanation),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                group.contacts.forEach { contact ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .selectable(
-                                selected = selectedContactId == contact.id,
-                                onClick = { selectedContactId = contact.id },
-                                role = Role.RadioButton,
-                            )
-                            .padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        RadioButton(
+    FormSheet(
+        title = stringResource(R.string.select_primary_contact),
+        onDismiss = onDismiss,
+        onConfirm = { onConfirm(selectedContactId) },
+        confirmLabel = stringResource(R.string.merge_contacts),
+        confirmEnabled = selectedContactId.isNotBlank(),
+    ) {
+        Text(
+            text = stringResource(R.string.merge_explanation),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Column(modifier = Modifier.selectableGroup()) {
+            group.contacts.forEach { contact ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .selectable(
                             selected = selectedContactId == contact.id,
-                            onClick = null,
-                            colors = RadioButtonDefaults.colors(
-                                selectedColor = accentColor,
-                            ),
+                            onClick = { selectedContactId = contact.id },
+                            role = Role.RadioButton,
                         )
-                        if (contact.photoUri != null) {
-                            AsyncImage(
-                                model = contact.photoUri,
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(CircleShape),
-                                contentScale = ContentScale.Crop,
-                            )
-                        } else {
-                            val initials = contact.avatarLabel()
-                            Box(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(CircleShape)
-                                    .background(accentColor.copy(alpha = 0.15f)),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                ContactAvatarText(
-                                    text = initials,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = accentColor,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                            }
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = contact.name,
+                        .padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    RadioButton(
+                        selected = selectedContactId == contact.id,
+                        onClick = null,
+                    )
+                    if (contact.photoUri != null) {
+                        AsyncImage(
+                            model = contact.photoUri,
+                            contentDescription = null,
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape),
+                            contentScale = ContentScale.Crop,
+                        )
+                    } else {
+                        val initials = contact.avatarLabel()
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            ContactAvatarText(
+                                text = initials,
                                 style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = contact.name,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        if (contact.phones.isNotEmpty()) {
+                            Text(
+                                text = contact.phones.first().number,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            if (contact.phones.isNotEmpty()) {
-                                Text(
-                                    text = contact.phones.first().number,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
                         }
                     }
                 }
             }
-        },
-        confirmButton = {
-            AppButton(
-                text = stringResource(R.string.merge_contacts),
-                onClick = { onConfirm(selectedContactId) },
-                enabled = selectedContactId.isNotBlank(),
-            )
-        },
-        dismissButton = {
-            AppButton(
-                text = stringResource(CoreUiR.string.cancel),
-                onClick = onDismiss,
-                variant = AppButtonVariant.Text,
-            )
-        },
-        shape = RoundedCornerShape(24.dp),
-        containerColor = MaterialTheme.colorScheme.surface
-    )
+        }
+    }
 }

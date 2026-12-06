@@ -137,9 +137,9 @@ Bugs de contraste encontrados: Confirmar de `PinInputDialog` y Aplicar de `Brush
     selector) y las teclas del PIN, que pasan de tinte de acento a `surfaceContainerHighest`.
 
 ### Fase 4: formularios e información en sheets en lugar de diálogos sueltos
-- [ ] Contratos: `FormSheet` sobre `ButtonSheetScaffold` con `confirmDismiss` para no perder lo
+- [x] Contratos: `FormSheet` sobre `ButtonSheetScaffold` con `confirmDismiss` para no perder lo
       escrito y `SheetActionRow` al pie.
-- [ ] Archivos: formularios `NoteScreen` (enlace), `PaintScreen` (texto), `HangmanScreen`
+- [x] Archivos: formularios `NoteScreen` (enlace), `PaintScreen` (texto), `HangmanScreen`
       (palabra), `FoldersNotesScreen.NoteFolderFormDialog` (se fusiona con `FolderFormDialog`),
       `FolderComponents`, `TagFormDialog`, `TagAssignmentDialog`, `ExpenseBudgetsScreen`,
       `ExpenseCategoriesScreen`; información `QRScannerScreen.QRContentDialog`,
@@ -148,9 +148,25 @@ Bugs de contraste encontrados: Confirmar de `PinInputDialog` y Aplicar de `Brush
       `BrushStyleDialog`, `CollageStyleDialog`, `BrushSizeDialog`), `DuplicateContactsScreen.MergeDialog`
       y los diálogos de juegos no arcade. `LoaderDialog` sustituye los overlays de
       `DuplicateContactsScreen` y `PaintScreen`.
-- [ ] Tests: Compose tests existentes de notas, gastos y QR; uno nuevo de `FormSheet`
+- [x] Tests: Compose tests existentes de notas, gastos y QR; uno nuevo de `FormSheet`
       (descartar con cambios pide confirmación).
-- [ ] Validación: `./scripts/check.sh`, `verify-localization.sh`.
+- [x] Validación: `./scripts/check.sh`, `verify-localization.sh`.
+- Notas de implementación:
+  - `FormSheet` vive en `:core:ui` (necesita Cancelar, Guardar y el aviso de descarte): usa
+    `ButtonSheetScaffold.confirmDismiss` y, con `hasUnsavedChanges`, pide confirmación antes de
+    cerrar por Cancelar, atrás, deslizar o tocar fuera. Strings nuevas `form_discard_*` y
+    `form_keep_editing`. El mismo archivo aporta `ColorChoiceRow` para etiquetas y carpetas.
+  - `TagAssignmentDialog` pasó a sheet con el campo compartido y filas `toggleable` con casilla.
+  - `NoteFolderFormDialog` se borró: notas usa `FolderFormDialog`, igual que la bóveda.
+  - El formulario de categorías conserva su rejilla de 12 colores en lugar de `ColorChoiceRow`
+    porque no abre un selector de color.
+  - Las cuadrículas de Paint pasan de `LazyVerticalGrid` a filas fijas porque una lista lazy no
+    puede vivir dentro del scroll de `FormSheet`. `ShapeStyleDialog`, `BrushStyleDialog` y
+    `BrushSizeDialog` no tienen llamadores: se migraron pero son candidatos a borrarse.
+  - `LoaderDialog` sustituye los overlays de carga de Paint y de combinar duplicados.
+  - Se quedan como diálogo a propósito: `TotpScannerDialog` (escáner de cámara a pantalla
+    completa), `AppLockGate`, `SearchableSelectionDialog`, las maquetas de llamada entrante y
+    los diálogos arcade de juegos (`RetroGame*`, `GameSetupDialog`).
 
 ### Fase 5: estados vacío, carga y error iguales en todos los módulos
 - [ ] Contratos: `EmptyState(icon, title, description, primaryAction?, secondaryAction?, size)`

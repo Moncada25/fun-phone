@@ -382,4 +382,8 @@
         <item quantity="many">Au moins %1$d de caractères</item>
         <item quantity="other">Au moins %1$d caractères</item>
     </plurals>
+    <string name="form_discard_title">Abandonner les modifications ?</string>
+    <string name="form_discard_message">Ce que vous avez saisi dans ce formulaire sera perdu.</string>
+    <string name="form_discard_action">Abandonner</string>
+    <string name="form_keep_editing">Continuer la saisie</string>
 </resources>
