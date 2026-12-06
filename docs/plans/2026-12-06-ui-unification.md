@@ -1,0 +1,180 @@
+# Unificar los componentes de UI para que toda la app se sienta como una sola
+
+Auditoría del 2026-12-06 sobre `src/main` de todos los módulos. El estilo objetivo es el de los
+sheets de Ajustes (`ButtonSheetScaffold`): cabecera neutra, esquinas de 16 dp en acciones y filas,
+acciones de 52 dp con `titleSmall` y jerarquía neutral-first del acento.
+
+## Hallazgos
+
+| Familia | Estado actual | Componente compartido hoy |
+| --- | --- | --- |
+| Botones | ~160 llamadas; formas píldora (33), 16, 18, 14, 20, 12 dp y default; ~30 con `containerColor = accentColor`; 5 estilos destructivos distintos | `ButtonClick` (2 usos, píldora, 20 sp) |
+| Campos de texto | 14 `OutlinedTextField` sueltos con formas 4/12/14/16 dp y colores copiados con `accentColor` | `TextField` (~40 usos, sin placeholder, supportingText, trailingIcon, minLines ni keyboardOptions) |
+| Diálogos y sheets | 32 `AlertDialog`/`Dialog` propios; ~9 formularios con 3 estilos; 4 avisos de permiso casi iguales; radios 16–32 dp | `ButtonSheetScaffold`, `ConfirmDialog`, `MessageDialog`, `OptionsDialog`, `SelectBottomSheet` y `SettingsSelectionSheet` (estos dos duplicados) |
+| Estados | ~15 estados vacíos propios (6 copiados con 24/16 sp fijos), iconos de 28 a 120 dp; loading y error solo en Festivos | `FolderEmptyState` en `core/ui` |
+| Cards | 5 sistemas de radio (16, 20, 24, 28 de `ExpenseCardShape`, `shapes.large`) y tintes de acento con alpha 0.06–0.2 | `AppChrome.groupCorner`, `OutlinedListCard` (1 uso) |
+| Filas y cabeceras | ~15 filas icono+título+subtítulo privadas; 9 cabeceras de sección con 5 estilos | `GroupItem` (1 uso), `InfoGroupItem`, `SettingsChoiceRow` |
+| Selección | 2 switches compartidos con colores distintos; 6 switches con acento; 4 esquemas de `FilterChip`; ~12 chips hechos a mano; color de etiqueta por defecto repetido 3 veces | `SettingSwitch`, `IconSegmentedRow` |
+| Top bars | barra de modo selección copiada en contactos e historial; solo 1 pantalla usa `AppScreenScaffold` | `SecondaryTopBar`, `MainTopBar` |
+| Feedback | 54 `Toast` aunque existe snackbar; `ConfirmDialog.toastMessage` con un solo uso real | `AppSnackbar` |
+| Acento | ~156 parámetros `accentColor` en 60 archivos; la regla `funphone:accent-hierarchy` no ve el alias `accentColor = primary` | regla ktlint |
+
+Bugs de contraste encontrados: Confirmar de `PinInputDialog` y Aplicar de `BrushStyleDialog`
+(texto `onBackground` sobre acento) y los dos botones de `QRScannerScreen` con
+`contentColor = accentColor` sobre `containerColor = accentColor`.
+
+## Decisiones
+
+- **Estilo objetivo = sheets de Ajustes**: botones de 16 dp y 52 dp, no píldora. Es lo que pidió
+  el usuario aunque la píldora sea hoy la forma explícita más usada.
+- **Componentes en `:core:designsystem` sin strings**; los que necesitan strings (Cancelar,
+  avisos de permiso) en `:core:ui`. Sigue AGENTS.md §4.
+- **Migrar por familia, no por módulo**: cada fase crea o amplía un componente y migra todos sus
+  usos, para que el resultado se vea coherente en cuanto la fase se mezcla.
+- **Quitar `accentColor` solo en los archivos que cada fase toca**: un renombrado masivo de 156
+  parámetros mezclaría ruido con cambios visuales y es difícil de revisar.
+- **Fuera de alcance**: las hojas de la pantalla en llamada (`InCallScreen`) van por
+  `telecom-change` con validación en dispositivo; los colores de arte de juegos, marcas sociales
+  y la escala de fuerza de contraseñas son contenido, no chrome.
+- **Cada fase termina con una regla** cuando la convención es comprobable (skill `create-rule`),
+  para que la incoherencia no vuelva.
+
+Pendientes de confirmar con el usuario (ver final).
+
+## Fases
+
+### Fase 1: todas las acciones de la app tienen la misma forma, altura y jerarquía
+- [ ] Contratos: `AppButton` con variantes `Primary`, `Secondary` (tonal neutro
+      `surfaceContainerHighest`), `Destructive` (texto `error`) y `Danger` (relleno `error`);
+      `SheetActionRow` para pares cancelar/confirmar. Forma 16 dp, `heightIn(min = 52.dp)`,
+      `titleSmall`, icono opcional de 20 dp.
+- [ ] Archivos: nuevo `core/designsystem/.../components/AppButton.kt`; migrar los botones de los
+      sheets ya unificados (`ContactQrShareSheet`, `MenstrualCalendarScreen`, `ChecklistItemEditSheet`,
+      `HolidayCalendarSelection`, `WorkspaceReminderSheet`, `HistoryScreen`), de `core/ui`
+      (`MessageDialog`, `ColorPickerDialog`, `TimePickerDialog`, `DatePickerDialog`,
+      `PinInputDialog`, `TagAssignmentDialog`, `FolderComponents`) y los ~30 con
+      `containerColor = accentColor` en expenses, tools, qr, notes, contacts, settings y vault.
+      Borrar `ButtonClick`, `SheetCardShape`, `actionShape` y `neutralTonalColors`.
+- [ ] Tests: Compose test de `AppButton` (rol, habilitado, altura mínima); JVM no aplica.
+- [ ] Validación: `./scripts/check.sh`, `assembleCommunityDebug`; revisión visual en claro y
+      oscuro de los tres bugs de contraste.
+
+### Fase 2: un solo campo de texto para toda la app
+- [ ] Contratos: ampliar `TextField` con `placeholder`, `supportingText`, `trailingIcon`,
+      `minLines`/`maxLines`, `readOnly`, `enabled`, `textStyle`, `keyboardOptions` completo
+      (sin forzar `Sentences`) y `keyboardActions`; mover `modifier` a su posición convencional.
+- [ ] Archivos: `core/ui/.../components/TextField.kt`; migrar `RejectWithMessageSheet`,
+      `PassphraseDialog`, `ChecklistItemEditSheet`, `ChecklistScreen`, `BlockedNumbersDialogs`,
+      `PaintScreen`, `HangmanScreen`, `PasswordEditScreen` (`editorFieldColors`),
+      `PasswordTotpComponents`, `PasswordServicePicker`, `PhoneNumbersField` y
+      `VaultAutofillActivity`. `BasicTextField` de búsqueda y editores inline se quedan.
+- [ ] Tests: Compose test del campo (error anunciado, placeholder, teclado de contraseña sin
+      mayúscula); los existentes de checklist y vault deben seguir pasando.
+- [ ] Validación: `./scripts/check.sh`; prueba manual de autofill del vault en dispositivo.
+
+### Fase 3: confirmaciones, avisos y permisos con un solo aspecto
+- [ ] Contratos: `ConfirmDialog` reconstruido sobre `ButtonSheetScaffold` con `subtitle`,
+      `dismissLabel` y `SheetActionRow`, sin `toastMessage` ni cabecera Retro propia;
+      `MessageDialog` con un solo `message` y tipografía del tema; nuevo
+      `PermissionRationaleSheet` en `:core:ui`; `OptionsDialog` con el mismo comportamiento de
+      cierre en sus dos overloads; `SelectBottomSheet` absorbido por `SettingsSelectionSheet`.
+- [ ] Archivos: `core/ui/.../components/{ConfirmDialog,MessageDialog,OptionsDialog,SelectBottomSheet}.kt`,
+      los ~32 llamadores de `ConfirmDialog`, `ProfileScreen` (snackbar en lugar del toast) y los
+      4 avisos de permiso (`QRScannerScreen`, `IncomingCallBackgroundSelector`, `PhotoSelector`,
+      `HolidayCalendarSelection`).
+- [ ] Tests: actualizar `OptionsDialogTest`; Compose test de `ConfirmDialog` (cancelar y
+      confirmar) y de `PermissionRationaleSheet`.
+- [ ] Validación: `./scripts/check.sh`, `verify-localization.sh` si cambian strings.
+
+### Fase 4: formularios e información en sheets en lugar de diálogos sueltos
+- [ ] Contratos: `FormSheet` sobre `ButtonSheetScaffold` con `confirmDismiss` para no perder lo
+      escrito y `SheetActionRow` al pie.
+- [ ] Archivos: formularios `NoteScreen` (enlace), `PaintScreen` (texto), `HangmanScreen`
+      (palabra), `FoldersNotesScreen.NoteFolderFormDialog` (se fusiona con `FolderFormDialog`),
+      `FolderComponents`, `TagFormDialog`, `TagAssignmentDialog`, `ExpenseBudgetsScreen`,
+      `ExpenseCategoriesScreen`; información `QRScannerScreen.QRContentDialog`,
+      `QRHistoryDialog.QRViewDialog`, `ExpenseCharts.CategoryBreakdownDialog`,
+      `ContactDetailsScreen` (recientes); selectores de Paint (`ShapeStyleDialog`,
+      `BrushStyleDialog`, `CollageStyleDialog`, `BrushSizeDialog`), `DuplicateContactsScreen.MergeDialog`
+      y `GamesScreen.DashboardSheet`. `LoaderDialog` sustituye los overlays de
+      `DuplicateContactsScreen` y `PaintScreen`.
+- [ ] Tests: Compose tests existentes de notas, gastos y QR; uno nuevo de `FormSheet`
+      (descartar con cambios pide confirmación).
+- [ ] Validación: `./scripts/check.sh`, `verify-localization.sh`.
+
+### Fase 5: estados vacío, carga y error iguales en todos los módulos
+- [ ] Contratos: `EmptyState(icon, title, description, primaryAction?, secondaryAction?, size)`
+      con tamaños `Full`, `Compact` e `Inline`; `LoadingState` y `ErrorState` a partir de los de
+      Festivos.
+- [ ] Archivos: `core/designsystem/.../components/StateViews.kt`; migrar `FolderEmptyState` (core y
+      notes), `NoteListScreen`, `RecycleBinScreen`, `ContactListScreen`, `FavoritesScreen`,
+      `ContactRecycleBinScreen`, `DuplicateContactsScreen`, `TagManagerScreen`,
+      `FavoritesReorderScreen`, `HistoryScreen`, `HistorySearchUi`, `PasswordListScreen`,
+      `PasswordRecycleBinScreen`, `QRGeneratorScreen`, `BlockedNumbersDialogs`,
+      `ExpenseComponents`, `DialerScreenLayout`, `ContactDetailActivity`, `HolidaysScreen` y
+      `MenstrualCalendarScreen`.
+- [ ] Tests: Compose test de `EmptyState` (acciones y semántica de cabecera).
+- [ ] Validación: `./scripts/check.sh`; revisión con fuente al 200 %.
+
+### Fase 6: cards, cabeceras de sección y filas compartidas
+- [ ] Contratos: `AppCard` sobre `AppChrome.groupCorner` con color `surface` y variante tonal;
+      `SectionHeader(text, style = Label | Title)` con semántica `heading()`; `IconTile`;
+      `GroupItem`/`OutlinedListRow` con tile inicial y slot final (chevron, switch o texto).
+- [ ] Archivos: borrar `ExpenseCardShape` y radios literales 16/18/20/28 en cards; cabeceras
+      privadas (`SectionLabel` ×2, `OptionLabel`, `CountrySectionHeader`, `DetailSectionHeader`,
+      `FilterSectionTitle`, `DialerSectionHeading`, cabeceras de gastos); filas de Ajustes
+      (`SettingsItemRow`, `SettingsIconContainer`), `AboutLinkRow`, `ShortcutOptionRow`,
+      `OnboardingContent`, `CallScreeningRuleRow`, `BlockedNumberRow`, `ServiceRow`,
+      `SocialResultRow`, `QRHistoryItem`, `CalendarChoiceRow`; `DialerGroupedSurfaceItem` pasa a
+      `GroupedCardList`.
+- [ ] Tests: Compose tests de las pantallas de Ajustes y Herramientas existentes.
+- [ ] Validación: `./scripts/check.sh`; claro/oscuro y tamaños compact/medium/expanded.
+
+### Fase 7: selección e interruptores coherentes
+- [ ] Contratos: un solo `SettingSwitch` (se elimina el privado `SettingsSwitch`); `SwitchRow`,
+      `CheckboxRow` y `RadioRow`; `AppFilterChip` con `primaryContainer` al seleccionar;
+      `DefaultTagColor` como constante del tema.
+- [ ] Archivos: `FavoritesScreen`, `ShapeStyleDialog`, `PaintScreen`, `VoiceScreen`,
+      `SimSelectionSheet`, `CallSettingsSheets`, `SettingsComponents`, `DuplicateContactsScreen`,
+      `GameSetupDialog`; FilterChips de `QRTemplateForms`, `TagFilterBar`, `PhotoSelector`,
+      `ReminderScreen`, `ExpenseSearchScreen`, `SettingsAdjustSheets`; chips propios
+      (`FloatingOptionChip`, `TodayChip`, `ToolsPresetSelector`, `TagAssignmentDialog`).
+- [ ] Tests: Compose test de `SwitchRow` (toggleable, rol) y de `AppFilterChip`.
+- [ ] Validación: `./scripts/check.sh`.
+
+### Fase 8: barras superiores y feedback
+- [ ] Contratos: `SelectionTopBar` en `:core:ui`; puente de eventos `UiMessage` de ViewModel a
+      snackbar.
+- [ ] Archivos: `ContactListScreen` y `HistoryScreen` (barra de selección); toasts de pantallas
+      con snackbar (`QRScannerScreen`, `QRHistoryDialog`, `NoteListScreen`, `ProfileScreen`,
+      `ExpenseManagerScreen`, `PasswordBackupActions`) y de ViewModels/utils
+      (`ContactsViewModel`, `JsonUtils`, `PasswordJsonUtils`, `EncryptedDraftViewModel`). Se
+      quedan como toast `PhoneActions`, `VaultAutofillActivity` y el "atrás otra vez" de
+      `MainScreen`.
+- [ ] Tests: JVM del ViewModel que emite `UiMessage`; Compose de `SelectionTopBar`.
+- [ ] Validación: `./scripts/check.sh`, `./scripts/verify-quality-contract.sh`.
+
+### Fase 9: reglas para que no vuelva
+- [ ] Contratos: con `create-rule`: ampliar `funphone:accent-hierarchy` para detectar el alias
+      `accentColor` de `primary`; nueva regla que prohíba `AlertDialog`/`ModalBottomSheet` y
+      `RoundedCornerShape(999.dp)` en botones fuera de `core/*`; nueva regla contra
+      `fontSize = N.sp` en `feature/*` (excepto widgets Glance). Cada una con baseline en
+      `.editorconfig` para lo que quede.
+- [ ] Archivos: `ktlint-rules/`, `docs/conventions/`, `.editorconfig`, `AGENTS.md` (línea
+      `Enforced by`) y un catálogo de componentes en `DESIGN.md`.
+- [ ] Tests: caso rojo y verde de cada regla en `ktlint-rules/src/test`; `BaselineTest`.
+- [ ] Validación: `./gradlew ktlintCheck :ktlint-rules:test`, `./scripts/check.sh --full`.
+
+## Verificación manual pendiente en todas las fases
+
+Claro y oscuro, fuente al 200 %, TalkBack en los componentes nuevos y una pasada por cada
+módulo tocado en un dispositivo. Las fases no tocan Room, Telecom ni seguridad.
+
+## Preguntas abiertas
+
+1. Juegos: ¿mantienen su identidad arcade (diálogos, cabeceras y chips propios) como excepción
+   documentada, o se alinean también?
+2. Estilo de barra Retro: ¿los sheets y confirmaciones deben reflejarlo (hoy solo lo hace
+   `ConfirmDialog`) o se quita para que todos sean iguales?
+3. Selectores de fecha, hora, PIN y frase de paso: ¿siguen como diálogos centrados con el
+   mismo marco y botones, o pasan también a sheet?
