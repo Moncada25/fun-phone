@@ -5,8 +5,8 @@
     "activity": "com.bookverse.contacts.benchmark.StorePreviewActivity",
     "device": "Pixel 9 Pro emulator (1280x2856)",
     "api": 37,
-    "date": "2026-11-21",
-    "appBaselineCommit": "d27abe55",
+    "date": "2026-12-05",
+    "appBaselineCommit": "c33aa802",
     "data": "fictional names, notes, accounts and amounts; contact photos are Unsplash-licensed portraits listed in CREDITS.md",
     "chrome": "normalized fixture status bar; no personal notifications"
   },

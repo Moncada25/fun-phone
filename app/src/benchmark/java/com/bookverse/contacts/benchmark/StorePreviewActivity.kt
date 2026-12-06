@@ -87,6 +87,8 @@ import com.bookverse.contacts.data.notes.NoteTagCrossRef
 import com.bookverse.contacts.data.notes.ReminderData
 import com.bookverse.contacts.data.notes.ReminderRepeat
 import com.bookverse.contacts.data.notes.ReminderType
+import com.bookverse.contacts.data.notes.WorkspaceBlock
+import com.bookverse.contacts.data.notes.WorkspaceBlockType
 import com.bookverse.contacts.data.password.PasswordEntity
 import com.bookverse.contacts.data.password.PasswordRepository
 import com.bookverse.contacts.data.repository.ContactCacheRepository
@@ -354,15 +356,27 @@ class StorePreviewActivity : FragmentActivity() {
             execSQL("DELETE FROM note_tags WHERE id BETWEEN 90000 AND 90999")
             execSQL("DELETE FROM note_images WHERE id BETWEEN 90000 AND 90999")
             execSQL("DELETE FROM reminder_data WHERE id BETWEEN 90000 AND 90999")
+            execSQL("DELETE FROM workspace_blocks WHERE noteId BETWEEN 90000 AND 90999")
         }
         val titles = localizedList("noteTitles")
         val bodies = localizedList("noteBodies")
         titles.forEachIndexed { index, title ->
-            db.noteDao().insertNote(Note(id = 90_001L + index, title = title, content = bodies[index], isChecklist = index == 2, isReminder = index == 3, isPinned = index < 2, timestamp = now - index * 60_000L, createdAt = now, updatedAt = now))
+            db.noteDao().insertNote(Note(id = 90_001L + index, title = title, content = bodies[index], isChecklist = index == 2, isReminder = index == 3, isWorkspace = index == 1, isPinned = index < 2, timestamp = now - index * 60_000L, createdAt = now, updatedAt = now))
         }
-        localizedList("checklist").forEachIndexed { index, text ->
+        val steps = localizedList("checklist")
+        steps.forEachIndexed { index, text ->
             db.noteDao().insertChecklistItem(ChecklistItem(id = 90_101L + index, noteId = 90_003L, text = text, isChecked = index == 0))
         }
+        db.noteDao().insertWorkspaceBlocks(
+            listOf(
+                WorkspaceBlock(noteId = 90_002L, position = 0, type = WorkspaceBlockType.TEXT, text = bodies[1]),
+                WorkspaceBlock(noteId = 90_002L, position = 1, type = WorkspaceBlockType.IMAGE, fileName = "storefixture1.jpg"),
+                WorkspaceBlock(noteId = 90_002L, position = 2, type = WorkspaceBlockType.TODO, text = steps[0], isChecked = true),
+                WorkspaceBlock(noteId = 90_002L, position = 3, type = WorkspaceBlockType.TODO, text = steps[1]),
+                WorkspaceBlock(noteId = 90_002L, position = 4, type = WorkspaceBlockType.TODO, text = steps[2]),
+                WorkspaceBlock(noteId = 90_002L, position = 5, type = WorkspaceBlockType.IMAGE, fileName = "storefixture2.jpg"),
+            ),
+        )
         val reminderAt = LocalDate.now().with(TemporalAdjusters.next(DayOfWeek.SATURDAY)).atTime(10, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
         db.noteDao().insertReminderData(ReminderData(id = 90_801L, noteId = 90_004L, date = reminderAt, interval = 0, message = titles[3], type = ReminderType.SINGLE_EVENT, repeatMode = ReminderRepeat.WEEKLY))
         val tagColors = listOf("#E7663C", "#2E9D8F", "#7E57C2", "#C39A54")
