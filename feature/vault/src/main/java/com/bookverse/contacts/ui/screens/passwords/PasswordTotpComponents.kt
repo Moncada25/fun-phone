@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
@@ -27,7 +26,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,7 +43,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -61,6 +58,7 @@ import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.screens.qr.QRCodeScanner
 import kotlinx.coroutines.delay
 import com.bookverse.contacts.core.ui.R as CoreUiR
+import com.bookverse.contacts.ui.components.TextField
 
 private data class TotpSnapshot(val code: String, val remainingSeconds: Int)
 
@@ -150,11 +148,11 @@ internal fun TwoFactorSection(
         accentColor = accentColor,
         modifier = modifier,
     ) {
-        OutlinedTextField(
+        TextField(
             value = totpInput,
             onValueChange = onTotpChange,
             modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.password_totp_field_label)) },
+            label = stringResource(R.string.password_totp_field_label),
             trailingIcon = {
                 Row {
                     if (totpInput.isNotEmpty()) {
@@ -186,19 +184,10 @@ internal fun TwoFactorSection(
             } else {
                 PasswordVisualTransformation(PASSWORD_MASK_CHARACTER)
             },
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Password,
-                imeAction = ImeAction.Done,
-            ),
+            keyboardType = KeyboardType.Password,
+            autoCorrectEnabled = false,
             isError = invalid,
-            supportingText = if (invalid) {
-                { Text(stringResource(R.string.password_totp_invalid)) }
-            } else {
-                null
-            },
-            singleLine = true,
-            shape = RoundedCornerShape(14.dp),
-            colors = editorFieldColors(accentColor),
+            supportingText = if (invalid) stringResource(R.string.password_totp_invalid) else null,
         )
         if (config != null) {
             TotpCodeRow(config = config, accentColor = accentColor, onCopy = onCopyCode)

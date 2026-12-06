@@ -20,7 +20,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
-import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
@@ -40,6 +39,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import com.bookverse.contacts.feature.notes.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
+import com.bookverse.contacts.ui.components.AppTextFieldDefaults
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.animation.core.animateFloatAsState
@@ -407,11 +407,7 @@ fun ChecklistScreen(
                                     colors = OutlinedTextFieldDefaults.colors(
                                         focusedBorderColor = Color.Transparent,
                                         unfocusedBorderColor = Color.Transparent,
-                                        selectionColors = TextSelectionColors(
-                                            handleColor = accentColor,
-                                            backgroundColor = accentColor.copy(alpha = 0.4f)
-                                        ),
-                                        cursorColor = accentColor
+                                        selectionColors = AppTextFieldDefaults.selectionColors(),
                                     ),
                                     keyboardOptions = KeyboardOptions(
                                         capitalization = KeyboardCapitalization.Sentences,
@@ -552,10 +548,8 @@ fun ChecklistScreen(
                                     },
                                 )
                                 androidx.compose.runtime.CompositionLocalProvider(
-                                    LocalTextSelectionColors provides TextSelectionColors(
-                                        handleColor = accentColor,
-                                        backgroundColor = accentColor.copy(alpha = 0.4f)
-                                    )
+                                    LocalTextSelectionColors provides
+                                        AppTextFieldDefaults.selectionColors()
                                 ) {
                                     BasicTextField(
                                         value = item.text,

@@ -25,8 +25,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.automirrored.filled.Undo
@@ -41,13 +39,11 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import com.bookverse.contacts.feature.tools.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -74,8 +70,6 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -124,6 +118,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.bookverse.contacts.ui.components.TextField
 
 private data class CollageDraft(
     val layout: CollageLayout,
@@ -812,31 +807,14 @@ fun PaintScreen(onBackClick: () -> Unit, appSettingsViewModel: AppSettingsViewMo
                 Column(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    OutlinedTextField(
+                    TextField(
                         value = textToAdd,
                         onValueChange = { textToAdd = it },
-                        label = { Text(stringResource(R.string.paint_add_text_label)) },
+                        label = stringResource(R.string.paint_add_text_label),
+                        modifier = Modifier.fillMaxWidth(),
+                        imeAction = ImeAction.Default,
                         singleLine = false,
-                        colors = TextFieldDefaults.colors(
-                            focusedIndicatorColor = accentColor,
-                            unfocusedIndicatorColor = MaterialTheme.colorScheme.onBackground,
-                            focusedLabelColor = accentColor,
-                            unfocusedLabelColor = MaterialTheme.colorScheme.onBackground,
-                            cursorColor = accentColor,
-                            focusedContainerColor = Color.Transparent,
-                            unfocusedContainerColor = Color.Transparent,
-                            selectionColors = TextSelectionColors(
-                                handleColor = accentColor,
-                                backgroundColor = accentColor.copy(alpha = 0.4f)
-                            )
-                        ),
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Text,
-                            imeAction = ImeAction.Default,
-                            capitalization = KeyboardCapitalization.Sentences
-                        ),
-                        minLines = 1,
-                        maxLines = 6
+                        maxLines = 6,
                     )
 
                     Row(

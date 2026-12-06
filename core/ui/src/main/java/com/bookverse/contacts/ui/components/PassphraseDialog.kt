@@ -5,9 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -43,34 +42,31 @@ fun PassphraseDialog(
             Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text(message, style = MaterialTheme.typography.bodyMedium)
-                OutlinedTextField(
+                TextField(
                     value = passphrase,
                     onValueChange = { passphrase = it },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.full_backup_passphrase_label)) },
-                    supportingText = {
-                        Text(
-                            pluralStringResource(
-                                R.plurals.full_backup_passphrase_min,
-                                BackupArchive.MIN_PASSPHRASE_LENGTH,
-                                BackupArchive.MIN_PASSPHRASE_LENGTH,
-                            ),
-                        )
-                    },
+                    label = stringResource(R.string.full_backup_passphrase_label),
+                    supportingText = pluralStringResource(
+                        R.plurals.full_backup_passphrase_min,
+                        BackupArchive.MIN_PASSPHRASE_LENGTH,
+                        BackupArchive.MIN_PASSPHRASE_LENGTH,
+                    ),
+                    keyboardType = KeyboardType.Password,
+                    imeAction = if (confirm) ImeAction.Next else ImeAction.Done,
+                    autoCorrectEnabled = false,
                     visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    singleLine = true,
                 )
                 if (confirm) {
-                    OutlinedTextField(
+                    TextField(
                         value = repeated,
                         onValueChange = { repeated = it },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text(stringResource(R.string.full_backup_passphrase_repeat)) },
+                        label = stringResource(R.string.full_backup_passphrase_repeat),
                         isError = repeated.isNotEmpty() && !matches,
+                        keyboardType = KeyboardType.Password,
+                        autoCorrectEnabled = false,
                         visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        singleLine = true,
                     )
                 }
                 AppActionRow {

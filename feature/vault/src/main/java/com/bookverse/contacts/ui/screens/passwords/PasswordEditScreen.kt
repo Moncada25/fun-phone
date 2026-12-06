@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
@@ -46,13 +45,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import com.bookverse.contacts.feature.vault.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -85,6 +82,7 @@ import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.PasswordsViewModel
+import com.bookverse.contacts.ui.components.TextField
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -452,8 +450,8 @@ private fun AccountSection(
         accentColor = accentColor,
         modifier = modifier,
     ) {
-        EditorField(name, onNameChange, stringResource(CoreUiR.string.account), Icons.Default.Badge, nameError, R.string.password_account_required, accentColor, ImeAction.Next)
-        EditorField(username, onUsernameChange, stringResource(CoreUiR.string.password_username), Icons.Default.AccountCircle, usernameError, R.string.password_username_required, accentColor, ImeAction.Next)
+        EditorField(name, onNameChange, stringResource(CoreUiR.string.account), Icons.Default.Badge, nameError, R.string.password_account_required, ImeAction.Next)
+        EditorField(username, onUsernameChange, stringResource(CoreUiR.string.password_username), Icons.Default.AccountCircle, usernameError, R.string.password_username_required, ImeAction.Next)
         EditorField(
             value = url,
             onValueChange = onUrlChange,
@@ -461,7 +459,6 @@ private fun AccountSection(
             icon = Icons.Default.Language,
             isError = false,
             errorRes = null,
-            accentColor = accentColor,
             imeAction = ImeAction.Next,
             keyboardType = KeyboardType.Uri,
             supportingRes = R.string.password_website_hint,
@@ -471,7 +468,7 @@ private fun AccountSection(
                 }
             },
         )
-        EditorField(notes, onNotesChange, stringResource(R.string.password_notes), Icons.Default.Description, false, null, accentColor, ImeAction.Done, singleLine = false)
+        EditorField(notes, onNotesChange, stringResource(R.string.password_notes), Icons.Default.Description, false, null, ImeAction.Done, singleLine = false)
     }
 }
 
@@ -497,11 +494,11 @@ private fun SecuritySection(
         accentColor = accentColor,
         modifier = modifier,
     ) {
-        OutlinedTextField(
+        TextField(
             value = password,
             onValueChange = onPasswordChange,
             modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.password_password)) },
+            label = stringResource(R.string.password_password),
             leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
             trailingIcon = {
                 Row {
@@ -527,19 +524,10 @@ private fun SecuritySection(
             } else {
                 PasswordVisualTransformation(PASSWORD_MASK_CHARACTER)
             },
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Password,
-                imeAction = ImeAction.Done,
-            ),
+            keyboardType = KeyboardType.Password,
+            autoCorrectEnabled = false,
             isError = passwordError,
-            supportingText = if (passwordError) {
-                { Text(stringResource(R.string.password_value_required)) }
-            } else {
-                null
-            },
-            singleLine = true,
-            shape = RoundedCornerShape(14.dp),
-            colors = editorFieldColors(accentColor),
+            supportingText = if (passwordError) stringResource(R.string.password_value_required) else null,
         )
         AppButton(
             text = stringResource(R.string.password_generate_action),
@@ -603,47 +591,31 @@ private fun EditorField(
     icon: ImageVector,
     isError: Boolean,
     @androidx.annotation.StringRes errorRes: Int?,
-    accentColor: Color,
     imeAction: ImeAction,
     singleLine: Boolean = true,
     keyboardType: KeyboardType = KeyboardType.Text,
     @androidx.annotation.StringRes supportingRes: Int? = null,
     trailingIcon: (@Composable () -> Unit)? = null,
 ) {
-    OutlinedTextField(
+    TextField(
         value = value,
         onValueChange = onValueChange,
         modifier = Modifier.fillMaxWidth(),
-        label = { Text(label) },
+        label = label,
         leadingIcon = { Icon(icon, contentDescription = null) },
         trailingIcon = trailingIcon,
         isError = isError,
-        supportingText = if (isError && errorRes != null) {
-            { Text(stringResource(errorRes)) }
-        } else if (supportingRes != null) {
-            { Text(stringResource(supportingRes)) }
-        } else {
-            null
+        supportingText = when {
+            isError && errorRes != null -> stringResource(errorRes)
+            supportingRes != null -> stringResource(supportingRes)
+            else -> null
         },
         singleLine = singleLine,
         minLines = if (singleLine) 1 else 3,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
-        shape = RoundedCornerShape(14.dp),
-        colors = editorFieldColors(accentColor),
+        keyboardType = keyboardType,
+        imeAction = imeAction,
     )
 }
-
-@Composable
-internal fun editorFieldColors(accentColor: Color) = TextFieldDefaults.colors(
-    focusedIndicatorColor = accentColor,
-    unfocusedIndicatorColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-    focusedLabelColor = accentColor,
-    unfocusedLabelColor = MaterialTheme.colorScheme.onSurface,
-    cursorColor = accentColor,
-    focusedContainerColor = Color.Transparent,
-    unfocusedContainerColor = Color.Transparent,
-    errorContainerColor = Color.Transparent,
-)
 
 @Composable
 private fun StrengthBar(

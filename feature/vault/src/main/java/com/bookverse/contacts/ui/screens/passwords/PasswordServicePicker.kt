@@ -12,14 +12,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,6 +40,7 @@ import com.bookverse.contacts.domain.passwords.KnownServices
 import com.bookverse.contacts.feature.vault.R
 import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.core.ui.R as CoreUiR
+import com.bookverse.contacts.ui.components.TextField
 
 @Composable
 internal fun PasswordServicePickerSheet(
@@ -60,11 +59,12 @@ internal fun PasswordServicePickerSheet(
         subtitle = stringResource(R.string.password_service_picker_subtitle),
         onDismiss = onDismiss,
     ) {
-        OutlinedTextField(
+        TextField(
             value = query,
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text(stringResource(R.string.password_service_search)) },
+            label = null,
+            placeholder = stringResource(R.string.password_service_search),
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             trailingIcon = if (query.isNotEmpty()) {
                 {
@@ -75,9 +75,7 @@ internal fun PasswordServicePickerSheet(
             } else {
                 null
             },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            shape = RoundedCornerShape(14.dp),
+            imeAction = ImeAction.Search,
         )
         LazyColumn(
             modifier = Modifier

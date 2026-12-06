@@ -34,7 +34,6 @@ import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,6 +48,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bookverse.contacts.App
@@ -74,6 +75,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.bookverse.contacts.ui.components.TextField
 
 class VaultAutofillActivity : LocalizedAppCompatActivity() {
     private val appContainer by lazy { (application as App).container }
@@ -360,13 +362,12 @@ private fun CredentialPicker(
                 Text(stringResource(R.string.autofill_picker_empty))
             }
         } else {
-            OutlinedTextField(
+            TextField(
                 value = query,
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
-                label = { Text(stringResource(R.string.search_password)) },
-                singleLine = true,
-                shape = RoundedCornerShape(14.dp),
+                label = stringResource(R.string.search_password),
+                imeAction = ImeAction.Search,
             )
             LazyColumn(
                 modifier = Modifier.weight(1f),
@@ -505,22 +506,20 @@ private fun SaveCredentialForm(
             Text(stringResource(R.string.autofill_save_failed), color = MaterialTheme.colorScheme.error)
         }
         if (existing == null) {
-            OutlinedTextField(
+            TextField(
                 value = name,
                 onValueChange = { name = it },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.account)) },
-                singleLine = true,
-                shape = RoundedCornerShape(14.dp),
+                label = stringResource(R.string.account),
+                imeAction = ImeAction.Next,
             )
         }
-        OutlinedTextField(
+        TextField(
             value = username,
             onValueChange = { username = it },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.password_username)) },
-            singleLine = true,
-            shape = RoundedCornerShape(14.dp),
+            label = stringResource(R.string.password_username),
+            keyboardType = KeyboardType.Email,
         )
         AppActionRow {
             AppButton(

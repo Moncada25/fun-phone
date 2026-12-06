@@ -78,17 +78,25 @@ Bugs de contraste encontrados: Confirmar de `PinInputDialog` y Aplicar de `Brush
     `InCallBackgroundPreview`, `ConfirmDialog` (fase 3) y los controles arcade de juegos.
 
 ### Fase 2: un solo campo de texto para toda la app
-- [ ] Contratos: ampliar `TextField` con `placeholder`, `supportingText`, `trailingIcon`,
+- [x] Contratos: ampliar `TextField` con `placeholder`, `supportingText`, `trailingIcon`,
       `minLines`/`maxLines`, `readOnly`, `enabled`, `textStyle`, `keyboardOptions` completo
       (sin forzar `Sentences`) y `keyboardActions`; mover `modifier` a su posición convencional.
-- [ ] Archivos: `core/ui/.../components/TextField.kt`; migrar `RejectWithMessageSheet`,
+- [x] Archivos: `core/ui/.../components/TextField.kt`; migrar `RejectWithMessageSheet`,
       `PassphraseDialog`, `ChecklistItemEditSheet`, `ChecklistScreen`, `BlockedNumbersDialogs`,
       `PaintScreen`, `HangmanScreen`, `PasswordEditScreen` (`editorFieldColors`),
       `PasswordTotpComponents`, `PasswordServicePicker`, `PhoneNumbersField` y
       `VaultAutofillActivity`. `BasicTextField` de búsqueda y editores inline se quedan.
-- [ ] Tests: Compose test del campo (error anunciado, placeholder, teclado de contraseña sin
+- [x] Tests: Compose test del campo (error anunciado, placeholder, teclado de contraseña sin
       mayúscula); los existentes de checklist y vault deben seguir pasando.
-- [ ] Validación: `./scripts/check.sh`; prueba manual de autofill del vault en dispositivo.
+- [x] Validación: `./scripts/check.sh`; prueba manual de autofill del vault en dispositivo.
+- Notas de implementación:
+  - `TextField` ganó `placeholder`, `supportingText` (anunciado con live region cuando es error),
+    `trailingIcon`, `minLines`/`maxLines`, `readOnly`, `enabled`, `textStyle`, `capitalization`,
+    `autoCorrectEnabled` y `keyboardActions`, y `label` pasó a ser opcional.
+  - `AppTextFieldDefaults` centraliza forma (12 dp), colores y selección (`primaryContainer`); la
+    capitalización por defecto solo es `Sentences` con teclado de texto libre.
+  - El compositor inline sin borde de `ChecklistScreen` sigue con `OutlinedTextField` propio
+    pero usa la selección compartida; se quitó `editorFieldColors` del vault.
 
 ### Fase 3: confirmaciones, avisos y permisos con un solo aspecto
 - [ ] Contratos: `ConfirmDialog` reconstruido sobre `ButtonSheetScaffold` con `subtitle`,
