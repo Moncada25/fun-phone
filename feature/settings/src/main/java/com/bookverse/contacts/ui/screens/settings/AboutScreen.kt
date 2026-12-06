@@ -26,7 +26,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -73,6 +72,8 @@ import com.bookverse.contacts.data.model.SocialMediaType
 import com.bookverse.contacts.feature.settings.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.FeatureItem
 import com.bookverse.contacts.ui.components.FeaturesGroup
@@ -493,18 +494,13 @@ private fun AboutActionButton(
     icon: ImageVector,
     onClick: () -> Unit,
 ) {
-    FilledTonalButton(
+    AppButton(
+        text = label,
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-        shape = RoundedCornerShape(16.dp),
-    ) {
-        Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(18.dp))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.padding(start = 10.dp),
-        )
-    }
+        modifier = Modifier.fillMaxWidth(),
+        variant = AppButtonVariant.Secondary,
+        icon = icon,
+    )
 }
 
 @Composable

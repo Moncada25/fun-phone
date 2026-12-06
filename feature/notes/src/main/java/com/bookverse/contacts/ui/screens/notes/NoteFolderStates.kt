@@ -7,15 +7,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.NoteAdd
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.folders.FolderFilterRow
 import com.bookverse.contacts.ui.components.folders.FolderUiModel
 import androidx.compose.runtime.Composable
@@ -77,7 +75,6 @@ internal fun FolderEmptyState(
     onAddNoteClick: () -> Unit,
     onViewAllClick: () -> Unit,
 ) {
-    val textColor = MaterialTheme.colorScheme.onBackground
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -106,26 +103,17 @@ internal fun FolderEmptyState(
             color = MaterialTheme.colorScheme.onSurface,
         )
         Spacer(modifier = Modifier.height(24.dp))
-        Button(
+        AppButton(
+            text = stringResource(R.string.note_folder_empty_add_button),
             onClick = onAddNoteClick,
-            shape = RoundedCornerShape(18.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = accentColor),
             enabled = availableNotesCount > 0,
-        ) {
-            Text(
-                text = stringResource(R.string.note_folder_empty_add_button),
-                color = textColor,
-                fontWeight = FontWeight.Bold,
-            )
-        }
+        )
         Spacer(modifier = Modifier.height(12.dp))
-        TextButton(onClick = onViewAllClick) {
-            Text(
-                text = stringResource(R.string.note_folder_empty_view_all),
-                color = accentColor,
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
+        AppButton(
+            text = stringResource(R.string.note_folder_empty_view_all),
+            onClick = onViewAllClick,
+            variant = AppButtonVariant.Text,
+        )
         if (availableNotesCount == 0) {
             Spacer(modifier = Modifier.height(12.dp))
             Text(

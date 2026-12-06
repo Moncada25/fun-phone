@@ -6,27 +6,19 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import com.bookverse.contacts.feature.tools.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -46,6 +38,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.CollageCellTransform
 import com.bookverse.contacts.ui.components.CollageLayout
 import com.bookverse.contacts.ui.components.SecondaryTopBar
@@ -66,7 +61,6 @@ fun CollageEditorScreen(
     onConfirm: (List<CollageCellTransform>) -> Unit,
 ) {
     val accentColor = MaterialTheme.colorScheme.primary
-    val onAccent = contentColorFor(accentColor)
     val previewBackground = MaterialTheme.colorScheme.surface
     val editorHint = stringResource(R.string.paint_collage_editor_hint)
     val imageBitmaps = remember(photos) { photos.map { it.asImageBitmap() } }
@@ -210,39 +204,23 @@ fun CollageEditorScreen(
                 }
             }
 
-            Row(
+            AppActionRow(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                OutlinedButton(
+                AppButton(
+                    text = stringResource(CoreUiR.string.cancel),
                     onClick = onCancel,
+                    modifier = Modifier.weight(1f),
+                    variant = AppButtonVariant.Text,
                     enabled = !isRendering,
-                    border = androidx.compose.foundation.BorderStroke(
-                        1.dp,
-                        accentColor.copy(alpha = 0.8f),
-                    ),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = accentColor),
-                ) {
-                    Text(text = stringResource(CoreUiR.string.cancel))
-                }
-                Button(
+                )
+                AppButton(
+                    text = stringResource(R.string.paint_collage_insert),
                     onClick = { onConfirm(transforms) },
+                    modifier = Modifier.weight(1f),
                     enabled = !isRendering,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = accentColor,
-                        contentColor = onAccent,
-                    ),
-                ) {
-                    if (isRendering) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            color = onAccent,
-                            strokeWidth = 2.dp,
-                        )
-                    } else {
-                        Text(text = stringResource(R.string.paint_collage_insert))
-                    }
-                }
+                    loading = isRendering,
+                )
             }
         }
     }

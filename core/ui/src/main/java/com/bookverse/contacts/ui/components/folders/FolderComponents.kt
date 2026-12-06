@@ -19,8 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -28,8 +26,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.contentColorFor
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.PaddingValues
@@ -64,6 +60,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.graphics.toColorInt
+import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.ColorPickerDialog
 import com.bookverse.contacts.ui.components.TextField
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
@@ -276,19 +275,18 @@ fun FolderEmptyState(
         Spacer(Modifier.height(8.dp))
         Text(description, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface)
         Spacer(Modifier.height(24.dp))
-        Button(
+        AppButton(
+            text = primaryActionLabel,
             onClick = onPrimaryAction,
             enabled = primaryActionEnabled,
-            shape = RoundedCornerShape(18.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-        ) {
-            Text(primaryActionLabel, color = contentColorFor(accentColor), fontWeight = FontWeight.Bold)
-        }
+        )
         if (secondaryActionLabel != null && onSecondaryAction != null) {
             Spacer(Modifier.height(12.dp))
-            TextButton(onClick = onSecondaryAction) {
-                Text(secondaryActionLabel, color = accentColor, fontWeight = FontWeight.SemiBold)
-            }
+            AppButton(
+                text = secondaryActionLabel,
+                onClick = onSecondaryAction,
+                variant = AppButtonVariant.Text,
+            )
         }
         hint?.let {
             Spacer(Modifier.height(12.dp))
@@ -357,14 +355,15 @@ fun FolderFormDialog(
                         }
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Button(
+                AppActionRow {
+                    AppButton(
+                        text = cancelLabel,
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surface),
-                        shape = RoundedCornerShape(18.dp),
-                    ) { Text(cancelLabel, color = MaterialTheme.colorScheme.onSurface) }
-                    Button(
+                        variant = AppButtonVariant.Text,
+                    )
+                    AppButton(
+                        text = saveLabel,
                         onClick = {
                             onSave(
                                 FolderDraft(
@@ -378,9 +377,7 @@ fun FolderFormDialog(
                         },
                         modifier = Modifier.weight(1f),
                         enabled = name.isNotBlank(),
-                        colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-                        shape = RoundedCornerShape(18.dp),
-                    ) { Text(saveLabel, color = contentColorFor(accentColor), fontWeight = FontWeight.Bold) }
+                    )
                 }
             }
         }

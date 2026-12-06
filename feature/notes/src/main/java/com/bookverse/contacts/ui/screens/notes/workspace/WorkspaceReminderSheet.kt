@@ -9,25 +9,18 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -51,6 +44,9 @@ import com.bookverse.contacts.data.notes.ReminderData
 import com.bookverse.contacts.data.notes.ReminderRepeat
 import com.bookverse.contacts.feature.notes.R
 import com.bookverse.contacts.service.NotificationService
+import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.DatePickerDialog
 import com.bookverse.contacts.ui.components.MessageDialog
@@ -179,25 +175,23 @@ fun WorkspaceReminderSheet(
                 singleLine = false,
                 isError = error == WorkspaceReminderError.EMPTY_MESSAGE,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalButton(
+            AppActionRow {
+                AppButton(
+                    text = dateFormatter.format(zoned),
                     onClick = { showDatePicker = true },
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                    colors = neutralTonalColors(),
-                ) {
-                    Icon(Icons.Default.DateRange, contentDescription = stringResource(CoreUiR.string.select_date))
-                    Spacer(Modifier.width(8.dp))
-                    Text(dateFormatter.format(zoned), maxLines = 1)
-                }
-                FilledTonalButton(
+                    modifier = Modifier.weight(1f),
+                    variant = AppButtonVariant.Secondary,
+                    icon = Icons.Default.DateRange,
+                    iconContentDescription = stringResource(CoreUiR.string.select_date),
+                )
+                AppButton(
+                    text = timeFormatter.format(zoned),
                     onClick = { showTimePicker = true },
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                    colors = neutralTonalColors(),
-                ) {
-                    Icon(Icons.Default.AccessTime, contentDescription = stringResource(CoreUiR.string.select_time))
-                    Spacer(Modifier.width(8.dp))
-                    Text(timeFormatter.format(zoned), maxLines = 1)
-                }
+                    modifier = Modifier.weight(1f),
+                    variant = AppButtonVariant.Secondary,
+                    icon = Icons.Default.AccessTime,
+                    iconContentDescription = stringResource(CoreUiR.string.select_time),
+                )
             }
             SectionLabel(stringResource(R.string.reminder_repeat))
             Row(
@@ -240,28 +234,23 @@ fun WorkspaceReminderSheet(
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
+            AppActionRow(modifier = Modifier.padding(bottom = 16.dp)) {
                 if (onRemove != null) {
-                    TextButton(
+                    AppButton(
+                        text = stringResource(R.string.workspace_reminder_remove),
                         onClick = onRemove,
-                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    ) {
-                        Text(stringResource(R.string.workspace_reminder_remove))
-                    }
+                        modifier = Modifier.weight(1f),
+                        variant = AppButtonVariant.Destructive,
+                    )
                 }
-                Button(
+                AppButton(
+                    text = stringResource(CoreUiR.string.save),
                     onClick = {
                         error = draft.validate(System.currentTimeMillis())
                         if (error == null) apply(permissionAction())
                     },
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                ) {
-                    Text(stringResource(CoreUiR.string.save))
-                }
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
     }
@@ -342,12 +331,6 @@ fun WorkspaceReminderSheet(
         null -> Unit
     }
 }
-
-@Composable
-private fun neutralTonalColors() = ButtonDefaults.filledTonalButtonColors(
-    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-    contentColor = MaterialTheme.colorScheme.onSurface,
-)
 
 @Composable
 private fun SectionLabel(text: String) {

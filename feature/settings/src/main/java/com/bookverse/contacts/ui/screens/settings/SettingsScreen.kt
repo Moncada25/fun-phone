@@ -42,7 +42,6 @@ import androidx.compose.material.icons.rounded.Phone
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Surface
@@ -92,6 +91,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookverse.contacts.data.model.ContactAccount
 import com.bookverse.contacts.ui.auth.PasswordAuthDialogs
 import com.bookverse.contacts.ui.auth.rememberPasswordAuthState
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.LoaderDialog
 import com.bookverse.contacts.ui.components.MessageDialog
@@ -1169,12 +1170,11 @@ private fun ShortcutOptionRow(
             )
         }
 
-        OutlinedButton(onClick = { onAddShortcut(painter) }) {
-            Text(
-                text = stringResource(R.string.home_shortcuts_add_button),
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
+        AppButton(
+            text = stringResource(R.string.home_shortcuts_add_button),
+            onClick = { onAddShortcut(painter) },
+            variant = AppButtonVariant.Secondary,
+        )
     }
 }
 

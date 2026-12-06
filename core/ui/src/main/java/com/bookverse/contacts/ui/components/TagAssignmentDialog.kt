@@ -23,8 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -238,35 +236,21 @@ fun TagAssignmentDialog(
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    ButtonClick(
+                AppActionRow {
+                    AppButton(
+                        text = stringResource(R.string.action_create_short),
                         onClick = { showCreateDialog = true },
                         modifier = Modifier.weight(1f),
-                        text = stringResource(R.string.action_create_short),
-                        fontSize = 18,
+                        variant = AppButtonVariant.Secondary,
                     )
-
-                    Button(
+                    AppButton(
+                        text = stringResource(R.string.apply),
                         onClick = {
                             onApply(localSelectedIds)
                             onDismiss()
                         },
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = accentColor,
-                            contentColor = textColor,
-                        ),
-                        shape = RoundedCornerShape(999.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.apply),
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Medium,
-                        )
-                    }
+                    )
                 }
             }
         }

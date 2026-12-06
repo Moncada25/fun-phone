@@ -49,17 +49,13 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.Wallpaper
 import androidx.compose.material.icons.outlined.WorkOutline
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -410,20 +406,18 @@ fun ContactFormScreen(
                             contentDescription = stringResource(R.string.cd_contact_photo),
                             onClick = { showSheet = true },
                         )
-                        TextButton(
+                        AppButton(
+                            text = stringResource(
+                                if (photoUri != null) {
+                                    R.string.contact_form_change_photo
+                                } else {
+                                    R.string.contact_form_add_photo
+                                },
+                            ),
                             onClick = { showSheet = true },
                             modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
-                        ) {
-                            Text(
-                                text = stringResource(
-                                    if (photoUri != null) {
-                                        R.string.contact_form_change_photo
-                                    } else {
-                                        R.string.contact_form_add_photo
-                                    },
-                                ),
-                            )
-                        }
+                            variant = AppButtonVariant.Text,
+                        )
                     }
                 }
 
@@ -680,24 +674,21 @@ fun ContactFormScreen(
                     .navigationBarsPadding()
             ) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Row(
+                AppActionRow(
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
                         .widthIn(max = 760.dp)
-                        .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    OutlinedButton(
+                    AppButton(
+                        text = stringResource(CoreUiR.string.cancel),
                         onClick = ::cancelForm,
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 52.dp),
-                    ) {
-                        Text(text = stringResource(CoreUiR.string.cancel))
-                    }
+                        modifier = Modifier.weight(1f),
+                        variant = AppButtonVariant.Text,
+                    )
 
-                    Button(
+                    AppButton(
+                        text = stringResource(CoreUiR.string.save),
                         onClick = {
                             val localUri = photoUri
 
@@ -840,20 +831,9 @@ fun ContactFormScreen(
                             }
                         },
                         enabled = readyToSave,
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 52.dp),
-                    ) {
-                        if (isSaving) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(22.dp),
-                                color = LocalContentColor.current,
-                                strokeWidth = 2.dp,
-                            )
-                        } else {
-                            Text(text = stringResource(CoreUiR.string.save))
-                        }
-                    }
+                        modifier = Modifier.weight(1f),
+                        loading = isSaving,
+                    )
                 }
             }
 

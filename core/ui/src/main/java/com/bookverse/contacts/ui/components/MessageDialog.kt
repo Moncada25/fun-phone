@@ -8,12 +8,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,7 +34,6 @@ fun MessageDialog(
     onSecondaryButtonClick: () -> Unit = {},
     onDismiss: () -> Unit = {},
 ) {
-    val accentColor = MaterialTheme.colorScheme.primary
     val backgroundColor = MaterialTheme.colorScheme.surface
     val textColor = MaterialTheme.colorScheme.onBackground
 
@@ -84,20 +80,26 @@ fun MessageDialog(
                     )
                 }
                 Spacer(modifier = Modifier.height(16.dp))
-                Button(
-                    onClick = onButtonClick,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = accentColor,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                    ),
-                    shape = RoundedCornerShape(999.dp)
-                ) {
-                    Text(buttonText)
-                }
-                secondaryButtonText?.let { label ->
-                    TextButton(onClick = onSecondaryButtonClick) {
-                        Text(label)
+                if (secondaryButtonText != null) {
+                    AppActionRow {
+                        AppButton(
+                            text = secondaryButtonText,
+                            onClick = onSecondaryButtonClick,
+                            modifier = Modifier.weight(1f),
+                            variant = AppButtonVariant.Text,
+                        )
+                        AppButton(
+                            text = buttonText,
+                            onClick = onButtonClick,
+                            modifier = Modifier.weight(1f),
+                        )
                     }
+                } else {
+                    AppButton(
+                        text = buttonText,
+                        onClick = onButtonClick,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
             }
         }

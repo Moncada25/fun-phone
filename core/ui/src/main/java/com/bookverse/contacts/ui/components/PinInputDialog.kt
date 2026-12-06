@@ -16,8 +16,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Backspace
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -141,19 +139,19 @@ fun PinInputDialog(
                         }
                     }
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Button(
+                AppActionRow {
+                    AppButton(
+                        text = stringResource(R.string.cancel),
                         onClick = { onDismiss() },
-                        colors = ButtonDefaults.buttonColors(containerColor = accent.copy(alpha = 0.2f))
-                    ) { Text(stringResource(R.string.cancel), color = textColor) }
-                    Button(
+                        modifier = Modifier.weight(1f),
+                        variant = AppButtonVariant.Text,
+                    )
+                    AppButton(
+                        text = stringResource(R.string.confirm),
                         onClick = { if (PinVerifier.isAcceptable(pin)) { onSubmit(pin); pin = "" } },
+                        modifier = Modifier.weight(1f),
                         enabled = enabled && PinVerifier.isAcceptable(pin),
-                        colors = ButtonDefaults.buttonColors(containerColor = accent)
-                    ) { Text(stringResource(R.string.confirm), color = textColor) }
+                    )
                 }
             }
         }

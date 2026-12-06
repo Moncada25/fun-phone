@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -124,25 +122,15 @@ fun TagFormDialog(
                         }
                     }
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Button(
+                AppActionRow {
+                    AppButton(
+                        text = stringResource(R.string.cancel),
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                        ),
-                        shape = RoundedCornerShape(18.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.cancel),
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                    Button(
+                        variant = AppButtonVariant.Text,
+                    )
+                    AppButton(
+                        text = stringResource(R.string.save),
                         onClick = {
                             onSave(
                                 name.trim(),
@@ -151,15 +139,7 @@ fun TagFormDialog(
                         },
                         modifier = Modifier.weight(1f),
                         enabled = name.isNotBlank(),
-                        colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-                        shape = RoundedCornerShape(18.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.save),
-                            color = MaterialTheme.colorScheme.onBackground,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
+                    )
                 }
             }
         }

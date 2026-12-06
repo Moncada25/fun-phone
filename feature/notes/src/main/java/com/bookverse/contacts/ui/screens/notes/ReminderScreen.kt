@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,15 +36,16 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import com.bookverse.contacts.feature.notes.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.foundation.layout.FlowRow
+import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.theme.AppChrome
 import com.bookverse.contacts.ui.screens.notes.workspace.advanceLabel
 import java.text.DateFormat
@@ -721,37 +721,24 @@ fun ReminderScreen(
 
                 Spacer(Modifier.height(8.dp))
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    FilledTonalButton(
+                AppActionRow {
+                    AppButton(
+                        text = dayFormatter.format(Date(selectedDate)),
                         onClick = { showDatePicker = true },
-                        modifier = Modifier
-                            .weight(1.4f)
-                            .heightIn(min = 56.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.DateRange,
-                            contentDescription = stringResource(CoreUiR.string.select_date)
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(dayFormatter.format(Date(selectedDate)), maxLines = 1)
-                    }
+                        modifier = Modifier.weight(1.4f),
+                        variant = AppButtonVariant.Secondary,
+                        icon = Icons.Default.DateRange,
+                        iconContentDescription = stringResource(CoreUiR.string.select_date),
+                    )
 
-                    FilledTonalButton(
+                    AppButton(
+                        text = timeFormatter.format(Date(selectedDate)),
                         onClick = { showTimePicker = true },
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 56.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.AccessTime,
-                            contentDescription = stringResource(CoreUiR.string.select_time)
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(timeFormatter.format(Date(selectedDate)), maxLines = 1)
-                    }
+                        modifier = Modifier.weight(1f),
+                        variant = AppButtonVariant.Secondary,
+                        icon = Icons.Default.AccessTime,
+                        iconContentDescription = stringResource(CoreUiR.string.select_time),
+                    )
                 }
 
                 Spacer(Modifier.height(8.dp))

@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.feature.contacts.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
@@ -47,6 +46,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.data.model.Contact
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.SecondaryTopBar
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.ContactsViewModel
@@ -172,9 +173,11 @@ fun FavoritesReorderScreen(
 
                 Spacer(modifier = Modifier.height(32.dp))
 
-                FilledTonalButton(onClick = onBackClick) {
-                    Text(text = stringResource(CoreUiR.string.back))
-                }
+                AppButton(
+                    text = stringResource(CoreUiR.string.back),
+                    onClick = onBackClick,
+                    variant = AppButtonVariant.Secondary,
+                )
             }
         } else {
             Column(

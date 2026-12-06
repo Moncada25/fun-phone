@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -33,12 +32,10 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
@@ -68,6 +65,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bookverse.contacts.feature.tools.R
 import com.bookverse.contacts.service.PomodoroService
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.SecondaryTopBar
 import com.bookverse.contacts.ui.screens.settings.SettingsSheetScaffold
 import com.bookverse.contacts.ui.viewmodel.PomodoroSettings
@@ -491,16 +490,12 @@ private fun StartWorkButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Button(
+    AppButton(
+        text = stringResource(R.string.pomodoro_start_work),
         onClick = onClick,
-        modifier = modifier.heightIn(min = 56.dp),
-    ) {
-        Icon(imageVector = Icons.Default.PlayArrow, contentDescription = null)
-        Text(
-            text = stringResource(R.string.pomodoro_start_work),
-            modifier = Modifier.padding(start = 8.dp),
-        )
-    }
+        modifier = modifier,
+        icon = Icons.Default.PlayArrow,
+    )
 }
 
 @Composable
@@ -508,12 +503,12 @@ private fun StartBreakButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    OutlinedButton(
+    AppButton(
+        text = stringResource(R.string.pomodoro_start_break),
         onClick = onClick,
-        modifier = modifier.heightIn(min = 56.dp),
-    ) {
-        Text(text = stringResource(R.string.pomodoro_start_break))
-    }
+        modifier = modifier,
+        variant = AppButtonVariant.Secondary,
+    )
 }
 
 @Composable
@@ -566,7 +561,8 @@ internal fun PomodoroSettingsSheet(
                 range = 2..10,
                 onValueChange = { sessionsUntilLongBreak = it },
             )
-            Button(
+            AppButton(
+                text = stringResource(CoreUiR.string.save),
                 onClick = {
                     onSave(
                         PomodoroSettings(
@@ -579,11 +575,8 @@ internal fun PomodoroSettingsSheet(
                 },
                 modifier = Modifier
                     .padding(top = 8.dp)
-                    .fillMaxWidth()
-                    .heightIn(min = 52.dp),
-            ) {
-                Text(text = stringResource(CoreUiR.string.save))
-            }
+                    .fillMaxWidth(),
+            )
         }
     }
 }

@@ -24,7 +24,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -48,6 +47,8 @@ import com.bookverse.contacts.settings.FontCatalog
 import com.bookverse.contacts.settings.FontCategory
 import com.bookverse.contacts.settings.Fonts
 import com.bookverse.contacts.settings.ListDensity
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import kotlin.math.roundToInt
 import com.bookverse.contacts.core.ui.R as CoreUiR
 
@@ -235,9 +236,12 @@ private fun SettingsStepSlider(
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
                 )
-                TextButton(onClick = { commit(defaultValue) }, enabled = dragValue != defaultValue) {
-                    Text(stringResource(CoreUiR.string.reset_label))
-                }
+                AppButton(
+                    text = stringResource(CoreUiR.string.reset_label),
+                    onClick = { commit(defaultValue) },
+                    variant = AppButtonVariant.Text,
+                    enabled = dragValue != defaultValue,
+                )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { commit(dragValue - 1) }, enabled = dragValue > range.first) {

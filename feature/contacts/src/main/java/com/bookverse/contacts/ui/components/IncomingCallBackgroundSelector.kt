@@ -14,10 +14,8 @@ import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,7 +46,6 @@ fun IncomingCallBackgroundSelector(
     temporaryFilePrefix: String = "incoming_call_background_",
 ) {
     val context = LocalContext.current
-    val accentColor = MaterialTheme.colorScheme.primary
     var tempCameraFile by remember { mutableStateOf<File?>(null) }
     var tempCameraUri by remember { mutableStateOf<Uri?>(null) }
     var showCameraPermissionDialog by remember { mutableStateOf(false) }
@@ -184,23 +181,20 @@ fun IncomingCallBackgroundSelector(
             title = { Text(stringResource(CoreUiR.string.permission_required)) },
             text = { Text(stringResource(cameraPermissionRes)) },
             confirmButton = {
-                TextButton(
+                AppButton(
+                    text = stringResource(CoreUiR.string.grant_permission),
                     onClick = {
                         showCameraPermissionDialog = false
                         cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
                     },
-                    colors = ButtonDefaults.textButtonColors(contentColor = accentColor),
-                ) {
-                    Text(stringResource(CoreUiR.string.grant_permission))
-                }
+                )
             },
             dismissButton = {
-                TextButton(
+                AppButton(
+                    text = stringResource(CoreUiR.string.cancel),
                     onClick = { showCameraPermissionDialog = false },
-                    colors = ButtonDefaults.textButtonColors(contentColor = accentColor),
-                ) {
-                    Text(stringResource(CoreUiR.string.cancel))
-                }
+                    variant = AppButtonVariant.Text,
+                )
             },
             containerColor = MaterialTheme.colorScheme.surface,
         )

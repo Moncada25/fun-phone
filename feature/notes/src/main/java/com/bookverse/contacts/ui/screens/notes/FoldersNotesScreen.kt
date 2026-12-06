@@ -25,8 +25,6 @@ import androidx.compose.material.icons.filled.CreateNewFolder
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -72,6 +70,9 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookverse.contacts.data.notes.NoteFolder
 import com.bookverse.contacts.integration.NotesViewModelFactory
+import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.ColorPickerDialog
 import com.bookverse.contacts.ui.components.ConfirmDialog
@@ -337,17 +338,10 @@ private fun EmptyFoldersState(
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(24.dp))
-        Button(
+        AppButton(
+            text = stringResource(CoreUiR.string.note_folders_create),
             onClick = onCreateFolder,
-            colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-            shape = RoundedCornerShape(999.dp)
-        ) {
-            Text(
-                text = stringResource(CoreUiR.string.note_folders_create),
-                color = MaterialTheme.colorScheme.onBackground,
-                fontWeight = FontWeight.Bold
-            )
-        }
+        )
     }
 }
 
@@ -531,25 +525,15 @@ private fun NoteFolderFormDialog(
                         }
                     }
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Button(
+                AppActionRow {
+                    AppButton(
+                        text = stringResource(CoreUiR.string.cancel),
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.surface
-                        ),
-                        shape = RoundedCornerShape(18.dp)
-                    ) {
-                        Text(
-                            text = stringResource(CoreUiR.string.cancel),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                    Button(
+                        variant = AppButtonVariant.Text,
+                    )
+                    AppButton(
+                        text = stringResource(CoreUiR.string.save),
                         onClick = {
                             val timestamp = folder?.createdAt ?: System.currentTimeMillis()
                             onSave(
@@ -564,15 +548,7 @@ private fun NoteFolderFormDialog(
                         },
                         modifier = Modifier.weight(1f),
                         enabled = name.isNotBlank(),
-                        colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-                        shape = RoundedCornerShape(18.dp)
-                    ) {
-                        Text(
-                            text = stringResource(CoreUiR.string.save),
-                            color = MaterialTheme.colorScheme.onBackground,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                    )
                 }
             }
         }

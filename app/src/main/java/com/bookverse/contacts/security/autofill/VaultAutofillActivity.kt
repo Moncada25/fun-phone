@@ -31,14 +31,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.VpnKey
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -67,6 +65,9 @@ import com.bookverse.contacts.settings.Fonts
 import com.bookverse.contacts.ui.activities.LocalizedAppCompatActivity
 import com.bookverse.contacts.ui.auth.PasswordAuthDialogs
 import com.bookverse.contacts.ui.auth.rememberPasswordAuthState
+import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.theme.ContactsAppTheme
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import kotlinx.coroutines.CancellationException
@@ -310,9 +311,16 @@ private fun CenteredMessage(
     ) {
         Text(message, style = MaterialTheme.typography.titleMedium)
         if (actionLabel != null) {
-            TextButton(onClick = onAction) { Text(actionLabel) }
+            AppButton(
+                text = actionLabel,
+                onClick = onAction,
+            )
         }
-        TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
+        AppButton(
+            text = stringResource(R.string.cancel),
+            onClick = onCancel,
+            variant = AppButtonVariant.Text,
+        )
     }
 }
 
@@ -387,9 +395,12 @@ private fun CredentialPicker(
                 }
             }
         }
-        TextButton(onClick = onCancel, modifier = Modifier.align(Alignment.End)) {
-            Text(stringResource(R.string.cancel))
-        }
+        AppButton(
+            text = stringResource(R.string.cancel),
+            onClick = onCancel,
+            modifier = Modifier.align(Alignment.End),
+            variant = AppButtonVariant.Text,
+        )
     }
 }
 
@@ -511,13 +522,17 @@ private fun SaveCredentialForm(
             singleLine = true,
             shape = RoundedCornerShape(14.dp),
         )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
-            Button(
-                enabled = !saving && currentPassword != null &&
-                    username.isNotBlank() && (existing != null || name.isNotBlank()),
+        AppActionRow {
+            AppButton(
+                text = stringResource(R.string.cancel),
+                onClick = onCancel,
+                modifier = Modifier.weight(1f),
+                variant = AppButtonVariant.Text,
+            )
+            AppButton(
+                text = stringResource(R.string.save),
                 onClick = {
-                    val secret = currentPassword ?: return@Button
+                    val secret = currentPassword ?: return@AppButton
                     saving = true
                     scope.launch {
                         try {
@@ -542,9 +557,10 @@ private fun SaveCredentialForm(
                         }
                     }
                 },
-            ) {
-                Text(stringResource(R.string.save))
-            }
+                modifier = Modifier.weight(1f),
+                enabled = !saving && currentPassword != null &&
+                    username.isNotBlank() && (existing != null || name.isNotBlank()),
+            )
         }
     }
 }

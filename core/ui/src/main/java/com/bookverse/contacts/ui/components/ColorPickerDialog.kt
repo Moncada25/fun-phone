@@ -21,13 +21,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -63,7 +60,6 @@ fun ColorPickerDialog(
     title: String = stringResource(R.string.select_color)
 ) {
     val dialogBackground = MaterialTheme.colorScheme.surface
-    val textColor = MaterialTheme.colorScheme.onBackground
     val themeBackground = MaterialTheme.colorScheme.background
     val themeOnBackground = MaterialTheme.colorScheme.onBackground
     val predefinedColors by remember(themeBackground, themeOnBackground) {
@@ -262,22 +258,18 @@ fun ColorPickerDialog(
             }
         },
         confirmButton = {
-            Button(
+            AppButton(
+                text = stringResource(R.string.apply),
                 onClick = { onColorSelected(selectedColor) },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = accentColor,
-                    contentColor = dialogBackground
-                ),
-                shape = RoundedCornerShape(999.dp)
-            ) {
-                Text(text = stringResource(R.string.apply), color = textColor)
-            }
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(text = stringResource(R.string.cancel), color = accentColor)
-            }
-        }
+            AppButton(
+                text = stringResource(R.string.cancel),
+                onClick = onDismiss,
+                variant = AppButtonVariant.Text,
+            )
+        },
     )
 }
 

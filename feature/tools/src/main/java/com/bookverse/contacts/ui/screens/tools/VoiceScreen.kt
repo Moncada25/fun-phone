@@ -2,6 +2,9 @@
 
 package com.bookverse.contacts.ui.screens.tools
 
+import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.IconSegmentedRow
 import com.bookverse.contacts.ui.components.IconSegment
 import android.Manifest
@@ -12,7 +15,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -40,7 +42,6 @@ import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilledIconButton
@@ -48,7 +49,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import com.bookverse.contacts.feature.tools.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
@@ -82,7 +82,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
@@ -266,7 +265,6 @@ fun VoiceScreen(
                     onTextChange = { textToSpeak = it },
                     selectedVoice = selectedVoice,
                     isSpeaking = isSpeaking,
-                    accentColor = accentColor,
                     onSelectVoice = { showVoiceSelector = true },
                     onShare = {
                         shareAudio(
@@ -442,7 +440,6 @@ internal fun TextToSpeechCard(
     onTextChange: (String) -> Unit,
     selectedVoice: VoiceOption?,
     isSpeaking: Boolean,
-    accentColor: Color,
     onSelectVoice: () -> Unit,
     onShare: () -> Unit,
     onSpeak: () -> Unit,
@@ -464,67 +461,32 @@ internal fun TextToSpeechCard(
             singleLine = false,
         )
 
-        OutlinedButton(
+        AppButton(
+            text = selectedVoice?.displayName ?: stringResource(R.string.select_voice),
             onClick = onSelectVoice,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-        ) {
-            Icon(
-                imageVector = Icons.Default.RecordVoiceOver,
-                contentDescription = null,
-            )
-            Text(
-                text = selectedVoice?.displayName ?: stringResource(R.string.select_voice),
-                modifier = Modifier.padding(start = 8.dp),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-
-        Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            androidx.compose.material3.Button(
-                onClick = onSpeak,
-                enabled = hasText,
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 48.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = accentColor,
-                    contentColor = contentColorFor(accentColor),
+            variant = AppButtonVariant.Secondary,
+            icon = Icons.Default.RecordVoiceOver,
+        )
+
+        AppActionRow {
+            AppButton(
+                text = stringResource(
+                    if (isSpeaking) R.string.cd_stop_synthesis else R.string.cd_play_text,
                 ),
-            ) {
-                Icon(
-                    imageVector = if (isSpeaking) Icons.Default.Stop else Icons.AutoMirrored.Filled.VolumeUp,
-                    contentDescription = null,
-                )
-                Text(
-                    text = stringResource(
-                        if (isSpeaking) R.string.cd_stop_synthesis else R.string.cd_play_text,
-                    ),
-                    modifier = Modifier.padding(start = 8.dp),
-                )
-            }
-            OutlinedButton(
-                onClick = onShare,
+                onClick = onSpeak,
+                modifier = Modifier.weight(1f),
+                icon = if (isSpeaking) Icons.Default.Stop else Icons.AutoMirrored.Filled.VolumeUp,
                 enabled = hasText,
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 48.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-            ) {
-                Icon(imageVector = Icons.Default.Share, contentDescription = null)
-                Text(
-                    text = stringResource(R.string.share_audio),
-                    modifier = Modifier.padding(start = 8.dp),
-                )
-            }
+            )
+            AppButton(
+                text = stringResource(R.string.share_audio),
+                onClick = onShare,
+                modifier = Modifier.weight(1f),
+                variant = AppButtonVariant.Secondary,
+                icon = Icons.Default.Share,
+                enabled = hasText,
+            )
         }
     }
 }
@@ -551,23 +513,14 @@ internal fun SpeechToTextCard(
         title = stringResource(R.string.speech_recognition_title),
         icon = Icons.Default.Mic,
     ) {
-        OutlinedButton(
+        AppButton(
+            text = selectedLanguage?.displayName ?: stringResource(R.string.select_language),
             onClick = onSelectLanguage,
+            modifier = Modifier.fillMaxWidth(),
+            variant = AppButtonVariant.Secondary,
+            icon = Icons.Default.Language,
             enabled = !isListening,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-        ) {
-            Icon(imageVector = Icons.Default.Language, contentDescription = null)
-            Text(
-                text = selectedLanguage?.displayName ?: stringResource(R.string.select_language),
-                modifier = Modifier.padding(start = 8.dp),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        )
 
         Row(
             modifier = Modifier

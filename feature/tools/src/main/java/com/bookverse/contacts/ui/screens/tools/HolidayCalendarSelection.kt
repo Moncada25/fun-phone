@@ -13,14 +13,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +31,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.domain.holidays.CalendarSource
+import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.feature.tools.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
@@ -42,24 +42,23 @@ import com.bookverse.contacts.core.ui.R as CoreUiR
 internal fun CalendarPermissionDialog(
     onDismiss: () -> Unit,
     onContinue: () -> Unit,
-    accentColor: Color,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.holidays_calendar_permission_title)) },
         text = { Text(stringResource(R.string.holidays_calendar_permission_message)) },
         confirmButton = {
-            Button(
+            AppButton(
+                text = stringResource(CoreUiR.string.action_continue),
                 onClick = onContinue,
-                colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-            ) {
-                Text(stringResource(CoreUiR.string.action_continue))
-            }
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_not_now))
-            }
+            AppButton(
+                text = stringResource(R.string.action_not_now),
+                onClick = onDismiss,
+                variant = AppButtonVariant.Text,
+            )
         },
     )
 }
@@ -145,41 +144,22 @@ internal fun CalendarSelectorSheet(
             }
         }
         Spacer(modifier = Modifier.height(16.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            TextButton(
+        AppActionRow {
+            AppButton(
+                text = stringResource(CoreUiR.string.cancel),
                 onClick = onDismiss,
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 52.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                ),
-            ) {
-                Text(
-                    text = stringResource(CoreUiR.string.cancel),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-            }
-            Button(
+                modifier = Modifier.weight(1f),
+                variant = AppButtonVariant.Text,
+            )
+            AppButton(
+                text = stringResource(CoreUiR.string.apply),
                 onClick = {
                     onApply(temporarySelection)
                     onDismiss()
                 },
+                modifier = Modifier.weight(1f),
                 enabled = !isLoading,
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 52.dp),
-                shape = RoundedCornerShape(16.dp),
-            ) {
-                Text(
-                    text = stringResource(CoreUiR.string.apply),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-            }
+            )
         }
     }
 }

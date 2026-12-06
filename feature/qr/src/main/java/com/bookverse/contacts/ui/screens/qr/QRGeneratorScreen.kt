@@ -35,15 +35,12 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import com.bookverse.contacts.feature.qr.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
@@ -71,6 +68,9 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.core.graphics.createBitmap
 import androidx.core.net.toUri
+import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.SecondaryTopBar
 import com.bookverse.contacts.ui.components.SnackbarType
@@ -247,7 +247,8 @@ fun QRGeneratorScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            Button(
+            AppButton(
+                text = stringResource(R.string.qr_generator_button),
                 onClick = {
                     if (payload.isBlank()) {
                         errorMessage = resources.getString(
@@ -257,7 +258,7 @@ fun QRGeneratorScreen(
                                 R.string.qr_template_incomplete
                             },
                         )
-                        return@Button
+                        return@AppButton
                     }
 
                     try {
@@ -274,15 +275,8 @@ fun QRGeneratorScreen(
                         errorMessage = resources.getString(CoreUiR.string.qr_error_generating)
                     }
                 },
-                shape = RoundedCornerShape(999.dp),
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = accentColor,
-                    contentColor = textColor
-                )
-            ) {
-                Text(stringResource(R.string.qr_generator_button))
-            }
+            )
 
             if (errorMessage != null) {
                 Spacer(modifier = Modifier.height(16.dp))
@@ -349,11 +343,9 @@ fun QRGeneratorScreen(
                         .padding(top = 16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        modifier = Modifier.padding(top = 8.dp)
-                    ) {
-                        OutlinedButton(
+                    AppActionRow(modifier = Modifier.padding(top = 8.dp)) {
+                        AppButton(
+                            text = stringResource(CoreUiR.string.share),
                             onClick = {
                                 qrBitmap?.let { bitmap ->
                                     val result = shareQRCode(context, bitmap)
@@ -370,21 +362,13 @@ fun QRGeneratorScreen(
                                     }
                                 }
                             },
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Share,
-                                contentDescription = stringResource(R.string.qr_share_code),
-                                tint = textColor
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                text = stringResource(CoreUiR.string.share),
-                                color = textColor
-                            )
-                        }
+                            modifier = Modifier.weight(1f),
+                            variant = AppButtonVariant.Secondary,
+                            icon = Icons.Default.Share,
+                        )
 
-                        OutlinedButton(
+                        AppButton(
+                            text = stringResource(CoreUiR.string.save),
                             onClick = {
                                 qrBitmap?.let { bitmap ->
                                     val result = saveQRCodeToGallery(context, bitmap)
@@ -401,19 +385,10 @@ fun QRGeneratorScreen(
                                     }
                                 }
                             },
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Save,
-                                contentDescription = stringResource(R.string.qr_save_code),
-                                tint = textColor
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                text = stringResource(CoreUiR.string.save),
-                                color = textColor
-                            )
-                        }
+                            modifier = Modifier.weight(1f),
+                            variant = AppButtonVariant.Secondary,
+                            icon = Icons.Default.Save,
+                        )
                     }
                 }
             }

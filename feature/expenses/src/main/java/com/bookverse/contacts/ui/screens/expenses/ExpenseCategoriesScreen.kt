@@ -1,5 +1,8 @@
 package com.bookverse.contacts.ui.screens.expenses
 
+import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.IconSegmentedRow
 import com.bookverse.contacts.ui.components.IconSegment
 import com.bookverse.contacts.ui.utils.rememberHapticClick
@@ -29,8 +32,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.DropdownMenu
@@ -41,7 +42,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -293,17 +293,11 @@ private fun CategoriesHeader(
                     modifier = Modifier.weight(1f),
                 )
             }
-            Button(
+            AppButton(
+                text = stringResourceSafe(R.string.expense_category_create),
                 onClick = onCreate,
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(999.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = accentColor,
-                    contentColor = accentContentColor,
-                ),
-            ) {
-                Text(text = stringResourceSafe(R.string.expense_category_create))
-            }
+            )
         }
     }
 }
@@ -446,21 +440,13 @@ private fun LinkedCategoryTransactions(
                     )
                 }
                 item {
-                    Button(
+                    AppButton(
+                        text = stringResourceSafe(R.string.expense_category_delete_action),
                         onClick = onDeleteCategory,
                         modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.error,
-                        ),
-                        shape = RoundedCornerShape(999.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Delete,
-                            contentDescription = null,
-                        )
-                        Spacer(modifier = Modifier.size(8.dp))
-                        Text(stringResourceSafe(R.string.expense_category_delete_action))
-                    }
+                        variant = AppButtonVariant.Danger,
+                        icon = Icons.Default.Delete,
+                    )
                 }
             } else {
                 itemsIndexed(
@@ -730,20 +716,15 @@ private fun CategoryDialog(
                     accentColor = accentColor,
                     onColorSelected = { colorHex = it }
                 )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    OutlinedButton(
+                AppActionRow {
+                    AppButton(
+                        text = stringResourceSafe(CoreUiR.string.cancel),
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(999.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = accentColor),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, accentColor),
-                    ) {
-                        Text(text = stringResourceSafe(CoreUiR.string.cancel))
-                    }
-                    Button(
+                        variant = AppButtonVariant.Text,
+                    )
+                    AppButton(
+                        text = stringResourceSafe(CoreUiR.string.save),
                         onClick = {
                             val base = category ?: ExpenseCategory(
                                 id = 0,
@@ -755,15 +736,8 @@ private fun CategoryDialog(
                             onSave(base.copy(name = name, colorHex = colorHex, type = selectedType))
                         },
                         enabled = name.isNotBlank(),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = accentColor,
-                            contentColor = accentContentColor,
-                        ),
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(999.dp),
-                    ) {
-                        Text(text = stringResourceSafe(CoreUiR.string.save))
-                    }
+                    )
                 }
             }
         }

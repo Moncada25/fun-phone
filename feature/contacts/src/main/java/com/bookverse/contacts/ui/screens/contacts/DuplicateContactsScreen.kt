@@ -21,8 +21,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
@@ -36,7 +34,6 @@ import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -60,6 +57,9 @@ import coil.compose.AsyncImage
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.model.DuplicateGroup
 import com.bookverse.contacts.data.model.MatchType
+import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.ContactAvatarText
 import com.bookverse.contacts.ui.components.SecondaryTopBar
@@ -312,24 +312,11 @@ private fun EmptyStateView(
             color = MaterialTheme.colorScheme.onSurface,
         )
         Spacer(modifier = Modifier.height(24.dp))
-        Button(
+        AppButton(
+            text = buttonText,
             onClick = onButtonClick,
-            colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-            shape = RoundedCornerShape(18.dp),
-        ) {
-            Icon(
-                imageVector = Lucide.ScanSearch,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.onBackground
-            )
-            Spacer(modifier = Modifier.size(8.dp))
-            Text(
-                text = buttonText,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-        }
+            icon = Lucide.ScanSearch,
+        )
     }
 }
 
@@ -388,31 +375,18 @@ private fun DuplicateGroupCard(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Button(
+            AppActionRow {
+                AppButton(
+                    text = stringResource(R.string.ignore_duplicates),
+                    onClick = onIgnoreClick,
+                    modifier = Modifier.weight(1f),
+                    variant = AppButtonVariant.Text,
+                )
+                AppButton(
+                    text = stringResource(R.string.merge_contacts),
                     onClick = onMergeClick,
                     modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-                    shape = RoundedCornerShape(14.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.merge_contacts),
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                }
-                TextButton(
-                    onClick = onIgnoreClick,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(
-                        text = stringResource(R.string.ignore_duplicates),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
+                )
             }
         }
     }
@@ -582,26 +556,18 @@ private fun MergeDialog(
             }
         },
         confirmButton = {
-            Button(
+            AppButton(
+                text = stringResource(R.string.merge_contacts),
                 onClick = { onConfirm(selectedContactId) },
                 enabled = selectedContactId.isNotBlank(),
-                colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-                shape = RoundedCornerShape(14.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.merge_contacts),
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(
-                    text = stringResource(CoreUiR.string.cancel),
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-            }
+            AppButton(
+                text = stringResource(CoreUiR.string.cancel),
+                onClick = onDismiss,
+                variant = AppButtonVariant.Text,
+            )
         },
         shape = RoundedCornerShape(24.dp),
         containerColor = MaterialTheme.colorScheme.surface

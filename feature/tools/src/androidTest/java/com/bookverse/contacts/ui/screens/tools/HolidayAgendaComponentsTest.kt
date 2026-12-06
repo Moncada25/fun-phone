@@ -147,7 +147,6 @@ class HolidayAgendaComponentsTest {
                 PastAgendaToggle(
                     pastItemCount = 3,
                     expanded = false,
-                    accentColor = Color.Blue,
                     onToggle = { toggled.set(true) },
                 )
             }

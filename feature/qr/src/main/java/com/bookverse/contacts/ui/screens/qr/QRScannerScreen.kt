@@ -35,14 +35,11 @@ import androidx.compose.material.icons.filled.FlashOff
 import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -57,7 +54,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -72,6 +68,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.model.ContactAccount
 import com.bookverse.contacts.data.model.ContactPhone
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.LoaderDialog
 import com.bookverse.contacts.ui.components.SecondaryTopBar
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
@@ -100,7 +98,6 @@ fun QRScannerScreen(
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
-    val accentColor = MaterialTheme.colorScheme.primary
     val backgroundColor = MaterialTheme.colorScheme.background
     val textColor = MaterialTheme.colorScheme.onBackground
     val accountToSaveContact by appSettingsViewModel.defaultContactAccount.collectAsStateWithLifecycle()
@@ -375,7 +372,6 @@ fun QRScannerScreen(
                         },
                         isTorchEnabled = isTorchEnabled,
                         isScanningEnabled = scanningEnabled,
-                        accentColor = accentColor,
                     )
                 } else {
                     Column(
@@ -392,19 +388,10 @@ fun QRScannerScreen(
                             textAlign = TextAlign.Center
                         )
                         Spacer(modifier = Modifier.height(16.dp))
-                        Button(
+                        AppButton(
+                            text = stringResource(CoreUiR.string.grant_permission),
                             onClick = { cameraPermissionLauncher.launch(Manifest.permission.CAMERA) },
-                            shape = RoundedCornerShape(999.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = accentColor,
-                                contentColor = accentColor
-                            ),
-                        ) {
-                            Text(
-                                text = stringResource(CoreUiR.string.grant_permission),
-                                color = textColor
-                            )
-                        }
+                        )
                     }
                 }
             }
@@ -414,17 +401,20 @@ fun QRScannerScreen(
                     title = { Text(stringResource(CoreUiR.string.permission_required)) },
                     text = { Text(stringResource(CoreUiR.string.qr_scanner_permission_message)) },
                     confirmButton = {
-                        TextButton(onClick = {
-                            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-                            showPermissionDialog = false
-                        }) {
-                            Text(stringResource(CoreUiR.string.grant_permission))
-                        }
+                        AppButton(
+                            text = stringResource(CoreUiR.string.grant_permission),
+                            onClick = {
+                                cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                                showPermissionDialog = false
+                            },
+                        )
                     },
                     dismissButton = {
-                        TextButton(onClick = { showPermissionDialog = false }) {
-                            Text(stringResource(CoreUiR.string.cancel))
-                        }
+                        AppButton(
+                            text = stringResource(CoreUiR.string.cancel),
+                            onClick = { showPermissionDialog = false },
+                            variant = AppButtonVariant.Text,
+                        )
                     }
                 )
             }
@@ -439,7 +429,6 @@ fun QRScannerScreen(
                         historySaved = false
                         scanningEnabled = true
                     },
-                    accentColor = accentColor,
                     onSaveToHistory = {
                         if (!historySaved) {
                             qrHistoryViewModel.addQRHistory(
@@ -468,7 +457,6 @@ fun QRCodeScanner(
     onQrCodeScanned: (String, Boolean) -> Unit,
     isTorchEnabled: Boolean,
     isScanningEnabled: Boolean,
-    accentColor: Color
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -549,19 +537,10 @@ fun QRCodeScanner(
                     textAlign = TextAlign.Center
                 )
                 Spacer(modifier = Modifier.height(24.dp))
-                Button(
+                AppButton(
+                    text = stringResource(CoreUiR.string.qr_scanner_retry),
                     onClick = { scannerRetryKey++ },
-                    shape = RoundedCornerShape(999.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = accentColor,
-                        contentColor = accentColor
-                    ),
-                ) {
-                    Text(
-                        text = stringResource(CoreUiR.string.qr_scanner_retry),
-                        color = textColor
-                    )
-                }
+                )
             }
         }
         return
@@ -652,7 +631,6 @@ fun QRContentDialog(
     content: String,
     contentType: QRContentType,
     onDismiss: () -> Unit,
-    accentColor: Color,
     onSaveToHistory: () -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -682,48 +660,45 @@ fun QRContentDialog(
         },
         confirmButton = {
             if (contentType.isOpenable) {
-                TextButton(
+                AppButton(
+                    text = stringResource(R.string.qr_open_link),
                     onClick = {
                         onSaveToHistory()
                         UrlUtils.openUrl(context, content)
                         onDismiss()
-                    }
-                ) {
-                    Text(
-                        text = stringResource(R.string.qr_open_link),
-                        color = accentColor
-                    )
-                }
+                    },
+                )
             } else {
-                TextButton(
+                AppButton(
+                    text = stringResource(R.string.qr_copy_text),
                     onClick = {
                         onSaveToHistory()
                         ClipboardUtils.copyToClipboard(context, content)
                         onDismiss()
-                    }
-                ) {
-                    Text(text = stringResource(R.string.qr_copy_text), color = accentColor)
-                }
+                    },
+                )
             }
         },
         dismissButton = {
             if (contentType.isOpenable) {
-                TextButton(
+                AppButton(
+                    text = stringResource(R.string.qr_copy_text),
                     onClick = {
                         onSaveToHistory()
                         ClipboardUtils.copyToClipboard(context, content)
                         onDismiss()
-                    }
-                ) {
-                    Text(text = stringResource(R.string.qr_copy_text), color = accentColor)
-                }
+                    },
+                    variant = AppButtonVariant.Secondary,
+                )
             } else {
-                TextButton(onClick = {
-                    onSaveToHistory()
-                    onDismiss()
-                }) {
-                    Text(text = stringResource(CoreUiR.string.close), color = accentColor)
-                }
+                AppButton(
+                    text = stringResource(CoreUiR.string.close),
+                    onClick = {
+                        onSaveToHistory()
+                        onDismiss()
+                    },
+                    variant = AppButtonVariant.Text,
+                )
             }
         },
         shape = RoundedCornerShape(28.dp),

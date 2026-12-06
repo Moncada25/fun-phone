@@ -16,11 +16,8 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -102,21 +99,17 @@ fun CollageStyleDialog(
             }
         },
         confirmButton = {
-            Button(
+            AppButton(
+                text = stringResource(CoreUiR.string.confirm),
                 onClick = { onLayoutSelected(selected) },
-                colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-                shape = RoundedCornerShape(999.dp)
-            ) {
-                Text(text = stringResource(CoreUiR.string.confirm))
-            }
+            )
         },
         dismissButton = {
-            TextButton(
+            AppButton(
+                text = stringResource(CoreUiR.string.cancel),
                 onClick = onDismiss,
-                colors = ButtonDefaults.textButtonColors(contentColor = accentColor)
-            ) {
-                Text(text = stringResource(CoreUiR.string.cancel))
-            }
+                variant = AppButtonVariant.Text,
+            )
         }
     )
 }

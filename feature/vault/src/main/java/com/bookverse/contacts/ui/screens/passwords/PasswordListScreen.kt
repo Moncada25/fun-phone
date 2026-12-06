@@ -55,6 +55,8 @@ import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.feature.vault.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.withoutTop
 import androidx.compose.material3.Text
 import com.bookverse.contacts.ui.theme.AppChrome
@@ -308,7 +310,11 @@ fun PasswordListScreen(
             Column(Modifier.fillMaxWidth().blur(blurRadius)) {
                 if (loadFailed) {
                     Text(stringResource(CoreUiR.string.vault_load_failed), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp))
-                    androidx.compose.material3.TextButton(onClick = passwordsViewModel::unlock) { Text(stringResource(CoreUiR.string.social_preview_retry)) }
+                    AppButton(
+                        text = stringResource(CoreUiR.string.social_preview_retry),
+                        onClick = passwordsViewModel::unlock,
+                        variant = AppButtonVariant.Text,
+                    )
                 }
                 if (folders.isNotEmpty()) {
                     FolderFilterRow(

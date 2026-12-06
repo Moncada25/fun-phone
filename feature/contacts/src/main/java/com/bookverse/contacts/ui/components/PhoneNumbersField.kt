@@ -6,13 +6,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddIcCall
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -209,24 +206,18 @@ fun PhoneNumbersField(
         if (phoneStates.size < 5) {
             Spacer(modifier = Modifier.height(4.dp))
 
-            TextButton(
+            AppButton(
+                text = stringResource(R.string.add_phone_number),
                 onClick = {
                     phoneStates = phoneStates + PhoneFieldState(
                         ContactPhone("", PhoneEntity.Type.MOBILE, countrySelected?.code),
-                        countrySelected
+                        countrySelected,
                     )
                     updatePhones()
                 },
-                contentPadding = ButtonDefaults.TextButtonWithIconContentPadding,
-            ) {
-                Icon(
-                    imageVector = Icons.Default.AddIcCall,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(R.string.add_phone_number))
-            }
+                variant = AppButtonVariant.Text,
+                icon = Icons.Default.AddIcCall,
+            )
         }
     }
 }

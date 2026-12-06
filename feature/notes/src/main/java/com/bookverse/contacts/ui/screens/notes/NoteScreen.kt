@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
@@ -26,17 +25,16 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.feature.notes.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.ui.graphics.SolidColor
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.mohamedrejeb.richeditor.ui.BasicRichTextEditor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -103,7 +101,6 @@ fun NoteScreen(
     if (protectedDraft != null) com.bookverse.contacts.ui.auth.ReportDraftFailure(protectedDraft)
     var restoredDraft by remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
-    val accentColor = MaterialTheme.colorScheme.primary
     val context = LocalContext.current
     val resources = LocalResources.current
     val notesViewModel: NotesViewModel = viewModel(
@@ -355,7 +352,8 @@ fun NoteScreen(
                         )
                     },
                     confirmButton = {
-                        Button(
+                        AppButton(
+                            text = stringResource(CoreUiR.string.apply),
                             onClick = {
                                 if (linkUrl.isNotBlank()) {
                                     if (isLink) editorState.updateLink(url = linkUrl) else editorState.addLinkToSelection(
@@ -364,19 +362,17 @@ fun NoteScreen(
                                 }
                                 showLinkDialog = false
                             },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = accentColor,
-                                contentColor = backgroundColor
-                            ),
-                            shape = RoundedCornerShape(999.dp)
-                        ) { Text(stringResource(CoreUiR.string.apply), color = textColor) }
+                        )
                     },
                     dismissButton = {
-                        TextButton(onClick = {
-                            if (isLink) editorState.removeLink(); showLinkDialog = false
-                        }) {
-                            Text(stringResource(R.string.dialog_link_remove), color = accentColor)
-                        }
+                        AppButton(
+                            text = stringResource(R.string.dialog_link_remove),
+                            onClick = {
+                                if (isLink) editorState.removeLink()
+                                showLinkDialog = false
+                            },
+                            variant = AppButtonVariant.Destructive,
+                        )
                     }
                 )
             }

@@ -8,13 +8,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,7 +30,6 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -48,6 +45,7 @@ import androidx.compose.material3.Text
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.FilledIconButton
+import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.NoteRoundCheckbox
 import com.bookverse.contacts.ui.theme.AppChrome
 import androidx.compose.runtime.Composable
@@ -501,7 +499,11 @@ fun ChecklistScreen(
                                     textAlign = TextAlign.Center
                                 )
                                 val trimmedQuery = searchText.trim()
-                                Button(
+                                AppButton(
+                                    text = stringResource(
+                                        R.string.checklist_add_search_item,
+                                        trimmedQuery,
+                                    ),
                                     onClick = {
                                         if (trimmedQuery.isNotEmpty()) {
                                             checklistState.add(
@@ -515,19 +517,8 @@ fun ChecklistScreen(
                                             searchText = trimmedQuery
                                         }
                                     },
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Add,
-                                        contentDescription = null
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = stringResource(
-                                            R.string.checklist_add_search_item,
-                                            trimmedQuery
-                                        )
-                                    )
-                                }
+                                    icon = Icons.Default.Add,
+                                )
                             }
                         }
                     }

@@ -11,20 +11,17 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
@@ -39,24 +36,18 @@ import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import com.bookverse.contacts.feature.tools.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -93,6 +84,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
+import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.AppSnackbarState
 import com.bookverse.contacts.ui.components.CollageLayout
@@ -146,7 +140,6 @@ fun PaintScreen(onBackClick: () -> Unit, appSettingsViewModel: AppSettingsViewMo
     val viewModel = viewModel<DrawingViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val accentColor = MaterialTheme.colorScheme.primary
-    val onAccent = contentColorFor(accentColor)
     val surfaceColor = MaterialTheme.colorScheme.surface
     val onSurface = MaterialTheme.colorScheme.onSurface
     val snackbarState = rememberAppSnackbarState()
@@ -640,41 +633,28 @@ fun PaintScreen(onBackClick: () -> Unit, appSettingsViewModel: AppSettingsViewMo
                                     color = onSurface,
                                     textAlign = TextAlign.Center
                                 )
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    OutlinedButton(
+                                AppActionRow {
+                                    val cancelDescription = stringResource(R.string.paint_cancel_image)
+                                    val confirmDescription = stringResource(R.string.paint_confirm_image)
+                                    AppButton(
+                                        text = stringResource(CoreUiR.string.cancel),
                                         onClick = {
                                             viewModel.onAction(DrawingAction.OnCancelImagePlacement)
                                         },
-                                        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.8f)),
-                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = accentColor)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.Close,
-                                            contentDescription = stringResource(R.string.paint_cancel_image)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(text = stringResource(CoreUiR.string.cancel))
-                                    }
-                                    Button(
+                                        modifier = Modifier.weight(1f),
+                                        variant = AppButtonVariant.Text,
+                                        icon = Icons.Default.Close,
+                                        iconContentDescription = cancelDescription,
+                                    )
+                                    AppButton(
+                                        text = stringResource(CoreUiR.string.action_continue),
                                         onClick = {
                                             viewModel.onAction(DrawingAction.OnConfirmImagePlacement)
                                         },
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = accentColor,
-                                            contentColor = onAccent
-                                        ),
-                                        shape = RoundedCornerShape(999.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.Check,
-                                            contentDescription = stringResource(R.string.paint_confirm_image)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(text = stringResource(CoreUiR.string.action_continue))
-                                    }
+                                        modifier = Modifier.weight(1f),
+                                        icon = Icons.Default.Check,
+                                        iconContentDescription = confirmDescription,
+                                    )
                                 }
                             }
                         }
@@ -700,41 +680,28 @@ fun PaintScreen(onBackClick: () -> Unit, appSettingsViewModel: AppSettingsViewMo
                                     color = onSurface,
                                     textAlign = TextAlign.Center
                                 )
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    OutlinedButton(
+                                AppActionRow {
+                                    val cancelDescription = stringResource(R.string.paint_cancel_shape)
+                                    val confirmDescription = stringResource(R.string.paint_confirm_shape)
+                                    AppButton(
+                                        text = stringResource(CoreUiR.string.cancel),
                                         onClick = {
                                             viewModel.onAction(DrawingAction.OnCancelShapePlacement)
                                         },
-                                        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.8f)),
-                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = accentColor)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.Close,
-                                            contentDescription = stringResource(R.string.paint_cancel_shape)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(text = stringResource(CoreUiR.string.cancel))
-                                    }
-                                    Button(
+                                        modifier = Modifier.weight(1f),
+                                        variant = AppButtonVariant.Text,
+                                        icon = Icons.Default.Close,
+                                        iconContentDescription = cancelDescription,
+                                    )
+                                    AppButton(
+                                        text = stringResource(CoreUiR.string.action_continue),
                                         onClick = {
                                             viewModel.onAction(DrawingAction.OnConfirmShapePlacement)
                                         },
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = accentColor,
-                                            contentColor = onAccent
-                                        ),
-                                        shape = RoundedCornerShape(999.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.Check,
-                                            contentDescription = stringResource(R.string.paint_confirm_shape)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(text = stringResource(CoreUiR.string.action_continue))
-                                    }
+                                        modifier = Modifier.weight(1f),
+                                        icon = Icons.Default.Check,
+                                        iconContentDescription = confirmDescription,
+                                    )
                                 }
                             }
                         }
@@ -774,25 +741,21 @@ fun PaintScreen(onBackClick: () -> Unit, appSettingsViewModel: AppSettingsViewMo
                                         color = onSurface
                                     )
                                 }
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    OutlinedButton(
+                                AppActionRow {
+                                    val cancelDescription = stringResource(R.string.paint_cancel_text)
+                                    val confirmDescription = stringResource(R.string.paint_confirm_text)
+                                    AppButton(
+                                        text = stringResource(CoreUiR.string.cancel),
                                         onClick = {
                                             viewModel.onAction(DrawingAction.OnCancelTextPlacement)
                                         },
-                                        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.8f)),
-                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = accentColor)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.Close,
-                                            contentDescription = stringResource(R.string.paint_cancel_text)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(text = stringResource(CoreUiR.string.cancel))
-                                    }
-                                    Button(
+                                        modifier = Modifier.weight(1f),
+                                        variant = AppButtonVariant.Text,
+                                        icon = Icons.Default.Close,
+                                        iconContentDescription = cancelDescription,
+                                    )
+                                    AppButton(
+                                        text = stringResource(CoreUiR.string.action_continue),
                                         onClick = {
                                             val fallbackPosition = Offset(
                                                 x = canvasWidth / 2f,
@@ -810,19 +773,10 @@ fun PaintScreen(onBackClick: () -> Unit, appSettingsViewModel: AppSettingsViewMo
                                                 )
                                             )
                                         },
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = accentColor,
-                                            contentColor = onAccent
-                                        ),
-                                        shape = RoundedCornerShape(999.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.Check,
-                                            contentDescription = stringResource(R.string.paint_confirm_text)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(text = stringResource(CoreUiR.string.action_continue))
-                                    }
+                                        modifier = Modifier.weight(1f),
+                                        icon = Icons.Default.Check,
+                                        iconContentDescription = confirmDescription,
+                                    )
                                 }
                             }
                         }
@@ -957,7 +911,8 @@ fun PaintScreen(onBackClick: () -> Unit, appSettingsViewModel: AppSettingsViewMo
                 }
             },
             confirmButton = {
-                Button(
+                AppButton(
+                    text = stringResource(CoreUiR.string.apply),
                     onClick = {
                         val sanitizedSize = textSize.coerceIn(
                             textSizeRange.start,
@@ -975,25 +930,17 @@ fun PaintScreen(onBackClick: () -> Unit, appSettingsViewModel: AppSettingsViewMo
                         textToAdd = ""
                     },
                     enabled = textToAdd.isNotBlank(),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = accentColor,
-                        contentColor = surfaceColor
-                    ),
-                    shape = RoundedCornerShape(999.dp)
-                ) {
-                    Text(text = stringResource(CoreUiR.string.apply), color = onSurface)
-                }
+                )
             },
             dismissButton = {
-                TextButton(onClick = {
-                    showTextDialog = false
-                    textToAdd = ""
-                }) {
-                    Text(
-                        text = stringResource(CoreUiR.string.cancel),
-                        color = accentColor
-                    )
-                }
+                AppButton(
+                    text = stringResource(CoreUiR.string.cancel),
+                    onClick = {
+                        showTextDialog = false
+                        textToAdd = ""
+                    },
+                    variant = AppButtonVariant.Text,
+                )
             }
         )
     }

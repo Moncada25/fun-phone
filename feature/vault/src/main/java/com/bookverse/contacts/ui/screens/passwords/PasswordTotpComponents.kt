@@ -30,7 +30,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,6 +57,7 @@ import androidx.core.content.ContextCompat
 import com.bookverse.contacts.domain.passwords.Totp
 import com.bookverse.contacts.domain.passwords.TotpConfig
 import com.bookverse.contacts.feature.vault.R
+import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.screens.qr.QRCodeScanner
 import kotlinx.coroutines.delay
 import com.bookverse.contacts.core.ui.R as CoreUiR
@@ -208,7 +208,6 @@ internal fun TwoFactorSection(
 
 @Composable
 internal fun TotpScannerDialog(
-    accentColor: Color,
     onResult: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -242,7 +241,6 @@ internal fun TotpScannerDialog(
                         },
                         isTorchEnabled = false,
                         isScanningEnabled = !handled,
-                        accentColor = accentColor,
                     )
                 } else {
                     Column(
@@ -254,9 +252,10 @@ internal fun TotpScannerDialog(
                             stringResource(CoreUiR.string.qr_scanner_permission_message),
                             textAlign = TextAlign.Center,
                         )
-                        TextButton(onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }) {
-                            Text(stringResource(CoreUiR.string.qr_scanner_retry))
-                        }
+                        AppButton(
+                            text = stringResource(CoreUiR.string.qr_scanner_retry),
+                            onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) },
+                        )
                     }
                 }
                 Surface(

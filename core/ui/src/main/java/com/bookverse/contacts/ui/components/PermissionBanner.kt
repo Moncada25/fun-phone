@@ -11,13 +11,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -47,20 +44,17 @@ fun PermissionBanner(
                 Text(stringResource(R.string.permission_banner_title), style = MaterialTheme.typography.titleMedium)
             }
             Text(stringResource(R.string.permission_banner_description), style = MaterialTheme.typography.bodyMedium)
-            Button(
+            AppButton(
+                text = stringResource(R.string.permission_banner_cta),
                 onClick = onReviewPhoneStatus,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                shape = RoundedCornerShape(20.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = colors.primary,
-                    contentColor = colors.onPrimary,
-                ),
-            ) { Text(stringResource(R.string.permission_banner_cta)) }
-            TextButton(
+                modifier = Modifier.fillMaxWidth(),
+            )
+            AppButton(
+                text = stringResource(R.string.onboarding_choose_tools),
                 onClick = onChooseTools,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                colors = ButtonDefaults.textButtonColors(contentColor = colors.onSurface),
-            ) { Text(stringResource(R.string.onboarding_choose_tools)) }
+                modifier = Modifier.fillMaxWidth(),
+                variant = AppButtonVariant.Text,
+            )
         }
     }
 }

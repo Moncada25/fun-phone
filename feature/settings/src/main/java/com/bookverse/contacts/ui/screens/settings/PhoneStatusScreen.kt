@@ -21,8 +21,6 @@ import androidx.compose.material.icons.filled.SecurityUpdateGood
 import androidx.compose.material.icons.filled.SystemSecurityUpdateWarning
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -45,8 +43,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.bookverse.contacts.ui.components.setupActionContainerColor
-import com.bookverse.contacts.ui.components.setupActionContentColor
+import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.SecondaryTopBar
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
@@ -295,15 +292,12 @@ private fun RequirementStatusCard(
             color = accentColor
         )
         if (action != null && actionLabel != null) {
-            Button(
+            AppButton(
+                text = actionLabel,
                 onClick = action,
-                enabled = actionEnabled,
                 modifier = Modifier.fillMaxWidth(),
-                border = androidx.compose.foundation.BorderStroke(1.dp, accentColor),
-                colors = ButtonDefaults.buttonColors(containerColor = setupActionContainerColor(accentColor), contentColor = setupActionContentColor(accentColor))
-            ) {
-                Text(actionLabel)
-            }
+                enabled = actionEnabled,
+            )
         }
     }
 }

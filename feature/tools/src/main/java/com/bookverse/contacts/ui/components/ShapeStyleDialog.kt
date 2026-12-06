@@ -18,13 +18,10 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -127,24 +124,17 @@ fun ShapeStyleDialog(
             }
         },
         confirmButton = {
-            Button(
+            AppButton(
+                text = stringResource(CoreUiR.string.apply),
                 onClick = { onShapeSelected(selectedShape, fillMode) },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = accentColor,
-                    contentColor = backgroundColor
-                ),
-                shape = RoundedCornerShape(999.dp)
-            ) {
-                Text(text = stringResource(CoreUiR.string.apply), color = textColor)
-            }
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(
-                    text = stringResource(CoreUiR.string.cancel),
-                    color = accentColor
-                )
-            }
+            AppButton(
+                text = stringResource(CoreUiR.string.cancel),
+                onClick = onDismiss,
+                variant = AppButtonVariant.Text,
+            )
         }
     )
 }

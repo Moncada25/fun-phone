@@ -17,13 +17,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SimCard
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +38,7 @@ import com.bookverse.contacts.domain.call.SimAccount
 import com.bookverse.contacts.domain.call.SimPreference
 import com.bookverse.contacts.feature.settings.R
 import com.bookverse.contacts.service.CallScreeningRole
+import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.SettingSwitch
 
 @Composable
@@ -273,19 +271,13 @@ private fun CallScreeningRoleCard(
                 color = MaterialTheme.colorScheme.onSurface,
             )
             if (!roleActive && roleAvailable) {
-                Button(
+                AppButton(
+                    text = stringResource(R.string.call_screening_enable_action),
                     onClick = onRequestRole,
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag(SPAM_ROLE_REQUEST_TAG),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = accentColor,
-                        contentColor = contentColorFor(accentColor),
-                    ),
-                    shape = RoundedCornerShape(16.dp),
-                ) {
-                    Text(stringResource(R.string.call_screening_enable_action))
-                }
+                )
             }
         }
     }

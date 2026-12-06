@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -31,6 +30,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bookverse.contacts.core.ui.R
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.utils.SecondaryScreen
 
@@ -83,10 +84,15 @@ fun ProtectedScreenHost(
             Box(contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     Text(stringResource(R.string.auth_required))
-                    TextButton(onClick = { passwordAuthState.handleProtectedAction(if (vault) enabled else true, authMethod) {} }) {
-                        Text(stringResource(R.string.auth_enter_pin))
-                    }
-                    TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
+                    AppButton(
+                        text = stringResource(R.string.auth_enter_pin),
+                        onClick = { passwordAuthState.handleProtectedAction(if (vault) enabled else true, authMethod) {} },
+                    )
+                    AppButton(
+                        text = stringResource(R.string.cancel),
+                        onClick = onCancel,
+                        variant = AppButtonVariant.Text,
+                    )
                 }
             }
         }

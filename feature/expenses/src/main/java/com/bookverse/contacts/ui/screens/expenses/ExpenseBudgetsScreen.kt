@@ -1,6 +1,5 @@
 package com.bookverse.contacts.ui.screens.expenses
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,13 +15,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
@@ -47,6 +43,9 @@ import com.bookverse.contacts.data.expenses.ExpenseType
 import com.bookverse.contacts.domain.expenses.BudgetStatus
 import com.bookverse.contacts.domain.expenses.ExpenseCurrency
 import com.bookverse.contacts.feature.expenses.R
+import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.ConfirmDialog
 import com.bookverse.contacts.ui.components.CountBadge
 import com.bookverse.contacts.ui.components.SelectBottomSheet
@@ -237,18 +236,12 @@ private fun BudgetsHeader(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
             )
-            Button(
+            AppButton(
+                text = stringResourceSafe(R.string.expense_budget_new),
                 onClick = onCreate,
                 enabled = canCreate,
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(999.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = accentColor,
-                    contentColor = accentContentColor,
-                ),
-            ) {
-                Text(text = stringResourceSafe(R.string.expense_budget_new))
-            }
+            )
         }
     }
 }
@@ -359,40 +352,28 @@ private fun BudgetDialog(
                     modifier = Modifier.fillMaxWidth(),
                     visualTransformation = amountVisualTransformation
                 )
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    OutlinedButton(
+                AppActionRow {
+                    AppButton(
+                        text = stringResourceSafe(CoreUiR.string.cancel),
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(999.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = accentColor),
-                        border = BorderStroke(1.dp, accentColor)
-                    ) {
-                        Text(text = stringResourceSafe(CoreUiR.string.cancel))
-                    }
-                    Button(
+                        variant = AppButtonVariant.Text,
+                    )
+                    AppButton(
+                        text = stringResourceSafe(CoreUiR.string.save),
                         onClick = {
                             val updated = ExpenseBudget(
                                 id = budget?.id ?: 0,
-                                categoryId = category?.id ?: return@Button,
+                                categoryId = category?.id ?: return@AppButton,
                                 limit = amountValue ?: 0.0,
                                 createdAt = budget?.createdAt ?: System.currentTimeMillis(),
-                                updatedAt = System.currentTimeMillis()
+                                updatedAt = System.currentTimeMillis(),
                             )
                             onSave(updated)
                         },
                         enabled = canSave,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = accentColor,
-                            contentColor = accentContentColor,
-                        ),
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(999.dp)
-                    ) {
-                        Text(text = stringResourceSafe(CoreUiR.string.save))
-                    }
+                    )
                 }
             }
         }

@@ -1,8 +1,10 @@
 package com.bookverse.contacts.ui.screens.expenses
 
+import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.IconSegmentedRow
 import com.bookverse.contacts.ui.components.IconSegment
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,21 +14,17 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -333,42 +331,28 @@ fun AddTransactionScreen(
                             modifier = Modifier.fillMaxWidth(),
                         )
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            OutlinedButton(
+                        AppActionRow {
+                            AppButton(
+                                text = stringResource(CoreUiR.string.cancel),
                                 onClick = onCancel,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .heightIn(min = 52.dp),
-                            ) {
-                                Text(text = stringResource(CoreUiR.string.cancel))
-                            }
-                            Button(
+                                modifier = Modifier.weight(1f),
+                                variant = AppButtonVariant.Text,
+                            )
+                            AppButton(
+                                text = stringResource(CoreUiR.string.save),
                                 onClick = ::handleSave,
                                 enabled = canSave,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .heightIn(min = 52.dp),
-                            ) {
-                                Text(text = stringResource(CoreUiR.string.save))
-                            }
+                                modifier = Modifier.weight(1f),
+                            )
                         }
 
                         if (showDeleteButton) {
-                            OutlinedButton(
+                            AppButton(
+                                text = stringResource(R.string.expense_delete_transaction),
                                 onClick = { showDeleteDialog = true },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = 52.dp),
-                                colors = ButtonDefaults.outlinedButtonColors(
-                                    contentColor = MaterialTheme.colorScheme.error,
-                                ),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
-                            ) {
-                                Text(text = stringResource(R.string.expense_delete_transaction))
-                            }
+                                modifier = Modifier.fillMaxWidth(),
+                                variant = AppButtonVariant.Destructive,
+                            )
                         }
                     }
                 }

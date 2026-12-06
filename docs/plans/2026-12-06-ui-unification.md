@@ -51,20 +51,31 @@ Bugs de contraste encontrados: Confirmar de `PinInputDialog` y Aplicar de `Brush
 ## Fases
 
 ### Fase 1: todas las acciones de la app tienen la misma forma, altura y jerarquía
-- [ ] Contratos: `AppButton` con variantes `Primary`, `Secondary` (tonal neutro
+- [x] Contratos: `AppButton` con variantes `Primary`, `Secondary` (tonal neutro
       `surfaceContainerHighest`), `Destructive` (texto `error`) y `Danger` (relleno `error`);
       `SheetActionRow` para pares cancelar/confirmar. Forma 16 dp, `heightIn(min = 52.dp)`,
       `titleSmall`, icono opcional de 20 dp.
-- [ ] Archivos: nuevo `core/designsystem/.../components/AppButton.kt`; migrar los botones de los
+- [x] Archivos: nuevo `core/designsystem/.../components/AppButton.kt`; migrar los botones de los
       sheets ya unificados (`ContactQrShareSheet`, `MenstrualCalendarScreen`, `ChecklistItemEditSheet`,
       `HolidayCalendarSelection`, `WorkspaceReminderSheet`, `HistoryScreen`), de `core/ui`
       (`MessageDialog`, `ColorPickerDialog`, `TimePickerDialog`, `DatePickerDialog`,
       `PinInputDialog`, `TagAssignmentDialog`, `FolderComponents`) y los ~30 con
       `containerColor = accentColor` en expenses, tools, qr, notes, contacts, settings y vault.
-      Borrar `ButtonClick`, `SheetCardShape`, `actionShape` y `neutralTonalColors`.
-- [ ] Tests: Compose test de `AppButton` (rol, habilitado, altura mínima); JVM no aplica.
-- [ ] Validación: `./scripts/check.sh`, `assembleCommunityDebug`; revisión visual en claro y
+      Borrar `ButtonClick`, `actionShape` y `neutralTonalColors`. `SheetCardShape` se queda
+      para las cards del calendario menstrual hasta la fase 6.
+- [x] Tests: Compose test de `AppButton` (rol, habilitado, altura mínima); JVM no aplica.
+- [x] Validación: `./scripts/check.sh`, `assembleCommunityDebug`; revisión visual en claro y
       oscuro de los tres bugs de contraste.
+- Notas de implementación:
+  - `AppButton` ganó `loading` (formulario de contacto, collage) e `iconContentDescription`
+    (fecha y hora de recordatorios, Paint, desbloquear número) y la variante `Text` para acciones
+    neutras como Cancelar.
+  - También se borró `SetupActionColors` y se quitaron los strings que quedaron sin uso
+    (`qr_share_code`, `qr_save_code`, `password_generate_new`).
+  - Se quedan como están a propósito: las acciones del snackbar, el enlace "N cuentas" del
+    detalle de contacto, los controles compactos de la barra de Paint, `ToolsPresetSelector`
+    (selector tipo chip), `AboutSocialButton` (icono de marca `Painter`), la maqueta
+    `InCallBackgroundPreview`, `ConfirmDialog` (fase 3) y los controles arcade de juegos.
 
 ### Fase 2: un solo campo de texto para toda la app
 - [ ] Contratos: ampliar `TextField` con `placeholder`, `supportingText`, `trailingIcon`,

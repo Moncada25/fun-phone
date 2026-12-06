@@ -49,7 +49,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -601,17 +600,20 @@ fun PhotoSelector(
             title = { Text(stringResource(CoreUiR.string.permission_required)) },
             text = { Text(stringResource(R.string.contact_photo_permission_message)) },
             confirmButton = {
-                TextButton(onClick = {
-                    cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-                    showCameraPermissionDialog = false
-                }) {
-                    Text(stringResource(CoreUiR.string.grant_permission))
-                }
+                AppButton(
+                    text = stringResource(CoreUiR.string.grant_permission),
+                    onClick = {
+                        cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                        showCameraPermissionDialog = false
+                    },
+                )
             },
             dismissButton = {
-                TextButton(onClick = { showCameraPermissionDialog = false }) {
-                    Text(stringResource(CoreUiR.string.cancel))
-                }
+                AppButton(
+                    text = stringResource(CoreUiR.string.cancel),
+                    onClick = { showCameraPermissionDialog = false },
+                    variant = AppButtonVariant.Text,
+                )
             }
         )
     }

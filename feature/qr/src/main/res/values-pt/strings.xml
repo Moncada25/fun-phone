@@ -3,8 +3,6 @@
     <string name="loading_contacts">Carregando contatos…</string>
     <string name="qr_flash_on">Ativar flash</string>
     <string name="qr_flash_off">Desativar flash</string>
-    <string name="qr_share_code">Compartilhar código QR</string>
-    <string name="qr_save_code">Salvar código QR</string>
     <string name="qr_empty_state_icon">Nenhum QR gerado</string>
     <string name="qr_link_preview_icon">Ícone do site</string>
     <string name="qr_generator_title">Gerador de QR</string>

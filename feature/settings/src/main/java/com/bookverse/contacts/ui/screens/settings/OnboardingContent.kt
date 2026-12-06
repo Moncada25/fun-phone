@@ -33,14 +33,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -67,9 +64,9 @@ import androidx.compose.ui.unit.sp
 import com.bookverse.contacts.data.model.ToolsOrderConfig
 import com.bookverse.contacts.data.model.ToolsPreset
 import com.bookverse.contacts.feature.settings.R
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.SettingSwitch
-import com.bookverse.contacts.ui.components.setupActionContainerColor
-import com.bookverse.contacts.ui.components.setupActionContentColor
 import com.bookverse.contacts.ui.screens.tools.ToolsPresetSelector
 import com.bookverse.contacts.utils.ToolsRegistry
 import com.composables.icons.lucide.AlarmClock
@@ -193,10 +190,10 @@ internal fun OnboardingContent(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 if (welcome || next == null) {
-                    SetupButton(
-                        label = stringResource(if (welcome) R.string.onboarding_get_started else R.string.onboarding_enter),
-                        accentColor = accentColor,
+                    AppButton(
+                        text = stringResource(if (welcome) R.string.onboarding_get_started else R.string.onboarding_enter),
                         onClick = if (welcome) onNext else onFinish,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                     if (welcome) {
                         Text(
@@ -208,20 +205,19 @@ internal fun OnboardingContent(
                         )
                     }
                 } else {
-                    SetupButton(
-                        label = setupActionLabel(next, setupState.outcome(next), setupState.phoneStatus.notificationsRequireSettings),
-                        accentColor = accentColor,
-                        enabled = setupState.requesting == null,
+                    AppButton(
+                        text = setupActionLabel(next, setupState.outcome(next), setupState.phoneStatus.notificationsRequireSettings),
                         onClick = { onRequest(next) },
-                    )
-                    TextButton(
-                        onClick = onFinish,
+                        modifier = Modifier.fillMaxWidth(),
                         enabled = setupState.requesting == null,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        colors = ButtonDefaults.textButtonColors(contentColor = colors.onBackground),
-                    ) {
-                        Text(stringResource(R.string.onboarding_continue_later))
-                    }
+                    )
+                    AppButton(
+                        text = stringResource(R.string.onboarding_continue_later),
+                        onClick = onFinish,
+                        modifier = Modifier.fillMaxWidth(),
+                        variant = AppButtonVariant.Text,
+                        enabled = setupState.requesting == null,
+                    )
                 }
             }
         }
@@ -501,13 +497,12 @@ private fun OptionalToolsSection(
                 onPresetSelected = onPresetSelected,
                 modifier = Modifier.fillMaxWidth(),
             )
-            TextButton(
+            AppButton(
+                text = stringResource(R.string.onboarding_customize_tools),
                 onClick = { customizeTools = !customizeTools },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                colors = ButtonDefaults.textButtonColors(contentColor = accentColor),
-            ) {
-                Text(stringResource(R.string.onboarding_customize_tools))
-            }
+                modifier = Modifier.fillMaxWidth(),
+                variant = AppButtonVariant.Text,
+            )
             if (showCustomTools) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
@@ -623,23 +618,6 @@ private fun SetupIcon(icon: ImageVector, accentColor: Color) {
     Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
         Icon(icon, null, tint = accentColor, modifier = Modifier.size(24.dp))
     }
-}
-
-@Composable
-private fun SetupButton(label: String, accentColor: Color, enabled: Boolean = true, onClick: () -> Unit) {
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-        shape = RoundedCornerShape(18.dp),
-        border = BorderStroke(1.dp, accentColor),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = setupActionContainerColor(accentColor),
-            contentColor = setupActionContentColor(accentColor),
-            disabledContainerColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.12f),
-            disabledContentColor = MaterialTheme.colorScheme.onBackground,
-        ),
-    ) { Text(label, style = MaterialTheme.typography.titleSmall) }
 }
 
 internal fun requirementTitleRes(requirement: PhoneStatusRequirement): Int = when (requirement) {

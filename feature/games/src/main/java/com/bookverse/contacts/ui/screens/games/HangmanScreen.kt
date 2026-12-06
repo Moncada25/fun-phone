@@ -41,8 +41,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -52,9 +50,7 @@ import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -105,6 +101,8 @@ import com.bookverse.contacts.domain.games.isHangmanLost
 import com.bookverse.contacts.domain.games.isHangmanWon
 import com.bookverse.contacts.settings.AnimationSpeed
 import com.bookverse.contacts.settings.LocaleController
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.MessageDialog
 import com.bookverse.contacts.ui.components.RetroGameOptionsDialog
 import com.bookverse.contacts.ui.components.GameSetupDialog
@@ -999,7 +997,6 @@ private fun HangmanCustomWordDialog(
     val surfaceColor = MaterialTheme.colorScheme.surface
     val onSurface = MaterialTheme.colorScheme.onSurface
     val secondaryTextColor = onSurface.copy(alpha = 0.7f)
-    val onAccent = contentColorFor(accentColor)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -1059,28 +1056,18 @@ private fun HangmanCustomWordDialog(
             }
         },
         confirmButton = {
-            Button(
+            AppButton(
+                text = stringResource(R.string.hangman_custom_word_confirm),
                 onClick = onConfirm,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = accentColor,
-                    contentColor = onAccent,
-                ),
                 enabled = value.isNotBlank(),
-                shape = RoundedCornerShape(999.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.hangman_custom_word_confirm),
-                    color = onAccent,
-                )
-            }
+            )
         },
         dismissButton = {
-            TextButton(
+            AppButton(
+                text = stringResource(CoreUiR.string.cancel),
                 onClick = onDismiss,
-                colors = ButtonDefaults.textButtonColors(contentColor = accentColor),
-            ) {
-                Text(text = stringResource(CoreUiR.string.cancel))
-            }
+                variant = AppButtonVariant.Text,
+            )
         },
     )
 }

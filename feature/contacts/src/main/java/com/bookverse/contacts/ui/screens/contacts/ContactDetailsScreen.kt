@@ -45,8 +45,6 @@ import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -76,7 +74,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.model.ContactAccount
@@ -85,8 +82,10 @@ import com.bookverse.contacts.data.model.SocialMediaType
 import com.bookverse.contacts.data.model.historyKey
 import com.bookverse.contacts.domain.call.SipAddressPolicy
 import com.bookverse.contacts.settings.Countries
+import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.AppSnackbarHost
-import com.bookverse.contacts.ui.components.ButtonClick
 import com.bookverse.contacts.ui.components.ConfirmDialog
 import com.bookverse.contacts.ui.components.FullScreenImage
 import com.bookverse.contacts.ui.components.HistoryItem
@@ -692,12 +691,12 @@ fun ContactDetailsScreen(
                                 }
                             }
                             if (contactRecentOperations.size > 3) {
-                                TextButton(
+                                AppButton(
+                                    text = stringResource(R.string.show_full_history),
                                     onClick = { showAllRecent = true },
                                     modifier = Modifier.padding(horizontal = 12.dp),
-                                ) {
-                                    Text(text = stringResource(R.string.show_full_history))
-                                }
+                                    variant = AppButtonVariant.Text,
+                                )
                             }
                         }
                     }
@@ -1004,33 +1003,19 @@ fun ContactDetailsScreen(
                                 }
                             }
                             Spacer(modifier = Modifier.height(20.dp))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-
-                                ButtonClick(
+                            AppActionRow {
+                                AppButton(
+                                    text = stringResource(CoreUiR.string.understood),
                                     onClick = { showAllRecent = false },
                                     modifier = Modifier.weight(1f),
-                                    text = stringResource(CoreUiR.string.understood),
-                                    fontSize = 18
+                                    variant = AppButtonVariant.Secondary,
                                 )
-
-                                Button(
+                                AppButton(
+                                    text = stringResource(CoreUiR.string.delete),
                                     onClick = { showConfirmDeleteHistory = true },
                                     modifier = Modifier.weight(1f),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                                        contentColor = MaterialTheme.colorScheme.onErrorContainer
-                                    ),
-                                    shape = RoundedCornerShape(999.dp)
-                                ) {
-                                    Text(
-                                        text = stringResource(CoreUiR.string.delete),
-                                        fontSize = 18.sp,
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                }
+                                    variant = AppButtonVariant.Destructive,
+                                )
                             }
                         }
                     }

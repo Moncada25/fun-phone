@@ -7,13 +7,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.feature.contacts.R
+import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.ContactAvatarText
 import com.bookverse.contacts.ui.components.FastScroller
 import com.bookverse.contacts.ui.components.SearchableSelectionDialog
@@ -102,15 +101,14 @@ internal fun AddFavoritesDialog(
         clearSearchLabel = stringResource(CoreUiR.string.clear),
         onDismiss = onDismiss,
         actions = {
-            Button(
+            AppButton(
+                text = stringResource(CoreUiR.string.apply),
                 onClick = {
                     onAddFavorites(selectedIds.toList())
                     onDismiss()
                 },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            ) {
-                Text(stringResource(CoreUiR.string.apply))
-            }
+                modifier = Modifier.fillMaxWidth(),
+            )
         },
     ) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

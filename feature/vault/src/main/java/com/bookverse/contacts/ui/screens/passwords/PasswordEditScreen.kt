@@ -1,7 +1,6 @@
 package com.bookverse.contacts.ui.screens.passwords
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,8 +39,6 @@ import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -49,7 +46,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import com.bookverse.contacts.feature.vault.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
@@ -57,7 +53,6 @@ import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -81,6 +76,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bookverse.contacts.data.password.PasswordCredential
 import com.bookverse.contacts.domain.passwords.Totp
 import com.bookverse.contacts.security.SensitiveClipboard
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.SecondaryTopBar
 import com.bookverse.contacts.ui.components.SelectBottomSheet
@@ -335,24 +332,14 @@ fun PasswordEditScreen(
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Button(
+                        AppButton(
+                            text = stringResource(R.string.save_password),
                             onClick = ::savePassword,
                             enabled = readyToSave,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .widthIn(max = 520.dp),
-                            shape = RoundedCornerShape(999.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = accentColor,
-                                contentColor = contentColorFor(accentColor),
-                            ),
-                        ) {
-                            Text(
-                                stringResource(R.string.save_password),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                            )
-                        }
+                        )
                     }
                 }
             }
@@ -361,7 +348,6 @@ fun PasswordEditScreen(
 
     if (showTotpScanner) {
         TotpScannerDialog(
-            accentColor = accentColor,
             onResult = { content ->
                 showTotpScanner = false
                 val scanned = Totp.parse(content)
@@ -555,25 +541,13 @@ private fun SecuritySection(
             shape = RoundedCornerShape(14.dp),
             colors = editorFieldColors(accentColor),
         )
-        OutlinedButton(
+        AppButton(
+            text = stringResource(R.string.password_generate_action),
             onClick = onGenerate,
-            modifier = Modifier.fillMaxWidth().height(52.dp),
-            shape = RoundedCornerShape(14.dp),
-            border = BorderStroke(1.dp, accentColor),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = accentColor),
-        ) {
-            Icon(
-                Icons.Default.Refresh,
-                contentDescription = stringResource(R.string.password_generate_new),
-                tint = accentColor,
-            )
-            Spacer(Modifier.size(8.dp))
-            Text(
-                stringResource(R.string.password_generate_action),
-                color = accentColor,
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
+            modifier = Modifier.fillMaxWidth(),
+            variant = AppButtonVariant.Secondary,
+            icon = Icons.Default.Refresh,
+        )
         StrengthBar(strength, strengthColor, strengthLabelRes, accentColor)
         if (reused) {
             Row(

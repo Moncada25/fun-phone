@@ -32,8 +32,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.feature.games.R
@@ -79,6 +77,7 @@ import com.bookverse.contacts.domain.games.GameId
 import com.bookverse.contacts.domain.games.GameOutcome
 import com.bookverse.contacts.domain.games.GameStatsRepository
 import com.bookverse.contacts.domain.games.GameStatsSnapshot
+import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.GameSetupDialog
 import com.bookverse.contacts.ui.components.GameSetupOption
 import com.bookverse.contacts.ui.components.MessageDialog
@@ -97,7 +96,6 @@ import java.io.File
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.layout.heightIn
 import com.bookverse.contacts.ui.components.GameBoard
 import com.bookverse.contacts.ui.components.GameSecondaryAction
 import com.bookverse.contacts.ui.components.GameSurfaceDefaults
@@ -773,19 +771,11 @@ private fun ImagePreviewDialog(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                Button(
+                AppButton(
+                    text = buttonLabel,
                     onClick = onDismiss,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    ),
-                    shape = RoundedCornerShape(999.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                ) {
-                    Text(text = buttonLabel)
-                }
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }

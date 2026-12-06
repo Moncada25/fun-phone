@@ -4,9 +4,11 @@ import androidx.compose.material.icons.automirrored.filled.TrendingDown
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.IconSegmentedRow
 import com.bookverse.contacts.ui.components.IconSegment
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -19,22 +21,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -107,7 +103,6 @@ fun ExpenseSearchScreen(
                 FilterSummaryBar(
                     filter = filter,
                     resultCount = results.size,
-                    accentColor = accentColor,
                     onOpenFilters = { showFilterSheet = true },
                     onClearFilters = onClearFilters,
                 )
@@ -153,7 +148,6 @@ fun ExpenseSearchScreen(
         ExpenseFilterSheet(
             filter = filter,
             categories = categories,
-            accentColor = accentColor,
             currency = currency,
             onFilterChange = onFilterChange,
             onClearFilters = onClearFilters,
@@ -179,7 +173,6 @@ fun ExpenseSearchScreen(
 private fun FilterSummaryBar(
     filter: ExpenseTransactionFilter,
     resultCount: Int,
-    accentColor: Color,
     onOpenFilters: () -> Unit,
     onClearFilters: () -> Unit,
 ) {
@@ -211,12 +204,11 @@ private fun FilterSummaryBar(
             )
             Spacer(Modifier.weight(1f))
             if (filter.isActive) {
-                TextButton(
+                AppButton(
+                    text = stringResource(R.string.expense_filters_clear_all),
                     onClick = onClearFilters,
-                    colors = ButtonDefaults.textButtonColors(contentColor = accentColor),
-                ) {
-                    Text(text = stringResource(R.string.expense_filters_clear_all))
-                }
+                    variant = AppButtonVariant.Text,
+                )
             }
         }
         Text(
@@ -325,7 +317,6 @@ internal fun ExpenseType.labelRes(): Int =
 private fun ExpenseFilterSheet(
     filter: ExpenseTransactionFilter,
     categories: List<ExpenseCategory>,
-    accentColor: Color,
     currency: ExpenseCurrency,
     onFilterChange: (ExpenseTransactionFilter) -> Unit,
     onClearFilters: () -> Unit,
@@ -354,7 +345,6 @@ private fun ExpenseFilterSheet(
     }
     val invalidAmountRange = filter.minAmount != null && filter.maxAmount != null &&
         filter.minAmount > filter.maxAmount
-    val accentContentColor = contentColorFor(accentColor)
     val anyLabel = stringResource(R.string.expense_filter_any)
 
     ButtonSheetScaffold(
@@ -442,12 +432,11 @@ private fun ExpenseFilterSheet(
                 )
             }
             if (filter.dateFrom != null || filter.dateTo != null) {
-                TextButton(
+                AppButton(
+                    text = stringResource(R.string.expense_filter_clear_dates),
                     onClick = { onFilterChange(filter.copy(dateFrom = null, dateTo = null)) },
-                    colors = ButtonDefaults.textButtonColors(contentColor = accentColor),
-                ) {
-                    Text(text = stringResource(R.string.expense_filter_clear_dates))
-                }
+                    variant = AppButtonVariant.Text,
+                )
             }
 
             FilterSectionTitle(
@@ -502,31 +491,19 @@ private fun ExpenseFilterSheet(
                 )
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                OutlinedButton(
+            AppActionRow {
+                AppButton(
+                    text = stringResource(R.string.expense_filters_clear_all),
                     onClick = onClearFilters,
                     enabled = filter.isActive,
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(999.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = accentColor),
-                    border = BorderStroke(1.dp, accentColor.copy(alpha = if (filter.isActive) 1f else 0.3f)),
-                ) {
-                    Text(text = stringResource(R.string.expense_filters_clear_all))
-                }
-                Button(
+                    variant = AppButtonVariant.Secondary,
+                )
+                AppButton(
+                    text = stringResource(CoreUiR.string.apply),
                     onClick = onDismiss,
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(999.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = accentColor,
-                        contentColor = accentContentColor,
-                    ),
-                ) {
-                    Text(text = stringResource(CoreUiR.string.apply), fontWeight = FontWeight.Bold)
-                }
+                )
             }
         }
     }

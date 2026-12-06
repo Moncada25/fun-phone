@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -28,14 +27,15 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.input.ImeAction
+import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.TextField
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -46,7 +46,6 @@ import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -363,12 +362,11 @@ private fun MenstrualSetupContent(
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
-                Button(
+                AppButton(
+                    text = stringResource(R.string.menstrual_setup_action),
                     onClick = onConfigure,
                     modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(stringResource(R.string.menstrual_setup_action))
-                }
+                )
             }
         }
     }
@@ -899,18 +897,11 @@ private fun DayEstimateSheet(
             )
         }
         Spacer(modifier = Modifier.height(16.dp))
-        Button(
+        AppButton(
+            text = stringResource(CoreUiR.string.close),
             onClick = onDismiss,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 52.dp),
-            shape = SheetCardShape,
-        ) {
-            Text(
-                text = stringResource(CoreUiR.string.close),
-                style = MaterialTheme.typography.titleSmall,
-            )
-        }
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
@@ -959,45 +950,21 @@ fun CycleConfigurationSheet(
             )
         }
         Spacer(modifier = Modifier.height(16.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+        AppActionRow {
             if (isConfigured) {
-                TextButton(
+                AppButton(
+                    text = stringResource(R.string.menstrual_reset_action),
                     onClick = onReset,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 52.dp),
-                    shape = SheetCardShape,
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
-                    ),
-                ) {
-                    Text(
-                        text = stringResource(R.string.menstrual_reset_action),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                }
+                    modifier = Modifier.weight(1f),
+                    variant = AppButtonVariant.Destructive,
+                )
             }
-            Button(
+            AppButton(
+                text = stringResource(R.string.menstrual_save_button),
                 onClick = onSave,
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 52.dp),
-                shape = SheetCardShape,
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.menstrual_save_button),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-            }
+                modifier = Modifier.weight(1f),
+                icon = Icons.Default.Check,
+            )
         }
     }
 }

@@ -22,7 +22,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Card
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -46,6 +45,8 @@ import com.bookverse.contacts.data.model.ContactPhone
 import com.bookverse.contacts.settings.AnimationSpeed.Companion.LocalAnimationSpeed
 import com.bookverse.contacts.settings.Fonts
 import com.bookverse.contacts.ui.activities.LocalizedAppCompatActivity
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.screens.contacts.ContactDetailsScreen
 import com.bookverse.contacts.ui.screens.contacts.UpdateContactScreen
 import com.bookverse.contacts.ui.system.configureTransparentSystemBars
@@ -187,9 +188,11 @@ class ContactDetailActivity : LocalizedAppCompatActivity() {
                         fontSize = 18.sp
                     )
                     Spacer(modifier = Modifier.height(16.dp))
-                    TextButton(onClick = onClose) {
-                        Text(text = stringResource(R.string.close))
-                    }
+                    AppButton(
+                        text = stringResource(R.string.close),
+                        onClick = onClose,
+                        variant = AppButtonVariant.Text,
+                    )
                 }
             }
         }
