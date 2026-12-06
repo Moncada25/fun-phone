@@ -48,6 +48,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import java.time.YearMonth
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -534,6 +535,7 @@ fun ExpenseManagerScreen(
                                 month = selectedMonth,
                                 onPrevMonth = { expensesViewModel.decrementMonth(1) },
                                 onNextMonth = { expensesViewModel.incrementMonth(1) },
+                                onCurrentMonth = { expensesViewModel.selectMonth(YearMonth.now()) },
                                 onEditTransaction = {
                                     editingTransactionId = it.id
                                     isFixedMode = it.isFixed

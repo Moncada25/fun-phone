@@ -2,6 +2,7 @@ package com.bookverse.contacts.ui.screens.contacts
 
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
+import android.net.Uri
 import android.net.http.SslError
 import android.webkit.CookieManager
 import android.webkit.SslErrorHandler
@@ -13,37 +14,26 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Public
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -52,28 +42,44 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.bookverse.contacts.data.model.SocialMediaType
 import com.bookverse.contacts.domain.contacts.SocialLinkPolicy
 import com.bookverse.contacts.feature.contacts.R
-import com.bookverse.contacts.ui.components.SocialMediaButton
+import com.bookverse.contacts.ui.components.SearchableSelectionDialog
+import com.bookverse.contacts.ui.components.SelectionDialogHorizontalPadding
 import com.bookverse.contacts.utils.ExternalUriLauncher
+import com.composables.icons.lucide.ExternalLink
+import com.composables.icons.lucide.Globe
+import com.composables.icons.lucide.Lucide
 import java.io.ByteArrayInputStream
 import kotlinx.coroutines.delay
 import com.bookverse.contacts.core.ui.R as CoreUiR
 
-private const val DEFAULT_WEBSITE_URL = "https://google.com"
 private const val INPUT_DEBOUNCE_MS = 350L
+private const val PREVIEW_TIMEOUT_MS = 20_000L
+private val SocialPlatforms: List<SocialMediaType?> = listOf(
+    SocialMediaType.INSTAGRAM,
+    SocialMediaType.LINKEDIN,
+    SocialMediaType.GITHUB,
+    null,
+)
+
 private enum class PreviewStatus { LOADING, CONTENT, ERROR }
 
 @Composable
@@ -82,116 +88,199 @@ fun SocialMediaSearchDialog(
     onSocialNetworkSelected: (String) -> Unit,
 ) {
     val context = LocalContext.current
-    val colors = MaterialTheme.colorScheme
-    var network by remember { mutableStateOf(SocialMediaType.FACEBOOK) }
-    var query by remember { mutableStateOf("") }
-    var websiteMode by remember { mutableStateOf(false) }
-    var website by remember { mutableStateOf(DEFAULT_WEBSITE_URL) }
-    val selectedUrl = if (websiteMode) SocialLinkPolicy.website(website) else buildSocialMediaProfile(network, query)
-    val candidate = selectedUrl ?: if (!websiteMode && query.isBlank()) SocialLinkPolicy.home(network.domain) else null
-    var previewUrl by remember { mutableStateOf<String?>(SocialLinkPolicy.home(network.domain)) }
+    var platformIndex by rememberSaveable { mutableIntStateOf(0) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val network = SocialPlatforms[platformIndex]
+    val typedUrl = resolveSocialLink(network, query)
+    val target = previewTarget(network, query, typedUrl)
+    var previewUrl by remember { mutableStateOf<String?>(null) }
+    var browsedUrl by remember { mutableStateOf<String?>(null) }
+    val selectedUrl = if (network == null) browsedUrl ?: typedUrl else typedUrl
+    val invalid = network != null && query.isNotBlank() && typedUrl == null
     var retry by remember { mutableIntStateOf(0) }
     var externalError by remember { mutableStateOf(false) }
     var confirmed by remember { mutableStateOf(false) }
 
-    LaunchedEffect(candidate) {
-        delay(INPUT_DEBOUNCE_MS)
-        previewUrl = candidate
-        externalError = false
+    LaunchedEffect(query) {
+        val detected = detectPlatform(query)
+        if (detected >= 0 && detected != platformIndex) platformIndex = detected
     }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+    LaunchedEffect(target) {
+        externalError = false
+        if (target != null && previewUrl != null) delay(INPUT_DEBOUNCE_MS)
+        browsedUrl = null
+        previewUrl = target
+    }
+
+    SearchableSelectionDialog(
+        title = stringResource(R.string.add_website),
+        query = query,
+        onQueryChange = { query = it },
+        searchLabel = network?.let { stringResource(R.string.search_profile, it.socialMediaName) }
+            ?: stringResource(R.string.search_website),
+        closeLabel = stringResource(CoreUiR.string.close),
+        clearSearchLabel = stringResource(CoreUiR.string.clear),
+        onDismiss = onDismiss,
+        actions = {
+            Button(
+                enabled = selectedUrl != null && !confirmed,
+                onClick = {
+                    selectedUrl?.let {
+                        confirmed = true
+                        onSocialNetworkSelected(it)
+                        onDismiss()
+                    }
+                },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) { Text(stringResource(R.string.social_add)) }
+        },
     ) {
-        Card(
-            modifier = Modifier.fillMaxSize().padding(16.dp),
-            colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerHigh),
-            shape = RoundedCornerShape(24.dp),
-        ) {
-            Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        stringResource(R.string.add_website),
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    IconButton(
-                        enabled = selectedUrl != null && !confirmed,
-                        onClick = {
-                            selectedUrl?.let {
-                                confirmed = true
-                                onSocialNetworkSelected(it)
-                                onDismiss()
-                            }
-                        },
-                    ) {
-                        Icon(Icons.Default.Check, stringResource(CoreUiR.string.confirm))
-                    }
-                    IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, stringResource(CoreUiR.string.close)) }
-                }
-                BoxWithConstraints(Modifier.weight(1f)) {
-                    val previewHeight = maxOf(240.dp, maxHeight - 240.dp)
-                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OutlinedTextField(
-                            value = if (websiteMode) website else query,
-                            onValueChange = { if (websiteMode) website = it else query = it },
-                            label = { Text(stringResource(if (websiteMode) R.string.search_website else R.string.search_username)) },
-                            isError = candidate == null && (if (websiteMode) website else query).isNotBlank(),
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                            supportingText = if (candidate == null) ({ Text(stringResource(R.string.social_preview_invalid_url)) }) else null,
-                        )
-                        Row(
-                            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
-                        ) {
-                            listOf(SocialMediaType.FACEBOOK, SocialMediaType.INSTAGRAM, SocialMediaType.LINKEDIN).forEach { type ->
-                                SocialMediaButton(
-                                    type = type,
-                                    isSelected = !websiteMode && network == type,
-                                    fullColor = !websiteMode && network == type,
-                                    onClick = { network = type; websiteMode = false; query = "" },
-                                    accentColor = colors.primary,
-                                )
-                            }
-                            WebsiteButton(websiteMode, { websiteMode = true })
-                        }
-                        Column(Modifier.fillMaxWidth()) {
-                            TextButton(
-                                enabled = previewUrl != null,
-                                onClick = {
-                                    previewUrl?.let { externalError = ExternalUriLauncher.open(context, it) != ExternalUriLauncher.Result.OPENED }
-                                },
-                            ) { Text(stringResource(R.string.social_preview_external)) }
-                            if (externalError) Text(stringResource(R.string.social_preview_unavailable), style = MaterialTheme.typography.bodySmall)
-                        }
-                        EmbeddedWebsitePreview(
-                            url = previewUrl,
-                            retry = retry,
-                            onRetry = { retry++ },
-                            modifier = Modifier.fillMaxWidth().height(previewHeight).clip(RoundedCornerShape(16.dp)),
-                        )
-                    }
-                }
+        Column(Modifier.fillMaxSize()) {
+            PlatformSelector(
+                selected = platformIndex,
+                onSelect = { platformIndex = it },
+            )
+            if (selectedUrl != null) {
+                SocialResultRow(
+                    network = network,
+                    url = selectedUrl,
+                    onOpen = { externalError = ExternalUriLauncher.open(context, selectedUrl) != ExternalUriLauncher.Result.OPENED },
+                )
             }
+            if (externalError) {
+                SupportingMessage(stringResource(R.string.social_preview_unavailable), error = true)
+            }
+            if (invalid) {
+                SupportingMessage(stringResource(R.string.social_preview_invalid_url), error = true)
+            }
+            EmbeddedWebsitePreview(
+                url = previewUrl,
+                emptyMessage = stringResource(if (invalid) R.string.social_preview_invalid_url else R.string.social_preview_hint_profile),
+                onPageVisited = { visited -> if (network == null) browsedUrl = browsedSelection(visited) },
+                retry = retry,
+                onRetry = { retry++ },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(horizontal = SelectionDialogHorizontalPadding)
+                    .padding(top = 8.dp, bottom = 8.dp)
+                    .clip(MaterialTheme.shapes.large)
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large),
+            )
         }
     }
 }
 
 @Composable
+private fun PlatformSelector(selected: Int, onSelect: (Int) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .selectableGroup()
+            .padding(horizontal = SelectionDialogHorizontalPadding, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        SocialPlatforms.forEachIndexed { index, type ->
+            val isSelected = index == selected
+            FilterChip(
+                selected = isSelected,
+                onClick = { onSelect(index) },
+                label = { Text(type?.socialMediaName ?: stringResource(CoreUiR.string.website)) },
+                leadingIcon = { PlatformIcon(type, Modifier.size(FilterChipDefaults.IconSize)) },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ),
+                modifier = Modifier.heightIn(min = 48.dp).semantics { role = Role.RadioButton },
+            )
+        }
+    }
+}
+
+@Composable
+private fun PlatformIcon(type: SocialMediaType?, modifier: Modifier) {
+    if (type == null) {
+        Icon(Lucide.Globe, contentDescription = null, modifier = modifier)
+    } else {
+        Icon(painterResource(type.icon), contentDescription = null, modifier = modifier)
+    }
+}
+
+@Composable
+private fun SocialResultRow(network: SocialMediaType?, url: String, onOpen: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .padding(start = SelectionDialogHorizontalPadding, end = 12.dp, top = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.size(40.dp).clip(CircleShape).background(colors.surfaceContainerHighest),
+            contentAlignment = Alignment.Center,
+        ) {
+            PlatformIcon(network, Modifier.size(20.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = SocialLinkPolicy.display(url),
+                style = MaterialTheme.typography.bodyLarge,
+                color = colors.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = network?.socialMediaName ?: stringResource(CoreUiR.string.website),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+                maxLines = 1,
+            )
+        }
+        IconButton(onClick = onOpen) {
+            Icon(
+                imageVector = Lucide.ExternalLink,
+                contentDescription = stringResource(R.string.social_preview_external),
+                tint = colors.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SupportingMessage(text: String, error: Boolean) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = SelectionDialogHorizontalPadding, vertical = 4.dp),
+    )
+}
+
+@Composable
 @SuppressLint("SetJavaScriptEnabled")
-private fun EmbeddedWebsitePreview(url: String?, retry: Int, onRetry: () -> Unit, modifier: Modifier) {
+private fun EmbeddedWebsitePreview(
+    url: String?,
+    emptyMessage: String,
+    onPageVisited: (String) -> Unit,
+    retry: Int,
+    onRetry: () -> Unit,
+    modifier: Modifier,
+) {
     var status by remember { mutableStateOf(PreviewStatus.LOADING) }
-    // Track the requested URL, not WebView.url: redirects must not restart loading on recomposition.
     var loadedRequest by remember { mutableStateOf<Pair<String?, Int>?>(null) }
+    val currentOnPageVisited by rememberUpdatedState(onPageVisited)
     LaunchedEffect(url, retry) {
         status = PreviewStatus.LOADING
-        delay(20_000)
+        delay(PREVIEW_TIMEOUT_MS)
         if (status == PreviewStatus.LOADING) status = PreviewStatus.ERROR
     }
-    Box(modifier.background(MaterialTheme.colorScheme.surface)) {
+    Box(modifier.background(MaterialTheme.colorScheme.surfaceContainerLow)) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { context ->
@@ -204,19 +293,26 @@ private fun EmbeddedWebsitePreview(url: String?, retry: Int, onRetry: () -> Unit
                     settings.allowContentAccess = false
                     settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                     settings.safeBrowsingEnabled = true
+                    settings.userAgentString = browserUserAgent(WebSettings.getDefaultUserAgent(context))
                     CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
                     webViewClient = object : WebViewClient() {
                         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
-                            if (SocialLinkPolicy.website(request.url.toString()) != null) return null
+                            if (isAllowedPreviewRequest(request.url)) return null
                             return WebResourceResponse("text/plain", "UTF-8", ByteArrayInputStream(ByteArray(0)))
                         }
                         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                            val blocked = SocialLinkPolicy.website(request.url.toString()) == null
+                            val blocked = !isAllowedPreviewRequest(request.url)
                             if (blocked && request.isForMainFrame) status = PreviewStatus.ERROR
                             return blocked
                         }
                         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
                             if (url != "about:blank") status = PreviewStatus.LOADING
+                        }
+                        override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
+                            if (url != null && url != "about:blank") currentOnPageVisited(url)
+                        }
+                        override fun onPageCommitVisible(view: WebView, url: String?) {
+                            if (url != "about:blank" && status == PreviewStatus.LOADING) status = PreviewStatus.CONTENT
                         }
                         override fun onPageFinished(view: WebView, url: String?) {
                             if (url != "about:blank" && status != PreviewStatus.ERROR) status = PreviewStatus.CONTENT
@@ -249,39 +345,58 @@ private fun EmbeddedWebsitePreview(url: String?, retry: Int, onRetry: () -> Unit
                 view.destroy()
             },
         )
-        if (url == null || status == PreviewStatus.ERROR) {
-            Column(
-                Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).padding(16.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(stringResource(if (url == null) R.string.social_preview_invalid_url else R.string.social_preview_unavailable))
-                if (url != null) TextButton(onClick = onRetry) { Text(stringResource(CoreUiR.string.social_preview_retry)) }
-            }
-        } else if (status == PreviewStatus.LOADING) {
-            CircularProgressIndicator(Modifier.align(Alignment.Center).size(40.dp))
+        when {
+            url == null -> PreviewMessage(emptyMessage, onRetry = null)
+            status == PreviewStatus.ERROR -> PreviewMessage(stringResource(R.string.social_preview_unavailable), onRetry = onRetry)
+            status == PreviewStatus.LOADING -> CircularProgressIndicator(Modifier.align(Alignment.Center).size(32.dp), strokeWidth = 3.dp)
+            else -> Unit
         }
     }
 }
+
+@Composable
+private fun PreviewMessage(text: String, onRetry: (() -> Unit)?) {
+    Column(
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerLow).padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        if (onRetry != null) {
+            TextButton(onClick = onRetry) { Text(stringResource(CoreUiR.string.social_preview_retry)) }
+        }
+    }
+}
+
+private fun isAllowedPreviewRequest(uri: Uri): Boolean =
+    uri.userInfo == null && SocialLinkPolicy.isPublicHttps(uri.scheme, uri.host, uri.port)
+
+internal fun browserUserAgent(default: String): String =
+    default.replace("; wv)", ")").replace(Regex("""Version/\S+\s"""), "")
+
+internal fun detectPlatform(query: String): Int {
+    val platform = SocialPlatforms.indexOfFirst { it != null && SocialLinkPolicy.isDomain(query, it.domain) }
+    if (platform >= 0) return platform
+    return if ("://" in query && SocialLinkPolicy.website(query) != null) SocialPlatforms.indexOf(null) else -1
+}
+
+internal fun previewTarget(network: SocialMediaType?, query: String, typedUrl: String?): String? = when {
+    network != null -> typedUrl
+    typedUrl != null -> typedUrl
+    query.isBlank() -> SocialLinkPolicy.GOOGLE_HOME
+    else -> SocialLinkPolicy.googleSearch(query)
+}
+
+internal fun browsedSelection(url: String): String? =
+    SocialLinkPolicy.website(url)?.takeUnless { SocialLinkPolicy.isSearchEngine(it) }
+
+internal fun resolveSocialLink(network: SocialMediaType?, query: String): String? =
+    if (network == null) SocialLinkPolicy.website(query) else buildSocialMediaProfile(network, query)
 
 internal fun buildSocialMediaProfile(networkType: SocialMediaType, username: String): String? =
     SocialLinkPolicy.profile(networkType.domain, username)
-
-@Composable
-private fun WebsiteButton(selected: Boolean, onClick: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    Column(
-        modifier = Modifier.semantics(mergeDescendants = true) {}.selectable(selected, role = Role.RadioButton, onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(
-            Modifier.size(50.dp).clip(CircleShape).background(colors.surfaceContainerHighest)
-                .border(if (selected) 3.dp else 0.dp, if (selected) colors.primary else colors.surfaceContainerHighest, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(Icons.Default.Public, null, tint = colors.onSurface)
-        }
-        Spacer(Modifier.height(8.dp))
-        Text(stringResource(CoreUiR.string.website), style = MaterialTheme.typography.labelMedium, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
-    }
-}

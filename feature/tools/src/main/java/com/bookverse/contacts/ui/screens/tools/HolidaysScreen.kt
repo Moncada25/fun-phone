@@ -28,8 +28,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material3.ButtonDefaults
@@ -39,7 +37,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import com.bookverse.contacts.core.ui.R as CoreUiR
@@ -58,6 +55,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.bookverse.contacts.ui.components.MonthNavigator
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -481,70 +479,17 @@ private fun MonthControls(
     onToday: () -> Unit,
     accentColor: Color,
 ) {
-    val locale = LocaleController.effectiveLocale(LocalContext.current)
-    val monthName = month.month.getDisplayName(TextStyle.FULL, locale)
-        .replaceFirstChar { it.titlecase(locale) }
-    val isCurrentMonth = month == YearMonth.now()
-
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        shape = RoundedCornerShape(24.dp),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                IconButton(onClick = onPrevious) {
-                    Icon(
-                        imageVector = Icons.Default.ChevronLeft,
-                        contentDescription = stringResource(CoreUiR.string.cd_previous_month),
-                    )
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = monthName + " " + month.year,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center,
-                    )
-                    country?.let {
-                        Text(
-                            text = pluralStringResource(
-                                R.plurals.calendar_title,
-                                holidayCount,
-                                it.name,
-                                holidayCount,
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                }
-                IconButton(onClick = onNext) {
-                    Icon(
-                        imageVector = Icons.Default.ChevronRight,
-                        contentDescription = stringResource(CoreUiR.string.cd_next_month),
-                    )
-                }
-            }
-            if (!isCurrentMonth) {
-                TextButton(
-                    onClick = onToday,
-                    colors = ButtonDefaults.textButtonColors(contentColor = accentColor),
-                ) {
-                    Text(stringResource(CoreUiR.string.today))
-                }
-            }
-        }
-    }
+    MonthNavigator(
+        month = month,
+        subtitle = country?.let {
+            pluralStringResource(R.plurals.calendar_title, holidayCount, it.name, holidayCount)
+        } ?: month.year.toString(),
+        showYearInTitle = country != null,
+        onPrevious = onPrevious,
+        onNext = onNext,
+        onToday = onToday,
+        accentColor = accentColor,
+    )
 }
 
 @Composable
