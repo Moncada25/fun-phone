@@ -18,6 +18,18 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.text.input.ImeAction
+import com.bookverse.contacts.ui.components.ButtonSheetScaffold
+import com.bookverse.contacts.ui.components.TextField
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -29,16 +41,12 @@ import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import com.bookverse.contacts.feature.tools.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.contentColorFor
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -61,7 +69,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -556,12 +563,13 @@ private fun SummaryMetric(
     label: String,
     value: String,
     modifier: Modifier = Modifier,
+    shape: Shape = MaterialTheme.shapes.medium,
 ) {
     Surface(
         modifier = modifier,
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        shape = MaterialTheme.shapes.medium,
+        shape = shape,
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
@@ -832,7 +840,6 @@ private fun PhaseGuideRow(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DayEstimateSheet(
     date: LocalDate,
@@ -841,34 +848,25 @@ private fun DayEstimateSheet(
     locale: Locale,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val phaseDetail = requireNotNull(snapshot.phases.firstOrNull { date in it.startDate..it.endDate })
     val phaseColors = menstrualPhaseColors(phase)
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
+    ButtonSheetScaffold(
+        title = stringResource(R.string.menstrual_day_detail_title),
+        subtitle = date.formatLocalized(locale),
+        onDismiss = onDismiss,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
-                text = stringResource(R.string.menstrual_day_detail_title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                text = date.formatLocalized(locale),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
             Surface(
+                modifier = Modifier.fillMaxWidth(),
                 color = phaseColors.container,
                 contentColor = phaseColors.content,
-                shape = MaterialTheme.shapes.medium,
+                shape = SheetCardShape,
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -877,7 +875,7 @@ private fun DayEstimateSheet(
                     Text(
                         text = stringResource(phase.titleRes()),
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                     )
                     Text(
                         text = stringResource(
@@ -891,24 +889,31 @@ private fun DayEstimateSheet(
             SummaryMetric(
                 label = stringResource(R.string.menstrual_next_cycle_label),
                 value = snapshot.nextCycleStart.formatLocalized(locale),
+                modifier = Modifier.fillMaxWidth(),
+                shape = SheetCardShape,
             )
             Text(
                 text = stringResource(R.string.menstrual_day_detail_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Button(
-                onClick = onDismiss,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(CoreUiR.string.close))
-            }
-            Spacer(modifier = Modifier.height(8.dp))
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+        Button(
+            onClick = onDismiss,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 52.dp),
+            shape = SheetCardShape,
+        ) {
+            Text(
+                text = stringResource(CoreUiR.string.close),
+                style = MaterialTheme.typography.titleSmall,
+            )
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CycleConfigurationSheet(
     state: MenstrualCalendarUiState,
@@ -920,28 +925,18 @@ fun CycleConfigurationSheet(
     onReset: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
+    ButtonSheetScaffold(
+        title = stringResource(R.string.menstrual_settings_title),
+        subtitle = stringResource(R.string.menstrual_calendar_form_hint),
+        onDismiss = onDismiss,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
-                text = stringResource(R.string.menstrual_settings_title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                text = stringResource(R.string.menstrual_calendar_form_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
             DateSelectorField(
                 label = stringResource(R.string.menstrual_start_date_label),
                 selectedDate = state.selectedStartDate,
@@ -952,38 +947,57 @@ fun CycleConfigurationSheet(
                 label = stringResource(R.string.menstrual_cycle_length_label),
                 value = state.cycleLengthInput,
                 onValueChange = onCycleChange,
-                placeholder = DEFAULT_CYCLE_LENGTH.toString(),
                 errorMessage = state.cycleLengthError?.messageRes,
+                imeAction = ImeAction.Next,
             )
             NumberInputField(
                 label = stringResource(R.string.menstrual_luteal_length_label),
                 value = state.lutealLengthInput,
                 onValueChange = onLutealChange,
-                placeholder = DEFAULT_LUTEAL_LENGTH.toString(),
                 errorMessage = state.lutealLengthError?.messageRes,
+                imeAction = ImeAction.Done,
             )
-            Button(
-                onClick = onSave,
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = contentColorFor(MaterialTheme.colorScheme.primary),
-                ),
-            ) {
-                Text(stringResource(R.string.menstrual_save_button))
-            }
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             if (isConfigured) {
                 TextButton(
                     onClick = onReset,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 52.dp),
+                    shape = SheetCardShape,
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error,
+                    ),
                 ) {
                     Text(
                         text = stringResource(R.string.menstrual_reset_action),
-                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.titleSmall,
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(8.dp))
+            Button(
+                onClick = onSave,
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 52.dp),
+                shape = SheetCardShape,
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.menstrual_save_button),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+            }
         }
     }
 }
@@ -1007,48 +1021,54 @@ private fun DateSelectorField(
         MaterialTheme.colorScheme.onSurface
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-        )
         Surface(
             color = containerColor,
             contentColor = contentColor,
-            shape = MaterialTheme.shapes.medium,
+            shape = SheetCardShape,
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(MaterialTheme.shapes.medium)
-                .clickable(onClick = onClick),
+                .clip(SheetCardShape)
+                .clickable(role = Role.Button, onClick = onClick),
         ) {
             Row(
-                modifier = Modifier.padding(16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(modifier = Modifier.weight(1f)) {
+                Icon(
+                    imageVector = Icons.Default.CalendarMonth,
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp),
+                )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = contentColor.copy(alpha = 0.75f),
+                    )
                     Text(
                         text = selectedDate?.formatLocalized()
                             ?: stringResource(R.string.menstrual_start_date_placeholder),
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Medium,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
                     )
                     Text(
                         text = stringResource(R.string.menstrual_start_date_hint),
                         style = MaterialTheme.typography.bodySmall,
+                        color = contentColor.copy(alpha = 0.75f),
                     )
                 }
                 Icon(
-                    imageVector = Icons.Default.CalendarMonth,
-                    contentDescription = label,
+                    imageVector = Icons.Default.ChevronRight,
+                    contentDescription = null,
                 )
             }
         }
         errorMessage?.let { messageRes ->
-            Text(
-                text = stringResource(messageRes),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-            )
+            FieldErrorText(messageRes)
         }
     }
 }
@@ -1058,30 +1078,38 @@ private fun NumberInputField(
     label: String,
     value: String,
     onValueChange: (String) -> Unit,
-    placeholder: String,
     errorMessage: Int?,
+    imeAction: ImeAction,
 ) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = Modifier.fillMaxWidth(),
-        label = { Text(label) },
-        isError = errorMessage != null,
-        textStyle = MaterialTheme.typography.bodyLarge,
-        placeholder = { Text(placeholder) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        supportingText = errorMessage?.let { messageRes ->
-            {
-                Text(
-                    text = stringResource(messageRes),
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-        },
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        TextField(
+            value = value,
+            onValueChange = onValueChange,
+            label = label,
+            imeAction = imeAction,
+            keyboardType = KeyboardType.Number,
+            modifier = Modifier.fillMaxWidth(),
+            isError = errorMessage != null,
+        )
+        errorMessage?.let { messageRes ->
+            FieldErrorText(messageRes)
+        }
+    }
+}
+
+@Composable
+private fun FieldErrorText(messageRes: Int) {
+    Text(
+        text = stringResource(messageRes),
+        modifier = Modifier
+            .padding(horizontal = 4.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.error,
     )
 }
+
+private val SheetCardShape = RoundedCornerShape(16.dp)
 
 private fun MenstrualPhaseType.titleRes(): Int = when (this) {
     MenstrualPhaseType.MENSTRUATION -> R.string.menstrual_phase_menstruation

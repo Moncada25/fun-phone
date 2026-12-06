@@ -2,89 +2,58 @@ package com.bookverse.contacts.ui.screens.notes
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.selection.TextSelectionColors
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.contentColorFor
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.data.notes.ChecklistItem
 import com.bookverse.contacts.feature.notes.R
-import com.bookverse.contacts.ui.theme.AccentBarStyle
+import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ChecklistItemEditSheet(
     item: ChecklistItem,
-    accentColor: Color,
-    accentBarStyle: AccentBarStyle,
     onTextChange: (String) -> Unit,
     onToggleChecked: () -> Unit,
     onCopy: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
-    val colorScheme = MaterialTheme.colorScheme
-    val isRetro = accentBarStyle == AccentBarStyle.RETRO
-    val accentContentColor = contentColorFor(accentColor)
-    val headerColor = if (isRetro) accentColor else accentColor.copy(alpha = 0.12f)
-    val headerContentColor = if (isRetro) accentContentColor else colorScheme.onSurface
-    val actionColor = if (isRetro) accentColor else accentColor.copy(alpha = 0.16f)
-    val actionContentColor = if (isRetro) accentContentColor else accentColor
-    val actionShape = if (isRetro) RoundedCornerShape(999.dp) else RoundedCornerShape(16.dp)
+    val actionShape = RoundedCornerShape(16.dp)
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = colorScheme.surface,
+    ButtonSheetScaffold(
+        title = stringResource(R.string.edit_checklist_item),
+        onDismiss = onDismiss,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .imePadding()
-                .padding(horizontal = 24.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
         ) {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = headerColor,
-                contentColor = headerContentColor,
-                shape = RoundedCornerShape(18.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.edit_checklist_item),
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                    style = MaterialTheme.typography.titleLarge,
-                )
-            }
-
             OutlinedTextField(
                 value = item.text,
                 onValueChange = onTextChange,
@@ -95,48 +64,47 @@ internal fun ChecklistItemEditSheet(
                 textStyle = MaterialTheme.typography.bodyLarge,
                 minLines = 5,
                 maxLines = 10,
+                shape = RoundedCornerShape(12.dp),
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.Sentences,
                 ),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = accentColor,
-                    focusedLabelColor = accentColor,
-                    cursorColor = accentColor,
-                    selectionColors = TextSelectionColors(
-                        handleColor = accentColor,
-                        backgroundColor = accentColor.copy(alpha = 0.4f),
-                    ),
-                ),
             )
-
-            Button(
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            FilledTonalButton(
                 onClick = onCopy,
                 enabled = item.text.isNotEmpty(),
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = colorScheme.surface,
-                    contentColor = colorScheme.onSurface,
-                    disabledContainerColor = colorScheme.surface.copy(alpha = 0.5f),
-                    disabledContentColor = colorScheme.onSurface.copy(alpha = 0.5f),
-                ),
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 52.dp),
                 shape = actionShape,
+                colors = ButtonDefaults.filledTonalButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
             ) {
                 Icon(
                     imageVector = Icons.Default.ContentCopy,
-                    contentDescription = stringResource(R.string.checklist_copy_item),
+                    contentDescription = null,
                     modifier = Modifier.size(20.dp),
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(R.string.checklist_copy_item))
+                Text(
+                    text = stringResource(R.string.checklist_copy_item),
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
-
             Button(
                 onClick = onToggleChecked,
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = actionColor,
-                    contentColor = actionContentColor,
-                ),
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 52.dp),
                 shape = actionShape,
             ) {
                 Icon(
@@ -157,10 +125,11 @@ internal fun ChecklistItemEditSheet(
                             R.string.checklist_mark_complete
                         },
                     ),
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
-
-            Spacer(modifier = Modifier.height(8.dp))
         }
     }
 }

@@ -111,7 +111,6 @@ fun ChecklistScreen(
     val backgroundColor = MaterialTheme.colorScheme.background
     val textColor = MaterialTheme.colorScheme.onBackground
     val accentColor = MaterialTheme.colorScheme.primary
-    val accentBarStyle by appSettingsViewModel.accentBarStyle.collectAsStateWithLifecycle()
     val vibrationDuration by appSettingsViewModel.vibrationDuration.collectAsStateWithLifecycle()
     val vibrationPattern by appSettingsViewModel.vibrationPattern.collectAsStateWithLifecycle()
 
@@ -660,8 +659,6 @@ fun ChecklistScreen(
             val itemContentLabel = stringResource(R.string.checklist_item_content)
             ChecklistItemEditSheet(
                 item = editingItem,
-                accentColor = accentColor,
-                accentBarStyle = accentBarStyle,
                 onTextChange = { newText ->
                     checklistState[itemIndex] = checklistState[itemIndex].copy(text = newText)
                 },
