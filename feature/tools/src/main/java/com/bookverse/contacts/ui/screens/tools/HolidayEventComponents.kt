@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -20,12 +19,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Event
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,13 +33,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.data.model.CalendarAttendee
 import com.bookverse.contacts.data.model.CalendarEvent
 import com.bookverse.contacts.feature.tools.R
 import com.bookverse.contacts.settings.LocaleController
+import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.ContactAvatarText
 import com.bookverse.contacts.utils.contactAvatarLabel
 
@@ -64,7 +61,6 @@ fun HtmlText(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EventDetailBottomSheet(
     event: CalendarEvent,
@@ -72,67 +68,62 @@ fun EventDetailBottomSheet(
     accentColor: Color,
 ) {
     val locale = LocaleController.effectiveLocale(LocalContext.current)
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
-        modifier = Modifier.fillMaxWidth(),
+    ButtonSheetScaffold(
+        title = event.title,
+        onDismiss = onDismiss,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxHeight(0.75f)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 24.dp),
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
         ) {
-            Icon(
-                imageVector = Icons.Default.Event,
-                contentDescription = stringResource(R.string.holidays_event_icon),
-                tint = accentColor,
-                modifier = Modifier
-                    .size(40.dp)
-                    .align(Alignment.CenterHorizontally),
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = event.title,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
+            Surface(
                 modifier = Modifier.fillMaxWidth(),
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(
-                    R.string.holiday_event_start,
-                    if (event.allDay) {
-                        HolidayDateFormatter.eventDate(event.startDate, true, locale)
-                    } else {
-                        HolidayDateFormatter.eventDateTime(event.startDate, locale)
-                    },
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = stringResource(
-                    R.string.holiday_event_end,
-                    if (event.allDay) {
-                        HolidayDateFormatter.eventDate(event.endDate - 1L, true, locale)
-                    } else {
-                        HolidayDateFormatter.eventDateTime(event.endDate, locale)
-                    },
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Event,
+                        contentDescription = stringResource(R.string.holidays_event_icon),
+                        modifier = Modifier.size(24.dp),
+                    )
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(
+                            text = stringResource(
+                                R.string.holiday_event_start,
+                                if (event.allDay) {
+                                    HolidayDateFormatter.eventDate(event.startDate, true, locale)
+                                } else {
+                                    HolidayDateFormatter.eventDateTime(event.startDate, locale)
+                                },
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Text(
+                            text = stringResource(
+                                R.string.holiday_event_end,
+                                if (event.allDay) {
+                                    HolidayDateFormatter.eventDate(event.endDate - 1L, true, locale)
+                                } else {
+                                    HolidayDateFormatter.eventDateTime(event.endDate, locale)
+                                },
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
+            }
 
             if (event.description?.isNotBlank() == true) {
                 Spacer(modifier = Modifier.height(12.dp))
@@ -224,8 +215,8 @@ private fun AttendeeRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.2f))
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

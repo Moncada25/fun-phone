@@ -38,12 +38,11 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -83,6 +82,7 @@ import com.bookverse.contacts.data.notes.Note
 import com.bookverse.contacts.data.notes.ReminderData
 import com.bookverse.contacts.settings.Country
 import com.bookverse.contacts.settings.LocaleController
+import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.CountrySelectDialog
 import com.bookverse.contacts.ui.components.MessageDialog
 import com.bookverse.contacts.ui.components.SecondaryTopBar
@@ -790,7 +790,6 @@ private fun AgendaPanel(
     selectedHoliday?.let { holiday ->
         HolidayDetailSheet(
             holiday = holiday,
-            accentColor = accentColor,
             onDismiss = { selectedHoliday = null },
         )
     }
@@ -939,63 +938,50 @@ private fun AgendaEventRow(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HolidayDetailSheet(
     holiday: PublicHoliday,
-    accentColor: Color,
     onDismiss: () -> Unit,
 ) {
     val locale = LocaleController.effectiveLocale(LocalContext.current)
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.surface,
+    ButtonSheetScaffold(
+        title = holiday.localName,
+        subtitle = holiday.name.takeIf { it != holiday.localName },
+        onDismiss = onDismiss,
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            contentColor = MaterialTheme.colorScheme.onSurface,
         ) {
-            Icon(
-                imageVector = Icons.Default.Public,
-                contentDescription = null,
-                tint = accentColor,
-                modifier = Modifier.size(40.dp),
-            )
-            Text(
-                text = holiday.localName,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-            )
-            if (holiday.name != holiday.localName) {
-                Text(
-                    text = holiday.name,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontStyle = FontStyle.Italic,
-                    textAlign = TextAlign.Center,
+            Row(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Public,
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp),
                 )
-            }
-            Text(
-                text = HolidayDateFormatter.holiday(holiday.date, locale),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            if (holiday.global) {
-                Text(
-                    text = stringResource(R.string.national_holiday),
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(accentColor.copy(alpha = 0.16f))
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = accentColor,
-                )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = HolidayDateFormatter.holiday(holiday.date, locale),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    if (holiday.global) {
+                        Text(
+                            text = stringResource(R.string.national_holiday),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
             }
         }
     }

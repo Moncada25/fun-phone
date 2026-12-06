@@ -5,7 +5,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasSetTextAction
@@ -17,7 +16,6 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.test.platform.app.InstrumentationRegistry
 import com.bookverse.contacts.data.notes.ChecklistItem
 import com.bookverse.contacts.feature.notes.R
-import com.bookverse.contacts.ui.theme.AccentBarStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -102,8 +100,6 @@ class ChecklistItemEditSheetTest {
                 var item by remember { mutableStateOf(initialItem) }
                 ChecklistItemEditSheet(
                     item = item,
-                    accentColor = Color(0xFF6750A4),
-                    accentBarStyle = AccentBarStyle.MINIMAL,
                     onTextChange = { text ->
                         item = item.copy(text = text)
                         onTextChange(text)

@@ -33,4 +33,5 @@
     <string name="dialer_matched_contact_description">Gespeicherter Kontakt: %1$s</string>
     <string name="collapse_keypad">Tastenfeld einklappen</string>
     <string name="expand_keypad">Tastenfeld ausklappen</string>
+    <string name="history_open_contact">Kontakt öffnen</string>
 </resources>

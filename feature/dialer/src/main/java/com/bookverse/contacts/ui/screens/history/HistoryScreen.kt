@@ -14,7 +14,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
@@ -25,6 +24,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -33,6 +33,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.CallMade
 import androidx.compose.material.icons.automirrored.filled.CallMissed
@@ -47,6 +48,7 @@ import androidx.compose.material.icons.filled.DeviceUnknown
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.HideSource
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.Whatsapp
 import androidx.compose.material3.CircularProgressIndicator
@@ -55,13 +57,11 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -94,6 +94,7 @@ import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.model.RecentType
 import com.bookverse.contacts.data.model.historyKey
 import com.bookverse.contacts.ui.components.AppSnackbarHost
+import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.ConfirmDialog
 import com.bookverse.contacts.ui.components.FastScroller
 import com.bookverse.contacts.ui.components.FloatingIconPill
@@ -265,7 +266,6 @@ fun HistoryScreen(
     var showPhoneSelectionDialog by remember { mutableStateOf(false) }
     var phoneAction by remember { mutableStateOf<(String) -> Unit>({}) }
 
-    val sheetState = rememberModalBottomSheetState()
     var showBottomSheet by remember { mutableStateOf(false) }
     var selectedContactId by remember { mutableStateOf("") }
     var selectedPhoneNumber by remember { mutableStateOf("") }
@@ -831,199 +831,148 @@ fun HistoryScreen(
         }
     }
     if (showBottomSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { showBottomSheet = false },
-            sheetState = sheetState,
-            containerColor = MaterialTheme.colorScheme.surface
+        val contact = contactOperations.firstOrNull()?.contact
+        val primaryNumber = contact?.phones?.firstOrNull()?.number
+        ButtonSheetScaffold(
+            title = contact?.name.orEmpty(),
+            subtitle = primaryNumber?.takeIf { it != contact?.name },
+            onDismiss = { showBottomSheet = false },
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-            ) {
-                val contact = contactOperations.firstOrNull()?.contact
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(0.5f), horizontalAlignment = Alignment.End) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (contact != null && onContactClick != null) {
-                                Text(
-                                    text = contact.name,
-                                    fontSize = 20.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = accentColor,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier
-                                        .weight(0.8f)
-                                        .clickable {
-                                            if (contact.id.isNotEmpty()) {
-                                                onContactClick(contact); showBottomSheet = false
-                                            }
-                                        })
-                            } else {
-                                Text(
-                                    text = contact?.name ?: "",
-                                    fontSize = 20.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = textColor,
-                                    modifier = Modifier.weight(1f)
+            if (contact != null) {
+                val normalizedNumbers =
+                    contact.phones.mapNotNull {
+                        normalizeRecentPhoneNumber(it.number)
+                    }.toSet()
+                val blockKey = contact.id.takeIf { it.isNotBlank() }
+                    ?: normalizedNumbers.firstOrNull()?.let {
+                        recentDigitsOnly(it) ?: it
+                    }
+                val overrideState = blockKey?.let { optimisticBlockStates[it] }
+                val contactFromState = if (contact.id.isNotBlank()) {
+                    contacts.find { it.id == contact.id }
+                } else {
+                    null
+                }
+                val contactBlockedFromData =
+                    (contactFromState?.isBlocked ?: contact.isBlocked) ||
+                        (normalizedNumbers.isNotEmpty() && blockedNumbers.any { info ->
+                            val candidate = info.normalizedNumber ?: info.displayNumber
+                            normalizedNumbers.any { num ->
+                                recentNumbersMatch(
+                                    num,
+                                    candidate,
                                 )
                             }
-                        }
-                    }
-                    if (contact != null) {
-                        val normalizedNumbers =
-                            contact.phones.mapNotNull {
-                                normalizeRecentPhoneNumber(it.number)
-                            }.toSet()
-                        val blockKey = contact.id.takeIf { it.isNotBlank() }
-                            ?: normalizedNumbers.firstOrNull()?.let {
-                                recentDigitsOnly(it) ?: it
-                            }
-                        val overrideState = blockKey?.let { optimisticBlockStates[it] }
-                        val contactFromState = if (contact.id.isNotBlank()) {
-                            contacts.find { it.id == contact.id }
-                        } else {
-                            null
-                        }
-                        val contactBlockedFromData =
-                            (contactFromState?.isBlocked ?: contact.isBlocked) ||
-                                    (normalizedNumbers.isNotEmpty() && blockedNumbers.any { info ->
-                                        val candidate = info.normalizedNumber ?: info.displayNumber
-                                        normalizedNumbers.any { num ->
-                                            recentNumbersMatch(
-                                                num,
-                                                candidate
-                                            )
-                                        }
-                                    })
-                        val contactIsBlocked = overrideState ?: contactBlockedFromData
-                        val blockTint =
-                            if (contactIsBlocked) MaterialTheme.colorScheme.error else accentColor
+                        })
+                val contactIsBlocked = overrideState ?: contactBlockedFromData
 
-                        Column(
-                            modifier = Modifier.weight(0.5f),
-                            horizontalAlignment = Alignment.End
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                IconButton(
-                                    onClick = {
-                                        if (!contact.phones.getOrNull(1)?.number.isNullOrBlank()) {
-                                            phoneAction = { phoneNumber ->
-                                                callHistory.addRecentOperation(
-                                                    contact = contact,
-                                                    type = RecentType.WHATSAPP_OPEN,
-                                                    target = phoneNumber
-                                                )
-                                                phoneActions.openWhatsApp(context, phoneNumber)
-                                            }
-                                            recentContact = contact
-                                            showPhoneSelectionDialog = true
-                                        } else {
-                                            callHistory.addRecentOperation(
-                                                contact = contact,
-                                                type = RecentType.WHATSAPP_OPEN,
-                                                target = contact.phones.first().number
-                                            ); phoneActions.openWhatsApp(
-                                                context,
-                                                contact.phones.first().number
-                                            )
-                                        }
-                                    },
-                                    modifier = Modifier.size(40.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Whatsapp,
-                                        contentDescription = stringResource(CoreUiR.string.whatsapp_action),
-                                        tint = accentColor,
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                }
-                                IconButton(
-                                    onClick = {
-                                        if (contactIsBlocked) {
-                                            blockKey?.let { optimisticBlockStates[it] = false }
-                                            if (contact.id.isNotBlank()) {
-                                                callHistory.unblockContact(contact)
-                                            } else {
-                                                val primaryNumber =
-                                                    contact.phones.firstOrNull()?.number
-                                                val normalized =
-                                                    normalizeRecentPhoneNumber(primaryNumber)
-                                                if (normalized != null) {
-                                                    callHistory.unblockNumber(normalized)
-                                                } else {
-                                                    snackbar.show(
-                                                        message = resources.getString(CoreUiR.string.contact_block_no_numbers),
-                                                        type = SnackbarType.Warning
-                                                    )
-                                                }
-                                            }
-                                        } else {
-                                            blockKey?.let { optimisticBlockStates[it] = true }
-                                            callHistory.blockContact(contact)
-                                        }
-                                        showBottomSheet = false
-                                    },
-                                    modifier = Modifier.size(40.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Block,
-                                        contentDescription = if (contactIsBlocked) {
-                                            stringResource(CoreUiR.string.contact_unblock_action)
-                                        } else {
-                                            stringResource(CoreUiR.string.contact_block_action)
-                                        },
-                                        tint = blockTint,
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                }
-                                IconButton(
-                                    onClick = {
-                                        contactToDeleteRecents = contact
-                                        showDeleteContactRecentsConfirm = true
-                                    },
-                                    modifier = Modifier.size(40.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Delete,
-                                        contentDescription = stringResource(CoreUiR.string.delete),
-                                        tint = MaterialTheme.colorScheme.error,
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(400.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    items(contactOperations, key = { it.historyKey }) { op ->
-                        HistoryItem(
-                            operation = op,
-                            textColor = textColor,
-                            secondaryTextColor = secondaryTextColor,
-                            onEditBeforeDial = {
-                                onDialerPhoneNumberChange(it)
-                                onOpenSecondary(SecondaryScreen.DIALER)
+                    if (onContactClick != null && contact.id.isNotEmpty()) {
+                        HistoryDetailAction(
+                            icon = Icons.Default.Person,
+                            label = stringResource(R.string.history_open_contact),
+                            onClick = {
+                                onContactClick(contact)
                                 showBottomSheet = false
-                            }
+                            },
+                            modifier = Modifier.weight(1f),
                         )
                     }
+                    HistoryDetailAction(
+                        icon = Icons.Default.Whatsapp,
+                        label = stringResource(CoreUiR.string.whatsapp_action),
+                        onClick = {
+                            if (!contact.phones.getOrNull(1)?.number.isNullOrBlank()) {
+                                phoneAction = { phoneNumber ->
+                                    callHistory.addRecentOperation(
+                                        contact = contact,
+                                        type = RecentType.WHATSAPP_OPEN,
+                                        target = phoneNumber,
+                                    )
+                                    phoneActions.openWhatsApp(context, phoneNumber)
+                                }
+                                recentContact = contact
+                                showPhoneSelectionDialog = true
+                            } else {
+                                callHistory.addRecentOperation(
+                                    contact = contact,
+                                    type = RecentType.WHATSAPP_OPEN,
+                                    target = contact.phones.first().number,
+                                )
+                                phoneActions.openWhatsApp(
+                                    context,
+                                    contact.phones.first().number,
+                                )
+                            }
+                        },
+                        modifier = Modifier.weight(1f),
+                    )
+                    HistoryDetailAction(
+                        icon = Icons.Default.Block,
+                        label = if (contactIsBlocked) {
+                            stringResource(CoreUiR.string.contact_unblock_action)
+                        } else {
+                            stringResource(CoreUiR.string.contact_block_action)
+                        },
+                        onClick = {
+                            if (contactIsBlocked) {
+                                blockKey?.let { optimisticBlockStates[it] = false }
+                                if (contact.id.isNotBlank()) {
+                                    callHistory.unblockContact(contact)
+                                } else {
+                                    val normalized =
+                                        normalizeRecentPhoneNumber(primaryNumber)
+                                    if (normalized != null) {
+                                        callHistory.unblockNumber(normalized)
+                                    } else {
+                                        snackbar.show(
+                                            message = resources.getString(CoreUiR.string.contact_block_no_numbers),
+                                            type = SnackbarType.Warning,
+                                        )
+                                    }
+                                }
+                            } else {
+                                blockKey?.let { optimisticBlockStates[it] = true }
+                                callHistory.blockContact(contact)
+                            }
+                            showBottomSheet = false
+                        },
+                        modifier = Modifier.weight(1f),
+                        destructive = !contactIsBlocked,
+                    )
+                    HistoryDetailAction(
+                        icon = Icons.Default.Delete,
+                        label = stringResource(CoreUiR.string.delete),
+                        onClick = {
+                            contactToDeleteRecents = contact
+                            showDeleteContactRecentsConfirm = true
+                        },
+                        modifier = Modifier.weight(1f),
+                        destructive = true,
+                    )
                 }
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false),
+            ) {
+                items(contactOperations, key = { it.historyKey }) { op ->
+                    HistoryItem(
+                        operation = op,
+                        textColor = textColor,
+                        secondaryTextColor = secondaryTextColor,
+                        onEditBeforeDial = {
+                            onDialerPhoneNumberChange(it)
+                            onOpenSecondary(SecondaryScreen.DIALER)
+                            showBottomSheet = false
+                        },
+                    )
+                }
             }
         }
     }
@@ -1059,5 +1008,46 @@ fun HistoryScreen(
             accentColor = accentColor,
             onDismiss = { showTypeCountsSheet = false },
         )
+    }
+}
+
+@Composable
+private fun HistoryDetailAction(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    destructive: Boolean = false,
+) {
+    val contentColor = if (destructive) {
+        MaterialTheme.colorScheme.error
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    Surface(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 72.dp),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        contentColor = contentColor,
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }

@@ -33,4 +33,5 @@
     <string name="dialer_matched_contact_description">Contact enregistré : %1$s</string>
     <string name="collapse_keypad">Replier le clavier</string>
     <string name="expand_keypad">Déployer le clavier</string>
+    <string name="history_open_contact">Ouvrir le contact</string>
 </resources>
