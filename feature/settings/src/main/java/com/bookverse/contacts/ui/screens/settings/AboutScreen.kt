@@ -2,7 +2,6 @@ package com.bookverse.contacts.ui.screens.settings
 
 import android.content.Intent
 import androidx.activity.compose.BackHandler
-import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -53,7 +52,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -94,6 +95,7 @@ import com.composables.icons.lucide.History
 import com.composables.icons.lucide.Import
 import com.composables.icons.lucide.LayoutGrid
 import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Mail
 import com.composables.icons.lucide.Merge
 import com.composables.icons.lucide.Palette
 import com.composables.icons.lucide.PhoneCall
@@ -115,6 +117,7 @@ import nl.dionsegijn.konfetti.core.Position
 import nl.dionsegijn.konfetti.core.Rotation
 import nl.dionsegijn.konfetti.core.emitter.Emitter
 import nl.dionsegijn.konfetti.core.models.Size
+import java.time.Year
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -128,7 +131,7 @@ private object AboutLinks {
     const val PLAY_STORE = "https://play.google.com/store/apps/details?id=com.bookverse.contacts"
     const val GITHUB_SPONSORS = "https://github.com/sponsors/Moncada25"
     const val DEVELOPER_GITHUB = "https://github.com/Moncada25"
-    const val DEVELOPER_LINKEDIN = "https://www.linkedin.com/in/santiagomoncadavelez/"
+    const val DEVELOPER_EMAIL = "mailto:santiago.moncada.dev@gmail.com?subject=Fun%20Phone"
 }
 
 
@@ -394,7 +397,7 @@ fun AboutScreen(
                     ) {
                         AboutDeveloperCard(
                             onGithubClick = { open(AboutLinks.DEVELOPER_GITHUB) },
-                            onLinkedInClick = { open(AboutLinks.DEVELOPER_LINKEDIN) },
+                            onEmailClick = { open(AboutLinks.DEVELOPER_EMAIL) },
                         )
                     }
                 }
@@ -722,7 +725,7 @@ private fun AboutLinkRow(item: AboutLinkItem) {
 @Composable
 private fun AboutDeveloperCard(
     onGithubClick: () -> Unit,
-    onLinkedInClick: () -> Unit,
+    onEmailClick: () -> Unit,
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val name = stringResource(R.string.about_developer_name)
@@ -776,16 +779,16 @@ private fun AboutDeveloperCard(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 AboutSocialButton(
                     label = SocialMediaType.GITHUB.socialMediaName,
-                    iconRes = SocialMediaType.GITHUB.icon,
+                    icon = painterResource(id = SocialMediaType.GITHUB.icon),
                     iconTint = colorScheme.onSurface,
                     onClick = onGithubClick,
                     modifier = Modifier.weight(1f),
                 )
                 AboutSocialButton(
-                    label = SocialMediaType.LINKEDIN.socialMediaName,
-                    iconRes = SocialMediaType.LINKEDIN.icon,
-                    iconTint = SocialMediaType.LINKEDIN.color,
-                    onClick = onLinkedInClick,
+                    label = stringResource(R.string.about_developer_email),
+                    icon = rememberVectorPainter(Lucide.Mail),
+                    iconTint = colorScheme.onSurface,
+                    onClick = onEmailClick,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -796,7 +799,7 @@ private fun AboutDeveloperCard(
 @Composable
 private fun AboutSocialButton(
     label: String,
-    @DrawableRes iconRes: Int,
+    icon: Painter,
     iconTint: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -808,7 +811,7 @@ private fun AboutSocialButton(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Icon(
-            painter = painterResource(id = iconRes),
+            painter = icon,
             contentDescription = null,
             tint = iconTint,
             modifier = Modifier.size(18.dp),
@@ -846,21 +849,16 @@ private fun AboutFooter() {
                 modifier = Modifier.size(16.dp),
             )
             Text(
-                text = stringResource(R.string.about_footer_title),
-                style = MaterialTheme.typography.titleSmall,
+                text = stringResource(R.string.about_footer_message),
+                style = MaterialTheme.typography.bodyMedium,
                 color = colorScheme.onSurface,
+                textAlign = TextAlign.Center,
             )
         }
         Text(
-            text = stringResource(R.string.about_footer_message),
-            style = MaterialTheme.typography.bodySmall,
-            color = colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        Text(
             text = stringResource(
                 R.string.about_footer_legal,
-                stringResource(R.string.about_copyright),
+                stringResource(R.string.about_copyright, Year.now().value),
                 stringResource(R.string.about_license_short),
             ),
             style = MaterialTheme.typography.labelMedium,

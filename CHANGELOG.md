@@ -16,6 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   shows the address and opens it in the browser, and an empty state until something is typed. A
   pasted link switches to its platform. Website opens Google so you can search there, and the page
   you open from the results can be added directly.
+- About shows GitHub and Email for the developer instead of LinkedIn, explains that the app is
+  published as Bookverse, and closes with a single thank-you line. The copyright year now follows
+  the current year.
+- Store screenshots are refreshed in all five languages to show the current screens. The notes
+  screenshot shows a Canvas note.
 
 ### Fixed
 - The website preview no longer blanks pages whose resource URLs the strict URL parser rejected:
@@ -76,6 +81,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   set up with enrolled biometrics.
 - Voice Tools mode and the Expenses tabs, transaction type, search filter and category type
   selectors share one style: each option shows an icon and its label, without the check mark.
+- The READMEs show the Origin Tech featured badge. No user-visible change.
+- The agent harness turns its conventions into deterministic checks: custom ktlint rules with a
+  baseline, Claude Code guard hooks and versioned agent skills. No user-visible change.
 
 ### Security
 - Files created when sharing a single password are removed from the app cache on the next share or
@@ -233,6 +241,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The games scoreboard shows the favorite game instead of the best streak, which did not say which
   game it belonged to.
 - Every more options button gives haptic feedback.
+- The README media is refreshed and the README documents the module layout. No user-visible
+  change.
 - The Google Play short and full descriptions are rewritten in all five languages to list the
   current features, with the privacy disclosures in one closing paragraph.
 - Pull request checks run only for the Gradle modules a change affects, and CI now runs the unit
