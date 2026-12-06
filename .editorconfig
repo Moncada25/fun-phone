@@ -174,9 +174,6 @@ ktlint_funphone_no-code-comments = disabled
 [feature/contacts/src/main/java/com/bookverse/contacts/ui/components/InCallBackgroundPreview.kt]
 ktlint_funphone_no-code-comments = disabled
 
-[feature/contacts/src/main/java/com/bookverse/contacts/ui/screens/contacts/SocialMediaSearchDialog.kt]
-ktlint_funphone_no-code-comments = disabled
-
 [feature/contacts/src/main/java/com/bookverse/contacts/utils/JsonUtils.kt]
 ktlint_funphone_no-code-comments = disabled
 
