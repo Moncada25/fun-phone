@@ -21,8 +21,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -30,7 +28,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -51,6 +48,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.bookverse.contacts.ui.components.MonthNavigator
+import com.bookverse.contacts.ui.components.PeriodNavigatorStyle
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
@@ -614,14 +613,6 @@ fun CycleCalendarCard(
             firstDayOfWeek.plus(offset.toLong())
         }
     }
-    val monthLabel = remember(displayedMonth, locale) {
-        displayedMonth.month.getDisplayName(TextStyle.FULL, locale)
-            .replaceFirstChar { character ->
-                if (character.isLowerCase()) character.titlecase(locale) else character.toString()
-            }
-            .plus(" ${displayedMonth.year}")
-    }
-
     ElevatedCard(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -638,41 +629,18 @@ fun CycleCalendarCard(
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconButton(onClick = onPreviousMonth) {
-                    Icon(
-                        imageVector = Icons.Default.ChevronLeft,
-                        contentDescription = stringResource(R.string.menstrual_calendar_previous_month),
-                    )
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = monthLabel,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        textAlign = TextAlign.Center,
-                    )
-                    TextButton(
-                        onClick = onToday,
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                            horizontal = 8.dp,
-                            vertical = 0.dp,
-                        ),
-                    ) {
-                        Text(stringResource(R.string.menstrual_calendar_today))
-                    }
-                }
-                IconButton(onClick = onNextMonth) {
-                    Icon(
-                        imageVector = Icons.Default.ChevronRight,
-                        contentDescription = stringResource(R.string.menstrual_calendar_next_month),
-                    )
-                }
-            }
+            MonthNavigator(
+                month = displayedMonth,
+                showYearInTitle = false,
+                onPrevious = onPreviousMonth,
+                onNext = onNextMonth,
+                isCurrentMonth = displayedMonth == YearMonth.from(today),
+                onToday = onToday,
+                style = PeriodNavigatorStyle.Embedded,
+                previousContentDescription = stringResource(R.string.menstrual_calendar_previous_month),
+                nextContentDescription = stringResource(R.string.menstrual_calendar_next_month),
+                todayLabel = stringResource(R.string.menstrual_calendar_today),
+            )
             Row(modifier = Modifier.fillMaxWidth()) {
                 weekDays.forEach { dayOfWeek ->
                     Text(

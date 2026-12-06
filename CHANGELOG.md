@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The expense month and year selectors, the holidays calendar and the menstrual calendar share one
+  period navigator. The month or year slides in the direction you move, you can swipe the selector
+  to change it, a "Today" chip returns to the current period, and TalkBack announces each change.
+
 ## [3.21.10] - 2026-12-05
 
 ### Added

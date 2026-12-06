@@ -3,14 +3,12 @@ package com.bookverse.contacts.ui.screens.expenses
 import com.bookverse.contacts.ui.utils.rememberHapticClick
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -19,8 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.rounded.ChevronLeft
-import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -41,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.bookverse.contacts.feature.expenses.R
@@ -64,164 +59,8 @@ import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Repeat
 import com.composables.icons.lucide.TrendingDown
 import com.composables.icons.lucide.TrendingUp
-import java.time.YearMonth
-import java.time.format.TextStyle
 import androidx.core.graphics.toColorInt
 import com.bookverse.contacts.core.ui.R as CoreUiR
-
-@Composable
-fun ExpenseMonthSelector(
-    month: YearMonth,
-    accentColor: Color,
-    onPrev: () -> Unit,
-    onNext: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val textColor = MaterialTheme.colorScheme.onSurface
-    val locale = LocaleController.effectiveLocale(LocalContext.current)
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surface,
-        contentColor = textColor,
-        shadowElevation = 2.dp,
-        border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
-        )
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(6.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            MonthNavigationButton(
-                icon = Icons.Rounded.ChevronLeft,
-                contentDescription = stringResource(CoreUiR.string.cd_previous_month),
-                onClick = onPrev,
-                accentColor = accentColor
-            )
-            Column(
-                modifier = Modifier.weight(1f),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                Text(
-                    text = month.month.getDisplayName(TextStyle.FULL, locale)
-                        .replaceFirstChar {
-                            if (it.isLowerCase()) it.titlecase(locale) else it.toString()
-                        },
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = textColor,
-                    textAlign = TextAlign.Center
-                )
-                Text(
-                    text = month.year.toString(),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = textColor.copy(alpha = 0.7f)
-                )
-            }
-            MonthNavigationButton(
-                icon = Icons.Rounded.ChevronRight,
-                contentDescription = stringResource(CoreUiR.string.cd_next_month),
-                onClick = onNext,
-                accentColor = accentColor
-            )
-        }
-    }
-}
-
-@Composable
-fun ExpenseYearSelector(
-    year: Int,
-    accentColor: Color,
-    onPrev: () -> Unit,
-    onNext: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val textColor = MaterialTheme.colorScheme.onSurface
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surface,
-        contentColor = textColor,
-        shadowElevation = 2.dp,
-        border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
-        )
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(6.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            MonthNavigationButton(
-                icon = Icons.Rounded.ChevronLeft,
-                contentDescription = stringResource(R.string.expense_yearly_previous_year),
-                onClick = onPrev,
-                accentColor = accentColor
-            )
-            Column(
-                modifier = Modifier.weight(1f),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                Text(
-                    text = year.toString(),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = textColor,
-                    textAlign = TextAlign.Center
-                )
-                Text(
-                    text = stringResource(R.string.expense_yearly_title),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = textColor.copy(alpha = 0.7f)
-                )
-            }
-            MonthNavigationButton(
-                icon = Icons.Rounded.ChevronRight,
-                contentDescription = stringResource(R.string.expense_yearly_next_year),
-                onClick = onNext,
-                accentColor = accentColor
-            )
-        }
-    }
-}
-
-@Composable
-private fun MonthNavigationButton(
-    icon: ImageVector,
-    contentDescription: String,
-    onClick: () -> Unit,
-    accentColor: Color
-) {
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.size(48.dp),
-        shape = CircleShape,
-        color = accentColor.copy(alpha = 0.12f),
-        contentColor = accentColor,
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.2f))
-    ) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = contentDescription,
-                modifier = Modifier.size(22.dp)
-            )
-        }
-    }
-}
 
 @Composable
 fun ExpenseTransactionCard(
