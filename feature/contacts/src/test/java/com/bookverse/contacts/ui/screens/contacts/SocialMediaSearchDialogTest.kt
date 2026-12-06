@@ -16,10 +16,27 @@ class SocialMediaSearchDialogTest {
 
     @Test
     fun detectsThePlatformOfAPastedLink() {
-        assertEquals(3, detectPlatform("https://github.com/octocat"))
-        assertEquals(0, detectPlatform("m.facebook.com/jane"))
+        assertEquals(0, detectPlatform("instagram.com/jane"))
+        assertEquals(2, detectPlatform("https://github.com/octocat"))
+        assertEquals(3, detectPlatform("https://example.com"))
+        assertEquals(3, detectPlatform("https://www.facebook.com/jane"))
         assertEquals(-1, detectPlatform("jane"))
-        assertEquals(-1, detectPlatform("https://example.com"))
+    }
+
+    @Test
+    fun websiteModeStartsOnGoogleAndSearchesFreeText() {
+        assertEquals("https://www.google.com/", previewTarget(null, "", null))
+        assertEquals("https://www.google.com/search?q=fun+phone", previewTarget(null, "fun phone", null))
+        assertEquals("https://example.com", previewTarget(null, "example.com", "https://example.com"))
+        assertNull(previewTarget(SocialMediaType.GITHUB, "", null))
+    }
+
+    @Test
+    fun browsedPagesAreSelectableExceptGoogleItself() {
+        assertEquals("https://example.com/about", browsedSelection("https://example.com/about"))
+        assertNull(browsedSelection("https://www.google.com/search?q=x"))
+        assertNull(browsedSelection("https://consent.google.com/ml"))
+        assertNull(browsedSelection("https://www.google.com.co/"))
     }
 
     @Test

@@ -192,7 +192,7 @@
         <item quantity="other">%1$d favoritos seleccionados</item>
     </plurals>
     <string name="multiple_contacts_modified">Lista de favoritos actualizada</string>
-    <string name="search_website">Dirección del sitio web</string>
+    <string name="search_website">Busca en Google o escribe una URL</string>
     <string name="create_contact_cta">Crear contacto</string>
     <string name="recent_activity_title">Actividad reciente</string>
     <string name="show_full_history">Ver todo el historial</string>
@@ -258,7 +258,6 @@
     <string name="social_preview_unavailable">No se pudo mostrar esta página aquí. Reintenta o ábrela en el navegador.</string>
     <string name="social_preview_invalid_url">Introduce un sitio HTTPS o un perfil de la red seleccionada.</string>
     <string name="social_preview_hint_profile">Escribe un usuario o pega el enlace de un perfil para verlo aquí.</string>
-    <string name="social_preview_hint_website">Escribe una dirección web para verla aquí.</string>
     <string name="social_add">Agregar</string>
     <string name="blocked_number_added">Número bloqueado</string>
     <string name="blocked_number_add_error">No se pudo bloquear el número</string>

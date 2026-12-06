@@ -12,13 +12,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   period navigator. The month or year slides in the direction you move, you can swipe the selector
   to change it, a "Today" chip returns to the current period, and TalkBack announces each change.
 - The "Add website" dialog in contact editing and the profile uses the same search field as the
-  other pickers, with compact platform chips, a result row that shows the address and opens it in
-  the browser, and an empty state until something is typed. GitHub can be selected, a pasted link
-  switches to its platform, and Facebook `profile.php?id=` links are kept.
+  other pickers, with compact Instagram, LinkedIn, GitHub and Website chips, a result row that
+  shows the address and opens it in the browser, and an empty state until something is typed. A
+  pasted link switches to its platform. Website opens Google so you can search there, and the page
+  you open from the results can be added directly.
 
 ### Fixed
-- The website preview no longer stays blank on Facebook: page resources are checked by host
-  without rejecting valid URLs, and the preview identifies itself as the mobile browser.
+- The website preview no longer blanks pages whose resource URLs the strict URL parser rejected:
+  resources are checked by host, and the preview identifies itself as the mobile browser.
 
 ## [3.21.10] - 2026-12-05
 

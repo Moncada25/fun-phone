@@ -42,6 +42,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -73,7 +74,6 @@ import com.bookverse.contacts.core.ui.R as CoreUiR
 private const val INPUT_DEBOUNCE_MS = 350L
 private const val PREVIEW_TIMEOUT_MS = 20_000L
 private val SocialPlatforms: List<SocialMediaType?> = listOf(
-    SocialMediaType.FACEBOOK,
     SocialMediaType.INSTAGRAM,
     SocialMediaType.LINKEDIN,
     SocialMediaType.GITHUB,
@@ -91,9 +91,12 @@ fun SocialMediaSearchDialog(
     var platformIndex by rememberSaveable { mutableIntStateOf(0) }
     var query by rememberSaveable { mutableStateOf("") }
     val network = SocialPlatforms[platformIndex]
-    val selectedUrl = resolveSocialLink(network, query)
-    val invalid = query.isNotBlank() && selectedUrl == null
+    val typedUrl = resolveSocialLink(network, query)
+    val target = previewTarget(network, query, typedUrl)
     var previewUrl by remember { mutableStateOf<String?>(null) }
+    var browsedUrl by remember { mutableStateOf<String?>(null) }
+    val selectedUrl = if (network == null) browsedUrl ?: typedUrl else typedUrl
+    val invalid = network != null && query.isNotBlank() && typedUrl == null
     var retry by remember { mutableIntStateOf(0) }
     var externalError by remember { mutableStateOf(false) }
     var confirmed by remember { mutableStateOf(false) }
@@ -103,10 +106,11 @@ fun SocialMediaSearchDialog(
         if (detected >= 0 && detected != platformIndex) platformIndex = detected
     }
 
-    LaunchedEffect(selectedUrl) {
+    LaunchedEffect(target) {
         externalError = false
-        if (selectedUrl != null) delay(INPUT_DEBOUNCE_MS)
-        previewUrl = selectedUrl
+        if (target != null && previewUrl != null) delay(INPUT_DEBOUNCE_MS)
+        browsedUrl = null
+        previewUrl = target
     }
 
     SearchableSelectionDialog(
@@ -152,13 +156,8 @@ fun SocialMediaSearchDialog(
             }
             EmbeddedWebsitePreview(
                 url = previewUrl,
-                emptyMessage = stringResource(
-                    when {
-                        invalid -> R.string.social_preview_invalid_url
-                        network == null -> R.string.social_preview_hint_website
-                        else -> R.string.social_preview_hint_profile
-                    },
-                ),
+                emptyMessage = stringResource(if (invalid) R.string.social_preview_invalid_url else R.string.social_preview_hint_profile),
+                onPageVisited = { visited -> if (network == null) browsedUrl = browsedSelection(visited) },
                 retry = retry,
                 onRetry = { retry++ },
                 modifier = Modifier
@@ -268,12 +267,14 @@ private fun SupportingMessage(text: String, error: Boolean) {
 private fun EmbeddedWebsitePreview(
     url: String?,
     emptyMessage: String,
+    onPageVisited: (String) -> Unit,
     retry: Int,
     onRetry: () -> Unit,
     modifier: Modifier,
 ) {
     var status by remember { mutableStateOf(PreviewStatus.LOADING) }
     var loadedRequest by remember { mutableStateOf<Pair<String?, Int>?>(null) }
+    val currentOnPageVisited by rememberUpdatedState(onPageVisited)
     LaunchedEffect(url, retry) {
         status = PreviewStatus.LOADING
         delay(PREVIEW_TIMEOUT_MS)
@@ -306,6 +307,9 @@ private fun EmbeddedWebsitePreview(
                         }
                         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
                             if (url != "about:blank") status = PreviewStatus.LOADING
+                        }
+                        override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
+                            if (url != null && url != "about:blank") currentOnPageVisited(url)
                         }
                         override fun onPageCommitVisible(view: WebView, url: String?) {
                             if (url != "about:blank" && status == PreviewStatus.LOADING) status = PreviewStatus.CONTENT
@@ -375,8 +379,21 @@ private fun isAllowedPreviewRequest(uri: Uri): Boolean =
 internal fun browserUserAgent(default: String): String =
     default.replace("; wv)", ")").replace(Regex("""Version/\S+\s"""), "")
 
-internal fun detectPlatform(query: String): Int =
-    SocialPlatforms.indexOfFirst { it != null && SocialLinkPolicy.isDomain(query, it.domain) }
+internal fun detectPlatform(query: String): Int {
+    val platform = SocialPlatforms.indexOfFirst { it != null && SocialLinkPolicy.isDomain(query, it.domain) }
+    if (platform >= 0) return platform
+    return if ("://" in query && SocialLinkPolicy.website(query) != null) SocialPlatforms.indexOf(null) else -1
+}
+
+internal fun previewTarget(network: SocialMediaType?, query: String, typedUrl: String?): String? = when {
+    network != null -> typedUrl
+    typedUrl != null -> typedUrl
+    query.isBlank() -> SocialLinkPolicy.GOOGLE_HOME
+    else -> SocialLinkPolicy.googleSearch(query)
+}
+
+internal fun browsedSelection(url: String): String? =
+    SocialLinkPolicy.website(url)?.takeUnless { SocialLinkPolicy.isSearchEngine(it) }
 
 internal fun resolveSocialLink(network: SocialMediaType?, query: String): String? =
     if (network == null) SocialLinkPolicy.website(query) else buildSocialMediaProfile(network, query)

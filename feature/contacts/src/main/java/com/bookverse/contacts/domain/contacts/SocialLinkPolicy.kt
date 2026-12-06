@@ -31,6 +31,14 @@ object SocialLinkPolicy {
         return host + path + query
     }
 
+    fun googleSearch(query: String): String =
+        "${GOOGLE_HOME}search?q=${URLEncoder.encode(query.trim(), "UTF-8")}"
+
+    fun isSearchEngine(url: String): Boolean {
+        val host = website(url)?.let { URI(it).host.lowercase(Locale.ROOT).trimEnd('.') } ?: return false
+        return GOOGLE_HOST.containsMatchIn(host)
+    }
+
     fun isDomain(raw: String, domain: String): Boolean {
         val host = website(raw)?.let { URI(it).host.lowercase(Locale.ROOT) } ?: return false
         return host == domain || host.endsWith(".$domain")
@@ -72,6 +80,8 @@ object SocialLinkPolicy {
         ?.firstNotNullOfOrNull { param -> param.removePrefix("id=").takeIf { param.startsWith("id=") } }
         ?.takeIf { id -> id.isNotEmpty() && id.all { it.isDigit() } }
 
+    const val GOOGLE_HOME = "https://www.google.com/"
     private const val FACEBOOK = "facebook.com"
+    private val GOOGLE_HOST = Regex("""(^|\.)google\.[a-z]{2,3}(\.[a-z]{2})?$""")
     private val LOCAL_SUFFIXES = listOf("localhost", "local", "internal", "lan", "home", "test", "invalid")
 }
