@@ -117,6 +117,7 @@ import nl.dionsegijn.konfetti.core.Position
 import nl.dionsegijn.konfetti.core.Rotation
 import nl.dionsegijn.konfetti.core.emitter.Emitter
 import nl.dionsegijn.konfetti.core.models.Size
+import java.time.Year
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -857,7 +858,7 @@ private fun AboutFooter() {
         Text(
             text = stringResource(
                 R.string.about_footer_legal,
-                stringResource(R.string.about_copyright),
+                stringResource(R.string.about_copyright, Year.now().value),
                 stringResource(R.string.about_license_short),
             ),
             style = MaterialTheme.typography.labelMedium,
