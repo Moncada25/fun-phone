@@ -77,6 +77,10 @@ class ExpensesViewModel(
         _selectedMonth.value = _selectedMonth.value.plusMonths(offset)
     }
 
+    fun selectMonth(month: YearMonth) {
+        _selectedMonth.value = month
+    }
+
     fun decrementMonth(offset: Long) {
         _selectedMonth.value = _selectedMonth.value.minusMonths(offset)
     }

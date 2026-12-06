@@ -70,7 +70,7 @@ class MenstrualCalendarScreenTest {
                 baseStartDate = LocalDate.of(2026, 9, 1),
                 cycleLength = 28,
                 lutealLength = 14,
-                displayedMonth = YearMonth.of(2026, 9),
+                displayedMonth = YearMonth.of(2026, 10),
                 selectedDate = null,
                 today = LocalDate.of(2026, 9, 14),
                 locale = Locale.ENGLISH,

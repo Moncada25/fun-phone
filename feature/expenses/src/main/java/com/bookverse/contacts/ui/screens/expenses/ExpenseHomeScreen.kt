@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.bookverse.contacts.ui.components.MonthNavigator
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -69,6 +70,7 @@ fun ExpenseHomeScreen(
     onDeleteTransaction: (ExpenseTransaction) -> Unit,
     modifier: Modifier = Modifier,
     topContentPadding: Dp = 0.dp,
+    onCurrentMonth: (() -> Unit)? = null,
 ) {
     var transactionPendingDelete by remember { mutableStateOf<ExpenseTransaction?>(null) }
     val listState = rememberLazyListState()
@@ -107,11 +109,12 @@ fun ExpenseHomeScreen(
     ) {
         item(key = "expense_month_selector") {
             Column {
-                ExpenseMonthSelector(
+                MonthNavigator(
                     month = month,
                     accentColor = accentColor,
-                    onPrev = onPrevMonth,
-                    onNext = onNextMonth
+                    onPrevious = onPrevMonth,
+                    onNext = onNextMonth,
+                    onToday = onCurrentMonth,
                 )
                 Spacer(Modifier.height(16.dp))
             }

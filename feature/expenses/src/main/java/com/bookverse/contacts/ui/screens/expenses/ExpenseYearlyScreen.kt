@@ -20,6 +20,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.bookverse.contacts.ui.components.YearNavigator
+import java.time.Year
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -54,11 +56,15 @@ fun ExpenseYearlyScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item(key = "expense_year_selector") {
-            ExpenseYearSelector(
+            YearNavigator(
                 year = year,
                 accentColor = accentColor,
-                onPrev = { year -= 1 },
+                subtitle = stringResource(R.string.expense_yearly_title),
+                onPrevious = { year -= 1 },
                 onNext = { year += 1 },
+                onToday = { year = Year.now().value },
+                previousContentDescription = stringResource(R.string.expense_yearly_previous_year),
+                nextContentDescription = stringResource(R.string.expense_yearly_next_year),
             )
         }
         if (summary.isEmpty) {
