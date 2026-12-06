@@ -233,8 +233,7 @@
     <string name="about_version_copied">Informações da versão copiadas</string>
     <string name="about_share_message">Conheça o Fun Phone: um discador e app de contatos privado e personalizável para Android, com ferramentas opcionais. Baixe aqui: https://play.google.com/store/apps/details?id=com.bookverse.contacts</string>
     <string name="about_share_title">Compartilhar Fun Phone</string>
-    <string name="about_footer_title">Feito com carinho</string>
-    <string name="about_footer_message">Obrigado por usar o Fun Phone e apoiar a Bookverse.</string>
+    <string name="about_footer_message">Obrigado por usar o Fun Phone.</string>
     <string name="startup_screen_title">Tela inicial</string>
     <string name="startup_screen_description">Defina a tela que será mostrada ao abrir o app.</string>
     <string name="save_settings_title">Salvar configurações</string>
@@ -450,7 +449,8 @@
     <string name="about_share_summary">Recomende o Fun Phone para amigos e família.</string>
     <string name="about_rate_play">Avaliar no Google Play</string>
     <string name="about_rate_play_summary">Sua avaliação ajuda outras pessoas a descobrir o app.</string>
-    <string name="about_developer_role">Criador e mantenedor</string>
+    <string name="about_developer_role">Criador e mantenedor, publica como Bookverse</string>
+    <string name="about_developer_email">E-mail</string>
     <string name="about_developer_description">Dúvidas, ideias ou quer colaborar? Entre em contato.</string>
     <string name="about_footer_legal">%1$s · Licenciado sob %2$s</string>
     <string name="onboarding_badge_open_source">Gratuito e de código aberto</string>

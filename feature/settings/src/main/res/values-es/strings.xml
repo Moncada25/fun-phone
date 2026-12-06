@@ -264,8 +264,7 @@
     <string name="about_version_copied">Información de versión copiada</string>
     <string name="about_share_message">Conoce Fun Phone: un marcador y gestor de contactos privado y personalizable para Android, con herramientas opcionales. Descárgalo desde: https://play.google.com/store/apps/details?id=com.bookverse.contacts</string>
     <string name="about_share_title">Compartir Fun Phone</string>
-    <string name="about_footer_title">Hecho con cariño</string>
-    <string name="about_footer_message">Gracias por usar Fun Phone y apoyar a Bookverse.</string>
+    <string name="about_footer_message">Gracias por usar Fun Phone.</string>
     <string name="tools_section_title">Herramientas</string>
     <string name="tools_section_description">Configura la visibilidad y orden de las herramientas extras</string>
     <string name="tools_customize_description">Reordena y selecciona qué herramientas mostrar</string>
@@ -450,7 +449,8 @@
     <string name="about_share_summary">Recomienda Fun Phone a amigos y familiares.</string>
     <string name="about_rate_play">Calificar en Google Play</string>
     <string name="about_rate_play_summary">Tu reseña ayuda a otros a descubrir la app.</string>
-    <string name="about_developer_role">Creador y mantenedor</string>
+    <string name="about_developer_role">Creador y mantenedor, publica como Bookverse</string>
+    <string name="about_developer_email">Correo</string>
     <string name="about_developer_description">¿Preguntas, ideas o quieres colaborar? Escríbeme.</string>
     <string name="about_footer_legal">%1$s · Con licencia %2$s</string>
     <string name="onboarding_badge_open_source">Gratis y de código abierto</string>

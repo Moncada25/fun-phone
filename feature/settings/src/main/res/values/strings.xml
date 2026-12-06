@@ -264,8 +264,7 @@
     <string name="about_version_copied">Version information copied</string>
     <string name="about_share_message">Meet Fun Phone: a private, customizable Android dialer and contacts app with optional tools. Download it here: https://play.google.com/store/apps/details?id=com.bookverse.contacts</string>
     <string name="about_share_title">Share Fun Phone</string>
-    <string name="about_footer_title">Crafted with care</string>
-    <string name="about_footer_message">Thanks for using Fun Phone and supporting Bookverse.</string>
+    <string name="about_footer_message">Thanks for using Fun Phone.</string>
     <string name="tools_section_title">Tools</string>
     <string name="tools_section_description">Configure the visibility and order of extra tools</string>
     <string name="tools_customize_description">Reorder and select which tools to show</string>
@@ -455,7 +454,8 @@
     <string name="about_share_summary">Recommend Fun Phone to friends and family.</string>
     <string name="about_rate_play">Rate on Google Play</string>
     <string name="about_rate_play_summary">Your review helps others discover the app.</string>
-    <string name="about_developer_role">Creator and maintainer</string>
+    <string name="about_developer_role">Creator and maintainer, publishing as Bookverse</string>
+    <string name="about_developer_email">Email</string>
     <string name="about_developer_description">Questions, ideas, or want to collaborate? Get in touch.</string>
     <string name="about_footer_legal">%1$s · Licensed under %2$s</string>
     <string name="onboarding_badge_open_source">Free and open source</string>
