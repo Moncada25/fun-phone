@@ -87,7 +87,7 @@ import com.bookverse.contacts.ui.components.NoteTitle
 import com.bookverse.contacts.ui.components.OptionsDialog
 import com.bookverse.contacts.ui.components.OptionsDialogItem
 import com.bookverse.contacts.ui.components.SecondaryTopBar
-import com.bookverse.contacts.ui.components.SelectBottomSheet
+import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
 import com.bookverse.contacts.ui.components.TopBarSearchField
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.NotesViewModel
@@ -617,12 +617,12 @@ fun ChecklistScreen(
             val folderOptions = listOf(FolderSelectionOption(null, stringResource(R.string.note_move_to_folder_none))) +
                 noteFolders.map { FolderSelectionOption(it.id, it.name) }
             val selectedOption = folderOptions.firstOrNull { it.id == selectedFolderId } ?: folderOptions.first()
-            SelectBottomSheet(
+            SettingsSelectionSheet(
                 onDismiss = { showFolderDialog = false },
                 title = stringResource(R.string.note_folder_picker_title),
                 options = folderOptions,
                 selectedOption = selectedOption,
-                onSelect = { option -> selectedFolderId = option.id },
+                onSelected = { option -> selectedFolderId = option.id },
                 optionKey = { it.id ?: -1L },
                 optionLabel = { it.label },
             )
@@ -631,7 +631,7 @@ fun ChecklistScreen(
         if (showValidationDialog) {
             MessageDialog(
                 title = stringResource(R.string.reminder_validation_error_title),
-                message1 = validationMessage,
+                message = validationMessage,
                 buttonText = stringResource(CoreUiR.string.understood),
                 onButtonClick = { showValidationDialog = false },
                 onDismiss = { showValidationDialog = false },

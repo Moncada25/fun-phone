@@ -301,7 +301,6 @@ fun RecycleBinScreen(
                 },
                 title = stringResource(CoreUiR.string.restore),
                 message = stringResource(CoreUiR.string.restore_confirm, noteToRestore!!.title),
-                toastMessage = null,
                 confirmButtonLabel = stringResource(CoreUiR.string.restore),
                 isDestructive = false,
             )
@@ -325,7 +324,6 @@ fun RecycleBinScreen(
                     CoreUiR.string.delete_permanently_confirm,
                     noteToDeletePermanently!!.title
                 ),
-                toastMessage = null,
             )
         }
 
@@ -344,7 +342,6 @@ fun RecycleBinScreen(
                 },
                 title = stringResource(CoreUiR.string.empty_recycle_bin),
                 message = stringResource(CoreUiR.string.empty_recycle_bin_confirm),
-                toastMessage = null,
             )
         }
     }

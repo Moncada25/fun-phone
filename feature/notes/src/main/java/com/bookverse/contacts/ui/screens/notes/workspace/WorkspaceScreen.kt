@@ -69,7 +69,7 @@ import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.OptionsDialog
 import com.bookverse.contacts.ui.components.OptionsDialogItem
 import com.bookverse.contacts.ui.components.SecondaryTopBar
-import com.bookverse.contacts.ui.components.SelectBottomSheet
+import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
 import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.rememberAppBarScrollBehavior
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
@@ -537,12 +537,12 @@ fun WorkspaceScreen(
     if (showFolderDialog && noteFolders.isNotEmpty() && content != null) {
         val folderOptions = listOf(FolderSelectionOption(null, stringResource(R.string.note_move_to_folder_none))) +
             noteFolders.map { FolderSelectionOption(it.id, it.name) }
-        SelectBottomSheet(
+        SettingsSelectionSheet(
             onDismiss = { showFolderDialog = false },
             title = stringResource(R.string.note_folder_picker_title),
             options = folderOptions,
             selectedOption = folderOptions.firstOrNull { it.id == content.folderId } ?: folderOptions.first(),
-            onSelect = { option -> viewModel.setFolder(option.id) },
+            onSelected = { option -> viewModel.setFolder(option.id) },
             optionKey = { it.id ?: -1L },
             optionLabel = { it.label },
         )

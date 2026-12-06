@@ -193,15 +193,17 @@ internal fun ProtectionBackupHost(
             title = stringResource(
                 if (restored) R.string.full_backup_restore_done_title else R.string.full_backup_export_done_title,
             ),
-            message1 = stringResource(
-                R.string.full_backup_summary,
-                summary.passwords,
-                summary.notes,
-                summary.reminders + summary.recordings,
-                summary.transactions,
-                summary.qrCodes,
-            ),
-            message2 = if (!summary.includesVault) stringResource(R.string.full_backup_without_vault) else "",
+            message = listOfNotNull(
+                stringResource(
+                    R.string.full_backup_summary,
+                    summary.passwords,
+                    summary.notes,
+                    summary.reminders + summary.recordings,
+                    summary.transactions,
+                    summary.qrCodes,
+                ),
+                if (!summary.includesVault) stringResource(R.string.full_backup_without_vault) else null,
+            ).joinToString(separator = "\n\n"),
             onButtonClick = { resultSummary = null },
             onDismiss = { resultSummary = null },
         )

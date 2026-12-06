@@ -1,4 +1,4 @@
-package com.bookverse.contacts.ui.components
+package com.bookverse.contacts.ui.screens.settings
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertCountEquals
@@ -22,7 +22,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-class SelectBottomSheetTest {
+class SettingsSelectionSheetTest {
     @get:Rule
     val composeRule = createComposeRule()
 
@@ -62,7 +62,7 @@ class SelectBottomSheetTest {
             onDismiss = { dismissed.set(true) },
         )
 
-        val list = composeRule.onNodeWithTag(SELECT_BOTTOM_SHEET_LIST_TAG)
+        val list = composeRule.onNodeWithTag(SELECTION_SHEET_LIST_TAG)
         list.performScrollToIndex(39)
         list.performTouchInput { swipeUp(durationMillis = 50) }
         list.performScrollToIndex(0)
@@ -79,12 +79,12 @@ class SelectBottomSheetTest {
     ) {
         composeRule.setContent {
             MaterialTheme {
-                SelectBottomSheet(
+                SettingsSelectionSheet(
                     onDismiss = onDismiss,
                     title = "Choose an option",
                     options = options,
                     selectedOption = options.firstOrNull(),
-                    onSelect = onSelect,
+                    onSelected = onSelect,
                     optionKey = { it },
                     optionLabel = { it },
                 )

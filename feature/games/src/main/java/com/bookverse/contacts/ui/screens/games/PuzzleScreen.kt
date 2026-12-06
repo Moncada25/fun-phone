@@ -567,7 +567,7 @@ fun PuzzleScreen(
         if (won) {
             MessageDialog(
                 title = stringResource(R.string.puzzle_win_message),
-                message1 = stringResource(R.string.moves_count, attempts) + "\n" +
+                message = stringResource(R.string.moves_count, attempts) + "\n" +
                         stringResource(
                             R.string.puzzle_time, String.format(
                                 "%02d:%02d", elapsedSeconds / 60, elapsedSeconds % 60
@@ -659,7 +659,7 @@ fun PuzzleScreen(
     if (showImageErrorDialog) {
         MessageDialog(
             title = stringResource(R.string.puzzle_image_error_title),
-            message1 = stringResource(R.string.puzzle_image_error_message),
+            message = stringResource(R.string.puzzle_image_error_message),
             buttonText = stringResource(R.string.puzzle_image_error_retry),
             onButtonClick = {
                 showImageErrorDialog = false

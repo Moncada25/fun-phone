@@ -96,7 +96,7 @@ import com.bookverse.contacts.ui.components.NoteItem
 import com.bookverse.contacts.ui.components.OptionsDialog
 import com.bookverse.contacts.ui.components.OptionsDialogItem
 import com.bookverse.contacts.ui.components.SecondaryTopBar
-import com.bookverse.contacts.ui.components.SelectBottomSheet
+import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
 import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.TagFilterBar
 import com.bookverse.contacts.ui.components.TopBarSearchField
@@ -1211,12 +1211,12 @@ fun NoteListScreen(
             val selectedOption =
                 folderOptions.firstOrNull { it.id == currentNote.folderId } ?: folderOptions.first()
 
-            SelectBottomSheet(
+            SettingsSelectionSheet(
                 onDismiss = { noteToMove = null },
                 title = stringResource(R.string.note_move_to_folder),
                 options = folderOptions,
                 selectedOption = selectedOption,
-                onSelect = { option ->
+                onSelected = { option ->
                     notesViewModel.moveNoteToFolder(currentNote.id, option.id)
                     val message = if (option.id == null) {
                         resources.getString(R.string.note_move_to_folder_removed)
@@ -1240,14 +1240,14 @@ fun NoteListScreen(
                 folderTargetForQuickAdd = null
             } else {
                 val defaultSelection = availableNotes.first()
-                SelectBottomSheet(
+                SettingsSelectionSheet(
                     onDismiss = { folderTargetForQuickAdd = null },
                     title = stringResource(
                         R.string.note_folder_empty_select_note_title, targetFolder.name
                     ),
                     options = availableNotes,
                     selectedOption = defaultSelection,
-                    onSelect = { note ->
+                    onSelected = { note ->
                         notesViewModel.moveNoteToFolder(note.id, targetFolder.id)
                         snackbar.show(
                             message = resources.getString(
@@ -1344,7 +1344,6 @@ fun NoteListScreen(
                 },
                 title = stringResource(CoreUiR.string.delete),
                 message = stringResource(R.string.delete_confirm_note, noteToDelete!!.title),
-                toastMessage = null,
             )
         }
 

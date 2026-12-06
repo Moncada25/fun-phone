@@ -14,7 +14,7 @@ import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.data.expenses.ExpenseCategory
 import com.bookverse.contacts.data.expenses.ExpenseType
 import com.bookverse.contacts.domain.expenses.ExpenseCurrency
-import com.bookverse.contacts.ui.components.SELECT_BOTTOM_SHEET_LIST_TAG
+import com.bookverse.contacts.ui.screens.settings.SELECTION_SHEET_LIST_TAG
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import org.junit.Rule
 import org.junit.Test
@@ -54,7 +54,7 @@ class ExpenseCategoryBottomSheetTest {
 
         composeRule.onNodeWithText(text(ExpensesR.string.expense_category_picker_title)).assertIsDisplayed()
         composeRule.onNodeWithContentDescription(dragHandleDescription()).assertIsDisplayed()
-        composeRule.onNodeWithTag(SELECT_BOTTOM_SHEET_LIST_TAG).performScrollToIndex(39)
+        composeRule.onNodeWithTag(SELECTION_SHEET_LIST_TAG).performScrollToIndex(39)
         composeRule.onNodeWithText("Category 39").performClick()
 
         composeRule.onNodeWithText("Category 39").assertIsDisplayed()

@@ -298,7 +298,7 @@ fun SnakeScreen(
             } else {
                 stringResource(R.string.lose_title)
             },
-            message1 = stringResource(R.string.game_over_message, state.score),
+            message = stringResource(R.string.game_over_message, state.score),
             buttonText = stringResource(R.string.play_again),
             onButtonClick = { viewModel.onEvent(SnakeEvent.Restart) },
             secondaryButtonText = stringResource(R.string.snake_change_mode),

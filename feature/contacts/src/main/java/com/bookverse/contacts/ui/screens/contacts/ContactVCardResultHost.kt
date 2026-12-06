@@ -53,7 +53,7 @@ fun ContactVCardResultHost(
         val summary = result.summary
         MessageDialog(
             title = stringResource(R.string.vcard_import_result_title),
-            message1 = listOf(
+            message = listOf(
                 pluralStringResource(
                     R.plurals.vcard_import_imported,
                     summary.imported,

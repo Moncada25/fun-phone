@@ -854,7 +854,7 @@ fun SettingsScreen(
     if (importResult != null && !isImporting) {
         MessageDialog(
             title = stringResource(CoreUiR.string.import_success),
-            message1 = pluralStringResource(
+            message = pluralStringResource(
                 CoreUiR.plurals.imported_count,
                 importResult ?: 0,
                 importResult ?: 0,

@@ -455,17 +455,18 @@ fun ProfileScreen(
             }
 
             if (showDeleteDialog) {
+                val profileDeletedMessage = stringResource(R.string.profile_deleted)
                 ConfirmDialog(
                     onConfirm = {
                         contactsViewModel.deleteProfile(profileContact.id.toLong()) {
                             showDeleteDialog = false
+                            Toast.makeText(context, profileDeletedMessage, Toast.LENGTH_SHORT).show()
                             onBackClick()
                         }
                     },
                     onDismiss = { showDeleteDialog = false },
                     title = stringResource(CoreUiR.string.delete),
                     message = stringResource(R.string.delete_profile_confirm),
-                    toastMessage = stringResource(R.string.profile_deleted),
                 )
             }
 

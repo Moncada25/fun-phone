@@ -104,7 +104,7 @@ import com.bookverse.contacts.ui.components.OptionsDialog
 import com.bookverse.contacts.ui.components.OptionsDialogItem
 import com.bookverse.contacts.ui.components.PassphraseDialog
 import com.bookverse.contacts.ui.components.SecondaryTopBar
-import com.bookverse.contacts.ui.components.SelectBottomSheet
+import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
 import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.TopBarSearchField
 import com.bookverse.contacts.ui.components.floatingOptionsBlur
@@ -572,12 +572,12 @@ fun PasswordListScreen(
     credentialToMove?.let { credential ->
         val options = listOf(PasswordFolderOption(null, stringResource(R.string.password_move_to_folder_none))) +
             folders.map { PasswordFolderOption(it.id, it.name) }
-        SelectBottomSheet(
+        SettingsSelectionSheet(
             onDismiss = { credentialToMove = null },
             title = stringResource(R.string.password_move_to_folder),
             options = options,
             selectedOption = options.firstOrNull { it.id == credential.folderId },
-            onSelect = { option ->
+            onSelected = { option ->
                 passwordsViewModel.moveToFolder(credential.id, option.id)
                 snackHost.show(
                     if (option.id == null) resources.getString(R.string.password_move_to_folder_removed)
@@ -593,12 +593,12 @@ fun PasswordListScreen(
 
     quickAddFolder?.let { folder ->
         val available = credentials.filter { it.folderId != folder.id }
-        SelectBottomSheet(
+        SettingsSelectionSheet(
             onDismiss = { quickAddFolder = null },
             title = stringResource(R.string.password_folder_empty_select_title, folder.name),
             options = available,
             selectedOption = null,
-            onSelect = { credential ->
+            onSelected = { credential ->
                 passwordsViewModel.moveToFolder(credential.id, folder.id)
                 snackHost.show(
                     resources.getString(R.string.password_move_to_folder_success, folder.name),

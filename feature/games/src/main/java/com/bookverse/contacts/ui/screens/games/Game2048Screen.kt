@@ -452,7 +452,7 @@ fun Game2048Screen(
     if (gameOver) {
         MessageDialog(
             title = stringResource(R.string.lose_title),
-            message1 = stringResource(R.string.game_over_message, score),
+            message = stringResource(R.string.game_over_message, score),
             buttonText = stringResource(R.string.restart_game),
             onDismiss = { onBackClick() },
             onButtonClick = { showInstructions = false; startNew() },

@@ -72,7 +72,7 @@ import com.bookverse.contacts.integration.NotesViewModelFactory
 import com.bookverse.contacts.ui.components.MessageDialog
 import com.bookverse.contacts.ui.components.NoteTitle
 import com.bookverse.contacts.ui.components.SecondaryTopBar
-import com.bookverse.contacts.ui.components.SelectBottomSheet
+import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.NotesViewModel
 import com.composables.icons.lucide.Lucide
@@ -541,12 +541,12 @@ fun RecordingScreen(
         ) + noteFolders.map { FolderSelectionOption(it.id, it.name) }
         val selectedOption =
             folderOptions.firstOrNull { it.id == selectedFolderId } ?: folderOptions.first()
-        SelectBottomSheet(
+        SettingsSelectionSheet(
             onDismiss = { showFolderDialog = false },
             title = stringResource(R.string.note_folder_picker_title),
             options = folderOptions,
             selectedOption = selectedOption,
-            onSelect = { option ->
+            onSelected = { option ->
                 selectedFolderId = option.id
                 showFolderDialog = false
             },
@@ -558,7 +558,7 @@ fun RecordingScreen(
     if (showValidationDialog) {
         MessageDialog(
             title = stringResource(CoreUiR.string.error_title),
-            message1 = validationMessage,
+            message = validationMessage,
             buttonText = stringResource(CoreUiR.string.understood),
             onButtonClick = { showValidationDialog = false },
             onDismiss = { showValidationDialog = false },
@@ -568,7 +568,7 @@ fun RecordingScreen(
     if (showPermissionDialog) {
         MessageDialog(
             title = stringResource(CoreUiR.string.permission_required),
-            message1 = stringResource(CoreUiR.string.microphone_permission_message),
+            message = stringResource(CoreUiR.string.microphone_permission_message),
             buttonText = stringResource(CoreUiR.string.understood),
             onButtonClick = { showPermissionDialog = false },
             onDismiss = { showPermissionDialog = false },

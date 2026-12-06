@@ -395,7 +395,7 @@ fun MemoryGameScreen(
     if (showWinDialog) {
         MessageDialog(
             title = stringResource(R.string.memory_win_message),
-            message1 = stringResource(R.string.moves_count, moves),
+            message = stringResource(R.string.moves_count, moves),
             buttonText = stringResource(R.string.play_again),
             onButtonClick = ::restartGame,
             onDismiss = { showWinDialog = false },

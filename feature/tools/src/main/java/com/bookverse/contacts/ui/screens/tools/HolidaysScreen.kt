@@ -396,8 +396,8 @@ fun HolidaysScreen(
     if (!state.isNetworkDisclosureAccepted) {
         MessageDialog(
             title = stringResource(R.string.holidays_network_disclosure_title),
-            message1 = stringResource(R.string.holidays_network_disclosure_message),
-            message2 = stringResource(R.string.holidays_network_disclosure_detail),
+            message = stringResource(R.string.holidays_network_disclosure_message) + "\n\n" +
+                stringResource(R.string.holidays_network_disclosure_detail),
             buttonText = stringResource(CoreUiR.string.action_continue),
             onButtonClick = viewModel::acceptNetworkDisclosure,
             secondaryButtonText = stringResource(R.string.action_not_now),
@@ -421,7 +421,7 @@ fun HolidaysScreen(
     if (showCalendarSettings && requestedCalendarPermission) {
         MessageDialog(
             title = stringResource(R.string.holidays_calendar_permission_denied_title),
-            message1 = stringResource(R.string.holidays_calendar_permission_denied_message),
+            message = stringResource(R.string.holidays_calendar_permission_denied_message),
             buttonText = stringResource(CoreUiR.string.open_settings),
             onButtonClick = {
                 showCalendarSettings = false

@@ -1,27 +1,15 @@
 package com.bookverse.contacts.ui.components
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.bookverse.contacts.core.ui.R
 import java.util.Calendar
 
@@ -35,7 +23,7 @@ fun TimePickerDialog(
 ) {
     val accentColor = MaterialTheme.colorScheme.primary
     val backgroundColor = MaterialTheme.colorScheme.surface
-    val textColor = MaterialTheme.colorScheme.onBackground
+    val textColor = MaterialTheme.colorScheme.onSurface
 
     val currentCalendar = Calendar.getInstance().apply { timeInMillis = selectedDate }
     val timePickerState = rememberTimePickerState(
@@ -44,73 +32,52 @@ fun TimePickerDialog(
         is24Hour = false
     )
 
-    Dialog(
+    AppDialogSurface(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        title = title,
+        scrollable = false,
+        actions = {
+            AppButton(
+                text = stringResource(R.string.cancel),
+                onClick = onDismiss,
+                modifier = Modifier.weight(1f),
+                variant = AppButtonVariant.Text,
+            )
+            AppButton(
+                text = stringResource(R.string.confirm),
+                onClick = {
+                    val calendar = Calendar.getInstance().apply {
+                        timeInMillis = selectedDate
+                        set(Calendar.HOUR_OF_DAY, timePickerState.hour)
+                        set(Calendar.MINUTE, timePickerState.minute)
+                        set(Calendar.SECOND, 0)
+                        set(Calendar.MILLISECOND, 0)
+                    }
+                    onTimeSelected(calendar.timeInMillis)
+                    onDismiss()
+                },
+                modifier = Modifier.weight(1f),
+            )
+        },
     ) {
-        Surface(
-            shape = RoundedCornerShape(24.dp),
-            color = backgroundColor
-        ) {
-            Column(
-                modifier = Modifier
-                    .padding(16.dp)
-                    .fillMaxWidth(0.95f),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = title,
-                    color = textColor,
-                    fontSize = 20.sp,
-                    modifier = Modifier.padding(bottom = 16.dp)
-                )
-
-                TimePicker(
-                    state = timePickerState,
-                    colors = TimePickerDefaults.colors(
-                        clockDialColor = textColor.copy(alpha = 0.2f),
-                        selectorColor = accentColor,
-                        containerColor = backgroundColor,
-                        periodSelectorBorderColor = accentColor,
-                        clockDialSelectedContentColor = backgroundColor,
-                        clockDialUnselectedContentColor = textColor,
-                        periodSelectorSelectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        periodSelectorUnselectedContainerColor = Color.Transparent,
-                        periodSelectorSelectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        periodSelectorUnselectedContentColor = textColor,
-                        timeSelectorSelectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        timeSelectorUnselectedContainerColor = Color.Transparent,
-                        timeSelectorSelectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        timeSelectorUnselectedContentColor = textColor
-                    )
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                AppActionRow {
-                    AppButton(
-                        text = stringResource(R.string.cancel),
-                        onClick = onDismiss,
-                        modifier = Modifier.weight(1f),
-                        variant = AppButtonVariant.Text,
-                    )
-                    AppButton(
-                        text = stringResource(R.string.confirm),
-                        onClick = {
-                            val calendar = Calendar.getInstance().apply {
-                                timeInMillis = selectedDate
-                                set(Calendar.HOUR_OF_DAY, timePickerState.hour)
-                                set(Calendar.MINUTE, timePickerState.minute)
-                                set(Calendar.SECOND, 0)
-                                set(Calendar.MILLISECOND, 0)
-                            }
-                            onTimeSelected(calendar.timeInMillis)
-                            onDismiss()
-                        },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-        }
+        TimePicker(
+            state = timePickerState,
+            colors = TimePickerDefaults.colors(
+                clockDialColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                selectorColor = accentColor,
+                containerColor = backgroundColor,
+                periodSelectorBorderColor = accentColor,
+                clockDialSelectedContentColor = MaterialTheme.colorScheme.onPrimary,
+                clockDialUnselectedContentColor = textColor,
+                periodSelectorSelectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                periodSelectorUnselectedContainerColor = Color.Transparent,
+                periodSelectorSelectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                periodSelectorUnselectedContentColor = textColor,
+                timeSelectorSelectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                timeSelectorUnselectedContainerColor = Color.Transparent,
+                timeSelectorSelectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                timeSelectorUnselectedContentColor = textColor
+            )
+        )
     }
 }

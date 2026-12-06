@@ -99,20 +99,42 @@ Bugs de contraste encontrados: Confirmar de `PinInputDialog` y Aplicar de `Brush
     pero usa la selección compartida; se quitó `editorFieldColors` del vault.
 
 ### Fase 3: confirmaciones, avisos y permisos con un solo aspecto
-- [ ] Contratos: `ConfirmDialog` reconstruido sobre `ButtonSheetScaffold` con `subtitle`,
+- [x] Contratos: `ConfirmDialog` reconstruido sobre `ButtonSheetScaffold` con `subtitle`,
       `dismissLabel` y `SheetActionRow`, sin `toastMessage` ni cabecera Retro propia;
       `MessageDialog` con un solo `message` y tipografía del tema; `AppDialogSurface` común para
       `DatePickerDialog`, `TimePickerDialog`, `PinInputDialog`, `PassphraseDialog`,
       `ColorPickerDialog` y `LoaderDialog`; nuevo
       `PermissionRationaleSheet` en `:core:ui`; `OptionsDialog` con el mismo comportamiento de
       cierre en sus dos overloads; `SelectBottomSheet` absorbido por `SettingsSelectionSheet`.
-- [ ] Archivos: `core/ui/.../components/{ConfirmDialog,MessageDialog,OptionsDialog,SelectBottomSheet}.kt`,
+- [x] Archivos: `core/ui/.../components/{ConfirmDialog,MessageDialog,OptionsDialog,SelectBottomSheet}.kt`,
       los ~32 llamadores de `ConfirmDialog`, `ProfileScreen` (snackbar en lugar del toast) y los
       4 avisos de permiso (`QRScannerScreen`, `IncomingCallBackgroundSelector`, `PhotoSelector`,
       `HolidayCalendarSelection`).
-- [ ] Tests: actualizar `OptionsDialogTest`; Compose test de `ConfirmDialog` (cancelar y
+- [x] Tests: actualizar `OptionsDialogTest`; Compose test de `ConfirmDialog` (cancelar y
       confirmar) y de `PermissionRationaleSheet`.
-- [ ] Validación: `./scripts/check.sh`, `verify-localization.sh` si cambian strings.
+- [x] Validación: `./scripts/check.sh`, `verify-localization.sh` si cambian strings.
+- Notas de implementación:
+  - `ConfirmDialog` usa `ButtonSheetScaffold` con `AppActionRow` (Cancelar en texto neutro y
+    confirmar en `Danger` o `Primary`); ganó `subtitle` y `dismissLabel` y perdió
+    `toastMessage` y la cabecera Retro. No existe `SheetActionRow`: el par de acciones es
+    `AppActionRow` de la fase 1.
+  - `AppDialogSurface` vive en `:core:designsystem` con `AppDialogHeader` (la misma cabecera
+    neutra de los sheets), esquinas de 28 dp, acciones en `AppActionRow` y
+    `AppDialogDefaults.properties(secure = ...)`. Lo usan `MessageDialog`, `LoaderDialog`,
+    `DatePickerDialog`, `TimePickerDialog`, `PinInputDialog`, `PassphraseDialog` y
+    `ColorPickerDialog`. `PassphraseDialog` pasa a `FLAG_SECURE` como el PIN.
+  - `MessageDialog` tiene un solo `message`; los dos llamadores con segundo párrafo (resumen de
+    copia de seguridad y aviso de red de Festivos) lo unen con un salto de párrafo.
+  - El toast de perfil borrado no pasa a snackbar: la pantalla se cierra al borrar y aún no hay
+    snackbar que sobreviva a la navegación. Se mueve a `ProfileScreen` y ahora solo aparece si el
+    borrado terminó; el puente `UiMessage` de la fase 8 lo convertirá.
+  - `OptionsDialog` cierra antes de ejecutar la opción en sus dos overloads; se quitó
+    `dismissOnOptionClick` (todos los llamadores ya cerraban en su callback).
+  - `SettingsSelectionSheet` absorbió `SelectBottomSheet` (12 llamadores) con
+    `SELECTION_SHEET_LIST_TAG` y filas de 48 dp mínimos; su test pasó a
+    `SettingsSelectionSheetTest`.
+  - Se corrigieron de paso el contenido del dial de `TimePickerDialog` (`onPrimary` sobre el
+    selector) y las teclas del PIN, que pasan de tinte de acento a `surfaceContainerHighest`.
 
 ### Fase 4: formularios e información en sheets en lugar de diálogos sueltos
 - [ ] Contratos: `FormSheet` sobre `ButtonSheetScaffold` con `confirmDismiss` para no perder lo

@@ -1,5 +1,7 @@
 package com.bookverse.contacts.ui.screens.tools
 
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,7 +14,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.domain.holidays.CalendarSource
 import com.bookverse.contacts.ui.components.AppActionRow
 import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.PermissionRationaleSheet
 import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.feature.tools.R
@@ -43,23 +45,14 @@ internal fun CalendarPermissionDialog(
     onDismiss: () -> Unit,
     onContinue: () -> Unit,
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.holidays_calendar_permission_title)) },
-        text = { Text(stringResource(R.string.holidays_calendar_permission_message)) },
-        confirmButton = {
-            AppButton(
-                text = stringResource(CoreUiR.string.action_continue),
-                onClick = onContinue,
-            )
-        },
-        dismissButton = {
-            AppButton(
-                text = stringResource(R.string.action_not_now),
-                onClick = onDismiss,
-                variant = AppButtonVariant.Text,
-            )
-        },
+    PermissionRationaleSheet(
+        title = stringResource(R.string.holidays_calendar_permission_title),
+        message = stringResource(R.string.holidays_calendar_permission_message),
+        icon = Icons.Default.CalendarMonth,
+        grantLabel = stringResource(CoreUiR.string.action_continue),
+        dismissLabel = stringResource(R.string.action_not_now),
+        onGrant = onContinue,
+        onDismiss = onDismiss,
     )
 }
 

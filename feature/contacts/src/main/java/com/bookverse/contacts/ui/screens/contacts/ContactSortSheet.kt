@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.bookverse.contacts.domain.contacts.ContactSortOrder
 import com.bookverse.contacts.feature.contacts.R
-import com.bookverse.contacts.ui.components.SelectBottomSheet
+import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
 
 @StringRes
 internal fun ContactSortOrder.labelRes(): Int = when (this) {
@@ -20,12 +20,12 @@ internal fun ContactSortSheet(
     onSelect: (ContactSortOrder) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    SelectBottomSheet(
+    SettingsSelectionSheet(
         onDismiss = onDismiss,
         title = stringResource(R.string.contact_sort_title),
         options = ContactSortOrder.entries,
         selectedOption = selected,
-        onSelect = onSelect,
+        onSelected = onSelect,
         optionKey = ContactSortOrder::name,
         optionLabel = { order -> stringResource(order.labelRes()) },
     )

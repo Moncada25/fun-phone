@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.screens.qr
 
+import androidx.compose.material.icons.filled.CameraAlt
 import android.Manifest
 import android.annotation.SuppressLint
 import android.graphics.BitmapFactory
@@ -69,6 +70,7 @@ import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.model.ContactAccount
 import com.bookverse.contacts.data.model.ContactPhone
 import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.PermissionRationaleSheet
 import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.LoaderDialog
 import com.bookverse.contacts.ui.components.SecondaryTopBar
@@ -396,26 +398,14 @@ fun QRScannerScreen(
                 }
             }
             if (showPermissionDialog) {
-                AlertDialog(
-                    onDismissRequest = { showPermissionDialog = false },
-                    title = { Text(stringResource(CoreUiR.string.permission_required)) },
-                    text = { Text(stringResource(CoreUiR.string.qr_scanner_permission_message)) },
-                    confirmButton = {
-                        AppButton(
-                            text = stringResource(CoreUiR.string.grant_permission),
-                            onClick = {
-                                cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-                                showPermissionDialog = false
-                            },
-                        )
+                PermissionRationaleSheet(
+                    message = stringResource(CoreUiR.string.qr_scanner_permission_message),
+                    icon = Icons.Default.CameraAlt,
+                    onGrant = {
+                        showPermissionDialog = false
+                        cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
                     },
-                    dismissButton = {
-                        AppButton(
-                            text = stringResource(CoreUiR.string.cancel),
-                            onClick = { showPermissionDialog = false },
-                            variant = AppButtonVariant.Text,
-                        )
-                    }
+                    onDismiss = { showPermissionDialog = false },
                 )
             }
             if (scannedContent != null) {

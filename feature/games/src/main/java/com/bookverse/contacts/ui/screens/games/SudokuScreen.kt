@@ -220,7 +220,7 @@ fun SudokuScreen(
     if (uiState.showVictoryDialog) {
         MessageDialog(
             title = stringResource(R.string.sudoku_victory_title),
-            message1 = pluralStringResource(
+            message = pluralStringResource(
                 R.plurals.sudoku_victory_message,
                 uiState.mistakes,
                 formattedTime,

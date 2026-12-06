@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.components
 
+import androidx.compose.material.icons.filled.CameraAlt
 import com.bookverse.contacts.ui.theme.LocalAppChromeStyle
 import android.Manifest
 import android.content.Context
@@ -40,7 +41,6 @@ import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PhotoLibrary
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -595,33 +595,21 @@ fun PhotoSelector(
     }
 
     if (showCameraPermissionDialog) {
-        AlertDialog(
-            onDismissRequest = { showCameraPermissionDialog = false },
-            title = { Text(stringResource(CoreUiR.string.permission_required)) },
-            text = { Text(stringResource(R.string.contact_photo_permission_message)) },
-            confirmButton = {
-                AppButton(
-                    text = stringResource(CoreUiR.string.grant_permission),
-                    onClick = {
-                        cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-                        showCameraPermissionDialog = false
-                    },
-                )
+        PermissionRationaleSheet(
+            message = stringResource(R.string.contact_photo_permission_message),
+            icon = Icons.Default.CameraAlt,
+            onGrant = {
+                showCameraPermissionDialog = false
+                cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
             },
-            dismissButton = {
-                AppButton(
-                    text = stringResource(CoreUiR.string.cancel),
-                    onClick = { showCameraPermissionDialog = false },
-                    variant = AppButtonVariant.Text,
-                )
-            }
+            onDismiss = { showCameraPermissionDialog = false },
         )
     }
 
     if (showAvatarErrorDialog) {
         MessageDialog(
             title = stringResource(R.string.avatar_generation_error_title),
-            message1 = stringResource(R.string.avatar_generation_error_message),
+            message = stringResource(R.string.avatar_generation_error_message),
             onButtonClick = { showAvatarErrorDialog = false },
             onDismiss = { showAvatarErrorDialog = false },
         )

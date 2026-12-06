@@ -339,7 +339,6 @@ fun HistoryScreen(
             },
             title = stringResource(R.string.delete_recents_title),
             message = stringResource(R.string.delete_recents_message),
-            toastMessage = null,
         )
     }
 
@@ -375,7 +374,6 @@ fun HistoryScreen(
             },
             title = title,
             message = message,
-            toastMessage = null,
         )
     }
 

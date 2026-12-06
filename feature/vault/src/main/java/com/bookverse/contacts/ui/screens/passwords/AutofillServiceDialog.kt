@@ -46,7 +46,7 @@ internal fun AutofillServiceDialog(onDismiss: () -> Unit) {
 
     MessageDialog(
         title = stringResource(R.string.autofill_option_title),
-        message1 = stringResource(
+        message = stringResource(
             when (status) {
                 AutofillStatus.ENABLED -> R.string.autofill_option_enabled
                 AutofillStatus.DISABLED -> R.string.autofill_option_disabled

@@ -48,7 +48,7 @@ import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.ConfirmDialog
 import com.bookverse.contacts.ui.components.CountBadge
-import com.bookverse.contacts.ui.components.SelectBottomSheet
+import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
 import com.bookverse.contacts.ui.components.SelectionButton
 import com.bookverse.contacts.ui.components.TextField
 import com.composables.icons.lucide.Lucide
@@ -381,12 +381,12 @@ private fun BudgetDialog(
 
     if (showCategoryPicker) {
         val availableCategories = categories.filter { it.id !in usedCategories }
-        SelectBottomSheet(
+        SettingsSelectionSheet(
             onDismiss = { showCategoryPicker = false },
             title = stringResourceSafe(R.string.expense_category_picker_title),
             options = availableCategories,
             selectedOption = category,
-            onSelect = { category = it },
+            onSelected = { category = it },
             optionKey = { selectedCategory -> selectedCategory.id },
             optionLabel = { it.localizedName() },
         )

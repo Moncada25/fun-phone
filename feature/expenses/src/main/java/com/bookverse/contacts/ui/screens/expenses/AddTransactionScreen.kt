@@ -48,7 +48,7 @@ import com.bookverse.contacts.domain.expenses.ExpenseCurrency
 import com.bookverse.contacts.feature.expenses.R
 import com.bookverse.contacts.ui.components.ConfirmDialog
 import com.bookverse.contacts.ui.components.DatePickerDialog
-import com.bookverse.contacts.ui.components.SelectBottomSheet
+import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
 import com.bookverse.contacts.ui.components.SelectionButton
 import com.bookverse.contacts.ui.components.TextField
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
@@ -361,12 +361,12 @@ fun AddTransactionScreen(
     }
 
     if (showCategoryDialog && filteredCategories.isNotEmpty()) {
-        SelectBottomSheet(
+        SettingsSelectionSheet(
             onDismiss = { showCategoryDialog = false },
             title = stringResource(R.string.expense_category_picker_title),
             options = filteredCategories,
             selectedOption = selectedCategory,
-            onSelect = { selectedCategory = it },
+            onSelected = { selectedCategory = it },
             optionKey = { category -> category.id },
             optionLabel = { it.localizedName() },
         )

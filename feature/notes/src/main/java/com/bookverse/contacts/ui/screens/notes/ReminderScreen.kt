@@ -93,7 +93,7 @@ import com.bookverse.contacts.ui.components.InfoGroupItem
 import com.bookverse.contacts.ui.components.MessageDialog
 import com.bookverse.contacts.ui.components.NoteTitle
 import com.bookverse.contacts.ui.components.SecondaryTopBar
-import com.bookverse.contacts.ui.components.SelectBottomSheet
+import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
 import com.bookverse.contacts.ui.components.TextField
 import com.bookverse.contacts.ui.components.TimePickerDialog
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
@@ -910,12 +910,12 @@ fun ReminderScreen(
             ) + noteFolders.map { FolderSelectionOption(it.id, it.name) }
             val selectedOption =
                 folderOptions.firstOrNull { it.id == selectedFolderId } ?: folderOptions.first()
-            SelectBottomSheet(
+            SettingsSelectionSheet(
                 onDismiss = { showFolderDialog = false },
                 title = stringResource(R.string.note_folder_picker_title),
                 options = folderOptions,
                 selectedOption = selectedOption,
-                onSelect = { option ->
+                onSelected = { option ->
                     selectedFolderId = option.id
                     showFolderDialog = false
                 },
@@ -927,7 +927,7 @@ fun ReminderScreen(
         if (showValidationDialog) {
             MessageDialog(
                 title = stringResource(R.string.reminder_validation_error_title),
-                message1 = validationMessage,
+                message = validationMessage,
                 buttonText = stringResource(CoreUiR.string.understood),
                 onButtonClick = { showValidationDialog = false },
                 onDismiss = { showValidationDialog = false },
@@ -937,7 +937,7 @@ fun ReminderScreen(
         if (showNotificationPermissionDialog) {
             MessageDialog(
                 title = stringResource(R.string.reminder_notification_permission_title),
-                message1 = stringResource(R.string.reminder_notification_permission_message),
+                message = stringResource(R.string.reminder_notification_permission_message),
                 buttonText = stringResource(CoreUiR.string.grant_permission),
                 onButtonClick = {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -951,7 +951,7 @@ fun ReminderScreen(
         if (showNotificationSettingsDialog) {
             MessageDialog(
                 title = stringResource(R.string.reminder_notification_settings_title),
-                message1 = stringResource(R.string.reminder_notification_settings_message),
+                message = stringResource(R.string.reminder_notification_settings_message),
                 buttonText = stringResource(CoreUiR.string.open_settings),
                 onButtonClick = {
                     showNotificationSettingsDialog = false
@@ -966,7 +966,7 @@ fun ReminderScreen(
         if (showExactAlarmPermissionDialog) {
             MessageDialog(
                 title = stringResource(R.string.reminder_exact_alarm_permission_title),
-                message1 = stringResource(R.string.reminder_exact_alarm_permission_message),
+                message = stringResource(R.string.reminder_exact_alarm_permission_message),
                 buttonText = stringResource(CoreUiR.string.action_continue),
                 onButtonClick = {
                     showExactAlarmPermissionDialog = false
@@ -986,7 +986,7 @@ fun ReminderScreen(
         if (showSilentChannelDialog) {
             MessageDialog(
                 title = stringResource(R.string.reminder_silent_channel_title),
-                message1 = stringResource(R.string.reminder_silent_channel_message),
+                message = stringResource(R.string.reminder_silent_channel_message),
                 buttonText = stringResource(CoreUiR.string.save),
                 onButtonClick = {
                     showSilentChannelDialog = false

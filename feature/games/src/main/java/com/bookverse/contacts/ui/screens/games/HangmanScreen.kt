@@ -404,7 +404,7 @@ fun HangmanScreen(
         }
         MessageDialog(
             title = dialogTitle,
-            message1 = dialogMessage,
+            message = dialogMessage,
             buttonText = stringResource(R.string.play_again),
             onDismiss = ::resetRound,
             onButtonClick = ::resetRound,

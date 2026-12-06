@@ -279,7 +279,7 @@ fun WorkspaceReminderSheet(
     when (gateDialog) {
         ReminderGateDialog.NOTIFICATION_PERMISSION -> MessageDialog(
             title = stringResource(R.string.reminder_notification_permission_title),
-            message1 = stringResource(R.string.reminder_notification_permission_message),
+            message = stringResource(R.string.reminder_notification_permission_message),
             buttonText = stringResource(CoreUiR.string.grant_permission),
             onButtonClick = {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -290,7 +290,7 @@ fun WorkspaceReminderSheet(
         )
         ReminderGateDialog.NOTIFICATION_SETTINGS -> MessageDialog(
             title = stringResource(R.string.reminder_notification_settings_title),
-            message1 = stringResource(R.string.reminder_notification_settings_message),
+            message = stringResource(R.string.reminder_notification_settings_message),
             buttonText = stringResource(CoreUiR.string.open_settings),
             onButtonClick = {
                 gateDialog = null
@@ -300,7 +300,7 @@ fun WorkspaceReminderSheet(
         )
         ReminderGateDialog.EXACT_ALARM -> MessageDialog(
             title = stringResource(R.string.reminder_exact_alarm_permission_title),
-            message1 = stringResource(R.string.reminder_exact_alarm_permission_message),
+            message = stringResource(R.string.reminder_exact_alarm_permission_message),
             buttonText = stringResource(CoreUiR.string.action_continue),
             onButtonClick = {
                 gateDialog = null
@@ -315,7 +315,7 @@ fun WorkspaceReminderSheet(
         )
         ReminderGateDialog.SILENT_CHANNEL -> MessageDialog(
             title = stringResource(R.string.reminder_silent_channel_title),
-            message1 = stringResource(R.string.reminder_silent_channel_message),
+            message = stringResource(R.string.reminder_silent_channel_message),
             buttonText = stringResource(CoreUiR.string.save),
             onButtonClick = {
                 gateDialog = null

@@ -215,7 +215,6 @@ fun ContactRecycleBinScreen(
             },
             title = stringResource(CoreUiR.string.restore),
             message = stringResource(CoreUiR.string.restore_confirm, entry.displayLabel()),
-            toastMessage = null,
             confirmButtonLabel = stringResource(CoreUiR.string.restore),
             isDestructive = false,
         )
@@ -229,7 +228,6 @@ fun ContactRecycleBinScreen(
             },
             title = stringResource(CoreUiR.string.delete_permanently),
             message = stringResource(CoreUiR.string.delete_permanently_confirm, entry.displayLabel()),
-            toastMessage = null,
         )
     }
     if (showEmptyConfirmation) {
@@ -241,7 +239,6 @@ fun ContactRecycleBinScreen(
             },
             title = stringResource(CoreUiR.string.empty_recycle_bin),
             message = stringResource(CoreUiR.string.empty_recycle_bin_confirm),
-            toastMessage = null,
         )
     }
 }

@@ -812,7 +812,6 @@ fun ContactDetailsScreen(
                     onDismiss = { showDeleteDialog = false },
                     title = stringResource(R.string.delete_contact),
                     message = stringResource(R.string.delete_contact_confirm, contact.name),
-                    toastMessage = null,
                 )
             }
 

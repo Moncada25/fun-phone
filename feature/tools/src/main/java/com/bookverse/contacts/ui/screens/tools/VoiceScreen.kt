@@ -402,7 +402,7 @@ fun VoiceScreen(
     if (showValidationDialog) {
         MessageDialog(
             title = stringResource(CoreUiR.string.error_title),
-            message1 = validationMessage,
+            message = validationMessage,
             buttonText = stringResource(CoreUiR.string.understood),
             onButtonClick = { showValidationDialog = false },
             onDismiss = { showValidationDialog = false },
@@ -412,7 +412,7 @@ fun VoiceScreen(
     if (showPermissionDialog) {
         MessageDialog(
             title = stringResource(CoreUiR.string.permission_required),
-            message1 = stringResource(CoreUiR.string.microphone_permission_message),
+            message = stringResource(CoreUiR.string.microphone_permission_message),
             buttonText = stringResource(CoreUiR.string.understood),
             onButtonClick = { showPermissionDialog = false },
             onDismiss = { showPermissionDialog = false },

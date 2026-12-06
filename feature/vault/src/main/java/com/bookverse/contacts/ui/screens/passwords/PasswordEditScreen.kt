@@ -77,7 +77,7 @@ import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.SecondaryTopBar
-import com.bookverse.contacts.ui.components.SelectBottomSheet
+import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
 import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
@@ -370,12 +370,12 @@ fun PasswordEditScreen(
             PasswordFolderSelectionOption(folder.id, folder.name)
         }
         val selectedOption = folderOptions.firstOrNull { it.id == selectedFolderId } ?: folderOptions.first()
-        SelectBottomSheet(
+        SettingsSelectionSheet(
             onDismiss = { showFolderDialog = false },
             title = stringResource(R.string.password_folder_picker_title),
             options = folderOptions,
             selectedOption = selectedOption,
-            onSelect = { option -> selectedFolderId = option.id },
+            onSelected = { option -> selectedFolderId = option.id },
             optionKey = { it.id ?: -1L },
             optionLabel = { it.label },
         )
