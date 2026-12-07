@@ -101,6 +101,7 @@ import com.bookverse.contacts.ui.screens.contacts.DetailRow
 import com.bookverse.contacts.ui.screens.contacts.DetailSectionDivider
 import com.bookverse.contacts.ui.screens.contacts.DetailSectionHeader
 import com.bookverse.contacts.ui.screens.contacts.SocialMediaSearchDialog
+import com.bookverse.contacts.ui.feedback.UiMessageEffect
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.ContactSaveResult
 import com.bookverse.contacts.ui.viewmodel.ContactTagViewModel
@@ -196,6 +197,7 @@ fun ContactFormScreen(
             )
         }
     }
+    UiMessageEffect(contactsViewModel.messages, snackbar)
 
     LaunchedEffect(contactToEdit?.id) {
         if (contactToEdit?.id?.isNotBlank() == true) {

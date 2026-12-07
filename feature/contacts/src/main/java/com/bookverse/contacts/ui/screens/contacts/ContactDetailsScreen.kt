@@ -795,10 +795,7 @@ fun ContactDetailsScreen(
                     onConfirm = {
                         contactsViewModel.deleteContact(
                             contactId = contact.id,
-                            successMessage = resources.getString(
-                                R.string.contact_deleted,
-                                contact.name
-                            ),
+                            announceSuccess = true,
                             errorMessage = resources.getString(R.string.delete_contact_error)
                         ) { success ->
                             if (success) {

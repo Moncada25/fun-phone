@@ -2,7 +2,6 @@ package com.bookverse.contacts.ui.screens.expenses
 
 import com.bookverse.contacts.ui.components.IconSegmentedRow
 import com.bookverse.contacts.ui.components.IconSegment
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -67,10 +66,13 @@ import com.bookverse.contacts.domain.expenses.calculateMonthlyTotals
 import com.bookverse.contacts.domain.expenses.transactionsForMonth
 import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.ui.components.AppBarSearchAction
+import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.OptionsDialog
 import com.bookverse.contacts.ui.components.OptionsDialogItem
 import com.bookverse.contacts.ui.components.SecondaryTopBar
+import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.TopBarSearchField
+import com.bookverse.contacts.ui.components.rememberAppSnackbarState
 import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
 import com.bookverse.contacts.ui.theme.chromePolicy
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
@@ -246,6 +248,7 @@ fun ExpenseManagerScreen(
     val currencyOptions = remember(locale) { ExpenseCurrencyProvider.availableOptions(locale) }
 
     val coroutineScope = rememberCoroutineScope()
+    val snackbar = rememberAppSnackbarState()
     val exportDateFormatter = remember { SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT) }
 
     val exportLauncher = rememberLauncherForActivityResult(
@@ -255,22 +258,17 @@ fun ExpenseManagerScreen(
             coroutineScope.launch {
                 val result = expensesViewModel.exportFixedTransactions(uri).await()
                 result.fold(onSuccess = { summary ->
-                    Toast.makeText(
-                        context,
-                        resources.getQuantityString(
+                    snackbar.show(
+                        message = resources.getQuantityString(
                             R.plurals.expense_fixed_export_success,
                             summary.count,
                             summary.count,
                         ),
-                        Toast.LENGTH_LONG
-                    ).show()
+                        type = SnackbarType.Success,
+                    )
                 }, onFailure = {
                     DiagnosticLog.error(DiagnosticEvent.EXPENSE_EXPORT_FAILED)
-                    Toast.makeText(
-                        context,
-                        resources.getString(R.string.expense_fixed_export_error),
-                        Toast.LENGTH_LONG
-                    ).show()
+                    snackbar.show(resources.getString(R.string.expense_fixed_export_error), SnackbarType.Error)
                 })
             }
         }
@@ -302,22 +300,17 @@ fun ExpenseManagerScreen(
         val result = csvExportResult ?: return@LaunchedEffect
         expensesViewModel.consumeCsvExportResult()
         result.fold(onSuccess = { summary ->
-            Toast.makeText(
-                context,
-                resources.getQuantityString(
+            snackbar.show(
+                message = resources.getQuantityString(
                     R.plurals.expense_csv_export_success,
                     summary.count,
                     summary.count,
                 ),
-                Toast.LENGTH_LONG
-            ).show()
+                type = SnackbarType.Success,
+            )
         }, onFailure = {
             DiagnosticLog.error(DiagnosticEvent.EXPENSE_EXPORT_FAILED)
-            Toast.makeText(
-                context,
-                resources.getString(R.string.expense_csv_export_error),
-                Toast.LENGTH_LONG
-            ).show()
+            snackbar.show(resources.getString(R.string.expense_csv_export_error), SnackbarType.Error)
         })
     }
 
@@ -328,6 +321,7 @@ fun ExpenseManagerScreen(
             coroutineScope.launch {
                 val result = expensesViewModel.importTransactionsCsv(uri).await()
                 result.fold(onSuccess = { summary ->
+                    val messageType = if (summary.imported == 0) SnackbarType.Info else SnackbarType.Success
                     val message = if (summary.imported == 0) {
                         resources.getString(R.string.expense_csv_import_nothing_new)
                     } else {
@@ -337,7 +331,7 @@ fun ExpenseManagerScreen(
                             summary.imported,
                         )
                     }
-                    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                    snackbar.show(message, messageType)
                 }, onFailure = { error ->
                     DiagnosticLog.error(DiagnosticEvent.EXPENSE_IMPORT_FAILED)
                     val messageRes = if (error is IllegalArgumentException) {
@@ -345,11 +339,7 @@ fun ExpenseManagerScreen(
                     } else {
                         R.string.expense_csv_import_error
                     }
-                    Toast.makeText(
-                        context,
-                        resources.getString(messageRes),
-                        Toast.LENGTH_LONG
-                    ).show()
+                    snackbar.show(resources.getString(messageRes), SnackbarType.Error)
                 })
             }
         }
@@ -362,15 +352,14 @@ fun ExpenseManagerScreen(
             coroutineScope.launch {
                 val result = expensesViewModel.importFixedTransactions(uri).await()
                 result.fold(onSuccess = { summary ->
-                    Toast.makeText(
-                        context,
-                        resources.getQuantityString(
+                    snackbar.show(
+                        message = resources.getQuantityString(
                             R.plurals.expense_fixed_import_success,
                             summary.count,
                             summary.count,
                         ),
-                        Toast.LENGTH_LONG
-                    ).show()
+                        type = SnackbarType.Success,
+                    )
                 }, onFailure = { error ->
                     DiagnosticLog.error(DiagnosticEvent.EXPENSE_IMPORT_FAILED)
                     val messageRes = if (error is IllegalArgumentException) {
@@ -378,11 +367,7 @@ fun ExpenseManagerScreen(
                     } else {
                         R.string.expense_fixed_import_error
                     }
-                    Toast.makeText(
-                        context,
-                        resources.getString(messageRes),
-                        Toast.LENGTH_LONG
-                    ).show()
+                    snackbar.show(resources.getString(messageRes), SnackbarType.Error)
                 })
             }
         }
@@ -502,6 +487,7 @@ fun ExpenseManagerScreen(
                 }
             }
         },
+        snackbarHost = { AppSnackbarHost(snackbar.hostState) },
         containerColor = MaterialTheme.colorScheme.background
     ) { paddingValues ->
         val modern = accentBarStyle == com.bookverse.contacts.ui.theme.AccentBarStyle.MODERN
@@ -570,6 +556,7 @@ fun ExpenseManagerScreen(
                     }
                 } else when (section) {
                         ExpenseSection.ADD -> AddTransactionScreen(
+                            snackbar = snackbar,
                             transaction = editingTransaction,
                             categories = categories,
                             currency = expenseCurrency,
@@ -653,11 +640,7 @@ fun ExpenseManagerScreen(
                             onDeleteTransaction = { expensesViewModel.deleteTransaction(it.id) },
                             onExport = {
                                 if (fixedTransactions.isEmpty()) {
-                                    Toast.makeText(
-                                        context,
-                                        resources.getString(R.string.expense_fixed_export_empty),
-                                        Toast.LENGTH_SHORT
-                                    ).show()
+                                    snackbar.show(resources.getString(R.string.expense_fixed_export_empty), SnackbarType.Info)
                                 } else {
                                     val fileName =
                                         "fixed_transactions_${exportDateFormatter.format(Date())}.json"
@@ -739,11 +722,7 @@ fun ExpenseManagerScreen(
                 icon = Icons.Default.FileDownload,
                 onClick = {
                     if (transactions.isEmpty()) {
-                        Toast.makeText(
-                            context,
-                            resources.getString(R.string.expense_csv_export_empty),
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        snackbar.show(resources.getString(R.string.expense_csv_export_empty), SnackbarType.Info)
                     } else {
                         csvExportLauncher.launch(
                             "transactions_${exportDateFormatter.format(Date())}.csv"

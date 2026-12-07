@@ -7,9 +7,6 @@ import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -31,26 +28,20 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContactEmergency
 import androidx.compose.material.icons.filled.ContactMail
-import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.Deselect
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.PhoneAndroid
-import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.Whatsapp
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.feature.contacts.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -89,18 +80,16 @@ import com.bookverse.contacts.ui.components.ConfirmDialog
 import com.bookverse.contacts.ui.components.CountBreakdownSheet
 import com.bookverse.contacts.ui.components.CountInfoRow
 import com.bookverse.contacts.ui.components.FastScroller
-import com.bookverse.contacts.ui.components.FloatingIconPill
-import com.bookverse.contacts.ui.components.FloatingPill
 import com.bookverse.contacts.ui.components.LoaderDialog
 import com.bookverse.contacts.ui.components.MainTopBar
 import com.bookverse.contacts.ui.components.MessageDialog
 import com.bookverse.contacts.ui.components.PermissionBanner
+import com.bookverse.contacts.ui.components.SelectionTopBar
 import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.TagFilterBar
 import com.bookverse.contacts.ui.components.TopBarSearchField
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
-import com.bookverse.contacts.ui.components.topBarBackground
-import com.bookverse.contacts.ui.components.topBarColors
+import com.bookverse.contacts.ui.feedback.UiMessageEffect
 import com.bookverse.contacts.settings.ListDensity
 import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
@@ -166,6 +155,7 @@ fun ContactListScreen(
             )
         }
     }
+    UiMessageEffect(contactsViewModel.messages, snackbar)
 
     LaunchedEffect(contacts) {
         contactTagViewModel.loadTagsForContacts(contacts.map { it.id })
@@ -294,138 +284,23 @@ fun ContactListScreen(
             Column {
                 val pinnedHeaderContent = allTags.isNotEmpty() || isLimitedMode
                 if (selectedContacts.isNotEmpty()) {
-                    val count = selectedContacts.size
-                    val label =
-                        if (count == 1) stringResource(CoreUiR.string.selected_single) else stringResource(
-                            CoreUiR.string.selected_plural
-                        )
-                    val isMinimalAccent =
-                        accentBarStyle == AccentBarStyle.MINIMAL
-                    val colors = topBarColors(accentBarStyle)
-                    val selectionContentColor = colors.titleContentColor
-                    val pillBackground = colorScheme.surface
-                    val fontSize = if (isMinimalAccent) 20.sp else 24.sp
-
-                    TopAppBar(
-                        modifier = Modifier.topBarBackground(accentBarStyle, scrollBehavior, pinnedHeaderContent),
-                        title = {
-                            AnimatedVisibility(
-                                visible = showTitle,
-                                enter = fadeIn(),
-                                exit = fadeOut()
-                            ) {
-                                val titleContent: @Composable () -> Unit = {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(
-                                            text = "$count $label",
-                                            color = selectionContentColor,
-                                            fontSize = fontSize,
-                                            fontWeight = FontWeight.Medium
-                                        )
-                                    }
-                                }
-
-                                if (isMinimalAccent) {
-                                    FloatingPill(
-                                        backgroundColor = pillBackground,
-                                        contentColor = selectionContentColor
-                                    ) {
-                                        titleContent()
-                                    }
-                                } else {
-                                    titleContent()
-                                }
-                            }
-                        },
-                        navigationIcon = {
-                            if (isMinimalAccent) {
-                                FloatingIconPill(
-                                    modifier = Modifier.padding(start = 8.dp),
-                                    onClick = { contactsViewModel.clearContactSelection() },
-                                    backgroundColor = pillBackground,
-                                    contentColor = selectionContentColor
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Cancel,
-                                        contentDescription = stringResource(CoreUiR.string.cancel),
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
+                    val allSelected =
+                        selectedContacts.size == filteredContacts.size && filteredContacts.isNotEmpty()
+                    SelectionTopBar(
+                        selectedCount = selectedContacts.size,
+                        allSelected = allSelected,
+                        onClearSelection = { contactsViewModel.clearContactSelection() },
+                        onToggleSelectAll = {
+                            if (allSelected) {
+                                contactsViewModel.clearContactSelection()
                             } else {
-                                IconButton(onClick = { contactsViewModel.clearContactSelection() }) {
-                                    Icon(
-                                        Icons.Default.Cancel,
-                                        contentDescription = stringResource(CoreUiR.string.cancel),
-                                        tint = selectionContentColor
-                                    )
-                                }
+                                contactsViewModel.selectAllContacts(filteredContacts)
                             }
                         },
-                        actions = {
-                            val allSelected =
-                                selectedContacts.size == filteredContacts.size && filteredContacts.isNotEmpty()
-                            if (isMinimalAccent) {
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.padding(end = 8.dp)
-                                ) {
-                                    FloatingIconPill(
-                                        onClick = {
-                                            if (allSelected) {
-                                                contactsViewModel.clearContactSelection()
-                                            } else {
-                                                contactsViewModel.selectAllContacts(filteredContacts)
-                                            }
-                                        },
-                                        backgroundColor = pillBackground,
-                                        contentColor = selectionContentColor
-                                    ) {
-                                        Icon(
-                                            imageVector = if (allSelected) Icons.Default.Deselect else Icons.Default.SelectAll,
-                                            contentDescription = if (allSelected) stringResource(CoreUiR.string.deselect_all) else stringResource(
-                                                CoreUiR.string.select_all
-                                            ),
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                    }
-                                    FloatingIconPill(
-                                        onClick = { showDeleteConfirm = true },
-                                        backgroundColor = pillBackground,
-                                        contentColor = selectionContentColor
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.DeleteSweep,
-                                            contentDescription = stringResource(CoreUiR.string.delete),
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                    }
-                                }
-                            } else {
-                                IconButton(onClick = {
-                                    if (allSelected) contactsViewModel.clearContactSelection() else contactsViewModel.selectAllContacts(
-                                        filteredContacts
-                                    )
-                                }) {
-                                    Icon(
-                                        imageVector = if (allSelected) Icons.Default.Deselect else Icons.Default.SelectAll,
-                                        contentDescription = if (allSelected) stringResource(CoreUiR.string.deselect_all) else stringResource(
-                                            CoreUiR.string.select_all
-                                        ),
-                                        tint = selectionContentColor
-                                    )
-                                }
-                                IconButton(onClick = { showDeleteConfirm = true }) {
-                                    Icon(
-                                        Icons.Default.DeleteSweep,
-                                        contentDescription = stringResource(CoreUiR.string.delete),
-                                        tint = selectionContentColor
-                                    )
-                                }
-                            }
-                        },
-                        colors = colors,
-                        scrollBehavior = if (accentBarStyle == AccentBarStyle.MODERN) null else scrollBehavior
+                        onDelete = { showDeleteConfirm = true },
+                        scrollBehavior = scrollBehavior,
+                        solidWhenCollapsed = pinnedHeaderContent,
+                        showTitle = showTitle,
                     )
                 } else {
                     MainTopBar(

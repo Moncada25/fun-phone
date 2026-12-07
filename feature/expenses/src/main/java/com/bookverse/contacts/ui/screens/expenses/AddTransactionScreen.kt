@@ -1,12 +1,5 @@
 package com.bookverse.contacts.ui.screens.expenses
 
-import com.bookverse.contacts.ui.components.AppActionRow
-import com.bookverse.contacts.ui.components.AppButton
-import com.bookverse.contacts.ui.components.AppButtonVariant
-import com.bookverse.contacts.ui.components.AppCard
-import com.bookverse.contacts.ui.components.AppCardDefaults
-import com.bookverse.contacts.ui.components.IconSegmentedRow
-import com.bookverse.contacts.ui.components.IconSegment
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,21 +22,30 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.data.expenses.ExpenseCategory
 import com.bookverse.contacts.data.expenses.ExpenseTransaction
 import com.bookverse.contacts.data.expenses.ExpenseType
 import com.bookverse.contacts.domain.expenses.ExpenseCurrency
 import com.bookverse.contacts.feature.expenses.R
+import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
+import com.bookverse.contacts.ui.components.AppCard
+import com.bookverse.contacts.ui.components.AppCardDefaults
+import com.bookverse.contacts.ui.components.AppSnackbarState
 import com.bookverse.contacts.ui.components.ConfirmDialog
 import com.bookverse.contacts.ui.components.DatePickerDialog
-import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
+import com.bookverse.contacts.ui.components.IconSegment
+import com.bookverse.contacts.ui.components.IconSegmentedRow
 import com.bookverse.contacts.ui.components.SelectionButton
 import com.bookverse.contacts.ui.components.TextField
+import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.composables.icons.lucide.Coins
 import com.composables.icons.lucide.Lucide
@@ -53,7 +55,6 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import com.bookverse.contacts.core.ui.R as CoreUiR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,7 +66,8 @@ fun AddTransactionScreen(
     onSave: (ExpenseType, Double, ExpenseCategory, LocalDate, String?, Boolean) -> Unit,
     onDelete: (() -> Unit)?,
     onCancel: () -> Unit,
-    appSettingsViewModel: AppSettingsViewModel
+    appSettingsViewModel: AppSettingsViewModel,
+    snackbar: AppSnackbarState,
 ) {
     var type by remember(transaction) { mutableStateOf(transaction?.type ?: ExpenseType.EXPENSE) }
     val configuration = LocalConfiguration.current
@@ -93,6 +95,7 @@ fun AddTransactionScreen(
     val protectedDraft = if (sensitiveLock) com.bookverse.contacts.ui.auth.encryptedDraft("expense-draft-${transaction?.id}", appSettingsViewModel) else null
     com.bookverse.contacts.ui.auth.BindProtectedDraft(
         draft = protectedDraft,
+        snackbar = snackbar,
         snapshot = { mapOf("type" to type.name, "amount" to amountRaw, "note" to note, "date" to date.toString(), "category" to selectedCategory?.id.toString()) },
         restore = { fields ->
             type = ExpenseType.entries.firstOrNull { it.name == fields["type"] } ?: type

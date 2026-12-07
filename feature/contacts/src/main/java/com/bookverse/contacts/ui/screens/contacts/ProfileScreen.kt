@@ -5,7 +5,6 @@ import com.bookverse.contacts.feature.contacts.R
 import com.bookverse.contacts.utils.PhoneActionLauncher
 import com.bookverse.contacts.ui.theme.SecondaryTextAlpha
 import android.graphics.Bitmap
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -160,21 +159,19 @@ fun ProfileScreen(
                     qrBitmap = bitmap
                     showQrDialog = true
                 } else {
-                    Toast.makeText(
-                        context,
-                        resources.getString(CoreUiR.string.qr_error_generating),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    snackbar.show(
+                        message = resources.getString(CoreUiR.string.qr_error_generating),
+                        type = SnackbarType.Error,
+                    )
                 }
             }
         } catch (_: Exception) {
             withContext(Dispatchers.Main) {
                 showQrLoader = false
-                Toast.makeText(
-                    context,
-                    resources.getString(CoreUiR.string.qr_error_generating),
-                    Toast.LENGTH_SHORT
-                ).show()
+                snackbar.show(
+                    message = resources.getString(CoreUiR.string.qr_error_generating),
+                    type = SnackbarType.Error,
+                )
             }
         }
     }
@@ -449,12 +446,10 @@ fun ProfileScreen(
             }
 
             if (showDeleteDialog) {
-                val profileDeletedMessage = stringResource(R.string.profile_deleted)
                 ConfirmDialog(
                     onConfirm = {
                         contactsViewModel.deleteProfile(profileContact.id.toLong()) {
                             showDeleteDialog = false
-                            Toast.makeText(context, profileDeletedMessage, Toast.LENGTH_SHORT).show()
                             onBackClick()
                         }
                     },

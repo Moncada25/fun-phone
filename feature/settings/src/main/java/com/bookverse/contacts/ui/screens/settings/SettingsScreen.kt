@@ -40,6 +40,7 @@ import androidx.compose.material.icons.rounded.Phone
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.core.ui.R as CoreUiR
+import com.bookverse.contacts.feature.contacts.R as ContactsR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -97,6 +98,7 @@ import com.bookverse.contacts.ui.components.SectionHeaderStyle
 import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.TopBarSearchField
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
+import com.bookverse.contacts.ui.feedback.UiMessageEffect
 import com.bookverse.contacts.ui.navigation.HomeShortcutDestination
 import com.bookverse.contacts.ui.theme.accentPalette
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
@@ -153,6 +155,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     val resources = LocalResources.current
     val snackbar = rememberAppSnackbarState()
+    UiMessageEffect(contactsViewModel.messages, snackbar)
     val fontType by appSettingsViewModel.fontType.collectAsStateWithLifecycle()
     val animationSpeed by appSettingsViewModel.animationSpeed.collectAsStateWithLifecycle()
     val transitionType by appSettingsViewModel.transitionType.collectAsStateWithLifecycle()
@@ -931,7 +934,7 @@ fun SettingsScreen(
                     showUploading = true
                     coroutineScope.launch {
                         val profileId = appSettingsViewModel.getOrCreateProfileId(context)
-                        JsonUtils.saveContactsAsJson(
+                        val saved = JsonUtils.saveContactsAsJson(
                             context,
                             contacts,
                             uri,
@@ -940,6 +943,12 @@ fun SettingsScreen(
                         )
                         showUploading = false
                         pendingSaveUri = null
+                        snackbar.show(
+                            message = resources.getString(
+                                if (saved) ContactsR.string.json_saved_success else ContactsR.string.json_saved_error,
+                            ),
+                            type = if (saved) SnackbarType.Success else SnackbarType.Error,
+                        )
                     }
                 }
             },

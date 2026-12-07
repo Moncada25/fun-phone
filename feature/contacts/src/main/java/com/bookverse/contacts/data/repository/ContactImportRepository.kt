@@ -12,5 +12,5 @@ class ContactImportRepository(private val context: Context) {
         jsonUri: Uri,
         contactsViewModel: ContactsViewModel,
         account: ContactAccount
-    ): Int = JsonUtils.importContactsFromJson(jsonUri, context, contactsViewModel, account)
+    ): Int? = JsonUtils.importContactsFromJson(jsonUri, context, contactsViewModel, account)
 }

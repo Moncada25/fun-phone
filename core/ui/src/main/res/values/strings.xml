@@ -102,7 +102,6 @@
 
     <!-- ContactsScreen strings -->
     <string name="selected_single">selected</string>
-    <string name="selected_plural">selected</string>
     <string name="select_all">Select all</string>
     <string name="deselect_all">Deselect all</string>
 
@@ -449,4 +448,9 @@
     <string name="form_discard_message">What you typed in this form will be lost.</string>
     <string name="form_discard_action">Discard</string>
     <string name="form_keep_editing">Keep editing</string>
+    <plurals name="selection_count">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <string name="tag_name_exists">A tag with that name already exists</string>
 </resources>

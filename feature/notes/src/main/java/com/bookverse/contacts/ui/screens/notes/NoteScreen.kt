@@ -98,7 +98,6 @@ fun NoteScreen(
     val editorState = if (note?.isLocked == true) remember { com.mohamedrejeb.richeditor.model.RichTextState() } else rememberRichTextState()
     val protectedDraft = if (note?.isLocked == true) com.bookverse.contacts.ui.auth.encryptedDraft("note-draft-${note.id}", appSettingsViewModel) else null
     val draftFields = protectedDraft?.fields?.collectAsStateWithLifecycle()?.value
-    if (protectedDraft != null) com.bookverse.contacts.ui.auth.ReportDraftFailure(protectedDraft)
     var restoredDraft by remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
     val context = LocalContext.current
@@ -128,6 +127,7 @@ fun NoteScreen(
     var showMarkdownPreview by rememberSaveable { mutableStateOf(false) }
     var showMoreOptions by remember { mutableStateOf(false) }
     val snackbar = rememberAppSnackbarState()
+    if (protectedDraft != null) com.bookverse.contacts.ui.auth.ReportDraftFailure(protectedDraft, snackbar)
     val imagePicker = LocalNoteImagePicker.current ?: rememberNoteImagePicker()
     val imageRequestKey = rememberSaveable(note?.id) {
         "note-${note?.id ?: java.util.UUID.randomUUID()}"

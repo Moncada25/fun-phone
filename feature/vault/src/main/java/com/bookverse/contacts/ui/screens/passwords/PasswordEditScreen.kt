@@ -95,7 +95,6 @@ fun PasswordEditScreen(
 ) {
     val draft = com.bookverse.contacts.ui.auth.encryptedDraft("password-draft-$id", appSettingsViewModel)
     val draftFields by draft.fields.collectAsStateWithLifecycle()
-    com.bookverse.contacts.ui.auth.ReportDraftFailure(draft)
     var existing by remember(id) { mutableStateOf<PasswordCredential?>(null) }
     var loadComplete by remember(id) { mutableStateOf(id == null) }
     var name by draft.field("name", draftFields)
@@ -137,6 +136,7 @@ fun PasswordEditScreen(
     val readyToSave = name.isNotBlank() && username.isNotBlank() && password.isNotBlank() && !totpInvalid
     val context = LocalContext.current
     val snackHost = rememberAppSnackbarState()
+    com.bookverse.contacts.ui.auth.ReportDraftFailure(draft, snackHost)
     val passwordCopiedMessage = stringResource(R.string.password_copy_text)
     val totpCopiedMessage = stringResource(R.string.password_totp_copied)
     val totpScanInvalidMessage = stringResource(R.string.password_totp_scan_invalid)

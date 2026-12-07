@@ -196,6 +196,7 @@ internal fun NoteTagsManagerSheet(
         TagFormDialog(
             tag = null,
             appSettingsViewModel = appSettingsViewModel,
+            existingNames = tags.map { it.name },
             onDismiss = { showCreate = false },
             onSave = { name, colorHex ->
                 onCreate(name, colorHex) { created ->
@@ -209,6 +210,7 @@ internal fun NoteTagsManagerSheet(
         TagFormDialog(
             tag = editing.asSharedTag(),
             appSettingsViewModel = appSettingsViewModel,
+            existingNames = tags.map { it.name },
             onDismiss = { tagToEdit = null },
             onSave = { name, colorHex ->
                 onUpdate(editing.copy(name = name, colorHex = colorHex)) { updated ->

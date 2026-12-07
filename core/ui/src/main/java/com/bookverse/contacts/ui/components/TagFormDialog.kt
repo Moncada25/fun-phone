@@ -23,6 +23,7 @@ fun TagFormDialog(
     appSettingsViewModel: AppSettingsViewModel,
     onDismiss: () -> Unit,
     onSave: (name: String, colorHex: String) -> Unit,
+    existingNames: Collection<String> = emptyList(),
 ) {
     val accentColor = MaterialTheme.colorScheme.primary
 
@@ -36,6 +37,7 @@ fun TagFormDialog(
     }
 
     val initialColorHex = remember(tag?.id) { tag?.colorHex ?: accentColor.toTagHex() }
+    val nameTaken = isTagNameTaken(name, tag?.name, existingNames)
     FormSheet(
         title = stringResource(if (tag == null) R.string.create_tag else R.string.edit_tag),
         onDismiss = onDismiss,
@@ -45,7 +47,7 @@ fun TagFormDialog(
                 colorHex.ifBlank { accentColor.toTagHex() },
             )
         },
-        confirmEnabled = name.isNotBlank(),
+        confirmEnabled = name.isNotBlank() && !nameTaken,
         hasUnsavedChanges = name != tag?.name.orEmpty() || colorHex != initialColorHex,
     ) {
         TextField(
@@ -53,6 +55,8 @@ fun TagFormDialog(
             onValueChange = { name = it },
             label = stringResource(R.string.tag_name),
             modifier = Modifier.fillMaxWidth(),
+            isError = nameTaken,
+            supportingText = if (nameTaken) stringResource(R.string.tag_name_exists) else null,
         )
         ColorChoiceRow(
             label = stringResource(R.string.tag_color),
@@ -74,6 +78,16 @@ fun TagFormDialog(
             appSettingsViewModel = appSettingsViewModel,
         )
     }
+}
+
+internal fun isTagNameTaken(
+    name: String,
+    currentName: String?,
+    existingNames: Collection<String>,
+): Boolean {
+    val trimmed = name.trim()
+    if (trimmed.isEmpty() || trimmed.equals(currentName?.trim(), ignoreCase = true)) return false
+    return existingNames.any { it.trim().equals(trimmed, ignoreCase = true) }
 }
 
 private fun parseTagColorOrDefault(colorHex: String?, fallback: Color): Color {

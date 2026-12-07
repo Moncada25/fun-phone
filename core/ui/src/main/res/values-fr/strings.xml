@@ -87,7 +87,6 @@
     </plurals>
 
     <string name="selected_single">sélectionné</string>
-    <string name="selected_plural">sélectionnés</string>
     <string name="select_all">Tout sélectionner</string>
     <string name="deselect_all">Tout désélectionner</string>
 
@@ -386,4 +385,10 @@
     <string name="form_discard_message">Ce que vous avez saisi dans ce formulaire sera perdu.</string>
     <string name="form_discard_action">Abandonner</string>
     <string name="form_keep_editing">Continuer la saisie</string>
+    <plurals name="selection_count">
+        <item quantity="one">%1$d sélectionné</item>
+        <item quantity="many">%1$d sélectionnés</item>
+        <item quantity="other">%1$d sélectionnés</item>
+    </plurals>
+    <string name="tag_name_exists">Une étiquette portant ce nom existe déjà</string>
 </resources>

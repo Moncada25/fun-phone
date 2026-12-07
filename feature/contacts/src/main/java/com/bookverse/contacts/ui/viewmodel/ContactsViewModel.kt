@@ -11,7 +11,6 @@ import android.database.Cursor
 import android.graphics.Bitmap
 import android.net.Uri
 import android.provider.CallLog
-import android.widget.Toast
 import androidx.core.content.FileProvider
 import androidx.core.graphics.createBitmap
 import androidx.lifecycle.AndroidViewModel
@@ -42,6 +41,8 @@ import com.bookverse.contacts.domain.contacts.ContactInputPolicy
 import com.bookverse.contacts.repository.ContactUsageRepository
 import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.ui.components.SnackbarType
+import com.bookverse.contacts.ui.feedback.UiMessage
+import com.bookverse.contacts.ui.feedback.UiMessageChannel
 import com.bookverse.contacts.utils.ContactUtils
 import com.bookverse.contacts.utils.applyEditableFields
 import com.bookverse.contacts.utils.ImageProcessor
@@ -71,6 +72,7 @@ import contacts.core.util.shareVCardIntent
 import contacts.permissions.profile.insertWithPermission
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -167,6 +169,8 @@ class ContactsViewModel(
     override val snackbarEvents: SharedFlow<ContactSnackEvent> = _snackbarEvents.asSharedFlow()
     private val pendingSnackbarStore = PendingSnackbarStore()
     val pendingSnackbarEvents = pendingSnackbarStore.events
+    private val uiMessages = UiMessageChannel()
+    override val messages: Flow<UiMessage> = uiMessages.messages
     private val contactMediaCoordinator = ContactMediaCoordinator(
         application,
         contactRepository,
@@ -422,13 +426,7 @@ class ContactsViewModel(
                     }
 
                     withContext(Dispatchers.Main) {
-                        if (successMessage.isNotEmpty()) {
-                            Toast.makeText(
-                                application,
-                                successMessage,
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        }
+                        pendingSnackbarStore.enqueueSaveResult(successMessage, photoWarningMessage = null)
                         if (!photoSaved) emitPhotoWarning()
                         onSaveResult?.invoke(
                             if (photoSaved) {
@@ -544,9 +542,7 @@ class ContactsViewModel(
                     withContext(Dispatchers.Main) {
                         _profile.value = finalProfile
 
-                        if (successMessage.isNotEmpty()) {
-                            Toast.makeText(application, successMessage, Toast.LENGTH_SHORT).show()
-                        }
+                        pendingSnackbarStore.enqueueSaveResult(successMessage, photoWarningMessage = null)
                         if (!photoSaved) emitPhotoWarning()
                         finalProfile?.let { profile ->
                             onSaveResult?.invoke(
@@ -565,11 +561,7 @@ class ContactsViewModel(
                 } else {
                     withContext(Dispatchers.Main) {
                         _profile.value = null
-                        Toast.makeText(
-                            application,
-                            localizedContext().getString(R.string.profile_create_error),
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        uiMessages.send(R.string.profile_create_error, SnackbarType.Error)
                         onSaveResult?.invoke(ContactSaveResult.Failure)
                     }
                 }
@@ -577,11 +569,7 @@ class ContactsViewModel(
                 DiagnosticLog.error(DiagnosticEvent.CONTACT_PROFILE_CREATE_FAILED)
                 withContext(Dispatchers.Main) {
                     _profile.value = null
-                    Toast.makeText(
-                        application,
-                        localizedContext().getString(R.string.profile_create_failed),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    uiMessages.send(R.string.profile_create_failed, SnackbarType.Error)
                     onSaveResult?.invoke(ContactSaveResult.Failure)
                 }
             }
@@ -715,7 +703,7 @@ class ContactsViewModel(
 
     fun deleteContact(
         contactId: String,
-        successMessage: String? = null,
+        announceSuccess: Boolean = false,
         errorMessage: String? = null,
         onResult: ((Boolean) -> Unit)? = null
     ) {
@@ -747,12 +735,14 @@ class ContactsViewModel(
             }
             withContext(Dispatchers.Main) {
                 if (deleted) {
-                    if (!successMessage.isNullOrBlank()) {
-                        Toast.makeText(
-                            application,
-                            successMessage,
-                            Toast.LENGTH_SHORT
-                        ).show()
+                    if (announceSuccess) {
+                        uiMessages.send(
+                            UiMessage(
+                                messageRes = R.string.contact_deleted,
+                                args = listOf(currentContacts[index].name),
+                                type = SnackbarType.Success,
+                            ),
+                        )
                     }
                     loadContacts()
                     onResult?.invoke(true)
@@ -771,6 +761,7 @@ class ContactsViewModel(
             val deleted = profileRepository.deleteProfile()
             if (deleted) {
                 recentOperationsRepository.deleteRecentOperations(listOf(profileId))
+                uiMessages.send(R.string.profile_deleted, SnackbarType.Success)
             }
             _profile.value = getProfileContact()
             onDeleted?.invoke()
@@ -843,8 +834,12 @@ class ContactsViewModel(
                     contactsViewModel,
                     account
                 )
-                _importResult.value = importedCount
-                loadContacts()
+                if (importedCount == null) {
+                    uiMessages.send(R.string.json_import_error, SnackbarType.Error)
+                } else {
+                    _importResult.value = importedCount
+                    loadContacts()
+                }
             } catch (_: Exception) {
                 _importResult.value = 0
             } finally {

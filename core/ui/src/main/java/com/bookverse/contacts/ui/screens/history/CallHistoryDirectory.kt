@@ -5,8 +5,10 @@ import android.net.Uri
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.model.RecentOperation
 import com.bookverse.contacts.data.repository.BlockedNumberInfo
+import com.bookverse.contacts.ui.feedback.UiMessage
 import com.bookverse.contacts.ui.screens.dialer.DialerDirectory
 import com.bookverse.contacts.ui.viewmodel.ContactSnackEvent
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -16,6 +18,7 @@ interface CallHistoryDirectory : DialerDirectory {
     val hasMoreCallLogs: StateFlow<Boolean>
     val blockedNumbers: StateFlow<List<BlockedNumberInfo>>
     val snackbarEvents: SharedFlow<ContactSnackEvent>
+    val messages: Flow<UiMessage>
 
     fun loadMoreRecentOperations()
 

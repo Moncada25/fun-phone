@@ -81,6 +81,7 @@ import com.bookverse.contacts.ui.components.PermissionBanner
 import com.bookverse.contacts.ui.components.RadioListRow
 import com.bookverse.contacts.ui.components.SwitchListRow
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
+import com.bookverse.contacts.ui.feedback.UiMessageEffect
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.ContactsViewModel
 import com.bookverse.contacts.ui.viewmodel.FavoritesCardShape
@@ -154,6 +155,7 @@ fun FavoritesScreen(
             )
         }
     }
+    UiMessageEffect(contactsViewModel.messages, snackbar)
 
     val hasContacts = contacts.isNotEmpty()
 

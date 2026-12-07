@@ -42,27 +42,22 @@ import androidx.compose.material.icons.automirrored.filled.CallReceived
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.Deselect
 import androidx.compose.material.icons.filled.DeviceUnknown
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.HideSource
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.Whatsapp
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -98,17 +93,15 @@ import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.ConfirmDialog
 import com.bookverse.contacts.ui.components.FastScroller
-import com.bookverse.contacts.ui.components.FloatingIconPill
-import com.bookverse.contacts.ui.components.FloatingPill
 import com.bookverse.contacts.ui.components.HistoryItem
 import com.bookverse.contacts.ui.components.MainTopBar
 import com.bookverse.contacts.ui.components.OptionsDialog
 import com.bookverse.contacts.ui.components.PermissionBanner
+import com.bookverse.contacts.ui.components.SelectionTopBar
 import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.TopBarSearchField
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
-import com.bookverse.contacts.ui.components.topBarBackground
-import com.bookverse.contacts.ui.components.topBarColors
+import com.bookverse.contacts.ui.feedback.UiMessageEffect
 import com.bookverse.contacts.ui.theme.AccentBarStyle
 import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.utils.ContactDisplay.toRelativeDate
@@ -285,6 +278,7 @@ fun HistoryScreen(
             )
         }
     }
+    UiMessageEffect(callHistory.messages, snackbar)
 
     LaunchedEffect(contacts, blockedNumbers) {
         val actualStates = mutableMapOf<String, Boolean>()
@@ -414,145 +408,23 @@ fun HistoryScreen(
             Column {
                 val pinnedHeaderContent = isLimitedMode || (allRecents.isNotEmpty() && showFilters)
                 if (selectedOperations.isNotEmpty()) {
-                    val isMinimalAccent =
-                        accentBarStyle == AccentBarStyle.MINIMAL
-                    val colors = topBarColors(accentBarStyle)
-                    val selectionContentColor = colors.titleContentColor
-                    val pillBackground = colorScheme.surface
-                    val fontSize = if (isMinimalAccent) 20.sp else 24.sp
-
-                    TopAppBar(
-                        modifier = Modifier.topBarBackground(accentBarStyle, scrollBehavior, pinnedHeaderContent),
-                        title = {
-                            AnimatedVisibility(
-                                visible = showTitle,
-                                enter = fadeIn(),
-                                exit = fadeOut()
-                            ) {
-                                val count = selectedOperations.size
-                                val label =
-                                    if (count == 1) stringResource(CoreUiR.string.selected_single) else stringResource(
-                                        CoreUiR.string.selected_plural
-                                    )
-                                val titleContent: @Composable () -> Unit = {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(
-                                            text = "$count $label",
-                                            color = selectionContentColor,
-                                            fontSize = fontSize,
-                                            fontWeight = FontWeight.Medium
-                                        )
-                                    }
-                                }
-
-                                if (isMinimalAccent) {
-                                    FloatingPill(
-                                        backgroundColor = pillBackground,
-                                        contentColor = selectionContentColor
-                                    ) {
-                                        titleContent()
-                                    }
-                                } else {
-                                    titleContent()
-                                }
-                            }
-                        },
-                        navigationIcon = {
-                            if (isMinimalAccent) {
-                                FloatingIconPill(
-                                    modifier = Modifier.padding(start = 8.dp),
-                                    onClick = { callHistory.clearRecentOperationSelection() },
-                                    backgroundColor = pillBackground,
-                                    contentColor = selectionContentColor
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Cancel,
-                                        contentDescription = stringResource(CoreUiR.string.cancel),
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
+                    val allSelected =
+                        selectedOperations.size == allRecents.size && allRecents.isNotEmpty()
+                    SelectionTopBar(
+                        selectedCount = selectedOperations.size,
+                        allSelected = allSelected,
+                        onClearSelection = { callHistory.clearRecentOperationSelection() },
+                        onToggleSelectAll = {
+                            if (allSelected) {
+                                callHistory.clearRecentOperationSelection()
                             } else {
-                                IconButton(onClick = { callHistory.clearRecentOperationSelection() }) {
-                                    Icon(
-                                        Icons.Default.Cancel,
-                                        contentDescription = stringResource(CoreUiR.string.cancel),
-                                        tint = selectionContentColor
-                                    )
-                                }
+                                callHistory.selectAllRecentOperations(allRecents)
                             }
                         },
-                        actions = {
-                            val allSelected =
-                                selectedOperations.size == allRecents.size && allRecents.isNotEmpty()
-                            if (isMinimalAccent) {
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.padding(end = 8.dp)
-                                ) {
-                                    FloatingIconPill(
-                                        onClick = {
-                                            if (allSelected) {
-                                                callHistory.clearRecentOperationSelection()
-                                            } else {
-                                                callHistory.selectAllRecentOperations(
-                                                    allRecents
-                                                )
-                                            }
-                                        },
-                                        backgroundColor = pillBackground,
-                                        contentColor = selectionContentColor
-                                    ) {
-                                        Icon(
-                                            imageVector = if (allSelected) Icons.Default.Deselect else Icons.Default.SelectAll,
-                                            contentDescription = if (allSelected) stringResource(CoreUiR.string.deselect_all) else stringResource(
-                                                CoreUiR.string.select_all
-                                            ),
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                    }
-                                    FloatingIconPill(
-                                        onClick = {
-                                            showDeleteConfirm = true
-                                        },
-                                        backgroundColor = pillBackground,
-                                        contentColor = selectionContentColor
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.DeleteSweep,
-                                            contentDescription = stringResource(CoreUiR.string.delete),
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                    }
-                                }
-                            } else {
-                                IconButton(onClick = {
-                                    if (allSelected) callHistory.clearRecentOperationSelection() else callHistory.selectAllRecentOperations(
-                                        allRecents
-                                    )
-                                }) {
-                                    Icon(
-                                        imageVector = if (allSelected) Icons.Default.Deselect else Icons.Default.SelectAll,
-                                        contentDescription = if (allSelected) stringResource(CoreUiR.string.deselect_all) else stringResource(
-                                            CoreUiR.string.select_all
-                                        ),
-                                        tint = selectionContentColor
-                                    )
-                                }
-                                IconButton(onClick = {
-                                    showDeleteConfirm = true
-                                }) {
-                                    Icon(
-                                        Icons.Default.DeleteSweep,
-                                        contentDescription = stringResource(CoreUiR.string.delete),
-                                        tint = selectionContentColor,
-                                        modifier = Modifier.size(26.dp)
-                                    )
-                                }
-                            }
-                        },
-                        colors = colors,
-                        scrollBehavior = if (accentBarStyle == AccentBarStyle.MODERN) null else scrollBehavior
+                        onDelete = { showDeleteConfirm = true },
+                        scrollBehavior = scrollBehavior,
+                        solidWhenCollapsed = pinnedHeaderContent,
+                        showTitle = showTitle,
                     )
                 } else {
                     MainTopBar(

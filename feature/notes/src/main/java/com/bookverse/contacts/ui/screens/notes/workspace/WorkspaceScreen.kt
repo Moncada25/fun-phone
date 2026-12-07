@@ -207,6 +207,7 @@ fun WorkspaceScreen(
     }
     com.bookverse.contacts.ui.auth.BindProtectedDraft(
         draft = protectedDraft,
+        snackbar = snackbar,
         snapshot = {
             (uiState as? WorkspaceUiState.Content)
                 ?.let { encodeWorkspaceDraft(it.blocks, it.reminder, it.folderId) }

@@ -1,6 +1,7 @@
 package com.bookverse.contacts.ui.screens.notes
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,27 +33,17 @@ import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import com.bookverse.contacts.feature.notes.R
-import com.bookverse.contacts.core.ui.R as CoreUiR
-import com.bookverse.contacts.ui.components.AppTextFieldDefaults
-import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.FilledIconButton
-import com.bookverse.contacts.ui.components.AppButton
-import com.bookverse.contacts.ui.components.AppCard
-import com.bookverse.contacts.ui.components.NoteRoundCheckbox
-import com.bookverse.contacts.ui.theme.AppChrome
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -79,17 +70,28 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.data.notes.ChecklistItem
 import com.bookverse.contacts.data.notes.Note
+import com.bookverse.contacts.feature.notes.R
 import com.bookverse.contacts.integration.NotesViewModelFactory
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppCard
+import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
+import com.bookverse.contacts.ui.components.AppSnackbarHost
+import com.bookverse.contacts.ui.components.AppTextFieldDefaults
 import com.bookverse.contacts.ui.components.MessageDialog
+import com.bookverse.contacts.ui.components.NoteRoundCheckbox
 import com.bookverse.contacts.ui.components.NoteTitle
 import com.bookverse.contacts.ui.components.OptionsDialog
 import com.bookverse.contacts.ui.components.OptionsDialogItem
 import com.bookverse.contacts.ui.components.SecondaryTopBar
-import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
 import com.bookverse.contacts.ui.components.TopBarSearchField
+import com.bookverse.contacts.ui.components.rememberAppSnackbarState
+import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
+import com.bookverse.contacts.ui.theme.AppChrome
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.NotesViewModel
 import com.bookverse.contacts.utils.ClipboardUtils
@@ -121,8 +123,10 @@ fun ChecklistScreen(
     var title by remember { mutableStateOf(note?.title ?: "") }
     var newChecklistText by remember { mutableStateOf("") }
     val protectedDraft = if (note?.isLocked == true) com.bookverse.contacts.ui.auth.encryptedDraft("checklist-draft-${note.id}", appSettingsViewModel) else null
+    val snackbar = rememberAppSnackbarState()
     com.bookverse.contacts.ui.auth.BindProtectedDraft(
         draft = protectedDraft,
+        snackbar = snackbar,
         snapshot = {
             buildMap {
                 put("title", title)
@@ -276,6 +280,7 @@ fun ChecklistScreen(
     val scrollBehavior = com.bookverse.contacts.ui.components.rememberAppBarScrollBehavior(expandable = false)
 
     Scaffold(
+        snackbarHost = { AppSnackbarHost(snackbar.hostState) },
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             SecondaryTopBar(

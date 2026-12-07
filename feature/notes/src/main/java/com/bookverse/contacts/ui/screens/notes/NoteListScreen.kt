@@ -2,7 +2,6 @@ package com.bookverse.contacts.ui.screens.notes
 
 import android.app.Activity
 import android.content.Intent
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -334,11 +333,10 @@ fun NoteListScreen(
     }
 
     fun showTagNameConflict() {
-        Toast.makeText(
-            context,
-            resources.getString(R.string.note_tag_name_exists),
-            Toast.LENGTH_SHORT,
-        ).show()
+        snackbar.show(
+            message = resources.getString(R.string.note_tag_name_exists),
+            type = SnackbarType.Error,
+        )
     }
 
     fun showDeleteConfirmation(target: Note) {

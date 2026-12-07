@@ -1,10 +1,9 @@
 package com.bookverse.contacts.ui.navigation
 
-import com.bookverse.contacts.utils.PhoneActions
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.pager.HorizontalPager
@@ -16,14 +15,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.bookverse.contacts.data.model.Contact
-import com.bookverse.contacts.utils.SecondaryScreen
-import com.bookverse.contacts.ui.screens.tools.ToolsScreen
+import com.bookverse.contacts.ui.feedback.LocalUiMessagesActive
 import com.bookverse.contacts.ui.screens.contacts.ContactListScreen
 import com.bookverse.contacts.ui.screens.contacts.FavoritesScreen
 import com.bookverse.contacts.ui.screens.history.HistoryScreen
+import com.bookverse.contacts.ui.screens.tools.ToolsScreen
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.ContactsViewModel
 import com.bookverse.contacts.ui.viewmodel.NavigationViewModel
+import com.bookverse.contacts.utils.PhoneActions
+import com.bookverse.contacts.utils.SecondaryScreen
 
 @Composable
 fun MainTabsScaffold(
@@ -81,6 +82,7 @@ fun MainTabsScaffold(
             tabStateHolder.SaveableStateProvider(mainTabs[page].route) {
                 androidx.compose.runtime.CompositionLocalProvider(
                     com.bookverse.contacts.ui.components.LocalAppBarRoute provides mainTabs[page].route,
+                    LocalUiMessagesActive provides (isMainTab && pagerState.currentPage == page),
                 ) { when (page) {
                 0 -> FavoritesScreen(
                     contactsViewModel = contactsViewModel,

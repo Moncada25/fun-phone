@@ -7,7 +7,6 @@ import android.graphics.BitmapFactory
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.Camera
@@ -71,12 +70,15 @@ import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.model.ContactAccount
 import com.bookverse.contacts.data.model.ContactPhone
 import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.PermissionRationaleSheet
 import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.LoaderDialog
 import com.bookverse.contacts.ui.components.SecondaryTopBar
+import com.bookverse.contacts.ui.components.SnackbarType
+import com.bookverse.contacts.ui.components.rememberAppSnackbarState
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.QRHistoryViewModel
 import com.bookverse.contacts.data.qr.QRType
@@ -117,6 +119,7 @@ fun QRScannerScreen(
     var isTorchEnabled by remember { mutableStateOf(false) }
     var historySaved by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
+    val snackbar = rememberAppSnackbarState()
     val imagePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri ->
@@ -125,11 +128,7 @@ fun QRScannerScreen(
             val galleryScanner = runCatching { createQrCodeDecoder() }.getOrNull()
             if (galleryScanner == null) {
                 scanningEnabled = true
-                Toast.makeText(
-                    context,
-                    resources.getString(R.string.qr_error_scanning),
-                    Toast.LENGTH_SHORT
-                ).show()
+                snackbar.show(resources.getString(R.string.qr_error_scanning), SnackbarType.Error)
                 return@let
             }
             try {
@@ -209,11 +208,7 @@ fun QRScannerScreen(
                                     }
                                 } catch (_: Exception) {
                                     scanningEnabled = true
-                                    Toast.makeText(
-                                        context,
-                                        resources.getString(R.string.contact_qr_error),
-                                        Toast.LENGTH_SHORT
-                                    ).show()
+                                    snackbar.show(resources.getString(R.string.contact_qr_error), SnackbarType.Error)
                                 }
                             } else {
                                 scannedContent = rawValue
@@ -222,31 +217,19 @@ fun QRScannerScreen(
                             }
                         } else {
                             scanningEnabled = true
-                            Toast.makeText(
-                                context,
-                                resources.getString(R.string.qr_error_scanning),
-                                Toast.LENGTH_SHORT
-                            ).show()
+                            snackbar.show(resources.getString(R.string.qr_error_scanning), SnackbarType.Error)
                         }
                     },
                     onFailure = {
                         galleryScanner.close()
                         scanningEnabled = true
-                        Toast.makeText(
-                            context,
-                            resources.getString(R.string.qr_error_scanning),
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        snackbar.show(resources.getString(R.string.qr_error_scanning), SnackbarType.Error)
                     },
                 )
             } catch (_: Exception) {
                 galleryScanner.close()
                 scanningEnabled = true
-                Toast.makeText(
-                    context,
-                    resources.getString(R.string.qr_error_scanning),
-                    Toast.LENGTH_SHORT
-                ).show()
+                snackbar.show(resources.getString(R.string.qr_error_scanning), SnackbarType.Error)
             }
         }
     }
@@ -284,7 +267,8 @@ fun QRScannerScreen(
                     )
                 },
             )
-        }
+        },
+        snackbarHost = { AppSnackbarHost(snackbar.hostState) },
     ) { paddingValues ->
         Box(
             modifier = Modifier
@@ -359,11 +343,7 @@ fun QRScannerScreen(
                                 } catch (_: Exception) {
                                     scanningEnabled = true
                                     DiagnosticLog.error(DiagnosticEvent.QR_CONTACT_PARSE_FAILED)
-                                    Toast.makeText(
-                                        context,
-                                        resources.getString(R.string.contact_qr_error),
-                                        Toast.LENGTH_SHORT
-                                    ).show()
+                                    snackbar.show(resources.getString(R.string.contact_qr_error), SnackbarType.Error)
                                 }
                             } else {
                                 scanningEnabled = false

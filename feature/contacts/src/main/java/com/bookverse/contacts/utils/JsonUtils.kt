@@ -3,7 +3,6 @@ package com.bookverse.contacts.utils
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.core.content.FileProvider
 import com.bookverse.contacts.data.model.Contact
@@ -84,7 +83,7 @@ object JsonUtils {
         context: Context,
         contactsViewModel: ContactsViewModel,
         account: ContactAccount
-    ): Int = withContext(Dispatchers.IO) {
+    ): Int? = withContext(Dispatchers.IO) {
         try {
             val jsonString =
                 context.contentResolver.openInputStream(jsonUri)?.bufferedReader()?.readText()
@@ -106,14 +105,7 @@ object JsonUtils {
             contactsImported
         } catch (_: Exception) {
             DiagnosticLog.error(DiagnosticEvent.CONTACT_JSON_IMPORT_FAILED)
-            withContext(Dispatchers.Main) {
-                Toast.makeText(
-                    context,
-                    context.getString(R.string.json_import_error),
-                    Toast.LENGTH_LONG
-                ).show()
-            }
-            0
+            null
         }
     }
 
@@ -123,26 +115,14 @@ object JsonUtils {
         uri: Uri,
         profileId: String,
         includePhotos: Boolean
-    ) = withContext(Dispatchers.IO) {
+    ): Boolean = withContext(Dispatchers.IO) {
         try {
             val jsonString = buildContactsJson(contacts, profileId, includePhotos)
-            context.contentResolver.openOutputStream(uri)
-                ?.use { it.write(jsonString.toByteArray()) }
-            withContext(Dispatchers.Main) {
-                Toast.makeText(
-                    context,
-                    context.getString(R.string.json_saved_success),
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
+            val stream = context.contentResolver.openOutputStream(uri) ?: return@withContext false
+            stream.use { it.write(jsonString.toByteArray()) }
+            true
         } catch (_: Exception) {
-            withContext(Dispatchers.Main) {
-                Toast.makeText(
-                    context,
-                    context.getString(R.string.json_saved_error),
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
+            false
         }
     }
 }

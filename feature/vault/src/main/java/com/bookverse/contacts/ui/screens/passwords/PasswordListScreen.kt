@@ -37,12 +37,12 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.Password
-import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Password
 import androidx.compose.material.icons.filled.RestorePage
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.VpnKey
@@ -52,22 +52,13 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import com.bookverse.contacts.feature.vault.R
-import com.bookverse.contacts.core.ui.R as CoreUiR
-import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
-import com.bookverse.contacts.ui.components.AppButton
-import com.bookverse.contacts.ui.components.AppButtonVariant
-import com.bookverse.contacts.ui.components.withoutTop
 import androidx.compose.material3.Text
-import com.bookverse.contacts.ui.theme.AppChrome
-import com.bookverse.contacts.utils.shortDateLabel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -78,21 +69,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.bookverse.contacts.data.password.PasswordCredential
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.data.password.PASSWORD_FOLDER_FILTER_ALL
+import com.bookverse.contacts.data.password.PasswordCredential
 import com.bookverse.contacts.data.password.PasswordFolder
 import com.bookverse.contacts.domain.passwords.CredentialMatchPolicy
 import com.bookverse.contacts.domain.passwords.Totp
+import com.bookverse.contacts.feature.vault.R
+import com.bookverse.contacts.settings.ListDensity
+import com.bookverse.contacts.settings.LocaleController
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
+import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.AppSnackbarState
 import com.bookverse.contacts.ui.components.ConfirmDialog
@@ -103,23 +102,25 @@ import com.bookverse.contacts.ui.components.OptionsDialog
 import com.bookverse.contacts.ui.components.OptionsDialogItem
 import com.bookverse.contacts.ui.components.PassphraseDialog
 import com.bookverse.contacts.ui.components.SecondaryTopBar
-import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
 import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.TopBarSearchField
 import com.bookverse.contacts.ui.components.floatingOptionsBlur
-import com.bookverse.contacts.ui.components.rememberAppSnackbarState
-import com.bookverse.contacts.ui.components.rememberFloatingOptionsState
 import com.bookverse.contacts.ui.components.folders.FolderEmptyState
 import com.bookverse.contacts.ui.components.folders.FolderFilterRow
 import com.bookverse.contacts.ui.components.folders.FolderUiModel
+import com.bookverse.contacts.ui.components.rememberAppSnackbarState
+import com.bookverse.contacts.ui.components.rememberFloatingOptionsState
+import com.bookverse.contacts.ui.components.withoutTop
+import com.bookverse.contacts.ui.feedback.UiMessageEffect
+import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
+import com.bookverse.contacts.ui.theme.AppChrome
 import com.bookverse.contacts.ui.utils.rememberHapticFeedback
-import com.bookverse.contacts.settings.ListDensity
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
-import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.ui.viewmodel.PasswordOp
 import com.bookverse.contacts.ui.viewmodel.PasswordsViewModel
 import com.bookverse.contacts.utils.ClipboardUtils
 import com.bookverse.contacts.utils.PasswordJsonUtils
+import com.bookverse.contacts.utils.shortDateLabel
 import com.composables.icons.lucide.KeyRound
 import com.composables.icons.lucide.Lucide
 import kotlinx.coroutines.delay
@@ -170,6 +171,7 @@ fun PasswordListScreen(
     val passCopyStr = stringResource(R.string.password_copy_text)
     val totpCopiedStr = stringResource(R.string.password_totp_copied)
     val openWebsiteErrorStr = stringResource(R.string.password_open_website_error)
+    val shareErrorStr = stringResource(R.string.passwords_json_saved_error)
     var showAutofillInfo by remember { mutableStateOf(false) }
     val passwordCreatedSuccess = stringResource(R.string.password_created_success)
     val passwordUpdatedSuccess = stringResource(R.string.password_updated_success)
@@ -183,6 +185,8 @@ fun PasswordListScreen(
             passwordsViewModel.clearOperation()
         }
     }
+
+    UiMessageEffect(backupActions.messages, snackHost)
 
     val scope = rememberCoroutineScope()
     val floatingOptionsState = rememberFloatingOptionsState()
@@ -440,7 +444,13 @@ fun PasswordListScreen(
                                         com.bookverse.contacts.security.SensitiveClipboard.copy(context, cred.password)
                                         snackHost.show(passCopyStr, SnackbarType.Success)
                                     },
-                                    onShare = { scope.launch { PasswordJsonUtils.sharePasswordCredential(context, cred) } },
+                                    onShare = {
+                                        scope.launch {
+                                            if (!PasswordJsonUtils.sharePasswordCredential(context, cred)) {
+                                                snackHost.show(shareErrorStr, SnackbarType.Error)
+                                            }
+                                        }
+                                    },
                                     onEdit = { credential ->
                                         passwordsViewModel.setSearch("")
                                         onEdit(credential)

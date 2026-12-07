@@ -146,6 +146,7 @@ fun TagAssignmentDialog(
                 onCreateTag(name, colorHex)
                 showCreateDialog = false
             },
+            existingNames = allTags.map { it.name },
         )
     }
 }

@@ -272,16 +272,39 @@ Bugs de contraste encontrados: Confirmar de `PinInputDialog` y Aplicar de `Brush
     indicadores de solo lectura).
 
 ### Fase 8: barras superiores y feedback
-- [ ] Contratos: `SelectionTopBar` en `:core:ui`; puente de eventos `UiMessage` de ViewModel a
+- [x] Contratos: `SelectionTopBar` en `:core:ui`; puente de eventos `UiMessage` de ViewModel a
       snackbar.
-- [ ] Archivos: `ContactListScreen` y `HistoryScreen` (barra de selección); toasts de pantallas
+- [x] Archivos: `ContactListScreen` y `HistoryScreen` (barra de selección); toasts de pantallas
       con snackbar (`QRScannerScreen`, `QRHistoryDialog`, `NoteListScreen`, `ProfileScreen`,
       `ExpenseManagerScreen`, `PasswordBackupActions`) y de ViewModels/utils
       (`ContactsViewModel`, `JsonUtils`, `PasswordJsonUtils`, `EncryptedDraftViewModel`). Se
       quedan como toast `PhoneActions`, `VaultAutofillActivity` y el "atrás otra vez" de
       `MainScreen`.
-- [ ] Tests: JVM del ViewModel que emite `UiMessage`; Compose de `SelectionTopBar`.
-- [ ] Validación: `./scripts/check.sh`, `./scripts/verify-quality-contract.sh`.
+- [x] Tests: JVM del ViewModel que emite `UiMessage`; Compose de `SelectionTopBar`.
+- [x] Validación: `./scripts/check.sh`, `./scripts/verify-quality-contract.sh`.
+- Notas de implementación:
+  - `SelectionTopBar` (`:core:ui`) sustituye las dos barras de selección copiadas en contactos e
+    historial: título en plural `selection_count` anunciado como live region, icono Cerrar,
+    seleccionar todo y borrar, con los estilos Minimal, Retro y Modern.
+  - `UiMessage`, `UiMessageChannel` y `UiMessageEffect` (`ui/feedback/UiMessage.kt`): el
+    ViewModel envía recursos de string o plural y la pantalla los muestra en su snackbar mientras
+    está STARTED. En el pager de pestañas solo recoge la página visible
+    (`LocalUiMessagesActive`), para que un mensaje no se consuma en una pestaña vecina.
+  - `ContactsViewModel`, `EncryptedDraftViewModel` y las copias de seguridad del vault usan el
+    canal. "Contacto eliminado" y "Perfil eliminado" aparecen en la pantalla a la que vuelve el
+    usuario; el de perfil solo si el borrado funcionó.
+  - `JsonUtils` y `PasswordJsonUtils` ya no muestran toasts: devuelven un resultado y la pantalla
+    elige el mensaje.
+  - Pasaron a snackbar: escáner y historial QR (este dentro de su sheet, que sigue abierto),
+    gastos (exportar e importar), notas, perfil, ajustes (exportar contactos) y las 7 pantallas
+    con borrador protegido.
+  - El nombre de etiqueta repetido se valida dentro del formulario (`tag_name_exists`, error en
+    el campo y guardar deshabilitado) en notas y en la asignación de etiquetas, en lugar de un
+    aviso que quedaba detrás del sheet. Las etiquetas de contactos no se validan porque su
+    almacén admite nombres repetidos.
+  - Se quedan como toast: `PhoneActions`, `VaultAutofillActivity`, el "atrás otra vez" de
+    `MainScreen` y los helpers de `core/ui/utils` (`UrlUtils`, `PermissionUtils`,
+    `ClipboardUtils`), que no tienen una pantalla con snackbar.
 
 ### Fase 9: reglas para que no vuelva
 - [ ] Contratos: con `create-rule`: ampliar `funphone:accent-hierarchy` para detectar el alias

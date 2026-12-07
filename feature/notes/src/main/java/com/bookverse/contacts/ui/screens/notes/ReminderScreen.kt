@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,21 +38,9 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import com.bookverse.contacts.feature.notes.R
-import com.bookverse.contacts.core.ui.R as CoreUiR
-import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.foundation.layout.FlowRow
-import com.bookverse.contacts.ui.components.AppActionRow
-import com.bookverse.contacts.ui.components.AppButton
-import com.bookverse.contacts.ui.components.AppButtonVariant
-import com.bookverse.contacts.ui.components.AppFilterChip
-import com.bookverse.contacts.ui.theme.AppChrome
-import com.bookverse.contacts.ui.screens.notes.workspace.advanceLabel
-import java.text.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -74,31 +63,44 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.data.notes.Note
 import com.bookverse.contacts.data.notes.REMINDER_REPEAT_EVERY_MAX
 import com.bookverse.contacts.data.notes.ReminderData
 import com.bookverse.contacts.data.notes.ReminderRepeat
+import com.bookverse.contacts.data.notes.ReminderType
 import com.bookverse.contacts.data.notes.effectiveRepeat
 import com.bookverse.contacts.data.notes.effectiveRepeatEvery
 import com.bookverse.contacts.data.notes.nextOccurrence
 import com.bookverse.contacts.data.notes.repeats
+import com.bookverse.contacts.feature.notes.R
 import com.bookverse.contacts.integration.NotesViewModelFactory
-import com.bookverse.contacts.data.notes.ReminderType
 import com.bookverse.contacts.service.NotificationService
+import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.ui.components.ActionPillScope
+import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
+import com.bookverse.contacts.ui.components.AppFilterChip
+import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
+import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.DatePickerDialog
 import com.bookverse.contacts.ui.components.GroupedCardList
 import com.bookverse.contacts.ui.components.InfoGroupItem
 import com.bookverse.contacts.ui.components.MessageDialog
 import com.bookverse.contacts.ui.components.NoteTitle
 import com.bookverse.contacts.ui.components.SecondaryTopBar
-import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
 import com.bookverse.contacts.ui.components.TextField
 import com.bookverse.contacts.ui.components.TimePickerDialog
+import com.bookverse.contacts.ui.components.rememberAppSnackbarState
+import com.bookverse.contacts.ui.screens.notes.workspace.advanceLabel
+import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
+import com.bookverse.contacts.ui.theme.AppChrome
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
-import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.ui.viewmodel.NotesViewModel
+import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 
@@ -231,8 +233,10 @@ fun ReminderScreen(
     }
 
     val protectedDraft = if (note?.isLocked == true) com.bookverse.contacts.ui.auth.encryptedDraft("reminder-draft-${note.id}", appSettingsViewModel) else null
+    val snackbar = rememberAppSnackbarState()
     com.bookverse.contacts.ui.auth.BindProtectedDraft(
         draft = protectedDraft,
+        snackbar = snackbar,
         snapshot = { mapOf("title" to title, "message" to message, "date" to selectedDate.toString(), "type" to reminderType.name, "intervalIndex" to selectedIntervalIndex.toString(), "interval" to customInterval, "advanceIndex" to selectedAdvanceIndex.toString(), "advance" to customAdvanceMinutes, "repeat" to repeatMode.name, "repeatCustom" to customRepeat.toString(), "repeatEvery" to customRepeatEvery) },
         restore = { fields ->
             title = fields["title"].orEmpty()
@@ -480,6 +484,7 @@ fun ReminderScreen(
         } else null
 
     Scaffold(
+        snackbarHost = { AppSnackbarHost(snackbar.hostState) },
         topBar = {
             SecondaryTopBar(
                 title = topBarTitle,

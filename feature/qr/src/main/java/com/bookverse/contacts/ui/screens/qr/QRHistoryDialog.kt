@@ -3,7 +3,6 @@ package com.bookverse.contacts.ui.screens.qr
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.widget.Toast
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
 import androidx.compose.foundation.Image
@@ -31,6 +30,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
@@ -54,6 +54,7 @@ import com.bookverse.contacts.data.qr.QRType
 import com.bookverse.contacts.feature.qr.R
 import com.bookverse.contacts.ui.components.AppActionRow
 import com.bookverse.contacts.ui.components.AppCardDefaults
+import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
@@ -61,8 +62,11 @@ import com.bookverse.contacts.ui.components.ConfirmDialog
 import com.bookverse.contacts.ui.components.EmptyState
 import com.bookverse.contacts.ui.components.ErrorState
 import com.bookverse.contacts.ui.components.ListRow
+import com.bookverse.contacts.ui.components.LocalMainContentBottomPadding
 import com.bookverse.contacts.ui.components.LoadingState
+import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.StateViewSize
+import com.bookverse.contacts.ui.components.rememberAppSnackbarState
 import com.bookverse.contacts.ui.viewmodel.QRHistoryViewModel
 import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.utils.ClipboardUtils
@@ -97,16 +101,12 @@ fun QRHistoryDialog(
     qrHistoryViewModel: QRHistoryViewModel,) {
     val uiState by qrHistoryViewModel.uiState.collectAsStateWithLifecycle()
     val qrHistoryList = uiState.items
-    val context = LocalContext.current
     val operationErrorMessage = stringResource(R.string.qr_history_operation_error)
+    val snackbar = rememberAppSnackbarState()
 
-    LaunchedEffect(qrHistoryViewModel) {
+    LaunchedEffect(qrHistoryViewModel, operationErrorMessage) {
         qrHistoryViewModel.effects.collect {
-            Toast.makeText(
-                context,
-                operationErrorMessage,
-                Toast.LENGTH_SHORT,
-            ).show()
+            snackbar.show(operationErrorMessage, SnackbarType.Error)
         }
     }
 
@@ -162,6 +162,12 @@ fun QRHistoryDialog(
                         )
                     }
                 }
+            }
+            CompositionLocalProvider(LocalMainContentBottomPadding provides 0.dp) {
+                AppSnackbarHost(
+                    state = snackbar.hostState,
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                )
             }
         }
     }
