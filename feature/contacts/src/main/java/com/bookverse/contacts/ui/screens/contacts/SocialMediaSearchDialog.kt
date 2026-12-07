@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -191,7 +190,7 @@ private fun PlatformSelector(selected: Int, onSelect: (Int) -> Unit) {
                 onClick = { onSelect(index) },
                 label = type?.socialMediaName ?: stringResource(CoreUiR.string.website),
                 leadingIcon = { PlatformIcon(type, Modifier.size(FilterChipDefaults.IconSize)) },
-                modifier = Modifier.heightIn(min = 48.dp).semantics { role = Role.RadioButton },
+                modifier = Modifier.semantics { role = Role.RadioButton },
             )
         }
     }

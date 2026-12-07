@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -1052,7 +1051,6 @@ private fun CustomRepeatEditor(
                     label = reminderRepeatUnitLabel(option),
                     modifier = Modifier
                         .weight(1f)
-                        .heightIn(min = 48.dp)
                         .semantics { role = Role.RadioButton },
                     showCheckmark = false,
                 )
@@ -1090,7 +1088,7 @@ private fun ReminderChoiceChips(
                 selected = selectedIndex == index,
                 onClick = { onSelect(index) },
                 label = label,
-                modifier = Modifier.heightIn(min = 48.dp).semantics { role = Role.RadioButton },
+                modifier = Modifier.semantics { role = Role.RadioButton },
             )
         }
     }

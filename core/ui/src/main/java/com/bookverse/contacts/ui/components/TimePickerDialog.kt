@@ -7,6 +7,7 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -62,6 +63,7 @@ fun TimePickerDialog(
     ) {
         TimePicker(
             state = timePickerState,
+            modifier = Modifier.align(Alignment.CenterHorizontally),
             colors = TimePickerDefaults.colors(
                 clockDialColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 selectorColor = accentColor,

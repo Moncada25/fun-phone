@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -55,7 +56,7 @@ object AppButtonDefaults {
                 contentColor = colorScheme.onPrimary,
             )
             AppButtonVariant.Secondary -> ButtonDefaults.filledTonalButtonColors(
-                containerColor = colorScheme.surfaceContainerHighest,
+                containerColor = colorScheme.surface,
                 contentColor = colorScheme.onSurface,
             )
             AppButtonVariant.Text -> ButtonDefaults.textButtonColors(
@@ -69,6 +70,14 @@ object AppButtonDefaults {
                 contentColor = colorScheme.onError,
             )
         }
+    }
+
+    @Composable
+    fun border(variant: AppButtonVariant, enabled: Boolean): BorderStroke? = if (variant == AppButtonVariant.Secondary) {
+        val color = MaterialTheme.colorScheme.outlineVariant
+        BorderStroke(1.dp, if (enabled) color else color.copy(alpha = 0.38f))
+    } else {
+        null
     }
 }
 
@@ -109,6 +118,7 @@ fun AppButton(
             enabled = enabled,
             shape = AppButtonDefaults.Shape,
             colors = colors,
+            border = AppButtonDefaults.border(variant, enabled),
             contentPadding = AppButtonDefaults.ContentPadding,
             content = content,
         )

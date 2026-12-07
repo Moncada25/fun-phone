@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -204,7 +203,7 @@ fun WorkspaceReminderSheet(
                         selected = repeat == option,
                         onClick = { repeat = option },
                         label = reminderRepeatLabel(option),
-                        modifier = Modifier.heightIn(min = 48.dp).semantics { role = Role.RadioButton },
+                        modifier = Modifier.semantics { role = Role.RadioButton },
                     )
                 }
             }
@@ -218,7 +217,7 @@ fun WorkspaceReminderSheet(
                         selected = advanceMinutes == option,
                         onClick = { advanceMinutes = option },
                         label = advanceLabel(option),
-                        modifier = Modifier.heightIn(min = 48.dp).semantics { role = Role.RadioButton },
+                        modifier = Modifier.semantics { role = Role.RadioButton },
                     )
                 }
             }
