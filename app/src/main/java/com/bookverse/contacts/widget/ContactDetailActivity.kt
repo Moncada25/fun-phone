@@ -12,16 +12,9 @@ import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Card
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -31,12 +24,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.os.bundleOf
 import com.bookverse.contacts.App
 import com.bookverse.contacts.core.ui.R
@@ -45,8 +34,6 @@ import com.bookverse.contacts.data.model.ContactPhone
 import com.bookverse.contacts.settings.AnimationSpeed.Companion.LocalAnimationSpeed
 import com.bookverse.contacts.settings.Fonts
 import com.bookverse.contacts.ui.activities.LocalizedAppCompatActivity
-import com.bookverse.contacts.ui.components.AppButton
-import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.screens.contacts.ContactDetailsScreen
 import com.bookverse.contacts.ui.screens.contacts.UpdateContactScreen
 import com.bookverse.contacts.ui.system.configureTransparentSystemBars
@@ -55,6 +42,8 @@ import com.bookverse.contacts.ui.theme.accentPalette
 import com.bookverse.contacts.ui.theme.AccentBarStyle
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.ContactsViewModel
+import com.bookverse.contacts.ui.components.EmptyState
+import com.bookverse.contacts.ui.components.StateAction
 
 class ContactDetailActivity : LocalizedAppCompatActivity() {
 
@@ -175,27 +164,13 @@ class ContactDetailActivity : LocalizedAppCompatActivity() {
 
     @Composable
     private fun MissingContactState(onClose: () -> Unit) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Card {
-                Column(
-                    modifier = Modifier
-                        .padding(horizontal = 24.dp, vertical = 32.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = stringResource(R.string.widget_contact_not_found),
-                        textAlign = TextAlign.Center,
-                        fontSize = 18.sp
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    AppButton(
-                        text = stringResource(R.string.close),
-                        onClick = onClose,
-                        variant = AppButtonVariant.Text,
-                    )
-                }
-            }
-        }
+        EmptyState(
+            title = stringResource(R.string.widget_contact_not_found),
+            secondaryAction = StateAction(
+                label = stringResource(R.string.close),
+                onClick = onClose,
+            ),
+        )
     }
 
     @Suppress("DEPRECATION")

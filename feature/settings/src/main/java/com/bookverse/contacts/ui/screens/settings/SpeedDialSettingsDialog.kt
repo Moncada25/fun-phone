@@ -45,7 +45,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bookverse.contacts.data.model.Contact
@@ -54,6 +53,8 @@ import com.bookverse.contacts.ui.components.ContactAvatarText
 import com.bookverse.contacts.ui.components.SearchFieldSurface
 import com.bookverse.contacts.utils.contactAvatarLabel
 import com.bookverse.contacts.core.ui.R as CoreUiR
+import com.bookverse.contacts.ui.components.StateViewSize
+import com.bookverse.contacts.ui.components.EmptyState
 
 internal fun filterSpeedDialContacts(
     contacts: List<Contact>,
@@ -302,19 +303,10 @@ private fun androidx.compose.foundation.layout.ColumnScope.ContactPickerContent(
     Spacer(modifier = Modifier.height(14.dp))
 
     if (filteredContacts.isEmpty()) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 40.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = stringResource(CoreUiR.string.no_contacts_found),
-                color = textColor.copy(alpha = 0.6f),
-                style = MaterialTheme.typography.bodyLarge,
-                textAlign = TextAlign.Center,
-            )
-        }
+        EmptyState(
+            title = stringResource(CoreUiR.string.no_contacts_found),
+            size = StateViewSize.Inline,
+        )
     } else {
         LazyColumn(
             modifier = Modifier

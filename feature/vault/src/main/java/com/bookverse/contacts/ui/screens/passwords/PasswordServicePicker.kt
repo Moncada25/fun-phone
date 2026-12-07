@@ -39,6 +39,8 @@ import com.bookverse.contacts.domain.passwords.KnownServiceCategory
 import com.bookverse.contacts.domain.passwords.KnownServices
 import com.bookverse.contacts.feature.vault.R
 import com.bookverse.contacts.ui.components.ButtonSheetScaffold
+import com.bookverse.contacts.ui.components.EmptyState
+import com.bookverse.contacts.ui.components.StateViewSize
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.TextField
 
@@ -86,11 +88,9 @@ internal fun PasswordServicePickerSheet(
         ) {
             if (results.isEmpty()) {
                 item(key = "empty") {
-                    Text(
-                        text = stringResource(R.string.password_service_empty),
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
+                    EmptyState(
+                        title = stringResource(R.string.password_service_empty),
+                        size = StateViewSize.Inline,
                     )
                 }
             }

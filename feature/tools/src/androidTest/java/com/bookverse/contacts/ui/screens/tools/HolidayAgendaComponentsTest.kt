@@ -107,7 +107,6 @@ class HolidayAgendaComponentsTest {
                     calendars = calendars,
                     selectedIds = emptySet(),
                     isLoading = false,
-                    accentColor = Color.Blue,
                     onApply = {},
                     onDismiss = {},
                 )
@@ -126,7 +125,6 @@ class HolidayAgendaComponentsTest {
                     calendars = emptyList(),
                     selectedIds = emptySet(),
                     isLoading = false,
-                    accentColor = Color.Blue,
                     onApply = {},
                     onDismiss = { dismissed.set(true) },
                 )

@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -49,6 +48,8 @@ import com.bookverse.contacts.utils.groupContactsAlphabetically
 import com.bookverse.contacts.utils.initialInfo
 import java.util.Locale
 import com.bookverse.contacts.core.ui.R as CoreUiR
+import com.bookverse.contacts.ui.components.EmptyState
+import com.bookverse.contacts.ui.components.StateViewSize
 
 private val favoriteDraftSaver = mapSaver<SnapshotStateMap<String, Boolean>>(
     save = { it.toMap() },
@@ -113,9 +114,9 @@ internal fun AddFavoritesDialog(
     ) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             if (filtered.isEmpty()) {
-                Text(
-                    text = stringResource(if (contacts.isEmpty()) CoreUiR.string.contacts_empty else CoreUiR.string.no_contacts_found),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                EmptyState(
+                    title = stringResource(if (contacts.isEmpty()) CoreUiR.string.contacts_empty else CoreUiR.string.no_contacts_found),
+                    size = StateViewSize.Compact,
                 )
             } else {
                 LazyColumn(

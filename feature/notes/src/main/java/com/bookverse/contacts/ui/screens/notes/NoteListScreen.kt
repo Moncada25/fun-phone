@@ -15,12 +15,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -36,7 +33,6 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.RestorePage
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.feature.notes.R
@@ -64,8 +60,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -89,6 +83,7 @@ import com.bookverse.contacts.ui.auth.PasswordAuthDialogs
 import com.bookverse.contacts.ui.auth.rememberPasswordAuthState
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.ConfirmDialog
+import com.bookverse.contacts.ui.components.EmptyState
 import com.bookverse.contacts.ui.components.FastScroller
 import com.bookverse.contacts.ui.components.FloatingOptionItem
 import com.bookverse.contacts.ui.components.FloatingOptions
@@ -750,53 +745,17 @@ fun NoteListScreen(
 
                     Box(Modifier.fillMaxSize().padding(top = if (filtered.isEmpty()) contentTopPadding else 0.dp)) {
                     if (notes.isEmpty() && !searchActive) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 40.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.NoteAdd,
-                            contentDescription = null,
-                            modifier = Modifier.size(120.dp),
-                            tint = accentColor.copy(alpha = 0.6f)
-                        )
-                        Spacer(modifier = Modifier.height(24.dp))
-                        Text(
-                            text = stringResource(R.string.no_notes),
-                            color = textColor.copy(alpha = 0.8f),
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            text = stringResource(R.string.no_notes_description),
-                            color = textColor.copy(alpha = 0.6f),
-                            fontSize = 16.sp,
-                            textAlign = TextAlign.Center,
-                            lineHeight = 20.sp
-                        )
-                    }
+                    EmptyState(
+                        title = stringResource(R.string.no_notes),
+                        icon = Icons.AutoMirrored.Filled.NoteAdd,
+                        description = stringResource(R.string.no_notes_description),
+                    )
                 } else if (filtered.isEmpty() && (searchActive || tagFilterActive)) {
-                    Column(
-                        modifier = Modifier.fillMaxSize(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Text(
-                            text = stringResource(R.string.notes_no_results),
-                            color = textColor.copy(alpha = 0.8f),
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
+                    EmptyState(title = stringResource(R.string.notes_no_results))
                 } else if (filtered.isEmpty() && pageFolderId != NOTE_FOLDER_FILTER_ALL) {
                     val availableNotes = notes.filter { it.folderId != pageFolderId }
                     FolderEmptyState(
                         folder = selectedFolder,
-                        accentColor = accentColor,
                         availableNotesCount = availableNotes.size,
                         onAddNoteClick = {
                             if (availableNotes.isEmpty()) {

@@ -130,6 +130,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
+import com.bookverse.contacts.ui.components.StateViewSize
+import com.bookverse.contacts.ui.components.EmptyState
 
 @SuppressLint("ConfigurationScreenWidthHeight")
 @OptIn(ExperimentalMaterial3Api::class)
@@ -753,25 +755,11 @@ fun SettingsScreen(
                 if (searchActive) {
                     if (search.isNotBlank() && filteredSettings.isEmpty()) {
                         item {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 64.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                            ) {
-                                Icon(
-                                    imageVector = Lucide.SearchX,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(64.dp),
-                                    tint = textColor.copy(alpha = 0.4f),
-                                )
-                                Spacer(modifier = Modifier.height(16.dp))
-                                Text(
-                                    text = stringResource(CoreUiR.string.no_results),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = textColor.copy(alpha = 0.6f),
-                                )
-                            }
+                            EmptyState(
+                                title = stringResource(CoreUiR.string.no_results),
+                                icon = Lucide.SearchX,
+                                size = StateViewSize.Compact,
+                            )
                         }
                     } else {
                         item {
@@ -980,7 +968,6 @@ fun SettingsScreen(
     if (showBlockedNumbersDialog) {
         BlockedNumbersSheet(
             blockedNumbers = blockedNumbers,
-            accentColor = accentColor,
             textColor = textColor,
             secondaryTextColor = secondaryTextColor,
             onDismiss = { showBlockedNumbersDialog = false },

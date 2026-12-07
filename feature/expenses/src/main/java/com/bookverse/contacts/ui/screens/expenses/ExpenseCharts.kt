@@ -57,6 +57,8 @@ import androidx.core.graphics.toColorInt
 import java.time.format.TextStyle
 import java.util.Locale
 import com.bookverse.contacts.core.ui.R as CoreUiR
+import com.bookverse.contacts.ui.components.StateViewSize
+import com.bookverse.contacts.ui.components.EmptyState
 
 @Composable
 fun ExpensePieChart(
@@ -66,20 +68,15 @@ fun ExpensePieChart(
     transactions: List<ExpenseTransaction>,
     modifier: Modifier = Modifier
 ) {
-    val textColor = MaterialTheme.colorScheme.onBackground
     val backgroundColor = MaterialTheme.colorScheme.background
     val locale = LocaleController.effectiveLocale(LocalContext.current)
     var selectedShare by remember { mutableStateOf<CategoryShare?>(null) }
 
     if (shares.isEmpty()) {
-        Text(
-            text = stringResourceSafe(R.string.expense_chart_empty),
-            color = textColor.copy(alpha = 0.6f),
-            fontSize = 14.sp,
-            textAlign = TextAlign.Center,
-            modifier = modifier
-                .padding(vertical = 24.dp)
-                .fillMaxWidth()
+        EmptyState(
+            title = stringResourceSafe(R.string.expense_chart_empty),
+            modifier = modifier,
+            size = StateViewSize.Inline,
         )
         return
     }

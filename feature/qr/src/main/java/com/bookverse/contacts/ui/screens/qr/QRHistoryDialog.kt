@@ -28,7 +28,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -60,6 +59,10 @@ import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.ConfirmDialog
+import com.bookverse.contacts.ui.components.EmptyState
+import com.bookverse.contacts.ui.components.ErrorState
+import com.bookverse.contacts.ui.components.LoadingState
+import com.bookverse.contacts.ui.components.StateViewSize
 import com.bookverse.contacts.ui.viewmodel.QRHistoryViewModel
 import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.utils.ClipboardUtils
@@ -96,8 +99,6 @@ private val QRHistoryRowInset = 12.dp
 fun QRHistoryDialog(
     onDismiss: () -> Unit,
     qrHistoryViewModel: QRHistoryViewModel,) {
-    val accentColor = MaterialTheme.colorScheme.primary
-
     val uiState by qrHistoryViewModel.uiState.collectAsStateWithLifecycle()
     val qrHistoryList = uiState.items
     val context = LocalContext.current
@@ -142,34 +143,19 @@ fun QRHistoryDialog(
     ) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             when {
-                uiState.isLoading -> CircularProgressIndicator(color = accentColor)
-                uiState.loadFailed -> Text(
-                    text = stringResource(R.string.qr_history_load_error),
-                    color = MaterialTheme.colorScheme.error,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = SelectionDialogHorizontalPadding),
+                uiState.isLoading -> LoadingState(size = StateViewSize.Compact)
+                uiState.loadFailed -> ErrorState(
+                    message = stringResource(R.string.qr_history_load_error),
+                    size = StateViewSize.Compact,
                 )
-                qrHistoryList.isEmpty() -> Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.padding(horizontal = SelectionDialogHorizontalPadding),
-                ) {
-                    Icon(
-                        imageVector = Lucide.History,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(40.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.qr_history_empty),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyLarge,
-                        textAlign = TextAlign.Center,
-                    )
-                }
-                filtered.isEmpty() -> Text(
-                    text = stringResource(CoreUiR.string.no_results),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                qrHistoryList.isEmpty() -> EmptyState(
+                    title = stringResource(R.string.qr_history_empty),
+                    icon = Lucide.History,
+                    size = StateViewSize.Compact,
+                )
+                filtered.isEmpty() -> EmptyState(
+                    title = stringResource(CoreUiR.string.no_results),
+                    size = StateViewSize.Compact,
                 )
                 else -> LazyColumn(modifier = Modifier.fillMaxSize()) {
                     items(filtered, key = { it.id }) { qrItem ->

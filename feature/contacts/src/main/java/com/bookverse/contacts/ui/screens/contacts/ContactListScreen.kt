@@ -19,11 +19,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -33,7 +31,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContactEmergency
@@ -42,11 +39,8 @@ import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Deselect
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.PhoneAndroid
-import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.Whatsapp
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -80,9 +74,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -120,6 +112,8 @@ import com.composables.icons.lucide.ArrowDownAZ
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Settings
 import androidx.core.graphics.toColorInt
+import com.bookverse.contacts.ui.components.EmptyState
+import com.bookverse.contacts.ui.components.StateAction
 
 @SuppressLint("StringFormatInvalid")
 @OptIn(ExperimentalMaterial3Api::class)
@@ -504,127 +498,28 @@ fun ContactListScreen(
                 .padding(bottom = paddingValues.calculateBottomPadding())
         ) {
             if (contacts.isEmpty() && !isLimitedMode) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 40.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.PersonAdd,
-                        contentDescription = null,
-                        modifier = Modifier.size(120.dp),
-                        tint = accentColor.copy(alpha = 0.6f)
-                    )
-
-                    Spacer(modifier = Modifier.height(24.dp))
-
-                    Text(
-                        text = stringResource(CoreUiR.string.contacts_empty),
-                        color = textColor.copy(alpha = 0.8f),
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Medium,
-                        textAlign = TextAlign.Center
-                    )
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Text(
-                        text = stringResource(R.string.contacts_empty_description),
-                        color = textColor.copy(alpha = 0.6f),
-                        fontSize = 16.sp,
-                        textAlign = TextAlign.Center,
-                        lineHeight = 20.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(40.dp))
-
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Card(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(100.dp),
-                            shape = RoundedCornerShape(16.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = accentColor.copy(alpha = 0.2f)
-                            ),
-                            onClick = onCreateContact
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(16.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Add,
-                                    contentDescription = null,
-                                    tint = accentColor,
-                                    modifier = Modifier.size(32.dp)
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(
-                                    text = stringResource(R.string.create_contact_cta),
-                                    color = textColor,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                        }
-
-                        Card(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(100.dp),
-                            shape = RoundedCornerShape(16.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = accentColor.copy(alpha = 0.2f)
-                            ),
-                            onClick = {
-                                restoreJsonLauncher.launch(arrayOf("application/json", *VCARD_OPEN_MIME_TYPES))
-                            }
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(16.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Restore,
-                                    contentDescription = null,
-                                    tint = accentColor,
-                                    modifier = Modifier.size(32.dp)
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(
-                                    text = stringResource(CoreUiR.string.extras_restore_contacts),
-                                    color = textColor,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                        }
-                    }
-                }
+                EmptyState(
+                    title = stringResource(CoreUiR.string.contacts_empty),
+                    modifier = Modifier.padding(top = paddingValues.calculateTopPadding()),
+                    icon = Icons.Default.PersonAdd,
+                    description = stringResource(R.string.contacts_empty_description),
+                    primaryAction = StateAction(
+                        label = stringResource(R.string.create_contact_cta),
+                        onClick = onCreateContact,
+                    ),
+                    secondaryAction = StateAction(
+                        label = stringResource(CoreUiR.string.extras_restore_contacts),
+                        onClick = {
+                            restoreJsonLauncher.launch(arrayOf("application/json", *VCARD_OPEN_MIME_TYPES))
+                        },
+                    ),
+                )
             } else {
                 if (filteredContacts.isEmpty() && !isLimitedMode) {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(
-                            text = stringResource(CoreUiR.string.no_contacts_found),
-                            color = textColor.copy(alpha = 0.7f),
-                            fontSize = 20.sp,
-                            fontStyle = FontStyle.Italic
-                        )
-                    }
+                    EmptyState(
+                        title = stringResource(CoreUiR.string.no_contacts_found),
+                        modifier = Modifier.padding(top = paddingValues.calculateTopPadding()),
+                    )
                 }
 
                 Box(modifier = Modifier.fillMaxSize()) {

@@ -72,6 +72,7 @@ import com.bookverse.contacts.ui.components.AppActionRow
 import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.AppSnackbarHost
+import com.bookverse.contacts.ui.components.EmptyState
 import com.bookverse.contacts.ui.components.SecondaryTopBar
 import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.TextField
@@ -323,9 +324,9 @@ fun QRGeneratorScreen(
                                 contentScale = ContentScale.Fit
                             )
                         } else {
-                            EmptyQrState(
-                                textColor = textColor,
-                                accentColor = accentColor
+                            EmptyState(
+                                title = stringResource(R.string.qr_empty_state_message),
+                                icon = Icons.Default.QrCode2,
                             )
                         }
                     }
@@ -399,32 +400,6 @@ fun QRGeneratorScreen(
         QRHistoryDialog(
             onDismiss = { showHistoryDialog = false },
             qrHistoryViewModel = qrHistoryViewModel,
-        )
-    }
-}
-
-@Composable
-private fun EmptyQrState(
-    textColor: Color,
-    accentColor: Color
-) {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Icon(
-            imageVector = Icons.Default.QrCode2,
-            contentDescription = stringResource(R.string.qr_empty_state_icon),
-            tint = accentColor,
-            modifier = Modifier.size(72.dp)
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        Text(
-            text = stringResource(R.string.qr_empty_state_message),
-            color = textColor.copy(alpha = 0.7f),
-            fontSize = 16.sp,
-            textAlign = TextAlign.Center
         )
     }
 }

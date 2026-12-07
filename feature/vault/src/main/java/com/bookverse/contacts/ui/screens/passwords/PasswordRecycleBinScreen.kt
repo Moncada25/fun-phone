@@ -7,10 +7,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -44,13 +42,13 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bookverse.contacts.data.password.PasswordCredential
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.ConfirmDialog
+import com.bookverse.contacts.ui.components.EmptyState
 import com.bookverse.contacts.ui.components.SecondaryTopBar
 import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
@@ -101,22 +99,11 @@ fun PasswordRecycleBinScreen(
             modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(padding),
         ) {
             if (deletedCredentials.isEmpty()) {
-                Column(
-                    modifier = Modifier.fillMaxSize().padding(horizontal = 40.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(120.dp), tint = accentColor.copy(alpha = 0.6f))
-                    Spacer(Modifier.height(24.dp))
-                    Text(stringResource(CoreUiR.string.recycle_bin_empty), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Medium)
-                    Spacer(Modifier.height(12.dp))
-                    Text(
-                        stringResource(R.string.password_recycle_bin_empty_description),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        textAlign = TextAlign.Center,
-                    )
-                }
+                EmptyState(
+                    title = stringResource(CoreUiR.string.recycle_bin_empty),
+                    icon = Icons.Default.Delete,
+                    description = stringResource(R.string.password_recycle_bin_empty_description),
+                )
             } else {
                 LazyColumn(
                 state = com.bookverse.contacts.ui.components.rememberDestinationListState(),

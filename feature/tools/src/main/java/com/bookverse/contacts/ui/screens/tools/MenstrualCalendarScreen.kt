@@ -76,7 +76,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.ui.components.ConfirmDialog
 import com.bookverse.contacts.ui.components.DatePickerDialog
+import com.bookverse.contacts.ui.components.EmptyState
+import com.bookverse.contacts.ui.components.LoadingState
 import com.bookverse.contacts.ui.components.SecondaryTopBar
+import com.bookverse.contacts.ui.components.StateAction
 import com.bookverse.contacts.ui.theme.menstrualPhaseColors
 import com.bookverse.contacts.ui.viewmodel.DEFAULT_CYCLE_LENGTH
 import com.bookverse.contacts.ui.viewmodel.DEFAULT_LUTEAL_LENGTH
@@ -217,17 +220,21 @@ fun MenstrualCalendarScreen(
         },
     ) { paddingValues ->
         when {
-            !uiState.isLoaded -> MenstrualCalendarLoading(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
+            !uiState.isLoaded -> LoadingState(
+                modifier = Modifier.padding(paddingValues),
+                message = stringResource(R.string.menstrual_loading),
             )
 
-            !isConfigured -> MenstrualSetupContent(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
-                onConfigure = { showSettings = true },
+            !isConfigured -> EmptyState(
+                title = stringResource(R.string.menstrual_setup_title),
+                modifier = Modifier.padding(paddingValues),
+                icon = Icons.Default.CalendarMonth,
+                description = stringResource(R.string.menstrual_setup_body),
+                primaryAction = StateAction(
+                    label = stringResource(R.string.menstrual_setup_action),
+                    onClick = { showSettings = true },
+                ),
+                hint = stringResource(R.string.menstrual_local_only),
             )
 
             else -> {
@@ -288,85 +295,6 @@ fun MenstrualCalendarScreen(
                         onDismiss = { selectedDateValue = null },
                     )
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun MenstrualCalendarLoading(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier.background(MaterialTheme.colorScheme.background),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = stringResource(R.string.menstrual_loading),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onBackground,
-        )
-    }
-}
-
-@Composable
-private fun MenstrualSetupContent(
-    onConfigure: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier
-            .background(MaterialTheme.colorScheme.background)
-            .padding(16.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        ElevatedCard(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.elevatedCardColors(
-                containerColor = MaterialTheme.colorScheme.surface,
-            ),
-        ) {
-            Column(
-                modifier = Modifier.padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Surface(
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    shape = CircleShape,
-                    modifier = Modifier.size(48.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.CalendarMonth,
-                        contentDescription = null,
-                        modifier = Modifier.padding(12.dp),
-                    )
-                }
-                Text(
-                    text = stringResource(R.string.menstrual_setup_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                )
-                Text(
-                    text = stringResource(R.string.menstrual_setup_body),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                    shape = MaterialTheme.shapes.medium,
-                ) {
-                    Text(
-                        text = stringResource(R.string.menstrual_local_only),
-                        modifier = Modifier.padding(12.dp),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-                AppButton(
-                    text = stringResource(R.string.menstrual_setup_action),
-                    onClick = onConfigure,
-                    modifier = Modifier.fillMaxWidth(),
-                )
             }
         }
     }

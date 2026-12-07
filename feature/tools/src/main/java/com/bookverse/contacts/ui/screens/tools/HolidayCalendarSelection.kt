@@ -9,13 +9,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -26,7 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -37,6 +34,9 @@ import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.PermissionRationaleSheet
 import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.ButtonSheetScaffold
+import com.bookverse.contacts.ui.components.EmptyState
+import com.bookverse.contacts.ui.components.LoadingState
+import com.bookverse.contacts.ui.components.StateViewSize
 import com.bookverse.contacts.feature.tools.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 
@@ -61,7 +61,6 @@ internal fun CalendarSelectorSheet(
     calendars: List<CalendarSource>,
     selectedIds: Set<Long>,
     isLoading: Boolean,
-    accentColor: Color,
     onApply: (Set<Long>) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -91,24 +90,14 @@ internal fun CalendarSelectorSheet(
         onDismiss = onDismiss,
     ) {
         when {
-            isLoading -> Row(
-                modifier = Modifier.padding(vertical = 24.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(24.dp),
-                    color = accentColor,
-                    strokeWidth = 2.dp,
-                )
-                Text(stringResource(R.string.holidays_loading_calendars))
-            }
+            isLoading -> LoadingState(
+                message = stringResource(R.string.holidays_loading_calendars),
+                size = StateViewSize.Inline,
+            )
 
-            uniqueCalendars.isEmpty() -> Text(
-                text = stringResource(R.string.holidays_no_calendars),
-                modifier = Modifier.padding(vertical = 24.dp),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            uniqueCalendars.isEmpty() -> EmptyState(
+                title = stringResource(R.string.holidays_no_calendars),
+                size = StateViewSize.Inline,
             )
 
             else -> LazyColumn(

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="passwords_search_open">Rechercher des mots de passe</string>
-    <string name="passwords_empty_icon">Aucun mot de passe enregistré</string>
     <string name="password_item_icon_description">Identifiant de %1$s</string>
     <string name="password_copy_action">Copier le mot de passe</string>
     <string name="password_copied">Mot de passe copié</string>

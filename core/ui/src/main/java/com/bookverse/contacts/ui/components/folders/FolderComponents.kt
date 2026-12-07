@@ -1,5 +1,7 @@
 package com.bookverse.contacts.ui.components.folders
 
+import com.bookverse.contacts.ui.components.EmptyState
+import com.bookverse.contacts.ui.components.StateAction
 import com.bookverse.contacts.ui.components.ColorChoiceRow
 import com.bookverse.contacts.ui.components.FormSheet
 import androidx.compose.foundation.background
@@ -8,7 +10,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -55,12 +56,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.toColorInt
-import com.bookverse.contacts.ui.components.AppButton
-import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.ColorPickerDialog
 import com.bookverse.contacts.ui.components.TextField
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
@@ -255,42 +253,28 @@ fun FolderEmptyState(
     title: String,
     description: String,
     primaryActionLabel: String,
-    accentColor: Color,
     onPrimaryAction: () -> Unit,
     secondaryActionLabel: String? = null,
     onSecondaryAction: (() -> Unit)? = null,
     hint: String? = null,
     primaryActionEnabled: Boolean = true,
 ) {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(90.dp), tint = accentColor.copy(alpha = 0.6f))
-        Spacer(Modifier.height(20.dp))
-        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(8.dp))
-        Text(description, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface)
-        Spacer(Modifier.height(24.dp))
-        AppButton(
-            text = primaryActionLabel,
+    EmptyState(
+        title = title,
+        icon = icon,
+        description = description,
+        primaryAction = StateAction(
+            label = primaryActionLabel,
             onClick = onPrimaryAction,
             enabled = primaryActionEnabled,
-        )
-        if (secondaryActionLabel != null && onSecondaryAction != null) {
-            Spacer(Modifier.height(12.dp))
-            AppButton(
-                text = secondaryActionLabel,
-                onClick = onSecondaryAction,
-                variant = AppButtonVariant.Text,
-            )
-        }
-        hint?.let {
-            Spacer(Modifier.height(12.dp))
-            Text(it, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface)
-        }
-    }
+        ),
+        secondaryAction = if (secondaryActionLabel != null && onSecondaryAction != null) {
+            StateAction(label = secondaryActionLabel, onClick = onSecondaryAction)
+        } else {
+            null
+        },
+        hint = hint,
+    )
 }
 
 @Composable

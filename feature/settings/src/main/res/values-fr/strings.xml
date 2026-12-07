@@ -114,7 +114,6 @@
     <string name="json_with_photos">Avec photos</string>
     <string name="json_without_photos">Sans photos</string>
     <string name="uploading_photos">Envoi des photos…</string>
-    <string name="settings_blocked_empty_icon">Aucun numéro bloqué</string>
     <string name="settings_unblock_number_icon">Débloquer le numéro</string>
     <string name="about_app_icon_description">Logo Fun Phone</string>
     <string name="onboarding_app_icon_description">Logo Fun Phone</string>

@@ -125,7 +125,6 @@ fun PasswordFoldersScreen(
                     title = stringResource(R.string.password_folders_empty_title),
                     description = stringResource(R.string.password_folders_empty_description),
                     primaryActionLabel = stringResource(CoreUiR.string.note_folders_create),
-                    accentColor = accentColor,
                     onPrimaryAction = { editingFolder = null; showForm = true },
                 )
             } else {

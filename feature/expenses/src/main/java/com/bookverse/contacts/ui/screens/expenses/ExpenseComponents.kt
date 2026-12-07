@@ -54,6 +54,8 @@ import com.bookverse.contacts.domain.expenses.BudgetStatus
 import com.bookverse.contacts.domain.expenses.ExpenseCurrency
 import com.bookverse.contacts.domain.expenses.formatAsCurrency
 import com.bookverse.contacts.settings.LocaleController
+import com.bookverse.contacts.ui.components.EmptyState
+import com.bookverse.contacts.ui.components.StateViewSize
 import com.composables.icons.lucide.Coins
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Repeat
@@ -436,39 +438,14 @@ internal fun expenseGroupedRowShape(index: Int, lastIndex: Int): Shape {
 @Composable
 fun ExpenseEmptyState(
     message: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = ExpenseCardShape,
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 28.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Surface(
-                modifier = Modifier.size(48.dp),
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f),
-                contentColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.72f),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(imageVector = Lucide.Coins, contentDescription = null)
-                }
-            }
-            Text(
-                text = message,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                textAlign = TextAlign.Center,
-            )
-        }
-    }
+    EmptyState(
+        title = message,
+        modifier = modifier,
+        icon = Lucide.Coins,
+        size = StateViewSize.Compact,
+    )
 }
 
 @Composable

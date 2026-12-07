@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,7 +15,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.LockOpen
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -34,7 +32,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -45,13 +42,14 @@ import com.bookverse.contacts.domain.contacts.BlockedNumberInputResult
 import com.bookverse.contacts.feature.settings.R
 import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
+import com.bookverse.contacts.ui.components.EmptyState
+import com.bookverse.contacts.ui.components.StateViewSize
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.TextField
 
 @Composable
 internal fun BlockedNumbersSheet(
     blockedNumbers: List<BlockedNumberInfo>,
-    accentColor: Color,
     textColor: Color,
     secondaryTextColor: Color,
     onDismiss: () -> Unit,
@@ -120,7 +118,12 @@ internal fun BlockedNumbersSheet(
                 )
             }
         } else if (blockedNumbers.isEmpty()) {
-            BlockedNumbersEmptyState(accentColor, textColor, secondaryTextColor)
+            EmptyState(
+                title = stringResource(R.string.blocked_numbers_empty_title),
+                icon = Icons.Default.Block,
+                description = stringResource(R.string.blocked_numbers_empty_subtitle),
+                size = StateViewSize.Compact,
+            )
             BlockedNumberAddButton(onClick = { isAddingNumber = true })
         } else {
             BlockedNumberAddButton(onClick = { isAddingNumber = true })
@@ -232,41 +235,6 @@ private fun BlockedNumberAddForm(
 internal const val BLOCKED_NUMBER_ADD_BUTTON_TAG = "blocked_number_add_button"
 internal const val BLOCKED_NUMBER_INPUT_TAG = "blocked_number_input"
 internal const val BLOCKED_NUMBER_CONFIRM_TAG = "blocked_number_confirm"
-
-@Composable
-private fun BlockedNumbersEmptyState(
-    accentColor: Color,
-    textColor: Color,
-    secondaryTextColor: Color,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Icon(
-            imageVector = Icons.Default.Block,
-            contentDescription = stringResource(R.string.settings_blocked_empty_icon),
-            tint = accentColor.copy(alpha = 0.8f),
-            modifier = Modifier.size(56.dp),
-        )
-        Text(
-            text = stringResource(R.string.blocked_numbers_empty_title),
-            color = textColor,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Medium,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            text = stringResource(R.string.blocked_numbers_empty_subtitle),
-            color = secondaryTextColor,
-            fontSize = 14.sp,
-            textAlign = TextAlign.Center,
-        )
-    }
-}
 
 @Composable
 private fun BlockedNumberRow(

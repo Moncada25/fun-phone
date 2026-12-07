@@ -22,10 +22,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import com.bookverse.contacts.feature.contacts.R
@@ -48,7 +46,6 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -71,6 +68,9 @@ import com.bookverse.contacts.ui.viewmodel.DuplicateEvent
 import com.bookverse.contacts.utils.avatarLabel
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.ScanSearch
+import com.bookverse.contacts.ui.components.EmptyState
+import com.bookverse.contacts.ui.components.LoadingState
+import com.bookverse.contacts.ui.components.StateAction
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -181,34 +181,18 @@ fun DuplicateContactsScreen(
         ) {
             when {
                 isScanning -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(16.dp),
-                        ) {
-                            CircularProgressIndicator(
-                                color = accentColor,
-                            )
-                            Text(
-                                text = stringResource(R.string.scanning_duplicates),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
-                    }
+                    LoadingState(message = stringResource(R.string.scanning_duplicates))
                 }
 
                 scanComplete && duplicateGroups.isEmpty() -> {
-                    EmptyStateView(
-                        icon = Icons.Default.CheckCircle,
+                    EmptyState(
                         title = stringResource(R.string.no_duplicates_found),
-                        subtitle = stringResource(R.string.no_duplicates_hint),
-                        buttonText = stringResource(R.string.scan_duplicates),
-                        onButtonClick = { duplicateContactsViewModel.scanForDuplicates(contacts) },
-                        accentColor = accentColor,
+                        icon = Icons.Default.CheckCircle,
+                        description = stringResource(R.string.no_duplicates_hint),
+                        primaryAction = StateAction(
+                            label = stringResource(R.string.scan_duplicates),
+                            onClick = { duplicateContactsViewModel.scanForDuplicates(contacts) },
+                        ),
                     )
                 }
 
@@ -261,52 +245,6 @@ fun DuplicateContactsScreen(
                 showMergeDialog = false
                 selectedGroup = null
             },
-        )
-    }
-}
-
-@Composable
-private fun EmptyStateView(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    title: String,
-    subtitle: String,
-    buttonText: String,
-    onButtonClick: () -> Unit,
-    accentColor: androidx.compose.ui.graphics.Color,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(80.dp),
-            tint = accentColor.copy(alpha = 0.6f),
-        )
-        Spacer(modifier = Modifier.height(24.dp))
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-            textAlign = TextAlign.Center,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = subtitle,
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Spacer(modifier = Modifier.height(24.dp))
-        AppButton(
-            text = buttonText,
-            onClick = onButtonClick,
-            icon = Lucide.ScanSearch,
         )
     }
 }

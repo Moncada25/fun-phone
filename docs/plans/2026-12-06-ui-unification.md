@@ -169,18 +169,35 @@ Bugs de contraste encontrados: Confirmar de `PinInputDialog` y Aplicar de `Brush
     los diálogos arcade de juegos (`RetroGame*`, `GameSetupDialog`).
 
 ### Fase 5: estados vacío, carga y error iguales en todos los módulos
-- [ ] Contratos: `EmptyState(icon, title, description, primaryAction?, secondaryAction?, size)`
+- [x] Contratos: `EmptyState(icon, title, description, primaryAction?, secondaryAction?, size)`
       con tamaños `Full`, `Compact` e `Inline`; `LoadingState` y `ErrorState` a partir de los de
       Festivos.
-- [ ] Archivos: `core/designsystem/.../components/StateViews.kt`; migrar `FolderEmptyState` (core y
+- [x] Archivos: `core/designsystem/.../components/StateViews.kt`; migrar `FolderEmptyState` (core y
       notes), `NoteListScreen`, `RecycleBinScreen`, `ContactListScreen`, `FavoritesScreen`,
       `ContactRecycleBinScreen`, `DuplicateContactsScreen`, `TagManagerScreen`,
       `FavoritesReorderScreen`, `HistoryScreen`, `HistorySearchUi`, `PasswordListScreen`,
       `PasswordRecycleBinScreen`, `QRGeneratorScreen`, `BlockedNumbersDialogs`,
       `ExpenseComponents`, `DialerScreenLayout`, `ContactDetailActivity`, `HolidaysScreen` y
       `MenstrualCalendarScreen`.
-- [ ] Tests: Compose test de `EmptyState` (acciones y semántica de cabecera).
-- [ ] Validación: `./scripts/check.sh`; revisión con fuente al 200 %.
+- [x] Tests: Compose test de `EmptyState` (acciones y semántica de cabecera).
+- [x] Validación: `./scripts/check.sh`; revisión con fuente al 200 %.
+- Notas de implementación:
+  - `StateViews.kt` en `:core:designsystem`: `EmptyState`, `LoadingState` y `ErrorState` con
+    `StateViewSize` (`Full`, `Compact`, `Inline`) y `StateAction`. El título es cabecera, los
+    mensajes de carga y error usan live region, el icono es decorativo y neutro
+    (`onSurfaceVariant`, 72/48 dp) y el contenido no pasa de 420 dp. `Full` solo donde el padre
+    da altura acotada; en listas, sheets y scrolls se usa `Compact` o `Inline`.
+  - Los `Inline` de carga y error son el diseño de Festivos; se borraron `LoadingCard` e
+    `InlineErrorCard`.
+  - `FolderEmptyState` (core y notas) delega en `EmptyState` y perdió `accentColor`.
+  - Además de la lista se migraron: carpetas de notas, carga de workspace, selector de servicio
+    del vault, estados del historial QR, perfil, añadir favoritos, selector de calendarios,
+    búsqueda de Ajustes, marcación rápida y el gráfico vacío de gastos.
+  - Se borraron las strings de descripción de iconos decorativos `qr_empty_state_icon`,
+    `passwords_empty_icon` y `settings_blocked_empty_icon`.
+  - Se quedan como están: la tarjeta sin resultados del checklist (su acción lleva icono y
+    `StateAction` no lo admite), el pie "cargando más" del historial, el loader sobre el
+    WebView de redes sociales y las indicaciones dentro de formularios.
 
 ### Fase 6: cards, cabeceras de sección y filas compartidas
 - [ ] Contratos: `AppCard` sobre `AppChrome.groupCorner` con color `surface` y variante tonal;

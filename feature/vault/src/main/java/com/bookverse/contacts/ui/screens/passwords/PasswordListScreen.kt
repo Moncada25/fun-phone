@@ -86,10 +86,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.bookverse.contacts.data.password.PasswordCredential
 import com.bookverse.contacts.data.password.PASSWORD_FOLDER_FILTER_ALL
 import com.bookverse.contacts.data.password.PasswordFolder
@@ -98,6 +96,7 @@ import com.bookverse.contacts.domain.passwords.Totp
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.AppSnackbarState
 import com.bookverse.contacts.ui.components.ConfirmDialog
+import com.bookverse.contacts.ui.components.EmptyState
 import com.bookverse.contacts.ui.components.FloatingOptionItem
 import com.bookverse.contacts.ui.components.FloatingOptions
 import com.bookverse.contacts.ui.components.OptionsDialog
@@ -151,7 +150,6 @@ fun PasswordListScreen(
     val folderOrder by appSettingsViewModel.passwordFoldersOrder.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val resources = LocalResources.current
-    val textColor = MaterialTheme.colorScheme.onBackground
     val backgroundColor = MaterialTheme.colorScheme.background
     val search by passwordsViewModel.search.collectAsStateWithLifecycle()
     val op by passwordsViewModel.operation.collectAsStateWithLifecycle()
@@ -394,14 +392,13 @@ fun PasswordListScreen(
                     }
                     Box(Modifier.fillMaxSize().padding(top = if (pageCredentials.isEmpty()) contentTopPadding else 0.dp)) {
                     when {
-                        credentials.isEmpty() && !searchActive -> PasswordGlobalEmptyState(accentColor, textColor)
-                        pageCredentials.isEmpty() && searchActive -> PasswordNoResultsState(textColor)
+                        credentials.isEmpty() && !searchActive -> PasswordGlobalEmptyState()
+                        pageCredentials.isEmpty() && searchActive -> PasswordNoResultsState()
                         pageCredentials.isEmpty() && selectedFolder != null -> FolderEmptyState(
                             icon = Icons.Default.VpnKey,
                             title = stringResource(R.string.password_folder_empty_title, selectedFolder.name),
                             description = stringResource(R.string.password_folder_empty_description),
                             primaryActionLabel = stringResource(R.string.password_folder_empty_add_button),
-                            accentColor = accentColor,
                             onPrimaryAction = { quickAddFolder = selectedFolder },
                             primaryActionEnabled = credentials.any { it.folderId != selectedFolder.id },
                             secondaryActionLabel = stringResource(R.string.password_folder_empty_view_all),
@@ -617,25 +614,17 @@ private data class PasswordFolderOption(val id: Long?, val label: String)
 private fun PasswordFolder.toUiModel() = FolderUiModel(id, name, description, colorHex, createdAt)
 
 @Composable
-private fun PasswordGlobalEmptyState(accentColor: androidx.compose.ui.graphics.Color, textColor: androidx.compose.ui.graphics.Color) {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 40.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Icon(Icons.Default.Lock, stringResource(R.string.passwords_empty_icon), Modifier.size(120.dp), accentColor.copy(alpha = 0.6f))
-        Spacer(Modifier.height(24.dp))
-        Text(stringResource(R.string.passwords_empty), color = textColor.copy(alpha = 0.8f), fontSize = 24.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(12.dp))
-        Text(stringResource(R.string.passwords_empty_description), color = textColor.copy(alpha = 0.6f), fontSize = 16.sp, textAlign = TextAlign.Center, lineHeight = 20.sp)
-    }
+private fun PasswordGlobalEmptyState() {
+    EmptyState(
+        title = stringResource(R.string.passwords_empty),
+        icon = Icons.Default.Lock,
+        description = stringResource(R.string.passwords_empty_description),
+    )
 }
 
 @Composable
-private fun PasswordNoResultsState(textColor: androidx.compose.ui.graphics.Color) {
-    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Text(stringResource(R.string.password_no_results), color = textColor.copy(alpha = 0.8f), fontSize = 20.sp, fontWeight = FontWeight.Medium)
-    }
+private fun PasswordNoResultsState() {
+    EmptyState(title = stringResource(R.string.password_no_results))
 }
 
 @Composable

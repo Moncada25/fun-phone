@@ -59,17 +59,16 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookverse.contacts.data.notes.NoteFolder
 import com.bookverse.contacts.integration.NotesViewModelFactory
-import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.ConfirmDialog
 import com.bookverse.contacts.ui.components.SecondaryTopBar
 import com.bookverse.contacts.ui.components.SnackbarType
+import com.bookverse.contacts.ui.components.folders.FolderEmptyState
 import com.bookverse.contacts.ui.components.folders.FolderFormDialog
 import com.bookverse.contacts.ui.components.folders.FolderUiModel
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
@@ -166,7 +165,6 @@ fun FoldersNotesScreen(
                         editingFolder = null
                         showForm = true
                     },
-                    accentColor = accentColor
                 )
             } else {
                 LazyColumn(
@@ -319,40 +317,14 @@ fun FoldersNotesScreen(
 @Composable
 private fun EmptyFoldersState(
     onCreateFolder: () -> Unit,
-    accentColor: Color
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Icon(
-            imageVector = Icons.Default.Folder,
-            contentDescription = null,
-            modifier = Modifier.size(80.dp),
-            tint = accentColor
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            text = stringResource(R.string.note_folders_empty_title),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = stringResource(R.string.note_folders_empty_description),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center
-        )
-        Spacer(modifier = Modifier.height(24.dp))
-        AppButton(
-            text = stringResource(CoreUiR.string.note_folders_create),
-            onClick = onCreateFolder,
-        )
-    }
+    FolderEmptyState(
+        icon = Icons.Default.Folder,
+        title = stringResource(R.string.note_folders_empty_title),
+        description = stringResource(R.string.note_folders_empty_description),
+        primaryActionLabel = stringResource(CoreUiR.string.note_folders_create),
+        onPrimaryAction = onCreateFolder,
+    )
 }
 
 @Composable

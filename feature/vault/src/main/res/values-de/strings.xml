@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="passwords_search_open">Passwörter durchsuchen</string>
-    <string name="passwords_empty_icon">Keine gespeicherten Passwörter</string>
     <string name="password_item_icon_description">Zugangsdaten für %1$s</string>
     <string name="password_copy_action">Passwort kopieren</string>
     <string name="password_copied">Passwort kopiert</string>

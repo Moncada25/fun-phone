@@ -115,6 +115,7 @@ import com.bookverse.contacts.utils.SecondaryScreen
 import kotlinx.coroutines.flow.distinctUntilChanged
 import java.text.SimpleDateFormat
 import java.util.Date
+import com.bookverse.contacts.ui.components.EmptyState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -653,44 +654,19 @@ fun HistoryScreen(
                 .padding(bottom = paddingValues.calculateBottomPadding())
         ) {
             if (allRecents.isEmpty() && !isLimitedMode) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 40.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.History,
-                        contentDescription = null,
-                        modifier = Modifier.size(120.dp),
-                        tint = accentColor.copy(alpha = 0.6f)
-                    )
-                    Spacer(modifier = Modifier.height(24.dp))
-                    Text(
-                        text = stringResource(R.string.history_empty_title),
-                        color = textColor.copy(alpha = 0.8f),
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Medium,
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        text = stringResource(R.string.history_empty_description),
-                        color = textColor.copy(alpha = 0.6f),
-                        fontSize = 16.sp,
-                        textAlign = TextAlign.Center,
-                        lineHeight = 20.sp
-                    )
-                }
+                EmptyState(
+                    title = stringResource(R.string.history_empty_title),
+                    modifier = Modifier.padding(top = paddingValues.calculateTopPadding()),
+                    icon = Icons.Default.History,
+                    description = stringResource(R.string.history_empty_description),
+                )
             } else if (
                 filteredRecents.isEmpty() &&
                 (selectedFilter != null || searchQuery.isNotBlank())
             ) {
                 HistoryNoResults(
                     isSearch = searchQuery.isNotBlank(),
-                    accentColor = accentColor,
-                    textColor = textColor,
+                    modifier = Modifier.padding(top = paddingValues.calculateTopPadding()),
                 )
             } else {
                 val dateSections = remember(groupedOperations, locale) {
