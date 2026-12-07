@@ -4,6 +4,7 @@ import com.bookverse.contacts.utils.PhoneActions
 import com.bookverse.contacts.navigation.AppEntryPoints
 import android.os.Build
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -123,6 +124,16 @@ class ContactDetailActivity : LocalizedAppCompatActivity() {
                             configureTransparentSystemBars(background, statusBarBackground)
                         }
                         var isEditing by rememberSaveable { mutableStateOf(false) }
+                        LaunchedEffect(isEditing) {
+                            if (isEditing) return@LaunchedEffect
+                            contactsViewModel.messages.collect { message ->
+                                Toast.makeText(
+                                    applicationContext,
+                                    message.resolve(resources),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            }
+                        }
 
                         AnimatedContent(
                             targetState = Pair(isEditing, resolvedContact),

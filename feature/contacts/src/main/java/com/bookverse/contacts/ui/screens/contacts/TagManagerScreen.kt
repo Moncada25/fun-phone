@@ -137,6 +137,7 @@ fun TagManagerScreen(
             tag = null,
             appSettingsViewModel = appSettingsViewModel,
             onDismiss = { showCreateDialog = false },
+            existingNames = allTags.map { it.name },
             onSave = { name, colorHex ->
                 contactTagViewModel.createTag(name, colorHex)
                 showCreateDialog = false
@@ -152,6 +153,7 @@ fun TagManagerScreen(
                 showEditDialog = false
                 selectedTag = null
             },
+            existingNames = allTags.map { it.name },
             onSave = { name, colorHex ->
                 selectedTag?.let { tag ->
                     contactTagViewModel.updateTag(tag.copy(name = name, colorHex = colorHex))
