@@ -53,6 +53,7 @@ import com.bookverse.contacts.ui.viewmodel.ContactTagViewModel
 import androidx.core.graphics.toColorInt
 import com.bookverse.contacts.ui.components.ConfirmDialog
 import com.bookverse.contacts.ui.components.EmptyState
+import com.bookverse.contacts.ui.components.StateAction
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -97,6 +98,10 @@ fun TagManagerScreen(
                 modifier = Modifier.padding(padding),
                 icon = Icons.AutoMirrored.Outlined.Label,
                 description = stringResource(R.string.tags_empty_hint),
+                primaryAction = StateAction(
+                    label = stringResource(CoreUiR.string.create_tag),
+                    onClick = { showCreateDialog = true },
+                ),
             )
         } else {
             LazyColumn(
