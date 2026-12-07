@@ -13,6 +13,8 @@ documento. El documento guarda el porqué; la regla, el cómo.
 | Jerarquía neutral-first del acento | [accent-hierarchy.md](accent-hierarchy.md) | ktlint · `funphone:accent-hierarchy`; `scripts/verify-accent-color-contract.sh` |
 | Texto visible localizado | [localized-ui-text.md](localized-ui-text.md) | ktlint · `funphone:no-hardcoded-ui-text`; `scripts/verify-localization.sh` |
 | Sin comentarios en el código | [no-code-comments.md](no-code-comments.md) | ktlint · `funphone:no-code-comments` |
+| Diálogos, sheets y botones compartidos | [shared-components.md](shared-components.md) | ktlint · `funphone:shared-components` |
+| Texto con la tipografía del tema | [typography.md](typography.md) | ktlint · `funphone:no-fixed-font-size` |
 
 ## Cómo funcionan
 

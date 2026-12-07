@@ -18,4 +18,6 @@ fun funPhoneRuleProviders(): Set<RuleProvider> =
         RuleProvider { AccentHierarchyRule() },
         RuleProvider { NoHardcodedUiTextRule() },
         RuleProvider { NoCodeCommentsRule() },
+        RuleProvider { SharedComponentsRule() },
+        RuleProvider { NoFixedFontSizeRule() },
     )

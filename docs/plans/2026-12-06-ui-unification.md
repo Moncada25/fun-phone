@@ -307,15 +307,33 @@ Bugs de contraste encontrados: Confirmar de `PinInputDialog` y Aplicar de `Brush
     `ClipboardUtils`), que no tienen una pantalla con snackbar.
 
 ### Fase 9: reglas para que no vuelva
-- [ ] Contratos: con `create-rule`: ampliar `funphone:accent-hierarchy` para detectar el alias
+- [x] Contratos: con `create-rule`: ampliar `funphone:accent-hierarchy` para detectar el alias
       `accentColor` de `primary`; nueva regla que prohíba `AlertDialog`/`ModalBottomSheet` y
       `RoundedCornerShape(999.dp)` en botones fuera de `core/*`; nueva regla contra
       `fontSize = N.sp` en `feature/*` (excepto widgets Glance). Cada una con baseline en
       `.editorconfig` para lo que quede.
-- [ ] Archivos: `ktlint-rules/`, `docs/conventions/`, `.editorconfig`, `AGENTS.md` (línea
+- [x] Archivos: `ktlint-rules/`, `docs/conventions/`, `.editorconfig`, `AGENTS.md` (línea
       `Enforced by`) y un catálogo de componentes en `DESIGN.md`.
-- [ ] Tests: caso rojo y verde de cada regla en `ktlint-rules/src/test`; `BaselineTest`.
-- [ ] Validación: `./gradlew ktlintCheck :ktlint-rules:test`, `./scripts/check.sh --full`.
+- [x] Tests: caso rojo y verde de cada regla en `ktlint-rules/src/test`; `BaselineTest`.
+- [x] Validación: `./gradlew ktlintCheck :ktlint-rules:test`, `./scripts/check.sh --full`.
+- Notas de implementación:
+  - `funphone:accent-hierarchy` detecta además `x.copy(alpha = ...)` cuando `x` es un alias local
+    de `colorScheme.primary`.
+  - `funphone:shared-components` prohíbe `AlertDialog`, `BasicAlertDialog`, `ModalBottomSheet` y
+    los botones Material 3 en `feature/*` y `app`, solo cuando vienen de
+    `androidx.compose.material3`. Sustituye a la idea de prohibir `RoundedCornerShape(999.dp)` en
+    botones: saber si una forma es de un botón exigiría adivinar, y las pastillas de 999 dp son
+    legítimas en chips y badges. Prohibir el botón propio cubre lo mismo de forma exacta.
+  - `funphone:no-fixed-font-size` prohíbe `fontSize = <literal>.sp` en `feature/*`.
+  - `:feature:games` queda fuera de las dos reglas nuevas por la decisión de identidad arcade, y
+    `:feature:widgets` fuera de la de fuentes (Glance).
+  - Baseline nuevo en `.editorconfig`: 5 archivos de `shared-components` (pantallas en llamada,
+    vista previa en llamada, enlace de cuentas en detalle, botones sociales de Acerca de y barra
+    compacta de Paint, las excepciones de la fase 1), 13 de `no-fixed-font-size` y 9 de
+    `accent-hierarchy`.
+  - Documentos: `docs/conventions/shared-components.md`, `docs/conventions/typography.md`, la
+    ampliación de `accent-hierarchy.md`, el catálogo de componentes en DESIGN.md §4 y la línea
+    `Enforced by` en AGENTS.md.
 
 ## Verificación manual pendiente en todas las fases
 

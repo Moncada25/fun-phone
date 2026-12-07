@@ -196,14 +196,25 @@ sea realmente común.
 | --- | --- | --- |
 | Barra principal | `MainTopBar` | título, conteo y acciones coherentes con el estilo de acento |
 | Barra secundaria | `SecondaryTopBar` | Back localizado, título por estilo y acciones contextuales |
+| Barra de selección | `SelectionTopBar` | conteo en plural anunciado, Cerrar, seleccionar todo y acciones de lote |
 | Acciones de barra | `ActionPillScope` y top-bar pills | targets accesibles y contraste sobre acento/superficie |
 | Navegación principal | `MainTabNavigationBar` | cuatro destinos, selección visible y labels localizados |
-| Feedback breve | `AppSnackbarHost` / `AppSnackbarState` | mensaje accionable, no bloqueante y sin datos sensibles |
-| Permisos | `PermissionBanner` / `PermissionRationaleDialog` | propósito, consecuencia y ruta de recuperación |
-| Confirmación | `ConfirmDialog` | verbo específico y énfasis correcto para acción destructiva |
-| Selección | chips, badges y barras de filtro | estado anunciado y no dependiente solo del color |
-| Contenido agrupado | cards, listas y grids compartidos | jerarquía, keys estables y comportamiento con texto grande |
+| Acciones | `AppButton` (`Primary`, `Secondary`, `Text`, `Destructive`, `Danger`) y `AppActionRow` | forma de 16 dp, altura mínima de 52 dp, cancelar a la izquierda y confirmar a la derecha |
+| Campos | `TextField` y `AppTextFieldDefaults` | label persistente, error y ayuda en `supportingText`, selección `primaryContainer` |
+| Feedback breve | `AppSnackbarHost`, `AppSnackbarState` y `UiMessage`/`UiMessageEffect` | mensaje accionable, no bloqueante y sin datos sensibles; los ViewModels envían recursos, no texto |
+| Permisos | `PermissionBanner` / `PermissionRationaleSheet` | propósito, consecuencia y ruta de recuperación |
+| Confirmación | `ConfirmDialog` | Cancelar siempre visible, verbo específico y `Danger` para lo destructivo |
+| Avisos y diálogos centrados | `MessageDialog`, `LoaderDialog`, `OptionsDialog`, `AppDialogSurface` | marco común de 28 dp con la cabecera de los sheets |
+| Sheets y formularios | `ButtonSheetScaffold`, `FormSheet`, `SettingsSelectionSheet` | acciones abajo y confirmación al descartar cambios |
+| Estados | `EmptyState`, `LoadingState`, `ErrorState` (`Full`, `Compact`, `Inline`) | título como cabecera, icono neutro y live region en carga y error |
+| Contenido agrupado | `AppCard`, `GroupedCard`, `SectionHeader`, `ListRow`, `IconTile` | esquinas de 24 dp (16 dp anidadas), filas de 56 dp y cabeceras con semántica de heading |
+| Selección | `SwitchListRow`, `CheckboxListRow`, `RadioListRow`, `SettingSwitch`, `AppFilterChip` | toda la fila conmuta, colores Material 3 y marca visible además del color |
 | Autenticación | diálogos biométricos y PIN | no filtrar contenido antes del éxito ni conservarlo visible |
+
+Las features no construyen `AlertDialog`, `ModalBottomSheet` ni botones Material 3 propios, ni
+fijan `fontSize` con literales: lo comprueban `funphone:shared-components` y
+`funphone:no-fixed-font-size`. Los juegos conservan su identidad arcade y quedan fuera de ambas
+reglas.
 
 ### Barras y acciones
 

@@ -215,3 +215,84 @@ ktlint_funphone_no-code-comments = disabled
 
 [feature/vault/src/main/java/com/bookverse/contacts/utils/PasswordJsonUtils.kt]
 ktlint_funphone_no-code-comments = disabled
+
+[app/src/main/java/com/bookverse/contacts/ui/screens/calls/InCallScreen.kt]
+ktlint_funphone_shared-components = disabled
+
+[app/src/main/java/com/bookverse/contacts/ui/screens/calls/IncomingCallScreen.kt]
+ktlint_funphone_accent-hierarchy = disabled
+
+[core/ui/src/main/java/com/bookverse/contacts/ui/components/ColorPickerDialog.kt]
+ktlint_funphone_accent-hierarchy = disabled
+
+[feature/contacts/src/main/java/com/bookverse/contacts/ui/components/InCallBackgroundPreview.kt]
+ktlint_funphone_shared-components = disabled
+
+[feature/contacts/src/main/java/com/bookverse/contacts/ui/screens/contacts/AddFavoritesDialog.kt]
+ktlint_funphone_no-fixed-font-size = disabled
+
+[feature/contacts/src/main/java/com/bookverse/contacts/ui/screens/contacts/BirthdayReminderBadge.kt]
+ktlint_funphone_no-fixed-font-size = disabled
+
+[feature/contacts/src/main/java/com/bookverse/contacts/ui/screens/contacts/ContactDetailsComponents.kt]
+ktlint_funphone_no-fixed-font-size = disabled
+
+[feature/contacts/src/main/java/com/bookverse/contacts/ui/screens/contacts/ContactDetailsScreen.kt]
+ktlint_funphone_shared-components = disabled
+
+[feature/contacts/src/main/java/com/bookverse/contacts/ui/screens/contacts/ContactListScreen.kt]
+ktlint_funphone_no-fixed-font-size = disabled
+
+[feature/contacts/src/main/java/com/bookverse/contacts/ui/screens/contacts/ContactRecycleBinScreen.kt]
+ktlint_funphone_accent-hierarchy = disabled
+
+[feature/contacts/src/main/java/com/bookverse/contacts/ui/screens/contacts/DuplicateContactsScreen.kt]
+ktlint_funphone_accent-hierarchy = disabled
+
+[feature/contacts/src/main/java/com/bookverse/contacts/ui/screens/contacts/FavoritesScreen.kt]
+ktlint_funphone_accent-hierarchy = disabled
+
+[feature/dialer/src/main/java/com/bookverse/contacts/ui/screens/history/HistoryScreen.kt]
+ktlint_funphone_no-fixed-font-size = disabled
+
+[feature/expenses/src/main/java/com/bookverse/contacts/ui/screens/expenses/ExpenseCharts.kt]
+ktlint_funphone_no-fixed-font-size = disabled
+
+[feature/games/src/main/java/com/bookverse/contacts/ui/screens/games/BreakoutScreen.kt]
+ktlint_funphone_accent-hierarchy = disabled
+
+[feature/games/src/main/java/com/bookverse/contacts/ui/screens/games/SnakeScreen.kt]
+ktlint_funphone_accent-hierarchy = disabled
+
+[feature/notes/src/main/java/com/bookverse/contacts/ui/screens/notes/NoteListScreen.kt]
+ktlint_funphone_no-fixed-font-size = disabled
+
+[feature/notes/src/main/java/com/bookverse/contacts/ui/screens/notes/NoteScreen.kt]
+ktlint_funphone_no-fixed-font-size = disabled
+
+[feature/notes/src/main/java/com/bookverse/contacts/ui/screens/notes/workspace/WorkspaceBlocks.kt]
+ktlint_funphone_no-fixed-font-size = disabled
+
+[feature/qr/src/main/java/com/bookverse/contacts/ui/screens/qr/QRGeneratorScreen.kt]
+ktlint_funphone_no-fixed-font-size = disabled
+
+[feature/qr/src/main/java/com/bookverse/contacts/ui/screens/qr/QRHistoryDialog.kt]
+ktlint_funphone_no-fixed-font-size = disabled
+
+[feature/qr/src/main/java/com/bookverse/contacts/ui/screens/qr/QRScannerScreen.kt]
+ktlint_funphone_no-fixed-font-size = disabled
+
+[feature/settings/src/main/java/com/bookverse/contacts/ui/screens/settings/AboutScreen.kt]
+ktlint_funphone_shared-components = disabled
+
+[feature/settings/src/main/java/com/bookverse/contacts/ui/screens/settings/SpeedDialSettingsDialog.kt]
+ktlint_funphone_no-fixed-font-size = disabled
+
+[feature/tools/src/main/java/com/bookverse/contacts/ui/components/TopControlsBar.kt]
+ktlint_funphone_shared-components = disabled
+
+[feature/tools/src/main/java/com/bookverse/contacts/ui/screens/tools/VoiceScreen.kt]
+ktlint_funphone_accent-hierarchy = disabled
+
+[feature/vault/src/main/java/com/bookverse/contacts/ui/screens/passwords/PasswordEditScreen.kt]
+ktlint_funphone_accent-hierarchy = disabled

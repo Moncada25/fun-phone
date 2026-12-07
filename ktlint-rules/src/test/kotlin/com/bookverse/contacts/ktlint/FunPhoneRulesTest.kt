@@ -232,4 +232,123 @@ class FunPhoneRulesTest {
             }
             """,
         )
+
+    @Test
+    fun copyingAnAliasOfPrimaryWithAlphaFails() =
+        assertViolations(
+            1,
+            ::AccentHierarchyRule,
+            """
+            @Composable
+            fun Badge() {
+                val accentColor = MaterialTheme.colorScheme.primary
+                Surface(color = accentColor.copy(alpha = 0.2f)) {}
+            }
+            """,
+        )
+
+    @Test
+    fun aliasOfPrimaryWithoutAlphaAndOtherCopiesPass() =
+        assertViolations(
+            0,
+            ::AccentHierarchyRule,
+            """
+            @Composable
+            fun Badge(tagColor: Color) {
+                val accentColor = MaterialTheme.colorScheme.primary
+                Icon(tint = accentColor)
+                Surface(color = tagColor.copy(alpha = 0.2f)) {}
+            }
+            """,
+        )
+
+    @Test
+    fun material3DialogsSheetsAndButtonsInAFeatureFail() =
+        assertViolations(
+            3,
+            ::SharedComponentsRule,
+            """
+            import androidx.compose.material3.AlertDialog
+            import androidx.compose.material3.ModalBottomSheet
+            import androidx.compose.material3.TextButton
+
+            @Composable
+            fun Screen() {
+                AlertDialog(onDismissRequest = {}, confirmButton = {})
+                ModalBottomSheet(onDismissRequest = {}) {}
+                TextButton(onClick = {}) {}
+            }
+            """,
+        )
+
+    @Test
+    fun sharedComponentsCoreGamesAndLocalNamesPass() {
+        val material3Dialog =
+            """
+            import androidx.compose.material3.AlertDialog
+
+            @Composable
+            fun Screen() {
+                AlertDialog(onDismissRequest = {}, confirmButton = {})
+            }
+            """
+        assertViolations(
+            0,
+            ::SharedComponentsRule,
+            """
+            @Composable
+            fun Screen() {
+                ConfirmDialog(title = title, message = message, onConfirm = {}, onDismiss = {})
+                AppButton(text = label, onClick = {})
+                Button(onClick = {})
+            }
+            """,
+        )
+        assertViolations(
+            0,
+            ::SharedComponentsRule,
+            material3Dialog,
+            "/fixture/core/ui/src/main/java/com/bookverse/contacts/ui/components/ConfirmDialog.kt",
+        )
+        assertViolations(
+            0,
+            ::SharedComponentsRule,
+            material3Dialog,
+            "/fixture/feature/games/src/main/java/com/bookverse/contacts/ui/screens/games/Arcade.kt",
+        )
+    }
+
+    @Test
+    fun literalFontSizeInAFeatureFails() =
+        assertViolations(
+            2,
+            ::NoFixedFontSizeRule,
+            """
+            @Composable
+            fun Title() {
+                Text(text = title, fontSize = 18.sp)
+                val style = TextStyle(fontSize = 12.5.sp)
+            }
+            """,
+        )
+
+    @Test
+    fun typographyWidgetsGamesAndDerivedSizesPass() {
+        assertViolations(
+            0,
+            ::NoFixedFontSizeRule,
+            """
+            @Composable
+            fun Title() {
+                Text(text = title, style = MaterialTheme.typography.titleMedium)
+                Text(text = title, fontSize = size.sp)
+            }
+            """,
+        )
+        val fixed = "fun Title() = Text(text = title, fontSize = 18.sp)"
+        assertViolations(0, ::NoFixedFontSizeRule, fixed, "/fixture/feature/widgets/src/main/java/com/bookverse/contacts/Widget.kt")
+        assertViolations(0, ::NoFixedFontSizeRule, fixed, "/fixture/feature/games/src/main/java/com/bookverse/contacts/Game.kt")
+        assertViolations(0, ::NoFixedFontSizeRule, fixed, "/fixture/core/ui/src/main/java/com/bookverse/contacts/Shared.kt")
+        assertViolations(0, ::NoFixedFontSizeRule, fixed, TEST_SOURCE)
+    }
 }

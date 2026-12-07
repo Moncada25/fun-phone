@@ -1,6 +1,7 @@
 # Jerarquía neutral-first del acento
 
-Las pantallas no construyen containers con `colorScheme.primary.copy(alpha = ...)` ni leen los
+Las pantallas no construyen containers con `colorScheme.primary.copy(alpha = ...)`, tampoco a
+través de un alias local (`val accentColor = MaterialTheme.colorScheme.primary`), ni leen los
 roles `secondary*` o `tertiary*`. La selección y los estados activos usan `primaryContainer`, y lo
 decorativo usa roles neutros de superficie.
 
