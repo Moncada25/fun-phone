@@ -37,12 +37,12 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.Password
-import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Password
 import androidx.compose.material.icons.filled.RestorePage
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.VpnKey
@@ -52,20 +52,13 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import com.bookverse.contacts.feature.vault.R
-import com.bookverse.contacts.core.ui.R as CoreUiR
-import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
-import com.bookverse.contacts.ui.components.withoutTop
 import androidx.compose.material3.Text
-import com.bookverse.contacts.ui.theme.AppChrome
-import com.bookverse.contacts.utils.shortDateLabel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -76,49 +69,58 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.bookverse.contacts.data.password.PasswordCredential
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.data.password.PASSWORD_FOLDER_FILTER_ALL
+import com.bookverse.contacts.data.password.PasswordCredential
 import com.bookverse.contacts.data.password.PasswordFolder
 import com.bookverse.contacts.domain.passwords.CredentialMatchPolicy
 import com.bookverse.contacts.domain.passwords.Totp
+import com.bookverse.contacts.feature.vault.R
+import com.bookverse.contacts.settings.ListDensity
+import com.bookverse.contacts.settings.LocaleController
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
+import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.AppSnackbarState
 import com.bookverse.contacts.ui.components.ConfirmDialog
+import com.bookverse.contacts.ui.components.EmptyState
 import com.bookverse.contacts.ui.components.FloatingOptionItem
 import com.bookverse.contacts.ui.components.FloatingOptions
 import com.bookverse.contacts.ui.components.OptionsDialog
 import com.bookverse.contacts.ui.components.OptionsDialogItem
 import com.bookverse.contacts.ui.components.PassphraseDialog
 import com.bookverse.contacts.ui.components.SecondaryTopBar
-import com.bookverse.contacts.ui.components.SelectBottomSheet
 import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.TopBarSearchField
 import com.bookverse.contacts.ui.components.floatingOptionsBlur
-import com.bookverse.contacts.ui.components.rememberAppSnackbarState
-import com.bookverse.contacts.ui.components.rememberFloatingOptionsState
 import com.bookverse.contacts.ui.components.folders.FolderEmptyState
 import com.bookverse.contacts.ui.components.folders.FolderFilterRow
 import com.bookverse.contacts.ui.components.folders.FolderUiModel
+import com.bookverse.contacts.ui.components.rememberAppSnackbarState
+import com.bookverse.contacts.ui.components.rememberFloatingOptionsState
+import com.bookverse.contacts.ui.components.withoutTop
+import com.bookverse.contacts.ui.feedback.UiMessageEffect
+import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
+import com.bookverse.contacts.ui.theme.AppChrome
 import com.bookverse.contacts.ui.utils.rememberHapticFeedback
-import com.bookverse.contacts.settings.ListDensity
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
-import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.ui.viewmodel.PasswordOp
 import com.bookverse.contacts.ui.viewmodel.PasswordsViewModel
 import com.bookverse.contacts.utils.ClipboardUtils
 import com.bookverse.contacts.utils.PasswordJsonUtils
+import com.bookverse.contacts.utils.shortDateLabel
 import com.composables.icons.lucide.KeyRound
 import com.composables.icons.lucide.Lucide
 import kotlinx.coroutines.delay
@@ -149,7 +151,6 @@ fun PasswordListScreen(
     val folderOrder by appSettingsViewModel.passwordFoldersOrder.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val resources = LocalResources.current
-    val textColor = MaterialTheme.colorScheme.onBackground
     val backgroundColor = MaterialTheme.colorScheme.background
     val search by passwordsViewModel.search.collectAsStateWithLifecycle()
     val op by passwordsViewModel.operation.collectAsStateWithLifecycle()
@@ -170,6 +171,7 @@ fun PasswordListScreen(
     val passCopyStr = stringResource(R.string.password_copy_text)
     val totpCopiedStr = stringResource(R.string.password_totp_copied)
     val openWebsiteErrorStr = stringResource(R.string.password_open_website_error)
+    val shareErrorStr = stringResource(R.string.passwords_json_saved_error)
     var showAutofillInfo by remember { mutableStateOf(false) }
     val passwordCreatedSuccess = stringResource(R.string.password_created_success)
     val passwordUpdatedSuccess = stringResource(R.string.password_updated_success)
@@ -183,6 +185,8 @@ fun PasswordListScreen(
             passwordsViewModel.clearOperation()
         }
     }
+
+    UiMessageEffect(backupActions.messages, snackHost)
 
     val scope = rememberCoroutineScope()
     val floatingOptionsState = rememberFloatingOptionsState()
@@ -308,7 +312,11 @@ fun PasswordListScreen(
             Column(Modifier.fillMaxWidth().blur(blurRadius)) {
                 if (loadFailed) {
                     Text(stringResource(CoreUiR.string.vault_load_failed), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp))
-                    androidx.compose.material3.TextButton(onClick = passwordsViewModel::unlock) { Text(stringResource(CoreUiR.string.social_preview_retry)) }
+                    AppButton(
+                        text = stringResource(CoreUiR.string.social_preview_retry),
+                        onClick = passwordsViewModel::unlock,
+                        variant = AppButtonVariant.Text,
+                    )
                 }
                 if (folders.isNotEmpty()) {
                     FolderFilterRow(
@@ -388,14 +396,13 @@ fun PasswordListScreen(
                     }
                     Box(Modifier.fillMaxSize().padding(top = if (pageCredentials.isEmpty()) contentTopPadding else 0.dp)) {
                     when {
-                        credentials.isEmpty() && !searchActive -> PasswordGlobalEmptyState(accentColor, textColor)
-                        pageCredentials.isEmpty() && searchActive -> PasswordNoResultsState(textColor)
+                        credentials.isEmpty() && !searchActive -> PasswordGlobalEmptyState()
+                        pageCredentials.isEmpty() && searchActive -> PasswordNoResultsState()
                         pageCredentials.isEmpty() && selectedFolder != null -> FolderEmptyState(
                             icon = Icons.Default.VpnKey,
                             title = stringResource(R.string.password_folder_empty_title, selectedFolder.name),
                             description = stringResource(R.string.password_folder_empty_description),
                             primaryActionLabel = stringResource(R.string.password_folder_empty_add_button),
-                            accentColor = accentColor,
                             onPrimaryAction = { quickAddFolder = selectedFolder },
                             primaryActionEnabled = credentials.any { it.folderId != selectedFolder.id },
                             secondaryActionLabel = stringResource(R.string.password_folder_empty_view_all),
@@ -408,7 +415,7 @@ fun PasswordListScreen(
                             state = pageListState,
                             modifier = Modifier.fillMaxSize().background(backgroundColor),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
-                            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = contentTopPadding),
+                            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = contentTopPadding + 8.dp),
                         ) {
                             items(pageCredentials, key = { it.id }) { cred ->
                                 val revealed = revealMap[cred.id] ?: false
@@ -437,7 +444,13 @@ fun PasswordListScreen(
                                         com.bookverse.contacts.security.SensitiveClipboard.copy(context, cred.password)
                                         snackHost.show(passCopyStr, SnackbarType.Success)
                                     },
-                                    onShare = { scope.launch { PasswordJsonUtils.sharePasswordCredential(context, cred) } },
+                                    onShare = {
+                                        scope.launch {
+                                            if (!PasswordJsonUtils.sharePasswordCredential(context, cred)) {
+                                                snackHost.show(shareErrorStr, SnackbarType.Error)
+                                            }
+                                        }
+                                    },
                                     onEdit = { credential ->
                                         passwordsViewModel.setSearch("")
                                         onEdit(credential)
@@ -566,12 +579,12 @@ fun PasswordListScreen(
     credentialToMove?.let { credential ->
         val options = listOf(PasswordFolderOption(null, stringResource(R.string.password_move_to_folder_none))) +
             folders.map { PasswordFolderOption(it.id, it.name) }
-        SelectBottomSheet(
+        SettingsSelectionSheet(
             onDismiss = { credentialToMove = null },
             title = stringResource(R.string.password_move_to_folder),
             options = options,
             selectedOption = options.firstOrNull { it.id == credential.folderId },
-            onSelect = { option ->
+            onSelected = { option ->
                 passwordsViewModel.moveToFolder(credential.id, option.id)
                 snackHost.show(
                     if (option.id == null) resources.getString(R.string.password_move_to_folder_removed)
@@ -587,12 +600,12 @@ fun PasswordListScreen(
 
     quickAddFolder?.let { folder ->
         val available = credentials.filter { it.folderId != folder.id }
-        SelectBottomSheet(
+        SettingsSelectionSheet(
             onDismiss = { quickAddFolder = null },
             title = stringResource(R.string.password_folder_empty_select_title, folder.name),
             options = available,
             selectedOption = null,
-            onSelect = { credential ->
+            onSelected = { credential ->
                 passwordsViewModel.moveToFolder(credential.id, folder.id)
                 snackHost.show(
                     resources.getString(R.string.password_move_to_folder_success, folder.name),
@@ -611,25 +624,17 @@ private data class PasswordFolderOption(val id: Long?, val label: String)
 private fun PasswordFolder.toUiModel() = FolderUiModel(id, name, description, colorHex, createdAt)
 
 @Composable
-private fun PasswordGlobalEmptyState(accentColor: androidx.compose.ui.graphics.Color, textColor: androidx.compose.ui.graphics.Color) {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 40.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Icon(Icons.Default.Lock, stringResource(R.string.passwords_empty_icon), Modifier.size(120.dp), accentColor.copy(alpha = 0.6f))
-        Spacer(Modifier.height(24.dp))
-        Text(stringResource(R.string.passwords_empty), color = textColor.copy(alpha = 0.8f), fontSize = 24.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(12.dp))
-        Text(stringResource(R.string.passwords_empty_description), color = textColor.copy(alpha = 0.6f), fontSize = 16.sp, textAlign = TextAlign.Center, lineHeight = 20.sp)
-    }
+private fun PasswordGlobalEmptyState() {
+    EmptyState(
+        title = stringResource(R.string.passwords_empty),
+        icon = Icons.Default.Lock,
+        description = stringResource(R.string.passwords_empty_description),
+    )
 }
 
 @Composable
-private fun PasswordNoResultsState(textColor: androidx.compose.ui.graphics.Color) {
-    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Text(stringResource(R.string.password_no_results), color = textColor.copy(alpha = 0.8f), fontSize = 20.sp, fontWeight = FontWeight.Medium)
-    }
+private fun PasswordNoResultsState() {
+    EmptyState(title = stringResource(R.string.password_no_results))
 }
 
 @Composable

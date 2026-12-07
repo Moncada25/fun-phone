@@ -2,9 +2,13 @@ package com.bookverse.contacts.ui.auth
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
+import com.bookverse.contacts.core.ui.R
+import com.bookverse.contacts.ui.components.SnackbarType
+import com.bookverse.contacts.ui.feedback.UiMessage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -63,6 +67,10 @@ class EncryptedDraftViewModelTest {
         advanceUntilIdle()
         assertTrue(draft.failed.value)
         assertEquals(emptyMap<String, String>(), draft.fields.value)
+        assertEquals(
+            UiMessage(R.string.protected_draft_error, type = SnackbarType.Error),
+            draft.messages.first(),
+        )
     }
 
     @Test

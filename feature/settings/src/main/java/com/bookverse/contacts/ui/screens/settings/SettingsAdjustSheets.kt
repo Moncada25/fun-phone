@@ -8,23 +8,20 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -48,6 +45,10 @@ import com.bookverse.contacts.settings.FontCatalog
 import com.bookverse.contacts.settings.FontCategory
 import com.bookverse.contacts.settings.Fonts
 import com.bookverse.contacts.settings.ListDensity
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
+import com.bookverse.contacts.ui.components.AppCard
+import com.bookverse.contacts.ui.components.AppFilterChip
 import kotlin.math.roundToInt
 import com.bookverse.contacts.core.ui.R as CoreUiR
 
@@ -154,10 +155,10 @@ internal fun SettingsAnimationSpeedSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 ANIMATION_SPEED_PRESETS.forEach { preset ->
-                    FilterChip(
+                    AppFilterChip(
                         selected = speed == preset,
                         onClick = { onSpeedSelected(preset) },
-                        label = { Text(animationSpeedLabel(preset), maxLines = 1) },
+                        label = animationSpeedLabel(preset),
                     )
                 }
             }
@@ -196,10 +197,10 @@ internal fun SettingsListDensitySheet(
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ListDensity.presets.forEach { preset ->
-                    FilterChip(
+                    AppFilterChip(
                         selected = density == preset,
                         onClick = { onDensitySelected(preset) },
-                        label = { Text(listDensityLabel(preset), maxLines = 1) },
+                        label = listDensityLabel(preset),
                     )
                 }
             }
@@ -226,8 +227,8 @@ private fun SettingsStepSlider(
         if (clamped != appliedValue) onCommit(clamped)
     }
     val currentLabel = valueLabel(dragValue)
-    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp)) {
+    AppCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
+        Column(Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     currentLabel,
@@ -235,9 +236,12 @@ private fun SettingsStepSlider(
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
                 )
-                TextButton(onClick = { commit(defaultValue) }, enabled = dragValue != defaultValue) {
-                    Text(stringResource(CoreUiR.string.reset_label))
-                }
+                AppButton(
+                    text = stringResource(CoreUiR.string.reset_label),
+                    onClick = { commit(defaultValue) },
+                    variant = AppButtonVariant.Text,
+                    enabled = dragValue != defaultValue,
+                )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { commit(dragValue - 1) }, enabled = dragValue > range.first) {

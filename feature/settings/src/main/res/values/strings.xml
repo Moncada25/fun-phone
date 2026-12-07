@@ -130,11 +130,6 @@
     <string name="phone_status_reason_exact_alarms">Required to deliver birthday reminders at the right time.</string>
     <string name="extras_save_contacts">Save contacts</string>
     <string name="extras_share_contacts">Share contacts</string>
-    <string name="json_include_photos_title">Include photos in backup?</string>
-    <string name="json_with_photos">With photos</string>
-    <string name="json_without_photos">Without photos</string>
-    <string name="uploading_photos">Uploading photos…</string>
-    <string name="settings_blocked_empty_icon">No blocked numbers</string>
     <string name="settings_unblock_number_icon">Unblock number</string>
     <string name="about_app_icon_description">Fun Phone logo</string>
     <string name="onboarding_app_icon_description">Fun Phone logo</string>

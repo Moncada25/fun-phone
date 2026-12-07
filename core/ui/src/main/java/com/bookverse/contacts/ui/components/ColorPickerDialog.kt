@@ -20,14 +20,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -48,7 +44,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import androidx.core.graphics.toColorInt
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
@@ -62,8 +57,6 @@ fun ColorPickerDialog(
     appSettingsViewModel: AppSettingsViewModel,
     title: String = stringResource(R.string.select_color)
 ) {
-    val dialogBackground = MaterialTheme.colorScheme.surface
-    val textColor = MaterialTheme.colorScheme.onBackground
     val themeBackground = MaterialTheme.colorScheme.background
     val themeOnBackground = MaterialTheme.colorScheme.onBackground
     val predefinedColors by remember(themeBackground, themeOnBackground) {
@@ -105,180 +98,172 @@ fun ColorPickerDialog(
         }
     }
 
-    AlertDialog(
+    AppDialogSurface(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(dismissOnClickOutside = true),
-        containerColor = dialogBackground,
-        shape = RoundedCornerShape(24.dp),
-        title = { Text(text = title) },
-        text = {
-            Column(
+        title = title,
+        actions = {
+            AppButton(
+                text = stringResource(R.string.cancel),
+                onClick = onDismiss,
+                modifier = Modifier.weight(1f),
+                variant = AppButtonVariant.Text,
+            )
+            AppButton(
+                text = stringResource(R.string.apply),
+                onClick = { onColorSelected(selectedColor) },
+                modifier = Modifier.weight(1f),
+            )
+        },
+    ) {
+        Column(
+            modifier = Modifier
+                .padding(8.dp)
+                .fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Row(
                 modifier = Modifier
-                    .padding(8.dp)
-                    .fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .fillMaxWidth()
+                    .padding(bottom = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(65.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(selectedColor)
-                            .border(1.dp, Color.Gray, RoundedCornerShape(12.dp))
-                    )
-
-                    Spacer(modifier = Modifier.width(16.dp))
-
-                    Column {
-                        TextField(
-                            value = hexCode,
-                            onValueChange = { newValue ->
-                                if (newValue.length <= 6 && newValue.all { it.isDigit() || it in 'a'..'f' || it in 'A'..'F' }) {
-                                    hexCode = newValue.uppercase()
-                                    updateColorFromHex(newValue)
-                                }
-                            },
-                            label = stringResource(R.string.hex_code),
-                            keyboardType = KeyboardType.Text,
-                            singleLine = true,
-                            modifier = Modifier.width(120.dp),
-                        )
-                    }
-                }
-
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(1.5f)
+                        .size(65.dp)
                         .clip(RoundedCornerShape(12.dp))
+                        .background(selectedColor)
                         .border(1.dp, Color.Gray, RoundedCornerShape(12.dp))
-                ) {
-                    LucidColorPicker(
-                        hue = hue,
-                        saturation = saturation,
-                        value = value,
-                        onHueSaturationChange = { newHue, newSaturation ->
-                            hue = newHue
-                            saturation = newSaturation
-                            updateHexFromColor(selectedColor)
-                        }
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(R.string.brightness),
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.width(80.dp)
-                    )
-
-                    Slider(
-                        value = value,
-                        onValueChange = {
-                            value = it
-                            updateHexFromColor(selectedColor)
-                        },
-                        valueRange = 0f..1f,
-                        modifier = Modifier.weight(1f),
-                        colors = SliderDefaults.colors(
-                            thumbColor = accentColor,
-                            activeTrackColor = accentColor.copy(alpha = 0.7f),
-                            inactiveTrackColor = Color.LightGray
-                        )
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(
-                    text = stringResource(R.string.predefined_color),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.align(Alignment.Start)
                 )
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    predefinedColors.values.take(7).forEach { color ->
-                        Box(
-                            modifier = Modifier
-                                .size(30.dp)
-                                .clip(CircleShape)
-                                .background(color)
-                                .border(1.dp, Color.Gray, CircleShape)
-                                .clickable {
-                                    val hsv = FloatArray(3)
-                                    android.graphics.Color.colorToHSV(color.toArgb(), hsv)
-                                    hue = hsv[0]
-                                    saturation = hsv[1]
-                                    value = hsv[2]
-                                    updateHexFromColor(color)
-                                }
-                        )
-                    }
-                }
+                Spacer(modifier = Modifier.width(16.dp))
 
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    predefinedColors.values.drop(7).forEach { color ->
-                        Box(
-                            modifier = Modifier
-                                .size(30.dp)
-                                .clip(CircleShape)
-                                .background(color)
-                                .border(1.dp, Color.Gray, CircleShape)
-                                .clickable {
-                                    val hsv = FloatArray(3)
-                                    android.graphics.Color.colorToHSV(color.toArgb(), hsv)
-                                    hue = hsv[0]
-                                    saturation = hsv[1]
-                                    value = hsv[2]
-                                    updateHexFromColor(color)
-                                }
-                        )
-                    }
+                Column {
+                    TextField(
+                        value = hexCode,
+                        onValueChange = { newValue ->
+                            if (newValue.length <= 6 && newValue.all { it.isDigit() || it in 'a'..'f' || it in 'A'..'F' }) {
+                                hexCode = newValue.uppercase()
+                                updateColorFromHex(newValue)
+                            }
+                        },
+                        label = stringResource(R.string.hex_code),
+                        keyboardType = KeyboardType.Text,
+                        singleLine = true,
+                        modifier = Modifier.width(120.dp),
+                    )
                 }
             }
-        },
-        confirmButton = {
-            Button(
-                onClick = { onColorSelected(selectedColor) },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = accentColor,
-                    contentColor = dialogBackground
-                ),
-                shape = RoundedCornerShape(999.dp)
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1.5f)
+                    .clip(RoundedCornerShape(12.dp))
+                    .border(1.dp, Color.Gray, RoundedCornerShape(12.dp))
             ) {
-                Text(text = stringResource(R.string.apply), color = textColor)
+                LucidColorPicker(
+                    hue = hue,
+                    saturation = saturation,
+                    value = value,
+                    onHueSaturationChange = { newHue, newSaturation ->
+                        hue = newHue
+                        saturation = newSaturation
+                        updateHexFromColor(selectedColor)
+                    }
+                )
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(text = stringResource(R.string.cancel), color = accentColor)
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.brightness),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.width(80.dp)
+                )
+
+                Slider(
+                    value = value,
+                    onValueChange = {
+                        value = it
+                        updateHexFromColor(selectedColor)
+                    },
+                    valueRange = 0f..1f,
+                    modifier = Modifier.weight(1f),
+                    colors = SliderDefaults.colors(
+                        thumbColor = accentColor,
+                        activeTrackColor = accentColor.copy(alpha = 0.7f),
+                        inactiveTrackColor = Color.LightGray
+                    )
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Text(
+                text = stringResource(R.string.predefined_color),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.align(Alignment.Start)
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                predefinedColors.values.take(7).forEach { color ->
+                    Box(
+                        modifier = Modifier
+                            .size(30.dp)
+                            .clip(CircleShape)
+                            .background(color)
+                            .border(1.dp, Color.Gray, CircleShape)
+                            .clickable {
+                                val hsv = FloatArray(3)
+                                android.graphics.Color.colorToHSV(color.toArgb(), hsv)
+                                hue = hsv[0]
+                                saturation = hsv[1]
+                                value = hsv[2]
+                                updateHexFromColor(color)
+                            }
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                predefinedColors.values.drop(7).forEach { color ->
+                    Box(
+                        modifier = Modifier
+                            .size(30.dp)
+                            .clip(CircleShape)
+                            .background(color)
+                            .border(1.dp, Color.Gray, CircleShape)
+                            .clickable {
+                                val hsv = FloatArray(3)
+                                android.graphics.Color.colorToHSV(color.toArgb(), hsv)
+                                hue = hsv[0]
+                                saturation = hsv[1]
+                                value = hsv[2]
+                                updateHexFromColor(color)
+                            }
+                    )
+                }
             }
         }
-    )
+    }
 }
 
 private fun colorToHex(color: Color): String {

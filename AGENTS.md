@@ -199,6 +199,9 @@ Compose UI
 ### Compose
 
 - Reutilizar `MaterialTheme`, `ContactsAppTheme` y `ui/components/`; no hardcodear colores o copy.
+  Diálogos, sheets y botones salen de los componentes compartidos (catálogo en DESIGN.md §4) y el
+  texto usa `MaterialTheme.typography`, no `fontSize` fijo.
+  Enforced by: ktlint · `funphone:shared-components`, `funphone:no-fixed-font-size`.
 - El acento sigue una jerarquía neutral-first. Usar `primary`/`onPrimary` solo para acciones
   principales, foco y anclajes pequeños; usar `primaryContainer`/`onPrimaryContainer` para selección
   y estados activos. Cards, headers, iconos decorativos, listas, acciones secundarias e inactivos

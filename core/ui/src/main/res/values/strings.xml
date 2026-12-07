@@ -102,7 +102,6 @@
 
     <!-- ContactsScreen strings -->
     <string name="selected_single">selected</string>
-    <string name="selected_plural">selected</string>
     <string name="select_all">Select all</string>
     <string name="deselect_all">Deselect all</string>
 
@@ -299,6 +298,7 @@
     <string name="auth_pin_mismatch">PINs do not match</string>
     <string name="auth_pin_invalid">Invalid PIN</string>
     <string name="auth_required">Authentication required</string>
+    <string name="auth_required_message">This section locks when you leave the app. Unlock it to continue.</string>
     <string name="auth_failed_title">Authentication failed</string>
     <string name="auth_failed_message">Could not authenticate. Please try again.</string>
     <string name="action_create_short">Create</string>
@@ -445,4 +445,13 @@
         <item quantity="one">At least %1$d character</item>
         <item quantity="other">At least %1$d characters</item>
     </plurals>
+    <string name="form_discard_title">Discard changes?</string>
+    <string name="form_discard_message">What you typed in this form will be lost.</string>
+    <string name="form_discard_action">Discard</string>
+    <string name="form_keep_editing">Keep editing</string>
+    <plurals name="selection_count">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <string name="tag_name_exists">A tag with that name already exists</string>
 </resources>

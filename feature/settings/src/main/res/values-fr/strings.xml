@@ -110,11 +110,6 @@
     <string name="no_default_dialer">Pas encore de composeur par défaut</string>
     <string name="extras_save_contacts">Enregistrer les contacts</string>
     <string name="extras_share_contacts">Partager les contacts</string>
-    <string name="json_include_photos_title">Inclure les photos dans la sauvegarde ?</string>
-    <string name="json_with_photos">Avec photos</string>
-    <string name="json_without_photos">Sans photos</string>
-    <string name="uploading_photos">Envoi des photos…</string>
-    <string name="settings_blocked_empty_icon">Aucun numéro bloqué</string>
     <string name="settings_unblock_number_icon">Débloquer le numéro</string>
     <string name="about_app_icon_description">Logo Fun Phone</string>
     <string name="onboarding_app_icon_description">Logo Fun Phone</string>

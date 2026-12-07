@@ -2,7 +2,6 @@ package com.bookverse.contacts.ui.screens.notes
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,16 +18,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CreateNewFolder
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,7 +30,6 @@ import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.feature.notes.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,7 +40,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -64,20 +56,19 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookverse.contacts.data.notes.NoteFolder
 import com.bookverse.contacts.integration.NotesViewModelFactory
+import com.bookverse.contacts.ui.components.AppCard
 import com.bookverse.contacts.ui.components.AppSnackbarHost
-import com.bookverse.contacts.ui.components.ColorPickerDialog
 import com.bookverse.contacts.ui.components.ConfirmDialog
 import com.bookverse.contacts.ui.components.SecondaryTopBar
 import com.bookverse.contacts.ui.components.SnackbarType
-import com.bookverse.contacts.ui.components.TextField
+import com.bookverse.contacts.ui.components.folders.FolderEmptyState
+import com.bookverse.contacts.ui.components.folders.FolderFormDialog
+import com.bookverse.contacts.ui.components.folders.FolderUiModel
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.NotesViewModel
@@ -172,7 +163,6 @@ fun FoldersNotesScreen(
                         editingFolder = null
                         showForm = true
                     },
-                    accentColor = accentColor
                 )
             } else {
                 LazyColumn(
@@ -264,14 +254,32 @@ fun FoldersNotesScreen(
 
     if (showForm) {
         val isEditing = editingFolder != null
-        NoteFolderFormDialog(
-            folder = editingFolder,
+        FolderFormDialog(
+            folder = editingFolder?.let {
+                FolderUiModel(it.id, it.name, it.description, it.colorHex, it.createdAt)
+            },
+            title = stringResource(
+                if (isEditing) CoreUiR.string.note_folders_form_title_edit else CoreUiR.string.note_folders_form_title_add
+            ),
+            nameLabel = stringResource(CoreUiR.string.note_folders_name_label),
+            descriptionLabel = stringResource(CoreUiR.string.note_folders_description_label),
+            colorLabel = stringResource(CoreUiR.string.note_folders_color_label),
+            editLabel = stringResource(CoreUiR.string.edit),
+            cancelLabel = stringResource(CoreUiR.string.cancel),
+            saveLabel = stringResource(CoreUiR.string.save),
             accentColor = accentColor,
             onDismiss = {
                 showForm = false
                 editingFolder = null
             },
-            onSave = { folder ->
+            onSave = { draft ->
+                val folder = NoteFolder(
+                    id = draft.id,
+                    name = draft.name,
+                    description = draft.description,
+                    colorHex = draft.colorHex,
+                    createdAt = draft.createdAt
+                )
                 notesViewModel.saveNoteFolder(folder)
                 snackbar.show(
                     message = resources.getString(
@@ -300,7 +308,6 @@ fun FoldersNotesScreen(
             },
             title = stringResource(CoreUiR.string.note_folders_delete_title),
             message = stringResource(R.string.note_folders_delete_message, target.name),
-            toastMessage = null,
         )
     }
 }
@@ -308,47 +315,14 @@ fun FoldersNotesScreen(
 @Composable
 private fun EmptyFoldersState(
     onCreateFolder: () -> Unit,
-    accentColor: Color
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Icon(
-            imageVector = Icons.Default.Folder,
-            contentDescription = null,
-            modifier = Modifier.size(80.dp),
-            tint = accentColor
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            text = stringResource(R.string.note_folders_empty_title),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = stringResource(R.string.note_folders_empty_description),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center
-        )
-        Spacer(modifier = Modifier.height(24.dp))
-        Button(
-            onClick = onCreateFolder,
-            colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-            shape = RoundedCornerShape(999.dp)
-        ) {
-            Text(
-                text = stringResource(CoreUiR.string.note_folders_create),
-                color = MaterialTheme.colorScheme.onBackground,
-                fontWeight = FontWeight.Bold
-            )
-        }
-    }
+    FolderEmptyState(
+        icon = Icons.Default.Folder,
+        title = stringResource(R.string.note_folders_empty_title),
+        description = stringResource(R.string.note_folders_empty_description),
+        primaryActionLabel = stringResource(CoreUiR.string.note_folders_create),
+        onPrimaryAction = onCreateFolder,
+    )
 }
 
 @Composable
@@ -362,17 +336,11 @@ private fun NoteFolderCard(
     isDragging: Boolean = false
 ) {
     val folderColor = parseFolderColorOrDefault(folder.colorHex, accentColor)
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .graphicsLayer { alpha = if (isDragging) 0.95f else 1f },
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    AppCard(
+        modifier = modifier.graphicsLayer { alpha = if (isDragging) 0.95f else 1f },
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
+            modifier = Modifier.fillMaxWidth()
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -435,158 +403,5 @@ private fun NoteFolderCard(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun NoteFolderFormDialog(
-    folder: NoteFolder?,
-    accentColor: Color,
-    onDismiss: () -> Unit,
-    onSave: (NoteFolder) -> Unit,
-    appSettingsViewModel: AppSettingsViewModel
-) {
-    var name by rememberSaveable(folder?.id) { mutableStateOf(folder?.name.orEmpty()) }
-    var description by rememberSaveable(folder?.id) { mutableStateOf(folder?.description.orEmpty()) }
-    var colorHex by rememberSaveable(folder?.id) {
-        mutableStateOf(folder?.colorHex ?: accentColor.toFolderHex())
-    }
-    var showColorPicker by remember { mutableStateOf(false) }
-    val selectedColor = remember(colorHex, accentColor) {
-        parseFolderColorOrDefault(colorHex, accentColor)
-    }
-
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth(0.9f)
-                .padding(16.dp),
-            shape = RoundedCornerShape(24.dp),
-            color = MaterialTheme.colorScheme.surface
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Text(
-                    text = stringResource(
-                        if (folder == null) CoreUiR.string.note_folders_form_title_add
-                        else CoreUiR.string.note_folders_form_title_edit
-                    ),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
-                TextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = stringResource(CoreUiR.string.note_folders_name_label),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                TextField(
-                    value = description,
-                    onValueChange = { description = it },
-                    label = stringResource(CoreUiR.string.note_folders_description_label),
-                    singleLine = false,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Column {
-                    Text(
-                        text = stringResource(CoreUiR.string.note_folders_color_label),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .clickable { showColorPicker = true }
-                            .background(MaterialTheme.colorScheme.surface)
-                            .padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(selectedColor)
-                        )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = selectedColor.toFolderHex(),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Text(
-                                text = stringResource(CoreUiR.string.edit),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = accentColor
-                            )
-                        }
-                    }
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Button(
-                        onClick = onDismiss,
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.surface
-                        ),
-                        shape = RoundedCornerShape(18.dp)
-                    ) {
-                        Text(
-                            text = stringResource(CoreUiR.string.cancel),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                    Button(
-                        onClick = {
-                            val timestamp = folder?.createdAt ?: System.currentTimeMillis()
-                            onSave(
-                                NoteFolder(
-                                    id = folder?.id ?: 0,
-                                    name = name.trim(),
-                                    description = description.trim().takeIf { it.isNotBlank() },
-                                    colorHex = colorHex.ifBlank { accentColor.toFolderHex() },
-                                    createdAt = timestamp
-                                )
-                            )
-                        },
-                        modifier = Modifier.weight(1f),
-                        enabled = name.isNotBlank(),
-                        colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-                        shape = RoundedCornerShape(18.dp)
-                    ) {
-                        Text(
-                            text = stringResource(CoreUiR.string.save),
-                            color = MaterialTheme.colorScheme.onBackground,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-            }
-        }
-    }
-
-    if (showColorPicker) {
-        ColorPickerDialog(
-            initialColor = selectedColor,
-            onColorSelected = {
-                colorHex = it.toFolderHex()
-                showColorPicker = false
-            },
-            onDismiss = { showColorPicker = false },
-            appSettingsViewModel = appSettingsViewModel
-        )
     }
 }

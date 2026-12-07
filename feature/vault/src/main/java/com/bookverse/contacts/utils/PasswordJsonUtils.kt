@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.util.Base64
-import android.widget.Toast
 import androidx.core.content.FileProvider
 import com.bookverse.contacts.data.password.PasswordCredential
 import com.bookverse.contacts.data.password.PasswordFolder
@@ -67,7 +66,7 @@ object PasswordJsonUtils {
         return gson.toJson(payload)
     }
 
-    suspend fun sharePasswordCredential(context: Context, credential: PasswordCredential) =
+    suspend fun sharePasswordCredential(context: Context, credential: PasswordCredential): Boolean =
         withContext(Dispatchers.IO) {
             try {
                 val json = gson.toJson(passwordCredentialToMap(credential))
@@ -92,14 +91,11 @@ object PasswordJsonUtils {
                         )
                     )
                 }
+                true
+            } catch (error: CancellationException) {
+                throw error
             } catch (_: Exception) {
-                withContext(Dispatchers.Main) {
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.passwords_json_saved_error),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
+                false
             }
         }
 
@@ -108,28 +104,16 @@ object PasswordJsonUtils {
         credentials: List<PasswordCredential>,
         folders: List<PasswordFolder>,
         uri: Uri,
-    ) =
+    ): Boolean =
         withContext(Dispatchers.IO) {
             try {
                 val json = buildPasswordsBackupJson(credentials, folders)
                 context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) }
-                withContext(Dispatchers.Main) {
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.passwords_json_saved_success),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
+                true
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
-                withContext(Dispatchers.Main) {
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.passwords_json_saved_error),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
+                false
             }
         }
 
@@ -146,24 +130,10 @@ object PasswordJsonUtils {
                 val output = context.contentResolver.openOutputStream(uri)
                     ?: throw IllegalStateException("No output stream")
                 output.use { PasswordVaultFile.write(it, passphrase, json) }
-                withContext(Dispatchers.Main) {
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.passwords_json_saved_success),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
                 true
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
-                withContext(Dispatchers.Main) {
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.passwords_json_saved_error),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
                 false
             }
         }
@@ -187,13 +157,13 @@ object PasswordJsonUtils {
         context: Context,
         credentials: List<PasswordCredential>,
         uri: Uri,
-    ) = exportPasswords(context, credentials, emptyList(), uri)
+    ): Boolean = exportPasswords(context, credentials, emptyList(), uri)
 
     suspend fun importPasswordsJson(
         context: Context,
         json: String,
         viewModel: PasswordsViewModel,
-    ): PasswordImportResult =
+    ): PasswordImportResult? =
         withContext(Dispatchers.IO) {
             try {
                 val root = JSONTokener(json).nextValue()
@@ -286,14 +256,7 @@ object PasswordJsonUtils {
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
-                withContext(Dispatchers.Main) {
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.passwords_json_import_error),
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-                PasswordImportResult(imported = 0, skipped = 0)
+                null
             }
         }
 

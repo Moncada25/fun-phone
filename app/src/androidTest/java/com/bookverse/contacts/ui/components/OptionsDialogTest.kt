@@ -150,7 +150,7 @@ class OptionsDialogTest {
     }
 
     @Test
-    fun labelOptionsUseSettingsSheetShellAndReportTheSelectedIndex() {
+    fun labelOptionsReportTheSelectedIndexAndLeaveDismissalToTheCaller() {
         val selected = AtomicInteger(-1)
         val dismissed = AtomicBoolean(false)
         composeRule.setContent {

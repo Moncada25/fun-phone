@@ -1,25 +1,18 @@
 package com.bookverse.contacts.ui.screens.tools
 
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.data.model.CalendarEvent
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.model.PublicHoliday
 import com.bookverse.contacts.domain.holidays.BirthdayAgendaEntry
 import com.bookverse.contacts.domain.holidays.ReminderAgendaEntry
 import com.bookverse.contacts.feature.tools.R
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.state.HolidaysUiError
 import java.time.LocalDate
 import java.time.YearMonth
@@ -38,30 +31,22 @@ internal fun birthdayAgendaContacts(
 internal fun PastAgendaToggle(
     pastItemCount: Int,
     expanded: Boolean,
-    accentColor: Color,
     onToggle: () -> Unit,
 ) {
-    TextButton(
+    AppButton(
+        text = if (expanded) {
+            stringResource(R.string.holidays_hide_past_agenda)
+        } else {
+            stringResource(R.string.holidays_show_past_agenda, pastItemCount)
+        },
         onClick = onToggle,
-        colors = ButtonDefaults.textButtonColors(contentColor = accentColor),
-    ) {
-        Icon(
-            imageVector = if (expanded) {
-                Icons.Default.KeyboardArrowUp
-            } else {
-                Icons.Default.KeyboardArrowDown
-            },
-            contentDescription = null,
-        )
-        Spacer(modifier = Modifier.width(6.dp))
-        Text(
-            text = if (expanded) {
-                stringResource(R.string.holidays_hide_past_agenda)
-            } else {
-                stringResource(R.string.holidays_show_past_agenda, pastItemCount)
-            },
-        )
-    }
+        variant = AppButtonVariant.Text,
+        icon = if (expanded) {
+            Icons.Default.KeyboardArrowUp
+        } else {
+            Icons.Default.KeyboardArrowDown
+        },
+    )
 }
 
 internal sealed interface HolidayAgendaItem {

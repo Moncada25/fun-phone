@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bookverse.contacts.feature.contacts.R
 import com.bookverse.contacts.ui.components.ContactAvatarText
+import com.bookverse.contacts.ui.components.SectionHeader
 import com.bookverse.contacts.ui.theme.BadgeBackgroundColor
 import com.bookverse.contacts.ui.theme.BadgeColor
 
@@ -172,18 +173,9 @@ internal fun ContactQuickAction(
 
 @Composable
 internal fun DetailSectionHeader(text: String, modifier: Modifier = Modifier) {
-    Text(
+    SectionHeader(
         text = text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(
-                start = DetailHorizontalPadding,
-                end = DetailHorizontalPadding,
-                top = 12.dp,
-                bottom = 4.dp,
-            ),
+        modifier = modifier.padding(horizontal = DetailHorizontalPadding - 4.dp),
     )
 }
 

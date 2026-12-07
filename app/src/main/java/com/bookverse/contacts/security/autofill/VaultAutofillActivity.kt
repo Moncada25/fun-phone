@@ -14,11 +14,10 @@ import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -27,18 +26,13 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.VpnKey
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,7 +44,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bookverse.contacts.App
@@ -67,12 +62,19 @@ import com.bookverse.contacts.settings.Fonts
 import com.bookverse.contacts.ui.activities.LocalizedAppCompatActivity
 import com.bookverse.contacts.ui.auth.PasswordAuthDialogs
 import com.bookverse.contacts.ui.auth.rememberPasswordAuthState
+import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppCard
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
+import com.bookverse.contacts.ui.components.ListRow
+import com.bookverse.contacts.ui.components.SectionHeader
 import com.bookverse.contacts.ui.theme.ContactsAppTheme
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.bookverse.contacts.ui.components.TextField
 
 class VaultAutofillActivity : LocalizedAppCompatActivity() {
     private val appContainer by lazy { (application as App).container }
@@ -310,9 +312,16 @@ private fun CenteredMessage(
     ) {
         Text(message, style = MaterialTheme.typography.titleMedium)
         if (actionLabel != null) {
-            TextButton(onClick = onAction) { Text(actionLabel) }
+            AppButton(
+                text = actionLabel,
+                onClick = onAction,
+            )
         }
-        TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
+        AppButton(
+            text = stringResource(R.string.cancel),
+            onClick = onCancel,
+            variant = AppButtonVariant.Text,
+        )
     }
 }
 
@@ -352,13 +361,12 @@ private fun CredentialPicker(
                 Text(stringResource(R.string.autofill_picker_empty))
             }
         } else {
-            OutlinedTextField(
+            TextField(
                 value = query,
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
-                label = { Text(stringResource(R.string.search_password)) },
-                singleLine = true,
-                shape = RoundedCornerShape(14.dp),
+                label = stringResource(R.string.search_password),
+                imeAction = ImeAction.Search,
             )
             LazyColumn(
                 modifier = Modifier.weight(1f),
@@ -366,7 +374,7 @@ private fun CredentialPicker(
             ) {
                 if (matches.isNotEmpty()) {
                     item(key = "matches-header") {
-                        SectionLabel(stringResource(R.string.autofill_picker_matches))
+                        SectionHeader(stringResource(R.string.autofill_picker_matches))
                     }
                     items(matches, key = { "match-${it.id}" }) { credential ->
                         CredentialRow(credential, onClick = { onPick(credential) })
@@ -374,12 +382,15 @@ private fun CredentialPicker(
                 }
                 if (others.isNotEmpty()) {
                     item(key = "others-header") {
-                        SectionLabel(stringResource(R.string.autofill_picker_others))
-                        Text(
-                            stringResource(R.string.autofill_picker_other_warning, label),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error,
-                        )
+                        Column {
+                            SectionHeader(stringResource(R.string.autofill_picker_others))
+                            Text(
+                                stringResource(R.string.autofill_picker_other_warning, label),
+                                modifier = Modifier.padding(horizontal = 4.dp),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
                     }
                     items(others, key = { "other-${it.id}" }) { credential ->
                         CredentialRow(credential, onClick = { onPick(credential) })
@@ -387,52 +398,28 @@ private fun CredentialPicker(
                 }
             }
         }
-        TextButton(onClick = onCancel, modifier = Modifier.align(Alignment.End)) {
-            Text(stringResource(R.string.cancel))
-        }
+        AppButton(
+            text = stringResource(R.string.cancel),
+            onClick = onCancel,
+            modifier = Modifier.align(Alignment.End),
+            variant = AppButtonVariant.Text,
+        )
     }
 }
 
 @Composable
-private fun SectionLabel(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = 8.dp),
-    )
-}
-
-@Composable
 private fun CredentialRow(credential: PasswordCredential, onClick: () -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
+    AppCard(
+        onClick = onClick,
+        contentPadding = PaddingValues(0.dp),
     ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Icon(Icons.Default.VpnKey, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Column(Modifier.weight(1f)) {
-                Text(
-                    credential.name,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    credential.username,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
+        ListRow(
+            title = credential.name,
+            supportingText = credential.username,
+            leadingIcon = Icons.Default.VpnKey,
+            titleMaxLines = 1,
+            supportingMaxLines = 1,
+        )
     }
 }
 
@@ -494,30 +481,32 @@ private fun SaveCredentialForm(
             Text(stringResource(R.string.autofill_save_failed), color = MaterialTheme.colorScheme.error)
         }
         if (existing == null) {
-            OutlinedTextField(
+            TextField(
                 value = name,
                 onValueChange = { name = it },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.account)) },
-                singleLine = true,
-                shape = RoundedCornerShape(14.dp),
+                label = stringResource(R.string.account),
+                imeAction = ImeAction.Next,
             )
         }
-        OutlinedTextField(
+        TextField(
             value = username,
             onValueChange = { username = it },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.password_username)) },
-            singleLine = true,
-            shape = RoundedCornerShape(14.dp),
+            label = stringResource(R.string.password_username),
+            keyboardType = KeyboardType.Email,
         )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
-            Button(
-                enabled = !saving && currentPassword != null &&
-                    username.isNotBlank() && (existing != null || name.isNotBlank()),
+        AppActionRow {
+            AppButton(
+                text = stringResource(R.string.cancel),
+                onClick = onCancel,
+                modifier = Modifier.weight(1f),
+                variant = AppButtonVariant.Text,
+            )
+            AppButton(
+                text = stringResource(R.string.save),
                 onClick = {
-                    val secret = currentPassword ?: return@Button
+                    val secret = currentPassword ?: return@AppButton
                     saving = true
                     scope.launch {
                         try {
@@ -542,9 +531,10 @@ private fun SaveCredentialForm(
                         }
                     }
                 },
-            ) {
-                Text(stringResource(R.string.save))
-            }
+                modifier = Modifier.weight(1f),
+                enabled = !saving && currentPassword != null &&
+                    username.isNotBlank() && (existing != null || name.isNotBlank()),
+            )
         }
     }
 }

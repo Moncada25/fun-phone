@@ -3,28 +3,22 @@ package com.bookverse.contacts.ui.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,9 +35,9 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import com.bookverse.contacts.feature.tools.R
 import com.bookverse.contacts.ui.viewmodel.PathType
 import kotlin.math.cos
@@ -57,12 +51,9 @@ fun ShapeStyleDialog(
     initialFillMode: Boolean,
     onShapeSelected: (PathType, Boolean) -> Unit,
     onDismiss: () -> Unit,
-    accentColor: Color
 ) {
     var selectedShape by remember { mutableStateOf(initialShape) }
     var fillMode by remember { mutableStateOf(initialFillMode) }
-    val backgroundColor = MaterialTheme.colorScheme.surface
-    val textColor = MaterialTheme.colorScheme.onBackground
 
     val availableShapes = listOf(
         PathType.CIRCLE,
@@ -73,80 +64,62 @@ fun ShapeStyleDialog(
         PathType.STAR,
     )
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = backgroundColor,
-        shape = RoundedCornerShape(24.dp),
-        properties = DialogProperties(dismissOnClickOutside = true),
-        title = { Text(text = stringResource(R.string.select_shape)) },
-        text = {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(3),
-                    contentPadding = PaddingValues(8.dp),
+    FormSheet(
+        title = stringResource(R.string.select_shape),
+        onDismiss = onDismiss,
+        onConfirm = { onShapeSelected(selectedShape, fillMode) },
+        confirmLabel = stringResource(CoreUiR.string.apply),
+        hasUnsavedChanges = selectedShape != initialShape || fillMode != initialFillMode,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            availableShapes.chunked(SHAPE_GRID_COLUMNS).forEach { rowShapes ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    items(availableShapes, key = { it.name }) { shape ->
+                    rowShapes.forEach { shape ->
                         ShapeStyleItem(
                             shape = shape,
                             isSelected = selectedShape == shape,
                             isFilled = fillMode,
-                            accentColor = accentColor,
-                            onClick = { selectedShape = shape }
+                            onClick = { selectedShape = shape },
+                            modifier = Modifier.weight(1f),
                         )
                     }
+                    repeat(SHAPE_GRID_COLUMNS - rowShapes.size) {
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
                 }
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(R.string.fill_shape),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = textColor
-                    )
-                    Switch(
-                        checked = fillMode,
-                        onCheckedChange = { fillMode = it },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = backgroundColor,
-                            checkedTrackColor = accentColor,
-                            uncheckedThumbColor = MaterialTheme.colorScheme.outline,
-                            uncheckedTrackColor = MaterialTheme.colorScheme.surface
-                        )
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = { onShapeSelected(selectedShape, fillMode) },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = accentColor,
-                    contentColor = backgroundColor
-                ),
-                shape = RoundedCornerShape(999.dp)
-            ) {
-                Text(text = stringResource(CoreUiR.string.apply), color = textColor)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(
-                    text = stringResource(CoreUiR.string.cancel),
-                    color = accentColor
-                )
             }
         }
-    )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .toggleable(
+                    value = fillMode,
+                    role = Role.Switch,
+                    onValueChange = { fillMode = it },
+                )
+                .padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.fill_shape),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Switch(
+                checked = fillMode,
+                onCheckedChange = null,
+            )
+        }
+    }
 }
 
 @Composable
@@ -154,42 +127,58 @@ private fun ShapeStyleItem(
     shape: PathType,
     isSelected: Boolean,
     isFilled: Boolean,
-    accentColor: Color,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val borderColor = if (isSelected) accentColor else Color.Gray.copy(alpha = 0.3f)
+    val containerColor = if (isSelected) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+    val contentColor = if (isSelected) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    val borderColor = if (isSelected) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.outlineVariant
+    }
     val borderWidth = if (isSelected) 2.dp else 1.dp
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .clip(RoundedCornerShape(12.dp))
             .border(borderWidth, borderColor, RoundedCornerShape(12.dp))
-            .background(if (isSelected) accentColor.copy(alpha = 0.1f) else Color.Transparent)
-            .clickable(onClick = onClick)
+            .background(containerColor)
+            .selectable(
+                selected = isSelected,
+                role = Role.RadioButton,
+                onClick = onClick,
+            )
             .padding(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(56.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)),
-            contentAlignment = Alignment.Center
+                .height(56.dp),
+            contentAlignment = Alignment.Center,
         ) {
             ShapePreview(
                 shape = shape,
                 isFilled = isFilled,
-                color = if (isSelected) accentColor else MaterialTheme.colorScheme.onSurface
+                color = contentColor,
             )
         }
 
         Text(
             text = getShapeLabel(shape),
             style = MaterialTheme.typography.labelSmall,
-            color = if (isSelected) accentColor else MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center
+            color = contentColor,
+            textAlign = TextAlign.Center,
         )
     }
 }
@@ -327,3 +316,5 @@ private fun getShapeLabel(shape: PathType): String {
         else -> ""
     }
 }
+
+private const val SHAPE_GRID_COLUMNS = 3

@@ -305,7 +305,6 @@ class SettingsSheetsTest {
                     onDismiss = {},
                     contacts = emptyList(),
                     speedDialContacts = emptyMap(),
-                    accentColor = Color(0xFF6750A4),
                     onAssignmentChanged = { _, _ -> },
                     loadContactPhoto = { null },
                 )

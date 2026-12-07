@@ -1,7 +1,6 @@
 package com.bookverse.contacts.ui.screens.settings
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
@@ -16,7 +15,6 @@ fun OnboardingFlowScreen(
     val context = LocalContext.current
     val flowController = rememberOnboardingFlowController()
     val setup = rememberPhoneSetupActions()
-    val accentColor = MaterialTheme.colorScheme.primary
     val toolsOrder by settingsViewModel.toolsOrder.collectAsStateWithLifecycle()
     val passwordManagerEnabled by settingsViewModel.passwordManagerEnabled.collectAsStateWithLifecycle()
     val step = flowController.uiState.currentStep
@@ -28,7 +26,6 @@ fun OnboardingFlowScreen(
     OnboardingContent(
         step = step,
         setupState = setup.controller.uiState,
-        accentColor = accentColor,
         onNext = { flowController.moveTo(OnboardingStep.PHONE_SETUP) },
         onBack = { flowController.moveTo(OnboardingStep.WELCOME) },
         onRequest = setup.request,

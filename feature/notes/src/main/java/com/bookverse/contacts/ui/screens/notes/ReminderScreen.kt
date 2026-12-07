@@ -9,15 +9,14 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,22 +35,11 @@ import androidx.compose.material.icons.filled.Update
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import com.bookverse.contacts.feature.notes.R
-import com.bookverse.contacts.core.ui.R as CoreUiR
-import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.foundation.layout.FlowRow
-import com.bookverse.contacts.ui.theme.AppChrome
-import com.bookverse.contacts.ui.screens.notes.workspace.advanceLabel
-import java.text.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -74,31 +62,44 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.data.notes.Note
 import com.bookverse.contacts.data.notes.REMINDER_REPEAT_EVERY_MAX
 import com.bookverse.contacts.data.notes.ReminderData
 import com.bookverse.contacts.data.notes.ReminderRepeat
+import com.bookverse.contacts.data.notes.ReminderType
 import com.bookverse.contacts.data.notes.effectiveRepeat
 import com.bookverse.contacts.data.notes.effectiveRepeatEvery
 import com.bookverse.contacts.data.notes.nextOccurrence
 import com.bookverse.contacts.data.notes.repeats
+import com.bookverse.contacts.feature.notes.R
 import com.bookverse.contacts.integration.NotesViewModelFactory
-import com.bookverse.contacts.data.notes.ReminderType
 import com.bookverse.contacts.service.NotificationService
+import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.ui.components.ActionPillScope
+import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
+import com.bookverse.contacts.ui.components.AppFilterChip
+import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
+import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.DatePickerDialog
 import com.bookverse.contacts.ui.components.GroupedCardList
 import com.bookverse.contacts.ui.components.InfoGroupItem
 import com.bookverse.contacts.ui.components.MessageDialog
 import com.bookverse.contacts.ui.components.NoteTitle
 import com.bookverse.contacts.ui.components.SecondaryTopBar
-import com.bookverse.contacts.ui.components.SelectBottomSheet
 import com.bookverse.contacts.ui.components.TextField
 import com.bookverse.contacts.ui.components.TimePickerDialog
+import com.bookverse.contacts.ui.components.rememberAppSnackbarState
+import com.bookverse.contacts.ui.screens.notes.workspace.advanceLabel
+import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
+import com.bookverse.contacts.ui.theme.AppChrome
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
-import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.ui.viewmodel.NotesViewModel
+import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 
@@ -231,8 +232,10 @@ fun ReminderScreen(
     }
 
     val protectedDraft = if (note?.isLocked == true) com.bookverse.contacts.ui.auth.encryptedDraft("reminder-draft-${note.id}", appSettingsViewModel) else null
+    val snackbar = rememberAppSnackbarState()
     com.bookverse.contacts.ui.auth.BindProtectedDraft(
         draft = protectedDraft,
+        snackbar = snackbar,
         snapshot = { mapOf("title" to title, "message" to message, "date" to selectedDate.toString(), "type" to reminderType.name, "intervalIndex" to selectedIntervalIndex.toString(), "interval" to customInterval, "advanceIndex" to selectedAdvanceIndex.toString(), "advance" to customAdvanceMinutes, "repeat" to repeatMode.name, "repeatCustom" to customRepeat.toString(), "repeatEvery" to customRepeatEvery) },
         restore = { fields ->
             title = fields["title"].orEmpty()
@@ -480,6 +483,7 @@ fun ReminderScreen(
         } else null
 
     Scaffold(
+        snackbarHost = { AppSnackbarHost(snackbar.hostState) },
         topBar = {
             SecondaryTopBar(
                 title = topBarTitle,
@@ -721,37 +725,24 @@ fun ReminderScreen(
 
                 Spacer(Modifier.height(8.dp))
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    FilledTonalButton(
+                AppActionRow {
+                    AppButton(
+                        text = dayFormatter.format(Date(selectedDate)),
                         onClick = { showDatePicker = true },
-                        modifier = Modifier
-                            .weight(1.4f)
-                            .heightIn(min = 56.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.DateRange,
-                            contentDescription = stringResource(CoreUiR.string.select_date)
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(dayFormatter.format(Date(selectedDate)), maxLines = 1)
-                    }
+                        modifier = Modifier.weight(1.4f),
+                        variant = AppButtonVariant.Secondary,
+                        icon = Icons.Default.DateRange,
+                        iconContentDescription = stringResource(CoreUiR.string.select_date),
+                    )
 
-                    FilledTonalButton(
+                    AppButton(
+                        text = timeFormatter.format(Date(selectedDate)),
                         onClick = { showTimePicker = true },
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 56.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.AccessTime,
-                            contentDescription = stringResource(CoreUiR.string.select_time)
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(timeFormatter.format(Date(selectedDate)), maxLines = 1)
-                    }
+                        modifier = Modifier.weight(1f),
+                        variant = AppButtonVariant.Secondary,
+                        icon = Icons.Default.AccessTime,
+                        iconContentDescription = stringResource(CoreUiR.string.select_time),
+                    )
                 }
 
                 Spacer(Modifier.height(8.dp))
@@ -923,12 +914,12 @@ fun ReminderScreen(
             ) + noteFolders.map { FolderSelectionOption(it.id, it.name) }
             val selectedOption =
                 folderOptions.firstOrNull { it.id == selectedFolderId } ?: folderOptions.first()
-            SelectBottomSheet(
+            SettingsSelectionSheet(
                 onDismiss = { showFolderDialog = false },
                 title = stringResource(R.string.note_folder_picker_title),
                 options = folderOptions,
                 selectedOption = selectedOption,
-                onSelect = { option ->
+                onSelected = { option ->
                     selectedFolderId = option.id
                     showFolderDialog = false
                 },
@@ -940,7 +931,7 @@ fun ReminderScreen(
         if (showValidationDialog) {
             MessageDialog(
                 title = stringResource(R.string.reminder_validation_error_title),
-                message1 = validationMessage,
+                message = validationMessage,
                 buttonText = stringResource(CoreUiR.string.understood),
                 onButtonClick = { showValidationDialog = false },
                 onDismiss = { showValidationDialog = false },
@@ -950,7 +941,7 @@ fun ReminderScreen(
         if (showNotificationPermissionDialog) {
             MessageDialog(
                 title = stringResource(R.string.reminder_notification_permission_title),
-                message1 = stringResource(R.string.reminder_notification_permission_message),
+                message = stringResource(R.string.reminder_notification_permission_message),
                 buttonText = stringResource(CoreUiR.string.grant_permission),
                 onButtonClick = {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -964,7 +955,7 @@ fun ReminderScreen(
         if (showNotificationSettingsDialog) {
             MessageDialog(
                 title = stringResource(R.string.reminder_notification_settings_title),
-                message1 = stringResource(R.string.reminder_notification_settings_message),
+                message = stringResource(R.string.reminder_notification_settings_message),
                 buttonText = stringResource(CoreUiR.string.open_settings),
                 onButtonClick = {
                     showNotificationSettingsDialog = false
@@ -979,7 +970,7 @@ fun ReminderScreen(
         if (showExactAlarmPermissionDialog) {
             MessageDialog(
                 title = stringResource(R.string.reminder_exact_alarm_permission_title),
-                message1 = stringResource(R.string.reminder_exact_alarm_permission_message),
+                message = stringResource(R.string.reminder_exact_alarm_permission_message),
                 buttonText = stringResource(CoreUiR.string.action_continue),
                 onButtonClick = {
                     showExactAlarmPermissionDialog = false
@@ -999,7 +990,7 @@ fun ReminderScreen(
         if (showSilentChannelDialog) {
             MessageDialog(
                 title = stringResource(R.string.reminder_silent_channel_title),
-                message1 = stringResource(R.string.reminder_silent_channel_message),
+                message = stringResource(R.string.reminder_silent_channel_message),
                 buttonText = stringResource(CoreUiR.string.save),
                 onButtonClick = {
                     showSilentChannelDialog = false
@@ -1054,14 +1045,14 @@ private fun CustomRepeatEditor(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             CUSTOM_REPEAT_UNITS.forEach { option ->
-                FilterChip(
+                AppFilterChip(
                     selected = unit == option,
                     onClick = { onUnitChange(option) },
-                    label = { Text(reminderRepeatUnitLabel(option)) },
+                    label = reminderRepeatUnitLabel(option),
                     modifier = Modifier
                         .weight(1f)
-                        .heightIn(min = 48.dp)
                         .semantics { role = Role.RadioButton },
+                    showCheckmark = false,
                 )
             }
         }
@@ -1093,11 +1084,11 @@ private fun ReminderChoiceChips(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         labels.forEachIndexed { index, label ->
-            FilterChip(
+            AppFilterChip(
                 selected = selectedIndex == index,
                 onClick = { onSelect(index) },
-                label = { Text(label) },
-                modifier = Modifier.heightIn(min = 48.dp).semantics { role = Role.RadioButton },
+                label = label,
+                modifier = Modifier.semantics { role = Role.RadioButton },
             )
         }
     }

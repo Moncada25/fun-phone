@@ -149,14 +149,9 @@
     <string name="off">Apagada</string>
     <string name="extras_save_contacts">Guardar contactos</string>
     <string name="extras_share_contacts">Compartir contactos</string>
-    <string name="json_include_photos_title">¿Incluir fotos en el respaldo?</string>
-    <string name="json_with_photos">Con fotos</string>
-    <string name="json_without_photos">Sin fotos</string>
-    <string name="settings_blocked_empty_icon">Sin números bloqueados</string>
     <string name="settings_unblock_number_icon">Desbloquear número</string>
     <string name="about_app_icon_description">Logotipo de Fun Phone</string>
     <string name="onboarding_app_icon_description">Logotipo de Fun Phone</string>
-    <string name="uploading_photos">Respaldando fotos…</string>
     <string name="about_app_title">Acerca de Fun Phone</string>
     <string name="about_title_item">Acerca de</string>
     <string name="vibration_duration">Duración de vibración</string>

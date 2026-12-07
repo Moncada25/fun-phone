@@ -16,7 +16,6 @@
     <string name="favorites_show_profile">Afficher le profil</string>
     <string name="favorites_show_profile_description">Ajoutez votre profil comme accès rapide dans les favoris.</string>
     <string name="favorites_size_section_title">Cartes</string>
-    <string name="favorites_shape_section_title">Forme des cartes</string>
     <string name="favorites_shape_round">Favoris ronds</string>
     <string name="favorites_shape_round_description">Affiche les favoris en cercles ; désactivé, les cartes restent carrées.</string>
     <string name="favorites_order_section_title">Ordre</string>

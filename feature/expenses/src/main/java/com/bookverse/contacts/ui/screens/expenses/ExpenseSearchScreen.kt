@@ -4,9 +4,12 @@ import androidx.compose.material.icons.automirrored.filled.TrendingDown
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
+import com.bookverse.contacts.ui.components.AppFilterChip
 import com.bookverse.contacts.ui.components.IconSegmentedRow
 import com.bookverse.contacts.ui.components.IconSegment
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -19,22 +22,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,7 +42,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -62,6 +57,7 @@ import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.ConfirmDialog
 import com.bookverse.contacts.ui.components.DatePickerDialog
+import com.bookverse.contacts.ui.components.SectionHeader
 import com.bookverse.contacts.ui.components.SelectionButton
 import com.bookverse.contacts.ui.components.TextField
 import java.text.DecimalFormatSymbols
@@ -107,7 +103,6 @@ fun ExpenseSearchScreen(
                 FilterSummaryBar(
                     filter = filter,
                     resultCount = results.size,
-                    accentColor = accentColor,
                     onOpenFilters = { showFilterSheet = true },
                     onClearFilters = onClearFilters,
                 )
@@ -153,7 +148,6 @@ fun ExpenseSearchScreen(
         ExpenseFilterSheet(
             filter = filter,
             categories = categories,
-            accentColor = accentColor,
             currency = currency,
             onFilterChange = onFilterChange,
             onClearFilters = onClearFilters,
@@ -179,7 +173,6 @@ fun ExpenseSearchScreen(
 private fun FilterSummaryBar(
     filter: ExpenseTransactionFilter,
     resultCount: Int,
-    accentColor: Color,
     onOpenFilters: () -> Unit,
     onClearFilters: () -> Unit,
 ) {
@@ -189,34 +182,29 @@ private fun FilterSummaryBar(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FilterChip(
+            AppFilterChip(
                 selected = filter.isActive,
                 onClick = onOpenFilters,
-                label = {
-                    Text(
-                        text = if (filter.isActive) {
-                            stringResource(R.string.expense_filters_active_count, filter.activeCount)
-                        } else {
-                            stringResource(R.string.expense_filters_title)
-                        }
-                    )
+                label = if (filter.isActive) {
+                    stringResource(R.string.expense_filters_active_count, filter.activeCount)
+                } else {
+                    stringResource(R.string.expense_filters_title)
                 },
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.FilterList,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(FilterChipDefaults.IconSize),
                     )
                 },
             )
             Spacer(Modifier.weight(1f))
             if (filter.isActive) {
-                TextButton(
+                AppButton(
+                    text = stringResource(R.string.expense_filters_clear_all),
                     onClick = onClearFilters,
-                    colors = ButtonDefaults.textButtonColors(contentColor = accentColor),
-                ) {
-                    Text(text = stringResource(R.string.expense_filters_clear_all))
-                }
+                    variant = AppButtonVariant.Text,
+                )
             }
         }
         Text(
@@ -294,16 +282,16 @@ private fun ActiveFilterChips(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RemovableFilterChip(
     label: String,
     onRemove: () -> Unit,
 ) {
-    InputChip(
+    AppFilterChip(
         selected = true,
         onClick = onRemove,
-        label = { Text(text = label, maxLines = 1) },
+        label = label,
+        showCheckmark = false,
         trailingIcon = {
             Icon(
                 imageVector = Icons.Default.Close,
@@ -325,7 +313,6 @@ internal fun ExpenseType.labelRes(): Int =
 private fun ExpenseFilterSheet(
     filter: ExpenseTransactionFilter,
     categories: List<ExpenseCategory>,
-    accentColor: Color,
     currency: ExpenseCurrency,
     onFilterChange: (ExpenseTransactionFilter) -> Unit,
     onClearFilters: () -> Unit,
@@ -354,7 +341,6 @@ private fun ExpenseFilterSheet(
     }
     val invalidAmountRange = filter.minAmount != null && filter.maxAmount != null &&
         filter.minAmount > filter.maxAmount
-    val accentContentColor = contentColorFor(accentColor)
     val anyLabel = stringResource(R.string.expense_filter_any)
 
     ButtonSheetScaffold(
@@ -368,7 +354,7 @@ private fun ExpenseFilterSheet(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            FilterSectionTitle(text = stringResource(R.string.expense_filter_type_label))
+            SectionHeader(text = stringResource(R.string.expense_filter_type_label))
             val typeOptions = listOf<ExpenseType?>(null, ExpenseType.INCOME, ExpenseType.EXPENSE)
             IconSegmentedRow(
                 segments = typeOptions.map { option ->
@@ -393,7 +379,7 @@ private fun ExpenseFilterSheet(
                 },
             )
 
-            FilterSectionTitle(text = stringResource(R.string.expense_nav_categories))
+            SectionHeader(text = stringResource(R.string.expense_nav_categories))
             if (visibleCategories.isEmpty()) {
                 Text(
                     text = stringResource(R.string.expense_no_categories_for_type),
@@ -407,7 +393,7 @@ private fun ExpenseFilterSheet(
                 ) {
                     visibleCategories.forEach { category ->
                         val selected = category.id in filter.categoryIds
-                        FilterChip(
+                        AppFilterChip(
                             selected = selected,
                             onClick = {
                                 val updated = if (selected) {
@@ -417,13 +403,13 @@ private fun ExpenseFilterSheet(
                                 }
                                 onFilterChange(filter.copy(categoryIds = updated))
                             },
-                            label = { Text(text = category.localizedName(), maxLines = 1) },
+                            label = category.localizedName(),
                         )
                     }
                 }
             }
 
-            FilterSectionTitle(text = stringResource(R.string.expense_filter_date_range_label))
+            SectionHeader(text = stringResource(R.string.expense_filter_date_range_label))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -442,16 +428,15 @@ private fun ExpenseFilterSheet(
                 )
             }
             if (filter.dateFrom != null || filter.dateTo != null) {
-                TextButton(
+                AppButton(
+                    text = stringResource(R.string.expense_filter_clear_dates),
                     onClick = { onFilterChange(filter.copy(dateFrom = null, dateTo = null)) },
-                    colors = ButtonDefaults.textButtonColors(contentColor = accentColor),
-                ) {
-                    Text(text = stringResource(R.string.expense_filter_clear_dates))
-                }
+                    variant = AppButtonVariant.Text,
+                )
             }
 
-            FilterSectionTitle(
-                text = stringResource(R.string.expense_filter_amount_range_label, currency.code)
+            SectionHeader(
+                text = stringResource(R.string.expense_filter_amount_range_label, currency.code),
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -502,31 +487,19 @@ private fun ExpenseFilterSheet(
                 )
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                OutlinedButton(
+            AppActionRow {
+                AppButton(
+                    text = stringResource(R.string.expense_filters_clear_all),
                     onClick = onClearFilters,
                     enabled = filter.isActive,
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(999.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = accentColor),
-                    border = BorderStroke(1.dp, accentColor.copy(alpha = if (filter.isActive) 1f else 0.3f)),
-                ) {
-                    Text(text = stringResource(R.string.expense_filters_clear_all))
-                }
-                Button(
+                    variant = AppButtonVariant.Secondary,
+                )
+                AppButton(
+                    text = stringResource(CoreUiR.string.apply),
                     onClick = onDismiss,
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(999.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = accentColor,
-                        contentColor = accentContentColor,
-                    ),
-                ) {
-                    Text(text = stringResource(CoreUiR.string.apply), fontWeight = FontWeight.Bold)
-                }
+                )
             }
         }
     }
@@ -558,14 +531,4 @@ private fun ExpenseFilterSheet(
             onDismiss = { editingBound = null },
         )
     }
-}
-
-@Composable
-private fun FilterSectionTitle(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onSurface,
-    )
 }

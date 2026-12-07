@@ -1,40 +1,35 @@
 package com.bookverse.contacts.ui.screens.tools
 
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.domain.holidays.CalendarSource
+import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppCardDefaults
+import com.bookverse.contacts.ui.components.PermissionRationaleSheet
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.ButtonSheetScaffold
+import com.bookverse.contacts.ui.components.CheckboxListRow
+import com.bookverse.contacts.ui.components.EmptyState
+import com.bookverse.contacts.ui.components.LoadingState
+import com.bookverse.contacts.ui.components.SectionHeader
+import com.bookverse.contacts.ui.components.StateViewSize
 import com.bookverse.contacts.feature.tools.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 
@@ -42,25 +37,15 @@ import com.bookverse.contacts.core.ui.R as CoreUiR
 internal fun CalendarPermissionDialog(
     onDismiss: () -> Unit,
     onContinue: () -> Unit,
-    accentColor: Color,
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.holidays_calendar_permission_title)) },
-        text = { Text(stringResource(R.string.holidays_calendar_permission_message)) },
-        confirmButton = {
-            Button(
-                onClick = onContinue,
-                colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-            ) {
-                Text(stringResource(CoreUiR.string.action_continue))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_not_now))
-            }
-        },
+    PermissionRationaleSheet(
+        title = stringResource(R.string.holidays_calendar_permission_title),
+        message = stringResource(R.string.holidays_calendar_permission_message),
+        icon = Icons.Default.CalendarMonth,
+        grantLabel = stringResource(CoreUiR.string.action_continue),
+        dismissLabel = stringResource(R.string.action_not_now),
+        onGrant = onContinue,
+        onDismiss = onDismiss,
     )
 }
 
@@ -69,7 +54,6 @@ internal fun CalendarSelectorSheet(
     calendars: List<CalendarSource>,
     selectedIds: Set<Long>,
     isLoading: Boolean,
-    accentColor: Color,
     onApply: (Set<Long>) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -99,24 +83,14 @@ internal fun CalendarSelectorSheet(
         onDismiss = onDismiss,
     ) {
         when {
-            isLoading -> Row(
-                modifier = Modifier.padding(vertical = 24.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(24.dp),
-                    color = accentColor,
-                    strokeWidth = 2.dp,
-                )
-                Text(stringResource(R.string.holidays_loading_calendars))
-            }
+            isLoading -> LoadingState(
+                message = stringResource(R.string.holidays_loading_calendars),
+                size = StateViewSize.Inline,
+            )
 
-            uniqueCalendars.isEmpty() -> Text(
-                text = stringResource(R.string.holidays_no_calendars),
-                modifier = Modifier.padding(vertical = 24.dp),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            uniqueCalendars.isEmpty() -> EmptyState(
+                title = stringResource(R.string.holidays_no_calendars),
+                size = StateViewSize.Inline,
             )
 
             else -> LazyColumn(
@@ -127,12 +101,7 @@ internal fun CalendarSelectorSheet(
             ) {
                 groupedCalendars.forEach { (account, accountCalendars) ->
                     item(key = "account_$account") {
-                        Text(
-                            text = account.ifBlank { stringResource(CoreUiR.string.local_account) },
-                            modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 4.dp),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        SectionHeader(text = account.ifBlank { stringResource(CoreUiR.string.local_account) })
                     }
                     items(accountCalendars, key = CalendarSource::id) { calendar ->
                         CalendarChoiceRow(
@@ -145,41 +114,22 @@ internal fun CalendarSelectorSheet(
             }
         }
         Spacer(modifier = Modifier.height(16.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            TextButton(
+        AppActionRow {
+            AppButton(
+                text = stringResource(CoreUiR.string.cancel),
                 onClick = onDismiss,
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 52.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                ),
-            ) {
-                Text(
-                    text = stringResource(CoreUiR.string.cancel),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-            }
-            Button(
+                modifier = Modifier.weight(1f),
+                variant = AppButtonVariant.Text,
+            )
+            AppButton(
+                text = stringResource(CoreUiR.string.apply),
                 onClick = {
                     onApply(temporarySelection)
                     onDismiss()
                 },
+                modifier = Modifier.weight(1f),
                 enabled = !isLoading,
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 52.dp),
-                shape = RoundedCornerShape(16.dp),
-            ) {
-                Text(
-                    text = stringResource(CoreUiR.string.apply),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-            }
+            )
         }
     }
 }
@@ -201,35 +151,16 @@ private fun CalendarChoiceRow(
         MaterialTheme.colorScheme.onSurface
     }
     Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .toggleable(
-                value = checked,
-                role = Role.Checkbox,
-                onValueChange = { onToggle() },
-            ),
-        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth(),
+        shape = AppCardDefaults.InnerShape,
         color = containerColor,
         contentColor = contentColor,
     ) {
-        Row(
-            modifier = Modifier
-                .heightIn(min = 52.dp)
-                .padding(horizontal = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Checkbox(
-                checked = checked,
-                onCheckedChange = null,
-                modifier = Modifier.padding(horizontal = 8.dp),
-            )
-            Text(
-                text = name,
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = if (checked) FontWeight.SemiBold else FontWeight.Medium,
-            )
-        }
+        CheckboxListRow(
+            title = name,
+            checked = checked,
+            onCheckedChange = { onToggle() },
+        )
     }
 }
 

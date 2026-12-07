@@ -4,7 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -53,6 +52,8 @@ import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.ContactTagViewModel
 import androidx.core.graphics.toColorInt
 import com.bookverse.contacts.ui.components.ConfirmDialog
+import com.bookverse.contacts.ui.components.EmptyState
+import com.bookverse.contacts.ui.components.StateAction
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -92,34 +93,16 @@ fun TagManagerScreen(
         },
     ) { padding ->
         if (allTags.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentAlignment = Alignment.Center,
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Outlined.Label,
-                        contentDescription = null,
-                        modifier = Modifier.size(72.dp),
-                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
-                    )
-                    Text(
-                        text = stringResource(R.string.tags_empty),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = stringResource(R.string.tags_empty_hint),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                    )
-                }
-            }
+            EmptyState(
+                title = stringResource(R.string.tags_empty),
+                modifier = Modifier.padding(padding),
+                icon = Icons.AutoMirrored.Outlined.Label,
+                description = stringResource(R.string.tags_empty_hint),
+                primaryAction = StateAction(
+                    label = stringResource(CoreUiR.string.create_tag),
+                    onClick = { showCreateDialog = true },
+                ),
+            )
         } else {
             LazyColumn(
                 state = com.bookverse.contacts.ui.components.rememberDestinationListState(),
@@ -154,6 +137,7 @@ fun TagManagerScreen(
             tag = null,
             appSettingsViewModel = appSettingsViewModel,
             onDismiss = { showCreateDialog = false },
+            existingNames = allTags.map { it.name },
             onSave = { name, colorHex ->
                 contactTagViewModel.createTag(name, colorHex)
                 showCreateDialog = false
@@ -169,6 +153,7 @@ fun TagManagerScreen(
                 showEditDialog = false
                 selectedTag = null
             },
+            existingNames = allTags.map { it.name },
             onSave = { name, colorHex ->
                 selectedTag?.let { tag ->
                     contactTagViewModel.updateTag(tag.copy(name = name, colorHex = colorHex))

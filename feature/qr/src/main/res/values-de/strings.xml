@@ -3,9 +3,6 @@
     <string name="loading_contacts">Kontakte werden geladen…</string>
     <string name="qr_flash_on">Blitz einschalten</string>
     <string name="qr_flash_off">Blitz ausschalten</string>
-    <string name="qr_share_code">QR-Code teilen</string>
-    <string name="qr_save_code">QR-Code speichern</string>
-    <string name="qr_empty_state_icon">Kein QR-Code erzeugt</string>
     <string name="qr_link_preview_icon">Website-Symbol</string>
     <string name="qr_generator_title">QR-Generator</string>
     <string name="qr_generator_instructions">Text eingeben, um einen QR-Code zu erzeugen</string>

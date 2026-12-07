@@ -26,7 +26,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.TextFields
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -66,10 +65,11 @@ import com.bookverse.contacts.feature.notes.R
 import com.bookverse.contacts.integration.NotesViewModelFactory
 import com.bookverse.contacts.ui.components.AppScreenScaffold
 import com.bookverse.contacts.ui.components.AppSnackbarHost
+import com.bookverse.contacts.ui.components.LoadingState
 import com.bookverse.contacts.ui.components.OptionsDialog
 import com.bookverse.contacts.ui.components.OptionsDialogItem
 import com.bookverse.contacts.ui.components.SecondaryTopBar
-import com.bookverse.contacts.ui.components.SelectBottomSheet
+import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
 import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.rememberAppBarScrollBehavior
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
@@ -207,6 +207,7 @@ fun WorkspaceScreen(
     }
     com.bookverse.contacts.ui.auth.BindProtectedDraft(
         draft = protectedDraft,
+        snackbar = snackbar,
         snapshot = {
             (uiState as? WorkspaceUiState.Content)
                 ?.let { encodeWorkspaceDraft(it.blocks, it.reminder, it.folderId) }
@@ -332,7 +333,7 @@ fun WorkspaceScreen(
                 .imePadding(),
         ) {
             if (content == null) {
-                CircularProgressIndicator(Modifier.align(Alignment.Center))
+                LoadingState()
             } else {
                 LazyColumn(
                     state = listState,
@@ -537,12 +538,12 @@ fun WorkspaceScreen(
     if (showFolderDialog && noteFolders.isNotEmpty() && content != null) {
         val folderOptions = listOf(FolderSelectionOption(null, stringResource(R.string.note_move_to_folder_none))) +
             noteFolders.map { FolderSelectionOption(it.id, it.name) }
-        SelectBottomSheet(
+        SettingsSelectionSheet(
             onDismiss = { showFolderDialog = false },
             title = stringResource(R.string.note_folder_picker_title),
             options = folderOptions,
             selectedOption = folderOptions.firstOrNull { it.id == content.folderId } ?: folderOptions.first(),
-            onSelect = { option -> viewModel.setFolder(option.id) },
+            onSelected = { option -> viewModel.setFolder(option.id) },
             optionKey = { it.id ?: -1L },
             optionLabel = { it.label },
         )

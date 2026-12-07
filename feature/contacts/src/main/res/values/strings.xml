@@ -16,7 +16,6 @@
     <string name="favorites_show_profile">Show profile</string>
     <string name="favorites_show_profile_description">Add your profile as quick access in favorites.</string>
     <string name="favorites_size_section_title">Cards</string>
-    <string name="favorites_shape_section_title">Card shape</string>
     <string name="favorites_shape_round">Round favorites</string>
     <string name="favorites_shape_round_description">Show favorites as circles; off keeps square cards.</string>
     <string name="favorites_order_section_title">Order</string>

@@ -1,7 +1,6 @@
 package com.bookverse.contacts.ui.screens.passwords
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,9 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
@@ -40,24 +36,16 @@ import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import com.bookverse.contacts.feature.vault.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -81,13 +69,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bookverse.contacts.data.password.PasswordCredential
 import com.bookverse.contacts.domain.passwords.Totp
 import com.bookverse.contacts.security.SensitiveClipboard
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
+import com.bookverse.contacts.ui.components.AppCard
+import com.bookverse.contacts.ui.components.AppCardVariant
+import com.bookverse.contacts.ui.components.IconTile
+import com.bookverse.contacts.ui.components.IconTileSize
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.SecondaryTopBar
-import com.bookverse.contacts.ui.components.SelectBottomSheet
+import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
 import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.PasswordsViewModel
+import com.bookverse.contacts.ui.components.TextField
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -100,7 +95,6 @@ fun PasswordEditScreen(
 ) {
     val draft = com.bookverse.contacts.ui.auth.encryptedDraft("password-draft-$id", appSettingsViewModel)
     val draftFields by draft.fields.collectAsStateWithLifecycle()
-    com.bookverse.contacts.ui.auth.ReportDraftFailure(draft)
     var existing by remember(id) { mutableStateOf<PasswordCredential?>(null) }
     var loadComplete by remember(id) { mutableStateOf(id == null) }
     var name by draft.field("name", draftFields)
@@ -142,6 +136,7 @@ fun PasswordEditScreen(
     val readyToSave = name.isNotBlank() && username.isNotBlank() && password.isNotBlank() && !totpInvalid
     val context = LocalContext.current
     val snackHost = rememberAppSnackbarState()
+    com.bookverse.contacts.ui.auth.ReportDraftFailure(draft, snackHost)
     val passwordCopiedMessage = stringResource(R.string.password_copy_text)
     val totpCopiedMessage = stringResource(R.string.password_totp_copied)
     val totpScanInvalidMessage = stringResource(R.string.password_totp_scan_invalid)
@@ -229,7 +224,7 @@ fun PasswordEditScreen(
                             .padding(horizontal = 16.dp, vertical = 20.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
-                        EditorIntroCard(accentColor)
+                        EditorIntroCard()
                         if (wideLayout) {
                             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                                 AccountSection(
@@ -243,7 +238,6 @@ fun PasswordEditScreen(
                                     onUrlChange = { url = it },
                                     nameError = nameTouched && name.isBlank(),
                                     usernameError = usernameTouched && username.isBlank(),
-                                    accentColor = accentColor,
                                     modifier = Modifier.weight(1f),
                                 )
                                 Column(
@@ -289,7 +283,6 @@ fun PasswordEditScreen(
                                 onUrlChange = { url = it },
                                 nameError = nameTouched && name.isBlank(),
                                 usernameError = usernameTouched && username.isBlank(),
-                                accentColor = accentColor,
                             )
                             SecuritySection(
                                 password = password,
@@ -335,24 +328,14 @@ fun PasswordEditScreen(
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Button(
+                        AppButton(
+                            text = stringResource(R.string.save_password),
                             onClick = ::savePassword,
                             enabled = readyToSave,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .widthIn(max = 520.dp),
-                            shape = RoundedCornerShape(999.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = accentColor,
-                                contentColor = contentColorFor(accentColor),
-                            ),
-                        ) {
-                            Text(
-                                stringResource(R.string.save_password),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                            )
-                        }
+                        )
                     }
                 }
             }
@@ -361,7 +344,6 @@ fun PasswordEditScreen(
 
     if (showTotpScanner) {
         TotpScannerDialog(
-            accentColor = accentColor,
             onResult = { content ->
                 showTotpScanner = false
                 val scanned = Totp.parse(content)
@@ -386,12 +368,12 @@ fun PasswordEditScreen(
             PasswordFolderSelectionOption(folder.id, folder.name)
         }
         val selectedOption = folderOptions.firstOrNull { it.id == selectedFolderId } ?: folderOptions.first()
-        SelectBottomSheet(
+        SettingsSelectionSheet(
             onDismiss = { showFolderDialog = false },
             title = stringResource(R.string.password_folder_picker_title),
             options = folderOptions,
             selectedOption = selectedOption,
-            onSelect = { option -> selectedFolderId = option.id },
+            onSelected = { option -> selectedFolderId = option.id },
             optionKey = { it.id ?: -1L },
             optionLabel = { it.label },
         )
@@ -401,22 +383,17 @@ fun PasswordEditScreen(
 private data class PasswordFolderSelectionOption(val id: Long?, val label: String)
 
 @Composable
-private fun EditorIntroCard(accentColor: Color) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = accentColor.copy(alpha = 0.12f)),
-        shape = RoundedCornerShape(20.dp),
-    ) {
+private fun EditorIntroCard() {
+    AppCard(variant = AppCardVariant.Tonal) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Box(
-                Modifier.size(48.dp).background(accentColor.copy(alpha = 0.2f), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Default.Lock, contentDescription = null, tint = accentColor)
-            }
+            IconTile(
+                icon = Icons.Default.Lock,
+                size = IconTileSize.Large,
+            )
             Column {
                 Text(
                     stringResource(R.string.security_section_title),
@@ -445,7 +422,6 @@ private fun AccountSection(
     onUrlChange: (String) -> Unit,
     nameError: Boolean,
     usernameError: Boolean,
-    accentColor: Color,
     modifier: Modifier = Modifier,
 ) {
     var showServicePicker by rememberSaveable { mutableStateOf(false) }
@@ -463,11 +439,10 @@ private fun AccountSection(
     EditorSectionCard(
         title = stringResource(R.string.basic_data_title),
         icon = Icons.Default.AccountCircle,
-        accentColor = accentColor,
         modifier = modifier,
     ) {
-        EditorField(name, onNameChange, stringResource(CoreUiR.string.account), Icons.Default.Badge, nameError, R.string.password_account_required, accentColor, ImeAction.Next)
-        EditorField(username, onUsernameChange, stringResource(CoreUiR.string.password_username), Icons.Default.AccountCircle, usernameError, R.string.password_username_required, accentColor, ImeAction.Next)
+        EditorField(name, onNameChange, stringResource(CoreUiR.string.account), Icons.Default.Badge, nameError, R.string.password_account_required, ImeAction.Next)
+        EditorField(username, onUsernameChange, stringResource(CoreUiR.string.password_username), Icons.Default.AccountCircle, usernameError, R.string.password_username_required, ImeAction.Next)
         EditorField(
             value = url,
             onValueChange = onUrlChange,
@@ -475,7 +450,6 @@ private fun AccountSection(
             icon = Icons.Default.Language,
             isError = false,
             errorRes = null,
-            accentColor = accentColor,
             imeAction = ImeAction.Next,
             keyboardType = KeyboardType.Uri,
             supportingRes = R.string.password_website_hint,
@@ -485,7 +459,7 @@ private fun AccountSection(
                 }
             },
         )
-        EditorField(notes, onNotesChange, stringResource(R.string.password_notes), Icons.Default.Description, false, null, accentColor, ImeAction.Done, singleLine = false)
+        EditorField(notes, onNotesChange, stringResource(R.string.password_notes), Icons.Default.Description, false, null, ImeAction.Done, singleLine = false)
     }
 }
 
@@ -508,14 +482,13 @@ private fun SecuritySection(
     EditorSectionCard(
         title = stringResource(R.string.security_section_title),
         icon = Icons.Default.Security,
-        accentColor = accentColor,
         modifier = modifier,
     ) {
-        OutlinedTextField(
+        TextField(
             value = password,
             onValueChange = onPasswordChange,
             modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.password_password)) },
+            label = stringResource(R.string.password_password),
             leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
             trailingIcon = {
                 Row {
@@ -541,39 +514,18 @@ private fun SecuritySection(
             } else {
                 PasswordVisualTransformation(PASSWORD_MASK_CHARACTER)
             },
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Password,
-                imeAction = ImeAction.Done,
-            ),
+            keyboardType = KeyboardType.Password,
+            autoCorrectEnabled = false,
             isError = passwordError,
-            supportingText = if (passwordError) {
-                { Text(stringResource(R.string.password_value_required)) }
-            } else {
-                null
-            },
-            singleLine = true,
-            shape = RoundedCornerShape(14.dp),
-            colors = editorFieldColors(accentColor),
+            supportingText = if (passwordError) stringResource(R.string.password_value_required) else null,
         )
-        OutlinedButton(
+        AppButton(
+            text = stringResource(R.string.password_generate_action),
             onClick = onGenerate,
-            modifier = Modifier.fillMaxWidth().height(52.dp),
-            shape = RoundedCornerShape(14.dp),
-            border = BorderStroke(1.dp, accentColor),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = accentColor),
-        ) {
-            Icon(
-                Icons.Default.Refresh,
-                contentDescription = stringResource(R.string.password_generate_new),
-                tint = accentColor,
-            )
-            Spacer(Modifier.size(8.dp))
-            Text(
-                stringResource(R.string.password_generate_action),
-                color = accentColor,
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
+            modifier = Modifier.fillMaxWidth(),
+            variant = AppButtonVariant.Secondary,
+            icon = Icons.Default.Refresh,
+        )
         StrengthBar(strength, strengthColor, strengthLabelRes, accentColor)
         if (reused) {
             Row(
@@ -599,21 +551,16 @@ private fun SecuritySection(
 internal fun EditorSectionCard(
     title: String,
     icon: ImageVector,
-    accentColor: Color,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-    ) {
+    AppCard(modifier = modifier) {
         Column(
-            Modifier.fillMaxWidth().padding(18.dp),
+            Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Icon(icon, contentDescription = null, tint = accentColor)
+                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             }
             content()
@@ -629,47 +576,31 @@ private fun EditorField(
     icon: ImageVector,
     isError: Boolean,
     @androidx.annotation.StringRes errorRes: Int?,
-    accentColor: Color,
     imeAction: ImeAction,
     singleLine: Boolean = true,
     keyboardType: KeyboardType = KeyboardType.Text,
     @androidx.annotation.StringRes supportingRes: Int? = null,
     trailingIcon: (@Composable () -> Unit)? = null,
 ) {
-    OutlinedTextField(
+    TextField(
         value = value,
         onValueChange = onValueChange,
         modifier = Modifier.fillMaxWidth(),
-        label = { Text(label) },
+        label = label,
         leadingIcon = { Icon(icon, contentDescription = null) },
         trailingIcon = trailingIcon,
         isError = isError,
-        supportingText = if (isError && errorRes != null) {
-            { Text(stringResource(errorRes)) }
-        } else if (supportingRes != null) {
-            { Text(stringResource(supportingRes)) }
-        } else {
-            null
+        supportingText = when {
+            isError && errorRes != null -> stringResource(errorRes)
+            supportingRes != null -> stringResource(supportingRes)
+            else -> null
         },
         singleLine = singleLine,
         minLines = if (singleLine) 1 else 3,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
-        shape = RoundedCornerShape(14.dp),
-        colors = editorFieldColors(accentColor),
+        keyboardType = keyboardType,
+        imeAction = imeAction,
     )
 }
-
-@Composable
-internal fun editorFieldColors(accentColor: Color) = TextFieldDefaults.colors(
-    focusedIndicatorColor = accentColor,
-    unfocusedIndicatorColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-    focusedLabelColor = accentColor,
-    unfocusedLabelColor = MaterialTheme.colorScheme.onSurface,
-    cursorColor = accentColor,
-    focusedContainerColor = Color.Transparent,
-    unfocusedContainerColor = Color.Transparent,
-    errorContainerColor = Color.Transparent,
-)
 
 @Composable
 private fun StrengthBar(

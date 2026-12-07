@@ -1,6 +1,7 @@
 package com.bookverse.contacts.ui.screens.notes
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,13 +9,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,7 +21,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
-import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
@@ -32,28 +30,20 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import com.bookverse.contacts.feature.notes.R
-import com.bookverse.contacts.core.ui.R as CoreUiR
-import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.FilledIconButton
-import com.bookverse.contacts.ui.components.NoteRoundCheckbox
-import com.bookverse.contacts.ui.theme.AppChrome
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -80,17 +70,28 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.data.notes.ChecklistItem
 import com.bookverse.contacts.data.notes.Note
+import com.bookverse.contacts.feature.notes.R
 import com.bookverse.contacts.integration.NotesViewModelFactory
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppCard
+import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
+import com.bookverse.contacts.ui.components.AppSnackbarHost
+import com.bookverse.contacts.ui.components.AppTextFieldDefaults
 import com.bookverse.contacts.ui.components.MessageDialog
+import com.bookverse.contacts.ui.components.NoteRoundCheckbox
 import com.bookverse.contacts.ui.components.NoteTitle
 import com.bookverse.contacts.ui.components.OptionsDialog
 import com.bookverse.contacts.ui.components.OptionsDialogItem
 import com.bookverse.contacts.ui.components.SecondaryTopBar
-import com.bookverse.contacts.ui.components.SelectBottomSheet
 import com.bookverse.contacts.ui.components.TopBarSearchField
+import com.bookverse.contacts.ui.components.rememberAppSnackbarState
+import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
+import com.bookverse.contacts.ui.theme.AppChrome
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.NotesViewModel
 import com.bookverse.contacts.utils.ClipboardUtils
@@ -122,8 +123,10 @@ fun ChecklistScreen(
     var title by remember { mutableStateOf(note?.title ?: "") }
     var newChecklistText by remember { mutableStateOf("") }
     val protectedDraft = if (note?.isLocked == true) com.bookverse.contacts.ui.auth.encryptedDraft("checklist-draft-${note.id}", appSettingsViewModel) else null
+    val snackbar = rememberAppSnackbarState()
     com.bookverse.contacts.ui.auth.BindProtectedDraft(
         draft = protectedDraft,
+        snackbar = snackbar,
         snapshot = {
             buildMap {
                 put("title", title)
@@ -277,6 +280,7 @@ fun ChecklistScreen(
     val scrollBehavior = com.bookverse.contacts.ui.components.rememberAppBarScrollBehavior(expandable = false)
 
     Scaffold(
+        snackbarHost = { AppSnackbarHost(snackbar.hostState) },
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             SecondaryTopBar(
@@ -409,11 +413,7 @@ fun ChecklistScreen(
                                     colors = OutlinedTextFieldDefaults.colors(
                                         focusedBorderColor = Color.Transparent,
                                         unfocusedBorderColor = Color.Transparent,
-                                        selectionColors = TextSelectionColors(
-                                            handleColor = accentColor,
-                                            backgroundColor = accentColor.copy(alpha = 0.4f)
-                                        ),
-                                        cursorColor = accentColor
+                                        selectionColors = AppTextFieldDefaults.selectionColors(),
                                     ),
                                     keyboardOptions = KeyboardOptions(
                                         capitalization = KeyboardCapitalization.Sentences,
@@ -470,10 +470,8 @@ fun ChecklistScreen(
                 }
                 if (searchText.isNotBlank() && filteredChecklist.isEmpty()) {
                     item {
-                        ElevatedCard(
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            shape = RoundedCornerShape(16.dp)
+                        AppCard(
+                            contentPadding = PaddingValues(0.dp),
                         ) {
                             Column(
                                 modifier = Modifier
@@ -501,7 +499,11 @@ fun ChecklistScreen(
                                     textAlign = TextAlign.Center
                                 )
                                 val trimmedQuery = searchText.trim()
-                                Button(
+                                AppButton(
+                                    text = stringResource(
+                                        R.string.checklist_add_search_item,
+                                        trimmedQuery,
+                                    ),
                                     onClick = {
                                         if (trimmedQuery.isNotEmpty()) {
                                             checklistState.add(
@@ -515,19 +517,8 @@ fun ChecklistScreen(
                                             searchText = trimmedQuery
                                         }
                                     },
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Add,
-                                        contentDescription = null
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = stringResource(
-                                            R.string.checklist_add_search_item,
-                                            trimmedQuery
-                                        )
-                                    )
-                                }
+                                    icon = Icons.Default.Add,
+                                )
                             }
                         }
                     }
@@ -561,10 +552,8 @@ fun ChecklistScreen(
                                     },
                                 )
                                 androidx.compose.runtime.CompositionLocalProvider(
-                                    LocalTextSelectionColors provides TextSelectionColors(
-                                        handleColor = accentColor,
-                                        backgroundColor = accentColor.copy(alpha = 0.4f)
-                                    )
+                                    LocalTextSelectionColors provides
+                                        AppTextFieldDefaults.selectionColors()
                                 ) {
                                     BasicTextField(
                                         value = item.text,
@@ -632,12 +621,12 @@ fun ChecklistScreen(
             val folderOptions = listOf(FolderSelectionOption(null, stringResource(R.string.note_move_to_folder_none))) +
                 noteFolders.map { FolderSelectionOption(it.id, it.name) }
             val selectedOption = folderOptions.firstOrNull { it.id == selectedFolderId } ?: folderOptions.first()
-            SelectBottomSheet(
+            SettingsSelectionSheet(
                 onDismiss = { showFolderDialog = false },
                 title = stringResource(R.string.note_folder_picker_title),
                 options = folderOptions,
                 selectedOption = selectedOption,
-                onSelect = { option -> selectedFolderId = option.id },
+                onSelected = { option -> selectedFolderId = option.id },
                 optionKey = { it.id ?: -1L },
                 optionLabel = { it.label },
             )
@@ -646,7 +635,7 @@ fun ChecklistScreen(
         if (showValidationDialog) {
             MessageDialog(
                 title = stringResource(R.string.reminder_validation_error_title),
-                message1 = validationMessage,
+                message = validationMessage,
                 buttonText = stringResource(CoreUiR.string.understood),
                 onButtonClick = { showValidationDialog = false },
                 onDismiss = { showValidationDialog = false },

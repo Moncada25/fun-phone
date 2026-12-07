@@ -33,6 +33,7 @@ val BadgeBackgroundColor = Color(0xFFFFEAEA)
 val BudgetOkColor = Color(0xFF66BB6A)
 val BudgetWarningColor = Color(0xFFFFB300)
 val GradientScrimColor = Color(0x99000000)
+val DefaultTagColor = Color(0xFF2196F3)
 
 const val SecondaryTextAlpha = 0.65f
 

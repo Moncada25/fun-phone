@@ -4,13 +4,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
 import com.bookverse.contacts.core.ui.R
-import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -56,10 +55,40 @@ class ConfirmDialogTest {
     }
 
     @Test
-    fun dismissActionsAreNotRendered() {
-        showDialog(onConfirm = {})
+    fun cancelDismissesWithoutConfirming() {
+        val confirmed = AtomicBoolean(false)
+        val dismissed = AtomicBoolean(false)
+        showDialog(
+            onConfirm = { confirmed.set(true) },
+            onDismiss = { dismissed.set(true) },
+        )
 
-        composeRule.onAllNodesWithContentDescription(text(R.string.close)).assertCountEquals(0)
+        composeRule
+            .onNodeWithText(text(R.string.cancel))
+            .assertIsDisplayed()
+            .performClick()
+
+        assertFalse(confirmed.get())
+        assertTrue(dismissed.get())
+    }
+
+    @Test
+    fun customDismissLabelAndSubtitleAreShown() {
+        composeRule.setContent {
+            MaterialTheme {
+                ConfirmDialog(
+                    onDismiss = {},
+                    onConfirm = {},
+                    title = "Decision title",
+                    subtitle = "Decision subtitle",
+                    message = "Decision message",
+                    dismissLabel = "Keep it",
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Decision subtitle").assertIsDisplayed()
+        composeRule.onNodeWithText("Keep it").assertIsDisplayed()
         composeRule.onAllNodesWithText(text(R.string.cancel)).assertCountEquals(0)
     }
 
@@ -69,7 +98,6 @@ class ConfirmDialogTest {
         onConfirm: () -> Unit,
         onDismiss: () -> Unit = {},
     ) {
-        val appSettingsViewModel = AppSettingsViewModel()
         composeRule.setContent {
             MaterialTheme {
                 ConfirmDialog(

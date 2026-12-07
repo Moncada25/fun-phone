@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="password_generate_new">Generar contraseña</string>
     <string name="passwords_search_open">Buscar contraseñas</string>
-    <string name="passwords_empty_icon">Sin contraseñas guardadas</string>
     <string name="password_item_icon_description">Credencial de %1$s</string>
     <string name="password_copy_action">Copiar contraseña</string>
     <string name="password_copied">Contraseña copiada</string>

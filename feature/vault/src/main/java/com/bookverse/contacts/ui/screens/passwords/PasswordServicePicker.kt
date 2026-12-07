@@ -3,23 +3,17 @@ package com.bookverse.contacts.ui.screens.passwords
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,15 +27,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.domain.passwords.CredentialMatchPolicy
 import com.bookverse.contacts.domain.passwords.KnownService
 import com.bookverse.contacts.domain.passwords.KnownServiceCategory
 import com.bookverse.contacts.domain.passwords.KnownServices
 import com.bookverse.contacts.feature.vault.R
+import com.bookverse.contacts.ui.components.AppCardDefaults
 import com.bookverse.contacts.ui.components.ButtonSheetScaffold
+import com.bookverse.contacts.ui.components.EmptyState
+import com.bookverse.contacts.ui.components.IconTileSize
+import com.bookverse.contacts.ui.components.ListRow
+import com.bookverse.contacts.ui.components.SectionHeader
+import com.bookverse.contacts.ui.components.StateViewSize
 import com.bookverse.contacts.core.ui.R as CoreUiR
+import com.bookverse.contacts.ui.components.TextField
 
 @Composable
 internal fun PasswordServicePickerSheet(
@@ -60,12 +61,12 @@ internal fun PasswordServicePickerSheet(
         subtitle = stringResource(R.string.password_service_picker_subtitle),
         onDismiss = onDismiss,
     ) {
-        OutlinedTextField(
+        TextField(
             value = query,
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text(stringResource(R.string.password_service_search)) },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+            label = stringResource(R.string.password_service_search),
+            capitalization = KeyboardCapitalization.None,
             trailingIcon = if (query.isNotEmpty()) {
                 {
                     IconButton(onClick = { query = "" }) {
@@ -75,9 +76,7 @@ internal fun PasswordServicePickerSheet(
             } else {
                 null
             },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            shape = RoundedCornerShape(14.dp),
+            imeAction = ImeAction.Search,
         )
         LazyColumn(
             modifier = Modifier
@@ -88,11 +87,9 @@ internal fun PasswordServicePickerSheet(
         ) {
             if (results.isEmpty()) {
                 item(key = "empty") {
-                    Text(
-                        text = stringResource(R.string.password_service_empty),
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
+                    EmptyState(
+                        title = stringResource(R.string.password_service_empty),
+                        size = StateViewSize.Inline,
                     )
                 }
             }
@@ -100,12 +97,7 @@ internal fun PasswordServicePickerSheet(
                 val services = grouped[category].orEmpty()
                 if (services.isNotEmpty()) {
                     item(key = "header-${category.name}") {
-                        Text(
-                            text = stringResource(categoryLabel(category)),
-                            modifier = Modifier.padding(top = 8.dp, bottom = 2.dp, start = 4.dp),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
+                        SectionHeader(text = stringResource(categoryLabel(category)))
                     }
                     items(services, key = KnownService::id) { service ->
                         ServiceRow(
@@ -123,47 +115,35 @@ internal fun PasswordServicePickerSheet(
 @Composable
 private fun ServiceRow(service: KnownService, selected: Boolean, onClick: () -> Unit) {
     Surface(
+        selected = selected,
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = AppCardDefaults.InnerShape,
         color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
         contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Surface(
-                modifier = Modifier.size(40.dp),
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(
-                        text = service.name.take(1).uppercase(),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
+        ListRow(
+            title = service.name,
+            supportingText = service.host,
+            leading = {
+                Surface(
+                    modifier = Modifier.size(IconTileSize.Medium.container),
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = service.name.take(1).uppercase(),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
                 }
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = service.name,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = service.host,
-                    style = MaterialTheme.typography.bodySmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
+            },
+            titleMaxLines = 1,
+            supportingMaxLines = 1,
+        )
     }
 }
 

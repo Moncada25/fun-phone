@@ -276,7 +276,7 @@ fun BreakoutScreen(
     if (state.phase == BreakoutPhase.GAME_OVER) {
         MessageDialog(
             title = stringResource(R.string.lose_title),
-            message1 = stringResource(R.string.game_over_message, state.score),
+            message = stringResource(R.string.game_over_message, state.score),
             buttonText = stringResource(R.string.play_again),
             onButtonClick = { viewModel.onEvent(BreakoutEvent.Restart) },
             onDismiss = onBackClick,

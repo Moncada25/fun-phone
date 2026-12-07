@@ -8,7 +8,6 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Bitmap
-import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,7 +28,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.StickyNote2
@@ -40,13 +37,10 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.rounded.Phone
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import com.bookverse.contacts.core.ui.R as CoreUiR
+import com.bookverse.contacts.feature.contacts.R as ContactsR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,7 +48,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.CornerRadius
@@ -77,8 +70,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -92,13 +83,21 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookverse.contacts.data.model.ContactAccount
 import com.bookverse.contacts.ui.auth.PasswordAuthDialogs
 import com.bookverse.contacts.ui.auth.rememberPasswordAuthState
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.AppSnackbarHost
+import com.bookverse.contacts.ui.components.AppCard
+import com.bookverse.contacts.ui.components.GroupedCard
+import com.bookverse.contacts.ui.components.ListRow
 import com.bookverse.contacts.ui.components.LoaderDialog
 import com.bookverse.contacts.ui.components.MessageDialog
 import com.bookverse.contacts.ui.components.SecondaryTopBar
+import com.bookverse.contacts.ui.components.SectionHeader
+import com.bookverse.contacts.ui.components.SectionHeaderStyle
 import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.TopBarSearchField
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
+import com.bookverse.contacts.ui.feedback.UiMessageEffect
 import com.bookverse.contacts.ui.navigation.HomeShortcutDestination
 import com.bookverse.contacts.ui.theme.accentPalette
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
@@ -129,6 +128,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
+import com.bookverse.contacts.ui.components.StateViewSize
+import com.bookverse.contacts.ui.components.EmptyState
 
 @SuppressLint("ConfigurationScreenWidthHeight")
 @OptIn(ExperimentalMaterial3Api::class)
@@ -150,17 +151,15 @@ fun SettingsScreen(
     onNavigateToToolsReorder: () -> Unit = {}
 ) {
     val backgroundColor = MaterialTheme.colorScheme.background
-    val textColor = MaterialTheme.colorScheme.onBackground
-    val secondaryTextColor = textColor.copy(alpha = 0.6f)
     val context = LocalContext.current
     val resources = LocalResources.current
     val snackbar = rememberAppSnackbarState()
+    UiMessageEffect(contactsViewModel.messages, snackbar)
     val fontType by appSettingsViewModel.fontType.collectAsStateWithLifecycle()
     val animationSpeed by appSettingsViewModel.animationSpeed.collectAsStateWithLifecycle()
     val transitionType by appSettingsViewModel.transitionType.collectAsStateWithLifecycle()
     val vibrationDuration by appSettingsViewModel.vibrationDuration.collectAsStateWithLifecycle()
     val vibrationPattern by appSettingsViewModel.vibrationPattern.collectAsStateWithLifecycle()
-    val accentColor = MaterialTheme.colorScheme.primary
     val accentSeed = MaterialTheme.accentPalette.seed
     val themeMode by appSettingsViewModel.themeMode.collectAsStateWithLifecycle()
     val darkModeStyle by appSettingsViewModel.darkModeStyle.collectAsStateWithLifecycle()
@@ -182,7 +181,6 @@ fun SettingsScreen(
     var showSpeedDialDialog by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
     val contacts by contactsViewModel.contacts.collectAsStateWithLifecycle()
-    var showUploading by remember { mutableStateOf(false) }
     val accounts by contactsViewModel.accounts.collectAsStateWithLifecycle()
     val isImporting by contactsViewModel.isImporting.collectAsStateWithLifecycle()
     val importResult by contactsViewModel.importResult.collectAsStateWithLifecycle()
@@ -222,9 +220,6 @@ fun SettingsScreen(
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         callSettingsViewModel.refreshDeviceState()
     }
-    var showJsonPhotoChoiceForSave by remember { mutableStateOf(false) }
-    var showJsonPhotoChoiceForShare by remember { mutableStateOf(false) }
-    var pendingSaveUri by remember { mutableStateOf<Uri?>(null) }
     val defaultAccount by appSettingsViewModel.defaultContactAccount.collectAsStateWithLifecycle()
     var showDefaultAccountDialog by remember { mutableStateOf(false) }
     var showBlockedNumbersDialog by remember { mutableStateOf(false) }
@@ -308,13 +303,19 @@ fun SettingsScreen(
     val saveJsonLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
             if (uri != null) {
-                pendingSaveUri = uri; showJsonPhotoChoiceForSave = true
+                coroutineScope.launch {
+                    val saved = JsonUtils.saveContactsAsJson(context, contacts, uri)
+                    snackbar.show(
+                        message = resources.getString(
+                            if (saved) ContactsR.string.json_saved_success else ContactsR.string.json_saved_error,
+                        ),
+                        type = if (saved) SnackbarType.Success else SnackbarType.Error,
+                    )
+                }
             }
         }
     val shareJsonLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            showUploading = false
-        }
+        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
     val restoreJsonLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) {
@@ -383,7 +384,9 @@ fun SettingsScreen(
         }
 
     fun requestShareJson() {
-        showJsonPhotoChoiceForShare = true
+        coroutineScope.launch {
+            JsonUtils.shareContactsAsJson(context, contacts, shareJsonLauncher)
+        }
     }
 
     fun handleShortcutRequest(
@@ -752,29 +755,15 @@ fun SettingsScreen(
                 if (searchActive) {
                     if (search.isNotBlank() && filteredSettings.isEmpty()) {
                         item {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 64.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                            ) {
-                                Icon(
-                                    imageVector = Lucide.SearchX,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(64.dp),
-                                    tint = textColor.copy(alpha = 0.4f),
-                                )
-                                Spacer(modifier = Modifier.height(16.dp))
-                                Text(
-                                    text = stringResource(CoreUiR.string.no_results),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = textColor.copy(alpha = 0.6f),
-                                )
-                            }
+                            EmptyState(
+                                title = stringResource(CoreUiR.string.no_results),
+                                icon = Lucide.SearchX,
+                                size = StateViewSize.Compact,
+                            )
                         }
                     } else {
                         item {
-                            Text(
+                            SectionHeader(
                                 text = stringResource(
                                     if (search.isBlank()) {
                                         R.string.all_settings
@@ -782,10 +771,7 @@ fun SettingsScreen(
                                         R.string.settings_results
                                     },
                                 ),
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = textColor,
-                                modifier = Modifier.padding(vertical = 12.dp),
+                                style = SectionHeaderStyle.Title,
                             )
                         }
                         items(
@@ -808,13 +794,9 @@ fun SettingsScreen(
                                     )
                                 },
                             )
-                            Surface(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(bottom = 8.dp),
-                                shape = RoundedCornerShape(20.dp),
-                                color = MaterialTheme.colorScheme.surface,
-                                tonalElevation = 0.dp,
+                            AppCard(
+                                modifier = Modifier.padding(bottom = 8.dp),
+                                contentPadding = PaddingValues(0.dp),
                             ) {
                                 if (searchItem.toggle == null) {
                                     SettingsItemRow(
@@ -853,7 +835,7 @@ fun SettingsScreen(
     if (importResult != null && !isImporting) {
         MessageDialog(
             title = stringResource(CoreUiR.string.import_success),
-            message1 = pluralStringResource(
+            message = pluralStringResource(
                 CoreUiR.plurals.imported_count,
                 importResult ?: 0,
                 importResult ?: 0,
@@ -868,11 +850,6 @@ fun SettingsScreen(
         onConsumed = contactsViewModel.vCard::clearResult,
         onMessage = { message, type -> snackbar.show(message, type) },
     )
-    if (showUploading) {
-        LoaderDialog(
-            message = stringResource(R.string.uploading_photos),
-        )
-    }
     SettingsPreferenceSheets(
         activeSheet = activePreferenceSheet,
         state = SettingsPreferenceSheetState(
@@ -941,47 +918,9 @@ fun SettingsScreen(
             appSettingsViewModel.setTransitionType(context, transition)
         },
     )
-    if (showJsonPhotoChoiceForSave) {
-        SettingsSelectionSheet(
-            title = stringResource(R.string.json_include_photos_title),
-            options = listOf(
-                true,
-                false,
-            ),
-            selectedOption = null,
-            onSelected = { includePhotos ->
-                val uri = pendingSaveUri
-                if (uri != null) {
-                    showUploading = true
-                    coroutineScope.launch {
-                        val profileId = appSettingsViewModel.getOrCreateProfileId(context)
-                        JsonUtils.saveContactsAsJson(
-                            context,
-                            contacts,
-                            uri,
-                            profileId,
-                            includePhotos,
-                        )
-                        showUploading = false
-                        pendingSaveUri = null
-                    }
-                }
-            },
-            onDismiss = { showJsonPhotoChoiceForSave = false; pendingSaveUri = null },
-            optionKey = { includePhotos -> includePhotos },
-            optionLabel = { includePhotos ->
-                stringResource(
-                    if (includePhotos) R.string.json_with_photos else R.string.json_without_photos,
-                )
-            },
-        )
-    }
     if (showBlockedNumbersDialog) {
         BlockedNumbersSheet(
             blockedNumbers = blockedNumbers,
-            accentColor = accentColor,
-            textColor = textColor,
-            secondaryTextColor = secondaryTextColor,
             onDismiss = { showBlockedNumbersDialog = false },
             onUnblockContact = contactsViewModel::unblockContact,
             onUnblockNumber = contactsViewModel::unblockNumber,
@@ -1027,55 +966,28 @@ fun SettingsScreen(
                     .fillMaxWidth()
                     .verticalScroll(sheetScrollState)
                     .weight(1f, fill = false),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                shortcutOptions.forEach { option ->
-                    ShortcutOptionRow(
-                        option = option,
-                        onAddShortcut = { painter ->
-                            handleShortcutRequest(
+                GroupedCard(
+                    items = shortcutOptions.map { option ->
+                        {
+                            ShortcutOptionRow(
                                 option = option,
-                                painter = painter,
-                                backgroundColor = shortcutContainerColor,
-                                iconColor = shortcutIconColor
+                                onAddShortcut = { painter ->
+                                    handleShortcutRequest(
+                                        option = option,
+                                        painter = painter,
+                                        backgroundColor = shortcutContainerColor,
+                                        iconColor = shortcutIconColor,
+                                    )
+                                },
                             )
-                        },
-                    )
-                }
+                        }
+                    },
+                )
             }
         }
     }
 
-    if (showJsonPhotoChoiceForShare) {
-        SettingsSelectionSheet(
-            title = stringResource(R.string.json_include_photos_title),
-            options = listOf(
-                true,
-                false,
-            ),
-            selectedOption = null,
-            onSelected = { includePhotos ->
-                if (includePhotos) showUploading = true
-                coroutineScope.launch {
-                    val profileId = appSettingsViewModel.getOrCreateProfileId(context)
-                    JsonUtils.shareContactsAsJson(
-                        context,
-                        contacts,
-                        shareJsonLauncher,
-                        profileId,
-                        includePhotos,
-                    )
-                }
-            },
-            onDismiss = { showJsonPhotoChoiceForShare = false },
-            optionKey = { includePhotos -> includePhotos },
-            optionLabel = { includePhotos ->
-                stringResource(
-                    if (includePhotos) R.string.json_with_photos else R.string.json_without_photos,
-                )
-            },
-        )
-    }
     PasswordAuthDialogs(
         state = passwordAuthState,
     )
@@ -1108,7 +1020,6 @@ fun SettingsScreen(
             onDismiss = { showSpeedDialDialog = false },
             contacts = contacts,
             speedDialContacts = speedDialContacts,
-            accentColor = accentColor,
             onAssignmentChanged = { number, contactId ->
                 appSettingsViewModel.setSpeedDialContact(context, number, contactId)
             },
@@ -1123,59 +1034,19 @@ private fun ShortcutOptionRow(
     onAddShortcut: (Painter) -> Unit,
 ) {
     val painter = rememberVectorPainter(option.icon)
-    val iconContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
-    val iconContentColor = MaterialTheme.colorScheme.onSurface
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Surface(
-            color = iconContainerColor,
-            contentColor = iconContentColor,
-            shape = RoundedCornerShape(14.dp),
-        ) {
-            Box(
-                modifier = Modifier.size(48.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = option.icon,
-                    contentDescription = option.title,
-                    tint = iconContentColor,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-        }
-        Column(
-            modifier = Modifier.weight(1f)
-        ) {
-            Text(
-                text = option.title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onBackground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = option.description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-
-        OutlinedButton(onClick = { onAddShortcut(painter) }) {
-            Text(
+    ListRow(
+        title = option.title,
+        supportingText = option.description,
+        leadingIcon = option.icon,
+        titleMaxLines = 1,
+        trailing = {
+            AppButton(
                 text = stringResource(R.string.home_shortcuts_add_button),
-                color = MaterialTheme.colorScheme.onSurface
+                onClick = { onAddShortcut(painter) },
+                variant = AppButtonVariant.Secondary,
             )
-        }
-    }
+        },
+    )
 }
 
 private data class ShortcutOption(

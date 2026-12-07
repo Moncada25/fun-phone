@@ -18,6 +18,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -32,14 +34,11 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.feature.games.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -65,13 +64,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
 import com.bookverse.contacts.domain.games.GameCompletion
@@ -79,6 +75,8 @@ import com.bookverse.contacts.domain.games.GameId
 import com.bookverse.contacts.domain.games.GameOutcome
 import com.bookverse.contacts.domain.games.GameStatsRepository
 import com.bookverse.contacts.domain.games.GameStatsSnapshot
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.GameSetupDialog
 import com.bookverse.contacts.ui.components.GameSetupOption
 import com.bookverse.contacts.ui.components.MessageDialog
@@ -97,11 +95,9 @@ import java.io.File
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.layout.heightIn
 import com.bookverse.contacts.ui.components.GameBoard
 import com.bookverse.contacts.ui.components.GameSecondaryAction
 import com.bookverse.contacts.ui.components.GameSurfaceDefaults
-import com.bookverse.contacts.ui.theme.AppChrome
 import com.composables.icons.lucide.Eye
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -569,7 +565,7 @@ fun PuzzleScreen(
         if (won) {
             MessageDialog(
                 title = stringResource(R.string.puzzle_win_message),
-                message1 = stringResource(R.string.moves_count, attempts) + "\n" +
+                message = stringResource(R.string.moves_count, attempts) + "\n" +
                         stringResource(
                             R.string.puzzle_time, String.format(
                                 "%02d:%02d", elapsedSeconds / 60, elapsedSeconds % 60
@@ -661,7 +657,7 @@ fun PuzzleScreen(
     if (showImageErrorDialog) {
         MessageDialog(
             title = stringResource(R.string.puzzle_image_error_title),
-            message1 = stringResource(R.string.puzzle_image_error_message),
+            message = stringResource(R.string.puzzle_image_error_message),
             buttonText = stringResource(R.string.puzzle_image_error_retry),
             onButtonClick = {
                 showImageErrorDialog = false
@@ -722,72 +718,33 @@ private fun ImagePreviewDialog(
     bitmap: ImageBitmap,
     onDismiss: () -> Unit
 ) {
-    val backgroundColor = MaterialTheme.colorScheme.surface
-    val textColor = MaterialTheme.colorScheme.onSurface
-
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(
-            dismissOnBackPress = true,
-            dismissOnClickOutside = false
-        )
+    ButtonSheetScaffold(
+        title = title,
+        subtitle = subtitle,
+        onDismiss = onDismiss,
     ) {
-        Surface(
-            shape = RoundedCornerShape(AppChrome.sheetCorner),
-            color = backgroundColor
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
         ) {
-            Column(
+            Image(
+                bitmap = bitmap,
+                contentDescription = stringResource(R.string.puzzle_preview),
                 modifier = Modifier
-                    .padding(24.dp)
-                    .fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    color = textColor
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyLarge,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                Image(
-                    bitmap = bitmap,
-                    contentDescription = stringResource(R.string.puzzle_preview),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(1f)
-                        .clip(GameSurfaceDefaults.BoardShape),
-                    contentScale = ContentScale.Crop
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Button(
-                    onClick = onDismiss,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    ),
-                    shape = RoundedCornerShape(999.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                ) {
-                    Text(text = buttonLabel)
-                }
-            }
+                    .fillMaxWidth()
+                    .aspectRatio(1f)
+                    .clip(GameSurfaceDefaults.BoardShape),
+                contentScale = ContentScale.Crop
+            )
         }
+        Spacer(modifier = Modifier.height(20.dp))
+        AppButton(
+            text = buttonLabel,
+            onClick = onDismiss,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 

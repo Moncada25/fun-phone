@@ -87,7 +87,6 @@
     </plurals>
 
     <string name="selected_single">selecionado</string>
-    <string name="selected_plural">selecionados</string>
     <string name="select_all">Selecionar tudo</string>
     <string name="deselect_all">Desmarcar tudo</string>
 
@@ -233,6 +232,7 @@
     <string name="auth_pin_mismatch">Os PINs não coincidem</string>
     <string name="auth_pin_invalid">PIN inválido</string>
     <string name="auth_required">Autenticação necessária</string>
+    <string name="auth_required_message">Esta seção é bloqueada quando você sai do app. Desbloqueie para continuar.</string>
     <string name="auth_failed_title">Falha na autenticação</string>
     <string name="auth_failed_message">Não foi possível autenticar. Tente novamente.</string>
     <string name="action_create_short">Criar</string>
@@ -382,4 +382,14 @@
         <item quantity="many">Pelo menos %1$d de caracteres</item>
         <item quantity="other">Pelo menos %1$d caracteres</item>
     </plurals>
+    <string name="form_discard_title">Descartar as alterações?</string>
+    <string name="form_discard_message">O que você digitou neste formulário será perdido.</string>
+    <string name="form_discard_action">Descartar</string>
+    <string name="form_keep_editing">Continuar editando</string>
+    <plurals name="selection_count">
+        <item quantity="one">%1$d selecionado</item>
+        <item quantity="many">%1$d selecionados</item>
+        <item quantity="other">%1$d selecionados</item>
+    </plurals>
+    <string name="tag_name_exists">Já existe uma etiqueta com esse nome</string>
 </resources>

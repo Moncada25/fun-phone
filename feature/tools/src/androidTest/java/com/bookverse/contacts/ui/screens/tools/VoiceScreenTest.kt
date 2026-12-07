@@ -59,7 +59,6 @@ class VoiceScreenTest {
                 onTextChange = {},
                 selectedVoice = null,
                 isSpeaking = false,
-                accentColor = Color(0xFF6750A4),
                 onSelectVoice = { callbackCount.incrementAndGet() },
                 onShare = { callbackCount.incrementAndGet() },
                 onSpeak = { callbackCount.incrementAndGet() },

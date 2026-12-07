@@ -12,8 +12,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -77,8 +76,9 @@ fun ButtonSheetScaffold(
     val density = LocalDensity.current
     val containerHeight = LocalWindowInfo.current.containerSize.height
     val statusBarTop = WindowInsets.statusBars.getTop(density)
+    val imeBottom = WindowInsets.ime.getBottom(density)
     val maxSheetHeight = with(density) {
-        minOf(containerHeight * 0.9f, (containerHeight - statusBarTop).toFloat()).toDp() - SheetTopClearance
+        minOf(containerHeight * 0.9f, (containerHeight - imeBottom - statusBarTop).toFloat()).toDp() - SheetTopClearance
     }
     val contentScrollBarrier = remember {
         object : NestedScrollConnection {
@@ -119,6 +119,7 @@ fun ButtonSheetScaffold(
                 .fillMaxWidth()
                 .themeRevealSurface(revealState, revealSurface)
                 .background(sheetColor)
+                .heightIn(max = maxSheetHeight)
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)),
         ) {
             Column(
@@ -126,9 +127,6 @@ fun ButtonSheetScaffold(
                     // Keep boundary flings inside scrollable content while preserving header drags.
                     .nestedScroll(contentScrollBarrier)
                     .fillMaxWidth()
-                    .heightIn(max = maxSheetHeight)
-                    .imePadding()
-                    .navigationBarsPadding()
                     .padding(horizontal = 20.dp),
             ) {
                 BottomSheetDefaults.DragHandle(

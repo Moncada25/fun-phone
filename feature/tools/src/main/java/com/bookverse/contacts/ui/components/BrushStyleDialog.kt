@@ -3,25 +3,19 @@ package com.bookverse.contacts.ui.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,9 +30,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import com.bookverse.contacts.feature.tools.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 
@@ -106,98 +100,97 @@ fun BrushStyleDialog(
     initialStyle: BrushStyle,
     onStyleSelected: (BrushStyle) -> Unit,
     onDismiss: () -> Unit,
-    accentColor: Color
 ) {
     var selectedStyle by remember { mutableStateOf(initialStyle) }
-    val backgroundColor = MaterialTheme.colorScheme.surface
-    val textColor = MaterialTheme.colorScheme.onBackground
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = backgroundColor,
-        shape = RoundedCornerShape(24.dp),
-        properties = DialogProperties(dismissOnClickOutside = true),
-        title = { Text(text = stringResource(R.string.brush_style)) },
-        text = {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
-                contentPadding = PaddingValues(8.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                items(BrushStyle.entries, key = { it.name }) { style ->
-                    BrushStyleItem(
-                        style = style,
-                        isSelected = selectedStyle == style,
-                        accentColor = accentColor,
-                        onClick = { selectedStyle = style }
-                    )
+    FormSheet(
+        title = stringResource(R.string.brush_style),
+        onDismiss = onDismiss,
+        onConfirm = { onStyleSelected(selectedStyle) },
+        confirmLabel = stringResource(CoreUiR.string.apply),
+        hasUnsavedChanges = selectedStyle != initialStyle,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            BrushStyle.entries.chunked(BRUSH_STYLE_GRID_COLUMNS).forEach { rowStyles ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    rowStyles.forEach { style ->
+                        BrushStyleItem(
+                            style = style,
+                            isSelected = selectedStyle == style,
+                            onClick = { selectedStyle = style },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    repeat(BRUSH_STYLE_GRID_COLUMNS - rowStyles.size) {
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
                 }
             }
-        },
-        confirmButton = {
-            Button(
-                onClick = { onStyleSelected(selectedStyle) },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = accentColor,
-                    contentColor = backgroundColor
-                ),
-                shape = RoundedCornerShape(999.dp)
-            ) {
-                Text(text = stringResource(CoreUiR.string.apply), color = textColor)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(
-                    text = stringResource(CoreUiR.string.cancel),
-                    color = accentColor
-                )
-            }
         }
-    )
+    }
 }
 
 @Composable
 private fun BrushStyleItem(
     style: BrushStyle,
     isSelected: Boolean,
-    accentColor: Color,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val borderColor = if (isSelected) accentColor else Color.Gray.copy(alpha = 0.3f)
+    val containerColor = if (isSelected) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+    val contentColor = if (isSelected) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    val borderColor = if (isSelected) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.outlineVariant
+    }
     val borderWidth = if (isSelected) 2.dp else 1.dp
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .clip(RoundedCornerShape(12.dp))
             .border(borderWidth, borderColor, RoundedCornerShape(12.dp))
-            .background(if (isSelected) accentColor.copy(alpha = 0.1f) else Color.Transparent)
-            .clickable(onClick = onClick)
+            .background(containerColor)
+            .selectable(
+                selected = isSelected,
+                role = Role.RadioButton,
+                onClick = onClick,
+            )
             .padding(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)),
-            contentAlignment = Alignment.Center
+                .height(48.dp),
+            contentAlignment = Alignment.Center,
         ) {
             BrushStylePreview(
                 style = style,
-                color = if (isSelected) accentColor else MaterialTheme.colorScheme.onSurface
+                color = contentColor,
             )
         }
 
         Text(
             text = style.getLabel(),
             style = MaterialTheme.typography.labelMedium,
-            color = if (isSelected) accentColor else MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center
+            color = contentColor,
+            textAlign = TextAlign.Center,
         )
     }
 }
@@ -313,3 +306,5 @@ private fun BrushStylePreview(
         }
     }
 }
+
+private const val BRUSH_STYLE_GRID_COLUMNS = 2

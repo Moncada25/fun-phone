@@ -7,9 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,6 +27,8 @@ import com.bookverse.contacts.domain.backup.BackupFormatException
 import com.bookverse.contacts.domain.backup.BackupPassphraseException
 import com.bookverse.contacts.feature.settings.R
 import com.bookverse.contacts.ui.auth.PasswordAuthState
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.LoaderDialog
 import com.bookverse.contacts.ui.components.MessageDialog
@@ -122,20 +122,19 @@ internal fun ProtectionBackupHost(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Button(
+                    AppButton(
+                        text = stringResource(R.string.full_backup_create),
                         onClick = { withVaultAccess { step = BackupStep.EXPORT_PASSPHRASE } },
-                        enabled = step == BackupStep.IDLE,
                         modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(stringResource(R.string.full_backup_create))
-                    }
-                    OutlinedButton(
+                        enabled = step == BackupStep.IDLE,
+                    )
+                    AppButton(
+                        text = stringResource(R.string.full_backup_restore),
                         onClick = { restoreLauncher.launch(arrayOf("*/*")) },
-                        enabled = step == BackupStep.IDLE,
                         modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(stringResource(R.string.full_backup_restore))
-                    }
+                        variant = AppButtonVariant.Secondary,
+                        enabled = step == BackupStep.IDLE,
+                    )
                 }
             }
         }
@@ -194,15 +193,17 @@ internal fun ProtectionBackupHost(
             title = stringResource(
                 if (restored) R.string.full_backup_restore_done_title else R.string.full_backup_export_done_title,
             ),
-            message1 = stringResource(
-                R.string.full_backup_summary,
-                summary.passwords,
-                summary.notes,
-                summary.reminders + summary.recordings,
-                summary.transactions,
-                summary.qrCodes,
-            ),
-            message2 = if (!summary.includesVault) stringResource(R.string.full_backup_without_vault) else "",
+            message = listOfNotNull(
+                stringResource(
+                    R.string.full_backup_summary,
+                    summary.passwords,
+                    summary.notes,
+                    summary.reminders + summary.recordings,
+                    summary.transactions,
+                    summary.qrCodes,
+                ),
+                if (!summary.includesVault) stringResource(R.string.full_backup_without_vault) else null,
+            ).joinToString(separator = "\n\n"),
             onButtonClick = { resultSummary = null },
             onDismiss = { resultSummary = null },
         )

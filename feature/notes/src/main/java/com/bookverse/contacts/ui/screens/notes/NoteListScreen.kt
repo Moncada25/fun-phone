@@ -2,7 +2,6 @@ package com.bookverse.contacts.ui.screens.notes
 
 import android.app.Activity
 import android.content.Intent
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -15,12 +14,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -36,7 +32,6 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.RestorePage
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.feature.notes.R
@@ -64,8 +59,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -89,6 +82,7 @@ import com.bookverse.contacts.ui.auth.PasswordAuthDialogs
 import com.bookverse.contacts.ui.auth.rememberPasswordAuthState
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.ConfirmDialog
+import com.bookverse.contacts.ui.components.EmptyState
 import com.bookverse.contacts.ui.components.FastScroller
 import com.bookverse.contacts.ui.components.FloatingOptionItem
 import com.bookverse.contacts.ui.components.FloatingOptions
@@ -96,7 +90,7 @@ import com.bookverse.contacts.ui.components.NoteItem
 import com.bookverse.contacts.ui.components.OptionsDialog
 import com.bookverse.contacts.ui.components.OptionsDialogItem
 import com.bookverse.contacts.ui.components.SecondaryTopBar
-import com.bookverse.contacts.ui.components.SelectBottomSheet
+import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
 import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.TagFilterBar
 import com.bookverse.contacts.ui.components.TopBarSearchField
@@ -339,11 +333,10 @@ fun NoteListScreen(
     }
 
     fun showTagNameConflict() {
-        Toast.makeText(
-            context,
-            resources.getString(R.string.note_tag_name_exists),
-            Toast.LENGTH_SHORT,
-        ).show()
+        snackbar.show(
+            message = resources.getString(R.string.note_tag_name_exists),
+            type = SnackbarType.Error,
+        )
     }
 
     fun showDeleteConfirmation(target: Note) {
@@ -750,53 +743,17 @@ fun NoteListScreen(
 
                     Box(Modifier.fillMaxSize().padding(top = if (filtered.isEmpty()) contentTopPadding else 0.dp)) {
                     if (notes.isEmpty() && !searchActive) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 40.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.NoteAdd,
-                            contentDescription = null,
-                            modifier = Modifier.size(120.dp),
-                            tint = accentColor.copy(alpha = 0.6f)
-                        )
-                        Spacer(modifier = Modifier.height(24.dp))
-                        Text(
-                            text = stringResource(R.string.no_notes),
-                            color = textColor.copy(alpha = 0.8f),
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            text = stringResource(R.string.no_notes_description),
-                            color = textColor.copy(alpha = 0.6f),
-                            fontSize = 16.sp,
-                            textAlign = TextAlign.Center,
-                            lineHeight = 20.sp
-                        )
-                    }
+                    EmptyState(
+                        title = stringResource(R.string.no_notes),
+                        icon = Icons.AutoMirrored.Filled.NoteAdd,
+                        description = stringResource(R.string.no_notes_description),
+                    )
                 } else if (filtered.isEmpty() && (searchActive || tagFilterActive)) {
-                    Column(
-                        modifier = Modifier.fillMaxSize(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Text(
-                            text = stringResource(R.string.notes_no_results),
-                            color = textColor.copy(alpha = 0.8f),
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
+                    EmptyState(title = stringResource(R.string.notes_no_results))
                 } else if (filtered.isEmpty() && pageFolderId != NOTE_FOLDER_FILTER_ALL) {
                     val availableNotes = notes.filter { it.folderId != pageFolderId }
                     FolderEmptyState(
                         folder = selectedFolder,
-                        accentColor = accentColor,
                         availableNotesCount = availableNotes.size,
                         onAddNoteClick = {
                             if (availableNotes.isEmpty()) {
@@ -818,7 +775,7 @@ fun NoteListScreen(
                             state = pageListState,
                             modifier = Modifier.fillMaxSize(),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
-                            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = contentTopPadding),
+                            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = contentTopPadding + 8.dp),
                         ) {
                             items(filtered, key = { it.id }) { note ->
                                 val checklist = checklistsByNoteId[note.id] ?: emptyList()
@@ -1211,12 +1168,12 @@ fun NoteListScreen(
             val selectedOption =
                 folderOptions.firstOrNull { it.id == currentNote.folderId } ?: folderOptions.first()
 
-            SelectBottomSheet(
+            SettingsSelectionSheet(
                 onDismiss = { noteToMove = null },
                 title = stringResource(R.string.note_move_to_folder),
                 options = folderOptions,
                 selectedOption = selectedOption,
-                onSelect = { option ->
+                onSelected = { option ->
                     notesViewModel.moveNoteToFolder(currentNote.id, option.id)
                     val message = if (option.id == null) {
                         resources.getString(R.string.note_move_to_folder_removed)
@@ -1240,14 +1197,14 @@ fun NoteListScreen(
                 folderTargetForQuickAdd = null
             } else {
                 val defaultSelection = availableNotes.first()
-                SelectBottomSheet(
+                SettingsSelectionSheet(
                     onDismiss = { folderTargetForQuickAdd = null },
                     title = stringResource(
                         R.string.note_folder_empty_select_note_title, targetFolder.name
                     ),
                     options = availableNotes,
                     selectedOption = defaultSelection,
-                    onSelect = { note ->
+                    onSelected = { note ->
                         notesViewModel.moveNoteToFolder(note.id, targetFolder.id)
                         snackbar.show(
                             message = resources.getString(
@@ -1344,7 +1301,6 @@ fun NoteListScreen(
                 },
                 title = stringResource(CoreUiR.string.delete),
                 message = stringResource(R.string.delete_confirm_note, noteToDelete!!.title),
-                toastMessage = null,
             )
         }
 

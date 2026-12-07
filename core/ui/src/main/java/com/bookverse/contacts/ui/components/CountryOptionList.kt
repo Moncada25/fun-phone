@@ -114,16 +114,10 @@ fun CountryOptionList(
 private fun CountrySectionHeader(
     title: String,
 ) {
-    Box(
+    SectionHeader(
+        text = title,
         modifier = Modifier
-            .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface)
-            .padding(horizontal = SelectionDialogHorizontalPadding, vertical = 6.dp),
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+            .padding(horizontal = SelectionDialogHorizontalPadding - 4.dp),
+    )
 }

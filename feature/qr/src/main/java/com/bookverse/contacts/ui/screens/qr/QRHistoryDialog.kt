@@ -3,16 +3,13 @@ package com.bookverse.contacts.ui.screens.qr
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.widget.Toast
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,23 +17,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Cancel
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
@@ -49,19 +43,30 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.FileProvider
 import androidx.core.graphics.createBitmap
 import com.bookverse.contacts.data.qr.QRHistoryEntity
 import com.bookverse.contacts.data.qr.QRType
 import com.bookverse.contacts.feature.qr.R
+import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppCardDefaults
+import com.bookverse.contacts.ui.components.AppSnackbarHost
+import com.bookverse.contacts.ui.components.ButtonSheetScaffold
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.ConfirmDialog
+import com.bookverse.contacts.ui.components.EmptyState
+import com.bookverse.contacts.ui.components.ErrorState
+import com.bookverse.contacts.ui.components.ListRow
+import com.bookverse.contacts.ui.components.LocalMainContentBottomPadding
+import com.bookverse.contacts.ui.components.LoadingState
+import com.bookverse.contacts.ui.components.SnackbarType
+import com.bookverse.contacts.ui.components.StateViewSize
+import com.bookverse.contacts.ui.components.rememberAppSnackbarState
 import com.bookverse.contacts.ui.viewmodel.QRHistoryViewModel
 import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.utils.ClipboardUtils
@@ -78,13 +83,9 @@ import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.EnumMap
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
 import com.bookverse.contacts.ui.components.SearchableSelectionDialog
-import com.bookverse.contacts.ui.components.SelectionDialogHorizontalPadding
 import com.composables.icons.lucide.History
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.QrCode
@@ -92,28 +93,20 @@ import com.composables.icons.lucide.ScanLine
 import com.composables.icons.lucide.Trash2
 import com.bookverse.contacts.core.ui.R as CoreUiR
 
-private val QRHistoryRowInset = 12.dp
+private val QRHistoryRowInset = 8.dp
 
 @Composable
 fun QRHistoryDialog(
     onDismiss: () -> Unit,
     qrHistoryViewModel: QRHistoryViewModel,) {
-    val accentColor = MaterialTheme.colorScheme.primary
-    val backgroundColor = MaterialTheme.colorScheme.surface
-    val textColor = MaterialTheme.colorScheme.onBackground
-
     val uiState by qrHistoryViewModel.uiState.collectAsStateWithLifecycle()
     val qrHistoryList = uiState.items
-    val context = LocalContext.current
     val operationErrorMessage = stringResource(R.string.qr_history_operation_error)
+    val snackbar = rememberAppSnackbarState()
 
-    LaunchedEffect(qrHistoryViewModel) {
+    LaunchedEffect(qrHistoryViewModel, operationErrorMessage) {
         qrHistoryViewModel.effects.collect {
-            Toast.makeText(
-                context,
-                operationErrorMessage,
-                Toast.LENGTH_SHORT,
-            ).show()
+            snackbar.show(operationErrorMessage, SnackbarType.Error)
         }
     }
 
@@ -134,57 +127,31 @@ fun QRHistoryDialog(
         clearSearchLabel = stringResource(CoreUiR.string.clear),
         onDismiss = onDismiss,
         actions = {
-            Button(
+            AppButton(
+                text = stringResource(R.string.qr_history_clear),
                 onClick = { showClearConfirmation = true },
                 enabled = qrHistoryList.isNotEmpty() && !uiState.isLoading,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                ),
-            ) {
-                Icon(
-                    imageVector = Lucide.Trash2,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-                Text(
-                    text = stringResource(R.string.qr_history_clear),
-                    modifier = Modifier.padding(start = 8.dp),
-                )
-            }
+                modifier = Modifier.fillMaxWidth(),
+                variant = AppButtonVariant.Destructive,
+                icon = Lucide.Trash2,
+            )
         },
     ) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             when {
-                uiState.isLoading -> CircularProgressIndicator(color = accentColor)
-                uiState.loadFailed -> Text(
-                    text = stringResource(R.string.qr_history_load_error),
-                    color = MaterialTheme.colorScheme.error,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = SelectionDialogHorizontalPadding),
+                uiState.isLoading -> LoadingState(size = StateViewSize.Compact)
+                uiState.loadFailed -> ErrorState(
+                    message = stringResource(R.string.qr_history_load_error),
+                    size = StateViewSize.Compact,
                 )
-                qrHistoryList.isEmpty() -> Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.padding(horizontal = SelectionDialogHorizontalPadding),
-                ) {
-                    Icon(
-                        imageVector = Lucide.History,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(40.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.qr_history_empty),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyLarge,
-                        textAlign = TextAlign.Center,
-                    )
-                }
-                filtered.isEmpty() -> Text(
-                    text = stringResource(CoreUiR.string.no_results),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                qrHistoryList.isEmpty() -> EmptyState(
+                    title = stringResource(R.string.qr_history_empty),
+                    icon = Lucide.History,
+                    size = StateViewSize.Compact,
+                )
+                filtered.isEmpty() -> EmptyState(
+                    title = stringResource(CoreUiR.string.no_results),
+                    size = StateViewSize.Compact,
                 )
                 else -> LazyColumn(modifier = Modifier.fillMaxSize()) {
                     items(filtered, key = { it.id }) { qrItem ->
@@ -195,6 +162,12 @@ fun QRHistoryDialog(
                         )
                     }
                 }
+            }
+            CompositionLocalProvider(LocalMainContentBottomPadding provides 0.dp) {
+                AppSnackbarHost(
+                    state = snackbar.hostState,
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                )
             }
         }
     }
@@ -213,9 +186,6 @@ fun QRHistoryDialog(
         QRViewDialog(
             qrHistoryEntity = selectedQR!!,
             onDismiss = { selectedQR = null },
-            accentColor = accentColor,
-            backgroundColor = backgroundColor,
-            textColor = textColor
         )
     }
 }
@@ -234,65 +204,32 @@ private fun QRHistoryItem(
     val generated = qrHistoryEntity.type == QRType.GENERATED
     val typeLabel = stringResource(if (generated) R.string.qr_history_generated else R.string.qr_history_scanned)
 
-    Row(
+    ListRow(
+        title = qrHistoryEntity.content,
         modifier = Modifier
-            .fillMaxWidth()
             .padding(horizontal = QRHistoryRowInset)
-            .clip(MaterialTheme.shapes.large)
-            .clickable(role = Role.Button) { onViewQR(qrHistoryEntity) }
-            .heightIn(min = 64.dp)
-            .padding(start = SelectionDialogHorizontalPadding - QRHistoryRowInset, top = 10.dp, bottom = 10.dp, end = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = if (generated) Lucide.QrCode else Lucide.ScanLine,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp),
-            )
-        }
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = qrHistoryEntity.content,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = "$typeLabel · $formattedDate",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        IconButton(onClick = { onDelete(qrHistoryEntity) }) {
-            Icon(
-                imageVector = Lucide.Trash2,
-                contentDescription = stringResource(CoreUiR.string.delete),
-                tint = MaterialTheme.colorScheme.error,
-                modifier = Modifier.size(20.dp),
-            )
-        }
-    }
+            .clip(AppCardDefaults.InnerShape),
+        supportingText = "$typeLabel · $formattedDate",
+        leadingIcon = if (generated) Lucide.QrCode else Lucide.ScanLine,
+        trailing = {
+            IconButton(onClick = { onDelete(qrHistoryEntity) }) {
+                Icon(
+                    imageVector = Lucide.Trash2,
+                    contentDescription = stringResource(CoreUiR.string.delete),
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        },
+        onClick = { onViewQR(qrHistoryEntity) },
+        supportingMaxLines = 1,
+    )
 }
 
 @Composable
 fun QRViewDialog(
     qrHistoryEntity: QRHistoryEntity,
     onDismiss: () -> Unit,
-    accentColor: Color,
-    backgroundColor: Color,
-    textColor: Color
 ) {
     val context = LocalContext.current
     var qrBitmap by remember { mutableStateOf<Bitmap?>(null) }
@@ -309,166 +246,106 @@ fun QRViewDialog(
         }
     }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            dismissOnBackPress = true,
-            dismissOnClickOutside = true
-        )
-    ) {
-        Card(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp),
-            colors = CardDefaults.cardColors(containerColor = backgroundColor),
-            shape = RoundedCornerShape(16.dp)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = if (qrHistoryEntity.type == QRType.GENERATED) {
-                            stringResource(R.string.qr_history_generated)
-                        } else {
-                            stringResource(R.string.qr_history_scanned)
-                        },
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = textColor
-                    )
+    val shareQr = {
+        qrBitmap?.let { bitmap ->
+            shareQRCodeInternal(context, bitmap)
+        }
+        Unit
+    }
+    val copyContent = {
+        ClipboardUtils.copyToClipboard(context, qrHistoryEntity.content)
+    }
 
-                    IconButton(onClick = onDismiss) {
-                        Icon(
-                            imageVector = Icons.Default.Cancel,
-                            contentDescription = stringResource(CoreUiR.string.cancel),
-                            tint = textColor
+    ButtonSheetScaffold(
+        title = if (qrHistoryEntity.type == QRType.GENERATED) {
+            stringResource(R.string.qr_history_generated)
+        } else {
+            stringResource(R.string.qr_history_scanned)
+        },
+        onDismiss = onDismiss,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Card(
+                modifier = Modifier
+                    .widthIn(max = 320.dp)
+                    .fillMaxWidth()
+                    .aspectRatio(1f),
+                shape = RoundedCornerShape(12.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.White)
+                        .padding(16.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (qrBitmap != null) {
+                        Image(
+                            bitmap = qrBitmap!!.asImageBitmap(),
+                            contentDescription = stringResource(R.string.qr_generator_title),
+                            modifier = Modifier.fillMaxSize()
                         )
                     }
                 }
+            }
 
-                Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = qrHistoryEntity.content,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 14.sp,
+                textAlign = TextAlign.Center,
+                maxLines = 4,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
 
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(1f),
-                    shape = RoundedCornerShape(12.dp),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(Color.White)
-                            .padding(16.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (qrBitmap != null) {
-                            Image(
-                                bitmap = qrBitmap!!.asImageBitmap(),
-                                contentDescription = stringResource(R.string.qr_generator_title),
-                                modifier = Modifier.fillMaxSize()
-                            )
-                        }
-                    }
-                }
+        Spacer(modifier = Modifier.height(20.dp))
 
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(
-                    text = qrHistoryEntity.content,
-                    color = textColor,
-                    fontSize = 14.sp,
-                    textAlign = TextAlign.Center,
-                    maxLines = 4,
-                    overflow = TextOverflow.Ellipsis
+        if (contentType.isOpenable) {
+            AppButton(
+                text = stringResource(CoreUiR.string.share),
+                onClick = shareQr,
+                modifier = Modifier.fillMaxWidth(),
+                variant = AppButtonVariant.Secondary,
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            AppActionRow {
+                AppButton(
+                    text = stringResource(R.string.qr_copy_text),
+                    onClick = copyContent,
+                    modifier = Modifier.weight(1f),
+                    variant = AppButtonVariant.Text,
                 )
-
-                Spacer(modifier = Modifier.weight(1f))
-
-                if (contentType.isOpenable) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Button(
-                            onClick = {
-                                UrlUtils.openUrl(context, qrHistoryEntity.content)
-                                onDismiss()
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = accentColor,
-                                contentColor = contentColorFor(accentColor)
-                            ),
-                            shape = RoundedCornerShape(999.dp)
-                        ) {
-                            Text(text = stringResource(R.string.qr_open_link))
-                        }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            OutlinedButton(
-                                onClick = {
-                                    qrBitmap?.let { bitmap ->
-                                        shareQRCodeInternal(context, bitmap)
-                                    }
-                                },
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(999.dp)
-                            ) {
-                                Text(text = stringResource(CoreUiR.string.share))
-                            }
-
-                            OutlinedButton(
-                                onClick = {
-                                    ClipboardUtils.copyToClipboard(context, qrHistoryEntity.content)
-                                },
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(999.dp)
-                            ) {
-                                Text(text = stringResource(R.string.qr_copy_text))
-                            }
-                        }
-                    }
-                } else {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        OutlinedButton(
-                            onClick = {
-                                qrBitmap?.let { bitmap ->
-                                    shareQRCodeInternal(context, bitmap)
-                                }
-                            },
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(999.dp)
-                        ) {
-                            Text(text = stringResource(CoreUiR.string.share))
-                        }
-
-                        OutlinedButton(
-                            onClick = {
-                                ClipboardUtils.copyToClipboard(context, qrHistoryEntity.content)
-                            },
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(999.dp)
-                        ) {
-                            Text(text = stringResource(R.string.qr_copy_text))
-                        }
-                    }
-                }
+                AppButton(
+                    text = stringResource(R.string.qr_open_link),
+                    onClick = {
+                        UrlUtils.openUrl(context, qrHistoryEntity.content)
+                        onDismiss()
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        } else {
+            AppActionRow {
+                AppButton(
+                    text = stringResource(R.string.qr_copy_text),
+                    onClick = copyContent,
+                    modifier = Modifier.weight(1f),
+                    variant = AppButtonVariant.Text,
+                )
+                AppButton(
+                    text = stringResource(CoreUiR.string.share),
+                    onClick = shareQr,
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
     }

@@ -15,11 +15,18 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.security.CryptoManager
+import com.bookverse.contacts.ui.components.AppSnackbarState
+import com.bookverse.contacts.ui.components.SnackbarType
+import com.bookverse.contacts.ui.feedback.UiMessage
+import com.bookverse.contacts.ui.feedback.UiMessageChannel
+import com.bookverse.contacts.ui.feedback.UiMessageEffect
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -57,6 +64,8 @@ class EncryptedDraftViewModel(
     val fields = _fields.asStateFlow()
     private val _failed = MutableStateFlow(false)
     val failed = _failed.asStateFlow()
+    private val uiMessages = UiMessageChannel()
+    val messages: Flow<UiMessage> = uiMessages.messages
     var initialized = false
         private set
 
@@ -78,7 +87,7 @@ class EncryptedDraftViewModel(
                         } catch (error: CancellationException) {
                             throw error
                         } catch (_: Exception) {
-                            _failed.value = true
+                            reportFailure()
                             _fields.value = emptyMap()
                             initialized = false
                         }
@@ -130,9 +139,15 @@ class EncryptedDraftViewModel(
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
-                _failed.value = true
+                reportFailure()
             }
         }
+    }
+
+    private fun reportFailure() {
+        if (_failed.value) return
+        _failed.value = true
+        uiMessages.send(R.string.protected_draft_error, SnackbarType.Error)
     }
 }
 
@@ -151,13 +166,8 @@ fun encryptedDraft(key: String, settings: AppSettingsViewModel): EncryptedDraftV
 }
 
 @Composable
-fun ReportDraftFailure(draft: EncryptedDraftViewModel) {
-    val failed = draft.failed.collectAsStateWithLifecycle().value
-    val context = LocalContext.current
-    val message = androidx.compose.ui.res.stringResource(com.bookverse.contacts.core.ui.R.string.protected_draft_error)
-    androidx.compose.runtime.LaunchedEffect(failed) {
-        if (failed) android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show()
-    }
+fun ReportDraftFailure(draft: EncryptedDraftViewModel, snackbar: AppSnackbarState) {
+    UiMessageEffect(draft.messages, snackbar)
 }
 
 /** Restores once per authenticated composition, then seals snapshots of editable fields. */
@@ -166,6 +176,7 @@ fun BindProtectedDraft(
     draft: EncryptedDraftViewModel?,
     snapshot: () -> Map<String, String>,
     restore: (Map<String, String>) -> Unit,
+    snackbar: AppSnackbarState,
 ) {
     if (draft == null) return
     val fields = draft.fields.collectAsStateWithLifecycle().value
@@ -179,5 +190,5 @@ fun BindProtectedDraft(
     androidx.compose.runtime.LaunchedEffect(draft, ready) {
         if (ready) androidx.compose.runtime.snapshotFlow(snapshot).collect { draft.update(it) }
     }
-    ReportDraftFailure(draft)
+    ReportDraftFailure(draft, snackbar)
 }

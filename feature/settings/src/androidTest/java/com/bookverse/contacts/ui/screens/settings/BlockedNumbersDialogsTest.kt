@@ -2,7 +2,6 @@ package com.bookverse.contacts.ui.screens.settings
 
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -132,9 +131,6 @@ class BlockedNumbersDialogsTest {
             MaterialTheme {
                 BlockedNumbersSheet(
                     blockedNumbers = blockedNumbers,
-                    accentColor = Color(0xFF2196F3),
-                    textColor = MaterialTheme.colorScheme.onSurface,
-                    secondaryTextColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                     onDismiss = {},
                     onUnblockContact = {},
                     onUnblockNumber = onUnblockNumber,

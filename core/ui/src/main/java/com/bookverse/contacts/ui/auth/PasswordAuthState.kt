@@ -431,7 +431,7 @@ fun PasswordAuthDialogs(
     if (state.showPinMismatchDialog) {
         MessageDialog(
             title = stringResource(R.string.auth_failed_title),
-            message1 = stringResource(R.string.auth_pin_mismatch),
+            message = stringResource(R.string.auth_pin_mismatch),
             onDismiss = state::dismissPinMismatchDialog,
             onButtonClick = state::dismissPinMismatchDialog,
         )
@@ -440,7 +440,7 @@ fun PasswordAuthDialogs(
     if (state.showAuthErrorDialog) {
         MessageDialog(
             title = stringResource(R.string.auth_failed_title),
-            message1 = if (state.storageFailure) stringResource(R.string.auth_failed_message) else if (state.waitSeconds > 60) pluralStringResource(R.plurals.auth_pin_wait_minutes, (state.waitSeconds + 59) / 60, (state.waitSeconds + 59) / 60) else if (state.waitSeconds > 0) pluralStringResource(R.plurals.auth_pin_wait, state.waitSeconds, state.waitSeconds) else stringResource(R.string.auth_pin_invalid),
+            message = if (state.storageFailure) stringResource(R.string.auth_failed_message) else if (state.waitSeconds > 60) pluralStringResource(R.plurals.auth_pin_wait_minutes, (state.waitSeconds + 59) / 60, (state.waitSeconds + 59) / 60) else if (state.waitSeconds > 0) pluralStringResource(R.plurals.auth_pin_wait, state.waitSeconds, state.waitSeconds) else stringResource(R.string.auth_pin_invalid),
             onDismiss = state::dismissAuthErrorDialog,
             onButtonClick = state::dismissAuthErrorDialog,
         )
@@ -459,7 +459,7 @@ fun PasswordAuthDialogs(
     if (state.showBiometricErrorDialog) {
         MessageDialog(
             title = stringResource(R.string.auth_failed_title),
-            message1 = stringResource(R.string.auth_failed_message),
+            message = stringResource(R.string.auth_failed_message),
             onDismiss = state::dismissBiometricErrorDialog,
             onButtonClick = state::dismissBiometricErrorDialog,
         )

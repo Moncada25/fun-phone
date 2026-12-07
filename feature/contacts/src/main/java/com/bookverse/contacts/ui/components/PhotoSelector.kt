@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.components
 
+import androidx.compose.material.icons.filled.CameraAlt
 import com.bookverse.contacts.ui.theme.LocalAppChromeStyle
 import android.Manifest
 import android.content.Context
@@ -40,16 +41,12 @@ import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PhotoLibrary
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -596,30 +593,21 @@ fun PhotoSelector(
     }
 
     if (showCameraPermissionDialog) {
-        AlertDialog(
-            onDismissRequest = { showCameraPermissionDialog = false },
-            title = { Text(stringResource(CoreUiR.string.permission_required)) },
-            text = { Text(stringResource(R.string.contact_photo_permission_message)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-                    showCameraPermissionDialog = false
-                }) {
-                    Text(stringResource(CoreUiR.string.grant_permission))
-                }
+        PermissionRationaleSheet(
+            message = stringResource(R.string.contact_photo_permission_message),
+            icon = Icons.Default.CameraAlt,
+            onGrant = {
+                showCameraPermissionDialog = false
+                cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
             },
-            dismissButton = {
-                TextButton(onClick = { showCameraPermissionDialog = false }) {
-                    Text(stringResource(CoreUiR.string.cancel))
-                }
-            }
+            onDismiss = { showCameraPermissionDialog = false },
         )
     }
 
     if (showAvatarErrorDialog) {
         MessageDialog(
             title = stringResource(R.string.avatar_generation_error_title),
-            message1 = stringResource(R.string.avatar_generation_error_message),
+            message = stringResource(R.string.avatar_generation_error_message),
             onButtonClick = { showAvatarErrorDialog = false },
             onDismiss = { showAvatarErrorDialog = false },
         )
@@ -695,25 +683,10 @@ internal fun AvatarPickerContent(
             contentPadding = PaddingValues(horizontal = 2.dp),
         ) {
             lazyItems(categories, key = { it.name }) { category ->
-                val selected = category == selectedCategory
-                FilterChip(
-                    selected = selected,
+                AppFilterChip(
+                    selected = category == selectedCategory,
                     onClick = { onCategorySelected(category) },
-                    label = { Text(text = stringResource(category.labelRes)) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        selectedContainerColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.12f),
-                        selectedLabelColor = MaterialTheme.colorScheme.onSurface,
-                    ),
-                    border = BorderStroke(
-                        width = if (selected) 2.dp else 1.dp,
-                        color = if (selected) {
-                            accentColor
-                        } else {
-                            MaterialTheme.colorScheme.outlineVariant
-                        },
-                    ),
+                    label = stringResource(category.labelRes),
                 )
             }
         }

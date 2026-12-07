@@ -183,7 +183,6 @@ fun FloatingOptions(
                             FloatingOptionChip(
                                 label = action.label,
                                 icon = action.icon,
-                                accentColor = accentColor,
                                 enabled = action.enabled
                             ) {
                                 if (action.enabled) {
@@ -257,17 +256,13 @@ fun FloatingOptions(
 private fun FloatingOptionChip(
     label: String,
     icon: ImageVector,
-    accentColor: Color,
     enabled: Boolean,
     onClick: () -> Unit
 ) {
-    val contentColor = if (enabled) {
-        MaterialTheme.colorScheme.onBackground
-    } else {
-        MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
-    }
-    val iconTint = if (enabled) accentColor else accentColor.copy(alpha = 0.4f)
-    val backgroundColor = accentColor.copy(alpha = if (enabled) 0.15f else 0.08f)
+    val colors = MaterialTheme.colorScheme
+    val contentColor = if (enabled) colors.onBackground else colors.onSurface.copy(alpha = 0.38f)
+    val iconTint = if (enabled) colors.onSurface else colors.onSurface.copy(alpha = 0.38f)
+    val backgroundColor = if (enabled) colors.surfaceContainerHighest else colors.surfaceContainerHigh
 
     Surface(
         onClick = { if (enabled) onClick() },

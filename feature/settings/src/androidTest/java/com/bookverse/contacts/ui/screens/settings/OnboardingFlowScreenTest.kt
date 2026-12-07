@@ -1,6 +1,7 @@
 package com.bookverse.contacts.ui.screens.settings
 
 import androidx.activity.ComponentActivity
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
@@ -29,9 +31,6 @@ import com.bookverse.contacts.data.model.ToolsOrderConfig
 import com.bookverse.contacts.data.model.ToolsPreset
 import com.bookverse.contacts.feature.settings.R
 import com.bookverse.contacts.ui.components.PermissionBanner
-import com.bookverse.contacts.ui.components.setupActionContainerColor
-import com.bookverse.contacts.ui.components.setupActionContentColor
-import com.bookverse.contacts.ui.components.setupContrastRatio
 import com.bookverse.contacts.ui.theme.ContactsAppTheme
 import com.bookverse.contacts.ui.theme.DarkModeStyle
 import com.bookverse.contacts.ui.theme.ThemeMode
@@ -60,7 +59,6 @@ class OnboardingFlowScreenTest {
             OnboardingContent(
                 step = flow.uiState.currentStep,
                 setupState = PhoneSetupUiState(missingRole()),
-                accentColor = accent,
                 onNext = { flow.moveTo(OnboardingStep.PHONE_SETUP) },
                 onBack = { flow.moveTo(OnboardingStep.WELCOME) },
                 onRequest = { requests.incrementAndGet() },
@@ -186,7 +184,7 @@ class OnboardingFlowScreenTest {
             val contrast = AtomicReference<Float>()
             testContent.show {
                 ContactsAppTheme(themeMode = mode, darkModeStyle = style) {
-                    contrast.set(setupContrastRatio(setupActionContentColor(accent), setupActionContainerColor(accent)))
+                    contrast.set(contrastRatio(MaterialTheme.colorScheme.onPrimary, MaterialTheme.colorScheme.primary))
                     Content(PhoneSetupUiState(missingRole()))
                 }
             }
@@ -206,7 +204,7 @@ class OnboardingFlowScreenTest {
 
     @Test
     fun welcomeShowsBenefitsAndProducesSyntheticPreview() {
-        show { OnboardingContent(OnboardingStep.WELCOME, PhoneSetupUiState(missingRole()), accent, {}, {}, {}, {}) }
+        show { OnboardingContent(OnboardingStep.WELCOME, PhoneSetupUiState(missingRole()), {}, {}, {}, {}) }
         node(R.string.onboarding_welcome_title).assertIsDisplayed()
         node(R.string.onboarding_get_started).assertIsDisplayed()
         val screenshot = composeRule.onRoot().captureToImage().asAndroidBitmap()
@@ -222,7 +220,6 @@ class OnboardingFlowScreenTest {
             OnboardingContent(
                 step = OnboardingStep.WELCOME,
                 setupState = PhoneSetupUiState(missingRole()),
-                accentColor = accent,
                 onNext = {},
                 onBack = {},
                 onRequest = {},
@@ -245,8 +242,8 @@ class OnboardingFlowScreenTest {
             for (style in DarkModeStyle.entries) {
                 val contrast = AtomicReference<Float>()
                 show {
-                    ContactsAppTheme(themeMode = ThemeMode.DARK, darkModeStyle = style) {
-                        contrast.set(setupContrastRatio(setupActionContentColor(color), setupActionContainerColor(color)))
+                    ContactsAppTheme(accentSeed = color, themeMode = ThemeMode.DARK, darkModeStyle = style) {
+                        contrast.set(contrastRatio(MaterialTheme.colorScheme.onPrimary, MaterialTheme.colorScheme.primary))
                         Content(PhoneSetupUiState(missingRole()))
                     }
                 }
@@ -257,7 +254,12 @@ class OnboardingFlowScreenTest {
     }
 
     private fun missingRole() = PhoneStatusUiState(false, true, true, true, true, true)
-    private val accent = Color(0xFF2196F3)
+
+    private fun contrastRatio(first: Color, second: Color): Float {
+        val light = maxOf(first.luminance(), second.luminance())
+        val dark = minOf(first.luminance(), second.luminance())
+        return (light + 0.05f) / (dark + 0.05f)
+    }
 
     @Composable
     private fun Content(
@@ -265,7 +267,7 @@ class OnboardingFlowScreenTest {
         onRequest: (PhoneStatusRequirement) -> Unit = {},
         onFinish: () -> Unit = {},
     ) {
-        OnboardingContent(OnboardingStep.PHONE_SETUP, state, accent, {}, {}, onRequest, onFinish)
+        OnboardingContent(OnboardingStep.PHONE_SETUP, state, {}, {}, onRequest, onFinish)
     }
 
     @Composable

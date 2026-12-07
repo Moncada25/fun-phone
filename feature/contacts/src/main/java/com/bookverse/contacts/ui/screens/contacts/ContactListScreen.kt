@@ -7,9 +7,6 @@ import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -19,11 +16,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -33,30 +28,20 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContactEmergency
 import androidx.compose.material.icons.filled.ContactMail
-import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.Deselect
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.PhoneAndroid
-import androidx.compose.material.icons.filled.Restore
-import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.Whatsapp
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.feature.contacts.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -80,9 +65,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -97,18 +80,16 @@ import com.bookverse.contacts.ui.components.ConfirmDialog
 import com.bookverse.contacts.ui.components.CountBreakdownSheet
 import com.bookverse.contacts.ui.components.CountInfoRow
 import com.bookverse.contacts.ui.components.FastScroller
-import com.bookverse.contacts.ui.components.FloatingIconPill
-import com.bookverse.contacts.ui.components.FloatingPill
 import com.bookverse.contacts.ui.components.LoaderDialog
 import com.bookverse.contacts.ui.components.MainTopBar
 import com.bookverse.contacts.ui.components.MessageDialog
 import com.bookverse.contacts.ui.components.PermissionBanner
+import com.bookverse.contacts.ui.components.SelectionTopBar
 import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.TagFilterBar
 import com.bookverse.contacts.ui.components.TopBarSearchField
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
-import com.bookverse.contacts.ui.components.topBarBackground
-import com.bookverse.contacts.ui.components.topBarColors
+import com.bookverse.contacts.ui.feedback.UiMessageEffect
 import com.bookverse.contacts.settings.ListDensity
 import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
@@ -120,6 +101,8 @@ import com.composables.icons.lucide.ArrowDownAZ
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Settings
 import androidx.core.graphics.toColorInt
+import com.bookverse.contacts.ui.components.EmptyState
+import com.bookverse.contacts.ui.components.StateAction
 
 @SuppressLint("StringFormatInvalid")
 @OptIn(ExperimentalMaterial3Api::class)
@@ -172,6 +155,7 @@ fun ContactListScreen(
             )
         }
     }
+    UiMessageEffect(contactsViewModel.messages, snackbar)
 
     LaunchedEffect(contacts) {
         contactTagViewModel.loadTagsForContacts(contacts.map { it.id })
@@ -242,7 +226,6 @@ fun ContactListScreen(
                 selectedContacts.size,
                 ContactRecycleBinPolicy.RETENTION_DAYS,
             ),
-            toastMessage = null,
         )
     }
 
@@ -301,138 +284,23 @@ fun ContactListScreen(
             Column {
                 val pinnedHeaderContent = allTags.isNotEmpty() || isLimitedMode
                 if (selectedContacts.isNotEmpty()) {
-                    val count = selectedContacts.size
-                    val label =
-                        if (count == 1) stringResource(CoreUiR.string.selected_single) else stringResource(
-                            CoreUiR.string.selected_plural
-                        )
-                    val isMinimalAccent =
-                        accentBarStyle == AccentBarStyle.MINIMAL
-                    val colors = topBarColors(accentBarStyle)
-                    val selectionContentColor = colors.titleContentColor
-                    val pillBackground = colorScheme.surface
-                    val fontSize = if (isMinimalAccent) 20.sp else 24.sp
-
-                    TopAppBar(
-                        modifier = Modifier.topBarBackground(accentBarStyle, scrollBehavior, pinnedHeaderContent),
-                        title = {
-                            AnimatedVisibility(
-                                visible = showTitle,
-                                enter = fadeIn(),
-                                exit = fadeOut()
-                            ) {
-                                val titleContent: @Composable () -> Unit = {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(
-                                            text = "$count $label",
-                                            color = selectionContentColor,
-                                            fontSize = fontSize,
-                                            fontWeight = FontWeight.Medium
-                                        )
-                                    }
-                                }
-
-                                if (isMinimalAccent) {
-                                    FloatingPill(
-                                        backgroundColor = pillBackground,
-                                        contentColor = selectionContentColor
-                                    ) {
-                                        titleContent()
-                                    }
-                                } else {
-                                    titleContent()
-                                }
-                            }
-                        },
-                        navigationIcon = {
-                            if (isMinimalAccent) {
-                                FloatingIconPill(
-                                    modifier = Modifier.padding(start = 8.dp),
-                                    onClick = { contactsViewModel.clearContactSelection() },
-                                    backgroundColor = pillBackground,
-                                    contentColor = selectionContentColor
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Cancel,
-                                        contentDescription = stringResource(CoreUiR.string.cancel),
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
+                    val allSelected =
+                        selectedContacts.size == filteredContacts.size && filteredContacts.isNotEmpty()
+                    SelectionTopBar(
+                        selectedCount = selectedContacts.size,
+                        allSelected = allSelected,
+                        onClearSelection = { contactsViewModel.clearContactSelection() },
+                        onToggleSelectAll = {
+                            if (allSelected) {
+                                contactsViewModel.clearContactSelection()
                             } else {
-                                IconButton(onClick = { contactsViewModel.clearContactSelection() }) {
-                                    Icon(
-                                        Icons.Default.Cancel,
-                                        contentDescription = stringResource(CoreUiR.string.cancel),
-                                        tint = selectionContentColor
-                                    )
-                                }
+                                contactsViewModel.selectAllContacts(filteredContacts)
                             }
                         },
-                        actions = {
-                            val allSelected =
-                                selectedContacts.size == filteredContacts.size && filteredContacts.isNotEmpty()
-                            if (isMinimalAccent) {
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.padding(end = 8.dp)
-                                ) {
-                                    FloatingIconPill(
-                                        onClick = {
-                                            if (allSelected) {
-                                                contactsViewModel.clearContactSelection()
-                                            } else {
-                                                contactsViewModel.selectAllContacts(filteredContacts)
-                                            }
-                                        },
-                                        backgroundColor = pillBackground,
-                                        contentColor = selectionContentColor
-                                    ) {
-                                        Icon(
-                                            imageVector = if (allSelected) Icons.Default.Deselect else Icons.Default.SelectAll,
-                                            contentDescription = if (allSelected) stringResource(CoreUiR.string.deselect_all) else stringResource(
-                                                CoreUiR.string.select_all
-                                            ),
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                    }
-                                    FloatingIconPill(
-                                        onClick = { showDeleteConfirm = true },
-                                        backgroundColor = pillBackground,
-                                        contentColor = selectionContentColor
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.DeleteSweep,
-                                            contentDescription = stringResource(CoreUiR.string.delete),
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                    }
-                                }
-                            } else {
-                                IconButton(onClick = {
-                                    if (allSelected) contactsViewModel.clearContactSelection() else contactsViewModel.selectAllContacts(
-                                        filteredContacts
-                                    )
-                                }) {
-                                    Icon(
-                                        imageVector = if (allSelected) Icons.Default.Deselect else Icons.Default.SelectAll,
-                                        contentDescription = if (allSelected) stringResource(CoreUiR.string.deselect_all) else stringResource(
-                                            CoreUiR.string.select_all
-                                        ),
-                                        tint = selectionContentColor
-                                    )
-                                }
-                                IconButton(onClick = { showDeleteConfirm = true }) {
-                                    Icon(
-                                        Icons.Default.DeleteSweep,
-                                        contentDescription = stringResource(CoreUiR.string.delete),
-                                        tint = selectionContentColor
-                                    )
-                                }
-                            }
-                        },
-                        colors = colors,
-                        scrollBehavior = if (accentBarStyle == AccentBarStyle.MODERN) null else scrollBehavior
+                        onDelete = { showDeleteConfirm = true },
+                        scrollBehavior = scrollBehavior,
+                        solidWhenCollapsed = pinnedHeaderContent,
+                        showTitle = showTitle,
                     )
                 } else {
                     MainTopBar(
@@ -505,127 +373,28 @@ fun ContactListScreen(
                 .padding(bottom = paddingValues.calculateBottomPadding())
         ) {
             if (contacts.isEmpty() && !isLimitedMode) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 40.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.PersonAdd,
-                        contentDescription = null,
-                        modifier = Modifier.size(120.dp),
-                        tint = accentColor.copy(alpha = 0.6f)
-                    )
-
-                    Spacer(modifier = Modifier.height(24.dp))
-
-                    Text(
-                        text = stringResource(CoreUiR.string.contacts_empty),
-                        color = textColor.copy(alpha = 0.8f),
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Medium,
-                        textAlign = TextAlign.Center
-                    )
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Text(
-                        text = stringResource(R.string.contacts_empty_description),
-                        color = textColor.copy(alpha = 0.6f),
-                        fontSize = 16.sp,
-                        textAlign = TextAlign.Center,
-                        lineHeight = 20.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(40.dp))
-
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Card(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(100.dp),
-                            shape = RoundedCornerShape(16.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = accentColor.copy(alpha = 0.2f)
-                            ),
-                            onClick = onCreateContact
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(16.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Add,
-                                    contentDescription = null,
-                                    tint = accentColor,
-                                    modifier = Modifier.size(32.dp)
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(
-                                    text = stringResource(R.string.create_contact_cta),
-                                    color = textColor,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                        }
-
-                        Card(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(100.dp),
-                            shape = RoundedCornerShape(16.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = accentColor.copy(alpha = 0.2f)
-                            ),
-                            onClick = {
-                                restoreJsonLauncher.launch(arrayOf("application/json", *VCARD_OPEN_MIME_TYPES))
-                            }
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(16.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Restore,
-                                    contentDescription = null,
-                                    tint = accentColor,
-                                    modifier = Modifier.size(32.dp)
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(
-                                    text = stringResource(CoreUiR.string.extras_restore_contacts),
-                                    color = textColor,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                        }
-                    }
-                }
+                EmptyState(
+                    title = stringResource(CoreUiR.string.contacts_empty),
+                    modifier = Modifier.padding(top = paddingValues.calculateTopPadding()),
+                    icon = Icons.Default.PersonAdd,
+                    description = stringResource(R.string.contacts_empty_description),
+                    primaryAction = StateAction(
+                        label = stringResource(R.string.create_contact_cta),
+                        onClick = onCreateContact,
+                    ),
+                    secondaryAction = StateAction(
+                        label = stringResource(CoreUiR.string.extras_restore_contacts),
+                        onClick = {
+                            restoreJsonLauncher.launch(arrayOf("application/json", *VCARD_OPEN_MIME_TYPES))
+                        },
+                    ),
+                )
             } else {
                 if (filteredContacts.isEmpty() && !isLimitedMode) {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(
-                            text = stringResource(CoreUiR.string.no_contacts_found),
-                            color = textColor.copy(alpha = 0.7f),
-                            fontSize = 20.sp,
-                            fontStyle = FontStyle.Italic
-                        )
-                    }
+                    EmptyState(
+                        title = stringResource(CoreUiR.string.no_contacts_found),
+                        modifier = Modifier.padding(top = paddingValues.calculateTopPadding()),
+                    )
                 }
 
                 Box(modifier = Modifier.fillMaxSize()) {
@@ -842,7 +611,7 @@ fun ContactListScreen(
         if (importResult != null && !isImporting) {
             MessageDialog(
                 title = stringResource(CoreUiR.string.import_success),
-                message1 = pluralStringResource(
+                message = pluralStringResource(
                     CoreUiR.plurals.imported_count,
                     importResult ?: 0,
                     importResult ?: 0,

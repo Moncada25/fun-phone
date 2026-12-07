@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="password_generate_new">Generate password</string>
     <string name="passwords_search_open">Search passwords</string>
-    <string name="passwords_empty_icon">No saved passwords</string>
     <string name="password_item_icon_description">%1$s credential</string>
     <string name="password_copy_action">Copy password</string>
     <string name="password_copied">Password copied</string>

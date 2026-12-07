@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
@@ -30,10 +29,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Public
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -42,7 +39,6 @@ import androidx.compose.material3.Surface
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -82,10 +78,17 @@ import com.bookverse.contacts.data.notes.Note
 import com.bookverse.contacts.data.notes.ReminderData
 import com.bookverse.contacts.settings.Country
 import com.bookverse.contacts.settings.LocaleController
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.CountrySelectDialog
+import com.bookverse.contacts.ui.components.EmptyState
+import com.bookverse.contacts.ui.components.ErrorState
+import com.bookverse.contacts.ui.components.LoadingState
 import com.bookverse.contacts.ui.components.MessageDialog
 import com.bookverse.contacts.ui.components.SecondaryTopBar
+import com.bookverse.contacts.ui.components.StateAction
+import com.bookverse.contacts.ui.components.StateViewSize
 import com.bookverse.contacts.ui.viewmodel.HolidaysUiState
 import com.bookverse.contacts.ui.viewmodel.HolidaysViewModel
 import com.bookverse.contacts.utils.PermissionUtils
@@ -308,16 +311,22 @@ fun HolidaysScreen(
 
                 if (state.isLoadingHolidays) {
                     item(key = "holiday_loading") {
-                        LoadingCard(message = stringResource(R.string.holidays_loading))
+                        LoadingState(
+                            message = stringResource(R.string.holidays_loading),
+                            size = StateViewSize.Inline,
+                        )
                     }
                 }
 
                 state.holidaysError?.let { error ->
                     item(key = "holiday_error") {
-                        InlineErrorCard(
+                        ErrorState(
                             message = holidayErrorMessage(error),
-                            onRetry = viewModel::retryHolidays,
-                            accentColor = accentColor,
+                            retryAction = StateAction(
+                                label = stringResource(CoreUiR.string.qr_scanner_retry),
+                                onClick = viewModel::retryHolidays,
+                            ),
+                            size = StateViewSize.Inline,
                         )
                     }
                 }
@@ -398,8 +407,8 @@ fun HolidaysScreen(
     if (!state.isNetworkDisclosureAccepted) {
         MessageDialog(
             title = stringResource(R.string.holidays_network_disclosure_title),
-            message1 = stringResource(R.string.holidays_network_disclosure_message),
-            message2 = stringResource(R.string.holidays_network_disclosure_detail),
+            message = stringResource(R.string.holidays_network_disclosure_message) + "\n\n" +
+                stringResource(R.string.holidays_network_disclosure_detail),
             buttonText = stringResource(CoreUiR.string.action_continue),
             onButtonClick = viewModel::acceptNetworkDisclosure,
             secondaryButtonText = stringResource(R.string.action_not_now),
@@ -417,14 +426,13 @@ fun HolidaysScreen(
                 showCalendarRationale = false
                 calendarPermissionLauncher.launch(Manifest.permission.READ_CALENDAR)
             },
-            accentColor = accentColor,
         )
     }
 
     if (showCalendarSettings && requestedCalendarPermission) {
         MessageDialog(
             title = stringResource(R.string.holidays_calendar_permission_denied_title),
-            message1 = stringResource(R.string.holidays_calendar_permission_denied_message),
+            message = stringResource(R.string.holidays_calendar_permission_denied_message),
             buttonText = stringResource(CoreUiR.string.open_settings),
             onButtonClick = {
                 showCalendarSettings = false
@@ -445,7 +453,6 @@ fun HolidaysScreen(
             calendars = state.calendarSources,
             selectedIds = state.selectedCalendarIds,
             isLoading = state.isLoadingCalendarSources,
-            accentColor = accentColor,
             onApply = viewModel::applyCalendarSelection,
             onDismiss = { showCalendarSelector = false },
         )
@@ -657,27 +664,19 @@ private fun AgendaPanel(
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                 )
-                TextButton(
+                AppButton(
+                    text = if (state.selectedCalendarIds.isEmpty()) {
+                        stringResource(R.string.holidays_add_calendars)
+                    } else {
+                        stringResource(
+                            R.string.manage_calendars,
+                            state.selectedCalendarIds.size,
+                        )
+                    },
                     onClick = onManageCalendars,
-                    colors = ButtonDefaults.textButtonColors(contentColor = accentColor),
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.CalendarMonth,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = if (state.selectedCalendarIds.isEmpty()) {
-                            stringResource(R.string.holidays_add_calendars)
-                        } else {
-                            stringResource(
-                                R.string.manage_calendars,
-                                state.selectedCalendarIds.size,
-                            )
-                        },
-                    )
-                }
+                    variant = AppButtonVariant.Text,
+                    icon = Icons.Default.CalendarMonth,
+                )
             }
 
             Text(
@@ -703,33 +702,28 @@ private fun AgendaPanel(
             }
 
             if (state.isLoadingCalendarEvents) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                    Text(stringResource(R.string.holidays_loading_events))
-                }
+                LoadingState(
+                    message = stringResource(R.string.holidays_loading_events),
+                    size = StateViewSize.Inline,
+                )
             }
 
             if (state.calendarError) {
-                InlineErrorCard(
+                ErrorState(
                     message = stringResource(R.string.holidays_calendar_load_error),
-                    onRetry = onRetryCalendars,
-                    accentColor = accentColor,
+                    retryAction = StateAction(
+                        label = stringResource(CoreUiR.string.qr_scanner_retry),
+                        onClick = onRetryCalendars,
+                    ),
+                    size = StateViewSize.Inline,
                 )
             }
 
             if (sections.upcoming.isEmpty() && sections.past.isEmpty()) {
                 if (!state.isLoadingHolidays && !state.isLoadingCalendarEvents) {
-                    Text(
-                        text = stringResource(R.string.holidays_empty_agenda),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 32.dp),
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
+                    EmptyState(
+                        title = stringResource(R.string.holidays_empty_agenda),
+                        size = StateViewSize.Inline,
                     )
                 }
             } else {
@@ -737,20 +731,14 @@ private fun AgendaPanel(
                     PastAgendaToggle(
                         pastItemCount = sections.past.size,
                         expanded = showPastItems,
-                        accentColor = accentColor,
                         onToggle = { showPastItems = !showPastItems },
                     )
                 }
 
                 if (upcomingGrouped.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.holidays_no_upcoming_agenda),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 20.dp),
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
+                    EmptyState(
+                        title = stringResource(R.string.holidays_no_upcoming_agenda),
+                        size = StateViewSize.Inline,
                     )
                 }
 
@@ -982,57 +970,6 @@ private fun HolidayDetailSheet(
                         )
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun LoadingCard(message: String) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        shape = RoundedCornerShape(20.dp),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
-            Text(message)
-        }
-    }
-}
-
-@Composable
-private fun InlineErrorCard(
-    message: String,
-    onRetry: () -> Unit,
-    accentColor: Color,
-) {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer,
-        ),
-        shape = RoundedCornerShape(18.dp),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                text = message,
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onErrorContainer,
-            )
-            TextButton(onClick = onRetry) {
-                Text(stringResource(CoreUiR.string.qr_scanner_retry), color = accentColor)
             }
         }
     }

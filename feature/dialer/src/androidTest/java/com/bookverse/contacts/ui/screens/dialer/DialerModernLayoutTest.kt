@@ -154,8 +154,6 @@ class DialerModernLayoutTest {
                     suggestionEntries = emptyList(),
                     filteredContacts = emptyList(),
                     unknownTitle = "Unknown",
-                    accentColor = Color(0xFF2196F3),
-                    textColor = MaterialTheme.colorScheme.onBackground,
                     loadContactPhoto = { null },
                     onContactCall = {},
                     onAddContact = { addContactClicked.set(true) },

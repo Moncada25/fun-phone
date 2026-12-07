@@ -1,7 +1,6 @@
 package com.bookverse.contacts.ui.screens.expenses
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -14,11 +13,12 @@ import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.data.expenses.ExpenseCategory
 import com.bookverse.contacts.data.expenses.ExpenseType
 import com.bookverse.contacts.domain.expenses.ExpenseCurrency
-import com.bookverse.contacts.ui.components.SELECT_BOTTOM_SHEET_LIST_TAG
+import com.bookverse.contacts.feature.expenses.R as ExpensesR
+import com.bookverse.contacts.ui.components.rememberAppSnackbarState
+import com.bookverse.contacts.ui.screens.settings.SELECTION_SHEET_LIST_TAG
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import org.junit.Rule
 import org.junit.Test
-import com.bookverse.contacts.feature.expenses.R as ExpensesR
 
 class ExpenseCategoryBottomSheetTest {
     @get:Rule
@@ -40,12 +40,12 @@ class ExpenseCategoryBottomSheetTest {
                 AddTransactionScreen(
                     transaction = null,
                     categories = categories,
-                    accentColor = Color(0xFFFF8A00),
                     currency = ExpenseCurrency("USD", "$", "US Dollar", 2),
                     onSave = { _, _, _, _, _, _ -> },
                     onDelete = null,
                     onCancel = {},
                     appSettingsViewModel = appSettingsViewModel,
+                    snackbar = rememberAppSnackbarState(),
                 )
             }
         }
@@ -54,7 +54,7 @@ class ExpenseCategoryBottomSheetTest {
 
         composeRule.onNodeWithText(text(ExpensesR.string.expense_category_picker_title)).assertIsDisplayed()
         composeRule.onNodeWithContentDescription(dragHandleDescription()).assertIsDisplayed()
-        composeRule.onNodeWithTag(SELECT_BOTTOM_SHEET_LIST_TAG).performScrollToIndex(39)
+        composeRule.onNodeWithTag(SELECTION_SHEET_LIST_TAG).performScrollToIndex(39)
         composeRule.onNodeWithText("Category 39").performClick()
 
         composeRule.onNodeWithText("Category 39").assertIsDisplayed()

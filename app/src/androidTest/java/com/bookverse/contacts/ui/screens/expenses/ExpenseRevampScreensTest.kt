@@ -10,8 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -19,8 +19,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
@@ -37,20 +37,21 @@ import com.bookverse.contacts.data.expenses.ExpensesStore
 import com.bookverse.contacts.domain.expenses.BudgetState
 import com.bookverse.contacts.domain.expenses.BudgetStatus
 import com.bookverse.contacts.domain.expenses.ExpenseCurrency
+import com.bookverse.contacts.feature.expenses.R as ExpensesR
+import com.bookverse.contacts.ui.components.rememberAppSnackbarState
 import com.bookverse.contacts.ui.theme.AccentBarStyle
 import com.bookverse.contacts.ui.theme.ContactsAppTheme
 import com.bookverse.contacts.ui.theme.ThemeMode
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.ExpensesViewModel
-import java.time.LocalDate
-import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import com.bookverse.contacts.feature.expenses.R as ExpensesR
+import java.time.LocalDate
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 
 class ExpenseRevampScreensTest {
     @get:Rule
@@ -103,7 +104,6 @@ class ExpenseRevampScreensTest {
                         ),
                     ),
                     categories = listOf(CATEGORY),
-                    accentColor = ACCENT_COLOR,
                     currency = CURRENCY,
                     onSaveBudget = {},
                     onDeleteBudget = deletedBudget::set,
@@ -130,12 +130,12 @@ class ExpenseRevampScreensTest {
                 AddTransactionScreen(
                     transaction = TRANSACTION,
                     categories = listOf(CATEGORY),
-                    accentColor = ACCENT_COLOR,
                     currency = CURRENCY,
                     onSave = { _, _, _, _, _, _ -> },
                     onDelete = { deleted.set(true) },
                     onCancel = {},
                     appSettingsViewModel = appSettingsViewModel,
+                    snackbar = rememberAppSnackbarState(),
                 )
             }
         }
@@ -165,12 +165,12 @@ class ExpenseRevampScreensTest {
                         AddTransactionScreen(
                             transaction = TRANSACTION,
                             categories = listOf(CATEGORY),
-                            accentColor = ACCENT_COLOR,
                             currency = CURRENCY,
                             onSave = { _, _, _, _, _, _ -> },
                             onDelete = {},
                             onCancel = {},
                             appSettingsViewModel = appSettingsViewModel,
+                            snackbar = rememberAppSnackbarState(),
                         )
                     }
                 }
@@ -206,6 +206,34 @@ class ExpenseRevampScreensTest {
 
         composeRule.onNodeWithText(text(ExpensesR.string.expense_category_create)).performClick()
         composeRule.onNodeWithText(text(R.string.cancel)).assertIsDisplayed().performClick()
+        composeRule.onAllNodesWithText(text(ExpensesR.string.expense_category_create)).assertCountEquals(1)
+    }
+
+    @Test
+    fun categorySheetAsksBeforeDiscardingTypedName() {
+        composeRule.setContent {
+            MaterialTheme {
+                ExpenseCategoriesScreen(
+                    categories = listOf(CATEGORY),
+                    transactions = emptyList(),
+                    accentColor = ACCENT_COLOR,
+                    currency = CURRENCY,
+                    categoryUsage = emptyMap(),
+                    linkedCategoryId = null,
+                    onLinkedCategoryChange = {},
+                    onSaveCategory = {},
+                    onDeleteCategory = { _, _ -> },
+                    onEditTransaction = {},
+                    onDeleteTransaction = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText(text(ExpensesR.string.expense_category_create)).performClick()
+        composeRule.onNode(hasSetTextAction()).performTextInput("Travel")
+        composeRule.onNodeWithText(text(R.string.cancel)).performClick()
+        composeRule.onNodeWithText(text(R.string.form_discard_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(text(R.string.form_discard_action)).performClick()
         composeRule.onAllNodesWithText(text(ExpensesR.string.expense_category_create)).assertCountEquals(1)
     }
 

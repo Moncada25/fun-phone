@@ -1,12 +1,11 @@
 package com.bookverse.contacts.ui.screens.passwords
 
 import android.content.Context
-import android.content.res.Resources
 import android.net.Uri
 import android.provider.DocumentsContract
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,7 +15,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bookverse.contacts.domain.backup.BackupFormatException
@@ -25,11 +23,16 @@ import com.bookverse.contacts.domain.passwords.PasswordImportResult
 import com.bookverse.contacts.domain.passwords.PasswordVaultFile
 import com.bookverse.contacts.domain.passwords.PasswordVaultFileEmptyException
 import com.bookverse.contacts.feature.vault.R
+import com.bookverse.contacts.ui.components.SnackbarType
+import com.bookverse.contacts.ui.feedback.UiMessage
+import com.bookverse.contacts.ui.feedback.UiMessageChannel
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.PasswordsViewModel
 import com.bookverse.contacts.utils.PasswordJsonUtils
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
@@ -43,6 +46,7 @@ data class PasswordBackupActions(
     val importNeedsPassphrase: Boolean = false,
     val submitImportPassphrase: (CharArray) -> Unit = { it.fill('\u0000') },
     val cancelImport: () -> Unit = {},
+    val messages: Flow<UiMessage> = emptyFlow(),
 )
 
 private enum class TransferMode { IMPORT, EXPORT_PLAIN }
@@ -55,7 +59,6 @@ fun rememberPasswordBackupActions(
     passwords: PasswordsViewModel,
 ): PasswordBackupActions {
     val context = LocalContext.current
-    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val unlocked by settings.protectedSessionUnlocked.collectAsStateWithLifecycle(minActiveState = Lifecycle.State.CREATED)
     val enabled by settings.passwordManagerEnabled.collectAsStateWithLifecycle(minActiveState = Lifecycle.State.CREATED)
@@ -64,6 +67,16 @@ fun rememberPasswordBackupActions(
     var encryptedImportUri by rememberSaveable { mutableStateOf<String?>(null) }
     var encryptedExportUri by rememberSaveable { mutableStateOf<String?>(null) }
     var transferJob by remember { mutableStateOf<Job?>(null) }
+    val messageChannel = remember { UiMessageChannel() }
+    val messages = messageChannel.messages
+
+    fun notify(message: UiMessage) {
+        messageChannel.send(message)
+    }
+
+    fun notifyError(@StringRes messageRes: Int) {
+        notify(UiMessage(messageRes = messageRes, type = SnackbarType.Error))
+    }
 
     fun discardEncryptedExport() {
         encryptedExportUri?.let { deleteDocument(context, Uri.parse(it)) }
@@ -103,24 +116,25 @@ fun rememberPasswordBackupActions(
                 when (currentMode) {
                     TransferMode.IMPORT -> when (val content = PasswordJsonUtils.inspectBackup(context, uri)) {
                         PasswordVaultFile.Content.Encrypted -> encryptedImportUri = uri.toString()
-                        is PasswordVaultFile.Content.PlainJson -> showImportResult(
-                            context,
-                            resources,
+                        is PasswordVaultFile.Content.PlainJson -> importResultMessage(
                             PasswordJsonUtils.importPasswordsJson(context, content.json, passwords),
-                        )
+                        )?.let(::notify)
                     }
-                    TransferMode.EXPORT_PLAIN -> PasswordJsonUtils.exportPasswords(
-                        context,
-                        passwords.getAllForBackup(),
-                        passwords.getFoldersForBackup(),
-                        uri,
-                    )
+                    TransferMode.EXPORT_PLAIN -> {
+                        val saved = PasswordJsonUtils.exportPasswords(
+                            context,
+                            passwords.getAllForBackup(),
+                            passwords.getFoldersForBackup(),
+                            uri,
+                        )
+                        notify(exportResultMessage(saved))
+                    }
                 }
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
                 val isImport = currentMode == TransferMode.IMPORT
-                toast(context, resources.getString(if (isImport) R.string.passwords_json_import_error else R.string.passwords_json_saved_error))
+                notifyError(if (isImport) R.string.passwords_json_import_error else R.string.passwords_json_saved_error)
             }
         }
     }
@@ -148,10 +162,11 @@ fun rememberPasswordBackupActions(
                             uri,
                             passphrase,
                         )
+                        notify(exportResultMessage(saved))
                     } catch (error: CancellationException) {
                         throw error
                     } catch (_: Exception) {
-                        toast(context, resources.getString(R.string.passwords_json_saved_error))
+                        notifyError(R.string.passwords_json_saved_error)
                     } finally {
                         passphrase.fill('\u0000')
                         if (!saved) deleteDocument(context, uri)
@@ -171,7 +186,8 @@ fun rememberPasswordBackupActions(
                 transferJob = scope.launch {
                     try {
                         val json = PasswordJsonUtils.readEncryptedBackup(context, uri, passphrase)
-                        showImportResult(context, resources, PasswordJsonUtils.importPasswordsJson(context, json, passwords))
+                        importResultMessage(PasswordJsonUtils.importPasswordsJson(context, json, passwords))
+                            ?.let(::notify)
                     } catch (error: CancellationException) {
                         throw error
                     } catch (error: Exception) {
@@ -181,7 +197,7 @@ fun rememberPasswordBackupActions(
                             is BackupFormatException -> R.string.passwords_import_no_passwords
                             else -> R.string.passwords_json_import_error
                         }
-                        toast(context, resources.getString(message))
+                        notifyError(message)
                     } finally {
                         passphrase.fill('\u0000')
                     }
@@ -189,22 +205,31 @@ fun rememberPasswordBackupActions(
             }
         },
         cancelImport = { encryptedImportUri = null },
+        messages = messages,
     )
 }
 
-private fun showImportResult(context: Context, resources: Resources, result: PasswordImportResult) {
-    val message = when {
-        result.skipped > 0 -> resources.getString(R.string.passwords_json_import_summary, result.imported, result.skipped)
-        result.imported > 0 -> resources.getQuantityString(R.plurals.passwords_json_import_success, result.imported, result.imported)
-        else -> null
-    }
-    message?.let { toast(context, it) }
+private fun importResultMessage(result: PasswordImportResult?): UiMessage? = when {
+    result == null -> UiMessage(R.string.passwords_json_import_error, type = SnackbarType.Error)
+    result.skipped > 0 -> UiMessage(
+        R.string.passwords_json_import_summary,
+        args = listOf(result.imported, result.skipped),
+        type = if (result.imported > 0) SnackbarType.Success else SnackbarType.Info,
+    )
+    result.imported > 0 -> UiMessage.plural(
+        R.plurals.passwords_json_import_success,
+        quantity = result.imported,
+        type = SnackbarType.Success,
+    )
+    else -> null
+}
+
+private fun exportResultMessage(saved: Boolean): UiMessage = if (saved) {
+    UiMessage(R.string.passwords_json_saved_success, type = SnackbarType.Success)
+} else {
+    UiMessage(R.string.passwords_json_saved_error, type = SnackbarType.Error)
 }
 
 private fun deleteDocument(context: Context, uri: Uri) {
     runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) }
-}
-
-private fun toast(context: Context, message: String) {
-    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
 }

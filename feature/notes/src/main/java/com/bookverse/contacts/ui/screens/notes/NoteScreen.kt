@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
@@ -25,18 +24,16 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.feature.notes.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.ui.graphics.SolidColor
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.mohamedrejeb.richeditor.ui.BasicRichTextEditor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -72,11 +69,12 @@ import com.bookverse.contacts.data.notes.Note
 import com.bookverse.contacts.integration.NotesViewModelFactory
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.ColorPickerDialog
+import com.bookverse.contacts.ui.components.FormSheet
 import com.bookverse.contacts.ui.components.MessageDialog
 import com.bookverse.contacts.ui.components.OptionsDialog
 import com.bookverse.contacts.ui.components.OptionsDialogItem
 import com.bookverse.contacts.ui.components.SecondaryTopBar
-import com.bookverse.contacts.ui.components.SelectBottomSheet
+import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
 import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
 import com.bookverse.contacts.ui.components.TextField
@@ -100,10 +98,8 @@ fun NoteScreen(
     val editorState = if (note?.isLocked == true) remember { com.mohamedrejeb.richeditor.model.RichTextState() } else rememberRichTextState()
     val protectedDraft = if (note?.isLocked == true) com.bookverse.contacts.ui.auth.encryptedDraft("note-draft-${note.id}", appSettingsViewModel) else null
     val draftFields = protectedDraft?.fields?.collectAsStateWithLifecycle()?.value
-    if (protectedDraft != null) com.bookverse.contacts.ui.auth.ReportDraftFailure(protectedDraft)
     var restoredDraft by remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
-    val accentColor = MaterialTheme.colorScheme.primary
     val context = LocalContext.current
     val resources = LocalResources.current
     val notesViewModel: NotesViewModel = viewModel(
@@ -131,6 +127,7 @@ fun NoteScreen(
     var showMarkdownPreview by rememberSaveable { mutableStateOf(false) }
     var showMoreOptions by remember { mutableStateOf(false) }
     val snackbar = rememberAppSnackbarState()
+    if (protectedDraft != null) com.bookverse.contacts.ui.auth.ReportDraftFailure(protectedDraft, snackbar)
     val imagePicker = LocalNoteImagePicker.current ?: rememberNoteImagePicker()
     val imageRequestKey = rememberSaveable(note?.id) {
         "note-${note?.id ?: java.util.UUID.randomUUID()}"
@@ -343,47 +340,45 @@ fun NoteScreen(
                 )
             }
             if (showLinkDialog && isEditing) {
-                AlertDialog(
-                    onDismissRequest = { showLinkDialog = false },
-                    title = { Text(stringResource(R.string.dialog_link_title)) },
-                    text = {
-                        TextField(
-                            value = linkUrl,
-                            onValueChange = { linkUrl = it },
-                            label = stringResource(R.string.dialog_link_label),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                val initialLinkUrl = remember { linkUrl }
+                FormSheet(
+                    title = stringResource(R.string.dialog_link_title),
+                    onDismiss = { showLinkDialog = false },
+                    onConfirm = {
+                        if (linkUrl.isNotBlank()) {
+                            if (isLink) editorState.updateLink(url = linkUrl) else editorState.addLinkToSelection(
+                                url = linkUrl
+                            )
+                        }
+                        showLinkDialog = false
                     },
-                    confirmButton = {
-                        Button(
+                    confirmLabel = stringResource(CoreUiR.string.apply),
+                    hasUnsavedChanges = linkUrl != initialLinkUrl,
+                ) {
+                    TextField(
+                        value = linkUrl,
+                        onValueChange = { linkUrl = it },
+                        label = stringResource(R.string.dialog_link_label),
+                        modifier = Modifier.fillMaxWidth(),
+                        keyboardType = KeyboardType.Uri,
+                    )
+                    if (isLink) {
+                        AppButton(
+                            text = stringResource(R.string.dialog_link_remove),
                             onClick = {
-                                if (linkUrl.isNotBlank()) {
-                                    if (isLink) editorState.updateLink(url = linkUrl) else editorState.addLinkToSelection(
-                                        url = linkUrl
-                                    )
-                                }
+                                editorState.removeLink()
                                 showLinkDialog = false
                             },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = accentColor,
-                                contentColor = backgroundColor
-                            ),
-                            shape = RoundedCornerShape(999.dp)
-                        ) { Text(stringResource(CoreUiR.string.apply), color = textColor) }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = {
-                            if (isLink) editorState.removeLink(); showLinkDialog = false
-                        }) {
-                            Text(stringResource(R.string.dialog_link_remove), color = accentColor)
-                        }
+                            modifier = Modifier.fillMaxWidth(),
+                            variant = AppButtonVariant.Destructive,
+                        )
                     }
-                )
+                }
             }
             if (showValidationDialog) {
                 MessageDialog(
                     title = stringResource(R.string.reminder_validation_error_title),
-                    message1 = validationMessage,
+                    message = validationMessage,
                     buttonText = stringResource(CoreUiR.string.understood),
                     onButtonClick = { showValidationDialog = false },
                     onDismiss = { showValidationDialog = false },
@@ -520,12 +515,12 @@ fun NoteScreen(
         val folderOptions = listOf(FolderSelectionOption(null, stringResource(R.string.note_move_to_folder_none))) +
             noteFolders.map { FolderSelectionOption(it.id, it.name) }
         val selectedOption = folderOptions.firstOrNull { it.id == selectedFolderId } ?: folderOptions.first()
-        SelectBottomSheet(
+        SettingsSelectionSheet(
             onDismiss = { showFolderDialog = false },
             title = stringResource(R.string.note_folder_picker_title),
             options = folderOptions,
             selectedOption = selectedOption,
-            onSelect = { option -> selectedFolderId = option.id },
+            onSelected = { option -> selectedFolderId = option.id },
             optionKey = { it.id ?: -1L },
             optionLabel = { it.label },
         )

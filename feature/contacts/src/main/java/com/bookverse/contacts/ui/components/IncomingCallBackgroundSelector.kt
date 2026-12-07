@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.components
 
+import androidx.compose.material.icons.filled.CameraAlt
 import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -13,11 +14,6 @@ import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,7 +27,6 @@ import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import com.bookverse.contacts.feature.contacts.R
 import java.io.File
-import com.bookverse.contacts.core.ui.R as CoreUiR
 
 @Composable
 fun IncomingCallBackgroundSelector(
@@ -48,7 +43,6 @@ fun IncomingCallBackgroundSelector(
     temporaryFilePrefix: String = "incoming_call_background_",
 ) {
     val context = LocalContext.current
-    val accentColor = MaterialTheme.colorScheme.primary
     var tempCameraFile by remember { mutableStateOf<File?>(null) }
     var tempCameraUri by remember { mutableStateOf<Uri?>(null) }
     var showCameraPermissionDialog by remember { mutableStateOf(false) }
@@ -179,30 +173,14 @@ fun IncomingCallBackgroundSelector(
     }
 
     if (showCameraPermissionDialog) {
-        AlertDialog(
-            onDismissRequest = { showCameraPermissionDialog = false },
-            title = { Text(stringResource(CoreUiR.string.permission_required)) },
-            text = { Text(stringResource(cameraPermissionRes)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showCameraPermissionDialog = false
-                        cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-                    },
-                    colors = ButtonDefaults.textButtonColors(contentColor = accentColor),
-                ) {
-                    Text(stringResource(CoreUiR.string.grant_permission))
-                }
+        PermissionRationaleSheet(
+            message = stringResource(cameraPermissionRes),
+            icon = Icons.Default.CameraAlt,
+            onGrant = {
+                showCameraPermissionDialog = false
+                cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
             },
-            dismissButton = {
-                TextButton(
-                    onClick = { showCameraPermissionDialog = false },
-                    colors = ButtonDefaults.textButtonColors(contentColor = accentColor),
-                ) {
-                    Text(stringResource(CoreUiR.string.cancel))
-                }
-            },
-            containerColor = MaterialTheme.colorScheme.surface,
+            onDismiss = { showCameraPermissionDialog = false },
         )
     }
 }

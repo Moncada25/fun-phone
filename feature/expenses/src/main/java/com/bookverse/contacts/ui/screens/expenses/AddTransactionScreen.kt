@@ -1,8 +1,5 @@
 package com.bookverse.contacts.ui.screens.expenses
 
-import com.bookverse.contacts.ui.components.IconSegmentedRow
-import com.bookverse.contacts.ui.components.IconSegment
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,21 +9,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,24 +22,30 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.data.expenses.ExpenseCategory
 import com.bookverse.contacts.data.expenses.ExpenseTransaction
 import com.bookverse.contacts.data.expenses.ExpenseType
 import com.bookverse.contacts.domain.expenses.ExpenseCurrency
 import com.bookverse.contacts.feature.expenses.R
+import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
+import com.bookverse.contacts.ui.components.AppCard
+import com.bookverse.contacts.ui.components.AppCardDefaults
+import com.bookverse.contacts.ui.components.AppSnackbarState
 import com.bookverse.contacts.ui.components.ConfirmDialog
 import com.bookverse.contacts.ui.components.DatePickerDialog
-import com.bookverse.contacts.ui.components.SelectBottomSheet
+import com.bookverse.contacts.ui.components.IconSegment
+import com.bookverse.contacts.ui.components.IconSegmentedRow
 import com.bookverse.contacts.ui.components.SelectionButton
 import com.bookverse.contacts.ui.components.TextField
+import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.composables.icons.lucide.Coins
 import com.composables.icons.lucide.Lucide
@@ -62,20 +55,19 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import com.bookverse.contacts.core.ui.R as CoreUiR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddTransactionScreen(
     transaction: ExpenseTransaction?,
     categories: List<ExpenseCategory>,
-    accentColor: Color,
     currency: ExpenseCurrency,
     isFixedMode: Boolean = false,
     onSave: (ExpenseType, Double, ExpenseCategory, LocalDate, String?, Boolean) -> Unit,
     onDelete: (() -> Unit)?,
     onCancel: () -> Unit,
-    appSettingsViewModel: AppSettingsViewModel
+    appSettingsViewModel: AppSettingsViewModel,
+    snackbar: AppSnackbarState,
 ) {
     var type by remember(transaction) { mutableStateOf(transaction?.type ?: ExpenseType.EXPENSE) }
     val configuration = LocalConfiguration.current
@@ -103,6 +95,7 @@ fun AddTransactionScreen(
     val protectedDraft = if (sensitiveLock) com.bookverse.contacts.ui.auth.encryptedDraft("expense-draft-${transaction?.id}", appSettingsViewModel) else null
     com.bookverse.contacts.ui.auth.BindProtectedDraft(
         draft = protectedDraft,
+        snackbar = snackbar,
         snapshot = { mapOf("type" to type.name, "amount" to amountRaw, "note" to note, "date" to date.toString(), "category" to selectedCategory?.id.toString()) },
         restore = { fields ->
             type = ExpenseType.entries.firstOrNull { it.name == fields["type"] } ?: type
@@ -165,59 +158,31 @@ fun AddTransactionScreen(
                 } else {
                     stringResource(R.string.expense_edit_transaction_title)
                 }
-                ElevatedCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.elevatedCardColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                    ),
-                    shape = ExpenseCardShape,
-                ) {
+                AppCard(contentPadding = PaddingValues(20.dp)) {
                     Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(20.dp),
+                        modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Surface(
-                                modifier = Modifier.size(44.dp),
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                contentColor = MaterialTheme.colorScheme.onSurface,
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Lucide.Coins,
-                                        contentDescription = null,
-                                    )
-                                }
-                            }
-                            Text(
-                                text = title,
-                                modifier = Modifier.weight(1f),
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            if (isFixedMode) {
-                                RecurringTransactionBadge(accentColor = accentColor)
-                            }
-                        }
+                        ExpenseCardHeader(
+                            icon = Lucide.Coins,
+                            title = title,
+                            trailing = if (isFixedMode) {
+                                { RecurringTransactionBadge() }
+                            } else {
+                                null
+                            },
+                        )
                         if (isFixedMode) {
                             Surface(
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(20.dp),
+                                shape = AppCardDefaults.InnerShape,
                                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                                 contentColor = MaterialTheme.colorScheme.onSurface,
                             ) {
                                 Text(
                                     text = stringResource(R.string.expense_fixed_hint),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(16.dp),
                                 )
                             }
@@ -227,17 +192,9 @@ fun AddTransactionScreen(
             }
 
             item(key = "transaction_fields") {
-                ElevatedCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.elevatedCardColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                    ),
-                    shape = ExpenseCardShape,
-                ) {
+                AppCard(contentPadding = PaddingValues(20.dp)) {
                     Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(20.dp),
+                        modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         val entries = ExpenseType.entries
@@ -250,8 +207,8 @@ fun AddTransactionScreen(
                         if (filteredCategories.isEmpty()) {
                             Surface(
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(20.dp),
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
+                                shape = AppCardDefaults.InnerShape,
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 contentColor = MaterialTheme.colorScheme.onSurface,
                             ) {
                                 Text(
@@ -333,42 +290,28 @@ fun AddTransactionScreen(
                             modifier = Modifier.fillMaxWidth(),
                         )
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            OutlinedButton(
+                        AppActionRow {
+                            AppButton(
+                                text = stringResource(CoreUiR.string.cancel),
                                 onClick = onCancel,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .heightIn(min = 52.dp),
-                            ) {
-                                Text(text = stringResource(CoreUiR.string.cancel))
-                            }
-                            Button(
+                                modifier = Modifier.weight(1f),
+                                variant = AppButtonVariant.Text,
+                            )
+                            AppButton(
+                                text = stringResource(CoreUiR.string.save),
                                 onClick = ::handleSave,
                                 enabled = canSave,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .heightIn(min = 52.dp),
-                            ) {
-                                Text(text = stringResource(CoreUiR.string.save))
-                            }
+                                modifier = Modifier.weight(1f),
+                            )
                         }
 
                         if (showDeleteButton) {
-                            OutlinedButton(
+                            AppButton(
+                                text = stringResource(R.string.expense_delete_transaction),
                                 onClick = { showDeleteDialog = true },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = 52.dp),
-                                colors = ButtonDefaults.outlinedButtonColors(
-                                    contentColor = MaterialTheme.colorScheme.error,
-                                ),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
-                            ) {
-                                Text(text = stringResource(R.string.expense_delete_transaction))
-                            }
+                                modifier = Modifier.fillMaxWidth(),
+                                variant = AppButtonVariant.Destructive,
+                            )
                         }
                     }
                 }
@@ -377,12 +320,12 @@ fun AddTransactionScreen(
     }
 
     if (showCategoryDialog && filteredCategories.isNotEmpty()) {
-        SelectBottomSheet(
+        SettingsSelectionSheet(
             onDismiss = { showCategoryDialog = false },
             title = stringResource(R.string.expense_category_picker_title),
             options = filteredCategories,
             selectedOption = selectedCategory,
-            onSelect = { selectedCategory = it },
+            onSelected = { selectedCategory = it },
             optionKey = { category -> category.id },
             optionLabel = { it.localizedName() },
         )

@@ -87,7 +87,6 @@
     </plurals>
 
     <string name="selected_single">sélectionné</string>
-    <string name="selected_plural">sélectionnés</string>
     <string name="select_all">Tout sélectionner</string>
     <string name="deselect_all">Tout désélectionner</string>
 
@@ -233,6 +232,7 @@
     <string name="auth_pin_mismatch">Les PINs ne correspondent pas</string>
     <string name="auth_pin_invalid">PIN invalide</string>
     <string name="auth_required">Authentification requise</string>
+    <string name="auth_required_message">Cette section se verrouille quand vous quittez l’app. Déverrouillez-la pour continuer.</string>
     <string name="auth_failed_title">Échec de l\'authentification</string>
     <string name="auth_failed_message">Impossible de s\'authentifier. Réessayez.</string>
     <string name="action_create_short">Créer</string>
@@ -382,4 +382,14 @@
         <item quantity="many">Au moins %1$d de caractères</item>
         <item quantity="other">Au moins %1$d caractères</item>
     </plurals>
+    <string name="form_discard_title">Abandonner les modifications ?</string>
+    <string name="form_discard_message">Ce que vous avez saisi dans ce formulaire sera perdu.</string>
+    <string name="form_discard_action">Abandonner</string>
+    <string name="form_keep_editing">Continuer la saisie</string>
+    <plurals name="selection_count">
+        <item quantity="one">%1$d sélectionné</item>
+        <item quantity="many">%1$d sélectionnés</item>
+        <item quantity="other">%1$d sélectionnés</item>
+    </plurals>
+    <string name="tag_name_exists">Une étiquette portant ce nom existe déjà</string>
 </resources>

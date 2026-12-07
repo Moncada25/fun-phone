@@ -4,17 +4,12 @@ import com.bookverse.contacts.data.model.ToolsPreset
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.feature.tools.R
@@ -30,7 +25,6 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
@@ -42,10 +36,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.data.model.ToolItem
+import com.bookverse.contacts.ui.components.AppCard
+import com.bookverse.contacts.ui.components.AppCardVariant
+import com.bookverse.contacts.ui.components.AppCardDefaults
 import com.bookverse.contacts.ui.components.GroupItem
+import com.bookverse.contacts.ui.components.SwitchListRow
 import com.bookverse.contacts.ui.components.SecondaryTopBar
 import com.bookverse.contacts.ui.components.SettingSwitch
 import com.bookverse.contacts.ui.components.rememberAppBarScrollBehavior
@@ -120,39 +117,18 @@ fun ToolsReorderScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
-                    ),
+                AppCard(
+                    variant = AppCardVariant.Tonal,
+                    contentPadding = PaddingValues(0.dp),
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 14.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(CoreUiR.string.tools_menu_visible_title),
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            Text(
-                                text = stringResource(CoreUiR.string.tools_menu_visible_description),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
-                        SettingSwitch(
-                            checked = !toolsOrder.toolsMenuHidden,
-                            onCheckedChange = { checked ->
-                                appSettingsViewModel.setToolsMenuHidden(context, !checked)
-                            },
-                        )
-                    }
+                    SwitchListRow(
+                        title = stringResource(CoreUiR.string.tools_menu_visible_title),
+                        checked = !toolsOrder.toolsMenuHidden,
+                        onCheckedChange = { checked ->
+                            appSettingsViewModel.setToolsMenuHidden(context, !checked)
+                        },
+                        supportingText = stringResource(CoreUiR.string.tools_menu_visible_description),
+                    )
                 }
             }
 
@@ -205,6 +181,7 @@ fun ToolsReorderScreen(
                                 scaleX = 1.02f
                                 scaleY = 1.02f
                                 shadowElevation = shadow
+                                shape = AppCardDefaults.InnerShape
                             } else {
                                 translationX = 0f
                                 translationY = 0f

@@ -7,23 +7,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.RestoreFromTrash
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,7 +37,6 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -51,6 +45,7 @@ import com.bookverse.contacts.domain.contacts.ContactRecycleBinPolicy
 import com.bookverse.contacts.feature.contacts.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
+import com.bookverse.contacts.ui.components.AppCard
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.ConfirmDialog
 import com.bookverse.contacts.ui.components.ContactAvatarText
@@ -62,6 +57,7 @@ import com.bookverse.contacts.ui.components.rememberDestinationListState
 import com.bookverse.contacts.ui.viewmodel.ContactRecycleBinEvent
 import com.bookverse.contacts.ui.viewmodel.ContactRecycleBinViewModel
 import com.bookverse.contacts.utils.contactAvatarLabel
+import com.bookverse.contacts.ui.components.EmptyState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -72,7 +68,6 @@ fun ContactRecycleBinScreen(
 ) {
     val deletedContacts by recycleBinViewModel.deletedContacts.collectAsStateWithLifecycle()
     val isWorking by recycleBinViewModel.isWorking.collectAsStateWithLifecycle()
-    val accentColor = MaterialTheme.colorScheme.primary
     val resources = LocalResources.current
     val snackbar = rememberAppSnackbarState()
     var contactToRestore by remember { mutableStateOf<DeletedContact?>(null) }
@@ -154,35 +149,15 @@ fun ContactRecycleBinScreen(
                 .padding(padding),
         ) {
             if (deletedContacts.isEmpty()) {
-                Column(
-                    modifier = Modifier.fillMaxSize().padding(horizontal = 40.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Icon(
-                        Icons.Default.Delete,
-                        contentDescription = null,
-                        modifier = Modifier.size(120.dp),
-                        tint = accentColor.copy(alpha = 0.6f),
-                    )
-                    Spacer(Modifier.height(24.dp))
-                    Text(
-                        stringResource(CoreUiR.string.recycle_bin_empty),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Medium,
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    Text(
-                        pluralStringResource(
-                            R.plurals.contact_recycle_bin_empty_description,
-                            ContactRecycleBinPolicy.RETENTION_DAYS,
-                            ContactRecycleBinPolicy.RETENTION_DAYS,
-                        ),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        textAlign = TextAlign.Center,
-                    )
-                }
+                EmptyState(
+                    title = stringResource(CoreUiR.string.recycle_bin_empty),
+                    icon = Icons.Default.Delete,
+                    description = pluralStringResource(
+                        R.plurals.contact_recycle_bin_empty_description,
+                        ContactRecycleBinPolicy.RETENTION_DAYS,
+                        ContactRecycleBinPolicy.RETENTION_DAYS,
+                    ),
+                )
             } else {
                 LazyColumn(
                     state = rememberDestinationListState(),
@@ -215,7 +190,6 @@ fun ContactRecycleBinScreen(
             },
             title = stringResource(CoreUiR.string.restore),
             message = stringResource(CoreUiR.string.restore_confirm, entry.displayLabel()),
-            toastMessage = null,
             confirmButtonLabel = stringResource(CoreUiR.string.restore),
             isDestructive = false,
         )
@@ -229,7 +203,6 @@ fun ContactRecycleBinScreen(
             },
             title = stringResource(CoreUiR.string.delete_permanently),
             message = stringResource(CoreUiR.string.delete_permanently_confirm, entry.displayLabel()),
-            toastMessage = null,
         )
     }
     if (showEmptyConfirmation) {
@@ -241,7 +214,6 @@ fun ContactRecycleBinScreen(
             },
             title = stringResource(CoreUiR.string.empty_recycle_bin),
             message = stringResource(CoreUiR.string.empty_recycle_bin_confirm),
-            toastMessage = null,
         )
     }
 }
@@ -260,13 +232,9 @@ private fun DeletedContactCard(
     val accentColor = MaterialTheme.colorScheme.primary
     val label = entry.displayLabel()
     val phoneNumber = entry.contact.phones.firstOrNull()?.number
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-    ) {
+    AppCard(contentPadding = PaddingValues(12.dp)) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {

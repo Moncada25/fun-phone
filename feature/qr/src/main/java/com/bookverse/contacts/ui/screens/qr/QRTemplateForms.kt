@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,7 +14,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -24,7 +21,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.feature.qr.R
-import com.bookverse.contacts.ui.components.SettingSwitch
+import com.bookverse.contacts.ui.components.AppFilterChip
+import com.bookverse.contacts.ui.components.SwitchListRow
 import com.bookverse.contacts.ui.components.TextField
 import com.bookverse.contacts.utils.QrTemplates
 import com.bookverse.contacts.utils.WifiSecurity
@@ -62,19 +60,15 @@ internal fun QrTemplateSelector(
     onSelect: (QrTemplate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val accentColor = MaterialTheme.colorScheme.primary
     Row(
         modifier = modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         QrTemplate.entries.forEach { template ->
-            FilterChip(
+            AppFilterChip(
                 selected = template == selected,
                 onClick = { onSelect(template) },
-                label = { Text(stringResource(template.labelRes)) },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = accentColor.copy(alpha = 0.2f),
-                ),
+                label = stringResource(template.labelRes),
             )
         }
     }
@@ -127,7 +121,6 @@ internal fun QrTemplateForm(
 
 @Composable
 private fun WifiForm(state: QrTemplateState, onChanged: () -> Unit) {
-    val accentColor = MaterialTheme.colorScheme.primary
     val passwordInvalid = state.wifiPassword.isNotEmpty() &&
         !QrTemplates.isWifiPasswordValid(state.wifiSecurity, state.wifiPassword)
     TextField(
@@ -147,22 +140,15 @@ private fun WifiForm(state: QrTemplateState, onChanged: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         WifiSecurity.entries.forEach { security ->
-            FilterChip(
+            AppFilterChip(
                 selected = security == state.wifiSecurity,
                 onClick = { state.wifiSecurity = security; onChanged() },
-                label = {
-                    Text(
-                        stringResource(
-                            when (security) {
-                                WifiSecurity.WPA -> R.string.qr_wifi_security_wpa
-                                WifiSecurity.WEP -> R.string.qr_wifi_security_wep
-                                WifiSecurity.OPEN -> R.string.qr_wifi_security_open
-                            },
-                        ),
-                    )
-                },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = accentColor.copy(alpha = 0.2f),
+                label = stringResource(
+                    when (security) {
+                        WifiSecurity.WPA -> R.string.qr_wifi_security_wpa
+                        WifiSecurity.WEP -> R.string.qr_wifi_security_wep
+                        WifiSecurity.OPEN -> R.string.qr_wifi_security_open
+                    },
                 ),
             )
         }
@@ -189,17 +175,11 @@ private fun WifiForm(state: QrTemplateState, onChanged: () -> Unit) {
             )
         }
     }
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(stringResource(R.string.qr_wifi_hidden), color = MaterialTheme.colorScheme.onBackground)
-        SettingSwitch(
-            checked = state.wifiHidden,
-            onCheckedChange = { state.wifiHidden = it; onChanged() },
-        )
-    }
+    SwitchListRow(
+        title = stringResource(R.string.qr_wifi_hidden),
+        checked = state.wifiHidden,
+        onCheckedChange = { state.wifiHidden = it; onChanged() },
+    )
     Text(
         stringResource(R.string.qr_wifi_history_note),
         style = MaterialTheme.typography.bodySmall,

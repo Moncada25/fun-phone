@@ -307,7 +307,6 @@ private fun <T : Comparable<T>> PeriodNavigatorRow(
             ) {
                 TodayChip(
                     label = todayLabel,
-                    accentColor = accentColor,
                     onClick = { onToday?.invoke() },
                 )
             }
@@ -325,7 +324,6 @@ private fun <T : Comparable<T>> PeriodNavigatorRow(
 @Composable
 private fun TodayChip(
     label: String,
-    accentColor: Color,
     onClick: () -> Unit,
 ) {
     val click = rememberHapticClick(onClick, HapticFeedbackType.Confirm)
@@ -335,8 +333,9 @@ private fun TodayChip(
             .padding(top = 6.dp)
             .height(32.dp),
         shape = CircleShape,
-        color = accentColor.copy(alpha = 0.14f),
-        contentColor = accentColor,
+        color = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(
             modifier = Modifier.padding(PaddingValues(horizontal = 12.dp)),

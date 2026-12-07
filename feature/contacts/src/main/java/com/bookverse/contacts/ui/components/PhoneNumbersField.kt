@@ -6,13 +6,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddIcCall
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -20,7 +17,6 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.runtime.Composable
@@ -159,20 +155,16 @@ fun PhoneNumbersField(
                     onExpandedChange = { expanded = !expanded },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    OutlinedTextField(
+                    TextField(
                         value = phoneTypes.find { it.first == phoneState.phone.type }?.second
                             ?: "",
                         onValueChange = {},
+                        label = null,
                         readOnly = true,
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                         modifier = Modifier
                             .menuAnchor(MenuAnchorType.PrimaryNotEditable)
                             .fillMaxWidth(),
-                        colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(
-                            focusedBorderColor = MaterialTheme.colorScheme.primary,
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                        ),
-                        shape = RoundedCornerShape(12.dp)
                     )
                     ExposedDropdownMenu(
                         expanded = expanded,
@@ -209,24 +201,18 @@ fun PhoneNumbersField(
         if (phoneStates.size < 5) {
             Spacer(modifier = Modifier.height(4.dp))
 
-            TextButton(
+            AppButton(
+                text = stringResource(R.string.add_phone_number),
                 onClick = {
                     phoneStates = phoneStates + PhoneFieldState(
                         ContactPhone("", PhoneEntity.Type.MOBILE, countrySelected?.code),
-                        countrySelected
+                        countrySelected,
                     )
                     updatePhones()
                 },
-                contentPadding = ButtonDefaults.TextButtonWithIconContentPadding,
-            ) {
-                Icon(
-                    imageVector = Icons.Default.AddIcCall,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(R.string.add_phone_number))
-            }
+                variant = AppButtonVariant.Text,
+                icon = Icons.Default.AddIcCall,
+            )
         }
     }
 }

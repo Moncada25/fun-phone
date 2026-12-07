@@ -13,13 +13,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +38,7 @@ import androidx.core.graphics.toColorInt
 import com.bookverse.contacts.data.model.ContactTag
 import com.bookverse.contacts.data.notes.NoteTag
 import com.bookverse.contacts.feature.notes.R
+import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.ConfirmDialog
 import com.bookverse.contacts.ui.components.TagFormDialog
@@ -122,7 +120,6 @@ internal fun NoteTagsManagerSheet(
     var showCreate by remember { mutableStateOf(false) }
     var tagToEdit by remember { mutableStateOf<NoteTag?>(null) }
     var tagToDelete by remember { mutableStateOf<NoteTag?>(null) }
-    val accentColor = MaterialTheme.colorScheme.primary
 
     ButtonSheetScaffold(
         title = stringResource(CoreUiR.string.tag_manager_title),
@@ -187,22 +184,19 @@ internal fun NoteTagsManagerSheet(
             }
         }
         Spacer(Modifier.size(12.dp))
-        Button(
+        AppButton(
+            text = stringResource(CoreUiR.string.create_tag),
             onClick = { showCreate = true },
             modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-            shape = RoundedCornerShape(999.dp),
-        ) {
-            Icon(imageVector = Icons.Default.Add, contentDescription = null)
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(CoreUiR.string.create_tag))
-        }
+            icon = Icons.Default.Add,
+        )
     }
 
     if (showCreate) {
         TagFormDialog(
             tag = null,
             appSettingsViewModel = appSettingsViewModel,
+            existingNames = tags.map { it.name },
             onDismiss = { showCreate = false },
             onSave = { name, colorHex ->
                 onCreate(name, colorHex) { created ->
@@ -216,6 +210,7 @@ internal fun NoteTagsManagerSheet(
         TagFormDialog(
             tag = editing.asSharedTag(),
             appSettingsViewModel = appSettingsViewModel,
+            existingNames = tags.map { it.name },
             onDismiss = { tagToEdit = null },
             onSave = { name, colorHex ->
                 onUpdate(editing.copy(name = name, colorHex = colorHex)) { updated ->
@@ -234,7 +229,6 @@ internal fun NoteTagsManagerSheet(
             },
             title = stringResource(CoreUiR.string.delete_tag),
             message = stringResource(R.string.note_tag_delete_confirmation, deleting.name),
-            toastMessage = null,
         )
     }
 }

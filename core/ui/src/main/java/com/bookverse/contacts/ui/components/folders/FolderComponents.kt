@@ -1,35 +1,31 @@
 package com.bookverse.contacts.ui.components.folders
 
+import com.bookverse.contacts.ui.components.AppCard
+import com.bookverse.contacts.ui.components.EmptyState
+import com.bookverse.contacts.ui.components.StateAction
+import com.bookverse.contacts.ui.components.ColorChoiceRow
+import com.bookverse.contacts.ui.components.FormSheet
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.contentColorFor
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.PaddingValues
@@ -58,11 +54,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.core.graphics.toColorInt
 import com.bookverse.contacts.ui.components.ColorPickerDialog
 import com.bookverse.contacts.ui.components.TextField
@@ -198,14 +191,10 @@ fun FolderCard(
     isDragging: Boolean = false,
 ) {
     val folderColor = parseFolderColor(folder.colorHex, accentColor)
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .graphicsLayer { alpha = if (isDragging) 0.95f else 1f },
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    AppCard(
+        modifier = modifier.graphicsLayer { alpha = if (isDragging) 0.95f else 1f },
     ) {
-        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+        Column(Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier.size(48.dp).clip(CircleShape)
@@ -258,43 +247,28 @@ fun FolderEmptyState(
     title: String,
     description: String,
     primaryActionLabel: String,
-    accentColor: Color,
     onPrimaryAction: () -> Unit,
     secondaryActionLabel: String? = null,
     onSecondaryAction: (() -> Unit)? = null,
     hint: String? = null,
     primaryActionEnabled: Boolean = true,
 ) {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(90.dp), tint = accentColor.copy(alpha = 0.6f))
-        Spacer(Modifier.height(20.dp))
-        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(8.dp))
-        Text(description, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface)
-        Spacer(Modifier.height(24.dp))
-        Button(
+    EmptyState(
+        title = title,
+        icon = icon,
+        description = description,
+        primaryAction = StateAction(
+            label = primaryActionLabel,
             onClick = onPrimaryAction,
             enabled = primaryActionEnabled,
-            shape = RoundedCornerShape(18.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-        ) {
-            Text(primaryActionLabel, color = contentColorFor(accentColor), fontWeight = FontWeight.Bold)
-        }
-        if (secondaryActionLabel != null && onSecondaryAction != null) {
-            Spacer(Modifier.height(12.dp))
-            TextButton(onClick = onSecondaryAction) {
-                Text(secondaryActionLabel, color = accentColor, fontWeight = FontWeight.SemiBold)
-            }
-        }
-        hint?.let {
-            Spacer(Modifier.height(12.dp))
-            Text(it, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface)
-        }
-    }
+        ),
+        secondaryAction = if (secondaryActionLabel != null && onSecondaryAction != null) {
+            StateAction(label = secondaryActionLabel, onClick = onSecondaryAction)
+        } else {
+            null
+        },
+        hint = hint,
+    )
 }
 
 @Composable
@@ -320,70 +294,48 @@ fun FolderFormDialog(
     var showColorPicker by remember { mutableStateOf(false) }
     val selectedColor = remember(colorHex, accentColor) { parseFolderColor(colorHex, accentColor) }
 
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(0.9f).padding(16.dp),
-            shape = RoundedCornerShape(24.dp),
-            color = MaterialTheme.colorScheme.surface,
-        ) {
-            Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                TextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = nameLabel,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                TextField(
-                    value = description,
-                    onValueChange = { description = it },
-                    label = descriptionLabel,
-                    singleLine = false,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Column {
-                    Text(colorLabel, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-                    Spacer(Modifier.height(6.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-                            .clickable { showColorPicker = true }.padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(selectedColor))
-                        Column(Modifier.weight(1f)) {
-                            Text(selectedColor.toFolderColorHex(), fontWeight = FontWeight.SemiBold)
-                            Text(editLabel, style = MaterialTheme.typography.labelMedium, color = accentColor)
-                        }
-                    }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Button(
-                        onClick = onDismiss,
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surface),
-                        shape = RoundedCornerShape(18.dp),
-                    ) { Text(cancelLabel, color = MaterialTheme.colorScheme.onSurface) }
-                    Button(
-                        onClick = {
-                            onSave(
-                                FolderDraft(
-                                    id = folder?.id ?: 0,
-                                    name = name.trim(),
-                                    description = description.trim().takeIf { it.isNotBlank() },
-                                    colorHex = colorHex.ifBlank { accentColor.toFolderColorHex() },
-                                    createdAt = folder?.createdAt ?: System.currentTimeMillis(),
-                                ),
-                            )
-                        },
-                        modifier = Modifier.weight(1f),
-                        enabled = name.isNotBlank(),
-                        colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-                        shape = RoundedCornerShape(18.dp),
-                    ) { Text(saveLabel, color = contentColorFor(accentColor), fontWeight = FontWeight.Bold) }
-                }
-            }
-        }
+    val initialColorHex = remember(folder?.id) { folder?.colorHex ?: accentColor.toFolderColorHex() }
+    FormSheet(
+        title = title,
+        onDismiss = onDismiss,
+        onConfirm = {
+            onSave(
+                FolderDraft(
+                    id = folder?.id ?: 0,
+                    name = name.trim(),
+                    description = description.trim().takeIf { it.isNotBlank() },
+                    colorHex = colorHex.ifBlank { accentColor.toFolderColorHex() },
+                    createdAt = folder?.createdAt ?: System.currentTimeMillis(),
+                ),
+            )
+        },
+        confirmLabel = saveLabel,
+        dismissLabel = cancelLabel,
+        confirmEnabled = name.isNotBlank(),
+        hasUnsavedChanges = name != folder?.name.orEmpty() ||
+            description != folder?.description.orEmpty() ||
+            colorHex != initialColorHex,
+    ) {
+        TextField(
+            value = name,
+            onValueChange = { name = it },
+            label = nameLabel,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        TextField(
+            value = description,
+            onValueChange = { description = it },
+            label = descriptionLabel,
+            singleLine = false,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        ColorChoiceRow(
+            label = colorLabel,
+            color = selectedColor,
+            valueText = selectedColor.toFolderColorHex(),
+            actionLabel = editLabel,
+            onClick = { showColorPicker = true },
+        )
     }
     if (showColorPicker) {
         ColorPickerDialog(

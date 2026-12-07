@@ -1,7 +1,6 @@
 package com.bookverse.contacts.ui.screens.expenses
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,19 +9,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -51,8 +43,11 @@ import com.bookverse.contacts.domain.expenses.MonthlyTotals
 import com.bookverse.contacts.domain.expenses.formatAsCurrency
 import com.bookverse.contacts.feature.expenses.R
 import com.bookverse.contacts.settings.LocaleController
+import com.bookverse.contacts.ui.components.AppCard
+import com.bookverse.contacts.ui.components.AppCardDefaults
 import com.bookverse.contacts.ui.components.ConfirmDialog
-import com.bookverse.contacts.ui.components.CountBadge
+import com.bookverse.contacts.ui.components.SectionHeader
+import com.bookverse.contacts.ui.components.SectionHeaderStyle
 import com.composables.icons.lucide.Coins
 import com.composables.icons.lucide.Lucide
 import java.time.YearMonth
@@ -164,11 +159,11 @@ fun ExpenseHomeScreen(
         }
         item(key = "expense_transactions_header") {
             Column {
-                TransactionsHeader(
-                    count = transactions.size,
-                    accentColor = accentColor
+                SectionHeader(
+                    text = stringResource(R.string.expense_recent_transactions_title),
+                    style = SectionHeaderStyle.Title,
+                    trailing = { ExpenseCountBadge(count = transactions.size) },
                 )
-                Spacer(Modifier.height(10.dp))
             }
         }
         if (transactions.isEmpty()) {
@@ -216,100 +211,75 @@ internal fun ExpenseTotalsCard(
     totals: MonthlyTotals,
     accentColor: Color,
     currency: ExpenseCurrency,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val balanceColor = if (totals.balance >= 0) {
         accentColor
     } else {
         MaterialTheme.colorScheme.error
     }
-    val accentContentColor = contentColorFor(accentColor)
 
-    ElevatedCard(
-        modifier = modifier.fillMaxWidth(),
-        shape = ExpenseCardShape,
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        )
+    AppCard(
+        modifier = modifier,
+        contentPadding = PaddingValues(20.dp),
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Surface(
-                    modifier = Modifier.size(44.dp),
-                    shape = CircleShape,
-                    color = accentColor,
-                    contentColor = accentContentColor
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(imageVector = Lucide.Coins, contentDescription = null)
-                    }
-                }
-                Text(
-                    text = stringResource(R.string.expense_home_summary_title, currency.code),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f)
-                )
-            }
+            ExpenseCardHeader(
+                icon = Lucide.Coins,
+                title = stringResource(R.string.expense_home_summary_title, currency.code),
+            )
 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(22.dp),
-                color = accentColor.copy(alpha = 0.1f),
-                contentColor = MaterialTheme.colorScheme.onSurface
+                shape = AppCardDefaults.InnerShape,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface,
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
                         text = stringResource(R.string.expense_summary_balance),
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
                         text = totals.balance.formatAsCurrency(
                             currency,
-                            LocaleController.effectiveLocale(LocalContext.current)
+                            LocaleController.effectiveLocale(LocalContext.current),
                         ),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
                         color = balanceColor,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
                     )
                 }
             }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 SummaryStat(
                     title = stringResource(R.string.expense_summary_income),
                     amount = totals.income,
                     currency = currency,
                     amountColor = accentColor,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
                 )
                 SummaryStat(
                     title = stringResource(R.string.expense_summary_expense),
                     amount = totals.expenses,
                     currency = currency,
                     amountColor = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
                 )
             }
         }
@@ -322,25 +292,25 @@ private fun SummaryStat(
     amount: Double,
     currency: ExpenseCurrency,
     amountColor: Color,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val locale = LocaleController.effectiveLocale(LocalContext.current)
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(20.dp),
-        color = amountColor.copy(alpha = 0.1f),
-        contentColor = MaterialTheme.colorScheme.onSurface
+        shape = AppCardDefaults.InnerShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = amount.formatAsCurrency(currency, locale),
@@ -348,7 +318,7 @@ private fun SummaryStat(
                 fontWeight = FontWeight.Bold,
                 color = amountColor,
                 maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -360,60 +330,19 @@ internal fun ExpenseDistributionCard(
     accentColor: Color,
     currency: ExpenseCurrency,
     transactions: List<ExpenseTransaction>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-    ElevatedCard(
-        modifier = modifier.fillMaxWidth(),
-        shape = ExpenseCardShape,
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+    AppCard(modifier = modifier) {
+        SectionHeader(
+            text = stringResource(R.string.expense_distribution_title),
+            style = SectionHeaderStyle.Title,
         )
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.expense_distribution_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            ExpensePieChart(
-                shares = shares,
-                accentColor = accentColor,
-                currency = currency,
-                transactions = transactions,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-    }
-}
-
-@Composable
-private fun TransactionsHeader(
-    count: Int,
-    accentColor: Color
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Text(
-            text = stringResource(R.string.expense_recent_transactions_title),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.weight(1f)
-        )
-        CountBadge(
-            count = count,
-            accent = accentColor.copy(alpha = 0.16f),
-            content = accentColor,
-            isMinimal = true
+        ExpensePieChart(
+            shares = shares,
+            accentColor = accentColor,
+            currency = currency,
+            transactions = transactions,
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }

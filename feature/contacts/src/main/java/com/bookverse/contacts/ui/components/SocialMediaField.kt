@@ -84,7 +84,6 @@ fun SocialMediaField(
                     stringResource(CoreUiR.string.unknown),
                 )
             ),
-            toastMessage = null,
         )
     }
 }

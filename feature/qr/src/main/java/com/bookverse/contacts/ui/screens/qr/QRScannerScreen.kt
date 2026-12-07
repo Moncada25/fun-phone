@@ -1,12 +1,12 @@
 package com.bookverse.contacts.ui.screens.qr
 
+import androidx.compose.material.icons.filled.CameraAlt
 import android.Manifest
 import android.annotation.SuppressLint
 import android.graphics.BitmapFactory
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.Camera
@@ -27,22 +27,20 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FlashOff
 import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.Image
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -57,7 +55,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -72,8 +69,16 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.model.ContactAccount
 import com.bookverse.contacts.data.model.ContactPhone
+import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppSnackbarHost
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.PermissionRationaleSheet
+import com.bookverse.contacts.ui.components.AppButtonVariant
+import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.LoaderDialog
 import com.bookverse.contacts.ui.components.SecondaryTopBar
+import com.bookverse.contacts.ui.components.SnackbarType
+import com.bookverse.contacts.ui.components.rememberAppSnackbarState
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.QRHistoryViewModel
 import com.bookverse.contacts.data.qr.QRType
@@ -100,7 +105,6 @@ fun QRScannerScreen(
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
-    val accentColor = MaterialTheme.colorScheme.primary
     val backgroundColor = MaterialTheme.colorScheme.background
     val textColor = MaterialTheme.colorScheme.onBackground
     val accountToSaveContact by appSettingsViewModel.defaultContactAccount.collectAsStateWithLifecycle()
@@ -115,6 +119,7 @@ fun QRScannerScreen(
     var isTorchEnabled by remember { mutableStateOf(false) }
     var historySaved by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
+    val snackbar = rememberAppSnackbarState()
     val imagePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri ->
@@ -123,11 +128,7 @@ fun QRScannerScreen(
             val galleryScanner = runCatching { createQrCodeDecoder() }.getOrNull()
             if (galleryScanner == null) {
                 scanningEnabled = true
-                Toast.makeText(
-                    context,
-                    resources.getString(R.string.qr_error_scanning),
-                    Toast.LENGTH_SHORT
-                ).show()
+                snackbar.show(resources.getString(R.string.qr_error_scanning), SnackbarType.Error)
                 return@let
             }
             try {
@@ -207,11 +208,7 @@ fun QRScannerScreen(
                                     }
                                 } catch (_: Exception) {
                                     scanningEnabled = true
-                                    Toast.makeText(
-                                        context,
-                                        resources.getString(R.string.contact_qr_error),
-                                        Toast.LENGTH_SHORT
-                                    ).show()
+                                    snackbar.show(resources.getString(R.string.contact_qr_error), SnackbarType.Error)
                                 }
                             } else {
                                 scannedContent = rawValue
@@ -220,31 +217,19 @@ fun QRScannerScreen(
                             }
                         } else {
                             scanningEnabled = true
-                            Toast.makeText(
-                                context,
-                                resources.getString(R.string.qr_error_scanning),
-                                Toast.LENGTH_SHORT
-                            ).show()
+                            snackbar.show(resources.getString(R.string.qr_error_scanning), SnackbarType.Error)
                         }
                     },
                     onFailure = {
                         galleryScanner.close()
                         scanningEnabled = true
-                        Toast.makeText(
-                            context,
-                            resources.getString(R.string.qr_error_scanning),
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        snackbar.show(resources.getString(R.string.qr_error_scanning), SnackbarType.Error)
                     },
                 )
             } catch (_: Exception) {
                 galleryScanner.close()
                 scanningEnabled = true
-                Toast.makeText(
-                    context,
-                    resources.getString(R.string.qr_error_scanning),
-                    Toast.LENGTH_SHORT
-                ).show()
+                snackbar.show(resources.getString(R.string.qr_error_scanning), SnackbarType.Error)
             }
         }
     }
@@ -282,7 +267,8 @@ fun QRScannerScreen(
                     )
                 },
             )
-        }
+        },
+        snackbarHost = { AppSnackbarHost(snackbar.hostState) },
     ) { paddingValues ->
         Box(
             modifier = Modifier
@@ -357,11 +343,7 @@ fun QRScannerScreen(
                                 } catch (_: Exception) {
                                     scanningEnabled = true
                                     DiagnosticLog.error(DiagnosticEvent.QR_CONTACT_PARSE_FAILED)
-                                    Toast.makeText(
-                                        context,
-                                        resources.getString(R.string.contact_qr_error),
-                                        Toast.LENGTH_SHORT
-                                    ).show()
+                                    snackbar.show(resources.getString(R.string.contact_qr_error), SnackbarType.Error)
                                 }
                             } else {
                                 scanningEnabled = false
@@ -375,7 +357,6 @@ fun QRScannerScreen(
                         },
                         isTorchEnabled = isTorchEnabled,
                         isScanningEnabled = scanningEnabled,
-                        accentColor = accentColor,
                     )
                 } else {
                     Column(
@@ -392,40 +373,22 @@ fun QRScannerScreen(
                             textAlign = TextAlign.Center
                         )
                         Spacer(modifier = Modifier.height(16.dp))
-                        Button(
+                        AppButton(
+                            text = stringResource(CoreUiR.string.grant_permission),
                             onClick = { cameraPermissionLauncher.launch(Manifest.permission.CAMERA) },
-                            shape = RoundedCornerShape(999.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = accentColor,
-                                contentColor = accentColor
-                            ),
-                        ) {
-                            Text(
-                                text = stringResource(CoreUiR.string.grant_permission),
-                                color = textColor
-                            )
-                        }
+                        )
                     }
                 }
             }
             if (showPermissionDialog) {
-                AlertDialog(
-                    onDismissRequest = { showPermissionDialog = false },
-                    title = { Text(stringResource(CoreUiR.string.permission_required)) },
-                    text = { Text(stringResource(CoreUiR.string.qr_scanner_permission_message)) },
-                    confirmButton = {
-                        TextButton(onClick = {
-                            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-                            showPermissionDialog = false
-                        }) {
-                            Text(stringResource(CoreUiR.string.grant_permission))
-                        }
+                PermissionRationaleSheet(
+                    message = stringResource(CoreUiR.string.qr_scanner_permission_message),
+                    icon = Icons.Default.CameraAlt,
+                    onGrant = {
+                        showPermissionDialog = false
+                        cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
                     },
-                    dismissButton = {
-                        TextButton(onClick = { showPermissionDialog = false }) {
-                            Text(stringResource(CoreUiR.string.cancel))
-                        }
-                    }
+                    onDismiss = { showPermissionDialog = false },
                 )
             }
             if (scannedContent != null) {
@@ -439,7 +402,6 @@ fun QRScannerScreen(
                         historySaved = false
                         scanningEnabled = true
                     },
-                    accentColor = accentColor,
                     onSaveToHistory = {
                         if (!historySaved) {
                             qrHistoryViewModel.addQRHistory(
@@ -468,7 +430,6 @@ fun QRCodeScanner(
     onQrCodeScanned: (String, Boolean) -> Unit,
     isTorchEnabled: Boolean,
     isScanningEnabled: Boolean,
-    accentColor: Color
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -549,19 +510,10 @@ fun QRCodeScanner(
                     textAlign = TextAlign.Center
                 )
                 Spacer(modifier = Modifier.height(24.dp))
-                Button(
+                AppButton(
+                    text = stringResource(CoreUiR.string.qr_scanner_retry),
                     onClick = { scannerRetryKey++ },
-                    shape = RoundedCornerShape(999.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = accentColor,
-                        contentColor = accentColor
-                    ),
-                ) {
-                    Text(
-                        text = stringResource(CoreUiR.string.qr_scanner_retry),
-                        color = textColor
-                    )
-                }
+                )
             }
         }
         return
@@ -652,83 +604,70 @@ fun QRContentDialog(
     content: String,
     contentType: QRContentType,
     onDismiss: () -> Unit,
-    accentColor: Color,
     onSaveToHistory: () -> Unit = {}
 ) {
     val context = LocalContext.current
-    AlertDialog(
-        onDismissRequest = {
+    val copyAndDismiss = {
+        onSaveToHistory()
+        ClipboardUtils.copyToClipboard(context, content)
+        onDismiss()
+    }
+    ButtonSheetScaffold(
+        title = stringResource(
+            if (contentType.isOpenable) {
+                R.string.qr_content_link
+            } else {
+                R.string.qr_content_text
+            }
+        ),
+        onDismiss = {
             onSaveToHistory()
             onDismiss()
         },
-        title = {
-            Text(
-                text = stringResource(
-                    if (contentType.isOpenable) {
-                        R.string.qr_content_link
-                    } else {
-                        R.string.qr_content_text
-                    }
-                ),
-                color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Bold
-            )
-        },
-        text = {
-            Text(
-                text = content,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        },
-        confirmButton = {
+    ) {
+        Text(
+            text = content,
+            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
+        )
+        Spacer(modifier = Modifier.height(20.dp))
+        AppActionRow {
             if (contentType.isOpenable) {
-                TextButton(
+                AppButton(
+                    text = stringResource(R.string.qr_copy_text),
+                    onClick = copyAndDismiss,
+                    modifier = Modifier.weight(1f),
+                    variant = AppButtonVariant.Text,
+                )
+                AppButton(
+                    text = stringResource(R.string.qr_open_link),
                     onClick = {
                         onSaveToHistory()
                         UrlUtils.openUrl(context, content)
                         onDismiss()
-                    }
-                ) {
-                    Text(
-                        text = stringResource(R.string.qr_open_link),
-                        color = accentColor
-                    )
-                }
+                    },
+                    modifier = Modifier.weight(1f),
+                )
             } else {
-                TextButton(
+                AppButton(
+                    text = stringResource(CoreUiR.string.close),
                     onClick = {
                         onSaveToHistory()
-                        ClipboardUtils.copyToClipboard(context, content)
                         onDismiss()
-                    }
-                ) {
-                    Text(text = stringResource(R.string.qr_copy_text), color = accentColor)
-                }
+                    },
+                    modifier = Modifier.weight(1f),
+                    variant = AppButtonVariant.Text,
+                )
+                AppButton(
+                    text = stringResource(R.string.qr_copy_text),
+                    onClick = copyAndDismiss,
+                    modifier = Modifier.weight(1f),
+                )
             }
-        },
-        dismissButton = {
-            if (contentType.isOpenable) {
-                TextButton(
-                    onClick = {
-                        onSaveToHistory()
-                        ClipboardUtils.copyToClipboard(context, content)
-                        onDismiss()
-                    }
-                ) {
-                    Text(text = stringResource(R.string.qr_copy_text), color = accentColor)
-                }
-            } else {
-                TextButton(onClick = {
-                    onSaveToHistory()
-                    onDismiss()
-                }) {
-                    Text(text = stringResource(CoreUiR.string.close), color = accentColor)
-                }
-            }
-        },
-        shape = RoundedCornerShape(28.dp),
-        containerColor = MaterialTheme.colorScheme.surface,
-        textContentColor = MaterialTheme.colorScheme.onSurface,
-        tonalElevation = 6.dp,
-    )
+        }
+    }
 }

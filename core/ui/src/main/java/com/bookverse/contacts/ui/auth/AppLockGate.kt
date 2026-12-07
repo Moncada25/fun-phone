@@ -11,10 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,6 +45,8 @@ import com.bookverse.contacts.security.AppLockPolicy
 import com.bookverse.contacts.security.AppLockSession
 import com.bookverse.contacts.security.AppLockSettings
 import com.bookverse.contacts.security.AppLockSurface
+import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppButtonVariant
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.map
 
@@ -201,13 +201,17 @@ fun AppLockGate(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
-                    Button(onClick = { manualAttempt++ }, enabled = !promptInFlight) {
-                        Text(stringResource(R.string.app_lock_unlock_action))
-                    }
+                    AppButton(
+                        text = stringResource(R.string.app_lock_unlock_action),
+                        onClick = { manualAttempt++ },
+                        enabled = !promptInFlight,
+                    )
                     if (callActive) {
-                        OutlinedButton(onClick = onReturnToCall) {
-                            Text(stringResource(R.string.app_lock_return_to_call))
-                        }
+                        AppButton(
+                            text = stringResource(R.string.app_lock_return_to_call),
+                            onClick = onReturnToCall,
+                            variant = AppButtonVariant.Secondary,
+                        )
                     }
                 }
             }

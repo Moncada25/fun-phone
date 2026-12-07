@@ -106,7 +106,6 @@
 
     <!-- ContactsScreen strings -->
     <string name="selected_single">seleccionado</string>
-    <string name="selected_plural">seleccionados</string>
     <string name="select_all">Seleccionar todos</string>
     <string name="deselect_all">Deseleccionar todos</string>
 
@@ -281,6 +280,7 @@
     <string name="auth_pin_mismatch">Los PIN no coinciden</string>
     <string name="auth_pin_invalid">PIN incorrecto</string>
     <string name="auth_required">Autenticación requerida</string>
+    <string name="auth_required_message">Esta sección se bloquea al salir de la app. Desbloquéala para continuar.</string>
     <string name="auth_failed_title">Autenticación fallida</string>
     <string name="auth_failed_message">No se pudo autenticar. Inténtalo de nuevo.</string>
 
@@ -431,4 +431,14 @@
         <item quantity="many">Al menos %1$d de caracteres</item>
         <item quantity="other">Al menos %1$d caracteres</item>
     </plurals>
+    <string name="form_discard_title">¿Descartar los cambios?</string>
+    <string name="form_discard_message">Se perderá lo que escribiste en este formulario.</string>
+    <string name="form_discard_action">Descartar</string>
+    <string name="form_keep_editing">Seguir editando</string>
+    <plurals name="selection_count">
+        <item quantity="one">%1$d seleccionado</item>
+        <item quantity="many">%1$d seleccionados</item>
+        <item quantity="other">%1$d seleccionados</item>
+    </plurals>
+    <string name="tag_name_exists">Ya existe una etiqueta con ese nombre</string>
 </resources>

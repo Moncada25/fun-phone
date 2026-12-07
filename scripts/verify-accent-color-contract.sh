@@ -98,12 +98,16 @@ grep -Fq 'TopBarSearchField(' "$settings_screen" || {
   echo "SettingsScreen must use the shared top bar search field."
   exit 1
 }
-settings_components=$(ui_file screens/settings/SettingsComponents.kt)
-grep -Fq 'color = MaterialTheme.colorScheme.primaryContainer' "$settings_components" || {
+list_components=$(ui_file components/ListComponents.kt)
+grep -A4 'fun ListRowValue(' "$list_components" >/dev/null || {
+  echo "Settings current-value badges must use the shared ListRowValue."
+  exit 1
+}
+grep -A10 'fun ListRowValue(' "$list_components" | grep -Fq 'color = MaterialTheme.colorScheme.primaryContainer' || {
   echo "Settings current-value badges must retain the soft accent container."
   exit 1
 }
-grep -Fq 'contentColor = MaterialTheme.colorScheme.onPrimaryContainer' "$settings_components" || {
+grep -A10 'fun ListRowValue(' "$list_components" | grep -Fq 'contentColor = MaterialTheme.colorScheme.onPrimaryContainer' || {
   echo "Settings current-value badges must retain contrast-aware accent content."
   exit 1
 }

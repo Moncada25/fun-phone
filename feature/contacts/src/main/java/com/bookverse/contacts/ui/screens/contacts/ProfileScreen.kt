@@ -5,7 +5,6 @@ import com.bookverse.contacts.feature.contacts.R
 import com.bookverse.contacts.utils.PhoneActionLauncher
 import com.bookverse.contacts.ui.theme.SecondaryTextAlpha
 import android.graphics.Bitmap
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -36,7 +35,6 @@ import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
@@ -88,6 +86,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.painterResource
 import androidx.compose.material.icons.outlined.WorkOutline
 import androidx.compose.material.icons.outlined.Public
+import com.bookverse.contacts.ui.components.LoadingState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -101,7 +100,6 @@ fun ProfileScreen(
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
-    val accentColor = MaterialTheme.colorScheme.primary
     val backgroundColor = MaterialTheme.colorScheme.background
     val textColor = MaterialTheme.colorScheme.onBackground
     val secondaryTextColor = textColor.copy(alpha = SecondaryTextAlpha)
@@ -161,21 +159,19 @@ fun ProfileScreen(
                     qrBitmap = bitmap
                     showQrDialog = true
                 } else {
-                    Toast.makeText(
-                        context,
-                        resources.getString(CoreUiR.string.qr_error_generating),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    snackbar.show(
+                        message = resources.getString(CoreUiR.string.qr_error_generating),
+                        type = SnackbarType.Error,
+                    )
                 }
             }
         } catch (_: Exception) {
             withContext(Dispatchers.Main) {
                 showQrLoader = false
-                Toast.makeText(
-                    context,
-                    resources.getString(CoreUiR.string.qr_error_generating),
-                    Toast.LENGTH_SHORT
-                ).show()
+                snackbar.show(
+                    message = resources.getString(CoreUiR.string.qr_error_generating),
+                    type = SnackbarType.Error,
+                )
             }
         }
     }
@@ -189,12 +185,7 @@ fun ProfileScreen(
     }
 
     if (profileContact == null) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            CircularProgressIndicator(color = accentColor)
-        }
+        LoadingState()
         return
     }
 
@@ -465,7 +456,6 @@ fun ProfileScreen(
                     onDismiss = { showDeleteDialog = false },
                     title = stringResource(CoreUiR.string.delete),
                     message = stringResource(R.string.delete_profile_confirm),
-                    toastMessage = stringResource(R.string.profile_deleted),
                 )
             }
 
