@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
@@ -42,7 +42,7 @@ enum class AppButtonVariant {
 }
 
 object AppButtonDefaults {
-    val Shape: Shape = RoundedCornerShape(16.dp)
+    val Shape: Shape = CircleShape
     val MinHeight: Dp = 52.dp
     val IconSize: Dp = 20.dp
     val IconSpacing: Dp = 8.dp

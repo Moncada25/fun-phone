@@ -199,7 +199,7 @@ sea realmente común.
 | Barra de selección | `SelectionTopBar` | conteo en plural anunciado, Cerrar, seleccionar todo y acciones de lote |
 | Acciones de barra | `ActionPillScope` y top-bar pills | targets accesibles y contraste sobre acento/superficie |
 | Navegación principal | `MainTabNavigationBar` | cuatro destinos, selección visible y labels localizados |
-| Acciones | `AppButton` (`Primary`, `Secondary`, `Text`, `Destructive`, `Danger`) y `AppActionRow` | forma de 16 dp, altura mínima de 52 dp, cancelar a la izquierda y confirmar a la derecha |
+| Acciones | `AppButton` (`Primary`, `Secondary`, `Text`, `Destructive`, `Danger`) y `AppActionRow` | forma de píldora, altura mínima de 52 dp, cancelar a la izquierda y confirmar a la derecha |
 | Campos | `TextField` y `AppTextFieldDefaults` | label persistente, error y ayuda en `supportingText`, selección `primaryContainer` |
 | Feedback breve | `AppSnackbarHost`, `AppSnackbarState` y `UiMessage`/`UiMessageEffect` | mensaje accionable, no bloqueante y sin datos sensibles; los ViewModels envían recursos, no texto |
 | Permisos | `PermissionBanner` / `PermissionRationaleSheet` | propósito, consecuencia y ruta de recuperación |

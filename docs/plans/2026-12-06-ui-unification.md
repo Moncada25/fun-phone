@@ -25,8 +25,9 @@ Bugs de contraste encontrados: Confirmar de `PinInputDialog` y Aplicar de `Brush
 
 ## Decisiones
 
-- **Estilo objetivo = sheets de Ajustes**: botones de 16 dp y 52 dp, no píldora. Es lo que pidió
-  el usuario aunque la píldora sea hoy la forma explícita más usada.
+- **Estilo objetivo = sheets de Ajustes**: botones de 52 dp con `titleSmall` y jerarquía
+  neutral-first. La forma empezó en 16 dp y el 2026-12-07 pasó a píldora (`CircleShape`): con
+  16 dp los botones se confundían con filas, tarjetas internas y campos, que usan 12–16 dp.
 - **Componentes en `:core:designsystem` sin strings**; los que necesitan strings (Cancelar,
   avisos de permiso) en `:core:ui`. Sigue AGENTS.md §4.
 - **Migrar por familia, no por módulo**: cada fase crea o amplía un componente y migra todos sus
