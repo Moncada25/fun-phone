@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.test.platform.app.InstrumentationRegistry
 import com.bookverse.contacts.core.ui.R
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -149,7 +150,7 @@ class OptionsDialogTest {
     }
 
     @Test
-    fun labelOptionsDismissLikeItemOptionsAndReportTheSelectedIndex() {
+    fun labelOptionsReportTheSelectedIndexAndLeaveDismissalToTheCaller() {
         val selected = AtomicInteger(-1)
         val dismissed = AtomicBoolean(false)
         composeRule.setContent {
@@ -173,6 +174,6 @@ class OptionsDialogTest {
             .performClick()
 
         assertEquals(1, selected.get())
-        assertTrue(dismissed.get())
+        assertFalse(dismissed.get())
     }
 }

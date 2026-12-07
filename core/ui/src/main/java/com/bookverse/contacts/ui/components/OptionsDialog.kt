@@ -54,6 +54,7 @@ fun OptionsDialog(
             )
         },
         onDismiss = onDismiss,
+        dismissOnOptionClick = false,
     )
 }
 
@@ -74,6 +75,21 @@ fun OptionsDialog(
     options: List<OptionsDialogItem>,
     onDismiss: () -> Unit,
 ) {
+    OptionsDialog(
+        title = title,
+        options = options,
+        onDismiss = onDismiss,
+        dismissOnOptionClick = true,
+    )
+}
+
+@Composable
+private fun OptionsDialog(
+    title: String,
+    options: List<OptionsDialogItem>,
+    onDismiss: () -> Unit,
+    dismissOnOptionClick: Boolean,
+) {
     ButtonSheetScaffold(
         title = title,
         onDismiss = onDismiss,
@@ -90,7 +106,7 @@ fun OptionsDialog(
             ) { _, option ->
                 OptionRow(
                     option = option,
-                    onDismiss = onDismiss,
+                    onDismiss = if (dismissOnOptionClick) onDismiss else ({}),
                 )
             }
         }
