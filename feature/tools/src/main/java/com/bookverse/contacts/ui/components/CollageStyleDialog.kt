@@ -46,7 +46,6 @@ fun CollageStyleDialog(
         onDismiss = onDismiss,
         onConfirm = { onLayoutSelected(selected) },
         confirmLabel = stringResource(CoreUiR.string.confirm),
-        hasUnsavedChanges = selected != DEFAULT_COLLAGE_LAYOUT,
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),

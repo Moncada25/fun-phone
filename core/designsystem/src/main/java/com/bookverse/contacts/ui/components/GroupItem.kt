@@ -1,5 +1,8 @@
 package com.bookverse.contacts.ui.components
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -14,13 +17,18 @@ fun GroupItem(
     onLongClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
-    ListRow(
-        title = title,
-        modifier = modifier,
-        supportingText = description,
-        leadingIcon = icon,
-        trailing = trailing,
-        onClick = onClick,
-        onLongClick = onLongClick,
-    )
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = AppCardDefaults.InnerShape,
+        color = MaterialTheme.colorScheme.surface,
+    ) {
+        ListRow(
+            title = title,
+            supportingText = description,
+            leadingIcon = icon,
+            trailing = trailing,
+            onClick = onClick,
+            onLongClick = onLongClick,
+        )
+    }
 }

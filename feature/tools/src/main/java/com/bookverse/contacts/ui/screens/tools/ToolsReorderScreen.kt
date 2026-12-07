@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.data.model.ToolItem
 import com.bookverse.contacts.ui.components.AppCard
 import com.bookverse.contacts.ui.components.AppCardVariant
+import com.bookverse.contacts.ui.components.AppCardDefaults
 import com.bookverse.contacts.ui.components.GroupItem
 import com.bookverse.contacts.ui.components.SwitchListRow
 import com.bookverse.contacts.ui.components.SecondaryTopBar
@@ -180,6 +181,7 @@ fun ToolsReorderScreen(
                                 scaleX = 1.02f
                                 scaleY = 1.02f
                                 shadowElevation = shadow
+                                shape = AppCardDefaults.InnerShape
                             } else {
                                 translationX = 0f
                                 translationY = 0f

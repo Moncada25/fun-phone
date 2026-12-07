@@ -107,7 +107,7 @@ class ToolsPresetSelectorTest {
     }
 
     @Test
-    fun selectedAndUnselectedPresetTextUseOnSurface() {
+    fun selectedAndUnselectedPresetTextUseNeutralRoles() {
         val colors = lightColorScheme(onSurface = Color.Black, onPrimaryContainer = Color.Blue)
         composeRule.runOnUiThread {
             ComposeTestContent.show {
@@ -121,16 +121,16 @@ class ToolsPresetSelectorTest {
         }
 
         listOf(
-            ToolsR.string.tools_preset_essential_phone,
-            ToolsR.string.tools_preset_essential_phone_description,
-            ToolsR.string.tools_preset_everything,
-            ToolsR.string.tools_preset_everything_description,
-        ).forEach { label ->
+            ToolsR.string.tools_preset_essential_phone to colors.onSurface,
+            ToolsR.string.tools_preset_essential_phone_description to colors.onSurfaceVariant,
+            ToolsR.string.tools_preset_everything to colors.onSurface,
+            ToolsR.string.tools_preset_everything_description to colors.onSurfaceVariant,
+        ).forEach { (label, expectedColor) ->
             val layouts = mutableListOf<TextLayoutResult>()
             composeRule
                 .onNodeWithText(composeRule.activity.getString(label), useUnmergedTree = true)
                 .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
-            assertEquals(colors.onSurface, layouts.single().layoutInput.style.color)
+            assertEquals(expectedColor, layouts.single().layoutInput.style.color)
         }
     }
 
