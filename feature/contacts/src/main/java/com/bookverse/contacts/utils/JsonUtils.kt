@@ -23,12 +23,7 @@ import java.util.UUID
 object JsonUtils {
     private val gson = GsonBuilder().registerTypeAdapter(Uri::class.java, UriAdapter()).create()
 
-    @Suppress("UNUSED_PARAMETER")
-    private suspend fun buildContactsJson(
-        contacts: List<Contact>,
-        profileId: String,
-        includePhotos: Boolean
-    ): String = withContext(Dispatchers.IO) {
+    private suspend fun buildContactsJson(contacts: List<Contact>): String = withContext(Dispatchers.IO) {
         val contactsToExport = mutableListOf<Map<String, Any?>>()
         for (contact in contacts) {
             val contactMap = mutableMapOf<String, Any?>()
@@ -39,9 +34,6 @@ object JsonUtils {
             contactMap["company"] = contact.company
             contactMap["isFavorite"] = contact.isFavorite
             contactMap["socialMedia"] = contact.socialMedia
-            // JSON and QR exports are portable text files. A content:// URI only works inside the
-            // originating device, so photos are shared separately through Android Sharesheet.
-            contactMap["remotePhotoUri"] = null
             contactsToExport.add(contactMap)
         }
         gson.toJson(contactsToExport)
@@ -51,11 +43,9 @@ object JsonUtils {
         context: Context,
         contacts: List<Contact>,
         shareJsonLauncher: ActivityResultLauncher<Intent>,
-        profileId: String,
-        includePhotos: Boolean
     ) {
         val jsonFile = withContext(Dispatchers.IO) {
-            val jsonString = buildContactsJson(contacts, profileId, includePhotos)
+            val jsonString = buildContactsJson(contacts)
             File(context.cacheDir, "contacts_${UUID.randomUUID()}.json").also { file ->
                 FileOutputStream(file).use { it.write(jsonString.toByteArray()) }
             }
@@ -113,11 +103,9 @@ object JsonUtils {
         context: Context,
         contacts: List<Contact>,
         uri: Uri,
-        profileId: String,
-        includePhotos: Boolean
     ): Boolean = withContext(Dispatchers.IO) {
         try {
-            val jsonString = buildContactsJson(contacts, profileId, includePhotos)
+            val jsonString = buildContactsJson(contacts)
             val stream = context.contentResolver.openOutputStream(uri) ?: return@withContext false
             stream.use { it.write(jsonString.toByteArray()) }
             true

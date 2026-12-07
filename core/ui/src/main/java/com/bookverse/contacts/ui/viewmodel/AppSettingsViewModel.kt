@@ -133,7 +133,6 @@ class AppSettingsViewModel(
     private val transitionTypeKey = stringPreferencesKey("transition_type")
     private val themeKey = stringPreferencesKey("theme_mode")
     private val darkModeStyleKey = stringPreferencesKey("dark_mode_style")
-    private val profileIdKey = stringPreferencesKey("profile_id")
     private val accentColorKey = stringPreferencesKey("accent_color")
     private val accentColorNameKey = stringPreferencesKey("accent_color_name")
     private val fontTypeKey = stringPreferencesKey("font_type")
@@ -188,8 +187,6 @@ class AppSettingsViewModel(
 
     private val _darkModeStyle = MutableStateFlow(DarkModeStyle.AMOLED)
     val darkModeStyle: StateFlow<DarkModeStyle> = _darkModeStyle.asStateFlow()
-
-    private val _profileId = MutableStateFlow<String?>(null)
 
     private val _transitionType = MutableStateFlow(TransitionType.SLIDE)
     val transitionType: StateFlow<TransitionType> = _transitionType.asStateFlow()
@@ -468,20 +465,6 @@ class AppSettingsViewModel(
             }
             _transitionType.value = type
         }
-    }
-
-    suspend fun getOrCreateProfileId(context: Context): String {
-        val dataStore = settingsStore.dataStore(context)
-        val prefs = dataStore.data.first()
-        val existingId = prefs[profileIdKey]
-        if (existingId != null) {
-            _profileId.value = existingId
-            return existingId
-        }
-        val newId = java.util.UUID.randomUUID().toString()
-        dataStore.edit { it[profileIdKey] = newId }
-        _profileId.value = newId
-        return newId
     }
 
     fun saveSettings(context: Context) {
@@ -855,7 +838,6 @@ class AppSettingsViewModel(
             _answerWithVolumeUpEnabled.value = prefs[answerWithVolumeUpKey] ?: false
             _declineWithVolumeDownEnabled.value = prefs[declineWithVolumeDownKey] ?: false
             _showProfileInFavorites.value = prefs[showProfileInFavoritesKey] ?: false
-            _profileId.value = prefs[profileIdKey]
 
             val speedDialData = prefs[speedDialKey] ?: ""
             _speedDialContacts.value = if (speedDialData.isNotEmpty()) {

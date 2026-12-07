@@ -8,7 +8,6 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Bitmap
-import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -182,7 +181,6 @@ fun SettingsScreen(
     var showSpeedDialDialog by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
     val contacts by contactsViewModel.contacts.collectAsStateWithLifecycle()
-    var showUploading by remember { mutableStateOf(false) }
     val accounts by contactsViewModel.accounts.collectAsStateWithLifecycle()
     val isImporting by contactsViewModel.isImporting.collectAsStateWithLifecycle()
     val importResult by contactsViewModel.importResult.collectAsStateWithLifecycle()
@@ -222,9 +220,6 @@ fun SettingsScreen(
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         callSettingsViewModel.refreshDeviceState()
     }
-    var showJsonPhotoChoiceForSave by remember { mutableStateOf(false) }
-    var showJsonPhotoChoiceForShare by remember { mutableStateOf(false) }
-    var pendingSaveUri by remember { mutableStateOf<Uri?>(null) }
     val defaultAccount by appSettingsViewModel.defaultContactAccount.collectAsStateWithLifecycle()
     var showDefaultAccountDialog by remember { mutableStateOf(false) }
     var showBlockedNumbersDialog by remember { mutableStateOf(false) }
@@ -308,13 +303,19 @@ fun SettingsScreen(
     val saveJsonLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
             if (uri != null) {
-                pendingSaveUri = uri; showJsonPhotoChoiceForSave = true
+                coroutineScope.launch {
+                    val saved = JsonUtils.saveContactsAsJson(context, contacts, uri)
+                    snackbar.show(
+                        message = resources.getString(
+                            if (saved) ContactsR.string.json_saved_success else ContactsR.string.json_saved_error,
+                        ),
+                        type = if (saved) SnackbarType.Success else SnackbarType.Error,
+                    )
+                }
             }
         }
     val shareJsonLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            showUploading = false
-        }
+        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
     val restoreJsonLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) {
@@ -383,7 +384,9 @@ fun SettingsScreen(
         }
 
     fun requestShareJson() {
-        showJsonPhotoChoiceForShare = true
+        coroutineScope.launch {
+            JsonUtils.shareContactsAsJson(context, contacts, shareJsonLauncher)
+        }
     }
 
     fun handleShortcutRequest(
@@ -847,11 +850,6 @@ fun SettingsScreen(
         onConsumed = contactsViewModel.vCard::clearResult,
         onMessage = { message, type -> snackbar.show(message, type) },
     )
-    if (showUploading) {
-        LoaderDialog(
-            message = stringResource(R.string.uploading_photos),
-        )
-    }
     SettingsPreferenceSheets(
         activeSheet = activePreferenceSheet,
         state = SettingsPreferenceSheetState(
@@ -920,47 +918,6 @@ fun SettingsScreen(
             appSettingsViewModel.setTransitionType(context, transition)
         },
     )
-    if (showJsonPhotoChoiceForSave) {
-        SettingsSelectionSheet(
-            title = stringResource(R.string.json_include_photos_title),
-            options = listOf(
-                true,
-                false,
-            ),
-            selectedOption = null,
-            onSelected = { includePhotos ->
-                val uri = pendingSaveUri
-                if (uri != null) {
-                    showUploading = true
-                    coroutineScope.launch {
-                        val profileId = appSettingsViewModel.getOrCreateProfileId(context)
-                        val saved = JsonUtils.saveContactsAsJson(
-                            context,
-                            contacts,
-                            uri,
-                            profileId,
-                            includePhotos,
-                        )
-                        showUploading = false
-                        pendingSaveUri = null
-                        snackbar.show(
-                            message = resources.getString(
-                                if (saved) ContactsR.string.json_saved_success else ContactsR.string.json_saved_error,
-                            ),
-                            type = if (saved) SnackbarType.Success else SnackbarType.Error,
-                        )
-                    }
-                }
-            },
-            onDismiss = { showJsonPhotoChoiceForSave = false; pendingSaveUri = null },
-            optionKey = { includePhotos -> includePhotos },
-            optionLabel = { includePhotos ->
-                stringResource(
-                    if (includePhotos) R.string.json_with_photos else R.string.json_without_photos,
-                )
-            },
-        )
-    }
     if (showBlockedNumbersDialog) {
         BlockedNumbersSheet(
             blockedNumbers = blockedNumbers,
@@ -1031,36 +988,6 @@ fun SettingsScreen(
         }
     }
 
-    if (showJsonPhotoChoiceForShare) {
-        SettingsSelectionSheet(
-            title = stringResource(R.string.json_include_photos_title),
-            options = listOf(
-                true,
-                false,
-            ),
-            selectedOption = null,
-            onSelected = { includePhotos ->
-                if (includePhotos) showUploading = true
-                coroutineScope.launch {
-                    val profileId = appSettingsViewModel.getOrCreateProfileId(context)
-                    JsonUtils.shareContactsAsJson(
-                        context,
-                        contacts,
-                        shareJsonLauncher,
-                        profileId,
-                        includePhotos,
-                    )
-                }
-            },
-            onDismiss = { showJsonPhotoChoiceForShare = false },
-            optionKey = { includePhotos -> includePhotos },
-            optionLabel = { includePhotos ->
-                stringResource(
-                    if (includePhotos) R.string.json_with_photos else R.string.json_without_photos,
-                )
-            },
-        )
-    }
     PasswordAuthDialogs(
         state = passwordAuthState,
     )

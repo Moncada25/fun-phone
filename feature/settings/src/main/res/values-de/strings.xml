@@ -109,10 +109,6 @@
     <string name="no_default_dialer">Noch keine Standard-App</string>
     <string name="extras_save_contacts">Kontakte speichern</string>
     <string name="extras_share_contacts">Kontakte teilen</string>
-    <string name="json_include_photos_title">Fotos ins Backup aufnehmen?</string>
-    <string name="json_with_photos">Mit Fotos</string>
-    <string name="json_without_photos">Ohne Fotos</string>
-    <string name="uploading_photos">Fotos werden hochgeladen…</string>
     <string name="settings_unblock_number_icon">Nummer freigeben</string>
     <string name="about_app_icon_description">Fun Phone Logo</string>
     <string name="onboarding_app_icon_description">Fun Phone Logo</string>
