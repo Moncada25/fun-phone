@@ -236,16 +236,40 @@ Bugs de contraste encontrados: Confirmar de `PinInputDialog` y Aplicar de `Brush
     claro/oscuro y en tamaños compact/medium/expanded queda en la verificación manual.
 
 ### Fase 7: selección e interruptores coherentes
-- [ ] Contratos: un solo `SettingSwitch` (se elimina el privado `SettingsSwitch`); `SwitchRow`,
+- [x] Contratos: un solo `SettingSwitch` (se elimina el privado `SettingsSwitch`); `SwitchRow`,
       `CheckboxRow` y `RadioRow`; `AppFilterChip` con `primaryContainer` al seleccionar;
       `DefaultTagColor` como constante del tema.
-- [ ] Archivos: `FavoritesScreen`, `ShapeStyleDialog`, `PaintScreen`, `VoiceScreen`,
+- [x] Archivos: `FavoritesScreen`, `ShapeStyleDialog`, `PaintScreen`, `VoiceScreen`,
       `SimSelectionSheet`, `CallSettingsSheets`, `SettingsComponents`, `DuplicateContactsScreen`,
       `GameSetupDialog`; FilterChips de `QRTemplateForms`, `TagFilterBar`, `PhotoSelector`,
       `ReminderScreen`, `ExpenseSearchScreen`, `SettingsAdjustSheets`; chips propios
       (`FloatingOptionChip`, `TodayChip`, `ToolsPresetSelector`, `TagAssignmentDialog`).
-- [ ] Tests: Compose test de `SwitchRow` (toggleable, rol) y de `AppFilterChip`.
-- [ ] Validación: `./scripts/check.sh`.
+- [x] Tests: Compose test de `SwitchRow` (toggleable, rol) y de `AppFilterChip`.
+- [x] Validación: `./scripts/check.sh`.
+- Notas de implementación:
+  - `SettingSwitch` es el único switch y usa los colores por defecto de Material 3;
+    `SwitchListRow` lo usa. Las filas se llaman `SwitchListRow`, `CheckboxListRow` y
+    `RadioListRow` (en `ListComponents.kt`, junto a `ListRow`) y se activan desde toda la fila.
+  - `AppFilterChip` (`AppFilterChip.kt`): `primaryContainer` al seleccionar y borde
+    `outlineVariant`. Muestra una marca al inicio, o al final si el chip ya lleva icono, para que
+    la selección no dependa solo del color.
+  - `DefaultTagColor` y `tagColorOrDefault()` en el tema sustituyen el azul repetido en
+    `TagChip` y `TagFilterBar`. Los valores por defecto de Room (`"#2196F3"`) se quedan en
+    `:core:database`, que no depende del tema.
+  - Migrados: favoritos (switches y orden), fusión de duplicados, categorías de avatar, redes
+    sociales, filtro y asignación de etiquetas, recordar SIM, presets de Ajustes, interruptores de
+    Paint y Voz, presets de herramientas (ahora filas de radio), calendarios de festivos,
+    recordatorios de notas y del workspace, plantillas y seguridad Wi-Fi de QR, filtros de
+    búsqueda de gastos y filtros del historial de llamadas (`IconToggleButton` con
+    `primaryContainer`).
+  - `FloatingOptionChip` y `TodayChip` son acciones, no selección: siguen siendo propios, sin
+    tintes de acento.
+  - Se borró la string `favorites_shape_section_title`: la fila de forma de favoritos se titula
+    con su propia opción.
+  - Se quedan como están: `GameSetupDialog` (identidad arcade), `NoteRoundCheckbox` (diseño
+    propio con semántica correcta), los diálogos de Paint sin uso (pendientes de decisión), el
+    chip de estado de `PhoneStatusScreen` y la etiqueta de coincidencia de duplicados (son
+    indicadores de solo lectura).
 
 ### Fase 8: barras superiores y feedback
 - [ ] Contratos: `SelectionTopBar` en `:core:ui`; puente de eventos `UiMessage` de ViewModel a

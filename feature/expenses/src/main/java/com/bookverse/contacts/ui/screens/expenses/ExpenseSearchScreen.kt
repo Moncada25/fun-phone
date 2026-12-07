@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.bookverse.contacts.ui.components.AppActionRow
 import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
+import com.bookverse.contacts.ui.components.AppFilterChip
 import com.bookverse.contacts.ui.components.IconSegmentedRow
 import com.bookverse.contacts.ui.components.IconSegment
 import androidx.compose.foundation.layout.Arrangement
@@ -26,9 +27,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -182,23 +182,19 @@ private fun FilterSummaryBar(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FilterChip(
+            AppFilterChip(
                 selected = filter.isActive,
                 onClick = onOpenFilters,
-                label = {
-                    Text(
-                        text = if (filter.isActive) {
-                            stringResource(R.string.expense_filters_active_count, filter.activeCount)
-                        } else {
-                            stringResource(R.string.expense_filters_title)
-                        }
-                    )
+                label = if (filter.isActive) {
+                    stringResource(R.string.expense_filters_active_count, filter.activeCount)
+                } else {
+                    stringResource(R.string.expense_filters_title)
                 },
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.FilterList,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(FilterChipDefaults.IconSize),
                     )
                 },
             )
@@ -286,16 +282,16 @@ private fun ActiveFilterChips(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RemovableFilterChip(
     label: String,
     onRemove: () -> Unit,
 ) {
-    InputChip(
+    AppFilterChip(
         selected = true,
         onClick = onRemove,
-        label = { Text(text = label, maxLines = 1) },
+        label = label,
+        showCheckmark = false,
         trailingIcon = {
             Icon(
                 imageVector = Icons.Default.Close,
@@ -397,7 +393,7 @@ private fun ExpenseFilterSheet(
                 ) {
                     visibleCategories.forEach { category ->
                         val selected = category.id in filter.categoryIds
-                        FilterChip(
+                        AppFilterChip(
                             selected = selected,
                             onClick = {
                                 val updated = if (selected) {
@@ -407,7 +403,7 @@ private fun ExpenseFilterSheet(
                                 }
                                 onFilterChange(filter.copy(categoryIds = updated))
                             },
-                            label = { Text(text = category.localizedName(), maxLines = 1) },
+                            label = category.localizedName(),
                         )
                     }
                 }

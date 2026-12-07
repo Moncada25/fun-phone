@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -19,7 +17,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.domain.holidays.CalendarSource
 import com.bookverse.contacts.ui.components.AppActionRow
@@ -28,8 +25,8 @@ import com.bookverse.contacts.ui.components.AppCardDefaults
 import com.bookverse.contacts.ui.components.PermissionRationaleSheet
 import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.ButtonSheetScaffold
+import com.bookverse.contacts.ui.components.CheckboxListRow
 import com.bookverse.contacts.ui.components.EmptyState
-import com.bookverse.contacts.ui.components.ListRow
 import com.bookverse.contacts.ui.components.LoadingState
 import com.bookverse.contacts.ui.components.SectionHeader
 import com.bookverse.contacts.ui.components.StateViewSize
@@ -159,19 +156,10 @@ private fun CalendarChoiceRow(
         color = containerColor,
         contentColor = contentColor,
     ) {
-        ListRow(
+        CheckboxListRow(
             title = name,
-            modifier = Modifier.toggleable(
-                value = checked,
-                role = Role.Checkbox,
-                onValueChange = { onToggle() },
-            ),
-            trailing = {
-                Checkbox(
-                    checked = checked,
-                    onCheckedChange = null,
-                )
-            },
+            checked = checked,
+            onCheckedChange = { onToggle() },
         )
     }
 }

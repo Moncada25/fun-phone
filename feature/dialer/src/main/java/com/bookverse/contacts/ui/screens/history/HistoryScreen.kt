@@ -56,6 +56,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
@@ -618,13 +619,12 @@ fun HistoryScreen(
                         ) {
                             filterOptions.forEach { (type, icon, label) ->
                                 val isSelected = selectedFilter == type
-                                IconButton(
-                                    onClick = { selectedFilter = if (isSelected) null else type },
+                                IconToggleButton(
+                                    checked = isSelected,
+                                    onCheckedChange = { checked -> selectedFilter = if (checked) type else null },
                                     modifier = Modifier
                                         .background(
-                                            if (isSelected) accentColor.copy(
-                                                alpha = 0.2f
-                                            ) else Color.Transparent,
+                                            if (isSelected) colorScheme.primaryContainer else Color.Transparent,
                                             shape = RoundedCornerShape(20.dp)
                                         )
                                         .size(48.dp)
@@ -632,7 +632,7 @@ fun HistoryScreen(
                                     Icon(
                                         imageVector = icon,
                                         contentDescription = label,
-                                        tint = if (isSelected) accentColor else textColor,
+                                        tint = if (isSelected) colorScheme.onPrimaryContainer else textColor,
                                         modifier = Modifier.size(24.dp)
                                     )
                                 }

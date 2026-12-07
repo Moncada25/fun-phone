@@ -18,7 +18,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,6 +46,7 @@ import com.bookverse.contacts.service.NotificationService
 import com.bookverse.contacts.ui.components.AppActionRow
 import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
+import com.bookverse.contacts.ui.components.AppFilterChip
 import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.DatePickerDialog
 import com.bookverse.contacts.ui.components.MessageDialog
@@ -200,10 +200,10 @@ fun WorkspaceReminderSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 ReminderRepeat.entries.forEach { option ->
-                    FilterChip(
+                    AppFilterChip(
                         selected = repeat == option,
                         onClick = { repeat = option },
-                        label = { Text(reminderRepeatLabel(option)) },
+                        label = reminderRepeatLabel(option),
                         modifier = Modifier.heightIn(min = 48.dp).semantics { role = Role.RadioButton },
                     )
                 }
@@ -214,10 +214,10 @@ fun WorkspaceReminderSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 advanceOptions.forEach { option ->
-                    FilterChip(
+                    AppFilterChip(
                         selected = advanceMinutes == option,
                         onClick = { advanceMinutes = option },
-                        label = { Text(advanceLabel(option)) },
+                        label = advanceLabel(option),
                         modifier = Modifier.heightIn(min = 48.dp).semantics { role = Role.RadioButton },
                     )
                 }

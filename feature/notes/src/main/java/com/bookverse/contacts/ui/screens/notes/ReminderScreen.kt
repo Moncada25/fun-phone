@@ -35,7 +35,6 @@ import androidx.compose.material.icons.filled.Update
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import com.bookverse.contacts.feature.notes.R
@@ -46,6 +45,7 @@ import androidx.compose.foundation.layout.FlowRow
 import com.bookverse.contacts.ui.components.AppActionRow
 import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
+import com.bookverse.contacts.ui.components.AppFilterChip
 import com.bookverse.contacts.ui.theme.AppChrome
 import com.bookverse.contacts.ui.screens.notes.workspace.advanceLabel
 import java.text.DateFormat
@@ -1041,14 +1041,15 @@ private fun CustomRepeatEditor(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             CUSTOM_REPEAT_UNITS.forEach { option ->
-                FilterChip(
+                AppFilterChip(
                     selected = unit == option,
                     onClick = { onUnitChange(option) },
-                    label = { Text(reminderRepeatUnitLabel(option)) },
+                    label = reminderRepeatUnitLabel(option),
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 48.dp)
                         .semantics { role = Role.RadioButton },
+                    showCheckmark = false,
                 )
             }
         }
@@ -1080,10 +1081,10 @@ private fun ReminderChoiceChips(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         labels.forEachIndexed { index, label ->
-            FilterChip(
+            AppFilterChip(
                 selected = selectedIndex == index,
                 onClick = { onSelect(index) },
-                label = { Text(label) },
+                label = label,
                 modifier = Modifier.heightIn(min = 48.dp).semantics { role = Role.RadioButton },
             )
         }

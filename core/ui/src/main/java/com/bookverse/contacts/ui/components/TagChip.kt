@@ -26,7 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.data.model.ContactTag
-import androidx.core.graphics.toColorInt
+import com.bookverse.contacts.ui.theme.tagColorOrDefault
 
 @Composable
 fun TagChip(
@@ -35,11 +35,7 @@ fun TagChip(
     onRemove: (() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
-    val tagColor = try {
-        Color(tag.colorHex.toColorInt())
-    } catch (_: IllegalArgumentException) {
-        Color(0xFF2196F3)
-    }
+    val tagColor = tagColorOrDefault(tag.colorHex)
 
     if (onRemove == null && onClick == null) {
         ReadOnlyTagChip(name = tag.name, tagColor = tagColor, modifier = modifier)

@@ -22,7 +22,6 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -48,6 +47,7 @@ import com.bookverse.contacts.ui.components.IconTile
 import com.bookverse.contacts.ui.components.ListRowChevron
 import com.bookverse.contacts.ui.components.ListRowDefaults
 import com.bookverse.contacts.ui.components.ListRowValue
+import com.bookverse.contacts.ui.components.SettingSwitch
 
 @Immutable
 internal data class SettingsToggleModel(
@@ -234,7 +234,7 @@ private fun SettingsItemContent(
             }
 
             when {
-                toggle != null -> Switch(
+                toggle != null -> SettingSwitch(
                     checked = toggle.checked,
                     onCheckedChange = null,
                 )

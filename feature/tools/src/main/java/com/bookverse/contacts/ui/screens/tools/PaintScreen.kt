@@ -36,7 +36,6 @@ import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Switch
 import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.feature.tools.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
@@ -94,6 +93,7 @@ import com.bookverse.contacts.ui.components.PaintControlsEvent
 import com.bookverse.contacts.ui.components.PaintControlsState
 import com.bookverse.contacts.ui.components.PaintToolCategory
 import com.bookverse.contacts.ui.components.SecondaryTopBar
+import com.bookverse.contacts.ui.components.SettingSwitch
 import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.TopControlsBar
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
@@ -851,7 +851,7 @@ fun PaintScreen(onBackClick: () -> Unit, appSettingsViewModel: AppSettingsViewMo
                     style = MaterialTheme.typography.bodyMedium,
                     color = onSurface
                 )
-                Switch(
+                SettingSwitch(
                     checked = textHasBackground,
                     onCheckedChange = null,
                 )

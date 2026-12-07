@@ -17,7 +17,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -47,8 +46,9 @@ import com.bookverse.contacts.settings.FontCategory
 import com.bookverse.contacts.settings.Fonts
 import com.bookverse.contacts.settings.ListDensity
 import com.bookverse.contacts.ui.components.AppButton
-import com.bookverse.contacts.ui.components.AppCard
 import com.bookverse.contacts.ui.components.AppButtonVariant
+import com.bookverse.contacts.ui.components.AppCard
+import com.bookverse.contacts.ui.components.AppFilterChip
 import kotlin.math.roundToInt
 import com.bookverse.contacts.core.ui.R as CoreUiR
 
@@ -155,10 +155,10 @@ internal fun SettingsAnimationSpeedSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 ANIMATION_SPEED_PRESETS.forEach { preset ->
-                    FilterChip(
+                    AppFilterChip(
                         selected = speed == preset,
                         onClick = { onSpeedSelected(preset) },
-                        label = { Text(animationSpeedLabel(preset), maxLines = 1) },
+                        label = animationSpeedLabel(preset),
                     )
                 }
             }
@@ -197,10 +197,10 @@ internal fun SettingsListDensitySheet(
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ListDensity.presets.forEach { preset ->
-                    FilterChip(
+                    AppFilterChip(
                         selected = density == preset,
                         onClick = { onDensitySelected(preset) },
-                        label = { Text(listDensityLabel(preset), maxLines = 1) },
+                        label = listDensityLabel(preset),
                     )
                 }
             }

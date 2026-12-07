@@ -42,8 +42,6 @@ import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -685,25 +683,10 @@ internal fun AvatarPickerContent(
             contentPadding = PaddingValues(horizontal = 2.dp),
         ) {
             lazyItems(categories, key = { it.name }) { category ->
-                val selected = category == selectedCategory
-                FilterChip(
-                    selected = selected,
+                AppFilterChip(
+                    selected = category == selectedCategory,
                     onClick = { onCategorySelected(category) },
-                    label = { Text(text = stringResource(category.labelRes)) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        selectedContainerColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.12f),
-                        selectedLabelColor = MaterialTheme.colorScheme.onSurface,
-                    ),
-                    border = BorderStroke(
-                        width = if (selected) 2.dp else 1.dp,
-                        color = if (selected) {
-                            accentColor
-                        } else {
-                            MaterialTheme.colorScheme.outlineVariant
-                        },
-                    ),
+                    label = stringResource(category.labelRes),
                 )
             }
         }

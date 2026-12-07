@@ -42,16 +42,10 @@ import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.RadioButtonDefaults
 import com.bookverse.contacts.feature.contacts.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -84,6 +78,8 @@ import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.MainTopBar
 import com.bookverse.contacts.ui.components.PermissionBanner
+import com.bookverse.contacts.ui.components.RadioListRow
+import com.bookverse.contacts.ui.components.SwitchListRow
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.ContactsViewModel
@@ -310,143 +306,42 @@ fun FavoritesScreen(
                         fontWeight = FontWeight.SemiBold
                     )
 
-                    ListItem(
-                        modifier = Modifier.clickable {
-                            val targetColumns = if (columns <= 2) 3 else 2
+                    SwitchListRow(
+                        title = stringResource(R.string.favorites_large_cards),
+                        checked = columns <= 2,
+                        onCheckedChange = { isLarge ->
+                            val targetColumns = if (isLarge) 2 else 3
                             appSettingsViewModel.setFavoritesColumns(context, targetColumns)
                         },
-                        headlineContent = {
-                            Text(text = stringResource(R.string.favorites_large_cards))
-                        },
-                        supportingContent = {
-                            Text(
-                                text = stringResource(R.string.favorites_large_cards_description),
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                        },
-                        leadingContent = {
-                            Icon(
-                                imageVector = Icons.Default.GridView,
-                                contentDescription = null
-                            )
-                        },
-                        trailingContent = {
-                            Switch(
-                                checked = columns <= 2,
-                                onCheckedChange = { isLarge ->
-                                    val targetColumns = if (isLarge) 2 else 3
-                                    appSettingsViewModel.setFavoritesColumns(context, targetColumns)
-                                },
-                                colors = SwitchDefaults.colors(
-                                    checkedThumbColor = accentColor,
-                                    uncheckedThumbColor = MaterialTheme.colorScheme.onSurface,
-                                    checkedTrackColor = accentColor.copy(alpha = 0.5f),
-                                    uncheckedTrackColor = MaterialTheme.colorScheme.onSurface.copy(
-                                        alpha = 0.5f
-                                    )
-                                )
-                            )
-                        },
-                        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                        supportingText = stringResource(R.string.favorites_large_cards_description),
+                        leadingIcon = Icons.Default.GridView,
                     )
 
-                    ListItem(
-                        modifier = Modifier.clickable {
-                            appSettingsViewModel.setShowProfileInFavorites(
-                                context,
-                                !showProfileInFavorites
-                            )
+                    SwitchListRow(
+                        title = stringResource(R.string.favorites_show_profile),
+                        checked = showProfileInFavorites,
+                        onCheckedChange = { isEnabled ->
+                            appSettingsViewModel.setShowProfileInFavorites(context, isEnabled)
                         },
-                        headlineContent = {
-                            Text(text = stringResource(R.string.favorites_show_profile))
-                        },
-                        supportingContent = {
-                            Text(
-                                text = stringResource(R.string.favorites_show_profile_description),
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                        },
-                        leadingContent = {
-                            Icon(
-                                imageVector = Icons.Outlined.PersonOutline,
-                                contentDescription = null
-                            )
-                        },
-                        trailingContent = {
-                            Switch(
-                                checked = showProfileInFavorites,
-                                onCheckedChange = { isEnabled ->
-                                    appSettingsViewModel.setShowProfileInFavorites(
-                                        context,
-                                        isEnabled
-                                    )
-                                },
-                                colors = SwitchDefaults.colors(
-                                    checkedThumbColor = accentColor,
-                                    uncheckedThumbColor = MaterialTheme.colorScheme.onSurface,
-                                    checkedTrackColor = accentColor.copy(alpha = 0.5f),
-                                    uncheckedTrackColor = MaterialTheme.colorScheme.onSurface.copy(
-                                        alpha = 0.5f
-                                    )
-                                )
-                            )
-                        },
-                        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                        supportingText = stringResource(R.string.favorites_show_profile_description),
+                        leadingIcon = Icons.Outlined.PersonOutline,
                     )
 
-                    ListItem(
-                        modifier = Modifier.clickable {
+                    SwitchListRow(
+                        title = stringResource(R.string.favorites_shape_round),
+                        checked = cardShapeMode == FavoritesCardShape.ROUND,
+                        onCheckedChange = { isRound ->
                             appSettingsViewModel.setFavoritesCardShape(
                                 context,
-                                if (cardShapeMode == FavoritesCardShape.ROUND) {
-                                    FavoritesCardShape.SQUARE
-                                } else {
+                                if (isRound) {
                                     FavoritesCardShape.ROUND
-                                }
-                            )
-                        },
-                        headlineContent = {
-                            Text(text = stringResource(R.string.favorites_shape_section_title))
-                        },
-                        supportingContent = {
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(text = stringResource(R.string.favorites_shape_round))
-                                Text(
-                                    text = stringResource(R.string.favorites_shape_round_description),
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
-                            }
-                        },
-                        leadingContent = {
-                            Icon(
-                                imageVector = Icons.Default.Circle,
-                                contentDescription = null
-                            )
-                        },
-                        trailingContent = {
-                            Switch(
-                                checked = cardShapeMode == FavoritesCardShape.ROUND,
-                                onCheckedChange = { isRound ->
-                                    appSettingsViewModel.setFavoritesCardShape(
-                                        context,
-                                        if (isRound) {
-                                            FavoritesCardShape.ROUND
-                                        } else {
-                                            FavoritesCardShape.SQUARE
-                                        }
-                                    )
+                                } else {
+                                    FavoritesCardShape.SQUARE
                                 },
-                                colors = SwitchDefaults.colors(
-                                    checkedThumbColor = accentColor,
-                                    uncheckedThumbColor = MaterialTheme.colorScheme.onSurface,
-                                    checkedTrackColor = accentColor.copy(alpha = 0.5f),
-                                    uncheckedTrackColor = MaterialTheme.colorScheme.onSurface.copy(
-                                        alpha = 0.5f
-                                    )
-                                )
                             )
                         },
-                        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                        supportingText = stringResource(R.string.favorites_shape_round_description),
+                        leadingIcon = Icons.Default.Circle,
                     )
 
                     HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
@@ -479,64 +374,20 @@ fun FavoritesScreen(
                         onOpenFavoritesOrder()
                     }
 
-                    ListItem(
-                        modifier = Modifier.clickable { onSelectAlphabetical() },
-                        headlineContent = {
-                            Text(text = stringResource(R.string.favorites_order_alphabetical))
-                        },
-                        supportingContent = {
-                            Text(
-                                text = stringResource(R.string.favorites_order_alphabetical_description),
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                        },
-                        leadingContent = {
-                            Icon(
-                                imageVector = Icons.Default.SortByAlpha,
-                                contentDescription = null
-                            )
-                        },
-                        trailingContent = {
-                            RadioButton(
-                                selected = sortOrder == FavoritesSortOrder.ALPHABETICAL,
-                                onClick = { onSelectAlphabetical() },
-                                colors = RadioButtonDefaults.colors(
-                                    selectedColor = accentColor,
-                                    unselectedColor = textColor
-                                )
-                            )
-                        },
-                        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                    RadioListRow(
+                        title = stringResource(R.string.favorites_order_alphabetical),
+                        selected = sortOrder == FavoritesSortOrder.ALPHABETICAL,
+                        onClick = { onSelectAlphabetical() },
+                        supportingText = stringResource(R.string.favorites_order_alphabetical_description),
+                        leadingIcon = Icons.Default.SortByAlpha,
                     )
 
-                    ListItem(
-                        modifier = Modifier.clickable { onSelectCustom() },
-                        headlineContent = {
-                            Text(text = stringResource(R.string.favorites_order_custom))
-                        },
-                        supportingContent = {
-                            Text(
-                                text = stringResource(R.string.favorites_order_custom_description),
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                        },
-                        leadingContent = {
-                            Icon(
-                                imageVector = Icons.Outlined.Edit,
-                                contentDescription = null
-                            )
-                        },
-                        trailingContent = {
-                            RadioButton(
-                                selected = sortOrder == FavoritesSortOrder.CUSTOM,
-                                onClick = { onSelectCustom() },
-                                colors = RadioButtonDefaults.colors(
-                                    selectedColor = accentColor,
-                                    unselectedColor = textColor
-                                )
-                            )
-                        },
-                        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                    RadioListRow(
+                        title = stringResource(R.string.favorites_order_custom),
+                        selected = sortOrder == FavoritesSortOrder.CUSTOM,
+                        onClick = { onSelectCustom() },
+                        supportingText = stringResource(R.string.favorites_order_custom_description),
+                        leadingIcon = Icons.Outlined.Edit,
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))

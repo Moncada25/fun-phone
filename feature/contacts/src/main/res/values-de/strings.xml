@@ -16,7 +16,6 @@
     <string name="favorites_show_profile">Profil anzeigen</string>
     <string name="favorites_show_profile_description">Fügen Sie Ihr Profil als Schnellzugriff zu den Favoriten hinzu.</string>
     <string name="favorites_size_section_title">Karten</string>
-    <string name="favorites_shape_section_title">Kartenform</string>
     <string name="favorites_shape_round">Runde Favoriten</string>
     <string name="favorites_shape_round_description">Zeigt Favoriten als Kreise; deaktiviert bleiben die Karten quadratisch.</string>
     <string name="favorites_order_section_title">Reihenfolge</string>

@@ -52,7 +52,6 @@ import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.feature.tools.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
@@ -90,6 +89,7 @@ import com.bookverse.contacts.diagnostics.DiagnosticLog
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.MessageDialog
 import com.bookverse.contacts.ui.components.SecondaryTopBar
+import com.bookverse.contacts.ui.components.SettingSwitch
 import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.TextField
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
@@ -531,7 +531,7 @@ internal fun SpeechToTextCard(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(stringResource(R.string.song_capture), modifier = Modifier.weight(1f))
-            Switch(checked = songMode, onCheckedChange = null, enabled = !isListening)
+            SettingSwitch(checked = songMode, onCheckedChange = null, enabled = !isListening)
         }
 
         FilledIconButton(

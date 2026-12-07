@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -61,6 +60,7 @@ import com.bookverse.contacts.domain.contacts.SocialLinkPolicy
 import com.bookverse.contacts.feature.contacts.R
 import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
+import com.bookverse.contacts.ui.components.AppFilterChip
 import com.bookverse.contacts.ui.components.ListRow
 import com.bookverse.contacts.ui.components.SearchableSelectionDialog
 import com.bookverse.contacts.ui.components.SelectionDialogHorizontalPadding
@@ -186,16 +186,11 @@ private fun PlatformSelector(selected: Int, onSelect: (Int) -> Unit) {
     ) {
         SocialPlatforms.forEachIndexed { index, type ->
             val isSelected = index == selected
-            FilterChip(
+            AppFilterChip(
                 selected = isSelected,
                 onClick = { onSelect(index) },
-                label = { Text(type?.socialMediaName ?: stringResource(CoreUiR.string.website)) },
+                label = type?.socialMediaName ?: stringResource(CoreUiR.string.website),
                 leadingIcon = { PlatformIcon(type, Modifier.size(FilterChipDefaults.IconSize)) },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                ),
                 modifier = Modifier.heightIn(min = 48.dp).semantics { role = Role.RadioButton },
             )
         }

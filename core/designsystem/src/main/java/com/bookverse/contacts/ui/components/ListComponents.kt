@@ -13,15 +13,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -282,7 +284,7 @@ fun SwitchListRow(
         leadingIcon = leadingIcon,
         leading = null,
         trailing = {
-            Switch(
+            SettingSwitch(
                 checked = checked,
                 onCheckedChange = null,
                 enabled = enabled,
@@ -291,6 +293,76 @@ fun SwitchListRow(
         enabled = enabled,
         titleMaxLines = 2,
         supportingMaxLines = 3,
+    )
+}
+
+@Composable
+fun CheckboxListRow(
+    title: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    supportingText: String? = null,
+    leadingIcon: ImageVector? = null,
+    leading: (@Composable () -> Unit)? = null,
+    enabled: Boolean = true,
+) {
+    ListRowLayout(
+        title = title,
+        modifier = modifier.toggleable(
+            value = checked,
+            enabled = enabled,
+            role = Role.Checkbox,
+            onValueChange = onCheckedChange,
+        ),
+        supportingText = supportingText?.let(::AnnotatedString),
+        leadingIcon = leadingIcon,
+        leading = leading,
+        trailing = {
+            Checkbox(
+                checked = checked,
+                onCheckedChange = null,
+                enabled = enabled,
+            )
+        },
+        enabled = enabled,
+        titleMaxLines = 2,
+        supportingMaxLines = 2,
+    )
+}
+
+@Composable
+fun RadioListRow(
+    title: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    supportingText: String? = null,
+    leadingIcon: ImageVector? = null,
+    leading: (@Composable () -> Unit)? = null,
+    enabled: Boolean = true,
+) {
+    ListRowLayout(
+        title = title,
+        modifier = modifier.selectable(
+            selected = selected,
+            enabled = enabled,
+            role = Role.RadioButton,
+            onClick = onClick,
+        ),
+        supportingText = supportingText?.let(::AnnotatedString),
+        leadingIcon = leadingIcon,
+        leading = leading,
+        trailing = {
+            RadioButton(
+                selected = selected,
+                onClick = null,
+                enabled = enabled,
+            )
+        },
+        enabled = enabled,
+        titleMaxLines = 2,
+        supportingMaxLines = 2,
     )
 }
 
