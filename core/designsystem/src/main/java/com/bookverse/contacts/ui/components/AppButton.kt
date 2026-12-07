@@ -22,6 +22,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -93,6 +95,8 @@ fun AppButton(
     loading: Boolean = false,
 ) {
     val colors = AppButtonDefaults.colors(variant)
+    val currentOnClick by rememberUpdatedState(onClick)
+    val guardedOnClick: () -> Unit = { if (!loading) currentOnClick() }
     val buttonModifier = modifier.heightIn(min = AppButtonDefaults.MinHeight)
     val content: @Composable RowScope.() -> Unit = {
         AppButtonContent(
@@ -104,7 +108,7 @@ fun AppButton(
     }
     when (variant) {
         AppButtonVariant.Primary, AppButtonVariant.Danger -> Button(
-            onClick = onClick,
+            onClick = guardedOnClick,
             modifier = buttonModifier,
             enabled = enabled,
             shape = AppButtonDefaults.Shape,
@@ -113,7 +117,7 @@ fun AppButton(
             content = content,
         )
         AppButtonVariant.Secondary -> FilledTonalButton(
-            onClick = onClick,
+            onClick = guardedOnClick,
             modifier = buttonModifier,
             enabled = enabled,
             shape = AppButtonDefaults.Shape,
@@ -123,7 +127,7 @@ fun AppButton(
             content = content,
         )
         AppButtonVariant.Text, AppButtonVariant.Destructive -> TextButton(
-            onClick = onClick,
+            onClick = guardedOnClick,
             modifier = buttonModifier,
             enabled = enabled,
             shape = AppButtonDefaults.Shape,

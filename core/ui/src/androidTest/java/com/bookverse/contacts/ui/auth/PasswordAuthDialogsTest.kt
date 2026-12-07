@@ -30,7 +30,6 @@ class PasswordAuthDialogsTest {
         enterPin("1234")
         composeRule
             .onNodeWithText(composeRule.activity.getString(R.string.confirm))
-            .performScrollTo()
             .performClick()
 
         composeRule.waitUntil(timeoutMillis = 5_000) { actionCompleted.get() }
@@ -44,7 +43,6 @@ class PasswordAuthDialogsTest {
         enterPin("9999")
         composeRule
             .onNodeWithText(composeRule.activity.getString(R.string.confirm))
-            .performScrollTo()
             .performClick()
 
         val failedTitle = composeRule.activity.getString(R.string.auth_failed_title)
