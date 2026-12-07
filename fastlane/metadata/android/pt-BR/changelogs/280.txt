@@ -1,0 +1,3 @@
+• Visual mais consistente: botões, campos, painéis, cartões e mensagens agora combinam em todo o app.
+• Despesas, feriados e o calendário do ciclo usam um seletor de mês deslizável com chip Hoje.
+• Adicionar site: nova busca com Instagram, LinkedIn, GitHub e Site, além de correções no PIN, na biometria e nos painéis com teclado.

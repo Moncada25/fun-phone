@@ -1,0 +1,3 @@
+• Einheitlicheres Design: Schaltflächen, Felder, Blätter, Karten und Meldungen passen jetzt überall zusammen.
+• Ausgaben, Feiertage und Zykluskalender teilen eine wischbare Monatsauswahl mit Heute-Chip.
+• Website hinzufügen: neue Suche mit Instagram, LinkedIn, GitHub und Website, dazu Fixes für PIN, Biometrie und Blätter mit Tastatur.
