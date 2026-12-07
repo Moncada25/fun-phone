@@ -1,7 +1,6 @@
 package com.bookverse.contacts.ui.screens.expenses
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -40,7 +39,6 @@ class ExpenseCategoryBottomSheetTest {
                 AddTransactionScreen(
                     transaction = null,
                     categories = categories,
-                    accentColor = Color(0xFFFF8A00),
                     currency = ExpenseCurrency("USD", "$", "US Dollar", 2),
                     onSave = { _, _, _, _, _, _ -> },
                     onDelete = null,

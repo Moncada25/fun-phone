@@ -4,10 +4,9 @@ import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,7 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -28,7 +26,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -49,7 +45,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.feature.settings.R
+import com.bookverse.contacts.ui.components.AppCard
+import com.bookverse.contacts.ui.components.AppCardDefaults
 import com.bookverse.contacts.ui.components.ContactAvatarText
+import com.bookverse.contacts.ui.components.IconTileSize
+import com.bookverse.contacts.ui.components.ListRow
 import com.bookverse.contacts.ui.components.SearchFieldSurface
 import com.bookverse.contacts.utils.contactAvatarLabel
 import com.bookverse.contacts.core.ui.R as CoreUiR
@@ -77,7 +77,6 @@ internal fun SpeedDialConfigSheet(
     onDismiss: () -> Unit,
     contacts: List<Contact>,
     speedDialContacts: Map<Int, String>,
-    accentColor: Color,
     onAssignmentChanged: (Int, String?) -> Unit,
     loadContactPhoto: (Uri) -> Bitmap?,
 ) {
@@ -119,8 +118,6 @@ internal fun SpeedDialConfigSheet(
                         number = number,
                         assignedContact = assignedContact,
                         isDisabled = isVoicemail,
-                        accentColor = accentColor,
-                        textColor = MaterialTheme.colorScheme.onSurface,
                         onClick = {
                             if (!isVoicemail) selectedNumber = number
                         },
@@ -134,8 +131,6 @@ internal fun SpeedDialConfigSheet(
             ContactPickerContent(
                 contacts = contacts,
                 loadContactPhoto = loadContactPhoto,
-                accentColor = accentColor,
-                textColor = MaterialTheme.colorScheme.onSurface,
                 onContactSelected = { contact ->
                     onAssignmentChanged(pickerNumber, contact.id)
                     selectedNumber = null
@@ -149,105 +144,71 @@ private fun SpeedDialNumberItem(
     number: Int,
     assignedContact: Contact?,
     isDisabled: Boolean,
-    accentColor: Color,
-    textColor: Color,
     onClick: () -> Unit,
-    onRemove: () -> Unit
+    onRemove: () -> Unit,
 ) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(enabled = !isDisabled) { onClick() },
-        shape = RoundedCornerShape(12.dp),
-        color = if (isDisabled) {
-            MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)
-        } else if (assignedContact != null) {
-            accentColor.copy(alpha = 0.1f)
-        } else {
-            MaterialTheme.colorScheme.surface
-        },
-        tonalElevation = 0.dp
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 12.dp, horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(accentColor.copy(alpha = 0.2f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = number.toString(),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = if (isDisabled) textColor.copy(alpha = 0.4f) else accentColor
-                )
-            }
-
-            Spacer(modifier = Modifier.width(16.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                if (isDisabled) {
+    val colors = MaterialTheme.colorScheme
+    val assigned = !isDisabled && assignedContact != null
+    AppCard(contentPadding = PaddingValues(0.dp)) {
+        ListRow(
+            title = when {
+                isDisabled -> stringResource(CoreUiR.string.voicemail)
+                assignedContact != null -> assignedContact.name
+                else -> stringResource(R.string.speed_dial_not_assigned)
+            },
+            supportingText = when {
+                isDisabled -> stringResource(R.string.speed_dial_voicemail_reserved)
+                else -> assignedContact?.phones?.firstOrNull()?.number
+            },
+            onClick = onClick,
+            enabled = !isDisabled,
+            titleMaxLines = 1,
+            supportingMaxLines = 1,
+            leading = {
+                Box(
+                    modifier = Modifier
+                        .size(IconTileSize.Medium.container)
+                        .clip(CircleShape)
+                        .background(if (assigned) colors.primaryContainer else colors.surfaceContainerHighest),
+                    contentAlignment = Alignment.Center,
+                ) {
                     Text(
-                        text = stringResource(CoreUiR.string.voicemail),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = textColor.copy(alpha = 0.6f)
+                        text = number.toString(),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = when {
+                            isDisabled -> colors.onSurface.copy(alpha = 0.38f)
+                            assigned -> colors.onPrimaryContainer
+                            else -> colors.onSurface
+                        },
                     )
-                    Text(
-                        text = stringResource(R.string.speed_dial_voicemail_reserved),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = textColor.copy(alpha = 0.4f)
-                    )
-                } else if (assignedContact != null) {
-                    Text(
-                        text = assignedContact.name,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = textColor
-                    )
-                    assignedContact.phones.firstOrNull()?.let { phone ->
-                        Text(
-                            text = phone.number,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = textColor.copy(alpha = 0.7f)
+                }
+            },
+            trailing = if (assigned) {
+                {
+                    IconButton(onClick = onRemove) {
+                        Icon(
+                            imageVector = Icons.Default.Block,
+                            contentDescription = stringResource(R.string.speed_dial_remove_contact),
+                            tint = colors.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp),
                         )
                     }
-                } else {
-                    Text(
-                        text = stringResource(R.string.speed_dial_not_assigned),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = textColor.copy(alpha = 0.6f)
-                    )
                 }
-            }
-
-            if (!isDisabled && assignedContact != null) {
-                IconButton(onClick = onRemove) {
-                    Icon(
-                        imageVector = Icons.Default.Block,
-                        contentDescription = stringResource(R.string.speed_dial_remove_contact),
-                        tint = textColor.copy(alpha = 0.6f),
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            }
-        }
+            } else {
+                null
+            },
+        )
     }
 }
+
 @Composable
 private fun androidx.compose.foundation.layout.ColumnScope.ContactPickerContent(
     contacts: List<Contact>,
     loadContactPhoto: (Uri) -> Bitmap?,
     onContactSelected: (Contact) -> Unit,
-    accentColor: Color,
-    textColor: Color,
 ) {
+    val colors = MaterialTheme.colorScheme
     var searchQuery by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     val filteredContacts = remember(contacts, searchQuery) {
         filterSpeedDialContacts(contacts, searchQuery)
@@ -265,10 +226,10 @@ private fun androidx.compose.foundation.layout.ColumnScope.ContactPickerContent(
             onValueChange = { searchQuery = it },
             singleLine = true,
             textStyle = LocalTextStyle.current.copy(
-                color = textColor,
+                color = colors.onSurface,
                 fontSize = 16.sp,
             ),
-            cursorBrush = SolidColor(accentColor),
+            cursorBrush = SolidColor(colors.primary),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences,
             ),
@@ -281,7 +242,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.ContactPickerContent(
                     Icon(
                         imageVector = Icons.Default.PersonSearch,
                         contentDescription = stringResource(CoreUiR.string.search),
-                        tint = textColor.copy(alpha = 0.6f),
+                        tint = colors.onSurfaceVariant,
                         modifier = Modifier.size(20.dp),
                     )
                     Spacer(modifier = Modifier.width(12.dp))
@@ -289,7 +250,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.ContactPickerContent(
                         if (searchQuery.isEmpty()) {
                             Text(
                                 text = stringResource(CoreUiR.string.search),
-                                color = textColor.copy(alpha = 0.6f),
+                                color = colors.onSurfaceVariant,
                                 fontSize = 16.sp,
                             )
                         }
@@ -321,8 +282,6 @@ private fun androidx.compose.foundation.layout.ColumnScope.ContactPickerContent(
                 ContactPickerItem(
                     contact = contact,
                     loadContactPhoto = loadContactPhoto,
-                    accentColor = accentColor,
-                    textColor = textColor,
                     onClick = { onContactSelected(contact) },
                 )
             }
@@ -333,68 +292,45 @@ private fun androidx.compose.foundation.layout.ColumnScope.ContactPickerContent(
 private fun ContactPickerItem(
     contact: Contact,
     loadContactPhoto: (Uri) -> Bitmap?,
-    accentColor: Color,
-    textColor: Color,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
     val photoBitmap = remember(contact.photoUri) {
         contact.photoUri?.let(loadContactPhoto)
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .clickable { onClick() }
-            .padding(vertical = 12.dp, horizontal = 12.dp)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth()
-        ) {
+    ListRow(
+        title = contact.name,
+        supportingText = contact.phones.firstOrNull()?.number,
+        onClick = onClick,
+        titleMaxLines = 1,
+        supportingMaxLines = 1,
+        modifier = Modifier.clip(AppCardDefaults.InnerShape),
+        leading = {
             if (photoBitmap != null) {
                 Image(
                     bitmap = photoBitmap.asImageBitmap(),
                     contentDescription = null,
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(IconTileSize.Medium.container)
                         .clip(CircleShape),
-                    contentScale = ContentScale.Crop
+                    contentScale = ContentScale.Crop,
                 )
             } else {
                 Box(
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(IconTileSize.Medium.container)
                         .clip(CircleShape)
-                        .background(accentColor.copy(alpha = 0.15f)),
-                    contentAlignment = Alignment.Center
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                    contentAlignment = Alignment.Center,
                 ) {
                     ContactAvatarText(
                         text = contact.name.contactAvatarLabel(emptyLabel = "?"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = accentColor
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
             }
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = contact.name,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = textColor
-                )
-                contact.phones.firstOrNull()?.let { phone ->
-                    Text(
-                        text = phone.number,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = textColor.copy(alpha = 0.7f)
-                    )
-                }
-            }
-        }
-    }
+        },
+    )
 }

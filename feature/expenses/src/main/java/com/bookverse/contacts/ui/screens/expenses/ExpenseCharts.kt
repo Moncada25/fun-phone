@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -50,6 +49,9 @@ import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.ui.components.AppActionRow
 import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
+import com.bookverse.contacts.ui.components.AppCardDefaults
+import com.bookverse.contacts.ui.components.SectionHeader
+import com.bookverse.contacts.ui.components.SectionHeaderStyle
 import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -347,7 +349,7 @@ private fun CategoryBreakdownDialog(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Surface(
-                shape = RoundedCornerShape(16.dp),
+                shape = AppCardDefaults.InnerShape,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh
             ) {
                 Column(
@@ -395,11 +397,9 @@ private fun CategoryBreakdownDialog(
                 Column(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(
+                    SectionHeader(
                         text = stringResource(R.string.expense_breakdown_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        style = SectionHeaderStyle.Title,
                     )
                     val sortedTransactions = transactions.sortedByDescending { it.amount }
                     sortedTransactions.forEach { transaction ->

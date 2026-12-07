@@ -1,6 +1,5 @@
 package com.bookverse.contacts.ui.screens.expenses
 
-import com.bookverse.contacts.ui.utils.rememberHapticClick
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -9,9 +8,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -36,16 +35,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import com.bookverse.contacts.feature.expenses.R
-import com.bookverse.contacts.ui.theme.BudgetOkColor
-import com.bookverse.contacts.ui.theme.BudgetWarningColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.toColorInt
 import com.bookverse.contacts.data.expenses.ExpenseCategory
 import com.bookverse.contacts.data.expenses.ExpenseTransaction
 import com.bookverse.contacts.data.expenses.ExpenseType
@@ -53,15 +52,28 @@ import com.bookverse.contacts.domain.expenses.BudgetState
 import com.bookverse.contacts.domain.expenses.BudgetStatus
 import com.bookverse.contacts.domain.expenses.ExpenseCurrency
 import com.bookverse.contacts.domain.expenses.formatAsCurrency
+import com.bookverse.contacts.feature.expenses.R
 import com.bookverse.contacts.settings.LocaleController
+import com.bookverse.contacts.ui.components.AppCardDefaults
+import com.bookverse.contacts.ui.components.AppCardVariant
+import com.bookverse.contacts.ui.components.CountBadge
 import com.bookverse.contacts.ui.components.EmptyState
+import com.bookverse.contacts.ui.components.IconTile
+import com.bookverse.contacts.ui.components.ListRow
+import com.bookverse.contacts.ui.components.ListRowDefaults
+import com.bookverse.contacts.ui.components.SectionHeader
+import com.bookverse.contacts.ui.components.SectionHeaderStyle
 import com.bookverse.contacts.ui.components.StateViewSize
+import com.bookverse.contacts.ui.theme.AppChrome
+import com.bookverse.contacts.ui.theme.BudgetOkColor
+import com.bookverse.contacts.ui.theme.BudgetWarningColor
+import com.bookverse.contacts.ui.utils.rememberHapticClick
 import com.composables.icons.lucide.Coins
 import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.PiggyBank
 import com.composables.icons.lucide.Repeat
 import com.composables.icons.lucide.TrendingDown
 import com.composables.icons.lucide.TrendingUp
-import androidx.core.graphics.toColorInt
 import com.bookverse.contacts.core.ui.R as CoreUiR
 
 @Composable
@@ -72,155 +84,86 @@ fun ExpenseTransactionCard(
     onEdit: (ExpenseTransaction) -> Unit,
     onDelete: (ExpenseTransaction) -> Unit,
     modifier: Modifier = Modifier,
-    shape: Shape = ExpenseCardShape,
+    shape: Shape = AppCardDefaults.Shape,
     showDivider: Boolean = false,
 ) {
     val locale = LocaleController.effectiveLocale(LocalContext.current)
     val isIncome = transaction.type == ExpenseType.INCOME
     val amountColor = if (isIncome) accentColor else MaterialTheme.colorScheme.error
-    var menuExpanded by remember { mutableStateOf(false) }
 
-    Surface(
+    ExpenseGroupedRowSurface(
         modifier = modifier,
         shape = shape,
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp,
+        showDivider = showDivider,
     ) {
-        Column {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = ListRowDefaults.MinHeight)
+                .padding(ListRowDefaults.ContentPadding),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(ListRowDefaults.Spacing),
+        ) {
+            IconTile(
+                icon = if (isIncome) Lucide.TrendingUp else Lucide.TrendingDown,
+                contentColor = amountColor,
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Surface(
-                    modifier = Modifier.size(44.dp),
-                    shape = CircleShape,
-                    color = amountColor.copy(alpha = 0.14f),
-                    contentColor = amountColor,
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = if (isIncome) Lucide.TrendingUp else Lucide.TrendingDown,
-                            contentDescription = null,
-                        )
-                    }
-                }
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = transaction.categoryName,
-                            modifier = Modifier.weight(1f, fill = false),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        if (transaction.isFixed) {
-                            RecurringTransactionBadge(accentColor = accentColor)
-                        }
-                    }
                     Text(
-                        text = transaction.date.toString(),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.62f),
+                        text = transaction.categoryName,
+                        modifier = Modifier.weight(1f, fill = false),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    val transactionNote = transaction.note
-                    if (!transactionNote.isNullOrBlank()) {
-                        Text(
-                            text = transactionNote,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                    if (transaction.isFixed) {
+                        RecurringTransactionBadge()
                     }
                 }
-                Column(
-                    horizontalAlignment = Alignment.End,
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
+                Text(
+                    text = transaction.date.toString(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                val transactionNote = transaction.note
+                if (!transactionNote.isNullOrBlank()) {
                     Text(
-                        text = transaction.amount.formatAsCurrency(currency, locale),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = amountColor,
-                        maxLines = 2,
+                        text = transactionNote,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.End,
                     )
-                    Box {
-                        IconButton(
-                            onClick = rememberHapticClick({ menuExpanded = true }),
-                            modifier = Modifier.size(48.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.MoreVert,
-                                contentDescription = stringResource(CoreUiR.string.more_options),
-                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f),
-                            )
-                        }
-                        DropdownMenu(
-                            expanded = menuExpanded,
-                            onDismissRequest = { menuExpanded = false },
-                            modifier = Modifier.background(
-                                color = MaterialTheme.colorScheme.surface,
-                                shape = RoundedCornerShape(16.dp),
-                            ),
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(CoreUiR.string.edit)) },
-                                onClick = {
-                                    menuExpanded = false
-                                    onEdit(transaction)
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.Default.Edit,
-                                        contentDescription = null,
-                                        tint = accentColor,
-                                    )
-                                },
-                                colors = MenuDefaults.itemColors(
-                                    textColor = MaterialTheme.colorScheme.onSurface,
-                                ),
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(CoreUiR.string.delete)) },
-                                onClick = {
-                                    menuExpanded = false
-                                    onDelete(transaction)
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.Default.Delete,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.error,
-                                    )
-                                },
-                                colors = MenuDefaults.itemColors(
-                                    textColor = MaterialTheme.colorScheme.error,
-                                ),
-                            )
-                        }
-                    }
                 }
             }
-            if (showDivider) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(start = 72.dp),
-                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.12f),
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = transaction.amount.formatAsCurrency(currency, locale),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = amountColor,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.End,
+                )
+                ExpenseOverflowMenu(
+                    onEdit = { onEdit(transaction) },
+                    onDelete = { onDelete(transaction) },
                 )
             }
         }
@@ -228,12 +171,12 @@ fun ExpenseTransactionCard(
 }
 
 @Composable
-internal fun RecurringTransactionBadge(accentColor: Color) {
+internal fun RecurringTransactionBadge() {
     Box(
         modifier = Modifier
             .size(28.dp)
             .clip(RoundedCornerShape(8.dp))
-            .background(accentColor.copy(alpha = 0.15f))
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             .padding(6.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -241,7 +184,7 @@ internal fun RecurringTransactionBadge(accentColor: Color) {
             imageVector = Lucide.Repeat,
             contentDescription = stringResource(R.string.expense_transaction_recurring_badge),
             modifier = Modifier.size(16.dp),
-            tint = accentColor,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -251,187 +194,232 @@ fun BudgetStatusCard(
     status: BudgetStatus,
     currency: ExpenseCurrency,
     modifier: Modifier = Modifier,
-    accentColor: Color,
     onEdit: () -> Unit = {},
     onDelete: () -> Unit = {},
-    shape: Shape = ExpenseCardShape,
+    shape: Shape = AppCardDefaults.Shape,
     showDivider: Boolean = false,
 ) {
-    val background = MaterialTheme.colorScheme.surface
     val locale = LocaleController.effectiveLocale(LocalContext.current)
-    val borderColor = when (status.state) {
+    val stateColor = when (status.state) {
         BudgetState.OK -> BudgetOkColor
         BudgetState.WARNING -> BudgetWarningColor
         BudgetState.EXCEEDED -> MaterialTheme.colorScheme.error
     }
+    val categoryColor = status.category?.colorHex.toColor(stateColor)
     val targetProgress = status.progress.coerceIn(0f, 1f)
     val progress by animateFloatAsState(
         targetValue = targetProgress,
-        label = "budget_progress"
+        label = "budget_progress",
     )
-    var menuExpanded by remember { mutableStateOf(false) }
-    Surface(
+    ExpenseGroupedRowSurface(
         modifier = modifier,
         shape = shape,
-        color = background,
-        tonalElevation = 1.dp,
+        showDivider = showDivider,
     ) {
-        Column {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 16.dp, top = 12.dp, end = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(12.dp)
-                            .background(status.category?.colorHex.toColor(borderColor), CircleShape)
-                    )
-                    Text(
-                        text = status.category?.localizedName()
-                            ?: stringResourceSafe(R.string.expense_category_generic),
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Box {
-                        IconButton(
-                            onClick = rememberHapticClick({ menuExpanded = true }),
-                            modifier = Modifier.size(48.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.MoreVert,
-                                contentDescription = stringResource(CoreUiR.string.more_options),
-                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f),
-                            )
-                        }
-                        DropdownMenu(
-                            expanded = menuExpanded,
-                            onDismissRequest = { menuExpanded = false },
-                            modifier = Modifier.background(
-                                color = MaterialTheme.colorScheme.surface,
-                                shape = RoundedCornerShape(16.dp),
-                            ),
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(CoreUiR.string.edit)) },
-                                onClick = {
-                                    menuExpanded = false
-                                    onEdit()
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.Default.Edit,
-                                        contentDescription = null,
-                                        tint = accentColor,
-                                    )
-                                },
-                                colors = MenuDefaults.itemColors(
-                                    textColor = MaterialTheme.colorScheme.onSurface,
-                                ),
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(CoreUiR.string.delete)) },
-                                onClick = {
-                                    menuExpanded = false
-                                    onDelete()
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.Default.Delete,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.error,
-                                    )
-                                },
-                                colors = MenuDefaults.itemColors(
-                                    textColor = MaterialTheme.colorScheme.error,
-                                ),
-                            )
-                        }
-                    }
-                }
-
-                Column(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    Text(
-                        text = stringResourceSafe(R.string.expense_budget_amount_label),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.62f),
-                    )
-                    Text(
-                        text = status.budget.limit.formatAsCurrency(currency, locale),
-                        color = MaterialTheme.colorScheme.onSurface,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-
-                LinearProgressIndicator(
-                    progress = { progress },
-                    color = borderColor,
-                    trackColor = borderColor.copy(alpha = 0.2f),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
+        ListRow(
+            title = status.category?.localizedName()
+                ?: stringResourceSafe(R.string.expense_category_generic),
+            leading = {
+                IconTile(
+                    icon = Lucide.PiggyBank,
+                    containerColor = categoryColor.copy(alpha = 0.18f),
+                    contentColor = categoryColor,
                 )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Bottom,
-                ) {
-                    Column {
-                        Text(
-                            text = stringResourceSafe(R.string.expense_budget_spent),
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.62f),
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                        Text(
-                            text = status.spent.formatAsCurrency(currency, locale),
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
+            },
+            trailing = {
+                ExpenseOverflowMenu(
+                    onEdit = onEdit,
+                    onDelete = onDelete,
+                )
+            },
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = stringResourceSafe(R.string.expense_budget_amount_label),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = status.budget.limit.formatAsCurrency(currency, locale),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            LinearProgressIndicator(
+                progress = { progress },
+                color = stateColor,
+                trackColor = stateColor.copy(alpha = 0.2f),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                Column {
                     Text(
-                        text = when (status.state) {
-                            BudgetState.OK -> stringResourceSafe(R.string.expense_budget_state_ok)
-                            BudgetState.WARNING -> stringResourceSafe(R.string.expense_budget_state_warning)
-                            BudgetState.EXCEEDED -> stringResourceSafe(R.string.expense_budget_state_exceeded)
-                        },
-                        color = borderColor,
-                        fontWeight = FontWeight.Medium,
+                        text = stringResourceSafe(R.string.expense_budget_spent),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Text(
+                        text = status.spent.formatAsCurrency(currency, locale),
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
-            }
-            if (showDivider) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(start = 36.dp),
-                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.12f),
+                Text(
+                    text = when (status.state) {
+                        BudgetState.OK -> stringResourceSafe(R.string.expense_budget_state_ok)
+                        BudgetState.WARNING -> stringResourceSafe(R.string.expense_budget_state_warning)
+                        BudgetState.EXCEEDED -> stringResourceSafe(R.string.expense_budget_state_exceeded)
+                    },
+                    color = stateColor,
+                    fontWeight = FontWeight.Medium,
                 )
             }
         }
     }
 }
 
+@Composable
+internal fun ExpenseGroupedRowSurface(
+    shape: Shape,
+    showDivider: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Surface(
+        modifier = modifier,
+        shape = shape,
+        color = AppCardDefaults.containerColor(AppCardVariant.Surface),
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
+        Column {
+            content()
+            if (showDivider) {
+                HorizontalDivider(
+                    modifier = Modifier.padding(start = ListRowDefaults.DividerInset, end = 16.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun ExpenseOverflowMenu(
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    var menuExpanded by remember { mutableStateOf(false) }
+    Box {
+        IconButton(
+            onClick = rememberHapticClick({ menuExpanded = true }),
+            modifier = Modifier.size(48.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Default.MoreVert,
+                contentDescription = stringResource(CoreUiR.string.more_options),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        DropdownMenu(
+            expanded = menuExpanded,
+            onDismissRequest = { menuExpanded = false },
+            modifier = Modifier.background(
+                color = MaterialTheme.colorScheme.surface,
+                shape = AppCardDefaults.InnerShape,
+            ),
+        ) {
+            DropdownMenuItem(
+                text = { Text(stringResource(CoreUiR.string.edit)) },
+                onClick = {
+                    menuExpanded = false
+                    onEdit()
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Edit,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+                colors = MenuDefaults.itemColors(
+                    textColor = MaterialTheme.colorScheme.onSurface,
+                ),
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(CoreUiR.string.delete)) },
+                onClick = {
+                    menuExpanded = false
+                    onDelete()
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error,
+                    )
+                },
+                colors = MenuDefaults.itemColors(
+                    textColor = MaterialTheme.colorScheme.error,
+                ),
+            )
+        }
+    }
+}
+
+@Composable
+internal fun ExpenseCardHeader(
+    icon: ImageVector,
+    title: String,
+    modifier: Modifier = Modifier,
+    description: String? = null,
+    trailing: (@Composable () -> Unit)? = null,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        IconTile(icon = icon)
+        SectionHeader(
+            text = title,
+            modifier = Modifier.weight(1f),
+            style = SectionHeaderStyle.Title,
+            description = description,
+            trailing = trailing,
+        )
+    }
+}
+
+@Composable
+internal fun ExpenseCountBadge(count: Int) {
+    CountBadge(
+        count = count,
+        accent = MaterialTheme.colorScheme.surfaceContainerHighest,
+        content = MaterialTheme.colorScheme.onSurfaceVariant,
+        isMinimal = true,
+    )
+}
+
 internal fun expenseGroupedRowShape(index: Int, lastIndex: Int): Shape {
-    if (lastIndex == 0) return ExpenseCardShape
+    if (lastIndex == 0) return AppCardDefaults.Shape
+    val corner = AppChrome.groupCorner
     return when (index) {
-        0 -> RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-        lastIndex -> RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)
-        else -> RoundedCornerShape(0.dp)
+        0 -> RoundedCornerShape(topStart = corner, topEnd = corner)
+        lastIndex -> RoundedCornerShape(bottomStart = corner, bottomEnd = corner)
+        else -> RectangleShape
     }
 }
 
@@ -456,8 +444,6 @@ internal fun String?.toColor(fallback: Color): Color {
     if (this.isNullOrBlank()) return fallback
     return runCatching { Color(this.toColorInt()) }.getOrElse { fallback }
 }
-
-internal val ExpenseCardShape = RoundedCornerShape(28.dp)
 
 private val categoryNameResMap = mapOf(
     "expense_category_food" to R.string.expense_category_food,

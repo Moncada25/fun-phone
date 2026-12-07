@@ -192,17 +192,11 @@ ktlint_funphone_no-code-comments = disabled
 [feature/games/src/main/java/com/bookverse/contacts/ui/screens/games/SnakeScreen.kt]
 ktlint_funphone_no-code-comments = disabled
 
-[feature/settings/src/main/java/com/bookverse/contacts/ui/screens/settings/AboutScreen.kt]
-ktlint_funphone_accent-hierarchy = disabled
-
 [feature/settings/src/main/java/com/bookverse/contacts/ui/screens/settings/PhoneSetupActions.kt]
 ktlint_funphone_no-code-comments = disabled
 
 [feature/settings/src/main/java/com/bookverse/contacts/ui/screens/settings/PhoneSetupController.kt]
 ktlint_funphone_no-code-comments = disabled
-
-[feature/settings/src/main/java/com/bookverse/contacts/ui/screens/settings/SettingsComponents.kt]
-ktlint_funphone_accent-hierarchy = disabled
 
 [feature/tools/src/main/java/com/bookverse/contacts/ui/screens/tools/MenstrualCalendarPolicy.kt]
 ktlint_funphone_no-code-comments = disabled
@@ -218,9 +212,6 @@ ktlint_funphone_no-code-comments = disabled
 
 [feature/vault/src/main/java/com/bookverse/contacts/ui/screens/passwords/PasswordBackupActions.kt]
 ktlint_funphone_no-code-comments = disabled
-
-[feature/vault/src/main/java/com/bookverse/contacts/ui/screens/passwords/PasswordServicePicker.kt]
-ktlint_funphone_accent-hierarchy = disabled
 
 [feature/vault/src/main/java/com/bookverse/contacts/utils/PasswordJsonUtils.kt]
 ktlint_funphone_no-code-comments = disabled

@@ -145,7 +145,6 @@ internal fun TwoFactorSection(
     EditorSectionCard(
         title = stringResource(R.string.password_totp_section_title),
         icon = Icons.Default.Timer,
-        accentColor = accentColor,
         modifier = modifier,
     ) {
         TextField(

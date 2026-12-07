@@ -59,7 +59,6 @@ class OnboardingFlowScreenTest {
             OnboardingContent(
                 step = flow.uiState.currentStep,
                 setupState = PhoneSetupUiState(missingRole()),
-                accentColor = accent,
                 onNext = { flow.moveTo(OnboardingStep.PHONE_SETUP) },
                 onBack = { flow.moveTo(OnboardingStep.WELCOME) },
                 onRequest = { requests.incrementAndGet() },
@@ -205,7 +204,7 @@ class OnboardingFlowScreenTest {
 
     @Test
     fun welcomeShowsBenefitsAndProducesSyntheticPreview() {
-        show { OnboardingContent(OnboardingStep.WELCOME, PhoneSetupUiState(missingRole()), accent, {}, {}, {}, {}) }
+        show { OnboardingContent(OnboardingStep.WELCOME, PhoneSetupUiState(missingRole()), {}, {}, {}, {}) }
         node(R.string.onboarding_welcome_title).assertIsDisplayed()
         node(R.string.onboarding_get_started).assertIsDisplayed()
         val screenshot = composeRule.onRoot().captureToImage().asAndroidBitmap()
@@ -221,7 +220,6 @@ class OnboardingFlowScreenTest {
             OnboardingContent(
                 step = OnboardingStep.WELCOME,
                 setupState = PhoneSetupUiState(missingRole()),
-                accentColor = accent,
                 onNext = {},
                 onBack = {},
                 onRequest = {},
@@ -262,7 +260,6 @@ class OnboardingFlowScreenTest {
         val dark = minOf(first.luminance(), second.luminance())
         return (light + 0.05f) / (dark + 0.05f)
     }
-    private val accent = Color(0xFF2196F3)
 
     @Composable
     private fun Content(
@@ -270,7 +267,7 @@ class OnboardingFlowScreenTest {
         onRequest: (PhoneStatusRequirement) -> Unit = {},
         onFinish: () -> Unit = {},
     ) {
-        OnboardingContent(OnboardingStep.PHONE_SETUP, state, accent, {}, {}, onRequest, onFinish)
+        OnboardingContent(OnboardingStep.PHONE_SETUP, state, {}, {}, onRequest, onFinish)
     }
 
     @Composable

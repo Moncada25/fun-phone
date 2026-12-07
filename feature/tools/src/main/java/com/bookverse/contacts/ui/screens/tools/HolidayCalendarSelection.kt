@@ -3,39 +3,35 @@ package com.bookverse.contacts.ui.screens.tools
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.domain.holidays.CalendarSource
 import com.bookverse.contacts.ui.components.AppActionRow
 import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppCardDefaults
 import com.bookverse.contacts.ui.components.PermissionRationaleSheet
 import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.EmptyState
+import com.bookverse.contacts.ui.components.ListRow
 import com.bookverse.contacts.ui.components.LoadingState
+import com.bookverse.contacts.ui.components.SectionHeader
 import com.bookverse.contacts.ui.components.StateViewSize
 import com.bookverse.contacts.feature.tools.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
@@ -108,12 +104,7 @@ internal fun CalendarSelectorSheet(
             ) {
                 groupedCalendars.forEach { (account, accountCalendars) ->
                     item(key = "account_$account") {
-                        Text(
-                            text = account.ifBlank { stringResource(CoreUiR.string.local_account) },
-                            modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 4.dp),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        SectionHeader(text = account.ifBlank { stringResource(CoreUiR.string.local_account) })
                     }
                     items(accountCalendars, key = CalendarSource::id) { calendar ->
                         CalendarChoiceRow(
@@ -163,35 +154,25 @@ private fun CalendarChoiceRow(
         MaterialTheme.colorScheme.onSurface
     }
     Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .toggleable(
+        modifier = Modifier.fillMaxWidth(),
+        shape = AppCardDefaults.InnerShape,
+        color = containerColor,
+        contentColor = contentColor,
+    ) {
+        ListRow(
+            title = name,
+            modifier = Modifier.toggleable(
                 value = checked,
                 role = Role.Checkbox,
                 onValueChange = { onToggle() },
             ),
-        shape = RoundedCornerShape(16.dp),
-        color = containerColor,
-        contentColor = contentColor,
-    ) {
-        Row(
-            modifier = Modifier
-                .heightIn(min = 52.dp)
-                .padding(horizontal = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Checkbox(
-                checked = checked,
-                onCheckedChange = null,
-                modifier = Modifier.padding(horizontal = 8.dp),
-            )
-            Text(
-                text = name,
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = if (checked) FontWeight.SemiBold else FontWeight.Medium,
-            )
-        }
+            trailing = {
+                Checkbox(
+                    checked = checked,
+                    onCheckedChange = null,
+                )
+            },
+        )
     }
 }
 

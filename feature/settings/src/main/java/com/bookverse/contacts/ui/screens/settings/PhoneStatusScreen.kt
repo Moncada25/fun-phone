@@ -21,8 +21,6 @@ import androidx.compose.material.icons.filled.SecurityUpdateGood
 import androidx.compose.material.icons.filled.SystemSecurityUpdateWarning
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -35,7 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.platform.LocalContext
@@ -44,6 +41,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppCard
+import com.bookverse.contacts.ui.components.AppCardDefaults
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.SecondaryTopBar
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
@@ -53,8 +52,6 @@ import com.bookverse.contacts.ui.components.rememberAppSnackbarState
 fun PhoneStatusScreen(
     onBackClick: () -> Unit,
 ) {
-    val accentColor = MaterialTheme.colorScheme.primary
-    val textColor = MaterialTheme.colorScheme.onBackground
     val setup = rememberPhoneSetupActions()
     val uiState = setup.controller.uiState.phoneStatus
     val nextRequirement = uiState.nextRequirement
@@ -90,15 +87,8 @@ fun PhoneStatusScreen(
         ) {
 
             item {
-                ElevatedCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surface
-                    ),
-                    shape = RoundedCornerShape(16.dp)
-                ) {
+                AppCard {
                     Column(
-                        Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Row(
@@ -112,13 +102,13 @@ fun PhoneStatusScreen(
                                     Icons.Default.SystemSecurityUpdateWarning
                                 },
                                 contentDescription = null,
-                                tint = accentColor
+                                tint = MaterialTheme.colorScheme.primary
                             )
                             Text(
                                 stringResource(R.string.status_resume),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = textColor
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
 
@@ -129,43 +119,35 @@ fun PhoneStatusScreen(
                                 } else {
                                     stringResource(R.string.no_default_dialer)
                                 },
-                                check = uiState.isDefaultDialer,
-                                accentColor = accentColor
+                                check = uiState.isDefaultDialer
                             )
                             StatusChip(
                                 label = stringResource(R.string.call_notifications),
-                                check = uiState.hasCallNotifications,
-                                accentColor = accentColor
+                                check = uiState.hasCallNotifications
                             )
                             StatusChip(
                                 label = stringResource(CoreUiR.string.tab_contacts),
-                                check = uiState.hasContactsPermission,
-                                accentColor = accentColor
+                                check = uiState.hasContactsPermission
                             )
                             StatusChip(
                                 label = stringResource(R.string.call_log),
-                                check = uiState.hasCallLogPermission,
-                                accentColor = accentColor
+                                check = uiState.hasCallLogPermission
                             )
                             StatusChip(
                                 label = stringResource(R.string.phone_state),
-                                check = uiState.hasPhoneStatePermission,
-                                accentColor = accentColor
+                                check = uiState.hasPhoneStatePermission
                             )
                             StatusChip(
                                 label = stringResource(R.string.calls),
-                                check = uiState.hasCallPhonePermission,
-                                accentColor = accentColor
+                                check = uiState.hasCallPhonePermission
                             )
                             StatusChip(
                                 label = stringResource(R.string.onboarding_requirement_exact_alarms),
-                                check = uiState.hasExactAlarmsPermission,
-                                accentColor = accentColor
+                                check = uiState.hasExactAlarmsPermission
                             )
                             StatusChip(
                                 label = stringResource(R.string.call_screening_title),
-                                check = uiState.hasCallScreening,
-                                accentColor = accentColor
+                                check = uiState.hasCallScreening
                             )
                         }
 
@@ -173,15 +155,13 @@ fun PhoneStatusScreen(
                             RequirementStatusCard(
                                 title = stringResource(R.string.phone_status_ready_title),
                                 reason = stringResource(R.string.phone_status_ready_description),
-                                state = stringResource(R.string.phone_status_state_ready),
-                                accentColor = accentColor
+                                state = stringResource(R.string.phone_status_state_ready)
                             )
                         } else {
                             RequirementStatusCard(
                                 title = requirementTitle(nextRequirement),
                                 reason = requirementReason(nextRequirement),
                                 state = stringResource(setupOutcomeRes(setup.controller.uiState.outcome(nextRequirement))),
-                                accentColor = accentColor,
                                 action = {
                                     setup.request(nextRequirement)
                                 },
@@ -208,7 +188,6 @@ fun PhoneStatusScreen(
                                     R.string.call_screening_inactive
                                 },
                             ),
-                            accentColor = accentColor,
                             action = requestCallScreeningRole.takeIf {
                                 !uiState.hasCallScreening && uiState.canRequestCallScreening
                             },
@@ -261,7 +240,6 @@ private fun RequirementStatusCard(
     title: String,
     reason: String,
     state: String,
-    accentColor: Color,
     action: (() -> Unit)? = null,
     actionLabel: String? = null,
     actionEnabled: Boolean = true,
@@ -270,26 +248,27 @@ private fun RequirementStatusCard(
         modifier = Modifier
             .fillMaxWidth()
             .background(
-                color = accentColor.copy(alpha = 0.08f),
-                shape = RoundedCornerShape(12.dp)
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                shape = AppCardDefaults.InnerShape,
             )
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
             text = reason,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
             text = stringResource(R.string.phone_status_current_state, state),
             style = MaterialTheme.typography.labelLarge,
-            color = accentColor
+            color = MaterialTheme.colorScheme.onSurface,
         )
         if (action != null && actionLabel != null) {
             AppButton(
@@ -303,25 +282,26 @@ private fun RequirementStatusCard(
 }
 
 @Composable
-private fun StatusChip(label: String, check: Boolean, accentColor: Color) {
-
-    val textColor = MaterialTheme.colorScheme.onBackground
+private fun StatusChip(label: String, check: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    val containerColor = if (check) colors.primaryContainer else colors.surfaceContainerHighest
+    val labelColor = if (check) colors.onPrimaryContainer else colors.onSurface
 
     AssistChip(
         onClick = {},
-        label = { Text(text = label, color = if (check) accentColor else textColor) },
+        label = { Text(text = label, color = labelColor) },
         leadingIcon = {
             Box(
                 Modifier
                     .size(18.dp)
                     .clip(CircleShape)
-                    .background(if (check) accentColor else MaterialTheme.colorScheme.error),
+                    .background(if (check) colors.primary else colors.error),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     if (check) Icons.Default.Check else Icons.Default.Close,
                     contentDescription = null,
-                    tint = Color.White,
+                    tint = if (check) colors.onPrimary else colors.onError,
                     modifier = Modifier.size(12.dp)
                 )
             }
@@ -329,9 +309,9 @@ private fun StatusChip(label: String, check: Boolean, accentColor: Color) {
         enabled = false,
         shape = RoundedCornerShape(999.dp),
         colors = AssistChipDefaults.assistChipColors(
-            containerColor = accentColor.copy(alpha = 0.2f),
-            disabledContainerColor = accentColor.copy(alpha = 0.2f),
-            disabledLabelColor = accentColor.copy(alpha = 0.2f)
+            containerColor = containerColor,
+            disabledContainerColor = containerColor,
+            disabledLabelColor = labelColor,
         )
     )
 }

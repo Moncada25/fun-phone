@@ -46,6 +46,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppCard
 import com.bookverse.contacts.ui.components.NoteRoundCheckbox
 import com.bookverse.contacts.ui.theme.AppChrome
 import androidx.compose.runtime.Composable
@@ -464,10 +465,8 @@ fun ChecklistScreen(
                 }
                 if (searchText.isNotBlank() && filteredChecklist.isEmpty()) {
                     item {
-                        ElevatedCard(
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            shape = RoundedCornerShape(16.dp)
+                        AppCard(
+                            contentPadding = PaddingValues(0.dp),
                         ) {
                             Column(
                                 modifier = Modifier

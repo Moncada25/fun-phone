@@ -200,18 +200,40 @@ Bugs de contraste encontrados: Confirmar de `PinInputDialog` y Aplicar de `Brush
     WebView de redes sociales y las indicaciones dentro de formularios.
 
 ### Fase 6: cards, cabeceras de sección y filas compartidas
-- [ ] Contratos: `AppCard` sobre `AppChrome.groupCorner` con color `surface` y variante tonal;
+- [x] Contratos: `AppCard` sobre `AppChrome.groupCorner` con color `surface` y variante tonal;
       `SectionHeader(text, style = Label | Title)` con semántica `heading()`; `IconTile`;
       `GroupItem`/`OutlinedListRow` con tile inicial y slot final (chevron, switch o texto).
-- [ ] Archivos: borrar `ExpenseCardShape` y radios literales 16/18/20/28 en cards; cabeceras
+- [x] Archivos: borrar `ExpenseCardShape` y radios literales 16/18/20/28 en cards; cabeceras
       privadas (`SectionLabel` ×2, `OptionLabel`, `CountrySectionHeader`, `DetailSectionHeader`,
       `FilterSectionTitle`, `DialerSectionHeading`, cabeceras de gastos); filas de Ajustes
       (`SettingsItemRow`, `SettingsIconContainer`), `AboutLinkRow`, `ShortcutOptionRow`,
       `OnboardingContent`, `CallScreeningRuleRow`, `BlockedNumberRow`, `ServiceRow`,
       `SocialResultRow`, `QRHistoryItem`, `CalendarChoiceRow`; `DialerGroupedSurfaceItem` pasa a
       `GroupedCardList`.
-- [ ] Tests: Compose tests de las pantallas de Ajustes y Herramientas existentes.
-- [ ] Validación: `./scripts/check.sh`; claro/oscuro y tamaños compact/medium/expanded.
+- [x] Tests: Compose tests de las pantallas de Ajustes y Herramientas existentes.
+- [x] Validación: `./scripts/check.sh`; claro/oscuro y tamaños compact/medium/expanded.
+- Notas de implementación:
+  - `ListComponents.kt` en `:core:designsystem`: `AppCard` (`Surface`, `Tonal`, `Outlined`; 24 dp
+    de `AppChrome.groupCorner`), `GroupedCard` con divisores `outlineVariant`, `SectionHeader`
+    (`Label`/`Title`, con `heading()`), `IconTile` neutro, `ListRow` (botón, mínimo 56 dp, texto
+    secundario simple o `AnnotatedString`), `SwitchListRow` (toda la fila con rol Switch),
+    `ListRowChevron` y `ListRowValue` (pastilla `primaryContainer`). `AppCardDefaults.InnerShape`
+    (16 dp) es la forma de las cards anidadas dentro de sheets y cards.
+  - `GroupItem`, `InfoGroupItem` y `OutlinedListCard` se reconstruyeron sobre `ListRow` y
+    `GroupedCard`. El guard de acento comprueba la pastilla en `ListRowValue`.
+  - Se borraron `ExpenseCardShape`, `SheetCardShape`, `SettingsIconContainer`,
+    `SettingsValueBadge`, `SettingsSwitch`, `DialerSectionHeading` y `DialerGroupedSurfaceItem`
+    (el marcador usa `GroupedCard` y conserva el resaltado de dígitos).
+  - Ajustes, Acerca de, onboarding, estado del teléfono y marcación rápida perdieron los tintes
+    `accentColor.copy(alpha)`; se quitaron de `.editorconfig` las excepciones de
+    `accent-hierarchy` de `AboutScreen.kt` y `SettingsComponents.kt`.
+  - `SettingsItemContent` mantiene su layout propio porque coloca la pastilla de valor debajo del
+    texto cuando el ancho es menor de 340 dp o la fuente es del 130 %; usa las piezas y medidas
+    compartidas.
+  - Se quedan como están: `OptionLabel` del lienzo de Paint (etiqueta de control, no cabecera),
+    los botones sociales de Acerca de y las pastillas de 999 dp, que son chips.
+  - No se ejecutaron tests instrumentados (sin dispositivo); compilan. La revisión visual en
+    claro/oscuro y en tamaños compact/medium/expanded queda en la verificación manual.
 
 ### Fase 7: selección e interruptores coherentes
 - [ ] Contratos: un solo `SettingSwitch` (se elimina el privado `SettingsSwitch`); `SwitchRow`,

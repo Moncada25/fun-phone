@@ -6,29 +6,21 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SimCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.domain.call.CallScreeningOption
@@ -39,7 +31,10 @@ import com.bookverse.contacts.domain.call.SimPreference
 import com.bookverse.contacts.feature.settings.R
 import com.bookverse.contacts.service.CallScreeningRole
 import com.bookverse.contacts.ui.components.AppButton
-import com.bookverse.contacts.ui.components.SettingSwitch
+import com.bookverse.contacts.ui.components.AppCard
+import com.bookverse.contacts.ui.components.AppCardVariant
+import com.bookverse.contacts.ui.components.GroupedCard
+import com.bookverse.contacts.ui.components.SwitchListRow
 
 @Composable
 internal fun CallSimPreferenceSheet(
@@ -137,49 +132,65 @@ internal fun CallScreeningSheet(
                 roleAvailable = roleAvailable,
                 onRequestRole = onRequestRole,
             )
-            CallScreeningRuleRow(
-                title = stringResource(R.string.spam_filter_blocked_list_title),
-                description = stringResource(R.string.spam_filter_blocked_list_description),
-                checked = settings.blockListedNumbers,
-                onCheckedChange = { onOptionChanged(CallScreeningOption.BLOCK_LISTED, it) },
-                testTag = SPAM_RULE_BLOCKED_LIST_TAG,
-            )
-            CallScreeningRuleRow(
-                title = stringResource(R.string.spam_filter_hidden_title),
-                description = stringResource(R.string.spam_filter_hidden_description),
-                checked = settings.blockHiddenNumbers,
-                onCheckedChange = { onOptionChanged(CallScreeningOption.BLOCK_HIDDEN, it) },
-                testTag = SPAM_RULE_HIDDEN_TAG,
-            )
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                CallScreeningRuleRow(
-                    title = stringResource(R.string.spam_filter_spoofed_title),
-                    description = stringResource(R.string.spam_filter_spoofed_description),
-                    checked = settings.blockFailedVerification,
-                    onCheckedChange = { onOptionChanged(CallScreeningOption.BLOCK_FAILED_VERIFICATION, it) },
-                    testTag = SPAM_RULE_SPOOFED_TAG,
-                )
+            val rules = buildList<@Composable () -> Unit> {
+                add {
+                    CallScreeningRuleRow(
+                        title = stringResource(R.string.spam_filter_blocked_list_title),
+                        description = stringResource(R.string.spam_filter_blocked_list_description),
+                        checked = settings.blockListedNumbers,
+                        onCheckedChange = { onOptionChanged(CallScreeningOption.BLOCK_LISTED, it) },
+                        testTag = SPAM_RULE_BLOCKED_LIST_TAG,
+                    )
+                }
+                add {
+                    CallScreeningRuleRow(
+                        title = stringResource(R.string.spam_filter_hidden_title),
+                        description = stringResource(R.string.spam_filter_hidden_description),
+                        checked = settings.blockHiddenNumbers,
+                        onCheckedChange = { onOptionChanged(CallScreeningOption.BLOCK_HIDDEN, it) },
+                        testTag = SPAM_RULE_HIDDEN_TAG,
+                    )
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    add {
+                        CallScreeningRuleRow(
+                            title = stringResource(R.string.spam_filter_spoofed_title),
+                            description = stringResource(R.string.spam_filter_spoofed_description),
+                            checked = settings.blockFailedVerification,
+                            onCheckedChange = { onOptionChanged(CallScreeningOption.BLOCK_FAILED_VERIFICATION, it) },
+                            testTag = SPAM_RULE_SPOOFED_TAG,
+                        )
+                    }
+                }
+                add {
+                    CallScreeningRuleRow(
+                        title = stringResource(R.string.spam_filter_neighbor_title),
+                        description = stringResource(
+                            if (hasProfileNumber) {
+                                R.string.spam_filter_neighbor_description
+                            } else {
+                                R.string.spam_filter_neighbor_needs_profile
+                            },
+                        ),
+                        checked = settings.blockNeighborNumbers,
+                        onCheckedChange = { onOptionChanged(CallScreeningOption.BLOCK_NEIGHBOR_NUMBERS, it) },
+                        testTag = SPAM_RULE_NEIGHBOR_TAG,
+                        enabled = hasProfileNumber || settings.blockNeighborNumbers,
+                    )
+                }
+                add {
+                    CallScreeningRuleRow(
+                        title = stringResource(R.string.spam_filter_unknown_title),
+                        description = stringResource(R.string.spam_filter_unknown_description),
+                        checked = settings.blockNumbersNotInContacts,
+                        onCheckedChange = { onOptionChanged(CallScreeningOption.BLOCK_NOT_IN_CONTACTS, it) },
+                        testTag = SPAM_RULE_NOT_IN_CONTACTS_TAG,
+                    )
+                }
             }
-            CallScreeningRuleRow(
-                title = stringResource(R.string.spam_filter_neighbor_title),
-                description = stringResource(
-                    if (hasProfileNumber) {
-                        R.string.spam_filter_neighbor_description
-                    } else {
-                        R.string.spam_filter_neighbor_needs_profile
-                    },
-                ),
-                checked = settings.blockNeighborNumbers,
-                onCheckedChange = { onOptionChanged(CallScreeningOption.BLOCK_NEIGHBOR_NUMBERS, it) },
-                testTag = SPAM_RULE_NEIGHBOR_TAG,
-                enabled = hasProfileNumber || settings.blockNeighborNumbers,
-            )
-            CallScreeningRuleRow(
-                title = stringResource(R.string.spam_filter_unknown_title),
-                description = stringResource(R.string.spam_filter_unknown_description),
-                checked = settings.blockNumbersNotInContacts,
-                onCheckedChange = { onOptionChanged(CallScreeningOption.BLOCK_NOT_IN_CONTACTS, it) },
-                testTag = SPAM_RULE_NOT_IN_CONTACTS_TAG,
+            GroupedCard(
+                items = rules,
+                dividerInset = RULE_DIVIDER_INSET,
             )
             if (settings.blockNumbersNotInContacts) {
                 UnknownCallerOptions(settings = settings, onOptionChanged = onOptionChanged)
@@ -199,40 +210,48 @@ private fun UnknownCallerOptions(
     settings: CallScreeningSettings,
     onOptionChanged: (CallScreeningOption, Boolean) -> Unit,
 ) {
-    Column(
+    GroupedCard(
         modifier = Modifier.padding(start = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        CallScreeningRuleRow(
-            title = stringResource(R.string.spam_filter_unknown_silence_title),
-            description = stringResource(R.string.spam_filter_unknown_silence_description),
-            checked = settings.silenceNumbersNotInContacts,
-            onCheckedChange = { onOptionChanged(CallScreeningOption.SILENCE_NOT_IN_CONTACTS, it) },
-            testTag = SPAM_RULE_SILENCE_UNKNOWN_TAG,
-        )
-        CallScreeningRuleRow(
-            title = stringResource(R.string.spam_filter_unknown_allow_recent_title),
-            description = pluralStringResource(
-                R.plurals.spam_filter_unknown_allow_recent_description,
-                CallScreeningPolicy.RECENTLY_DIALED_DAYS,
-                CallScreeningPolicy.RECENTLY_DIALED_DAYS,
-            ),
-            checked = settings.allowRecentlyDialed,
-            onCheckedChange = { onOptionChanged(CallScreeningOption.ALLOW_RECENTLY_DIALED, it) },
-            testTag = SPAM_RULE_ALLOW_RECENT_TAG,
-        )
-        CallScreeningRuleRow(
-            title = stringResource(R.string.spam_filter_unknown_allow_repeated_title),
-            description = pluralStringResource(
-                R.plurals.spam_filter_unknown_allow_repeated_description,
-                CallScreeningPolicy.REPEATED_CALL_MINUTES,
-                CallScreeningPolicy.REPEATED_CALL_MINUTES,
-            ),
-            checked = settings.allowRepeatedCalls,
-            onCheckedChange = { onOptionChanged(CallScreeningOption.ALLOW_REPEATED_CALLS, it) },
-            testTag = SPAM_RULE_ALLOW_REPEATED_TAG,
-        )
-    }
+        variant = AppCardVariant.Tonal,
+        dividerInset = RULE_DIVIDER_INSET,
+        items = listOf<@Composable () -> Unit>(
+            {
+                CallScreeningRuleRow(
+                    title = stringResource(R.string.spam_filter_unknown_silence_title),
+                    description = stringResource(R.string.spam_filter_unknown_silence_description),
+                    checked = settings.silenceNumbersNotInContacts,
+                    onCheckedChange = { onOptionChanged(CallScreeningOption.SILENCE_NOT_IN_CONTACTS, it) },
+                    testTag = SPAM_RULE_SILENCE_UNKNOWN_TAG,
+                )
+            },
+            {
+                CallScreeningRuleRow(
+                    title = stringResource(R.string.spam_filter_unknown_allow_recent_title),
+                    description = pluralStringResource(
+                        R.plurals.spam_filter_unknown_allow_recent_description,
+                        CallScreeningPolicy.RECENTLY_DIALED_DAYS,
+                        CallScreeningPolicy.RECENTLY_DIALED_DAYS,
+                    ),
+                    checked = settings.allowRecentlyDialed,
+                    onCheckedChange = { onOptionChanged(CallScreeningOption.ALLOW_RECENTLY_DIALED, it) },
+                    testTag = SPAM_RULE_ALLOW_RECENT_TAG,
+                )
+            },
+            {
+                CallScreeningRuleRow(
+                    title = stringResource(R.string.spam_filter_unknown_allow_repeated_title),
+                    description = pluralStringResource(
+                        R.plurals.spam_filter_unknown_allow_repeated_description,
+                        CallScreeningPolicy.REPEATED_CALL_MINUTES,
+                        CallScreeningPolicy.REPEATED_CALL_MINUTES,
+                    ),
+                    checked = settings.allowRepeatedCalls,
+                    onCheckedChange = { onOptionChanged(CallScreeningOption.ALLOW_REPEATED_CALLS, it) },
+                    testTag = SPAM_RULE_ALLOW_REPEATED_TAG,
+                )
+            },
+        ),
+    )
 }
 
 @Composable
@@ -241,23 +260,15 @@ private fun CallScreeningRoleCard(
     roleAvailable: Boolean,
     onRequestRole: () -> Unit,
 ) {
-    val accentColor = MaterialTheme.colorScheme.primary
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = accentColor.copy(alpha = 0.08f),
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+    AppCard(variant = AppCardVariant.Tonal) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = stringResource(
                     if (roleActive) R.string.call_screening_active else R.string.call_screening_inactive,
                 ),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
-                color = accentColor,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
                 text = stringResource(
@@ -268,7 +279,7 @@ private fun CallScreeningRoleCard(
                     },
                 ),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (!roleActive && roleAvailable) {
                 AppButton(
@@ -292,44 +303,17 @@ private fun CallScreeningRuleRow(
     testTag: String,
     enabled: Boolean = true,
 ) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag(testTag)
-            .toggleable(
-                value = checked,
-                enabled = enabled,
-                role = Role.Switch,
-                onValueChange = onCheckedChange,
-            ),
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Medium,
-                )
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Spacer(modifier = Modifier.width(12.dp))
-            SettingSwitch(checked = checked, onCheckedChange = null, enabled = enabled)
-        }
-    }
+    SwitchListRow(
+        title = title,
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        modifier = Modifier.testTag(testTag),
+        supportingText = description,
+        enabled = enabled,
+    )
 }
 
+private val RULE_DIVIDER_INSET = 16.dp
 private const val ASK_EVERY_TIME_KEY = "ask_every_time"
 internal const val SPAM_RULE_BLOCKED_LIST_TAG = "spam_rule_blocked_list"
 internal const val SPAM_RULE_HIDDEN_TAG = "spam_rule_hidden"

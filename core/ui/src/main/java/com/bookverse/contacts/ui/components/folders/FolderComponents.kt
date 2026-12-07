@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.components.folders
 
+import com.bookverse.contacts.ui.components.AppCard
 import com.bookverse.contacts.ui.components.EmptyState
 import com.bookverse.contacts.ui.components.StateAction
 import com.bookverse.contacts.ui.components.ColorChoiceRow
@@ -16,13 +17,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -193,14 +191,10 @@ fun FolderCard(
     isDragging: Boolean = false,
 ) {
     val folderColor = parseFolderColor(folder.colorHex, accentColor)
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .graphicsLayer { alpha = if (isDragging) 0.95f else 1f },
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    AppCard(
+        modifier = modifier.graphicsLayer { alpha = if (isDragging) 0.95f else 1f },
     ) {
-        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+        Column(Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier.size(48.dp).clip(CircleShape)

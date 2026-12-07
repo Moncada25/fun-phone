@@ -1,6 +1,5 @@
 package com.bookverse.contacts.ui.screens.dialer
 
-import com.bookverse.contacts.utils.ContactDisplay
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
@@ -22,7 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -38,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -58,22 +57,26 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.feature.dialer.R
+import com.bookverse.contacts.ui.components.AppCard
+import com.bookverse.contacts.ui.components.EmptyState
+import com.bookverse.contacts.ui.components.GroupedCard
+import com.bookverse.contacts.ui.components.IconTileSize
+import com.bookverse.contacts.ui.components.ListRow
 import com.bookverse.contacts.ui.components.NumberKeypad
-import com.bookverse.contacts.ui.theme.AppChrome
+import com.bookverse.contacts.ui.components.SectionHeader
+import com.bookverse.contacts.ui.components.StateViewSize
+import com.bookverse.contacts.ui.theme.AccentBarStyle
 import com.bookverse.contacts.ui.theme.CallAcceptColor
 import com.bookverse.contacts.ui.theme.chromePolicy
-import com.bookverse.contacts.ui.theme.AccentBarStyle
-import com.bookverse.contacts.core.ui.R as CoreUiR
-import com.bookverse.contacts.ui.components.EmptyState
-import com.bookverse.contacts.ui.components.StateViewSize
+import com.bookverse.contacts.utils.ContactDisplay
 
 @Composable
 internal fun DialerScreenLayout(
     modifier: Modifier = Modifier,
     accentColor: Color,
-    textColor: Color,
     accentBarStyle: AccentBarStyle,
     fontType: String,
     dtmfTonesEnabled: String,
@@ -125,8 +128,6 @@ internal fun DialerScreenLayout(
                 suggestionEntries = suggestionEntries,
                 filteredContacts = filteredContacts,
                 unknownTitle = unknownTitle,
-                accentColor = accentColor,
-                textColor = textColor,
                 loadContactPhoto = loadContactPhoto,
                 onContactCall = onContactCall,
                 onAddContact = onAddContact,
@@ -173,8 +174,6 @@ internal fun DialerResultsArea(
     suggestionEntries: List<DialerSuggestionEntry>,
     filteredContacts: List<DialerContactSearchIndex>,
     unknownTitle: String,
-    accentColor: Color,
-    textColor: Color,
     loadContactPhoto: suspend (Uri) -> Bitmap?,
     onContactCall: (String) -> Unit,
     onAddContact: () -> Unit,
@@ -188,38 +187,30 @@ internal fun DialerResultsArea(
     ) {
         if (dialedNumber.isEmpty()) {
             item(key = "dialer_suggestions_title") {
-                DialerSectionHeading(
-                    text = stringResource(R.string.dialer_suggestions_title),
-                    modern = modern,
-                )
+                SectionHeader(text = stringResource(R.string.dialer_suggestions_title))
             }
 
             if (suggestionEntries.isEmpty()) {
                 item(key = "dialer_no_recent_operations") {
-                    DialerEmptySuggestions(modern = modern)
+                    DialerEmptySuggestions()
                 }
             } else {
-                itemsIndexed(
-                    items = suggestionEntries,
-                    key = { _, entry -> entry.key },
-                ) { index, entry ->
-                    DialerGroupedSurfaceItem(
-                        index = index,
-                        total = suggestionEntries.size,
-                        modern = modern,
-                    ) {
-                        ContactGroupedItem(
-                            contact = entry.contact,
-                            subtitle = entry.number,
-                            highlightQuery = null,
-                            unknownTitle = unknownTitle,
-                            accentColor = accentColor,
-                            textColor = textColor,
-                            loadContactPhoto = loadContactPhoto,
-                            modern = modern,
-                            onClick = { onContactCall(entry.number) },
-                        )
-                    }
+                item(key = "dialer_suggestions") {
+                    GroupedCard(
+                        items = suggestionEntries.map { entry ->
+                            @Composable {
+                                key(entry.key) {
+                                    DialerContactRow(
+                                        contact = entry.contact,
+                                        number = entry.number,
+                                        unknownTitle = unknownTitle,
+                                        loadContactPhoto = loadContactPhoto,
+                                        onCall = { onContactCall(entry.number) },
+                                    )
+                                }
+                            }
+                        },
+                    )
                 }
             }
         } else if (filteredContacts.isEmpty()) {
@@ -227,46 +218,36 @@ internal fun DialerResultsArea(
                 item(key = "dialer_add_contact") {
                     DialerAddContactCard(
                         number = dialedNumber,
-                        accentColor = accentColor,
-                        textColor = textColor,
-                        modern = modern,
                         onClick = onAddContact,
                     )
                 }
             }
         } else {
             item(key = "dialer_contacts_title") {
-                DialerSectionHeading(
-                    text = stringResource(R.string.dialer_contacts_title),
-                    modern = modern,
-                )
+                SectionHeader(text = stringResource(R.string.dialer_contacts_title))
             }
 
-            itemsIndexed(
-                items = filteredContacts,
-                key = { _, entry -> entry.contact.id },
-            ) { index, entry ->
-                DialerGroupedSurfaceItem(
-                    index = index,
-                    total = filteredContacts.size,
-                    modern = modern,
-                ) {
-                    ContactGroupedItem(
-                        contact = entry.contact,
-                        subtitle = entry.primaryPhone,
-                        highlightQuery = dialedNumber,
-                        unknownTitle = unknownTitle,
-                        accentColor = accentColor,
-                        textColor = textColor,
-                        loadContactPhoto = loadContactPhoto,
-                        modern = modern,
-                        onClick = {
-                            if (entry.primaryPhone.isNotEmpty()) {
-                                onContactCall(entry.primaryPhone)
+            item(key = "dialer_contacts") {
+                GroupedCard(
+                    items = filteredContacts.map { entry ->
+                        @Composable {
+                            key(entry.contact.id) {
+                                DialerContactRow(
+                                    contact = entry.contact,
+                                    number = entry.primaryPhone,
+                                    unknownTitle = unknownTitle,
+                                    highlightQuery = dialedNumber,
+                                    loadContactPhoto = loadContactPhoto,
+                                    onCall = {
+                                        if (entry.primaryPhone.isNotEmpty()) {
+                                            onContactCall(entry.primaryPhone)
+                                        }
+                                    },
+                                )
                             }
-                        },
-                    )
-                }
+                        }
+                    },
+                )
             }
         }
     }
@@ -496,38 +477,8 @@ private fun DialerActionButton(
 }
 
 @Composable
-private fun DialerSectionHeading(text: String, modern: Boolean) {
-    Text(
-        text = text,
-        style = if (modern) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.SemiBold,
-        color = if (modern) {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        } else {
-            MaterialTheme.colorScheme.onBackground
-        },
-        modifier = if (modern) {
-            Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp)
-        } else {
-            Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
-        },
-    )
-}
-
-@Composable
-private fun DialerEmptySuggestions(modern: Boolean) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 76.dp),
-        shape = RoundedCornerShape(if (modern) AppChrome.groupCorner else 22.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = if (modern) {
-            null
-        } else {
-            BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.16f))
-        },
-    ) {
+private fun DialerEmptySuggestions() {
+    AppCard {
         EmptyState(
             title = stringResource(R.string.no_recent_operations),
             size = StateViewSize.Inline,
@@ -538,177 +489,62 @@ private fun DialerEmptySuggestions(modern: Boolean) {
 @Composable
 private fun DialerAddContactCard(
     number: String,
-    accentColor: Color,
-    textColor: Color,
-    modern: Boolean,
     onClick: () -> Unit,
 ) {
-    Surface(
+    AppCard(
+        modifier = Modifier.semantics { role = Role.Button },
         onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 76.dp)
-            .semantics { role = Role.Button },
-        shape = RoundedCornerShape(if (modern) AppChrome.groupCorner else 22.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = if (modern) null else BorderStroke(1.dp, accentColor.copy(alpha = 0.24f)),
+        contentPadding = PaddingValues(0.dp),
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = if (modern) {
-                    Modifier
-                        .size(48.dp)
-                        .background(accentColor.copy(alpha = 0.12f), CircleShape)
-                } else {
-                    Modifier
-                },
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.PersonAddAlt1,
-                    contentDescription = null,
-                    tint = accentColor,
-                    modifier = Modifier.size(if (modern) 24.dp else 28.dp),
-                )
-            }
-            Spacer(modifier = Modifier.width(14.dp))
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.add_contact),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = textColor,
-                )
-                Text(
-                    text = number,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = textColor.copy(alpha = 0.7f),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun DialerGroupedSurfaceItem(
-    index: Int,
-    total: Int,
-    modern: Boolean,
-    content: @Composable () -> Unit,
-) {
-    if (total <= 0) return
-
-    val isFirst = index == 0
-    val isLast = index == total - 1
-    val outerCorner = if (modern) AppChrome.groupCorner else 22.dp
-    val innerCorner = if (modern) 6.dp else 8.dp
-    val shape = RoundedCornerShape(
-        topStart = if (isFirst) outerCorner else innerCorner,
-        topEnd = if (isFirst) outerCorner else innerCorner,
-        bottomStart = if (isLast) outerCorner else innerCorner,
-        bottomEnd = if (isLast) outerCorner else innerCorner,
-    )
-
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = shape,
-        color = MaterialTheme.colorScheme.surface,
-        border = if (modern) {
-            null
-        } else {
-            BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.12f))
-        },
-    ) {
-        content()
-    }
-}
-
-@Composable
-private fun ContactGroupedItem(
-    contact: Contact,
-    subtitle: String,
-    highlightQuery: String?,
-    unknownTitle: String,
-    accentColor: Color,
-    textColor: Color,
-    loadContactPhoto: suspend (Uri) -> Bitmap?,
-    modern: Boolean,
-    onClick: () -> Unit,
-) {
-    val contactName = contact.name.ifBlank { unknownTitle }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 72.dp)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        ContactAvatar(
-            contact = contact,
-            loadContactPhoto = loadContactPhoto,
-            modifier = Modifier.size(48.dp),
+        ListRow(
+            title = stringResource(R.string.add_contact),
+            supportingText = number,
+            leadingIcon = Icons.Outlined.PersonAddAlt1,
         )
-        Spacer(modifier = Modifier.width(14.dp))
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(3.dp),
-        ) {
-            Text(
-                text = contactName,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = textColor,
-                maxLines = 2,
+    }
+}
+
+@Composable
+private fun DialerContactRow(
+    contact: Contact,
+    number: String,
+    unknownTitle: String,
+    loadContactPhoto: suspend (Uri) -> Bitmap?,
+    onCall: () -> Unit,
+    highlightQuery: String? = null,
+) {
+    val highlightColor = MaterialTheme.colorScheme.primary
+    ListRow(
+        title = contact.name.ifBlank { unknownTitle },
+        supportingText = number,
+        supportingAnnotatedText = highlightQuery?.takeIf { it.isNotEmpty() }?.let {
+            ContactDisplay.highlightText(number, it, highlightColor)
+        },
+        leading = {
+            ContactAvatar(
+                contact = contact,
+                loadContactPhoto = loadContactPhoto,
+                modifier = Modifier.size(IconTileSize.Medium.container),
             )
-            if (subtitle.isNotBlank()) {
-                if (highlightQuery.isNullOrEmpty()) {
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = textColor.copy(alpha = 0.7f),
-                    )
-                } else {
-                    Text(
-                        text = ContactDisplay.highlightText(subtitle, highlightQuery, accentColor),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = textColor.copy(alpha = 0.7f),
-                    )
-                }
-            }
-        }
-        if (subtitle.isNotBlank()) {
-            IconButton(
-                onClick = onClick,
-                modifier = Modifier.size(48.dp),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .background(
-                            color = if (modern) accentColor.copy(alpha = 0.12f) else Color.Transparent,
-                            shape = CircleShape,
-                        ),
-                    contentAlignment = Alignment.Center,
+        },
+        trailing = if (number.isNotBlank()) {
+            {
+                IconButton(
+                    onClick = onCall,
+                    modifier = Modifier.size(48.dp),
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Call,
                         contentDescription = stringResource(CoreUiR.string.call),
-                        tint = accentColor,
-                        modifier = Modifier.size(if (modern) 22.dp else 24.dp),
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(24.dp),
                     )
                 }
             }
-        }
-    }
+        } else {
+            null
+        },
+    )
 }
 
 @Composable

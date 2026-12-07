@@ -90,7 +90,6 @@ fun DialerScreen(
     val accentBarStyle by appSettingsViewModel.accentBarStyle.collectAsStateWithLifecycle()
     val dtmfTonesEnabled by appSettingsViewModel.dtmfTonesEnabled.collectAsStateWithLifecycle()
     val backgroundColor = MaterialTheme.colorScheme.background
-    val textColor = MaterialTheme.colorScheme.onBackground
     val dataStore = remember(context) { AppDataStore.getDataStore(context) }
     var lastDialedNumber by remember { mutableStateOf<String?>(null) }
     val unknownTitle = stringResource(CoreUiR.string.unknown)
@@ -533,8 +532,6 @@ fun DialerScreen(
                 suggestionEntries = suggestionEntries,
                 filteredContacts = filteredContacts,
                 unknownTitle = unknownTitle,
-                accentColor = accentColor,
-                textColor = textColor,
                 loadContactPhoto = directory::loadContactPhoto,
                 onContactCall = onContactCall,
                 onAddContact = ::requestAddContact,
@@ -546,7 +543,6 @@ fun DialerScreen(
                     .background(backgroundColor)
                     .padding(paddingValues),
                 accentColor = accentColor,
-                textColor = textColor,
                 accentBarStyle = accentBarStyle,
                 fontType = fontType,
                 dtmfTonesEnabled = dtmfTonesEnabled,

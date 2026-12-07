@@ -72,6 +72,12 @@ import com.bookverse.contacts.data.model.SocialMediaType
 import com.bookverse.contacts.feature.settings.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
+import com.bookverse.contacts.ui.components.AppCard
+import com.bookverse.contacts.ui.components.AppCardVariant
+import com.bookverse.contacts.ui.components.GroupedCard
+import com.bookverse.contacts.ui.components.ListRow
+import com.bookverse.contacts.ui.components.SectionHeader
+import com.bookverse.contacts.ui.components.SectionHeaderStyle
 import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.AppSnackbarHost
@@ -512,19 +518,17 @@ private fun AboutHero(
 ) {
     val colorScheme = MaterialTheme.colorScheme
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(32.dp),
-        color = colorScheme.surface,
-        border = BorderStroke(1.dp, colorScheme.outlineVariant.copy(alpha = 0.6f)),
+    AppCard(
+        variant = AppCardVariant.Outlined,
+        contentPadding = PaddingValues(0.dp),
     ) {
         Box(
             modifier = Modifier
                 .background(
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            colorScheme.primary.copy(alpha = 0.22f),
-                            colorScheme.primary.copy(alpha = 0.06f),
+                            colorScheme.surfaceContainerHighest,
+                            colorScheme.surfaceContainerLow,
                             Color.Transparent,
                         ),
                     ),
@@ -580,7 +584,7 @@ private fun AboutHero(
                     onClick = onCopyVersion,
                     modifier = Modifier.padding(top = 18.dp),
                     shape = CircleShape,
-                    color = colorScheme.primary.copy(alpha = 0.12f),
+                    color = colorScheme.surfaceContainerHighest,
                     contentColor = colorScheme.onSurface,
                 ) {
                     Row(
@@ -597,7 +601,7 @@ private fun AboutHero(
                         Icon(
                             imageVector = Lucide.Copy,
                             contentDescription = null,
-                            tint = colorScheme.primary,
+                            tint = colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(14.dp),
                         )
                     }
@@ -613,109 +617,52 @@ private fun AboutSection(
     description: String,
     content: @Composable () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column(
-            modifier = Modifier.padding(horizontal = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.semantics { heading() },
-            )
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        content()
-    }
-}
-
-@Composable
-private fun AboutCard(content: @Composable () -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
-    ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        SectionHeader(
+            text = title,
+            style = SectionHeaderStyle.Title,
+            description = description,
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             content()
         }
     }
 }
 
 @Composable
-private fun AboutLinkGroup(items: List<AboutLinkItem>) {
-    AboutCard {
-        items.forEachIndexed { index, item ->
-            AboutLinkRow(item = item)
-            if (index != items.lastIndex) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(start = 72.dp, end = 16.dp),
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
-                )
-            }
-        }
+private fun AboutCard(content: @Composable () -> Unit) {
+    AppCard(
+        variant = AppCardVariant.Outlined,
+        contentPadding = PaddingValues(0.dp),
+    ) {
+        content()
     }
 }
 
 @Composable
+private fun AboutLinkGroup(items: List<AboutLinkItem>) {
+    GroupedCard(
+        items = items.map { item -> { AboutLinkRow(item = item) } },
+        variant = AppCardVariant.Outlined,
+    )
+}
+
+@Composable
 private fun AboutLinkRow(item: AboutLinkItem) {
-    val colorScheme = MaterialTheme.colorScheme
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 72.dp)
-            .clickable(role = Role.Button, onClick = item.onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .background(colorScheme.onSurface.copy(alpha = 0.08f), RoundedCornerShape(12.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
+    ListRow(
+        title = item.title,
+        supportingText = item.summary,
+        leadingIcon = item.icon,
+        onClick = item.onClick,
+        trailing = {
             Icon(
-                imageVector = item.icon,
+                imageVector = Lucide.ArrowUpRight,
                 contentDescription = null,
-                tint = colorScheme.onSurface,
-                modifier = Modifier.size(20.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp),
             )
-        }
-
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Text(
-                text = item.title,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = colorScheme.onSurface,
-            )
-            Text(
-                text = item.summary,
-                style = MaterialTheme.typography.bodySmall,
-                color = colorScheme.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-
-        Icon(
-            imageVector = Lucide.ArrowUpRight,
-            contentDescription = null,
-            tint = colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(18.dp),
-        )
-    }
+        },
+    )
 }
 
 @Composable
@@ -745,9 +692,7 @@ private fun AboutDeveloperCard(
                     modifier = Modifier
                         .size(56.dp)
                         .background(
-                            brush = Brush.linearGradient(
-                                colors = listOf(colorScheme.primary, colorScheme.tertiary),
-                            ),
+                            color = colorScheme.primary,
                             shape = CircleShape,
                         ),
                     contentAlignment = Alignment.Center,

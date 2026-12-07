@@ -2,21 +2,18 @@ package com.bookverse.contacts.ui.screens.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,25 +21,22 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.repository.BlockedNumberInfo
 import com.bookverse.contacts.domain.contacts.BlockedNumberInputPolicy
 import com.bookverse.contacts.domain.contacts.BlockedNumberInputResult
 import com.bookverse.contacts.feature.settings.R
 import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppCard
 import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.EmptyState
+import com.bookverse.contacts.ui.components.ListRow
 import com.bookverse.contacts.ui.components.StateViewSize
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.TextField
@@ -50,8 +44,6 @@ import com.bookverse.contacts.ui.components.TextField
 @Composable
 internal fun BlockedNumbersSheet(
     blockedNumbers: List<BlockedNumberInfo>,
-    textColor: Color,
-    secondaryTextColor: Color,
     onDismiss: () -> Unit,
     onUnblockContact: (Contact) -> Unit,
     onUnblockNumber: (String) -> Unit,
@@ -85,7 +77,6 @@ internal fun BlockedNumbersSheet(
                 existingNumbers = blockedNumbers.flatMap { info ->
                     listOf(info.displayNumber, info.normalizedNumber)
                 },
-                secondaryTextColor = secondaryTextColor,
                 onBlockNumber = { number ->
                     onBlockNumber(number)
                     isAddingNumber = false
@@ -102,7 +93,7 @@ internal fun BlockedNumbersSheet(
                         pending.contact?.name ?: pending.displayNumber,
                     ),
                     style = MaterialTheme.typography.bodyLarge,
-                    color = secondaryTextColor,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 AppButton(
                     text = stringResource(CoreUiR.string.contact_unblock_action),
@@ -132,13 +123,11 @@ internal fun BlockedNumbersSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f, fill = false),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(blockedNumbers, key = { it.id }) { info ->
                     BlockedNumberRow(
                         info = info,
-                        textColor = textColor,
-                        secondaryTextColor = secondaryTextColor,
                         onUnblock = { pendingBlockedNumber = info },
                     )
                 }
@@ -164,7 +153,6 @@ private fun BlockedNumberAddButton(
 @Composable
 private fun BlockedNumberAddForm(
     existingNumbers: List<String?>,
-    secondaryTextColor: Color,
     onBlockNumber: (String) -> Unit,
 ) {
     var input by rememberSaveable { mutableStateOf("") }
@@ -204,7 +192,7 @@ private fun BlockedNumberAddForm(
         Text(
             text = stringResource(R.string.blocked_numbers_add_description),
             style = MaterialTheme.typography.bodyMedium,
-            color = secondaryTextColor,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         TextField(
             value = input,
@@ -239,53 +227,23 @@ internal const val BLOCKED_NUMBER_CONFIRM_TAG = "blocked_number_confirm"
 @Composable
 private fun BlockedNumberRow(
     info: BlockedNumberInfo,
-    textColor: Color,
-    secondaryTextColor: Color,
     onUnblock: () -> Unit,
 ) {
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 0.dp,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(end = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    text = info.contact?.name
-                        ?: stringResource(CoreUiR.string.blocked_numbers_unknown),
-                    color = textColor,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 16.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+    AppCard(contentPadding = PaddingValues(0.dp)) {
+        ListRow(
+            title = info.contact?.name ?: stringResource(CoreUiR.string.blocked_numbers_unknown),
+            supportingText = info.displayNumber,
+            titleMaxLines = 1,
+            supportingMaxLines = 1,
+            trailing = {
+                AppButton(
+                    text = stringResource(CoreUiR.string.contact_unblock_action),
+                    onClick = onUnblock,
+                    variant = AppButtonVariant.Secondary,
+                    icon = Icons.Default.LockOpen,
+                    iconContentDescription = stringResource(R.string.settings_unblock_number_icon),
                 )
-                Text(
-                    text = info.displayNumber,
-                    color = secondaryTextColor,
-                    fontSize = 14.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            val unblockDescription = stringResource(R.string.settings_unblock_number_icon)
-            AppButton(
-                text = stringResource(CoreUiR.string.contact_unblock_action),
-                onClick = onUnblock,
-                variant = AppButtonVariant.Secondary,
-                icon = Icons.Default.LockOpen,
-                iconContentDescription = unblockDescription,
-            )
-        }
+            },
+        )
     }
 }

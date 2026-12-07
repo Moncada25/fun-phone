@@ -50,6 +50,7 @@ import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.DatePickerDialog
 import com.bookverse.contacts.ui.components.MessageDialog
+import com.bookverse.contacts.ui.components.SectionHeader
 import com.bookverse.contacts.ui.components.TextField
 import com.bookverse.contacts.ui.components.TimePickerDialog
 import com.bookverse.contacts.ui.screens.notes.ReminderPermissionAction
@@ -193,7 +194,7 @@ fun WorkspaceReminderSheet(
                     iconContentDescription = stringResource(CoreUiR.string.select_time),
                 )
             }
-            SectionLabel(stringResource(R.string.reminder_repeat))
+            SectionHeader(stringResource(R.string.reminder_repeat))
             Row(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -207,7 +208,7 @@ fun WorkspaceReminderSheet(
                     )
                 }
             }
-            SectionLabel(stringResource(R.string.advance_notifications))
+            SectionHeader(stringResource(R.string.advance_notifications))
             Row(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -330,13 +331,4 @@ fun WorkspaceReminderSheet(
         )
         null -> Unit
     }
-}
-
-@Composable
-private fun SectionLabel(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }

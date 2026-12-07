@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,6 +18,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.bookverse.contacts.ui.components.AppCard
+import com.bookverse.contacts.ui.components.SectionHeader
+import com.bookverse.contacts.ui.components.SectionHeaderStyle
 import com.bookverse.contacts.ui.components.YearNavigator
 import java.time.Year
 import androidx.compose.ui.graphics.Color
@@ -106,25 +107,15 @@ private fun YearlyMonthsCard(
     currency: ExpenseCurrency,
     locale: Locale,
 ) {
-    ElevatedCard(
-        modifier = Modifier.fillMaxWidth(),
-        shape = ExpenseCardShape,
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-        ),
-    ) {
+    AppCard {
+        SectionHeader(
+            text = stringResource(R.string.expense_yearly_months_title),
+            style = SectionHeaderStyle.Title,
+        )
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
-                text = stringResource(R.string.expense_yearly_months_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
             ExpenseMonthlyBarChart(
                 months = months,
                 accentColor = accentColor,
@@ -139,7 +130,7 @@ private fun YearlyMonthsCard(
                     )
                     if (index < months.lastIndex) {
                         HorizontalDivider(
-                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.12f),
+                            color = MaterialTheme.colorScheme.outlineVariant,
                         )
                     }
                 }

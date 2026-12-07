@@ -42,7 +42,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -58,6 +57,7 @@ import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.ConfirmDialog
 import com.bookverse.contacts.ui.components.DatePickerDialog
+import com.bookverse.contacts.ui.components.SectionHeader
 import com.bookverse.contacts.ui.components.SelectionButton
 import com.bookverse.contacts.ui.components.TextField
 import java.text.DecimalFormatSymbols
@@ -358,7 +358,7 @@ private fun ExpenseFilterSheet(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            FilterSectionTitle(text = stringResource(R.string.expense_filter_type_label))
+            SectionHeader(text = stringResource(R.string.expense_filter_type_label))
             val typeOptions = listOf<ExpenseType?>(null, ExpenseType.INCOME, ExpenseType.EXPENSE)
             IconSegmentedRow(
                 segments = typeOptions.map { option ->
@@ -383,7 +383,7 @@ private fun ExpenseFilterSheet(
                 },
             )
 
-            FilterSectionTitle(text = stringResource(R.string.expense_nav_categories))
+            SectionHeader(text = stringResource(R.string.expense_nav_categories))
             if (visibleCategories.isEmpty()) {
                 Text(
                     text = stringResource(R.string.expense_no_categories_for_type),
@@ -413,7 +413,7 @@ private fun ExpenseFilterSheet(
                 }
             }
 
-            FilterSectionTitle(text = stringResource(R.string.expense_filter_date_range_label))
+            SectionHeader(text = stringResource(R.string.expense_filter_date_range_label))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -439,8 +439,8 @@ private fun ExpenseFilterSheet(
                 )
             }
 
-            FilterSectionTitle(
-                text = stringResource(R.string.expense_filter_amount_range_label, currency.code)
+            SectionHeader(
+                text = stringResource(R.string.expense_filter_amount_range_label, currency.code),
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -535,14 +535,4 @@ private fun ExpenseFilterSheet(
             onDismiss = { editingBound = null },
         )
     }
-}
-
-@Composable
-private fun FilterSectionTitle(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onSurface,
-    )
 }

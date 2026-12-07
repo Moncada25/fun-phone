@@ -14,10 +14,10 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -39,7 +39,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.feature.qr.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
@@ -53,8 +52,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -62,17 +59,20 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.core.graphics.createBitmap
 import androidx.core.net.toUri
 import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppCard
 import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.EmptyState
+import com.bookverse.contacts.ui.components.IconTile
+import com.bookverse.contacts.ui.components.IconTileSize
+import com.bookverse.contacts.ui.components.ListRow
 import com.bookverse.contacts.ui.components.SecondaryTopBar
 import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.TextField
@@ -238,8 +238,6 @@ fun QRGeneratorScreen(
             ) {
                 LinkPreviewCard(
                     state = linkPreviewState,
-                    accentColor = accentColor,
-                    textColor = textColor,
                     onOpenLink = { normalizedUrl ->
                         UrlUtils.openUrl(context, normalizedUrl)
                     }
@@ -407,17 +405,11 @@ fun QRGeneratorScreen(
 @Composable
 private fun LinkPreviewCard(
     state: LinkPreviewState,
-    accentColor: Color,
-    textColor: Color,
     onOpenLink: (String) -> Unit
 ) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 8.dp),
-        shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    AppCard(
+        modifier = Modifier.padding(bottom = 8.dp),
+        contentPadding = PaddingValues(0.dp),
     ) {
         when (state) {
             LinkPreviewState.None -> Unit
@@ -432,59 +424,29 @@ private fun LinkPreviewCard(
                     CircularProgressIndicator(
                         modifier = Modifier.size(20.dp),
                         strokeWidth = 2.dp,
-                        color = accentColor
                     )
                     Text(
                         text = stringResource(CoreUiR.string.loading),
-                        color = textColor,
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
             }
 
             is LinkPreviewState.Ready -> {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
-                        .clickable {
-                            onOpenLink(state.normalizedUrl)
-                        },
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.QrCode2,
-                        contentDescription = stringResource(R.string.qr_link_preview_icon),
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(
-                                color = MaterialTheme.colorScheme.surface,
-                                shape = RoundedCornerShape(12.dp)
-                            )
-                            .padding(8.dp),
-                        tint = accentColor
-                    )
-                    Column(
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text(
-                            text = state.title,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = textColor,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                ListRow(
+                    title = state.title,
+                    supportingText = state.displayUrl,
+                    leading = {
+                        IconTile(
+                            icon = Icons.Default.QrCode2,
+                            size = IconTileSize.Large,
+                            contentDescription = stringResource(R.string.qr_link_preview_icon),
                         )
-                        Text(
-                            text = state.displayUrl,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = textColor.copy(alpha = 0.7f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
+                    },
+                    onClick = { onOpenLink(state.normalizedUrl) },
+                    titleMaxLines = 1,
+                    supportingMaxLines = 1,
+                )
             }
         }
     }

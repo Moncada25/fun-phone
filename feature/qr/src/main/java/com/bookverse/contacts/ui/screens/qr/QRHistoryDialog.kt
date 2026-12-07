@@ -8,11 +8,9 @@ import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -55,12 +53,14 @@ import com.bookverse.contacts.data.qr.QRHistoryEntity
 import com.bookverse.contacts.data.qr.QRType
 import com.bookverse.contacts.feature.qr.R
 import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.AppCardDefaults
 import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.ConfirmDialog
 import com.bookverse.contacts.ui.components.EmptyState
 import com.bookverse.contacts.ui.components.ErrorState
+import com.bookverse.contacts.ui.components.ListRow
 import com.bookverse.contacts.ui.components.LoadingState
 import com.bookverse.contacts.ui.components.StateViewSize
 import com.bookverse.contacts.ui.viewmodel.QRHistoryViewModel
@@ -79,13 +79,9 @@ import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.EnumMap
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
 import com.bookverse.contacts.ui.components.SearchableSelectionDialog
-import com.bookverse.contacts.ui.components.SelectionDialogHorizontalPadding
 import com.composables.icons.lucide.History
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.QrCode
@@ -93,7 +89,7 @@ import com.composables.icons.lucide.ScanLine
 import com.composables.icons.lucide.Trash2
 import com.bookverse.contacts.core.ui.R as CoreUiR
 
-private val QRHistoryRowInset = 12.dp
+private val QRHistoryRowInset = 8.dp
 
 @Composable
 fun QRHistoryDialog(
@@ -202,56 +198,26 @@ private fun QRHistoryItem(
     val generated = qrHistoryEntity.type == QRType.GENERATED
     val typeLabel = stringResource(if (generated) R.string.qr_history_generated else R.string.qr_history_scanned)
 
-    Row(
+    ListRow(
+        title = qrHistoryEntity.content,
         modifier = Modifier
-            .fillMaxWidth()
             .padding(horizontal = QRHistoryRowInset)
-            .clip(MaterialTheme.shapes.large)
-            .clickable(role = Role.Button) { onViewQR(qrHistoryEntity) }
-            .heightIn(min = 64.dp)
-            .padding(start = SelectionDialogHorizontalPadding - QRHistoryRowInset, top = 10.dp, bottom = 10.dp, end = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = if (generated) Lucide.QrCode else Lucide.ScanLine,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp),
-            )
-        }
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = qrHistoryEntity.content,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = "$typeLabel · $formattedDate",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        IconButton(onClick = { onDelete(qrHistoryEntity) }) {
-            Icon(
-                imageVector = Lucide.Trash2,
-                contentDescription = stringResource(CoreUiR.string.delete),
-                tint = MaterialTheme.colorScheme.error,
-                modifier = Modifier.size(20.dp),
-            )
-        }
-    }
+            .clip(AppCardDefaults.InnerShape),
+        supportingText = "$typeLabel · $formattedDate",
+        leadingIcon = if (generated) Lucide.QrCode else Lucide.ScanLine,
+        trailing = {
+            IconButton(onClick = { onDelete(qrHistoryEntity) }) {
+                Icon(
+                    imageVector = Lucide.Trash2,
+                    contentDescription = stringResource(CoreUiR.string.delete),
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        },
+        onClick = { onViewQR(qrHistoryEntity) },
+        supportingMaxLines = 1,
+    )
 }
 
 @Composable

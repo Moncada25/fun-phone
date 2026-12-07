@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -47,13 +46,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.bookverse.contacts.data.model.SocialMediaType
@@ -61,6 +61,7 @@ import com.bookverse.contacts.domain.contacts.SocialLinkPolicy
 import com.bookverse.contacts.feature.contacts.R
 import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
+import com.bookverse.contacts.ui.components.ListRow
 import com.bookverse.contacts.ui.components.SearchableSelectionDialog
 import com.bookverse.contacts.ui.components.SelectionDialogHorizontalPadding
 import com.bookverse.contacts.utils.ExternalUriLauncher
@@ -212,45 +213,24 @@ private fun PlatformIcon(type: SocialMediaType?, modifier: Modifier) {
 
 @Composable
 private fun SocialResultRow(network: SocialMediaType?, url: String, onOpen: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 64.dp)
-            .padding(start = SelectionDialogHorizontalPadding, end = 12.dp, top = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            Modifier.size(40.dp).clip(CircleShape).background(colors.surfaceContainerHighest),
-            contentAlignment = Alignment.Center,
-        ) {
-            PlatformIcon(network, Modifier.size(20.dp))
-        }
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = SocialLinkPolicy.display(url),
-                style = MaterialTheme.typography.bodyLarge,
-                color = colors.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = network?.socialMediaName ?: stringResource(CoreUiR.string.website),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant,
-                maxLines = 1,
-            )
-        }
-        IconButton(onClick = onOpen) {
-            Icon(
-                imageVector = Lucide.ExternalLink,
-                contentDescription = stringResource(R.string.social_preview_external),
-                tint = colors.onSurfaceVariant,
-                modifier = Modifier.size(20.dp),
-            )
-        }
-    }
+    ListRow(
+        title = SocialLinkPolicy.display(url),
+        modifier = Modifier.padding(start = SelectionDialogHorizontalPadding - 16.dp, top = 4.dp),
+        supportingText = network?.socialMediaName ?: stringResource(CoreUiR.string.website),
+        leadingIcon = network?.let { ImageVector.vectorResource(it.icon) } ?: Lucide.Globe,
+        trailing = {
+            IconButton(onClick = onOpen) {
+                Icon(
+                    imageVector = Lucide.ExternalLink,
+                    contentDescription = stringResource(R.string.social_preview_external),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        },
+        titleMaxLines = 1,
+        supportingMaxLines = 1,
+    )
 }
 
 @Composable

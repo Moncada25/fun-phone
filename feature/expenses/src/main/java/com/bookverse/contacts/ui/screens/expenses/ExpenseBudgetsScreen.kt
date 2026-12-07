@@ -1,34 +1,22 @@
 package com.bookverse.contacts.ui.screens.expenses
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.data.expenses.ExpenseBudget
@@ -38,8 +26,8 @@ import com.bookverse.contacts.domain.expenses.BudgetStatus
 import com.bookverse.contacts.domain.expenses.ExpenseCurrency
 import com.bookverse.contacts.feature.expenses.R
 import com.bookverse.contacts.ui.components.AppButton
+import com.bookverse.contacts.ui.components.AppCard
 import com.bookverse.contacts.ui.components.ConfirmDialog
-import com.bookverse.contacts.ui.components.CountBadge
 import com.bookverse.contacts.ui.components.FormSheet
 import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
 import com.bookverse.contacts.ui.components.SelectionButton
@@ -54,7 +42,6 @@ fun ExpenseBudgetsScreen(
     budgets: List<Pair<ExpenseBudget, ExpenseCategory?>>,
     statuses: List<BudgetStatus>,
     categories: List<ExpenseCategory>,
-    accentColor: Color,
     currency: ExpenseCurrency,
     onSaveBudget: (ExpenseBudget) -> Unit,
     onDeleteBudget: (ExpenseBudget) -> Unit,
@@ -92,7 +79,6 @@ fun ExpenseBudgetsScreen(
                 }
                 else -> stringResourceSafe(R.string.expense_budgets_description)
             },
-            accentColor = accentColor,
             onCreate = {
                 editingBudget = null to null
                 showDialog = true
@@ -127,7 +113,6 @@ fun ExpenseBudgetsScreen(
                         ),
                         currency = currency,
                         modifier = Modifier.fillMaxWidth(),
-                        accentColor = accentColor,
                         onEdit = {
                             editingBudget = budget to category
                             showDialog = true
@@ -176,56 +161,22 @@ private fun BudgetsHeader(
     count: Int,
     canCreate: Boolean,
     description: String,
-    accentColor: Color,
     onCreate: () -> Unit,
 ) {
-    val accentContentColor = contentColorFor(accentColor)
-    ElevatedCard(
-        modifier = Modifier.fillMaxWidth(),
-        shape = ExpenseCardShape,
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-        ),
-    ) {
+    AppCard(contentPadding = PaddingValues(20.dp)) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Surface(
-                    modifier = Modifier.size(44.dp),
-                    shape = CircleShape,
-                    color = accentColor,
-                    contentColor = accentContentColor,
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(imageVector = Lucide.PiggyBank, contentDescription = null)
-                    }
-                }
-                Text(
-                    text = stringResourceSafe(R.string.expense_budgets_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f),
-                )
-                CountBadge(
-                    count = count,
-                    accent = accentColor.copy(alpha = 0.16f),
-                    content = accentColor,
-                    isMinimal = true,
-                )
-            }
+            ExpenseCardHeader(
+                icon = Lucide.PiggyBank,
+                title = stringResourceSafe(R.string.expense_budgets_title),
+                trailing = { ExpenseCountBadge(count = count) },
+            )
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             AppButton(
                 text = stringResourceSafe(R.string.expense_budget_new),

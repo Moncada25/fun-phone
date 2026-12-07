@@ -21,8 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
@@ -38,8 +36,6 @@ import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -75,6 +71,10 @@ import com.bookverse.contacts.domain.passwords.Totp
 import com.bookverse.contacts.security.SensitiveClipboard
 import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
+import com.bookverse.contacts.ui.components.AppCard
+import com.bookverse.contacts.ui.components.AppCardVariant
+import com.bookverse.contacts.ui.components.IconTile
+import com.bookverse.contacts.ui.components.IconTileSize
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.SecondaryTopBar
 import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
@@ -224,7 +224,7 @@ fun PasswordEditScreen(
                             .padding(horizontal = 16.dp, vertical = 20.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
-                        EditorIntroCard(accentColor)
+                        EditorIntroCard()
                         if (wideLayout) {
                             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                                 AccountSection(
@@ -238,7 +238,6 @@ fun PasswordEditScreen(
                                     onUrlChange = { url = it },
                                     nameError = nameTouched && name.isBlank(),
                                     usernameError = usernameTouched && username.isBlank(),
-                                    accentColor = accentColor,
                                     modifier = Modifier.weight(1f),
                                 )
                                 Column(
@@ -284,7 +283,6 @@ fun PasswordEditScreen(
                                 onUrlChange = { url = it },
                                 nameError = nameTouched && name.isBlank(),
                                 usernameError = usernameTouched && username.isBlank(),
-                                accentColor = accentColor,
                             )
                             SecuritySection(
                                 password = password,
@@ -385,22 +383,17 @@ fun PasswordEditScreen(
 private data class PasswordFolderSelectionOption(val id: Long?, val label: String)
 
 @Composable
-private fun EditorIntroCard(accentColor: Color) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = accentColor.copy(alpha = 0.12f)),
-        shape = RoundedCornerShape(20.dp),
-    ) {
+private fun EditorIntroCard() {
+    AppCard(variant = AppCardVariant.Tonal) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Box(
-                Modifier.size(48.dp).background(accentColor.copy(alpha = 0.2f), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Default.Lock, contentDescription = null, tint = accentColor)
-            }
+            IconTile(
+                icon = Icons.Default.Lock,
+                size = IconTileSize.Large,
+            )
             Column {
                 Text(
                     stringResource(R.string.security_section_title),
@@ -429,7 +422,6 @@ private fun AccountSection(
     onUrlChange: (String) -> Unit,
     nameError: Boolean,
     usernameError: Boolean,
-    accentColor: Color,
     modifier: Modifier = Modifier,
 ) {
     var showServicePicker by rememberSaveable { mutableStateOf(false) }
@@ -447,7 +439,6 @@ private fun AccountSection(
     EditorSectionCard(
         title = stringResource(R.string.basic_data_title),
         icon = Icons.Default.AccountCircle,
-        accentColor = accentColor,
         modifier = modifier,
     ) {
         EditorField(name, onNameChange, stringResource(CoreUiR.string.account), Icons.Default.Badge, nameError, R.string.password_account_required, ImeAction.Next)
@@ -491,7 +482,6 @@ private fun SecuritySection(
     EditorSectionCard(
         title = stringResource(R.string.security_section_title),
         icon = Icons.Default.Security,
-        accentColor = accentColor,
         modifier = modifier,
     ) {
         TextField(
@@ -561,21 +551,16 @@ private fun SecuritySection(
 internal fun EditorSectionCard(
     title: String,
     icon: ImageVector,
-    accentColor: Color,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-    ) {
+    AppCard(modifier = modifier) {
         Column(
-            Modifier.fillMaxWidth().padding(18.dp),
+            Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Icon(icon, contentDescription = null, tint = accentColor)
+                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             }
             content()

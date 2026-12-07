@@ -227,7 +227,6 @@ class DialerScreenLayoutTest {
                 DialerScreenLayout(
                     modifier = Modifier.fillMaxSize(),
                     accentColor = Color(0xFF2196F3),
-                    textColor = MaterialTheme.colorScheme.onBackground,
                     accentBarStyle = accentBarStyle,
                     fontType = "default",
                     dtmfTonesEnabled = "disabled",

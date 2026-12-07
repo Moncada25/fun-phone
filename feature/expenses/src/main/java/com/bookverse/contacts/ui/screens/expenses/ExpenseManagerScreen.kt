@@ -553,7 +553,6 @@ fun ExpenseManagerScreen(
                                 budgets = budgets,
                                 statuses = overviewData.budgets,
                                 categories = categories,
-                                accentColor = accentColor,
                                 currency = expenseCurrency,
                                 onSaveBudget = {
                                     expensesViewModel.saveBudget(
@@ -573,7 +572,6 @@ fun ExpenseManagerScreen(
                         ExpenseSection.ADD -> AddTransactionScreen(
                             transaction = editingTransaction,
                             categories = categories,
-                            accentColor = accentColor,
                             currency = expenseCurrency,
                             isFixedMode = isFixedMode,
                             onSave = { type, amount, category, date, note, fixed ->

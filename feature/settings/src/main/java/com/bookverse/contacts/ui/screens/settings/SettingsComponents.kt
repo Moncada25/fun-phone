@@ -6,29 +6,23 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -49,6 +43,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.feature.settings.R
+import com.bookverse.contacts.ui.components.AppCard
+import com.bookverse.contacts.ui.components.IconTile
+import com.bookverse.contacts.ui.components.ListRowChevron
+import com.bookverse.contacts.ui.components.ListRowDefaults
+import com.bookverse.contacts.ui.components.ListRowValue
 
 @Immutable
 internal data class SettingsToggleModel(
@@ -87,74 +86,70 @@ internal fun SettingsSectionCard(
     )
     val expandedLabel = stringResource(if (expanded) R.string.collapse else R.string.expand)
 
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 0.dp,
+    AppCard(
+        modifier = modifier,
+        contentPadding = PaddingValues(0.dp),
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .semantics { stateDescription = expandedLabel }
-                    .clickable(role = Role.Button) { expanded = !expanded }
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                verticalAlignment = Alignment.CenterVertically,
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics { stateDescription = expandedLabel }
+                .clickable(role = Role.Button) { expanded = !expanded }
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(ListRowDefaults.Spacing),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
-                ) {
-                    Text(
-                        text = section.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = section.description,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-                Icon(
-                    imageVector = Icons.Default.ExpandMore,
-                    contentDescription = expandedLabel,
-                    tint = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier
-                        .size(24.dp)
-                        .rotate(arrowRotation),
+                Text(
+                    text = section.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = section.description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            Icon(
+                imageVector = Icons.Default.ExpandMore,
+                contentDescription = expandedLabel,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .size(24.dp)
+                    .rotate(arrowRotation),
+            )
+        }
 
-            AnimatedVisibility(
-                visible = expanded,
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut(),
-            ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.55f),
-                    )
-                    section.items.forEachIndexed { index, item ->
-                        if (item.toggle == null) {
-                            SettingsItemRow(
-                                item = item,
-                            )
-                        } else {
-                            SettingsToggleItem(
-                                item = item,
-                            )
-                        }
-                        if (index != section.items.lastIndex) {
-                            HorizontalDivider(
-                                modifier = Modifier.padding(start = 72.dp, end = 16.dp),
-                                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
-                            )
-                        }
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut(),
+        ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                )
+                section.items.forEachIndexed { index, item ->
+                    if (item.toggle == null) {
+                        SettingsItemRow(
+                            item = item,
+                        )
+                    } else {
+                        SettingsToggleItem(
+                            item = item,
+                        )
+                    }
+                    if (index != section.items.lastIndex) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(start = ListRowDefaults.DividerInset, end = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant,
+                        )
                     }
                 }
             }
@@ -197,27 +192,25 @@ private fun SettingsItemContent(
     modifier: Modifier,
     toggle: SettingsToggleModel?,
 ) {
-
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .heightIn(min = ListRowDefaults.MinHeight)
+            .padding(ListRowDefaults.ContentPadding),
+        contentAlignment = Alignment.CenterStart,
     ) {
         val fontScale = LocalDensity.current.fontScale
         val valueBelowText = item.currentValue != null && (maxWidth < 340.dp || fontScale >= 1.3f)
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(ListRowDefaults.Spacing),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SettingsIconContainer(
-                icon = item.icon,
-                compact = true,
-            )
+            IconTile(icon = item.icon)
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
                     text = item.title,
@@ -228,100 +221,31 @@ private fun SettingsItemContent(
                 Text(
                     text = item.description,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = if (valueBelowText) 3 else 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (valueBelowText) {
-                    SettingsValueBadge(
+                    ListRowValue(
                         value = item.currentValue,
+                        modifier = Modifier.padding(top = 4.dp),
                     )
                 }
             }
 
             when {
-                toggle != null -> SettingsSwitch(
+                toggle != null -> Switch(
                     checked = toggle.checked,
+                    onCheckedChange = null,
                 )
 
                 else -> {
                     if (!valueBelowText && item.currentValue != null) {
-                        SettingsValueBadge(
-                            value = item.currentValue,
-                        )
+                        ListRowValue(value = item.currentValue)
                     }
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(20.dp),
-                    )
+                    ListRowChevron()
                 }
             }
         }
     }
-}
-
-@Composable
-private fun SettingsIconContainer(
-    icon: ImageVector,
-    compact: Boolean = false,
-) {
-    val containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
-    val contentColor = MaterialTheme.colorScheme.onSurface
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = containerColor,
-        contentColor = contentColor,
-        modifier = Modifier.size(if (compact) 40.dp else 44.dp),
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(if (compact) 21.dp else 23.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun SettingsValueBadge(
-    value: String,
-) {
-    Surface(
-        shape = RoundedCornerShape(999.dp),
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.24f),
-        ),
-    ) {
-        Text(
-            text = value,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-            style = MaterialTheme.typography.labelMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-@Composable
-private fun SettingsSwitch(
-    checked: Boolean,
-) {
-    Spacer(modifier = Modifier.width(4.dp))
-    Switch(
-        checked = checked,
-        onCheckedChange = null,
-        colors = SwitchDefaults.colors(
-            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-            checkedTrackColor = MaterialTheme.colorScheme.primary,
-            uncheckedThumbColor = MaterialTheme.colorScheme.outline,
-            uncheckedTrackColor = MaterialTheme.colorScheme.surface,
-            uncheckedBorderColor = MaterialTheme.colorScheme.outline,
-        ),
-    )
 }

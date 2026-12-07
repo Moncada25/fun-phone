@@ -4,7 +4,6 @@ import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.IconSegmentedRow
 import com.bookverse.contacts.ui.components.IconSegment
-import com.bookverse.contacts.ui.utils.rememberHapticClick
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -22,22 +21,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.contentColorFor
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,6 +38,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -60,8 +51,13 @@ import com.bookverse.contacts.data.expenses.ExpenseTransaction
 import com.bookverse.contacts.data.expenses.ExpenseType
 import com.bookverse.contacts.domain.expenses.ExpenseCurrency
 import com.bookverse.contacts.feature.expenses.R
+import com.bookverse.contacts.ui.components.AppCard
+import com.bookverse.contacts.ui.components.AppCardDefaults
 import com.bookverse.contacts.ui.components.ConfirmDialog
-import com.bookverse.contacts.ui.components.CountBadge
+import com.bookverse.contacts.ui.components.IconTile
+import com.bookverse.contacts.ui.components.ListRow
+import com.bookverse.contacts.ui.components.SectionHeader
+import com.bookverse.contacts.ui.components.SectionHeaderStyle
 import com.bookverse.contacts.ui.components.FormSheet
 import com.bookverse.contacts.ui.components.TextField
 import com.composables.icons.lucide.Lucide
@@ -123,7 +119,7 @@ fun ExpenseCategoriesScreen(
                 totalCount = categories.size,
                 incomeCount = categories.count { it.type == ExpenseType.INCOME },
                 expenseCount = categories.count { it.type == ExpenseType.EXPENSE },
-                accentColor = accentColor,
+                incomeColor = accentColor,
                 onCreate = {
                     editingCategory = null
                     showDialog = true
@@ -148,7 +144,6 @@ fun ExpenseCategoriesScreen(
                     ) { index, category ->
                         CategoryCard(
                             category = category,
-                            accentColor = accentColor,
                             onEdit = {
                                 editingCategory = category
                                 showDialog = true
@@ -224,52 +219,19 @@ private fun CategoriesHeader(
     totalCount: Int,
     incomeCount: Int,
     expenseCount: Int,
-    accentColor: Color,
+    incomeColor: Color,
     onCreate: () -> Unit,
 ) {
-    val accentContentColor = contentColorFor(accentColor)
-    ElevatedCard(
-        modifier = Modifier.fillMaxWidth(),
-        shape = ExpenseCardShape,
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-        ),
-    ) {
+    AppCard(contentPadding = PaddingValues(20.dp)) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Surface(
-                    modifier = Modifier.size(44.dp),
-                    shape = CircleShape,
-                    color = accentColor,
-                    contentColor = accentContentColor,
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(imageVector = Lucide.Tags, contentDescription = null)
-                    }
-                }
-                Text(
-                    text = stringResourceSafe(R.string.expense_categories_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f),
-                )
-                CountBadge(
-                    count = totalCount,
-                    accent = accentColor.copy(alpha = 0.16f),
-                    content = accentColor,
-                    isMinimal = true,
-                )
-            }
+            ExpenseCardHeader(
+                icon = Lucide.Tags,
+                title = stringResourceSafe(R.string.expense_categories_title),
+                trailing = { ExpenseCountBadge(count = totalCount) },
+            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -277,7 +239,7 @@ private fun CategoriesHeader(
                 CategoryCountPill(
                     label = stringResourceSafe(R.string.expense_summary_income),
                     count = incomeCount,
-                    color = accentColor,
+                    color = incomeColor,
                     modifier = Modifier.weight(1f),
                 )
                 CategoryCountPill(
@@ -305,8 +267,8 @@ private fun CategoryCountPill(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(20.dp),
-        color = color.copy(alpha = 0.1f),
+        shape = AppCardDefaults.InnerShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Column(
@@ -316,7 +278,7 @@ private fun CategoryCountPill(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
                 text = count.toString(),
@@ -339,81 +301,49 @@ private fun LinkedCategoryTransactions(
     onDeleteTransaction: (ExpenseTransaction) -> Unit,
     onDeleteCategory: () -> Unit,
 ) {
+    val categoryColor = category.colorHex.toColor(MaterialTheme.colorScheme.onSurfaceVariant)
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = ExpenseCardShape,
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 1.dp,
-        ) {
+        AppCard(contentPadding = PaddingValues(12.dp)) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 IconButton(onClick = onBack) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResourceSafe(CoreUiR.string.back),
-                        tint = accentColor,
+                        tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
-                Surface(
-                    modifier = Modifier.size(40.dp),
-                    shape = CircleShape,
-                    color = category.colorHex.toColor(accentColor).copy(alpha = 0.16f),
-                    contentColor = category.colorHex.toColor(accentColor),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = if (category.type == ExpenseType.INCOME) {
-                                Lucide.TrendingUp
-                            } else {
-                                Lucide.TrendingDown
-                            },
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                }
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Text(
-                        text = stringResourceSafe(
-                            R.string.expense_category_linked_transactions_title,
+                IconTile(
+                    icon = category.type.categoryIcon(),
+                    containerColor = categoryColor.copy(alpha = 0.18f),
+                    contentColor = categoryColor,
+                )
+                SectionHeader(
+                    text = stringResourceSafe(
+                        R.string.expense_category_linked_transactions_title,
+                        category.localizedName(),
+                    ),
+                    modifier = Modifier.weight(1f),
+                    style = SectionHeaderStyle.Title,
+                    description = if (transactions.isNotEmpty()) {
+                        pluralStringResource(
+                            R.plurals.expense_category_delete_blocked_message,
+                            transactions.size,
                             category.localizedName(),
-                        ),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    if (transactions.isNotEmpty()) {
-                        Text(
-                            text = pluralStringResource(
-                                R.plurals.expense_category_delete_blocked_message,
-                                transactions.size,
-                                category.localizedName(),
-                                transactions.size,
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                            transactions.size,
                         )
-                    }
-                }
-                CountBadge(
-                    count = transactions.size,
-                    accent = accentColor.copy(alpha = 0.16f),
-                    content = accentColor,
-                    isMinimal = true,
+                    } else {
+                        null
+                    },
+                    trailing = { ExpenseCountBadge(count = transactions.size) },
                 )
             }
         }
@@ -467,151 +397,56 @@ private fun LinkedCategoryTransactions(
 @Composable
 private fun CategoryCard(
     category: ExpenseCategory,
-    accentColor: Color,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
-    shape: androidx.compose.ui.graphics.Shape,
+    shape: Shape,
     showDivider: Boolean,
 ) {
-    val colorScheme = MaterialTheme.colorScheme
-    val categoryColor = category.colorHex.toColor(accentColor)
-    var menuExpanded by remember { mutableStateOf(false) }
-    Surface(
+    val categoryColor = category.colorHex.toColor(MaterialTheme.colorScheme.onSurfaceVariant)
+    ExpenseGroupedRowSurface(
         modifier = Modifier.fillMaxWidth(),
         shape = shape,
-        color = colorScheme.surface,
-        tonalElevation = 1.dp,
+        showDivider = showDivider,
     ) {
-        Column {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Surface(
-                    modifier = Modifier.size(44.dp),
-                    shape = CircleShape,
-                    color = categoryColor.copy(alpha = 0.16f),
+        ListRow(
+            title = category.localizedName(),
+            supportingText = stringResourceSafe(
+                R.string.expense_category_row_summary,
+                stringResourceSafe(
+                    if (category.type == ExpenseType.INCOME) {
+                        R.string.expense_category_type_income
+                    } else {
+                        R.string.expense_category_type_expense
+                    },
+                ),
+                stringResourceSafe(
+                    if (category.isDefault) {
+                        R.string.expense_category_default_badge
+                    } else {
+                        R.string.expense_category_custom_badge
+                    },
+                ),
+            ),
+            leading = {
+                IconTile(
+                    icon = category.type.categoryIcon(),
+                    containerColor = categoryColor.copy(alpha = 0.18f),
                     contentColor = categoryColor,
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = if (category.type == ExpenseType.INCOME) {
-                                Lucide.TrendingUp
-                            } else {
-                                Lucide.TrendingDown
-                            },
-                            contentDescription = null,
-                            modifier = Modifier.size(22.dp),
-                        )
-                    }
-                }
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
-                ) {
-                    Text(
-                        text = category.localizedName(),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = stringResourceSafe(
-                            if (category.type == ExpenseType.INCOME) {
-                                R.string.expense_category_type_income
-                            } else {
-                                R.string.expense_category_type_expense
-                            },
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (category.type == ExpenseType.INCOME) {
-                            accentColor
-                        } else {
-                            colorScheme.error
-                        },
-                        maxLines = 1,
-                    )
-                    Text(
-                        text = if (category.isDefault) {
-                            stringResourceSafe(R.string.expense_category_default_badge)
-                        } else {
-                            stringResourceSafe(R.string.expense_category_custom_badge)
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colorScheme.onSurface.copy(alpha = 0.62f),
-                        maxLines = 1,
-                    )
-                }
-                Box {
-                    IconButton(
-                        onClick = rememberHapticClick({ menuExpanded = true }),
-                        modifier = Modifier.size(48.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.MoreVert,
-                            contentDescription = stringResourceSafe(CoreUiR.string.more_options),
-                            tint = colorScheme.onSurface.copy(alpha = 0.78f),
-                        )
-                    }
-                    DropdownMenu(
-                        expanded = menuExpanded,
-                        onDismissRequest = { menuExpanded = false },
-                        modifier = Modifier.background(
-                            color = colorScheme.surface,
-                            shape = RoundedCornerShape(16.dp),
-                        ),
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text(stringResourceSafe(CoreUiR.string.edit)) },
-                            onClick = {
-                                menuExpanded = false
-                                onEdit()
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Filled.Edit,
-                                    contentDescription = null,
-                                    tint = accentColor,
-                                )
-                            },
-                            colors = MenuDefaults.itemColors(
-                                textColor = colorScheme.onSurface,
-                            ),
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResourceSafe(CoreUiR.string.delete)) },
-                            onClick = {
-                                menuExpanded = false
-                                onDelete()
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Filled.Delete,
-                                    contentDescription = null,
-                                    tint = colorScheme.error,
-                                )
-                            },
-                            colors = MenuDefaults.itemColors(
-                                textColor = colorScheme.error,
-                            ),
-                        )
-                    }
-                }
-            }
-            if (showDivider) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(start = 72.dp),
-                    color = colorScheme.outline.copy(alpha = 0.12f),
                 )
-            }
-        }
+            },
+            trailing = {
+                ExpenseOverflowMenu(
+                    onEdit = onEdit,
+                    onDelete = onDelete,
+                )
+            },
+            titleMaxLines = 1,
+        )
     }
 }
+
+private fun ExpenseType.categoryIcon(): ImageVector =
+    if (this == ExpenseType.INCOME) Lucide.TrendingUp else Lucide.TrendingDown
 
 @Composable
 private fun CategoryDialog(

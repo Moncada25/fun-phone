@@ -131,8 +131,6 @@ class BlockedNumbersDialogsTest {
             MaterialTheme {
                 BlockedNumbersSheet(
                     blockedNumbers = blockedNumbers,
-                    textColor = MaterialTheme.colorScheme.onSurface,
-                    secondaryTextColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                     onDismiss = {},
                     onUnblockContact = {},
                     onUnblockNumber = onUnblockNumber,

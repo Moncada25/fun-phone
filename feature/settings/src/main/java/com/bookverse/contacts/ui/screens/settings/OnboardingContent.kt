@@ -5,7 +5,6 @@ import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -33,6 +32,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -66,7 +66,14 @@ import com.bookverse.contacts.data.model.ToolsPreset
 import com.bookverse.contacts.feature.settings.R
 import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
-import com.bookverse.contacts.ui.components.SettingSwitch
+import com.bookverse.contacts.ui.components.AppCard
+import com.bookverse.contacts.ui.components.AppCardDefaults
+import com.bookverse.contacts.ui.components.AppCardVariant
+import com.bookverse.contacts.ui.components.IconTile
+import com.bookverse.contacts.ui.components.ListRowDefaults
+import com.bookverse.contacts.ui.components.SectionHeader
+import com.bookverse.contacts.ui.components.SectionHeaderStyle
+import com.bookverse.contacts.ui.components.SwitchListRow
 import com.bookverse.contacts.ui.screens.tools.ToolsPresetSelector
 import com.bookverse.contacts.utils.ToolsRegistry
 import com.composables.icons.lucide.AlarmClock
@@ -87,7 +94,6 @@ import com.bookverse.contacts.core.ui.R as CoreUiR
 internal fun OnboardingContent(
     step: OnboardingStep,
     setupState: PhoneSetupUiState,
-    accentColor: Color,
     onNext: () -> Unit,
     onBack: () -> Unit,
     onRequest: (PhoneStatusRequirement) -> Unit,
@@ -113,7 +119,7 @@ internal fun OnboardingContent(
                 .height(maxHeight * 0.5f)
                 .background(
                     Brush.verticalGradient(
-                        listOf(accentColor.copy(alpha = 0.14f), accentColor.copy(alpha = 0.04f), Color.Transparent),
+                        listOf(colors.surfaceContainerHigh, colors.surfaceContainerLow, Color.Transparent),
                     ),
                 ),
         )
@@ -126,7 +132,6 @@ internal fun OnboardingContent(
             OnboardingHeader(
                 currentStep = if (welcome) 1 else 2,
                 totalSteps = 2,
-                accentColor = accentColor,
                 onBack = if (welcome) null else onBack,
             )
             LazyColumn(
@@ -137,13 +142,12 @@ internal fun OnboardingContent(
             ) {
                 if (welcome) {
                     item(key = "heading") {
-                        WelcomeHero(accentColor = accentColor, compactHeight = compactHeight)
+                        WelcomeHero(compactHeight = compactHeight)
                     }
                     item(key = "optional_tools") {
                         OptionalToolsSection(
                             toolsOrder = toolsOrder,
                             passwordManagerEnabled = passwordManagerEnabled,
-                            accentColor = accentColor,
                             onPresetSelected = onPresetSelected,
                             onToolHiddenChanged = onToolHiddenChanged,
                             onToolsMenuHiddenChanged = onToolsMenuHiddenChanged,
@@ -176,10 +180,10 @@ internal fun OnboardingContent(
                         }
                     }
                     item(key = "privacy") {
-                        PrivacyNote(accentColor)
+                        PrivacyNote()
                     }
                     items(PhoneStatusRequirement.entries, key = { it.name }) { requirement ->
-                        SetupRequirementRow(requirement, setupState, accentColor)
+                        SetupRequirementRow(requirement, setupState)
                     }
                 }
             }
@@ -228,7 +232,6 @@ internal fun OnboardingContent(
 private fun OnboardingHeader(
     currentStep: Int,
     totalSteps: Int,
-    accentColor: Color,
     onBack: (() -> Unit)?,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -255,7 +258,7 @@ private fun OnboardingHeader(
                         .height(4.dp)
                         .clip(CircleShape)
                         .background(
-                            if (index < currentStep) accentColor else colors.onBackground.copy(alpha = 0.12f),
+                            if (index < currentStep) colors.primary else colors.onBackground.copy(alpha = 0.12f),
                         ),
                 )
             }
@@ -270,7 +273,7 @@ private fun OnboardingHeader(
 }
 
 @Composable
-private fun WelcomeHero(accentColor: Color, compactHeight: Boolean) {
+private fun WelcomeHero(compactHeight: Boolean) {
     val colors = MaterialTheme.colorScheme
     val entrance = remember { MutableTransitionState(false).apply { targetState = true } }
     val textAlign = if (compactHeight) TextAlign.Start else TextAlign.Center
@@ -294,13 +297,13 @@ private fun WelcomeHero(accentColor: Color, compactHeight: Boolean) {
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        OpenSourceBadge(accentColor)
+                        OpenSourceBadge()
                         WelcomeTitle(textAlign = textAlign)
                     }
                 }
             } else {
                 WelcomeAppIcon(size = 96.dp)
-                OpenSourceBadge(accentColor, Modifier.padding(top = 28.dp))
+                OpenSourceBadge(Modifier.padding(top = 28.dp))
                 WelcomeTitle(textAlign = textAlign, modifier = Modifier.padding(top = 16.dp))
             }
             Text(
@@ -322,19 +325,16 @@ private fun WelcomeHero(accentColor: Color, compactHeight: Boolean) {
                     icon = Lucide.ShieldCheck,
                     title = stringResource(R.string.onboarding_value_private_title),
                     body = stringResource(R.string.onboarding_value_private_body),
-                    accentColor = accentColor,
                 )
                 WelcomeValueRow(
                     icon = Lucide.Phone,
                     title = stringResource(R.string.onboarding_value_calls_title),
                     body = stringResource(R.string.onboarding_value_calls_body),
-                    accentColor = accentColor,
                 )
                 WelcomeValueRow(
                     icon = Lucide.Palette,
                     title = stringResource(R.string.onboarding_value_personal_title),
                     body = stringResource(R.string.onboarding_value_personal_body),
-                    accentColor = accentColor,
                 )
             }
         }
@@ -360,11 +360,11 @@ private fun WelcomeAppIcon(size: Dp) {
 }
 
 @Composable
-private fun OpenSourceBadge(accentColor: Color, modifier: Modifier = Modifier) {
+private fun OpenSourceBadge(modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
         shape = CircleShape,
-        color = accentColor.copy(alpha = 0.12f),
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
         contentColor = MaterialTheme.colorScheme.onBackground,
     ) {
         Row(
@@ -372,7 +372,7 @@ private fun OpenSourceBadge(accentColor: Color, modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Icon(Lucide.CodeXml, null, tint = accentColor, modifier = Modifier.size(14.dp))
+            Icon(Lucide.CodeXml, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
             Text(
                 stringResource(R.string.onboarding_badge_open_source),
                 style = MaterialTheme.typography.labelMedium,
@@ -400,34 +400,27 @@ private fun WelcomeValueRow(
     icon: ImageVector,
     title: String,
     body: String,
-    accentColor: Color,
 ) {
     val colors = MaterialTheme.colorScheme
     Row(
         modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(ListRowDefaults.Spacing),
         verticalAlignment = Alignment.Top,
     ) {
-        Box(
-            modifier = Modifier
-                .size(44.dp)
-                .background(accentColor.copy(alpha = 0.12f), RoundedCornerShape(14.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(icon, null, tint = accentColor, modifier = Modifier.size(22.dp))
-        }
+        IconTile(icon = icon)
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
                 title,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = colors.onBackground,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.onSurface,
             )
             Text(
                 body,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
             )
         }
@@ -435,16 +428,16 @@ private fun WelcomeValueRow(
 }
 
 @Composable
-private fun PrivacyNote(accentColor: Color) {
+private fun PrivacyNote() {
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(Lucide.ShieldCheck, null, tint = accentColor, modifier = Modifier.size(24.dp))
+        Icon(Lucide.ShieldCheck, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
         Text(
             stringResource(R.string.perm_privacy_note),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onBackground,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -453,7 +446,6 @@ private fun PrivacyNote(accentColor: Color) {
 private fun OptionalToolsSection(
     toolsOrder: ToolsOrderConfig,
     passwordManagerEnabled: Boolean,
-    accentColor: Color,
     onPresetSelected: (ToolsPreset) -> Unit,
     onToolHiddenChanged: (String, Boolean) -> Unit,
     onToolsMenuHiddenChanged: (Boolean) -> Unit,
@@ -469,28 +461,18 @@ private fun OptionalToolsSection(
     }
     val colors = MaterialTheme.colorScheme
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = colors.surface,
-        contentColor = colors.onSurface,
-        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.6f)),
+    AppCard(
+        variant = AppCardVariant.Outlined,
+        contentPadding = PaddingValues(20.dp),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(20.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
+            SectionHeader(
                 text = stringResource(R.string.onboarding_optional_tools_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = accentColor,
-                modifier = Modifier.semantics { heading() },
-            )
-            Text(
-                text = stringResource(R.string.onboarding_optional_tools_description),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onSurfaceVariant,
+                style = SectionHeaderStyle.Title,
+                description = stringResource(R.string.onboarding_optional_tools_description),
             )
             ToolsPresetSelector(
                 toolsOrder = toolsOrder,
@@ -506,70 +488,29 @@ private fun OptionalToolsSection(
             if (showCustomTools) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    color = colors.background,
-                    tonalElevation = 1.dp,
+                    shape = AppCardDefaults.InnerShape,
+                    color = colors.surfaceContainerHigh,
+                    contentColor = colors.onSurface,
                 ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                Text(
-                                    text = stringResource(CoreUiR.string.tools_menu_visible_title),
-                                    style = MaterialTheme.typography.titleSmall,
-                                )
-                                Text(
-                                    text = stringResource(CoreUiR.string.tools_menu_visible_description),
-                                    style = MaterialTheme.typography.bodySmall,
-                                )
-                            }
-                            SettingSwitch(
-                                checked = !toolsOrder.toolsMenuHidden,
-                                onCheckedChange = { checked -> onToolsMenuHiddenChanged(!checked) },
-                            )
-                        }
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        SwitchListRow(
+                            title = stringResource(CoreUiR.string.tools_menu_visible_title),
+                            supportingText = stringResource(CoreUiR.string.tools_menu_visible_description),
+                            checked = !toolsOrder.toolsMenuHidden,
+                            onCheckedChange = { checked -> onToolsMenuHiddenChanged(!checked) },
+                        )
                         toolItems.forEach { toolItem ->
-                            val isHidden = toolItem.id in toolsOrder.hiddenItems
-                            Row(
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            ) {
-                                Icon(
-                                    imageVector = toolItem.icon,
-                                    contentDescription = null,
-                                    tint = if (isHidden) colors.onSurface.copy(alpha = 0.45f) else accentColor,
-                                    modifier = Modifier.size(28.dp),
-                                )
-                                Column(
-                                    modifier = Modifier.weight(1f),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                                ) {
-                                    Text(
-                                        text = stringResource(toolItem.titleRes),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        color = if (isHidden) colors.onSurface.copy(alpha = 0.6f) else colors.onSurface,
-                                    )
-                                    Text(
-                                        text = stringResource(toolItem.descriptionRes),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = colors.onSurface.copy(alpha = 0.75f),
-                                    )
-                                }
-                                SettingSwitch(
-                                    checked = !isHidden,
-                                    onCheckedChange = { checked -> onToolHiddenChanged(toolItem.id, !checked) },
-                                )
-                            }
+                            HorizontalDivider(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                color = colors.outlineVariant,
+                            )
+                            SwitchListRow(
+                                title = stringResource(toolItem.titleRes),
+                                supportingText = stringResource(toolItem.descriptionRes),
+                                leadingIcon = toolItem.icon,
+                                checked = toolItem.id !in toolsOrder.hiddenItems,
+                                onCheckedChange = { checked -> onToolHiddenChanged(toolItem.id, !checked) },
+                            )
                         }
                     }
                 }
@@ -579,24 +520,40 @@ private fun OptionalToolsSection(
 }
 
 @Composable
-private fun SetupRequirementRow(requirement: PhoneStatusRequirement, state: PhoneSetupUiState, accentColor: Color) {
+private fun SetupRequirementRow(requirement: PhoneStatusRequirement, state: PhoneSetupUiState) {
     val outcome = state.outcome(requirement)
     val active = requirement == state.phoneStatus.nextRequirement
+    val granted = outcome == SetupOutcome.GRANTED
     val colors = MaterialTheme.colorScheme
-    Surface(
-        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
-        shape = RoundedCornerShape(22.dp),
-        border = if (active) BorderStroke(1.dp, accentColor.copy(alpha = 0.55f)) else null,
-        color = if (active) colors.onBackground.copy(alpha = 0.07f) else colors.background,
-        contentColor = colors.onSurface,
+    AppCard(
+        modifier = Modifier.semantics(mergeDescendants = true) {},
+        variant = if (active) AppCardVariant.Tonal else AppCardVariant.Surface,
     ) {
-        Row(Modifier.padding(if (active) 16.dp else 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SetupIcon(if (outcome == SetupOutcome.GRANTED) Lucide.Check else requirementIcon(requirement), accentColor)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(requirementTitleRes(requirement)), style = MaterialTheme.typography.titleSmall)
-                Text(stringResource(setupOutcomeRes(outcome)), style = MaterialTheme.typography.labelMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(ListRowDefaults.Spacing)) {
+            IconTile(
+                icon = if (granted) Lucide.Check else requirementIcon(requirement),
+                containerColor = if (granted) colors.primaryContainer else colors.surfaceContainerHighest,
+                contentColor = if (granted) colors.onPrimaryContainer else colors.onSurface,
+            )
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    stringResource(requirementTitleRes(requirement)),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.onSurface,
+                )
+                Text(
+                    stringResource(setupOutcomeRes(outcome)),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.onSurfaceVariant,
+                )
                 if (active) {
-                    Text(stringResource(requirementReasonRes(requirement)), style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        stringResource(requirementReasonRes(requirement)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
                     if (outcome == SetupOutcome.DENIED || outcome == SetupOutcome.BLOCKED || outcome == SetupOutcome.UNAVAILABLE) {
                         Text(
                             stringResource(when (outcome) {
@@ -605,18 +562,12 @@ private fun SetupRequirementRow(requirement: PhoneStatusRequirement, state: Phon
                                 else -> R.string.onboarding_denied_help
                             }),
                             style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant,
                         )
                     }
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun SetupIcon(icon: ImageVector, accentColor: Color) {
-    Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-        Icon(icon, null, tint = accentColor, modifier = Modifier.size(24.dp))
     }
 }
 

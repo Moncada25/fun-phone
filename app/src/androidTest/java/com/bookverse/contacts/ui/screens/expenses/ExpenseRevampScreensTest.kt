@@ -103,7 +103,6 @@ class ExpenseRevampScreensTest {
                         ),
                     ),
                     categories = listOf(CATEGORY),
-                    accentColor = ACCENT_COLOR,
                     currency = CURRENCY,
                     onSaveBudget = {},
                     onDeleteBudget = deletedBudget::set,
@@ -130,7 +129,6 @@ class ExpenseRevampScreensTest {
                 AddTransactionScreen(
                     transaction = TRANSACTION,
                     categories = listOf(CATEGORY),
-                    accentColor = ACCENT_COLOR,
                     currency = CURRENCY,
                     onSave = { _, _, _, _, _, _ -> },
                     onDelete = { deleted.set(true) },
@@ -165,7 +163,6 @@ class ExpenseRevampScreensTest {
                         AddTransactionScreen(
                             transaction = TRANSACTION,
                             categories = listOf(CATEGORY),
-                            accentColor = ACCENT_COLOR,
                             currency = CURRENCY,
                             onSave = { _, _, _, _, _, _ -> },
                             onDelete = {},
