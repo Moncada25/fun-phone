@@ -415,7 +415,7 @@ fun PasswordListScreen(
                             state = pageListState,
                             modifier = Modifier.fillMaxSize().background(backgroundColor),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
-                            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = contentTopPadding),
+                            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = contentTopPadding + 8.dp),
                         ) {
                             items(pageCredentials, key = { it.id }) { cred ->
                                 val revealed = revealMap[cred.id] ?: false

@@ -775,7 +775,7 @@ fun NoteListScreen(
                             state = pageListState,
                             modifier = Modifier.fillMaxSize(),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
-                            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = contentTopPadding),
+                            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = contentTopPadding + 8.dp),
                         ) {
                             items(filtered, key = { it.id }) { note ->
                                 val checklist = checklistsByNoteId[note.id] ?: emptyList()
