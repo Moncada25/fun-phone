@@ -280,6 +280,7 @@
     <string name="auth_pin_mismatch">Los PIN no coinciden</string>
     <string name="auth_pin_invalid">PIN incorrecto</string>
     <string name="auth_required">Autenticación requerida</string>
+    <string name="auth_required_message">Esta sección se bloquea al salir de la app. Desbloquéala para continuar.</string>
     <string name="auth_failed_title">Autenticación fallida</string>
     <string name="auth_failed_message">No se pudo autenticar. Inténtalo de nuevo.</string>
 

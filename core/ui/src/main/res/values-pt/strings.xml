@@ -232,6 +232,7 @@
     <string name="auth_pin_mismatch">Os PINs não coincidem</string>
     <string name="auth_pin_invalid">PIN inválido</string>
     <string name="auth_required">Autenticação necessária</string>
+    <string name="auth_required_message">Esta seção é bloqueada quando você sai do app. Desbloqueie para continuar.</string>
     <string name="auth_failed_title">Falha na autenticação</string>
     <string name="auth_failed_message">Não foi possível autenticar. Tente novamente.</string>
     <string name="action_create_short">Criar</string>

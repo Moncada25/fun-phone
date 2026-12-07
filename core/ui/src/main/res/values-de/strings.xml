@@ -231,6 +231,7 @@
     <string name="auth_pin_mismatch">PINs stimmen nicht überein</string>
     <string name="auth_pin_invalid">Ungültige PIN</string>
     <string name="auth_required">Authentifizierung erforderlich</string>
+    <string name="auth_required_message">Dieser Bereich wird gesperrt, wenn du die App verlässt. Entsperre ihn, um fortzufahren.</string>
     <string name="auth_failed_title">Authentifizierung fehlgeschlagen</string>
     <string name="auth_failed_message">Authentifizierung nicht möglich. Bitte versuche es erneut.</string>
     <string name="action_create_short">Erstellen</string>

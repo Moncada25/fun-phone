@@ -298,6 +298,7 @@
     <string name="auth_pin_mismatch">PINs do not match</string>
     <string name="auth_pin_invalid">Invalid PIN</string>
     <string name="auth_required">Authentication required</string>
+    <string name="auth_required_message">This section locks when you leave the app. Unlock it to continue.</string>
     <string name="auth_failed_title">Authentication failed</string>
     <string name="auth_failed_message">Could not authenticate. Please try again.</string>
     <string name="action_create_short">Create</string>

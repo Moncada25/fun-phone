@@ -8,19 +8,16 @@ import android.content.IntentFilter
 import android.view.WindowManager
 import android.view.Window
 import java.util.WeakHashMap
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -30,8 +27,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bookverse.contacts.core.ui.R
-import com.bookverse.contacts.ui.components.AppButton
-import com.bookverse.contacts.ui.components.AppButtonVariant
+import com.bookverse.contacts.ui.components.EmptyState
+import com.bookverse.contacts.ui.components.StateAction
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.utils.SecondaryScreen
 
@@ -81,20 +78,20 @@ fun ProtectedScreenHost(
         stateHolder.SaveableStateProvider(screen.name) { content() }
     } else {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            Box(contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    Text(stringResource(R.string.auth_required))
-                    AppButton(
-                        text = stringResource(R.string.auth_enter_pin),
-                        onClick = { passwordAuthState.handleProtectedAction(if (vault) enabled else true, authMethod) {} },
-                    )
-                    AppButton(
-                        text = stringResource(R.string.cancel),
-                        onClick = onCancel,
-                        variant = AppButtonVariant.Text,
-                    )
-                }
-            }
+            EmptyState(
+                title = stringResource(R.string.auth_required),
+                modifier = Modifier.fillMaxSize(),
+                icon = Icons.Outlined.Lock,
+                description = stringResource(R.string.auth_required_message),
+                primaryAction = StateAction(
+                    label = stringResource(R.string.app_lock_unlock_action),
+                    onClick = { passwordAuthState.handleProtectedAction(if (vault) enabled else true, authMethod) {} },
+                ),
+                secondaryAction = StateAction(
+                    label = stringResource(R.string.cancel),
+                    onClick = onCancel,
+                ),
+            )
         }
     }
 }
