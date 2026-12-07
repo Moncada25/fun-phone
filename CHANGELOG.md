@@ -7,7 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.22.0] - 2026-12-07
+
 ### Changed
+- Buttons, text fields, dialogs, sheets, cards, list rows, switches, chips and empty, loading and
+  error states look and behave the same in every section. Action buttons are pills with readable
+  contrast, forms open in bottom sheets that ask before discarding what you typed, confirmations
+  and permission prompts share one sheet, and messages appear in a snackbar instead of a toast.
+- The cycle settings, day estimate, holiday detail, calendar event, calendar selector, checklist
+  item and call history detail sheets use the settings sheet style. The call history detail shows
+  labelled actions to open the contact, open WhatsApp, block or unblock and delete.
+- Saving or sharing contacts as JSON no longer asks about photos, which were never included.
+- The empty tag manager offers a "Create tag" button, and the protected screen lock shows a short
+  explanation with an Unlock action.
 - The expense month and year selectors, the holidays calendar and the menstrual calendar share one
   period navigator. The month or year slides in the direction you move, you can swipe the selector
   to change it, a "Today" chip returns to the current period, and TalkBack announces each change.
@@ -23,6 +35,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   screenshot shows a Canvas note.
 
 ### Fixed
+- Choosing biometrics or a PIN to protect content finishes the setup again: the method is saved and
+  the protected action runs.
+- Bottom sheets stay below the status bar while the keyboard is open, and long messages scroll so
+  the actions stay reachable.
+- The date picker shows every weekday and the next-month arrow on narrow screens.
+- Buttons ignore extra taps while they are loading, so a form cannot be submitted twice.
+- The contact tag manager rejects duplicate tag names, and deleting a contact from the widget shows
+  its confirmation.
+- Note and password lists keep space above the first card, and the tool reorder rows are cards
+  again.
 - The website preview no longer blanks pages whose resource URLs the strict URL parser rejected:
   resources are checked by host, and the preview identifies itself as the mobile browser.
 

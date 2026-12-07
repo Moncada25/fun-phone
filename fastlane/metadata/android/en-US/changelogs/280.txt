@@ -1,0 +1,3 @@
+• A more consistent look: buttons, fields, sheets, cards and messages now match across the app.
+• Expenses, holidays and the cycle calendar share one month selector you can swipe, with a Today chip.
+• Add website: new search with Instagram, LinkedIn, GitHub and Website, plus fixes for PIN and biometric setup and for sheets with the keyboard open.

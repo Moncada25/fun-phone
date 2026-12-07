@@ -1,7 +1,7 @@
 # Google Play listing source
 
 **Listing copy:** 3.21.1/270 behavior; saved in Play Console on 2026-11-19
-**Release notes candidate below:** 3.21.10 (279)
+**Release notes candidate below:** 3.22.0 (280)
 **Graphics candidate:** current 3.19.6/259 UI; not a Play publication claim
 **Primary markets:** English global and Spanish LATAM
 **Available app languages:** English, Spanish, Portuguese, French and German
@@ -232,37 +232,37 @@ Privado por natureza: contatos, chamadas, notas e senhas são processados no apa
 
 Para começar, abra Status do dispositivo após instalar, conceda as permissões e escolha o Fun Phone como app de telefone padrão. Alguns recursos dependem do aparelho e da versão do Android.
 
-## What's new — 3.21.10
+## What's new — 3.22.0
 
 ### English
 
-• Expenses: import transactions from a CSV file to move them to another phone.
-• Paint has a floating tool bar, and saved drawings no longer include it.
-• Snake and Breakout get glass controls, and folder chips, titles and count sheets were polished.
+• A more consistent look: buttons, fields, sheets, cards and messages now match across the app.
+• Expenses, holidays and the cycle calendar share one month selector you can swipe, with a Today chip.
+• Add website: new search with Instagram, LinkedIn, GitHub and Website, plus fixes for PIN and biometric setup and for sheets with the keyboard open.
 
 ### Español
 
-• Gastos: importa movimientos desde un archivo CSV para pasarlos a otro teléfono.
-• Pintar tiene una barra de herramientas flotante que ya no aparece en los dibujos guardados.
-• Snake y Breakout estrenan controles de cristal, y se pulieron las carpetas, los títulos y las hojas de conteo.
+• Un aspecto más uniforme: botones, campos, hojas, tarjetas y mensajes ahora coinciden en toda la app.
+• Gastos, festivos y el calendario del ciclo comparten un selector de mes deslizable con chip Hoy.
+• Añadir sitio web: nueva búsqueda con Instagram, LinkedIn, GitHub y Sitio web, y arreglos en el PIN, la biometría y las hojas con teclado.
 
 ### Deutsch
 
-• Ausgaben: Buchungen aus einer CSV-Datei importieren, um sie auf ein anderes Handy zu übertragen.
-• Malen hat eine schwebende Werkzeugleiste, die nicht mehr in gespeicherten Bildern landet.
-• Snake und Breakout erhalten Glas-Steuerelemente; Ordner-Chips, Titel und Zähler-Blätter wurden verfeinert.
+• Einheitlicheres Design: Schaltflächen, Felder, Blätter, Karten und Meldungen passen jetzt überall zusammen.
+• Ausgaben, Feiertage und Zykluskalender teilen eine wischbare Monatsauswahl mit Heute-Chip.
+• Website hinzufügen: neue Suche mit Instagram, LinkedIn, GitHub und Website, dazu Fixes für PIN, Biometrie und Blätter mit Tastatur.
 
 ### Français
 
-• Dépenses : importez des opérations depuis un fichier CSV pour les transférer sur un autre téléphone.
-• Dessin a une barre d’outils flottante, qui n’apparaît plus dans les dessins enregistrés.
-• Snake et Breakout ont des commandes en verre ; dossiers, titres et panneaux de comptage ont été peaufinés.
+• Un style plus cohérent : boutons, champs, panneaux, cartes et messages s’accordent dans toute l’app.
+• Dépenses, jours fériés et calendrier du cycle partagent un sélecteur de mois à balayer, avec Aujourd’hui.
+• Ajouter un site : nouvelle recherche Instagram, LinkedIn, GitHub et Site web, et correctifs PIN, biométrie et clavier.
 
 ### Português
 
-• Despesas: importe transações de um arquivo CSV para levá-las a outro telefone.
-• Pintar tem uma barra de ferramentas flutuante, que não aparece mais nos desenhos salvos.
-• Snake e Breakout ganham controles de vidro, e pastas, títulos e painéis de contagem foram refinados.
+• Visual mais consistente: botões, campos, painéis, cartões e mensagens agora combinam em todo o app.
+• Despesas, feriados e o calendário do ciclo usam um seletor de mês deslizável com chip Hoje.
+• Adicionar site: nova busca com Instagram, LinkedIn, GitHub e Site, além de correções no PIN, na biometria e nos painéis com teclado.
 
 ## Screenshot order
 

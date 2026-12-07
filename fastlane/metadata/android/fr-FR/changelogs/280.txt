@@ -1,0 +1,3 @@
+• Un style plus cohérent : boutons, champs, panneaux, cartes et messages s’accordent dans toute l’app.
+• Dépenses, jours fériés et calendrier du cycle partagent un sélecteur de mois à balayer, avec Aujourd’hui.
+• Ajouter un site : nouvelle recherche Instagram, LinkedIn, GitHub et Site web, et correctifs PIN, biométrie et clavier.

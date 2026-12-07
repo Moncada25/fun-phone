@@ -1,0 +1,3 @@
+• Un aspecto más uniforme: botones, campos, hojas, tarjetas y mensajes ahora coinciden en toda la app.
+• Gastos, festivos y el calendario del ciclo comparten un selector de mes deslizable con chip Hoy.
+• Añadir sitio web: nueva búsqueda con Instagram, LinkedIn, GitHub y Sitio web, y arreglos en el PIN, la biometría y las hojas con teclado.
