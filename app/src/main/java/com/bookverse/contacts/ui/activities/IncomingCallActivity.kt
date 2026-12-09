@@ -122,7 +122,6 @@ class IncomingCallActivity : LocalizedAppCompatActivity() {
                             finishAndRemoveTask()
                         },
                         callContactLookup = callContactLookup,
-                        themeMode = themeMode,
                         appSettingsViewModel = appSettingsViewModel
                     )
                 }

@@ -101,6 +101,5 @@ internal fun RejectWithMessageSheet(
 
 internal fun rejectQuickReplyTag(index: Int): String = "reject_quick_reply_$index"
 
-internal const val REJECT_MESSAGE_BUTTON_TAG = "reject_with_message_button"
 internal const val REJECT_MESSAGE_INPUT_TAG = "reject_message_input"
 internal const val REJECT_MESSAGE_SEND_TAG = "reject_message_send"

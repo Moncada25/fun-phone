@@ -78,7 +78,6 @@ import com.bookverse.contacts.ui.viewmodel.HolidaysViewModel
 import com.bookverse.contacts.ui.viewmodel.PasswordsViewModel
 import com.bookverse.contacts.ui.viewmodel.PomodoroViewModel
 import com.bookverse.contacts.ui.viewmodel.QRHistoryViewModel
-import com.bookverse.contacts.ui.theme.ThemeMode
 
 @SuppressLint("StateFlowValueCalledInComposition")
 @Composable
@@ -87,7 +86,6 @@ fun SecondaryScreenContent(
     settingsListState: LazyListState,
     navigationViewModel: NavigationViewModel,
     appSettingsViewModel: AppSettingsViewModel,
-    themeMode: ThemeMode,
     contactsViewModel: ContactsViewModel,
     callContactLookup: CallContactLookup,
     holidaysViewModel: HolidaysViewModel,
@@ -575,7 +573,6 @@ fun SecondaryScreenContent(
             onDismiss = { navigationViewModel.closeSecondary() },
             onAutoMissed = { navigationViewModel.closeSecondary() },
             callContactLookup = callContactLookup,
-            themeMode = themeMode,
             appSettingsViewModel = appSettingsViewModel
         )
 

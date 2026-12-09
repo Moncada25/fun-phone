@@ -7,18 +7,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.bookverse.contacts.feature.contacts.R
-import com.bookverse.contacts.ui.theme.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -69,21 +68,23 @@ class IncomingCallBackgroundFieldTest {
                 ) {
                     IncomingCallPreview(
                         displayName = "Ada Lovelace",
-                        phoneLabel = "Mobile 555 0100",
+                        phoneLabel = "Mobile · 555 0100",
                         photoUri = null,
                         backgroundUri = Uri.parse("file:///does-not-need-to-load.img"),
                         callAnswerStyle = "buttons",
-                        themeMode = ThemeMode.LIGHT,
-                        accentColor = Color(0xFF3367D6),
                     )
                 }
             }
         }
 
         composeRule.onNodeWithText("Ada Lovelace").assertIsDisplayed()
-        composeRule.onNodeWithText("Mobile 555 0100").assertIsDisplayed()
-        composeRule.onNodeWithText(text(CoreUiR.string.answer)).assertIsDisplayed()
-        composeRule.onNodeWithText(text(CoreUiR.string.reject)).assertIsDisplayed()
+        composeRule.onNodeWithText("Mobile · 555 0100").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(text(CoreUiR.string.answer))
+            .assertIsDisplayed()
+            .assertHasClickAction()
+        composeRule.onNodeWithContentDescription(text(CoreUiR.string.reject))
+            .assertIsDisplayed()
+            .assertHasClickAction()
     }
 
     private fun showField(

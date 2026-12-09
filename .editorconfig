@@ -66,9 +66,6 @@ ktlint_funphone_no-code-comments = disabled
 [app/src/main/java/com/bookverse/contacts/ui/screens/MainScreen.kt]
 ktlint_funphone_no-code-comments = disabled
 
-[app/src/main/java/com/bookverse/contacts/ui/screens/calls/InCallScreen.kt]
-ktlint_funphone_no-code-comments = disabled
-
 [app/src/main/java/com/bookverse/contacts/ui/system/SystemBars.kt]
 ktlint_funphone_no-code-comments = disabled
 
@@ -171,9 +168,6 @@ ktlint_funphone_no-code-comments = disabled
 [feature/contacts/src/main/java/com/bookverse/contacts/service/birthday/BirthdayReminderScheduler.kt]
 ktlint_funphone_no-code-comments = disabled
 
-[feature/contacts/src/main/java/com/bookverse/contacts/ui/components/InCallBackgroundPreview.kt]
-ktlint_funphone_no-code-comments = disabled
-
 [feature/contacts/src/main/java/com/bookverse/contacts/utils/JsonUtils.kt]
 ktlint_funphone_no-code-comments = disabled
 
@@ -216,17 +210,8 @@ ktlint_funphone_no-code-comments = disabled
 [feature/vault/src/main/java/com/bookverse/contacts/utils/PasswordJsonUtils.kt]
 ktlint_funphone_no-code-comments = disabled
 
-[app/src/main/java/com/bookverse/contacts/ui/screens/calls/InCallScreen.kt]
-ktlint_funphone_shared-components = disabled
-
-[app/src/main/java/com/bookverse/contacts/ui/screens/calls/IncomingCallScreen.kt]
-ktlint_funphone_accent-hierarchy = disabled
-
 [core/ui/src/main/java/com/bookverse/contacts/ui/components/ColorPickerDialog.kt]
 ktlint_funphone_accent-hierarchy = disabled
-
-[feature/contacts/src/main/java/com/bookverse/contacts/ui/components/InCallBackgroundPreview.kt]
-ktlint_funphone_shared-components = disabled
 
 [feature/contacts/src/main/java/com/bookverse/contacts/ui/screens/contacts/AddFavoritesDialog.kt]
 ktlint_funphone_no-fixed-font-size = disabled

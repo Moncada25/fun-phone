@@ -280,8 +280,7 @@ class StorePreviewActivity : FragmentActivity() {
             "contacts" -> ContactListScreen(contacts, tags, {}, settings, onCreateContact = {})
             "dialer" -> DialerScreen({}, settings, contacts, number, {}, phoneActions = PhoneActions, onCallPhoneNumber = { _, _ -> })
             "call", "call-reply" -> {
-                val themeMode by settings.themeMode.collectAsStateWithLifecycle()
-                IncomingCallScreen(FIXTURE_CALL_ID, {}, {}, {}, FixtureCallLookup, themeMode, settings)
+                IncomingCallScreen(FIXTURE_CALL_ID, {}, {}, {}, FixtureCallLookup, settings)
                 if (scene == "call-reply") RejectWithMessageSheet(onSend = {}, onDismiss = {})
             }
             "notes" -> NoteListScreen({}, { _, _, _ -> }, { _, _ -> }, { _, _ -> }, {}, {}, {}, notesViewModel = notes, appSettingsViewModel = settings)
