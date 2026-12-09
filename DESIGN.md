@@ -626,3 +626,30 @@ Los editores de nota, checklist, recordatorio y grabación comparten su lenguaje
 - Añadir abre una sheet `ButtonSheetScaffold` con tiles; el recordatorio se edita en una sheet con
   mensaje, fecha, hora, repetición y aviso previo, y reutiliza los diálogos de permisos de
   recordatorios. La notificación de un Lienzo muestra solo el mensaje del recordatorio.
+
+## Contrato de pantallas de llamada — 2026-12-09
+
+Entrante y en llamada viven en `ui/screens/calls/` de `:app` y comparten `CallComponents.kt`:
+`CallBackdrop`, `CallAvatar`, `CallControlButton`, `CallRoundAction`, `HeldCallCard` y
+`AudioRouteSheet`. Los textos y la decisión de estado salen de `CallPresentationPolicy`.
+
+- `callPalette` define un solo juego de roles: sobre el tema, los controles son
+  `surfaceContainerHighest` y el estado activo `primaryContainer`; sobre la imagen de fondo de un
+  contacto, todo pasa a blanco sobre un scrim y el activo se invierte (blanco con icono negro).
+- Todos los controles son círculos. En llamada, una cuadrícula de 3 × 2: Silenciar, Teclado y
+  Audio; Añadir llamada, Espera y Combinar. Silenciar y Espera son `Role.Switch`; Combinar queda
+  deshabilitado hasta que Telecom lo permite. Colgar es el círculo `CallEndColor` mayor, centrado
+  y siempre visible, también con el teclado abierto.
+- Audio alterna altavoz con un toque y abre `AudioRouteSheet` con pulsación larga, que también se
+  anuncia como acción de accesibilidad. Con Bluetooth, auricular con cable o más de dos salidas,
+  el toque abre directamente la hoja.
+- El teclado DTMF reemplaza la cuadrícula en el mismo sitio; los dígitos marcados se muestran en
+  la zona de identidad y no se guardan en el estado restaurable. Back cierra primero el teclado.
+- Una segunda llamada en espera aparece como `HeldCallCard` arriba; tocarla intercambia.
+- El avatar se dimensiona con el espacio disponible y desaparece antes que los controles. Solo
+  pulsa mientras suena o marca. Un número sin contacto muestra el icono de persona, no una inicial.
+- El estado usa cifras tabulares, añade la hora a partir de 60 minutos y se anuncia como live
+  region salvo el cronómetro.
+- Entrante: avatar con pulso, nombre `displaySmall`, número con su tipo solo si coincide con un
+  teléfono del contacto. Los botones Rechazar y Contestar son círculos de 76 dp con ripple; el
+  deslizador conserva sus acciones de accesibilidad y respeta RTL.

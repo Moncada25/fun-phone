@@ -171,17 +171,19 @@
     <string name="calling">Appel en cours…</string>
     <string name="ringing">Sonnerie…</string>
     <string name="in_call">En communication</string>
-    <string name="microphone_off">Micro coupé</string>
     <string name="microphone_on">Micro activé</string>
     <string name="speaker">Haut-parleur</string>
     <string name="earpiece">Écouteur</string>
     <string name="wired">Filaire</string>
     <string name="select_route">Choisir la sortie audio</string>
     <string name="hold">Mettre en attente</string>
-    <string name="resume">Reprendre</string>
     <string name="add_call">Ajouter un appel</string>
     <string name="swap">Basculer</string>
     <string name="hang_up">Raccrocher</string>
+    <string name="call_action_keypad">Clavier</string>
+    <string name="call_action_hide_keypad">Masquer le clavier</string>
+    <string name="call_audio_output_choose">Choisir la sortie audio</string>
+    <string name="call_audio_bluetooth">Bluetooth</string>
 
     <string name="answer">Répondre</string>
     <string name="reject">Refuser</string>
@@ -266,7 +268,6 @@
     <string name="banner_incoming_call">Appel entrant</string>
     <string name="banner_on_hold">En attente</string>
     <string name="call_ended">Appel terminé</string>
-    <string name="microphone">Micro</string>
     <string name="notes_widget_card_title">Notes rapides</string>
     <string name="recent_calls_widget_title">Appels récents</string>
     <string name="recent_calls_widget_description">Consultez vos derniers appels et rappelez en un geste</string>

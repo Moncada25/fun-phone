@@ -8,6 +8,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,6 +33,7 @@ import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.PhoneInTalk
 import androidx.compose.material3.Icon
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,6 +56,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -65,6 +69,7 @@ import com.bookverse.contacts.domain.call.CallState
 import com.bookverse.contacts.domain.call.UiCall
 import com.bookverse.contacts.service.CallController
 import com.bookverse.contacts.service.DefaultCallRepository
+import com.bookverse.contacts.ui.theme.CallAcceptColor
 import com.bookverse.contacts.ui.theme.CallEndColor
 import com.bookverse.contacts.utils.SecondaryScreen
 import kotlinx.coroutines.delay
@@ -235,7 +240,7 @@ fun CallStateBanner(
                     BannerActionButton(
                         icon = Icons.Default.Phone,
                         contentDescription = stringResource(R.string.answer),
-                        containerColor = Color(0xFF4CAF50),
+                        containerColor = CallAcceptColor,
                         accentColor = accentColor,
                         onClick = { CallController.answer(call.id) }
                     )
@@ -249,8 +254,9 @@ fun CallStateBanner(
                 } else {
                     BannerActionButton(
                         icon = if (isMuted) Icons.Default.MicOff else Icons.Default.Mic,
-                        contentDescription = stringResource(R.string.microphone),
+                        contentDescription = stringResource(R.string.mic_off),
                         selected = isMuted,
+                        toggle = true,
                         accentColor = accentColor,
                         onClick = { CallController.mute(!isMuted) }
                     )
@@ -258,6 +264,7 @@ fun CallStateBanner(
                         icon = if (isSpeakerOn) Icons.AutoMirrored.Filled.VolumeUp else Icons.Default.PhoneInTalk,
                         contentDescription = stringResource(R.string.speaker),
                         selected = isSpeakerOn,
+                        toggle = true,
                         accentColor = accentColor,
                         onClick = {
                             val newRoute = if (isSpeakerOn) AudioRoute.EARPIECE else AudioRoute.SPEAKER
@@ -294,6 +301,7 @@ private fun BannerActionButton(
     accentColor: Color,
     containerColor: Color? = null,
     selected: Boolean = false,
+    toggle: Boolean = false,
     onClick: () -> Unit
 ) {
     val backgroundColor = containerColor
@@ -304,21 +312,35 @@ private fun BannerActionButton(
         else -> Color.White
     }
 
+    val interaction = if (toggle) {
+        Modifier.toggleable(
+            value = selected,
+            role = Role.Switch,
+            onValueChange = { onClick() },
+        )
+    } else {
+        Modifier.clickable(
+            role = Role.Button,
+            onClick = onClick,
+        )
+    }
     Box(
         modifier = Modifier
-            .size(36.dp)
+            .minimumInteractiveComponentSize()
             .clip(CircleShape)
-            .background(backgroundColor)
-            .clickable(
-                role = Role.Button,
-                onClickLabel = contentDescription,
-                onClick = onClick,
-            ),
+            .then(interaction)
+            .semantics { contentDescription?.let { this.contentDescription = it } },
         contentAlignment = Alignment.Center
     ) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(CircleShape)
+                .background(backgroundColor),
+        )
         Icon(
             imageVector = icon,
-            contentDescription = contentDescription,
+            contentDescription = null,
             tint = iconTint,
             modifier = Modifier.size(20.dp)
         )

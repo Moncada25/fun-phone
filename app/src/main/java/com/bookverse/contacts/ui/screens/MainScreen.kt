@@ -556,7 +556,6 @@ fun MainScreen(
                                     screen = screen,
                                     navigationViewModel = navigationViewModel,
                                     appSettingsViewModel = appSettingsViewModel,
-                                    themeMode = themeMode,
                                     contactsViewModel = contactsViewModel,
                                     callContactLookup = callContactLookup,
                                     holidaysViewModel = holidaysViewModel,

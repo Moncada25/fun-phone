@@ -18,7 +18,7 @@ data class AudioEndpoint(
     fun getDisplayName(context: Context): String = when (route) {
         AudioRoute.EARPIECE -> context.getString(R.string.earpiece)
         AudioRoute.SPEAKER -> context.getString(R.string.speaker)
-        AudioRoute.BLUETOOTH -> name ?: "Bluetooth"
+        AudioRoute.BLUETOOTH -> name ?: context.getString(R.string.call_audio_bluetooth)
         AudioRoute.WIRED -> context.getString(R.string.wired)
     }
 }
