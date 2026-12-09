@@ -42,7 +42,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -173,25 +172,19 @@ fun InCallScreen(
             ?.let { CallConferencePolicy.participants(it, allCalls) }
             .orEmpty()
     }
-    val participantNames by produceState(
-        initialValue = participants.map { it.displayName ?: it.number },
-        participants.map { it.id to it.number },
-    ) {
-        value = participants.map { participant ->
-            participant.displayName
-                ?: participant.number.takeIf { it.isNotEmpty() }
-                    ?.let { callContactLookup.findByPhoneNumber(it)?.name }
-                ?: participant.number
-        }
-    }
     val heldCall = remember(active, allCalls) { CallPresentationPolicy.heldCall(allCalls, active) }
-    val heldCallName by produceState<String?>(initialValue = null, heldCall?.id, heldCall?.number) {
-        value = heldCall?.let { held ->
-            held.number.takeIf { it.isNotEmpty() }
-                ?.let { callContactLookup.findByPhoneNumber(it)?.name }
-                ?: held.displayName
-                ?: held.number
-        }
+    val namesToResolve = remember(participants, heldCall) {
+        (participants.filter { it.displayName == null } + listOfNotNull(heldCall)).map { it.number }
+    }
+    LaunchedEffect(namesToResolve) {
+        vm.resolveCallerNames(namesToResolve, callContactLookup)
+    }
+    val callerNames by vm.callerNames.collectAsStateWithLifecycle()
+    val participantNames = participants.map { participant ->
+        participant.displayName ?: callerNames[participant.number] ?: participant.number
+    }
+    val heldCallName = heldCall?.let { held ->
+        callerNames[held.number] ?: held.displayName ?: held.number
     }
 
     val unknownName = stringResource(R.string.unknown)

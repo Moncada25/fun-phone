@@ -61,6 +61,9 @@ class InCallViewModel(
     val contact: StateFlow<CallContactPresentation?> = contactResolver.contact
     val contactPhoto: StateFlow<Bitmap?> = contactResolver.photo
 
+    private val callerNameCache = CallerNameCache(viewModelScope)
+    val callerNames: StateFlow<Map<String, String>> = callerNameCache.names
+
     private val _dialedDigits = MutableStateFlow("")
     val dialedDigits: StateFlow<String> = _dialedDigits.asStateFlow()
 
@@ -236,6 +239,10 @@ class InCallViewModel(
         val number = activeNumber?.takeIf { it.isNotBlank() }
             ?: fallbackNumber.takeIf { contactResolver.number.value == null }
         contactResolver.resolve(number, lookup)
+    }
+
+    fun resolveCallerNames(numbers: Collection<String>, lookup: CallContactLookup) {
+        callerNameCache.resolve(numbers, lookup)
     }
 
     fun appendDialedDigit(digit: String) {
