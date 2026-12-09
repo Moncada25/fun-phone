@@ -1,14 +1,12 @@
 package com.bookverse.contacts.utils
 
-import android.app.Activity
-import android.app.KeyguardManager
 import android.content.Context
 import android.os.PowerManager
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
 
 object WakeUpHelper {
-    fun wakeUp(context: Context, activity: Activity? = null) {
+    fun wakeUp(context: Context) {
         try {
             val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
 
@@ -22,15 +20,6 @@ object WakeUpHelper {
             wl.acquire(3_000L)
         } catch (_: Throwable) {
             DiagnosticLog.warning(DiagnosticEvent.WAKE_LOCK_ACQUIRE_FAILED)
-        }
-
-        if (activity != null) {
-            try {
-                val km = activity.getSystemService(KeyguardManager::class.java)
-                km?.requestDismissKeyguard(activity, null)
-            } catch (_: Throwable) {
-                DiagnosticLog.warning(DiagnosticEvent.KEYGUARD_DISMISS_FAILED)
-            }
         }
     }
 }

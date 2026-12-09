@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
@@ -71,6 +72,7 @@ import com.bookverse.contacts.utils.SecondaryScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -120,6 +122,8 @@ class MainActivity : LocalizedAppCompatActivity() {
     private var openNoteId by mutableStateOf<Long?>(null)
 
     private var lockScreenModeEnabled = false
+    private var leftCallSurfaceWhileLocked = false
+    private var lastSecondaryScreen: SecondaryScreen? = null
     private var answerWithVolumeUpEnabled = false
     private var declineWithVolumeDownEnabled = false
     private var hadActiveCallForReview = false
@@ -425,8 +429,31 @@ class MainActivity : LocalizedAppCompatActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
+                    combine(
+                        DefaultCallRepository.activeCall,
+                        navigationViewModel.uiState.map { it.secondaryScreen }.distinctUntilChanged(),
+                        snapshotFlow { openInCall },
+                    ) { call, screen, pendingInCall -> Triple(call, screen, pendingInCall) }
+                        .collect { (call, screen, pendingInCall) ->
+                            val callActive = shouldShowCallWhileLocked(call)
+                            leftCallSurfaceWhileLocked = resolveLeftCallSurface(
+                                wasLeft = leftCallSurfaceWhileLocked,
+                                callActive = callActive,
+                                previousScreen = lastSecondaryScreen,
+                                currentScreen = screen,
+                            )
+                            lastSecondaryScreen = screen
+                            updateLockScreenBehavior(
+                                shouldShowCallOverLockScreen(
+                                    callActive = callActive,
+                                    pendingCallSurface = pendingInCall,
+                                    leftCallSurface = leftCallSurfaceWhileLocked,
+                                ),
+                            )
+                        }
+                }
+                launch {
                     DefaultCallRepository.activeCall.collect { call ->
-                        updateLockScreenBehavior(shouldShowCallWhileLocked(call) || openInCall)
                         if (call != null) {
                             hadActiveCallForReview = true
                         } else if (hadActiveCallForReview) {
@@ -656,6 +683,26 @@ internal fun resolveCallRestoreTarget(call: UiCall?): CallRestoreTarget = when (
 
 private const val STATE_LEAVE_AFTER_CALL = "leave_after_call"
 private const val STATE_PENDING_SHORTCUTS = "pending_widget_and_shortcut_extras"
+
+private val CALL_SURFACES = setOf(SecondaryScreen.INCOMING_CALL, SecondaryScreen.IN_CALL)
+
+internal fun resolveLeftCallSurface(
+    wasLeft: Boolean,
+    callActive: Boolean,
+    previousScreen: SecondaryScreen?,
+    currentScreen: SecondaryScreen?,
+): Boolean = when {
+    !callActive -> false
+    currentScreen in CALL_SURFACES -> false
+    previousScreen in CALL_SURFACES -> true
+    else -> wasLeft
+}
+
+internal fun shouldShowCallOverLockScreen(
+    callActive: Boolean,
+    pendingCallSurface: Boolean,
+    leftCallSurface: Boolean,
+): Boolean = pendingCallSurface || (callActive && !leftCallSurface)
 
 internal fun isCallOpenedFromOutside(openInCall: Boolean, appWasVisible: Boolean): Boolean =
     openInCall && !appWasVisible
