@@ -27,11 +27,11 @@ class DialerInputPolicyTest {
         )
         assertEquals(
             DialerActionResolution.Execute("+1555010099"),
-            resolveDialerAction("+1555010099", null, "+57"),
+            resolveDialerAction("+1555010099", null, "+57", "CO", fakeFormatter),
         )
         assertEquals(
             DialerActionResolution.RestoreLastDialed("+1555010099"),
-            resolveDialerAction("", "+1555010099", "+57"),
+            resolveDialerAction("", "+1555010099", "+57", "CO", fakeFormatter),
         )
     }
 
@@ -74,19 +74,19 @@ class DialerInputPolicyTest {
     fun actionRestoresLastNumberBeforeExecutingAndPrefixesOrdinaryCalls() {
         assertEquals(
             DialerActionResolution.RestoreLastDialed("5550100"),
-            resolveDialerAction("", "555-0100", "+57"),
+            resolveDialerAction("", "555-0100", "+57", "CO", fakeFormatter),
         )
         assertEquals(
             DialerActionResolution.Execute("+575550100"),
-            resolveDialerAction("555-0100", "ignored", "+57"),
+            resolveDialerAction("555-0100", "ignored", "+57", "CO", fakeFormatter),
         )
         assertEquals(
             DialerActionResolution.Execute("*123#"),
-            resolveDialerAction("*123#", null, "+57"),
+            resolveDialerAction("*123#", null, "+57", "CO", fakeFormatter),
         )
         assertEquals(
             DialerActionResolution.Empty,
-            resolveDialerAction("", null, "+57"),
+            resolveDialerAction("", null, "+57", "CO", fakeFormatter),
         )
     }
 
@@ -99,8 +99,8 @@ class DialerInputPolicyTest {
         assertEquals(null, dialerCallingCodePrefix("#31#", "+57"))
         assertEquals(null, dialerCallingCodePrefix("3105550101", null))
         assertEquals(null, dialerCallingCodePrefix("3105550101", " "))
-        assertEquals("+573105550101", buildDialerTarget("310 555 0101", "+57"))
-        assertEquals("+13105550101", buildDialerTarget("+13105550101", "+57"))
+        assertEquals("+573105550101", buildDialerTarget("310 555 0101", "+57", "CO", fakeFormatter))
+        assertEquals("+13105550101", buildDialerTarget("+13105550101", "+57", "CO", fakeFormatter))
     }
 
     @Test
@@ -108,8 +108,8 @@ class DialerInputPolicyTest {
         assertEquals(null, dialerCallingCodePrefix("123", "+57"))
         assertEquals(null, dialerCallingCodePrefix("555 010", "+57"))
         assertEquals("+57", dialerCallingCodePrefix("555 0101", "+57"))
-        assertEquals("123", buildDialerTarget("123", "+57"))
-        assertEquals("+575550101", buildDialerTarget("555 0101", "+57"))
+        assertEquals("123", buildDialerTarget("123", "+57", "CO", fakeFormatter))
+        assertEquals("+575550101", buildDialerTarget("555 0101", "+57", "CO", fakeFormatter))
     }
 
     @Test
@@ -150,6 +150,48 @@ class DialerInputPolicyTest {
         assertEquals(null, findExactDialerContact("+30122", contacts, codes))
         assertEquals(false, areDialerNumbersEquivalent("57122", "122", codes))
         assertEquals("Service", findExactDialerContact("122", contacts, codes)?.name)
+    }
+
+    @Test
+    fun nationalNumbersAreFormattedForTheSelectedCountry() {
+        assertEquals("+3215666666", buildDialerTarget("015 66 66 66", "+32", "be", fakeFormatter))
+        assertEquals("+3215666666", buildDialerTarget("0032 15 66 66 66", "+32", "BE", fakeFormatter))
+        assertEquals("+390612345678", buildDialerTarget("06 1234 5678", "+39", "IT", fakeFormatter))
+        assertEquals(
+            DialerActionResolution.Execute("+3215666666"),
+            resolveDialerAction("015666666", null, "+32", "BE", fakeFormatter),
+        )
+    }
+
+    @Test
+    fun numbersTheFormatterRejectsAreDialedAsTyped() {
+        assertEquals("015999999", buildDialerTarget("015 99 99 99", "+32", "BE", fakeFormatter))
+        assertEquals("015666666", buildDialerTarget("015 66 66 66", "+32", null, fakeFormatter))
+        assertEquals("015666666", buildDialerTarget("015 66 66 66", "+32", " ", fakeFormatter))
+        assertEquals("015666666", buildDialerTarget("015 66 66 66", "+32", "BE") { _, _ -> "15666666" })
+    }
+
+    @Test
+    fun exactContactMatchAcceptsANationalTrunkPrefix() {
+        val codes = setOf("32", "39")
+        val belgian = dialerContact("Jan", "015 66 66 66")
+        val international = dialerContact("Els", "+32 15 77 77 77")
+
+        assertEquals(belgian, findExactDialerContact("+3215666666", listOf(belgian), codes))
+        assertEquals(international, findExactDialerContact("015777777", listOf(international), codes))
+        assertEquals(null, findExactDialerContact("+4415666666", listOf(belgian), codes))
+        assertEquals(false, areDialerNumbersEquivalent("3215666", "015666", codes))
+    }
+
+    private val fakeFormatter = DialerE164Formatter { number, iso ->
+        mapOf(
+            ("3105550101" to "CO") to "+573105550101",
+            ("5550101" to "CO") to "+575550101",
+            ("5550100" to "CO") to "+575550100",
+            ("015666666" to "BE") to "+3215666666",
+            ("003215666666" to "BE") to "+3215666666",
+            ("0612345678" to "IT") to "+390612345678",
+        )[number to iso]
     }
 
     private fun dialerContact(name: String, number: String) = Contact(

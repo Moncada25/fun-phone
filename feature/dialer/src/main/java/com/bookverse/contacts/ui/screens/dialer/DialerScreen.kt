@@ -3,6 +3,7 @@ package com.bookverse.contacts.ui.screens.dialer
 import com.bookverse.contacts.feature.dialer.R
 import com.bookverse.contacts.utils.PhoneActionLauncher
 import android.content.Context
+import android.telephony.PhoneNumberUtils
 import android.view.inputmethod.InputMethodManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -188,7 +189,12 @@ fun DialerScreen(
     }
 
     fun buildFullNumber(rawNumber: String): String {
-        return buildDialerTarget(rawNumber, selectedCountry?.code)
+        return buildDialerTarget(
+            rawNumber = rawNumber,
+            countryCode = selectedCountry?.code,
+            countryIso = selectedCountry?.countryCode,
+            formatter = PlatformE164Formatter,
+        )
     }
 
     val fullNumber = buildFullNumber(dialedNumber)
@@ -368,6 +374,8 @@ fun DialerScreen(
                 currentNumber = dialedNumber,
                 lastDialedNumber = lastDialedNumber,
                 countryCode = selectedCountry?.code,
+                countryIso = selectedCountry?.countryCode,
+                formatter = PlatformE164Formatter,
             )
         ) {
             DialerActionResolution.Empty -> snackbar.show(
@@ -582,3 +590,5 @@ fun DialerScreen(
         )
     }
 }
+
+private val PlatformE164Formatter = DialerE164Formatter(PhoneNumberUtils::formatNumberToE164)
