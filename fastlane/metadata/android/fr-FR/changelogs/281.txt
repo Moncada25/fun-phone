@@ -1,0 +1,3 @@
+• Écrans d’appel repensés : boutons ronds, large bouton raccrocher et clavier sur place ; le nom et la photo ne disparaissent plus.
+• Téléphone verrouillé : un appel entrant propose de glisser pour répondre au lieu du PIN, et l’app reste verrouillée.
+• Les numéros nationaux sont composés correctement avec l’indicatif choisi (par exemple Belgique 015…).

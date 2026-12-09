@@ -1,7 +1,7 @@
 # Google Play listing source
 
 **Listing copy:** 3.21.1/270 behavior; saved in Play Console on 2026-11-19
-**Release notes candidate below:** 3.22.0 (280)
+**Release notes candidate below:** 3.22.1 (281)
 **Graphics candidate:** current 3.19.6/259 UI; not a Play publication claim
 **Primary markets:** English global and Spanish LATAM
 **Available app languages:** English, Spanish, Portuguese, French and German
@@ -232,37 +232,37 @@ Privado por natureza: contatos, chamadas, notas e senhas são processados no apa
 
 Para começar, abra Status do dispositivo após instalar, conceda as permissões e escolha o Fun Phone como app de telefone padrão. Alguns recursos dependem do aparelho e da versão do Android.
 
-## What's new — 3.22.0
+## What's new — 3.22.1
 
 ### English
 
-• A more consistent look: buttons, fields, sheets, cards and messages now match across the app.
-• Expenses, holidays and the cycle calendar share one month selector you can swipe, with a Today chip.
-• Add website: new search with Instagram, LinkedIn, GitHub and Website, plus fixes for PIN and biometric setup and for sheets with the keyboard open.
+• Redesigned call screens: round buttons, a wide hang up button and the keypad in place; the caller's name and photo no longer disappear.
+• Incoming calls on a locked phone show slide to answer instead of the PIN, and the app stays locked during the call.
+• National numbers are dialed correctly with the selected country code (for example Belgium 015…).
 
 ### Español
 
-• Un aspecto más uniforme: botones, campos, hojas, tarjetas y mensajes ahora coinciden en toda la app.
-• Gastos, festivos y el calendario del ciclo comparten un selector de mes deslizable con chip Hoy.
-• Añadir sitio web: nueva búsqueda con Instagram, LinkedIn, GitHub y Sitio web, y arreglos en el PIN, la biometría y las hojas con teclado.
+• Pantallas de llamada rediseñadas: botones redondos, colgar ancho y teclado en el mismo lugar; el nombre y la foto ya no desaparecen.
+• Con el teléfono bloqueado, una llamada entrante muestra deslizar para contestar en vez del PIN y la app sigue bloqueada.
+• Los números nacionales se marcan bien con el código del país elegido (por ejemplo Bélgica 015…).
 
 ### Deutsch
 
-• Einheitlicheres Design: Schaltflächen, Felder, Blätter, Karten und Meldungen passen jetzt überall zusammen.
-• Ausgaben, Feiertage und Zykluskalender teilen eine wischbare Monatsauswahl mit Heute-Chip.
-• Website hinzufügen: neue Suche mit Instagram, LinkedIn, GitHub und Website, dazu Fixes für PIN, Biometrie und Blätter mit Tastatur.
+• Neue Anrufbildschirme: runde Tasten, breiter Auflegen-Button und Tastenfeld an Ort und Stelle; Name und Foto verschwinden nicht mehr.
+• Bei gesperrtem Handy zeigt ein Anruf „Zum Annehmen wischen“ statt der PIN, und die App bleibt gesperrt.
+• Nationale Nummern werden mit der gewählten Ländervorwahl richtig gewählt (z. B. Belgien 015…).
 
 ### Français
 
-• Un style plus cohérent : boutons, champs, panneaux, cartes et messages s’accordent dans toute l’app.
-• Dépenses, jours fériés et calendrier du cycle partagent un sélecteur de mois à balayer, avec Aujourd’hui.
-• Ajouter un site : nouvelle recherche Instagram, LinkedIn, GitHub et Site web, et correctifs PIN, biométrie et clavier.
+• Écrans d’appel repensés : boutons ronds, large bouton raccrocher et clavier sur place ; le nom et la photo ne disparaissent plus.
+• Téléphone verrouillé : un appel entrant propose de glisser pour répondre au lieu du PIN, et l’app reste verrouillée.
+• Les numéros nationaux sont composés correctement avec l’indicatif choisi (par exemple Belgique 015…).
 
 ### Português
 
-• Visual mais consistente: botões, campos, painéis, cartões e mensagens agora combinam em todo o app.
-• Despesas, feriados e o calendário do ciclo usam um seletor de mês deslizável com chip Hoje.
-• Adicionar site: nova busca com Instagram, LinkedIn, GitHub e Site, além de correções no PIN, na biometria e nos painéis com teclado.
+• Telas de chamada redesenhadas: botões redondos, desligar largo e teclado no lugar; o nome e a foto não somem mais.
+• Com o telefone bloqueado, uma chamada mostra deslizar para atender em vez do PIN, e o app continua bloqueado.
+• Números nacionais são discados corretamente com o código do país escolhido (por exemplo Bélgica 015…).
 
 ## Screenshot order
 

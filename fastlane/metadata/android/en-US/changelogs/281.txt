@@ -1,0 +1,3 @@
+• Redesigned call screens: round buttons, a wide hang up button and the keypad in place; the caller's name and photo no longer disappear.
+• Incoming calls on a locked phone show slide to answer instead of the PIN, and the app stays locked during the call.
+• National numbers are dialed correctly with the selected country code (for example Belgium 015…).

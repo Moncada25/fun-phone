@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.22.1] - 2026-12-09
+
+### Changed
+- The incoming and in-call screens are redesigned with round controls. During a call, Mute,
+  Keypad, Audio, Add call, Hold and Merge sit in a grid above a wide red hang up button that stays
+  visible, also while the keypad is open. A tap on Audio toggles the speaker and a long press opens
+  the audio route sheet. The keypad replaces the grid in place and Back closes it first. A second
+  call on hold appears as a card at the top; tapping it swaps the calls.
+- The incoming call screen uses the same round answer and reject buttons and a pulsing avatar, its
+  slider works in right-to-left languages, and the system bar icons follow the screen background.
+- The four actions in the call history sheet have the same height in every language and font size.
+- The checklist item toggle shows only the target state ("Completed" or "Pending"), so it fits on
+  one line next to the copy button.
+- Store screenshots and README animations show the Modern style.
+
+### Fixed
+- National numbers dialed by hand are formatted for the selected country, so the trunk `0` is
+  dropped where needed (`015 66 66 66` in Belgium is dialed as `+32 15 66 66 66`). Numbers the
+  phone cannot format are dialed as typed, and contacts saved with a trunk `0` are matched.
+- An incoming call on a locked phone shows the slide-to-answer screen instead of asking for the PIN.
+- During a call on a locked phone, leaving the call screen no longer shows contacts, favorites or
+  history without unlocking.
+- The caller's name and photo no longer disappear after answering from the in-app incoming screen,
+  after rotating, or when the caller hangs up before the call is answered.
+- The hang up button no longer sits under the navigation bar, the Audio long press works, hanging
+  up closes the screen once, and the phone label shows the number that is calling.
+- Mute and Hold announce their state, labels are announced once, Hold is not offered while dialing,
+  and the call banner buttons are 48 dp.
+
 ## [3.22.0] - 2026-12-07
 
 ### Changed
