@@ -66,7 +66,7 @@ fun InCallScreen(
     val vibrationPattern by appSettingsViewModel.vibrationPattern.collectAsStateWithLifecycle()
     val fontType by appSettingsViewModel.fontType.collectAsStateWithLifecycle()
     val dtmfTonesEnabled by appSettingsViewModel.dtmfTonesEnabled.collectAsStateWithLifecycle()
-    LaunchedEffect(active?.id, active?.number, active?.state) {
+    LaunchedEffect(vm, active?.id, active?.number, active?.state) {
         vm.resolveContact(active?.id, active?.number, number, callContactLookup)
     }
     val contact by vm.contact.collectAsStateWithLifecycle()
@@ -128,7 +128,7 @@ fun InCallScreen(
     val namesToResolve = remember(participants, heldCall) {
         (participants.filter { it.displayName == null } + listOfNotNull(heldCall)).map { it.number }
     }
-    LaunchedEffect(namesToResolve) {
+    LaunchedEffect(vm, namesToResolve) {
         vm.resolveCallerNames(namesToResolve, callContactLookup)
     }
     val callerNames by vm.callerNames.collectAsStateWithLifecycle()
