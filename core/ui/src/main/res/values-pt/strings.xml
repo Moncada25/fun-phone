@@ -94,7 +94,6 @@
 
     <string name="notes_title">Notas</string>
     <string name="contact_photo_description">Foto de %1$s</string>
-    <string name="contact_no_photo_description">Sem foto de perfil para %1$s</string>
     <string name="slide_to_answer_or_reject">Chamada recebida de %1$s, deslize para atender ou recusar</string>
     <string name="edit">Editar</string>
     <string name="select_date">Data</string>
@@ -171,7 +170,6 @@
     <string name="calling">Chamando…</string>
     <string name="ringing">Tocando…</string>
     <string name="in_call">Em chamada</string>
-    <string name="microphone_on">Microfone ligado</string>
     <string name="speaker">Alto-falante</string>
     <string name="earpiece">Fone</string>
     <string name="wired">Com fio</string>
@@ -189,7 +187,6 @@
     <string name="reject">Recusar</string>
 
     <string name="account">Conta</string>
-    <string name="more">Mais</string>
     <string name="more_options">Mais opções</string>
     <string name="created_label">Criado</string>
     <string name="updated_label">Atualizado</string>

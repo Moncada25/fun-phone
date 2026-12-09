@@ -629,9 +629,12 @@ Los editores de nota, checklist, recordatorio y grabación comparten su lenguaje
 
 ## Contrato de pantallas de llamada — 2026-12-09
 
-Entrante y en llamada viven en `ui/screens/calls/` de `:app` y comparten `CallComponents.kt`:
-`CallBackdrop`, `CallAvatar`, `CallControlButton`, `CallRoundAction`, `HeldCallCard` y
-`AudioRouteSheet`. Los textos y la decisión de estado salen de `CallPresentationPolicy`.
+Los layouts `IncomingCallLayout` e `InCallLayout` viven en `ui/screens/calls/` de `:core:ui` junto
+con `CallComponents.kt`: `CallBackdrop`, `CallAvatar`, `CallControlButton`, `CallRoundAction`,
+`HeldCallCard` y `AudioRouteSheet`. Los textos y la decisión de estado salen de
+`CallPresentationPolicy`. Las pantallas de `:app` solo conectan ViewModel, Telecom y teclado, y las
+vistas previas de fondo del formulario de contacto renderizan los mismos layouts con datos de
+ejemplo, así que no se mantiene una copia aparte.
 
 - `callPalette` define un solo juego de roles: sobre el tema, los controles son
   `surfaceContainerHighest` y el estado activo `primaryContainer`; sobre la imagen de fondo de un

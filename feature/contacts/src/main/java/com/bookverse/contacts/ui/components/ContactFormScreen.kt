@@ -134,9 +134,7 @@ fun ContactFormScreen(
 ) {
     val backgroundColor = MaterialTheme.colorScheme.background
     val isEditMode = contactToEdit != null
-    val accentColor = MaterialTheme.colorScheme.primary
     val callAnswerStyle by appSettingsViewModel.callAnswerStyle.collectAsStateWithLifecycle()
-    val themeMode by appSettingsViewModel.themeMode.collectAsStateWithLifecycle()
     val accounts by contactsViewModel.accounts.collectAsStateWithLifecycle()
 
     val formKey = remember { "form_${contactToEdit?.id ?: "new"}_${System.currentTimeMillis()}" }
@@ -885,7 +883,7 @@ fun ContactFormScreen(
                     .firstOrNull { it.number.isNotBlank() }
                     ?.let { phone ->
                         val typeLabel = stringResource(incomingCallPreviewPhoneTypeLabel(phone.type))
-                        "$typeLabel ${phone.number}"
+                        "$typeLabel · ${phone.number}"
                     }
 
                 IncomingCallPreviewDialog(
@@ -894,8 +892,6 @@ fun ContactFormScreen(
                     photoUri = photoUri,
                     backgroundUri = effectiveIncomingCallBackgroundUri,
                     callAnswerStyle = callAnswerStyle,
-                    themeMode = themeMode,
-                    accentColor = accentColor,
                     onDismiss = { showIncomingCallPreview = false },
                 )
             }
@@ -931,7 +927,7 @@ fun ContactFormScreen(
                     .firstOrNull { it.number.isNotBlank() }
                     ?.let { phone ->
                         val typeLabel = stringResource(incomingCallPreviewPhoneTypeLabel(phone.type))
-                        "$typeLabel ${phone.number}"
+                        "$typeLabel · ${phone.number}"
                     }
 
                 InCallBackgroundPreviewDialog(

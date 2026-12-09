@@ -46,7 +46,9 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -84,7 +86,7 @@ import com.bookverse.contacts.utils.ContactDisplay
 import com.bookverse.contacts.utils.contactAvatarLabel
 
 @Immutable
-internal data class CallPalette(
+data class CallPalette(
     val content: Color,
     val contentVariant: Color,
     val control: Color,
@@ -97,7 +99,7 @@ internal data class CallPalette(
 )
 
 @Composable
-internal fun callPalette(overImage: Boolean): CallPalette {
+fun callPalette(overImage: Boolean): CallPalette {
     val colors = MaterialTheme.colorScheme
     return if (overImage) {
         CallPalette(
@@ -127,7 +129,7 @@ internal fun callPalette(overImage: Boolean): CallPalette {
 }
 
 @Composable
-internal fun CallBackdrop(
+fun CallBackdrop(
     imageUri: Uri?,
     onImageFailed: () -> Unit,
     modifier: Modifier = Modifier,
@@ -168,7 +170,7 @@ internal fun CallBackdrop(
 }
 
 @Composable
-internal fun CallAvatar(
+fun CallAvatar(
     size: Dp,
     photo: ImageBitmap?,
     contactName: String?,
@@ -177,6 +179,7 @@ internal fun CallAvatar(
     pulsing: Boolean,
     palette: CallPalette,
     modifier: Modifier = Modifier,
+    photoUri: Uri? = null,
 ) {
     val ringColor = palette.content
     val avatarDiameter = size
@@ -214,6 +217,7 @@ internal fun CallAvatar(
         CallAvatarContent(
             size = size,
             photo = photo,
+            photoUri = photoUri,
             contactName = contactName,
             displayName = displayName,
             isConference = isConference,
@@ -227,6 +231,7 @@ internal fun CallAvatar(
 private fun CallAvatarContent(
     size: Dp,
     photo: ImageBitmap?,
+    photoUri: Uri?,
     contactName: String?,
     displayName: String,
     isConference: Boolean,
@@ -234,6 +239,7 @@ private fun CallAvatarContent(
     palette: CallPalette,
 ) {
     val density = LocalDensity.current
+    var photoUriFailed by remember(photoUri) { mutableStateOf(false) }
     Box(
         modifier = Modifier
             .size(size)
@@ -249,6 +255,15 @@ private fun CallAvatarContent(
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,
                 filterQuality = FilterQuality.High,
+            )
+
+            photoUri != null && !photoUriFailed -> AsyncImage(
+                model = photoUri,
+                contentDescription = stringResource(R.string.contact_photo_description, displayName),
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+                filterQuality = FilterQuality.High,
+                onError = { photoUriFailed = true },
             )
 
             isConference -> Icon(
@@ -277,7 +292,7 @@ private fun CallAvatarContent(
 }
 
 @Composable
-internal fun CallControlButton(
+fun CallControlButton(
     icon: ImageVector,
     label: String,
     palette: CallPalette,
@@ -363,7 +378,7 @@ internal fun CallControlButton(
 }
 
 @Composable
-internal fun CallRoundAction(
+fun CallRoundAction(
     icon: ImageVector,
     contentDescription: String,
     containerColor: Color,
@@ -410,7 +425,7 @@ internal fun CallRoundAction(
 }
 
 @Composable
-internal fun HeldCallCard(
+fun HeldCallCard(
     name: String,
     palette: CallPalette,
     onSwap: () -> Unit,
@@ -470,7 +485,7 @@ internal fun HeldCallCard(
 }
 
 @Composable
-internal fun AudioRouteSheet(
+fun AudioRouteSheet(
     endpoints: List<AudioEndpoint>,
     currentRoute: AudioRoute,
     currentEndpoint: AudioEndpoint?,
@@ -497,7 +512,7 @@ internal fun AudioRouteSheet(
     }
 }
 
-internal fun audioRouteIcon(route: AudioRoute): ImageVector = when (route) {
+fun audioRouteIcon(route: AudioRoute): ImageVector = when (route) {
     AudioRoute.SPEAKER -> Icons.AutoMirrored.Filled.VolumeUp
     AudioRoute.BLUETOOTH -> Icons.Default.BluetoothAudio
     AudioRoute.EARPIECE -> Icons.Default.PhoneInTalk
@@ -506,5 +521,5 @@ internal fun audioRouteIcon(route: AudioRoute): ImageVector = when (route) {
 
 private const val PULSE_RINGS = 2
 private const val PULSE_GROWTH = 0.3f
-internal const val CALL_AVATAR_FOOTPRINT = 1f + PULSE_GROWTH
+const val CALL_AVATAR_FOOTPRINT = 1f + PULSE_GROWTH
 private const val DISABLED_ALPHA = 0.38f

@@ -23,6 +23,7 @@ dependencies {
     implementation(libs.icons.lucide.android)
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.coil.compose)
     implementation(libs.icons.lucide.android)
 
     testImplementation(libs.junit)

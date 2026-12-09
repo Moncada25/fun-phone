@@ -93,7 +93,6 @@
 
     <string name="notes_title">Notizen</string>
     <string name="contact_photo_description">Foto von %1$s</string>
-    <string name="contact_no_photo_description">Kein Profilfoto für %1$s</string>
     <string name="slide_to_answer_or_reject">Eingehender Anruf von %1$s, wischen zum Annehmen oder Ablehnen</string>
     <string name="edit">Bearbeiten</string>
     <string name="select_date">Datum</string>
@@ -170,7 +169,6 @@
     <string name="calling">Rufe an…</string>
     <string name="ringing">Klingelt…</string>
     <string name="in_call">Im Gespräch</string>
-    <string name="microphone_on">Mikrofon an</string>
     <string name="speaker">Lautsprecher</string>
     <string name="earpiece">Hörer</string>
     <string name="wired">Kabelgebunden</string>
@@ -188,7 +186,6 @@
     <string name="reject">Ablehnen</string>
 
     <string name="account">Konto</string>
-    <string name="more">Mehr</string>
     <string name="more_options">Weitere Optionen</string>
     <string name="created_label">Erstellt</string>
     <string name="updated_label">Aktualisiert</string>

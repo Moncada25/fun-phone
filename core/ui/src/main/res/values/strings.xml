@@ -110,7 +110,6 @@
     <!-- NotesScreen -->
     <string name="notes_title">Notes</string>
     <string name="contact_photo_description">%1$s photo</string>
-    <string name="contact_no_photo_description">No profile photo for %1$s</string>
     <string name="slide_to_answer_or_reject">Incoming call from %1$s, slide to answer or reject</string>
     <string name="edit">Edit</string>
     <string name="select_date">Date</string>
@@ -230,7 +229,6 @@
     <string name="in_call">In call</string>
     <string name="banner_incoming_call">Incoming call</string>
     <string name="banner_on_hold">On hold</string>
-    <string name="microphone_on">Microphone on</string>
     <string name="speaker">Speaker</string>
     <string name="earpiece">Earpiece</string>
     <string name="wired">Wired</string>
@@ -251,7 +249,6 @@
     <!-- %1$d is a dial-pad key, not a quantity. -->
 
     <string name="account">Account</string>
-    <string name="more">More</string>
     <string name="more_options">More options</string>
     <string name="created_label">Created</string>
     <string name="updated_label">Updated</string>
