@@ -52,6 +52,7 @@ class InCallViewModel(
 
     private var timerJob: Job? = null
     private var hadCallBefore = false
+    private var boundCallId: String? = null
     private val audioToggleMutex = Mutex()
     private val _isAudioToggling = MutableStateFlow(false)
     val isAudioToggling: StateFlow<Boolean> = _isAudioToggling.asStateFlow()
@@ -235,7 +236,19 @@ class InCallViewModel(
         if (onHold) CallController.unhold(targetId) else CallController.hold(targetId)
     }
 
-    fun resolveContact(activeNumber: String?, fallbackNumber: String?, lookup: CallContactLookup) {
+    fun resolveContact(
+        activeCallId: String?,
+        activeNumber: String?,
+        fallbackNumber: String?,
+        lookup: CallContactLookup,
+    ) {
+        if (activeCallId != null && activeCallId != boundCallId) {
+            if (boundCallId != null) {
+                contactResolver.reset()
+                _dialedDigits.value = ""
+            }
+            boundCallId = activeCallId
+        }
         val number = activeNumber?.takeIf { it.isNotBlank() }
             ?: fallbackNumber.takeIf { contactResolver.number.value == null }
         contactResolver.resolve(number, lookup)

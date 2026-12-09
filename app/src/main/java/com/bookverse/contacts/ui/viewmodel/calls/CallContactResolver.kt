@@ -23,15 +23,27 @@ class CallContactResolver(private val scope: CoroutineScope) {
     private var job: Job? = null
 
     fun resolve(number: String?, lookup: CallContactLookup) {
-        if (number.isNullOrBlank() || number == _number.value) return
-        _number.value = number
-        _contact.value = null
-        _photo.value = null
+        if (number.isNullOrBlank()) return
+        if (number == _number.value) {
+            if (_contact.value != null || job?.isActive == true) return
+        } else {
+            _number.value = number
+            _contact.value = null
+            _photo.value = null
+        }
         job?.cancel()
         job = scope.launch {
             val found = lookup.findByPhoneNumber(number)
             _contact.value = found
             _photo.value = found?.photoUri?.let { lookup.loadPhoto(it) }
         }
+    }
+
+    fun reset() {
+        job?.cancel()
+        job = null
+        _number.value = null
+        _contact.value = null
+        _photo.value = null
     }
 }

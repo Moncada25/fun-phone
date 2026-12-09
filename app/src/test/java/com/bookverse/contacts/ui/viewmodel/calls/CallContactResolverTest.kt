@@ -67,4 +67,43 @@ class CallContactResolverTest {
         resolver.resolve("3999", lookup)
         assertNull(resolver.contact.value)
     }
+
+    @Test
+    fun aMissingContactIsLookedUpAgain() {
+        val contacts = mutableMapOf<String, CallContactPresentation>()
+        val lookup = object : CallContactLookup {
+            val queries = mutableListOf<String>()
+
+            override suspend fun findByPhoneNumber(phoneNumber: String): CallContactPresentation? {
+                queries += phoneNumber
+                return contacts[phoneNumber]
+            }
+
+            override suspend fun loadPhoto(uri: Uri): Bitmap? = null
+        }
+        val resolver = resolver()
+
+        resolver.resolve("3001", lookup)
+        assertNull(resolver.contact.value)
+        contacts["3001"] = ada
+        resolver.resolve("3001", lookup)
+
+        assertEquals(ada, resolver.contact.value)
+        assertEquals(listOf("3001", "3001"), lookup.queries)
+    }
+
+    @Test
+    fun resetForgetsTheLastCall() {
+        val lookup = FakeLookup(mapOf("3001" to ada))
+        val resolver = resolver()
+
+        resolver.resolve("3001", lookup)
+        resolver.reset()
+
+        assertNull(resolver.contact.value)
+        assertNull(resolver.number.value)
+        resolver.resolve("3001", lookup)
+        assertEquals(ada, resolver.contact.value)
+        assertEquals(listOf("3001", "3001"), lookup.queries)
+    }
 }
