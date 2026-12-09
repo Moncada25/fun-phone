@@ -343,22 +343,24 @@ internal fun CallRoundAction(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     elevated: Boolean = true,
+    width: Dp = diameter,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.92f else 1f,
+        targetValue = if (pressed) 0.94f else 1f,
         label = "callRoundActionScale",
     )
+    val shape = RoundedCornerShape(percent = 50)
     Box(
         modifier = modifier
-            .size(diameter)
+            .size(width = width, height = diameter)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
             }
-            .shadow(if (elevated) 10.dp else 0.dp, CircleShape)
-            .clip(CircleShape)
+            .shadow(if (elevated) 10.dp else 0.dp, shape)
+            .clip(shape)
             .background(containerColor)
             .clickable(
                 interactionSource = interactionSource,

@@ -636,10 +636,10 @@ Entrante y en llamada viven en `ui/screens/calls/` de `:app` y comparten `CallCo
 - `callPalette` define un solo juego de roles: sobre el tema, los controles son
   `surfaceContainerHighest` y el estado activo `primaryContainer`; sobre la imagen de fondo de un
   contacto, todo pasa a blanco sobre un scrim y el activo se invierte (blanco con icono negro).
-- Todos los controles son círculos. En llamada, una cuadrícula de 3 × 2: Silenciar, Teclado y
+- Los controles son círculos. En llamada, una cuadrícula de 3 × 2: Silenciar, Teclado y
   Audio; Añadir llamada, Espera y Combinar. Silenciar y Espera son `Role.Switch`; Combinar queda
-  deshabilitado hasta que Telecom lo permite. Colgar es el círculo `CallEndColor` mayor, centrado
-  y siempre visible, también con el teclado abierto.
+  deshabilitado hasta que Telecom lo permite. Colgar es la excepción: una píldora `CallEndColor`
+  más ancha (2,4 veces su alto), centrada y siempre visible, también con el teclado abierto.
 - Audio alterna altavoz con un toque y abre `AudioRouteSheet` con pulsación larga, que también se
   anuncia como acción de accesibilidad. Con Bluetooth, auricular con cable o más de dos salidas,
   el toque abre directamente la hoja.

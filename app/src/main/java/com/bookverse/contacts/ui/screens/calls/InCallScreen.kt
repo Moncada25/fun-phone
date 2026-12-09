@@ -270,7 +270,7 @@ fun InCallScreen(
         val fontScale = LocalDensity.current.fontScale
         val compact = landscape || maxHeight < 640.dp || fontScale >= 1.5f
         val controlSize = if (compact) 58.dp else 72.dp
-        val hangUpSize = if (compact) 64.dp else 76.dp
+        val hangUpSize = if (compact) 60.dp else 70.dp
         val keySize = if (compact) 52.dp else 64.dp
 
         val identity: @Composable (Modifier, Dp) -> Unit = { identityModifier, maxAvatar ->
@@ -607,6 +607,7 @@ private fun InCallBottomBar(
             containerColor = CallEndColor,
             contentColor = Color.White,
             diameter = hangUpSize,
+            width = hangUpSize * HANG_UP_WIDTH_RATIO,
             onClick = onHangUp,
             modifier = Modifier.testTag(IN_CALL_HANG_UP_TAG),
         )
@@ -833,6 +834,8 @@ private fun audioRouteLabel(route: AudioRoute): String = when (route) {
     AudioRoute.EARPIECE -> stringResource(R.string.earpiece)
     AudioRoute.WIRED -> stringResource(R.string.wired)
 }
+
+private const val HANG_UP_WIDTH_RATIO = 2.4f
 
 internal const val IN_CALL_DISPLAY_NAME_TAG = "in_call_display_name"
 internal const val IN_CALL_PARTICIPANTS_TAG = "in_call_participants"
