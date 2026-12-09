@@ -90,12 +90,20 @@ internal fun dialerCallingCodePrefix(
 
 internal const val MIN_DIGITS_FOR_CALLING_CODE = 7
 
+internal fun interface DialerE164Formatter {
+    fun format(number: String, countryIso: String): String?
+}
+
 internal fun buildDialerTarget(
     rawNumber: String,
     countryCode: String?,
+    countryIso: String?,
+    formatter: DialerE164Formatter,
 ): String {
     val sanitized = sanitizeDialerText(rawNumber)
-    return dialerCallingCodePrefix(sanitized, countryCode).orEmpty() + sanitized
+    if (dialerCallingCodePrefix(sanitized, countryCode) == null) return sanitized
+    val iso = countryIso?.trim()?.uppercase()?.takeIf { it.isNotEmpty() } ?: return sanitized
+    return formatter.format(sanitized, iso)?.takeIf { it.startsWith("+") } ?: sanitized
 }
 
 internal fun areDialerNumbersEquivalent(
@@ -111,9 +119,18 @@ internal fun areDialerNumbersEquivalent(
         normalizedTarget to normalizedCandidate
     }
     if (shorter.length < MIN_DIGITS_FOR_CALLING_CODE) return false
-    if (longer.length == shorter.length || !longer.endsWith(shorter)) return false
-    return longer.dropLast(shorter.length) in countryCallingCodeDigits
+    if (longer.length == shorter.length) return false
+    if (longer.endsWith(shorter) && longer.dropLast(shorter.length) in countryCallingCodeDigits) {
+        return true
+    }
+    val nationalSignificant = shorter.removePrefix(TRUNK_PREFIX)
+    if (nationalSignificant.length == shorter.length) return false
+    if (nationalSignificant.length < MIN_DIGITS_FOR_CALLING_CODE - 1) return false
+    if (!longer.endsWith(nationalSignificant)) return false
+    return longer.dropLast(nationalSignificant.length) in countryCallingCodeDigits
 }
+
+private const val TRUNK_PREFIX = "0"
 
 internal fun findExactDialerContact(
     targetNumber: String,
@@ -135,11 +152,13 @@ internal fun resolveDialerAction(
     currentNumber: String,
     lastDialedNumber: String?,
     countryCode: String?,
+    countryIso: String?,
+    formatter: DialerE164Formatter,
 ): DialerActionResolution {
     val current = sanitizeDialerText(currentNumber)
     if (current.isNotBlank()) {
         return DialerActionResolution.Execute(
-            buildDialerTarget(current, countryCode),
+            buildDialerTarget(current, countryCode, countryIso, formatter),
         )
     }
     val previous = sanitizeDialerText(lastDialedNumber.orEmpty())

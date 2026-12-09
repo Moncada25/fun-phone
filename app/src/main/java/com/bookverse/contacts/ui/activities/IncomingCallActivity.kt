@@ -1,6 +1,5 @@
 package com.bookverse.contacts.ui.activities
 
-import android.app.KeyguardManager
 import android.content.Intent
 import android.os.Build
 import androidx.activity.enableEdgeToEdge
@@ -161,9 +160,6 @@ class IncomingCallActivity : LocalizedAppCompatActivity() {
     private fun setupWindowFlags() {
         setShowWhenLocked(true)
         setTurnScreenOn(true)
-
-        val keyguardManager = getSystemService(KEYGUARD_SERVICE) as KeyguardManager
-        keyguardManager.requestDismissKeyguard(this, null)
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             @Suppress("DEPRECATION")
