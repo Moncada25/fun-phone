@@ -277,17 +277,17 @@ Para começar, abra Status do dispositivo após instalar, conceda as permissões
 | 7 | Tools and games built in. | Herramientas y juegos incluidos. | Tools und Spiele inklusive. | Outils et jeux intégrés. | Ferramentas e jogos incluídos. |
 | 8 | Three styles. All yours. | Tres estilos. Todos tuyos. | Drei Stile. Ganz deins. | Trois styles. À votre image. | Três estilos. Do seu jeito. |
 
-Each image deliberately shows a different look of the app:
+Every image uses the default Modern style with its own theme and accent; the last one shows the three styles:
 
 | Story | Style · theme · accent |
 | --- | --- |
 | 1 · Dialer | MODERN · light · blue |
 | 2 · Favorites | MODERN · dark (AMOLED) · pink |
 | 3 · Calls | MODERN · dark (dim) · purple |
-| 4 · Notes | RETRO · light · orange |
-| 5 · Vault | MINIMAL · dark (gray) · green |
-| 6 · Expenses | MINIMAL · light · teal |
-| 7 · Tools | RETRO · dark (AMOLED) · amber |
+| 4 · Notes | MODERN · light · orange |
+| 5 · Vault | MODERN · dark (gray) · green |
+| 6 · Expenses | MODERN · light · teal |
+| 7 · Tools | MODERN · dark (AMOLED) · amber |
 | 8 · Personalization | MODERN light blue · MINIMAL dark purple · RETRO light red |
 
 ## Preview assets — campaign v4

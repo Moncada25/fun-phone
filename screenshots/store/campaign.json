@@ -5,7 +5,7 @@
     "activity": "com.bookverse.contacts.benchmark.StorePreviewActivity",
     "device": "Pixel 9 Pro emulator (1280x2856)",
     "api": 37,
-    "date": "2026-12-05",
+    "date": "2026-12-09",
     "appBaselineCommit": "c33aa802",
     "data": "fictional names, notes, accounts and amounts; contact photos are Unsplash-licensed portraits listed in CREDITS.md",
     "chrome": "normalized fixture status bar; no personal notifications"
@@ -75,7 +75,7 @@
     {
       "id": "notes",
       "scene": "notes",
-      "style": "RETRO",
+      "style": "MODERN",
       "dark": false,
       "darkStyle": "AMOLED",
       "accent": "orange"
@@ -83,7 +83,7 @@
     {
       "id": "vault",
       "scene": "vault",
-      "style": "MINIMAL",
+      "style": "MODERN",
       "dark": true,
       "darkStyle": "DARK_GRAY",
       "accent": "green",
@@ -97,7 +97,7 @@
     {
       "id": "expenses",
       "scene": "expenses",
-      "style": "MINIMAL",
+      "style": "MODERN",
       "dark": false,
       "darkStyle": "AMOLED",
       "accent": "teal",
@@ -117,7 +117,7 @@
     {
       "id": "tools",
       "scene": "tools",
-      "style": "RETRO",
+      "style": "MODERN",
       "dark": true,
       "darkStyle": "AMOLED",
       "accent": "amber"
@@ -125,7 +125,7 @@
     {
       "id": "games",
       "scene": "games",
-      "style": "RETRO",
+      "style": "MODERN",
       "dark": true,
       "darkStyle": "AMOLED",
       "accent": "amber"
@@ -343,7 +343,7 @@
         "ink": "#1C1B19",
         "accent": "#B8581A"
       },
-      "appearance": "RETRO · light · orange",
+      "appearance": "MODERN · light · orange",
       "headline": {
         "es": [
           "Notas siempre",
@@ -381,11 +381,11 @@
         "pt": "Notas"
       },
       "alt": {
-        "es": "Notas de Fun Phone en estilo Retro con etiquetas de colores, una lista y un recordatorio semanal.",
-        "en": "Fun Phone notes in the Retro style with colored tags, a checklist and a weekly reminder.",
-        "de": "Fun Phone Notizen im Retro-Stil mit farbigen Tags, einer Checkliste und einer wöchentlichen Erinnerung.",
-        "fr": "Notes Fun Phone en style Rétro avec des étiquettes colorées, une liste et un rappel hebdomadaire.",
-        "pt": "Notas do Fun Phone no estilo Retrô com etiquetas coloridas, uma lista e um lembrete semanal."
+        "es": "Notas de Fun Phone con etiquetas de colores, una lista y un recordatorio semanal.",
+        "en": "Fun Phone notes with colored tags, a checklist and a weekly reminder.",
+        "de": "Fun Phone Notizen mit farbigen Tags, einer Checkliste und einer wöchentlichen Erinnerung.",
+        "fr": "Notes Fun Phone avec des étiquettes colorées, une liste et un rappel hebdomadaire.",
+        "pt": "Notas do Fun Phone com etiquetas coloridas, uma lista e um lembrete semanal."
       }
     },
     {
@@ -397,7 +397,7 @@
         "ink": "#F2EFE8",
         "accent": "#9CC9A3"
       },
-      "appearance": "MINIMAL · dark (gray) · green",
+      "appearance": "MODERN · dark (gray) · green",
       "headline": {
         "es": [
           "Contraseñas y",
@@ -451,7 +451,7 @@
         "ink": "#1C1B19",
         "accent": "#25786C"
       },
-      "appearance": "MINIMAL · light · teal",
+      "appearance": "MODERN · light · teal",
       "headline": {
         "es": [
           "Tu año",
@@ -505,7 +505,7 @@
         "ink": "#1C1B19",
         "accent": "#9A6A0C"
       },
-      "appearance": "RETRO · dark (AMOLED) · amber",
+      "appearance": "MODERN · dark (AMOLED) · amber",
       "headline": {
         "es": [
           "Herramientas y",
@@ -543,11 +543,11 @@
         "pt": "Ferramentas"
       },
       "alt": {
-        "es": "Lista de herramientas de Fun Phone junto a la galería de minijuegos, en estilo Retro oscuro.",
-        "en": "Fun Phone tools list next to the mini games gallery, in the dark Retro style.",
-        "de": "Fun Phone Tool-Liste neben der Minispiel-Galerie im dunklen Retro-Stil.",
-        "fr": "Liste des outils Fun Phone à côté de la galerie de mini-jeux, en style Rétro sombre.",
-        "pt": "Lista de ferramentas do Fun Phone ao lado da galeria de minijogos, no estilo Retrô escuro."
+        "es": "Lista de herramientas de Fun Phone junto a la galería de minijuegos, en modo oscuro.",
+        "en": "Fun Phone tools list next to the mini games gallery, in dark mode.",
+        "de": "Fun Phone Tool-Liste neben der Minispiel-Galerie im Dunkelmodus.",
+        "fr": "Liste des outils Fun Phone à côté de la galerie de mini-jeux, en mode sombre.",
+        "pt": "Lista de ferramentas do Fun Phone ao lado da galeria de minijogos, no modo escuro."
       },
       "paired": "games"
     },

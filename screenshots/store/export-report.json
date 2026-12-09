@@ -8,202 +8,202 @@
     {
       "id": "01-dialer",
       "lang": "es",
-      "bytes": 59774
+      "bytes": 58680
     },
     {
       "id": "02-favorites",
       "lang": "es",
-      "bytes": 114230
+      "bytes": 114224
     },
     {
       "id": "03-calls",
       "lang": "es",
-      "bytes": 53486
+      "bytes": 50970
     },
     {
       "id": "04-notes",
       "lang": "es",
-      "bytes": 94736
+      "bytes": 88892
     },
     {
       "id": "05-vault",
       "lang": "es",
-      "bytes": 75304
+      "bytes": 74432
     },
     {
       "id": "06-expenses",
       "lang": "es",
-      "bytes": 59604
+      "bytes": 56886
     },
     {
       "id": "07-tools",
       "lang": "es",
-      "bytes": 135758
+      "bytes": 130268
     },
     {
       "id": "08-styles",
       "lang": "es",
-      "bytes": 73054
+      "bytes": 73172
     },
     {
       "id": "01-dialer",
       "lang": "en",
-      "bytes": 52552
+      "bytes": 51542
     },
     {
       "id": "02-favorites",
       "lang": "en",
-      "bytes": 115702
+      "bytes": 115804
     },
     {
       "id": "03-calls",
       "lang": "en",
-      "bytes": 48742
+      "bytes": 46330
     },
     {
       "id": "04-notes",
       "lang": "en",
-      "bytes": 93796
+      "bytes": 87890
     },
     {
       "id": "05-vault",
       "lang": "en",
-      "bytes": 72590
+      "bytes": 72178
     },
     {
       "id": "06-expenses",
       "lang": "en",
-      "bytes": 60884
+      "bytes": 58688
     },
     {
       "id": "07-tools",
       "lang": "en",
-      "bytes": 119892
+      "bytes": 118054
     },
     {
       "id": "08-styles",
       "lang": "en",
-      "bytes": 68732
+      "bytes": 68848
     },
     {
       "id": "01-dialer",
       "lang": "de",
-      "masterBytes": 227651
+      "masterBytes": 224312
     },
     {
       "id": "02-favorites",
       "lang": "de",
-      "masterBytes": 383042
+      "masterBytes": 382735
     },
     {
       "id": "03-calls",
       "lang": "de",
-      "masterBytes": 201388
+      "masterBytes": 205936
     },
     {
       "id": "04-notes",
       "lang": "de",
-      "masterBytes": 299500
+      "masterBytes": 288239
     },
     {
       "id": "05-vault",
       "lang": "de",
-      "masterBytes": 247839
+      "masterBytes": 251944
     },
     {
       "id": "06-expenses",
       "lang": "de",
-      "masterBytes": 235379
+      "masterBytes": 230051
     },
     {
       "id": "07-tools",
       "lang": "de",
-      "masterBytes": 413071
+      "masterBytes": 401274
     },
     {
       "id": "08-styles",
       "lang": "de",
-      "masterBytes": 247473
+      "masterBytes": 247443
     },
     {
       "id": "01-dialer",
       "lang": "fr",
-      "masterBytes": 218702
+      "masterBytes": 215582
     },
     {
       "id": "02-favorites",
       "lang": "fr",
-      "masterBytes": 378744
+      "masterBytes": 378342
     },
     {
       "id": "03-calls",
       "lang": "fr",
-      "masterBytes": 188424
+      "masterBytes": 193129
     },
     {
       "id": "04-notes",
       "lang": "fr",
-      "masterBytes": 299469
+      "masterBytes": 290482
     },
     {
       "id": "05-vault",
       "lang": "fr",
-      "masterBytes": 251245
+      "masterBytes": 258076
     },
     {
       "id": "06-expenses",
       "lang": "fr",
-      "masterBytes": 239357
+      "masterBytes": 233557
     },
     {
       "id": "07-tools",
       "lang": "fr",
-      "masterBytes": 392821
+      "masterBytes": 389904
     },
     {
       "id": "08-styles",
       "lang": "fr",
-      "masterBytes": 253189
+      "masterBytes": 253151
     },
     {
       "id": "01-dialer",
       "lang": "pt",
-      "masterBytes": 223793
+      "masterBytes": 220567
     },
     {
       "id": "02-favorites",
       "lang": "pt",
-      "masterBytes": 372611
+      "masterBytes": 372267
     },
     {
       "id": "03-calls",
       "lang": "pt",
-      "masterBytes": 187101
+      "masterBytes": 191506
     },
     {
       "id": "04-notes",
       "lang": "pt",
-      "masterBytes": 300510
+      "masterBytes": 290390
     },
     {
       "id": "05-vault",
       "lang": "pt",
-      "masterBytes": 229837
+      "masterBytes": 234698
     },
     {
       "id": "06-expenses",
       "lang": "pt",
-      "masterBytes": 232661
+      "masterBytes": 226578
     },
     {
       "id": "07-tools",
       "lang": "pt",
-      "masterBytes": 405171
+      "masterBytes": 396356
     },
     {
       "id": "08-styles",
       "lang": "pt",
-      "masterBytes": 251405
+      "masterBytes": 251443
     }
   ]
 }
