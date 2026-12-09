@@ -374,7 +374,7 @@ private fun IncomingIdentity(
         modifier = modifier,
         contentAlignment = Alignment.Center,
     ) {
-        val avatarSize = minOf(maxWidth * 0.45f, maxHeight * 0.45f, maxAvatarSize)
+        val avatarSize = minOf(maxWidth * 0.45f, maxHeight * 0.45f, maxAvatarSize * CALL_AVATAR_FOOTPRINT) / CALL_AVATAR_FOOTPRINT
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -391,7 +391,7 @@ private fun IncomingIdentity(
                     isConference = false,
                     pulsing = true,
                     palette = palette,
-                    modifier = Modifier.padding(bottom = if (compactHeight) 16.dp else 32.dp),
+                    modifier = Modifier.padding(bottom = if (compactHeight) 4.dp else 12.dp),
                 )
             }
             Text(

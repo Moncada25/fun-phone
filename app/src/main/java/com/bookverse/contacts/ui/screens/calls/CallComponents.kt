@@ -179,6 +179,7 @@ internal fun CallAvatar(
     modifier: Modifier = Modifier,
 ) {
     val ringColor = palette.content
+    val avatarDiameter = size
     val pulseModifier = if (pulsing) {
         val transition = rememberInfiniteTransition(label = "callAvatarPulse")
         val progress = transition.animateFloat(
@@ -188,11 +189,12 @@ internal fun CallAvatar(
             label = "callAvatarPulseProgress",
         )
         Modifier.drawBehind {
+            val avatarRadius = avatarDiameter.toPx() / 2f
             repeat(PULSE_RINGS) { index ->
                 val phase = (progress.value + index.toFloat() / PULSE_RINGS) % 1f
                 drawCircle(
                     color = ringColor.copy(alpha = 0.16f * (1f - phase)),
-                    radius = this.size.minDimension / 2f * (1f + 0.42f * phase),
+                    radius = avatarRadius * (1f + PULSE_GROWTH * phase),
                 )
             }
         }
@@ -203,11 +205,38 @@ internal fun CallAvatar(
         isConference || contactName == null -> palette.control
         else -> ContactDisplay.getRandomColor(contactName)
     }
-    val density = LocalDensity.current
     Box(
         modifier = modifier
+            .size(size * CALL_AVATAR_FOOTPRINT)
+            .then(pulseModifier),
+        contentAlignment = Alignment.Center,
+    ) {
+        CallAvatarContent(
+            size = size,
+            photo = photo,
+            contactName = contactName,
+            displayName = displayName,
+            isConference = isConference,
+            avatarColor = avatarColor,
+            palette = palette,
+        )
+    }
+}
+
+@Composable
+private fun CallAvatarContent(
+    size: Dp,
+    photo: ImageBitmap?,
+    contactName: String?,
+    displayName: String,
+    isConference: Boolean,
+    avatarColor: Color,
+    palette: CallPalette,
+) {
+    val density = LocalDensity.current
+    Box(
+        modifier = Modifier
             .size(size)
-            .then(pulseModifier)
             .shadow(if (palette.overImage) 0.dp else 12.dp, CircleShape, clip = false)
             .clip(CircleShape)
             .background(avatarColor),
@@ -476,4 +505,6 @@ internal fun audioRouteIcon(route: AudioRoute): ImageVector = when (route) {
 }
 
 private const val PULSE_RINGS = 2
+private const val PULSE_GROWTH = 0.3f
+internal const val CALL_AVATAR_FOOTPRINT = 1f + PULSE_GROWTH
 private const val DISABLED_ALPHA = 0.38f

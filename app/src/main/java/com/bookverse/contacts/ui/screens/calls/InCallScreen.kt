@@ -670,7 +670,7 @@ private fun InCallIdentity(
         modifier = modifier,
         contentAlignment = Alignment.Center,
     ) {
-        val avatarSize = minOf(maxWidth * 0.42f, maxHeight * 0.45f, maxAvatarSize)
+        val avatarSize = minOf(maxWidth * 0.42f, maxHeight * 0.45f, maxAvatarSize * CALL_AVATAR_FOOTPRINT) / CALL_AVATAR_FOOTPRINT
         val avatarFits = showAvatar && avatarSize >= 64.dp
         Column(
             modifier = Modifier
@@ -688,7 +688,7 @@ private fun InCallIdentity(
                     isConference = isConference,
                     pulsing = status == CallStatus.Dialing || status == CallStatus.Connecting,
                     palette = palette,
-                    modifier = Modifier.padding(bottom = 24.dp),
+                    modifier = Modifier.padding(bottom = 8.dp),
                 )
             }
             CallStatusLine(status = status, palette = palette)
