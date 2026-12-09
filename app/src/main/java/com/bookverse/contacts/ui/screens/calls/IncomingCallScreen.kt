@@ -48,7 +48,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -89,7 +88,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookverse.contacts.App
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.domain.call.CallContactLookup
-import com.bookverse.contacts.domain.call.CallContactPresentation
 import com.bookverse.contacts.domain.call.CallPresentationPolicy
 import com.bookverse.contacts.domain.call.CallState
 import com.bookverse.contacts.service.CallController
@@ -113,13 +111,15 @@ fun IncomingCallScreen(
     val context = LocalContext.current
     val callRepository = (context.applicationContext as App).container.callRepository
     val vm: IncomingCallViewModel = viewModel(
+        key = "incoming-call-${callId ?: "ringing"}",
         factory = IncomingCallViewModel.provideFactory(
             callId = callId,
             callRepository = callRepository,
         ),
     )
     val call by vm.call.collectAsStateWithLifecycle()
-    val number = call?.number.orEmpty()
+    val presentedCall by vm.presentedCall.collectAsStateWithLifecycle()
+    val number = presentedCall?.number.orEmpty()
     val callAnswerStyle by appSettingsViewModel.callAnswerStyle.collectAsStateWithLifecycle()
     var userAction by remember { mutableStateOf(false) }
     var hasNavigatedToInCall by remember { mutableStateOf(false) }
@@ -183,29 +183,23 @@ fun IncomingCallScreen(
         }
     }
 
-    var contact by remember(number) { mutableStateOf<CallContactPresentation?>(null) }
     LaunchedEffect(number) {
-        contact = if (number.isNotEmpty()) callContactLookup.findByPhoneNumber(number) else null
+        vm.resolveContact(number, callContactLookup)
     }
-
-    val prefilledAvatarBytes = call?.avatarBytes
+    val contact by vm.contact.collectAsStateWithLifecycle()
+    val contactBitmap by vm.contactPhoto.collectAsStateWithLifecycle()
+    val prefilledAvatarBytes = presentedCall?.avatarBytes
     val prefilledBitmap = remember(prefilledAvatarBytes) {
         prefilledAvatarBytes?.let { bytes ->
             runCatching { BitmapFactory.decodeByteArray(bytes, 0, bytes.size) }.getOrNull()
         }
     }
-    val photo = produceState(
-        initialValue = prefilledBitmap,
-        contact?.photoUri,
-        prefilledBitmap,
-    ) {
-        val contactBitmap = contact?.photoUri?.let { callContactLookup.loadPhoto(it) }
-        value = contactBitmap ?: prefilledBitmap
-    }.value?.asImageBitmap()
+    val photoBitmap = contactBitmap ?: prefilledBitmap
+    val photo = remember(photoBitmap) { photoBitmap?.asImageBitmap() }
 
     val unknown = stringResource(R.string.unknown)
     val contactSnapshot = contact
-    val displayName = call?.displayName?.takeIf { it.isNotBlank() }
+    val displayName = presentedCall?.displayName?.takeIf { it.isNotBlank() }
         ?: contactSnapshot?.name
         ?: number.ifBlank { unknown }
     val phoneLabel = when {

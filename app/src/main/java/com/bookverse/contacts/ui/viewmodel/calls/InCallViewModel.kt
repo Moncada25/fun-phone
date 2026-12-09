@@ -1,6 +1,7 @@
 package com.bookverse.contacts.ui.viewmodel.calls
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import androidx.lifecycle.ViewModel
@@ -11,6 +12,8 @@ import com.bookverse.contacts.diagnostics.DiagnosticLog
 import com.bookverse.contacts.domain.call.AudioEndpoint
 import com.bookverse.contacts.domain.call.AudioRoute
 import com.bookverse.contacts.domain.call.CallConferencePolicy
+import com.bookverse.contacts.domain.call.CallContactLookup
+import com.bookverse.contacts.domain.call.CallContactPresentation
 import com.bookverse.contacts.domain.call.CallState
 import com.bookverse.contacts.domain.call.UiCall
 import com.bookverse.contacts.service.CallController
@@ -52,6 +55,14 @@ class InCallViewModel(
     private val audioToggleMutex = Mutex()
     private val _isAudioToggling = MutableStateFlow(false)
     val isAudioToggling: StateFlow<Boolean> = _isAudioToggling.asStateFlow()
+
+    private val contactResolver = CallContactResolver(viewModelScope)
+    val contactNumber: StateFlow<String?> = contactResolver.number
+    val contact: StateFlow<CallContactPresentation?> = contactResolver.contact
+    val contactPhoto: StateFlow<Bitmap?> = contactResolver.photo
+
+    private val _dialedDigits = MutableStateFlow("")
+    val dialedDigits: StateFlow<String> = _dialedDigits.asStateFlow()
 
     init {
         viewModelScope.launch {
@@ -219,6 +230,16 @@ class InCallViewModel(
         val onHold = _activeCall.value?.isOnHold == true
         val targetId = controlTargetId()
         if (onHold) CallController.unhold(targetId) else CallController.hold(targetId)
+    }
+
+    fun resolveContact(activeNumber: String?, fallbackNumber: String?, lookup: CallContactLookup) {
+        val number = activeNumber?.takeIf { it.isNotBlank() }
+            ?: fallbackNumber.takeIf { contactResolver.number.value == null }
+        contactResolver.resolve(number, lookup)
+    }
+
+    fun appendDialedDigit(digit: String) {
+        _dialedDigits.value += digit
     }
 
     fun startDtmf(digit: Char) {

@@ -1,6 +1,5 @@
 package com.bookverse.contacts.ui.screens.calls
 
-import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -76,7 +75,6 @@ import com.bookverse.contacts.diagnostics.DiagnosticLog
 import com.bookverse.contacts.domain.call.AudioRoute
 import com.bookverse.contacts.domain.call.CallConferencePolicy
 import com.bookverse.contacts.domain.call.CallContactLookup
-import com.bookverse.contacts.domain.call.CallContactPresentation
 import com.bookverse.contacts.domain.call.CallPresentationPolicy
 import com.bookverse.contacts.domain.call.CallState
 import com.bookverse.contacts.domain.call.CallStatus
@@ -117,16 +115,12 @@ fun InCallScreen(
     val vibrationPattern by appSettingsViewModel.vibrationPattern.collectAsStateWithLifecycle()
     val fontType by appSettingsViewModel.fontType.collectAsStateWithLifecycle()
     val dtmfTonesEnabled by appSettingsViewModel.dtmfTonesEnabled.collectAsStateWithLifecycle()
-    val resolvedNumber = active?.number ?: number.orEmpty()
-
-    var contact by remember(resolvedNumber) { mutableStateOf<CallContactPresentation?>(null) }
-    LaunchedEffect(resolvedNumber) {
-        contact = if (resolvedNumber.isNotEmpty()) {
-            callContactLookup.findByPhoneNumber(resolvedNumber)
-        } else {
-            null
-        }
+    LaunchedEffect(active?.number) {
+        vm.resolveContact(active?.number, number, callContactLookup)
     }
+    val contact by vm.contact.collectAsStateWithLifecycle()
+    val contactNumber by vm.contactNumber.collectAsStateWithLifecycle()
+    val resolvedNumber = active?.number?.takeIf { it.isNotBlank() } ?: contactNumber ?: number.orEmpty()
 
     val proximitySensorManager = remember {
         ProximitySensorManager(context) {
@@ -170,9 +164,8 @@ fun InCallScreen(
         }
     }
 
-    val photo = produceState<Bitmap?>(initialValue = null, contact?.photoUri) {
-        value = contact?.photoUri?.let { callContactLookup.loadPhoto(it) }
-    }.value?.asImageBitmap()
+    val photoBitmap by vm.contactPhoto.collectAsStateWithLifecycle()
+    val photo = remember(photoBitmap) { photoBitmap?.asImageBitmap() }
 
     val isConference = active?.isConference == true
     val participants = remember(active, allCalls) {
@@ -232,7 +225,7 @@ fun InCallScreen(
     }
     val routeIndicator = if (audioRoute != AudioRoute.EARPIECE) audioLabel else null
     var keypadVisible by rememberSaveable { mutableStateOf(false) }
-    var dialedDigits by remember { mutableStateOf("") }
+    val dialedDigits by vm.dialedDigits.collectAsStateWithLifecycle()
     BackHandler(enabled = keypadVisible) { keypadVisible = false }
 
     val controlState = InCallControlState(
@@ -311,7 +304,7 @@ fun InCallScreen(
                         vibrationDuration = vibrationDuration,
                         vibrationPattern = vibrationPattern,
                         dtmfTonesEnabled = dtmfTonesEnabled,
-                        onDigit = { digit -> dialedDigits += digit },
+                        onDigit = vm::appendDialedDigit,
                         onKeyDown = { digit -> vm.startDtmf(digit.first()) },
                         onKeyUp = { vm.stopDtmf() },
                     )
