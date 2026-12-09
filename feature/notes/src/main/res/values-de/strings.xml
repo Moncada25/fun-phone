@@ -73,8 +73,8 @@
     <string name="edit_checklist">Liste bearbeiten</string>
     <string name="edit_checklist_item">Listenelement bearbeiten</string>
     <string name="checklist_item_content">Inhalt des Elements</string>
-    <string name="checklist_mark_complete">Als erledigt markieren</string>
-    <string name="checklist_mark_incomplete">Als offen markieren</string>
+    <string name="checklist_mark_complete">Erledigt</string>
+    <string name="checklist_mark_incomplete">Offen</string>
     <string name="checklist_copy_item">Inhalt kopieren</string>
     <string name="note">Notiz</string>
     <string name="checklist">Liste</string>

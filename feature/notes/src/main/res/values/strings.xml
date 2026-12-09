@@ -73,8 +73,8 @@
     <string name="edit_checklist">Edit Checklist</string>
     <string name="edit_checklist_item">Edit checklist item</string>
     <string name="checklist_item_content">Item content</string>
-    <string name="checklist_mark_complete">Mark as complete</string>
-    <string name="checklist_mark_incomplete">Mark as incomplete</string>
+    <string name="checklist_mark_complete">Completed</string>
+    <string name="checklist_mark_incomplete">Pending</string>
     <string name="checklist_copy_item">Copy content</string>
     <string name="note">Note</string>
     <string name="checklist">Checklist</string>

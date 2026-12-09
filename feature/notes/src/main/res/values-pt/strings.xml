@@ -76,8 +76,8 @@
     <string name="edit_checklist">Editar lista</string>
     <string name="edit_checklist_item">Editar item da lista</string>
     <string name="checklist_item_content">Conteúdo do item</string>
-    <string name="checklist_mark_complete">Marcar como concluído</string>
-    <string name="checklist_mark_incomplete">Marcar como pendente</string>
+    <string name="checklist_mark_complete">Concluído</string>
+    <string name="checklist_mark_incomplete">Pendente</string>
     <string name="checklist_copy_item">Copiar conteúdo</string>
     <string name="note">Nota</string>
     <string name="checklist">Lista</string>
