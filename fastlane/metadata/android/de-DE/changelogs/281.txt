@@ -1,0 +1,3 @@
+• Neue Anrufbildschirme: runde Tasten, breiter Auflegen-Button und Tastenfeld an Ort und Stelle; Name und Foto verschwinden nicht mehr.
+• Bei gesperrtem Handy zeigt ein Anruf „Zum Annehmen wischen“ statt der PIN, und die App bleibt gesperrt.
+• Nationale Nummern werden mit der gewählten Ländervorwahl richtig gewählt (z. B. Belgien 015…).

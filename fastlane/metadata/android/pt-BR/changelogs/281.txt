@@ -1,0 +1,3 @@
+• Telas de chamada redesenhadas: botões redondos, desligar largo e teclado no lugar; o nome e a foto não somem mais.
+• Com o telefone bloqueado, uma chamada mostra deslizar para atender em vez do PIN, e o app continua bloqueado.
+• Números nacionais são discados corretamente com o código do país escolhido (por exemplo Bélgica 015…).
