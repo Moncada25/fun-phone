@@ -55,6 +55,7 @@
     <string name="expense_category_default_badge">Padrão</string>
     <string name="expense_category_custom_badge">Personalizada</string>
     <string name="expense_category_name_label">Nome da categoria</string>
+    <string name="expense_category_name_duplicate">Já existe uma categoria com este nome</string>
     <string name="expense_category_color_label">Cor</string>
     <string name="expense_category_color_option">Cor da categoria %1$d</string>
     <string name="expense_category_generic">Sem categoria</string>

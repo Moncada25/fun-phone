@@ -10,4 +10,7 @@
     <include domain="device_file" path="." requireFlags="deviceToDeviceTransfer" />
     <include domain="device_database" path="." requireFlags="deviceToDeviceTransfer" />
     <include domain="device_sharedpref" path="." requireFlags="deviceToDeviceTransfer" />
+    <!-- Keystore-bound key material cannot be unwrapped on another device. -->
+    <exclude domain="sharedpref" path="crypto_manager_prefs.xml" />
+    <exclude domain="sharedpref" path="secure_prefs.xml" />
 </full-backup-content>

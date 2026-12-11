@@ -4,6 +4,8 @@ import android.content.Context
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.core.net.toUri
+import com.bookverse.contacts.domain.contacts.StoredMediaFile
+import com.bookverse.contacts.domain.contacts.StoredMediaReconcilePolicy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ensureActive
 import java.io.File
@@ -94,24 +96,45 @@ internal class IncomingCallBackgroundStore(context: Context) {
         return !file.exists() || file.delete()
     }
 
-    fun reconcile(activeLookupKeys: Set<String?>) {
+    fun rename(oldLookupKey: String?, newLookupKey: String?): Boolean {
+        if (oldLookupKey.isNullOrBlank() || newLookupKey.isNullOrBlank()) return false
+        if (oldLookupKey == newLookupKey) return true
+        val source = fileFor(oldLookupKey)
+        if (!source.isFile) return true
+        val destination = fileFor(newLookupKey)
+        return runCatching {
+            if (destination.isFile && destination.lastModified() >= source.lastModified()) {
+                source.delete()
+            } else {
+                val previousTimestamp = destination.lastModified()
+                moveReplacing(source, destination)
+                destination.setLastModified(maxOf(System.currentTimeMillis(), previousTimestamp + 1L))
+            }
+            true
+        }.getOrDefault(false)
+    }
+
+    fun reconcile(
+        activeLookupKeys: Set<String?>,
+        nowMillis: Long = System.currentTimeMillis(),
+    ) {
         if (!directory.exists()) return
-        // Contact refresh can overlap replace(); fresh temporary files may still be copying.
-        val staleTemporaryCutoff = System.currentTimeMillis() - STALE_TEMPORARY_FILE_AGE_MILLIS
-        val activeNames = activeLookupKeys
+        val activeBaseNames = activeLookupKeys
             .asSequence()
             .filterNotNull()
             .filter(String::isNotBlank)
-            .map(::fileName)
+            .map(::fileBaseName)
             .toSet()
-        directory.listFiles()?.forEach { file ->
-            when {
-                file.name.endsWith(TEMP_SUFFIX) && file.lastModified() < staleTemporaryCutoff -> {
-                    file.delete()
-                }
-                file.name.startsWith(FILE_PREFIX) && file.name !in activeNames -> file.delete()
-            }
-        }
+        val files = directory.listFiles()
+            ?.map { file -> StoredMediaFile(file.name, file.lastModified()) }
+            .orEmpty()
+        StoredMediaReconcilePolicy.filesToPurge(
+            files = files,
+            activeBaseNames = activeBaseNames,
+            ownedPrefix = FILE_PREFIX,
+            temporarySuffix = TEMP_SUFFIX,
+            nowMillis = nowMillis,
+        ).forEach { name -> File(directory, name).delete() }
     }
 
     private suspend fun copySource(
@@ -189,6 +212,7 @@ internal class IncomingCallBackgroundStore(context: Context) {
         private const val FILE_EXTENSION = ".img"
         private const val TEMP_SUFFIX = ".tmp"
         private const val VERSION_QUERY = "v"
-        internal const val STALE_TEMPORARY_FILE_AGE_MILLIS = 60L * 60L * 1000L
+        internal const val STALE_TEMPORARY_FILE_AGE_MILLIS =
+            StoredMediaReconcilePolicy.STALE_TEMPORARY_MILLIS
     }
 }

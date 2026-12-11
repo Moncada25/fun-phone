@@ -1,5 +1,8 @@
 package com.bookverse.contacts.ui.auth
 
+import android.app.KeyguardManager
+import android.content.Context
+import android.os.Build
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.biometric.BiometricManager
@@ -57,6 +60,9 @@ private const val CALL_SCREEN_GRACE_MILLIS = 600L
 fun canUseDeviceAuthentication(activity: FragmentActivity): Boolean =
     BiometricManager.from(activity).canAuthenticate(DEVICE_AUTHENTICATORS) ==
         BiometricManager.BIOMETRIC_SUCCESS
+
+fun isDeviceSecure(context: Context): Boolean =
+    context.getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true
 
 fun launchDeviceAuthentication(
     activity: FragmentActivity,
@@ -121,6 +127,11 @@ fun AppLockGate(
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
+    LaunchedEffect(enabled, activity) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            activity.setRecentsScreenshotEnabled(AppLockPolicy.recentsScreenshotEnabled(enabled))
+        }
+    }
     LaunchedEffect(callActive, onCallScreen) {
         callGraceElapsed = false
         if (callActive && !onCallScreen) {
@@ -146,7 +157,11 @@ fun AppLockGate(
             return@LaunchedEffect
         }
         if (lifecycleState != Lifecycle.State.RESUMED || promptInFlight) return@LaunchedEffect
-        if (!canUseDeviceAuthentication(activity)) {
+        val failOpen = AppLockPolicy.shouldFailOpen(
+            canAuthenticate = canUseDeviceAuthentication(activity),
+            deviceSecure = isDeviceSecure(activity),
+        )
+        if (failOpen) {
             AppLockSession.unlock()
             return@LaunchedEffect
         }

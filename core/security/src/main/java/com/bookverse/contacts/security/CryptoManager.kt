@@ -14,6 +14,7 @@ import com.bookverse.contacts.diagnostics.DiagnosticLog
 import java.io.IOException
 import java.security.GeneralSecurityException
 import java.security.KeyStore
+import java.security.ProviderException
 import java.security.SecureRandom
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -40,11 +41,12 @@ object CryptoManager {
         return "${context.packageName}.$KEY_ALIAS_SUFFIX"
     }
 
-    private fun getOrCreateSecretKey(context: Context): SecretKey {
+    private fun loadSecretKey(context: Context, createIfMissing: Boolean): SecretKey? {
         return try {
             val alias = buildKeyAlias(context)
             val keyStore = KeyStore.getInstance(KEYSTORE_PROVIDER).apply { load(null) }
             (keyStore.getKey(alias, null) as? SecretKey)?.let { return it }
+            if (!createIfMissing) return null
 
             val keyGenerator =
                 KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE_PROVIDER)
@@ -61,12 +63,18 @@ object CryptoManager {
             keyGenerator.generateKey()
         } catch (exception: GeneralSecurityException) {
             DiagnosticLog.error(DiagnosticEvent.CRYPTO_MASTER_KEY_ACCESS_FAILED)
-            throw IllegalStateException("Unable to access encryption key", exception)
+            throw VaultKeyUnavailableException(exception)
+        } catch (exception: ProviderException) {
+            DiagnosticLog.error(DiagnosticEvent.CRYPTO_MASTER_KEY_ACCESS_FAILED)
+            throw VaultKeyUnavailableException(exception)
         } catch (exception: IOException) {
             DiagnosticLog.error(DiagnosticEvent.CRYPTO_KEYSTORE_LOAD_FAILED)
-            throw IllegalStateException("Unable to access encryption key", exception)
+            throw VaultKeyUnavailableException(exception)
         }
     }
+
+    private fun getOrCreateSecretKey(context: Context): SecretKey =
+        loadSecretKey(context, createIfMissing = true) ?: throw VaultKeyUnavailableException()
 
     private fun getDek(context: Context): ByteArray {
         cachedDek?.let { return it }
@@ -74,23 +82,55 @@ object CryptoManager {
         synchronized(this) {
             cachedDek?.let { return it }
 
-            val wrapped = readWrappedDek(context)
-            val dek = if (wrapped != null) {
-                try {
-                    unwrapDek(context, wrapped)
-                } catch (exception: GeneralSecurityException) {
-                    DiagnosticLog.error(DiagnosticEvent.CRYPTO_KEY_UNWRAP_FAILED)
-                    migrateFromLegacy(context) ?: throw IllegalStateException(
-                        "Unable to recover encryption key",
-                        exception
-                    )
-                }
-            } else {
-                migrateFromLegacy(context) ?: createAndStoreDek(context)
+            val dek = try {
+                DekRecoveryPolicy.resolve(
+                    stored = readStoredDek(context),
+                    unwrap = { wrapped ->
+                        try {
+                            unwrapDek(context, wrapped)
+                        } catch (exception: GeneralSecurityException) {
+                            DiagnosticLog.error(DiagnosticEvent.CRYPTO_KEY_UNWRAP_FAILED)
+                            throw exception
+                        }
+                    },
+                    migrateLegacy = { migrateFromLegacy(context) },
+                    create = { createAndStoreDek(context) },
+                )
+            } catch (exception: GeneralSecurityException) {
+                throw VaultKeyUnavailableException(exception)
+            } catch (exception: ProviderException) {
+                throw VaultKeyUnavailableException(exception)
             }
 
             cachedDek = dek
             return dek
+        }
+    }
+
+    fun isKeyAvailable(context: Context): Boolean = try {
+        getDek(context)
+        true
+    } catch (_: VaultKeyUnavailableException) {
+        false
+    }
+
+    fun resetKey(context: Context) {
+        synchronized(this) {
+            cachedDek = null
+            try {
+                val keyStore = KeyStore.getInstance(KEYSTORE_PROVIDER).apply { load(null) }
+                keyStore.deleteEntry(buildKeyAlias(context))
+                cachedDek = createAndStoreDek(context)
+            } catch (exception: GeneralSecurityException) {
+                DiagnosticLog.error(DiagnosticEvent.CRYPTO_MASTER_KEY_ACCESS_FAILED)
+                throw VaultKeyUnavailableException(exception)
+            } catch (exception: ProviderException) {
+                DiagnosticLog.error(DiagnosticEvent.CRYPTO_MASTER_KEY_ACCESS_FAILED)
+                throw VaultKeyUnavailableException(exception)
+            } catch (exception: IOException) {
+                DiagnosticLog.error(DiagnosticEvent.CRYPTO_KEYSTORE_LOAD_FAILED)
+                throw VaultKeyUnavailableException(exception)
+            }
         }
     }
 
@@ -100,14 +140,14 @@ object CryptoManager {
         return newDek
     }
 
-    private fun readWrappedDek(context: Context): ByteArray? {
+    private fun readStoredDek(context: Context): StoredDek {
         val prefs = context.getSharedPreferences(WRAPPED_KEY_PREFS, Context.MODE_PRIVATE)
-        val stored = prefs.getString(WRAPPED_KEY_KEY, null) ?: return null
+        val stored = prefs.getString(WRAPPED_KEY_KEY, null) ?: return StoredDek.Missing
         return try {
-            Base64.decode(stored, Base64.DEFAULT)
+            StoredDek.Present(Base64.decode(stored, Base64.DEFAULT))
         } catch (_: IllegalArgumentException) {
             DiagnosticLog.error(DiagnosticEvent.CRYPTO_WRAPPED_KEY_INVALID)
-            null
+            StoredDek.Invalid
         }
     }
 
@@ -133,7 +173,8 @@ object CryptoManager {
 
     private fun unwrapDek(context: Context, wrapped: ByteArray): ByteArray {
         if (wrapped.size <= 12) throw GeneralSecurityException("Wrapped key too short")
-        val secretKey = getOrCreateSecretKey(context)
+        val secretKey = loadSecretKey(context, createIfMissing = false)
+            ?: throw GeneralSecurityException("Wrapping key missing")
         val iv = wrapped.copyOfRange(0, 12)
         val cipherBytes = wrapped.copyOfRange(12, wrapped.size)
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")

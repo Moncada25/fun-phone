@@ -67,7 +67,7 @@ class DialerModernLayoutTest {
         val pressed = AtomicReference<String>()
         showSheet(dialedNumber = "5550199", onCall = { called.set(true) }, onDigit = pressed::set)
 
-        val digit = composeRule.onNodeWithText("2")
+        val digit = composeRule.onNodeWithContentDescription("2, ABC")
         val delete = composeRule.onNodeWithContentDescription(composeRule.activity.getString(CoreUiR.string.delete))
         val gap = digit.fetchSemanticsNode().boundsInRoot.top - delete.fetchSemanticsNode().boundsInRoot.bottom
         assertTrue("Unexpected gap between number and keys", gap < with(composeRule.density) { 48.dp.toPx() })

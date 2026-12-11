@@ -7,6 +7,12 @@ data class ExpenseExportSummary(val count: Int)
 
 data class ExpenseImportSummary(val count: Int)
 
+sealed interface CategorySaveResult {
+    data class Saved(val id: Long) : CategorySaveResult
+    data object DuplicateName : CategorySaveResult
+    data object Failed : CategorySaveResult
+}
+
 interface ExpensesStore {
     val categories: Flow<List<ExpenseCategory>>
     val transactions: Flow<List<ExpenseTransaction>>
@@ -16,6 +22,8 @@ interface ExpensesStore {
     suspend fun upsertTransaction(transaction: ExpenseTransaction): Long
     suspend fun deleteTransaction(id: Long)
     suspend fun upsertCategory(category: ExpenseCategory): Long
+    suspend fun saveCategory(category: ExpenseCategory): CategorySaveResult =
+        CategorySaveResult.Saved(upsertCategory(category))
     suspend fun deleteCategory(categoryId: Long): Boolean
     suspend fun upsertBudget(budget: ExpenseBudget): Long
     suspend fun deleteBudget(budgetId: Long)

@@ -101,12 +101,27 @@ object ImageSizingPolicy {
 object ContactPhotoSizingPolicy {
     const val LOCAL_MAX_DIMENSION = 2048
     const val LOCAL_JPEG_QUALITY = 97
+    const val THUMBNAIL_MAX_DIMENSION = 256
+
+    private const val THUMBNAIL_CACHE_HEAP_FRACTION = 16L
+    private const val THUMBNAIL_CACHE_MIN_BYTES = 4L * 1024L * 1024L
+    private const val THUMBNAIL_CACHE_MAX_BYTES = 48L * 1024L * 1024L
 
     private const val MIN_PROVIDER_DIMENSION = 256
     private val providerScales = listOf(1f, 0.75f, 0.5f)
 
     fun cropMaxDimension(providerMaxDimension: Int): Int =
         maxOf(LOCAL_MAX_DIMENSION, providerMaxDimension.coerceAtLeast(1))
+
+    fun thumbnailTarget(): ImageTarget = ImageTarget(
+        maxLongEdge = THUMBNAIL_MAX_DIMENSION,
+        maxPixels = THUMBNAIL_MAX_DIMENSION.toLong() * THUMBNAIL_MAX_DIMENSION.toLong(),
+    )
+
+    fun thumbnailCacheBytes(maxHeapBytes: Long): Int =
+        (maxHeapBytes / THUMBNAIL_CACHE_HEAP_FRACTION)
+            .coerceIn(THUMBNAIL_CACHE_MIN_BYTES, THUMBNAIL_CACHE_MAX_BYTES)
+            .toInt()
 
     fun localTarget(): ImageTarget = ImageTarget(
         maxLongEdge = LOCAL_MAX_DIMENSION,
@@ -133,8 +148,12 @@ object ImageProcessor {
     private val decodeScales = listOf(1f, 0.7f, 0.5f)
     private val jpegQualities = listOf(98, 95, 92)
 
+    @Volatile
+    private var cachedDisplayMaxDimension: Int? = null
+
     fun contactDisplayMaxDimension(context: Context): Int {
-        return runCatching {
+        cachedDisplayMaxDimension?.let { return it }
+        val resolved = runCatching {
             context.contentResolver.query(
                 ContactsContract.DisplayPhoto.CONTENT_MAX_DIMENSIONS_URI,
                 arrayOf(ContactsContract.DisplayPhoto.DISPLAY_MAX_DIM),
@@ -146,7 +165,9 @@ object ImageProcessor {
                 val index = cursor.getColumnIndex(ContactsContract.DisplayPhoto.DISPLAY_MAX_DIM)
                 if (index < 0) null else cursor.getInt(index).takeIf { it > 0 }
             }
-        }.getOrNull() ?: FALLBACK_CONTACT_DIMENSION
+        }.getOrNull()
+        if (resolved != null) cachedDisplayMaxDimension = resolved
+        return resolved ?: FALLBACK_CONTACT_DIMENSION
     }
 
     fun contactCropMaxDimension(context: Context): Int =

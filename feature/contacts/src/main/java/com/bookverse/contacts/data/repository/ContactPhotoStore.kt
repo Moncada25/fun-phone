@@ -4,6 +4,8 @@ import android.content.Context
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.core.net.toUri
+import com.bookverse.contacts.domain.contacts.StoredMediaFile
+import com.bookverse.contacts.domain.contacts.StoredMediaReconcilePolicy
 import com.bookverse.contacts.utils.EncodedPhoto
 import java.io.File
 import java.io.FileOutputStream
@@ -34,7 +36,37 @@ internal class ContactPhotoStore(context: Context) {
 
     fun removeProfilePhoto(): Boolean = remove(PROFILE_BASE_NAME)
 
-    fun reconcileContacts(activeLookupKeys: Set<String?>) {
+    fun renameContactPhoto(oldLookupKey: String?, newLookupKey: String?): Boolean {
+        if (oldLookupKey.isNullOrBlank() || newLookupKey.isNullOrBlank()) return false
+        if (oldLookupKey == newLookupKey) return true
+        val oldBaseName = contactBaseName(oldLookupKey)
+        val newBaseName = contactBaseName(newLookupKey)
+        val source = filesFor(oldBaseName)
+            .filter(File::isFile)
+            .maxByOrNull(File::lastModified)
+            ?: return true
+        return runCatching {
+            val existing = filesFor(newBaseName)
+                .filter(File::isFile)
+                .maxByOrNull(File::lastModified)
+            if (existing == null || existing.lastModified() < source.lastModified()) {
+                val destination = File(directory, "$newBaseName.${source.extension}")
+                val previousTimestamp = existing?.lastModified() ?: 0L
+                moveReplacing(source, destination)
+                destination.setLastModified(maxOf(System.currentTimeMillis(), previousTimestamp + 1L))
+                filesFor(newBaseName)
+                    .filter { it != destination }
+                    .forEach(File::delete)
+            }
+            filesFor(oldBaseName).forEach(File::delete)
+            true
+        }.getOrDefault(false)
+    }
+
+    fun reconcileContacts(
+        activeLookupKeys: Set<String?>,
+        nowMillis: Long = System.currentTimeMillis(),
+    ) {
         if (!directory.exists()) return
         val activeBaseNames = activeLookupKeys
             .asSequence()
@@ -42,13 +74,16 @@ internal class ContactPhotoStore(context: Context) {
             .filter { it.isNotBlank() }
             .map(::contactBaseName)
             .toSet()
-        directory.listFiles()?.forEach { file ->
-            when {
-                file.name.endsWith(TEMP_SUFFIX) -> file.delete()
-                file.name.startsWith(CONTACT_PREFIX) &&
-                    file.name.substringBeforeLast('.') !in activeBaseNames -> file.delete()
-            }
-        }
+        val files = directory.listFiles()
+            ?.map { file -> StoredMediaFile(file.name, file.lastModified()) }
+            .orEmpty()
+        StoredMediaReconcilePolicy.filesToPurge(
+            files = files,
+            activeBaseNames = activeBaseNames,
+            ownedPrefix = CONTACT_PREFIX,
+            temporarySuffix = TEMP_SUFFIX,
+            nowMillis = nowMillis,
+        ).forEach { name -> File(directory, name).delete() }
     }
 
     private fun resolve(baseName: String): Uri? {

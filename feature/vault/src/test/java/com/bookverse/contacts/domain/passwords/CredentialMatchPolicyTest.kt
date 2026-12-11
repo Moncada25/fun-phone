@@ -62,6 +62,67 @@ class CredentialMatchPolicyTest {
     }
 
     @Test
+    fun trustedBrowserDomainIsVerifiedAndFillsSilently() {
+        val target = CredentialMatchPolicy.resolveTarget(browser, "example.com", "https", "example.com", true)
+        assertEquals(CredentialTarget(browser, "example.com"), target)
+        assertTrue(CredentialMatchPolicy.allowsSilentFill("https://example.com", target))
+        assertFalse(CredentialMatchPolicy.allowsSilentFill("https://other.com", target))
+    }
+
+    @Test
+    fun untrustedBrowserKeepsTheDomainButNeverFillsSilently() {
+        val target = CredentialMatchPolicy.resolveTarget("com.unknown.browser", "example.com", "https", "example.com", false)
+        assertEquals("example.com", target.webDomain)
+        assertFalse(target.domainVerified)
+        assertTrue(target.confirmationRequired)
+        assertEquals("https://example.com", CredentialMatchPolicy.targetUrl(target))
+        assertTrue(CredentialMatchPolicy.matches("https://example.com", target))
+        assertFalse(CredentialMatchPolicy.matches("https://evil.org", target))
+        assertFalse(CredentialMatchPolicy.matches("androidapp://com.unknown.browser", target))
+        assertFalse(CredentialMatchPolicy.allowsSilentFill("https://example.com", target))
+    }
+
+    @Test
+    fun untrustedAppWithWebContentNeverBecomesAPackageTarget() {
+        val target = CredentialMatchPolicy.resolveTarget("com.unknown.browser", null, null, "evil.org", false)
+        assertEquals("evil.org", target.webDomain)
+        assertFalse(target.domainVerified)
+        assertEquals("https://evil.org", CredentialMatchPolicy.targetUrl(target))
+        assertFalse(CredentialMatchPolicy.matches("androidapp://com.unknown.browser", target))
+        assertFalse(CredentialMatchPolicy.allowsSilentFill("https://evil.org", target))
+    }
+
+    @Test
+    fun nativeAppWithoutWebNodesStillFillsSilently() {
+        val target = CredentialMatchPolicy.resolveTarget("com.example.app", null, null, null, false)
+        assertEquals(CredentialTarget("com.example.app", null), target)
+        assertTrue(CredentialMatchPolicy.allowsSilentFill("androidapp://com.example.app", target))
+    }
+
+    @Test
+    fun trustedBrowserNativeFieldIgnoresOtherDomainsInTheStructure() {
+        val target = CredentialMatchPolicy.resolveTarget(browser, " ", null, "example.com", true)
+        assertEquals(CredentialTarget(browser, null), target)
+    }
+
+    @Test
+    fun insecurePageRequiresThePickerEvenInATrustedBrowser() {
+        val http = CredentialMatchPolicy.resolveTarget(browser, "example.com", "HTTP", "example.com", true)
+        assertTrue(http.domainVerified)
+        assertTrue(http.confirmationRequired)
+        assertTrue(CredentialMatchPolicy.matches("example.com", http))
+        assertFalse(CredentialMatchPolicy.allowsSilentFill("example.com", http))
+        val unknownScheme = CredentialMatchPolicy.resolveTarget(browser, "example.com", null, "example.com", true)
+        assertTrue(CredentialMatchPolicy.allowsSilentFill("example.com", unknownScheme))
+    }
+
+    @Test
+    fun unparseableWebDomainIsNeverStoredAsThePackage() {
+        val target = CredentialTarget("com.unknown.browser", "bad domain", domainVerified = false, confirmationRequired = true)
+        assertFalse(CredentialMatchPolicy.targetUrl(target).startsWith(CredentialMatchPolicy.APP_SCHEME))
+    }
+
+    @Test
     fun webUrlOnlyAllowsHttpAndHttps() {
         assertEquals("https://example.com", CredentialMatchPolicy.webUrl("example.com"))
         assertEquals("http://example.com/a", CredentialMatchPolicy.webUrl("http://example.com/a"))

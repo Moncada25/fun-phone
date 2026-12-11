@@ -22,7 +22,7 @@ interface ExpenseDao {
     @Query("SELECT * FROM expense_categories WHERE id = :id LIMIT 1")
     suspend fun getCategoryById(id: Long): ExpenseCategoryEntity?
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertCategory(category: ExpenseCategoryEntity): Long
 
     @Update

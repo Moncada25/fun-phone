@@ -83,6 +83,11 @@ class AppLockResultTracker(private val graceMillis: Long = DEFAULT_GRACE_MILLIS)
 enum class AppLockSurface { NONE, COVER, LOCK }
 
 object AppLockPolicy {
+    fun shouldFailOpen(canAuthenticate: Boolean, deviceSecure: Boolean): Boolean =
+        !canAuthenticate && !deviceSecure
+
+    fun recentsScreenshotEnabled(lockEnabled: Boolean?): Boolean = lockEnabled == false
+
     fun surface(
         enabled: Boolean?,
         locked: Boolean,

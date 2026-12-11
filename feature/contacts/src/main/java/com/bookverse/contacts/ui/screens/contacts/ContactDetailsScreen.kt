@@ -62,6 +62,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
@@ -320,8 +321,9 @@ fun ContactDetailsScreen(
                 .fillMaxSize()
                 .background(backgroundColor)
         ) {
-            val photoBitmap = remember(contact.photoUri) {
-                contact.photoUri?.let { contactsViewModel.uriToBitmap(it) }?.asImageBitmap()
+            val photoUri = contact.photoUri
+            val photoBitmap by produceState<ImageBitmap?>(initialValue = null, key1 = photoUri) {
+                value = photoUri?.let { contactsViewModel.loadContactPhotoFullSize(it) }?.asImageBitmap()
             }
             val firstName = ContactDisplay.getFirstName(contact.name)
             val favoriteMessage = if (isFavorite) {
@@ -852,14 +854,11 @@ fun ContactDetailsScreen(
             }
 
             if (showFullImage) {
-                contact.photoUri?.let { uri ->
-                    val bmpFull = remember(uri) { contactsViewModel.uriToBitmap(uri) }
-                    bmpFull?.let { bitmap ->
-                        FullScreenImage(
-                            bitmap = bitmap.asImageBitmap(),
-                            onDismiss = { showFullImage = false }
-                        )
-                    }
+                photoBitmap?.let { bitmap ->
+                    FullScreenImage(
+                        bitmap = bitmap,
+                        onDismiss = { showFullImage = false }
+                    )
                 }
             }
 

@@ -34,4 +34,8 @@
     <string name="collapse_keypad">Contraer teclado</string>
     <string name="expand_keypad">Expandir teclado</string>
     <string name="history_open_contact">Abrir contacto</string>
+    <string name="keypad_key_star">Asterisco</string>
+    <string name="keypad_key_pound">Almohadilla</string>
+    <string name="keypad_action_call_voicemail">Llamar al buzón de voz</string>
+    <string name="keypad_action_speed_dial">Marcación rápida %1$d</string>
 </resources>

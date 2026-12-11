@@ -7,6 +7,7 @@ import com.bookverse.contacts.utils.PhoneActionLauncher
 import com.bookverse.contacts.ui.theme.SecondaryTextAlpha
 import android.Manifest
 import android.content.pm.PackageManager
+import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -68,7 +69,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -106,11 +109,14 @@ import com.bookverse.contacts.ui.components.rememberAppSnackbarState
 import com.bookverse.contacts.ui.feedback.UiMessageEffect
 import com.bookverse.contacts.ui.theme.AccentBarStyle
 import com.bookverse.contacts.settings.LocaleController
-import com.bookverse.contacts.utils.ContactDisplay.toRelativeDate
 import com.bookverse.contacts.utils.SecondaryScreen
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
-import java.text.SimpleDateFormat
-import java.util.Date
+import kotlinx.coroutines.withContext
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import com.bookverse.contacts.ui.components.EmptyState
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -140,7 +146,13 @@ fun HistoryScreen(
     val accentColor = MaterialTheme.colorScheme.primary
     val accentBarStyle = LocalAppChromeStyle.current
     val locale = LocaleController.effectiveLocale(context)
-    val dateFormat = SimpleDateFormat("EEE dd/MM/yyyy", locale)
+    val zone = remember { ZoneId.systemDefault() }
+    val dayHeaderFormatter = remember(locale) {
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "yMMMEd"), locale)
+    }
+    val sectionDateFormatter = remember(locale) {
+        DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(locale)
+    }
     val callLogPermissions =
         arrayOf(Manifest.permission.READ_CALL_LOG, Manifest.permission.WRITE_CALL_LOG)
 
@@ -225,10 +237,10 @@ fun HistoryScreen(
             stringResource(CoreUiR.string.recent_type_call_unknown)
         )
     )
-    var selectedFilter by remember { mutableStateOf<RecentType?>(null) }
-    var showFilters by remember { mutableStateOf(false) }
-    var searchQuery by remember { mutableStateOf("") }
-    var isSearchActive by remember { mutableStateOf(false) }
+    var selectedFilter by rememberSaveable { mutableStateOf<RecentType?>(null) }
+    var showFilters by rememberSaveable { mutableStateOf(false) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var isSearchActive by rememberSaveable { mutableStateOf(false) }
     val scrollBehavior = com.bookverse.contacts.ui.components.rememberAppBarScrollBehavior { !isSearchActive && selectedOperations.isEmpty() }
     val showTitle by remember(accentBarStyle) { derivedStateOf { accentBarStyle == AccentBarStyle.MODERN || scrollBehavior.state.collapsedFraction < 0.995f } }
 
@@ -241,15 +253,26 @@ fun HistoryScreen(
         }
     }
 
-    val historyProjection = remember(localOperations, callLogs, selectedFilter, searchQuery) {
-        buildHistoryProjection(
-            localOperations = localOperations,
-            callLogs = callLogs,
-            selectedFilter = selectedFilter,
-            searchQuery = searchQuery,
-            formatDate = { timestamp -> dateFormat.format(Date(timestamp)) },
-        )
+    val loadedProjection by produceState<HistoryProjection?>(
+        null,
+        localOperations,
+        callLogs,
+        selectedFilter,
+        searchQuery,
+        zone,
+    ) {
+        value = withContext(Dispatchers.Default) {
+            buildHistoryProjection(
+                localOperations = localOperations,
+                callLogs = callLogs,
+                selectedFilter = selectedFilter,
+                searchQuery = searchQuery,
+                epochDayOf = { timestamp -> historyEpochDay(timestamp, zone) },
+            )
+        }
     }
+    val isProjectionReady = loadedProjection != null
+    val historyProjection = loadedProjection ?: EmptyHistoryProjection
     val allRecents = historyProjection.allRecents
     val filteredRecents = historyProjection.filteredRecents
     val groupedOperations = historyProjection.groupedOperations
@@ -266,7 +289,7 @@ fun HistoryScreen(
     var showBottomSheet by remember { mutableStateOf(false) }
     var selectedContactId by remember { mutableStateOf("") }
     var selectedPhoneNumber by remember { mutableStateOf("") }
-    var selectedDate by remember { mutableStateOf("") }
+    var selectedEpochDay by remember { mutableStateOf<Long?>(null) }
 
     val snackbar = rememberAppSnackbarState()
     val optimisticBlockStates = remember { mutableStateMapOf<String, Boolean>() }
@@ -314,15 +337,16 @@ fun HistoryScreen(
     }
 
     val contactOperations =
-        remember(allRecents, selectedContactId, selectedPhoneNumber, selectedDate) {
+        remember(allRecents, selectedContactId, selectedPhoneNumber, selectedEpochDay, zone) {
             if (selectedContactId.isNotEmpty()) {
-                allRecents.filter { it.contact.id == selectedContactId && dateFormat.format(Date(it.date)) == selectedDate }
-                    .sortedByDescending { it.date }
+                allRecents.filter {
+                    it.contact.id == selectedContactId && historyEpochDay(it.date, zone) == selectedEpochDay
+                }.sortedByDescending { it.date }
             } else if (selectedPhoneNumber.isNotEmpty()) {
                 allRecents.filter {
-                    it.contact.id.isEmpty() && it.contact.phones.firstOrNull()?.number == selectedPhoneNumber && dateFormat.format(
-                        Date(it.date)
-                    ) == selectedDate
+                    it.contact.id.isEmpty() &&
+                        it.contact.phones.firstOrNull()?.number == selectedPhoneNumber &&
+                        historyEpochDay(it.date, zone) == selectedEpochDay
                 }.sortedByDescending { it.date }
             } else emptyList()
         }
@@ -527,7 +551,9 @@ fun HistoryScreen(
                 .fillMaxSize()
                 .padding(bottom = paddingValues.calculateBottomPadding())
         ) {
-            if (allRecents.isEmpty() && !isLimitedMode) {
+            if (!isProjectionReady) {
+                Spacer(modifier = Modifier.fillMaxSize())
+            } else if (allRecents.isEmpty() && !isLimitedMode) {
                 EmptyState(
                     title = stringResource(R.string.history_empty_title),
                     modifier = Modifier.padding(top = paddingValues.calculateTopPadding()),
@@ -543,29 +569,36 @@ fun HistoryScreen(
                     modifier = Modifier.padding(top = paddingValues.calculateTopPadding()),
                 )
             } else {
-                val dateSections = remember(groupedOperations, locale) {
+                val dateSections = remember(groupedOperations, sectionDateFormatter) {
                     var index = 0
-                    groupedOperations.map { (date, operations) ->
-                        val inputFormat = SimpleDateFormat("EEE dd/MM/yyyy", locale)
-                        val outputFormat = SimpleDateFormat("dd/MM/yy", locale)
-                        val d = inputFormat.parse(date)
-                        val section = outputFormat.format(d!!) to index
+                    groupedOperations.map { (epochDay, operations) ->
+                        val section = LocalDate.ofEpochDay(epochDay).format(sectionDateFormatter) to index
                         index += 2 + operations.size
                         section
                     }
                 }
+                val todayEpochDay = LocalDate.now(zone).toEpochDay()
+                val todayLabel = stringResource(CoreUiR.string.today)
+                val yesterdayLabel = stringResource(CoreUiR.string.yesterday)
                 LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         state = listState,
                         contentPadding = PaddingValues(top = paddingValues.calculateTopPadding(), bottom = com.bookverse.contacts.ui.components.LocalMainContentBottomPadding.current),
                     ) {
-                    groupedOperations.forEach { (date, operations) ->
+                    groupedOperations.forEach { (epochDay, operations) ->
+                        val dayLabel = ContactDisplay.capitalizeFirstLetter(
+                            historyDayLabel(
+                                epochDay = epochDay,
+                                todayEpochDay = todayEpochDay,
+                                todayLabel = todayLabel,
+                                yesterdayLabel = yesterdayLabel,
+                                formatter = dayHeaderFormatter,
+                            ),
+                        )
                         item { Spacer(modifier = Modifier.height(12.dp)) }
                         item {
                             Text(
-                                text = ContactDisplay.capitalizeFirstLetter(
-                                    date.toRelativeDate(context)
-                                ),
+                                text = dayLabel,
                                 color = secondaryTextColor,
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold,
@@ -612,7 +645,7 @@ fun HistoryScreen(
                                                 selectedContactId = op.contact.id
                                                 selectedPhoneNumber =
                                                     op.contact.phones.firstOrNull()?.number ?: ""
-                                                selectedDate = date
+                                                selectedEpochDay = epochDay
                                                 showBottomSheet = true
                                             }
                                         },

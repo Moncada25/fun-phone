@@ -126,4 +126,18 @@
     <string name="passwords_import_passphrase_message">Digite a frase secreta escolhida ao criar este arquivo.</string>
     <string name="passwords_import_wrong_passphrase">Frase incorreta ou arquivo danificado</string>
     <string name="passwords_import_no_passwords">Este arquivo não contém senhas</string>
+    <plurals name="vault_unreadable_entries">
+        <item quantity="one">%1$d entrada não pode ser descriptografada neste dispositivo</item>
+        <item quantity="many">%1$d entradas não podem ser descriptografadas neste dispositivo</item>
+        <item quantity="other">%1$d entradas não podem ser descriptografadas neste dispositivo</item>
+    </plurals>
+    <string name="vault_key_unavailable_message">A chave de criptografia do cofre não está disponível neste dispositivo</string>
+    <string name="vault_unreadable_restore_hint">Isso costuma acontecer depois de trocar de telefone. Importe seu backup criptografado do cofre para restaurá-las.</string>
+    <string name="vault_key_unavailable_restore_hint">As entradas salvas não podem ser descriptografadas aqui. Isso costuma acontecer depois de trocar de telefone. Remova as entradas ilegíveis para redefinir o cofre e depois importe seu backup criptografado do cofre.</string>
+    <string name="vault_unreadable_remove_action">Remover entradas ilegíveis</string>
+    <string name="vault_unreadable_remove_title">Remover entradas ilegíveis?</string>
+    <string name="vault_unreadable_remove_message">As entradas que não podem ser descriptografadas serão excluídas permanentemente. As entradas que você ainda consegue ler são mantidas. Esta ação não pode ser desfeita.</string>
+    <string name="vault_key_reset_message">Todas as entradas que não podem ser descriptografadas serão excluídas permanentemente e uma nova chave de criptografia será criada neste dispositivo. Esta ação não pode ser desfeita. Depois, importe seu backup criptografado do cofre para restaurar suas senhas.</string>
+    <string name="vault_unreadable_removed">Entradas ilegíveis removidas</string>
+    <string name="vault_write_failed">Não foi possível salvar a alteração. Tente novamente.</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.bookverse.contacts.domain.expenses
 
+import com.bookverse.contacts.data.expenses.CategorySaveResult
 import com.bookverse.contacts.data.expenses.ExpenseCategory
 import com.bookverse.contacts.data.expenses.ExpensesStore
 import kotlinx.coroutines.flow.Flow
@@ -11,7 +12,7 @@ class ManageExpenseCategoriesUseCase(
 
     suspend fun ensureDefaults() = repository.seedDefaultCategoriesIfNeeded()
 
-    suspend fun save(category: ExpenseCategory): Long = repository.upsertCategory(category)
+    suspend fun save(category: ExpenseCategory): CategorySaveResult = repository.saveCategory(category)
 
     suspend fun delete(categoryId: Long): Boolean = repository.deleteCategory(categoryId)
 

@@ -150,12 +150,6 @@ ktlint_funphone_no-code-comments = disabled
 [core/ui/src/main/java/com/bookverse/contacts/ui/viewmodel/AppSettingsViewModel.kt]
 ktlint_funphone_no-code-comments = disabled
 
-[feature/contacts/src/main/java/com/bookverse/contacts/data/repository/InCallBackgroundStore.kt]
-ktlint_funphone_no-code-comments = disabled
-
-[feature/contacts/src/main/java/com/bookverse/contacts/data/repository/IncomingCallBackgroundStore.kt]
-ktlint_funphone_no-code-comments = disabled
-
 [feature/contacts/src/main/java/com/bookverse/contacts/domain/contacts/SocialLinkPolicy.kt]
 ktlint_funphone_no-code-comments = disabled
 

@@ -1,6 +1,7 @@
 package com.bookverse.contacts
 
 import com.bookverse.contacts.domain.launcher.LauncherIcon
+import com.bookverse.contacts.ui.navigation.INTERNAL_NOTIFICATION_ENTRY_CLASS_NAME
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.Assert.assertEquals
@@ -31,8 +32,19 @@ class LauncherIconManifestContractTest {
     private fun qualified(name: String): String =
         if (name.startsWith(".")) "com.bookverse.contacts$name" else name
 
-    private val aliases: List<Element>
+    private val allAliases: List<Element>
         get() = manifest.children("activity-alias")
+
+    private val aliases: List<Element>
+        get() = allAliases.filterNot { qualified(it.androidAttr("name")) == INTERNAL_NOTIFICATION_ENTRY_CLASS_NAME }
+
+    @Test
+    fun internalNotificationEntryIsNotExportedAndHasNoFilters() {
+        val entry = allAliases.single { qualified(it.androidAttr("name")) == INTERNAL_NOTIFICATION_ENTRY_CLASS_NAME }
+        assertEquals("false", entry.androidAttr("exported"))
+        assertEquals(MainActivity::class.java.name, qualified(entry.androidAttr("targetActivity")))
+        assertTrue(entry.children("intent-filter").isEmpty())
+    }
 
     @Test
     fun everyLauncherIconHasAMatchingAlias() {

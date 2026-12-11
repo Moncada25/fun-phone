@@ -11,5 +11,9 @@
         <exclude domain="device_database" path="." />
         <exclude domain="device_sharedpref" path="." />
     </cloud-backup>
-    <!-- Omitted device-transfer rules intentionally preserve Android's local D2D defaults. -->
+    <!-- Local D2D keeps Android's defaults except Keystore-bound key material, which cannot be unwrapped on another device. -->
+    <device-transfer>
+        <exclude domain="sharedpref" path="crypto_manager_prefs.xml" />
+        <exclude domain="sharedpref" path="secure_prefs.xml" />
+    </device-transfer>
 </data-extraction-rules>

@@ -24,6 +24,7 @@ import com.bookverse.contacts.ui.activities.IncomingCallActivity
 import com.bookverse.contacts.utils.ContactUtils
 import com.bookverse.contacts.utils.ContactUtils.asCircular
 import com.bookverse.contacts.utils.GradientUtils
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -127,21 +128,25 @@ class IncomingCallService : Service() {
 
         if (prefilledAvatar == null || prefilledName == null) {
             serviceScope.launch {
-                val contact = runCatching {
-                    val repository = ContactRepository(applicationContext)
-                    repository.findContactByPhoneNumber(repository.getContacts(), number)
-                }.getOrNull()
-                val avatarBitmap = contact?.photoUri?.let {
-                    ContactUtils.uriToBitmap(it, applicationContext)
+                try {
+                    val contact = ContactRepository(applicationContext).findContactByPhoneNumber(number)
+                    if (contact == null && prefilledName == null) return@launch
+                    val avatarBitmap = prefilledAvatar ?: contact?.photoUri?.let {
+                        ContactUtils.uriToThumbnail(it, applicationContext)
+                    }
+                    val updated = createIncomingCallNotification(
+                        callId = callId,
+                        number = number,
+                        displayName = prefilledName ?: contact?.name ?: number,
+                        avatarBitmap = avatarBitmap,
+                    )
+                    updateForegroundNotification(callId, updated)
+                    DiagnosticLog.debug(DiagnosticEvent.CALL_NOTIFICATION_CONTACT_LOADED)
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (_: Exception) {
+                    DiagnosticLog.warning(DiagnosticEvent.CALL_NOTIFICATION_REFRESH_FAILED)
                 }
-                val updated = createIncomingCallNotification(
-                    callId = callId,
-                    number = number,
-                    displayName = contact?.name ?: number,
-                    avatarBitmap = avatarBitmap,
-                )
-                updateForegroundNotification(callId, updated)
-                DiagnosticLog.debug(DiagnosticEvent.CALL_NOTIFICATION_CONTACT_LOADED)
             }
         }
         return START_NOT_STICKY

@@ -65,7 +65,9 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookverse.contacts.domain.games.SNAKE_BOARD_HEIGHT
@@ -172,6 +174,10 @@ fun SnakeScreen(
             playSnakeSound(winSoundId.intValue, soundPool)
         }
         prevPhase = state.phase
+    }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
+        viewModel.onEvent(SnakeEvent.Pause)
     }
 
     DisposableEffect(viewModel) {

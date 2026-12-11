@@ -21,7 +21,7 @@ class HistoryProjectionTest {
             localOperations = listOf(received),
             callLogs = listOf(missed),
             selectedFilter = RecentType.CALL_MISSED,
-            formatDate = { "day" },
+            epochDayOf = { 0L },
         )
 
         assertEquals(listOf(missed, received), projection.allRecents)
@@ -39,14 +39,14 @@ class HistoryProjectionTest {
             localOperations = listOf(olderKnown, unknownA),
             callLogs = listOf(latestKnown, unknownB),
             selectedFilter = null,
-            formatDate = { timestamp -> if (timestamp >= 250) "new-day" else "old-day" },
+            epochDayOf = { timestamp -> if (timestamp >= 250) NEW_DAY else OLD_DAY },
         )
 
-        assertEquals(listOf("new-day", "old-day"), projection.groupedOperations.keys.toList())
-        assertEquals(listOf(unknownB), projection.groupedOperations.getValue("new-day"))
+        assertEquals(listOf(NEW_DAY, OLD_DAY), projection.groupedOperations.keys.toList())
+        assertEquals(listOf(unknownB), projection.groupedOperations.getValue(NEW_DAY))
         assertEquals(
             listOf(latestKnown, unknownA),
-            projection.groupedOperations.getValue("old-day"),
+            projection.groupedOperations.getValue(OLD_DAY),
         )
     }
 
@@ -72,14 +72,14 @@ class HistoryProjectionTest {
             callLogs = emptyList(),
             selectedFilter = null,
             searchQuery = "builder",
-            formatDate = { "day" },
+            epochDayOf = { 0L },
         )
         val byPhoneAndType = buildHistoryProjection(
             localOperations = listOf(alice, bob),
             callLogs = emptyList(),
             selectedFilter = RecentType.CALL_RECEIVED,
             searchQuery = "300555",
-            formatDate = { "day" },
+            epochDayOf = { 0L },
         )
 
         assertEquals(listOf(bob), byName.filteredRecents)
@@ -106,12 +106,12 @@ class HistoryProjectionTest {
             localOperations = listOf(localBlocked),
             callLogs = listOf(callLogMissed),
             selectedFilter = null,
-            formatDate = { "day" },
+            epochDayOf = { 0L },
         )
 
         assertEquals(listOf(localBlocked, callLogMissed), projection.allRecents)
         assertNotEquals(localBlocked.historyKey, callLogMissed.historyKey)
-        val dayKeys = projection.groupedOperations.getValue("day").map { it.historyKey }
+        val dayKeys = projection.groupedOperations.getValue(0L).map { it.historyKey }
         assertEquals(listOf("local:11", "call_log:11"), dayKeys)
         assertEquals(dayKeys.size, dayKeys.toSet().size)
 
@@ -147,4 +147,9 @@ class HistoryProjectionTest {
         target = phone,
         source = source,
     )
+
+    private companion object {
+        const val NEW_DAY = 2L
+        const val OLD_DAY = 1L
+    }
 }

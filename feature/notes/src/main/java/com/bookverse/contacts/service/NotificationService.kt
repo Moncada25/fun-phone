@@ -103,7 +103,7 @@ internal fun resolveAdvanceNotificationTime(
 
 internal enum class AlarmSchedulingMode {
     EXACT,
-    UNAVAILABLE,
+    INEXACT,
 }
 
 internal fun resolveAlarmSchedulingMode(
@@ -113,8 +113,26 @@ internal fun resolveAlarmSchedulingMode(
     if (!requiresExactAlarmPermission || canScheduleExactAlarms) {
         AlarmSchedulingMode.EXACT
     } else {
-        AlarmSchedulingMode.UNAVAILABLE
+        AlarmSchedulingMode.INEXACT
     }
+
+internal const val REMINDER_KIND_PERIODIC = "periodic"
+internal const val REMINDER_KIND_ALARM = "alarm"
+internal const val REMINDER_KIND_ADVANCE = "advance"
+
+internal val REMINDER_ALARM_KINDS = listOf(
+    REMINDER_KIND_PERIODIC,
+    REMINDER_KIND_ALARM,
+    REMINDER_KIND_ADVANCE,
+)
+
+internal fun reminderAlarmDataString(kind: String, noteId: Long): String =
+    "funphone://reminder/$kind/$noteId"
+
+internal fun reminderNotificationTag(kind: String): String =
+    if (kind == REMINDER_KIND_ADVANCE) "reminder_advance" else "reminder_main"
+
+internal fun reminderNotificationId(noteId: Long): Int = noteId.toInt()
 
 internal data class ReminderChannelAvailability(
     val canPost: Boolean,
@@ -208,8 +226,17 @@ class NotificationService {
         }
 
         @SuppressLint("ScheduleExactAlarm")
-        fun scheduleNotification(context: Context, note: Note, reminderData: ReminderData) {
-            cancelNotification(context, note.id)
+        fun scheduleNotification(
+            context: Context,
+            note: Note,
+            reminderData: ReminderData,
+            dismissVisible: Boolean = true,
+        ) {
+            if (dismissVisible) {
+                cancelNotification(context, note.id)
+            } else {
+                cancelAlarms(context, note.id)
+            }
             createNotificationChannels(context)
 
             val currentTime = System.currentTimeMillis()
@@ -261,13 +288,12 @@ class NotificationService {
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
             val notificationIntent = Intent(context, ReminderReceiver::class.java).apply {
+                data = reminderAlarmDataString(REMINDER_KIND_PERIODIC, note.id).toUri()
                 putExtra("noteId", note.id)
-                putExtra("noteTitle", note.title)
-                putExtra("noteMessage", reminderData.message)
                 putExtra("expirationDate", reminderData.date)
                 putExtra("interval", reminderData.interval)
                 putExtra("reminderType", reminderData.type.name)
-                putExtra("notificationType", "periodic")
+                putExtra("notificationType", REMINDER_KIND_PERIODIC)
             }
 
             val requestCode = generateRequestCode(note.id)
@@ -291,12 +317,11 @@ class NotificationService {
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
             val notificationIntent = Intent(context, ReminderReceiver::class.java).apply {
+                data = reminderAlarmDataString(REMINDER_KIND_ALARM, note.id).toUri()
                 putExtra("noteId", note.id)
-                putExtra("noteTitle", note.title)
-                putExtra("noteMessage", reminderData.message)
                 putExtra("expirationDate", reminderData.date)
                 putExtra("reminderType", reminderData.type.name)
-                putExtra("notificationType", "alarm")
+                putExtra("notificationType", REMINDER_KIND_ALARM)
             }
 
             val requestCode = generateRequestCode(note.id)
@@ -320,12 +345,11 @@ class NotificationService {
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
             val notificationIntent = Intent(context, ReminderReceiver::class.java).apply {
+                data = reminderAlarmDataString(REMINDER_KIND_ADVANCE, note.id).toUri()
                 putExtra("noteId", note.id)
-                putExtra("noteTitle", note.title)
-                putExtra("noteMessage", reminderData.message)
                 putExtra("expirationDate", reminderData.date)
                 putExtra("reminderType", reminderData.type.name)
-                putExtra("notificationType", "advance")
+                putExtra("notificationType", REMINDER_KIND_ADVANCE)
                 putExtra("advanceMinutes", reminderData.advanceNotificationMinutes)
             }
 
@@ -349,37 +373,66 @@ class NotificationService {
         }
 
         fun cancelNotification(context: Context, noteId: Long) {
-            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
             val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
+            notificationManager.cancel(
+                reminderNotificationTag(REMINDER_KIND_ALARM),
+                reminderNotificationId(noteId),
+            )
+            notificationManager.cancel(
+                reminderNotificationTag(REMINDER_KIND_ADVANCE),
+                reminderNotificationId(noteId),
+            )
             notificationManager.cancel(NOTIFICATION_ID_PREFIX + noteId.toInt())
             notificationManager.cancel((NOTIFICATION_ID_PREFIX + 500 + noteId).toInt())
 
-            val cancelIntent = Intent(context, ReminderReceiver::class.java)
-            val requestCode = generateRequestCode(noteId)
-            val pendingIntent = PendingIntent.getBroadcast(
-                context,
-                requestCode,
-                cancelIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
+            cancelAlarms(context, noteId)
+        }
 
+        fun cancelAlarms(context: Context, noteId: Long) {
+            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            val mainRequestCode = generateRequestCode(noteId)
             val advanceRequestCode = generateAdvanceRequestCode(noteId)
-            val advancePendingIntent = PendingIntent.getBroadcast(
-                context,
-                advanceRequestCode,
-                cancelIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
 
             try {
-                alarmManager.cancel(pendingIntent)
-                pendingIntent.cancel()
-                alarmManager.cancel(advancePendingIntent)
-                advancePendingIntent.cancel()
+                REMINDER_ALARM_KINDS.forEach { kind ->
+                    val requestCode = if (kind == REMINDER_KIND_ADVANCE) {
+                        advanceRequestCode
+                    } else {
+                        mainRequestCode
+                    }
+                    val intent = Intent(context, ReminderReceiver::class.java).apply {
+                        data = reminderAlarmDataString(kind, noteId).toUri()
+                    }
+                    cancelExistingAlarm(context, alarmManager, requestCode, intent)
+                }
+                listOf(mainRequestCode, advanceRequestCode).forEach { legacyRequestCode ->
+                    cancelExistingAlarm(
+                        context,
+                        alarmManager,
+                        legacyRequestCode,
+                        Intent(context, ReminderReceiver::class.java),
+                    )
+                }
             } catch (_: Exception) {
                 DiagnosticLog.warning(DiagnosticEvent.REMINDER_ALARM_CANCEL_FAILED)
             }
+        }
+
+        private fun cancelExistingAlarm(
+            context: Context,
+            alarmManager: AlarmManager,
+            requestCode: Int,
+            intent: Intent,
+        ) {
+            val pendingIntent = PendingIntent.getBroadcast(
+                context,
+                requestCode,
+                intent,
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+            ) ?: return
+            alarmManager.cancel(pendingIntent)
+            pendingIntent.cancel()
         }
 
         fun createNotificationChannels(context: Context) {
@@ -442,13 +495,20 @@ class NotificationService {
                 requiresExactAlarmPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
                 canScheduleExactAlarms = canScheduleExactAlarms(context),
             )
-            if (mode != AlarmSchedulingMode.EXACT) {
-                DiagnosticLog.error(DiagnosticEvent.REMINDER_ALARM_SCHEDULE_FAILED)
-                return
-            }
-
             try {
-                alarmManager.setExactAndAllowWhileIdle(
+                if (mode == AlarmSchedulingMode.EXACT) {
+                    try {
+                        alarmManager.setExactAndAllowWhileIdle(
+                            AlarmManager.RTC_WAKEUP,
+                            notificationTime,
+                            pendingIntent,
+                        )
+                        return
+                    } catch (_: SecurityException) {
+                        DiagnosticLog.warning(DiagnosticEvent.REMINDER_ALARM_SCHEDULE_FAILED)
+                    }
+                }
+                alarmManager.setAndAllowWhileIdle(
                     AlarmManager.RTC_WAKEUP,
                     notificationTime,
                     pendingIntent,

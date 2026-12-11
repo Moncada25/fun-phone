@@ -256,7 +256,7 @@ private fun VaultAutofillContent(
             val all = store.getAllForBackup()
             val matches = CredentialMatchPolicy.matching(all, request.target)
             val single = matches.singleOrNull()
-            if (request is VaultAutofillRequest.Fill && single != null && CredentialMatchPolicy.matchesExactly(single.url, request.target)) {
+            if (request is VaultAutofillRequest.Fill && single != null && CredentialMatchPolicy.allowsSilentFill(single.url, request.target)) {
                 onFill(request.form, single)
             } else {
                 credentials = all

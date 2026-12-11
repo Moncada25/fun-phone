@@ -84,6 +84,29 @@ class SnakeViewModelTest {
         assertEquals(SnakePhase.READY, viewModel.uiState.value.phase)
         assertTrue(repository.completions.isEmpty())
     }
+
+    @Test
+    fun pauseStopsTicksAndNeverResumesAPausedGame() = runTest(dispatcher) {
+        val viewModel = SnakeViewModel(
+            statsRepository = FakeGameStatsRepository(),
+            tickDispatcher = dispatcher,
+            sessionIdFactory = { "snake-session" },
+        )
+
+        viewModel.onEvent(SnakeEvent.Pause)
+        assertEquals(SnakePhase.READY, viewModel.uiState.value.phase)
+
+        viewModel.onEvent(SnakeEvent.Start(SnakeBoundaryMode.WALLS))
+        val initialHead = viewModel.uiState.value.segments.first()
+        viewModel.onEvent(SnakeEvent.Pause)
+        advanceTimeBy(1_000)
+
+        assertEquals(SnakePhase.PAUSED, viewModel.uiState.value.phase)
+        assertEquals(initialHead, viewModel.uiState.value.segments.first())
+
+        viewModel.onEvent(SnakeEvent.Pause)
+        assertEquals(SnakePhase.PAUSED, viewModel.uiState.value.phase)
+    }
 }
 
 private class FakeGameStatsRepository : GameStatsRepository {

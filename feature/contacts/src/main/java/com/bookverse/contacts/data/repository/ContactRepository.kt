@@ -50,6 +50,8 @@ import contacts.core.util.sipAddresses
 import contacts.core.util.websiteList
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import contacts.core.entities.Contact as ContactsCoreContact
@@ -61,6 +63,10 @@ class ContactRepository(private val context: Context) {
     private val contactPhotoStore = ContactPhotoStore(context)
     private val incomingCallBackgroundStore = IncomingCallBackgroundStore(context)
     private val inCallBackgroundStore = InCallBackgroundStore(context)
+
+    private companion object {
+        val storedMediaMaintenance = Mutex()
+    }
 
     suspend fun getAccounts(): List<ContactAccount> = withContext(Dispatchers.IO) {
         val contactAccounts = queryWritableAccounts(Contacts(context))
@@ -143,14 +149,155 @@ class ContactRepository(private val context: Context) {
                 contact.copy(isBlocked = isContactBlocked(contact, blockedNumbers))
             }
         }.filter { it.phones.isNotEmpty() && it.phones.any { phone -> phone.number.isNotEmpty() } }
-        if (canReadContacts) {
-            val activeLookupKeys = allContactsRaw.map { it.lookupKey }.toSet()
-            contactPhotoStore.reconcileContacts(activeLookupKeys)
-            incomingCallBackgroundStore.reconcile(activeLookupKeys)
-            inCallBackgroundStore.reconcile(activeLookupKeys)
-        }
         mappedContacts
     }
+
+    suspend fun reconcileStoredMedia(): Boolean = withContext(Dispatchers.IO) {
+        if (!PermissionUtils.hasPermission(context, Manifest.permission.READ_CONTACTS)) {
+            return@withContext false
+        }
+        storedMediaMaintenance.withLock {
+            val activeLookupKeys = queryActiveLookupKeys()
+            if (activeLookupKeys.isNullOrEmpty()) return@withLock false
+            val nowMillis = System.currentTimeMillis()
+            contactPhotoStore.reconcileContacts(activeLookupKeys, nowMillis)
+            incomingCallBackgroundStore.reconcile(activeLookupKeys, nowMillis)
+            inCallBackgroundStore.reconcile(activeLookupKeys, nowMillis)
+            true
+        }
+    }
+
+    private fun queryActiveLookupKeys(): Set<String>? = try {
+        context.contentResolver.query(
+            ContactsContract.Contacts.CONTENT_URI,
+            arrayOf(ContactsContract.Contacts.LOOKUP_KEY),
+            null,
+            null,
+            null,
+        )?.use { cursor ->
+            val lookupKeys = HashSet<String>(cursor.count.coerceAtLeast(0))
+            while (cursor.moveToNext()) {
+                cursor.getString(0)?.takeIf(String::isNotBlank)?.let(lookupKeys::add)
+            }
+            lookupKeys
+        }
+    } catch (_: SecurityException) {
+        null
+    } catch (_: IllegalArgumentException) {
+        null
+    } catch (_: IllegalStateException) {
+        null
+    }
+
+    suspend fun moveStoredMedia(oldLookupKey: String?, newLookupKey: String?): Boolean =
+        withContext(Dispatchers.IO) {
+            if (oldLookupKey.isNullOrBlank() || newLookupKey.isNullOrBlank()) {
+                return@withContext false
+            }
+            if (oldLookupKey == newLookupKey) return@withContext true
+            storedMediaMaintenance.withLock {
+                val photoMoved = contactPhotoStore.renameContactPhoto(oldLookupKey, newLookupKey)
+                val incomingMoved = incomingCallBackgroundStore.rename(oldLookupKey, newLookupKey)
+                val inCallMoved = inCallBackgroundStore.rename(oldLookupKey, newLookupKey)
+                photoMoved && incomingMoved && inCallMoved
+            }
+        }
+
+    suspend fun findContactByPhoneNumber(phoneNumber: String): Contact? = withContext(Dispatchers.IO) {
+        val number = phoneNumber.trim()
+        if (number.isEmpty()) return@withContext null
+        if (!PermissionUtils.hasPermission(context, Manifest.permission.READ_CONTACTS)) {
+            return@withContext null
+        }
+        try {
+            queryPhoneLookup(number) ?: querySavedNumbers(number)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun queryPhoneLookup(number: String): Contact? {
+        val lookupUri = Uri.withAppendedPath(
+            ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
+            Uri.encode(number),
+        )
+        return context.contentResolver.query(
+            lookupUri,
+            arrayOf(
+                ContactsContract.PhoneLookup.CONTACT_ID,
+                ContactsContract.PhoneLookup.DISPLAY_NAME,
+                ContactsContract.PhoneLookup.LOOKUP_KEY,
+                ContactsContract.PhoneLookup.PHOTO_URI,
+            ),
+            null,
+            null,
+            null,
+        )?.use { cursor ->
+            if (!cursor.moveToFirst()) return@use null
+            targetedContact(
+                contactId = cursor.getLong(0),
+                displayName = cursor.getString(1),
+                lookupKey = cursor.getString(2),
+                providerPhotoUri = cursor.getString(3),
+                number = number,
+            )
+        }
+    }
+
+    private fun querySavedNumbers(number: String): Contact? {
+        val isSpecialCode = number.contains("*") || number.contains("#")
+        val compactNumber = number.replace(" ", "")
+        return context.contentResolver.query(
+            ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+            arrayOf(
+                ContactsContract.CommonDataKinds.Phone.CONTACT_ID,
+                ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                ContactsContract.CommonDataKinds.Phone.LOOKUP_KEY,
+                ContactsContract.CommonDataKinds.Phone.PHOTO_URI,
+                ContactsContract.CommonDataKinds.Phone.NUMBER,
+            ),
+            null,
+            null,
+            null,
+        )?.use { cursor ->
+            while (cursor.moveToNext()) {
+                val savedNumber = cursor.getString(4) ?: continue
+                val matches = if (isSpecialCode) {
+                    savedNumber.replace(" ", "") == compactNumber
+                } else {
+                    BlockedNumberMatchPolicy.isSameSubscriber(number, savedNumber)
+                }
+                if (matches) {
+                    return@use targetedContact(
+                        contactId = cursor.getLong(0),
+                        displayName = cursor.getString(1),
+                        lookupKey = cursor.getString(2),
+                        providerPhotoUri = cursor.getString(3),
+                        number = number,
+                    )
+                }
+            }
+            null
+        }
+    }
+
+    private fun targetedContact(
+        contactId: Long,
+        displayName: String?,
+        lookupKey: String?,
+        providerPhotoUri: String?,
+        number: String,
+    ): Contact = Contact(
+        id = contactId.toString(),
+        name = displayName?.takeIf(String::isNotBlank) ?: context.getString(CoreUiR.string.unknown),
+        phones = listOf(ContactPhone(number, null)),
+        photoUri = contactPhotoStore.resolveContactPhoto(
+            lookupKey = lookupKey,
+            providerUri = providerPhotoUri?.takeIf(String::isNotBlank)?.let(Uri::parse),
+        ),
+    )
 
     suspend fun blockContact(contact: Contact): Boolean = withContext(Dispatchers.IO) {
         val candidates = contact.blockCandidates()

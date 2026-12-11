@@ -4,13 +4,13 @@ import android.Manifest
 import android.content.Context
 import android.net.Uri
 import android.os.Build
-import android.provider.BlockedNumberContract
 import android.provider.CallLog
 import android.provider.ContactsContract
 import android.telecom.Call
 import android.telecom.CallScreeningService
 import android.telecom.Connection
 import android.telecom.TelecomManager
+import com.bookverse.contacts.data.repository.BlockedNumberLookup
 import com.bookverse.contacts.data.repository.ProfilePhoneNumbers
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
@@ -56,7 +56,7 @@ class FunPhoneCallScreeningService : CallScreeningService() {
             number = callDetails.handle?.schemeSpecificPart,
             presentationAllowed =
                 callDetails.handlePresentation == TelecomManager.PRESENTATION_ALLOWED,
-            isOnBlockedList = { number -> isOnBlockedList(applicationContext, number) },
+            isOnBlockedList = { number -> BlockedNumberLookup.isBlocked(applicationContext, number) },
             isInContacts = { number -> isInContacts(applicationContext, number) },
             verification = callerVerification(callDetails),
             wasRecentlyDialed = { number ->
@@ -141,34 +141,6 @@ class FunPhoneCallScreeningService : CallScreeningService() {
         } catch (_: IllegalArgumentException) {
             false
         }
-    }
-
-    private fun isOnBlockedList(context: Context, number: String): Boolean = try {
-        if (!BlockedNumberContract.canCurrentUserBlockNumbers(context)) {
-            false
-        } else {
-            context.contentResolver.query(
-                BlockedNumberContract.BlockedNumbers.CONTENT_URI,
-                arrayOf(
-                    BlockedNumberContract.BlockedNumbers.COLUMN_ORIGINAL_NUMBER,
-                    BlockedNumberContract.BlockedNumbers.COLUMN_E164_NUMBER,
-                ),
-                null,
-                null,
-                null,
-            )?.use { cursor ->
-                var matched = false
-                while (!matched && cursor.moveToNext()) {
-                    matched = BlockedNumberMatchPolicy.isSameSubscriber(number, cursor.getString(0)) ||
-                        BlockedNumberMatchPolicy.isSameSubscriber(number, cursor.getString(1))
-                }
-                matched
-            } ?: false
-        }
-    } catch (_: SecurityException) {
-        false
-    } catch (_: UnsupportedOperationException) {
-        false
     }
 
     private fun isInContacts(context: Context, number: String): Boolean? {

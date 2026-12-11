@@ -24,6 +24,7 @@ import com.bookverse.contacts.settings.AppSettingsStore
 import com.bookverse.contacts.settings.DataStoreAppSettingsStore
 import com.bookverse.contacts.settings.ListDensity
 import com.bookverse.contacts.settings.LocaleController
+import com.bookverse.contacts.settings.SettingsImportPolicy
 import com.bookverse.contacts.settings.TransitionType
 import com.bookverse.contacts.ui.theme.AccentBarStyle
 import com.bookverse.contacts.ui.theme.DarkModeStyle
@@ -904,6 +905,15 @@ class AppSettingsViewModel(
                     ?: availableColors[backup.accentColorName] ?: availableColors.getValue("blue")
                 setAccentColor(colorValue)
 
+                val importedPasswordManagerEnabled = SettingsImportPolicy.passwordManagerEnabled(
+                    current = _passwordManagerEnabled.value,
+                    imported = backup.passwordManagerEnabled,
+                )
+                val importedSensitiveLock = SettingsImportPolicy.sensitiveSectionsLock(
+                    current = _sensitiveSectionsLockEnabled.value,
+                    imported = backup.sensitiveSectionsLockEnabled,
+                    authConfigured = _passwordAuthMethod.value != null,
+                )
                 val dataStore = settingsStore.dataStore(context)
                 dataStore.edit { prefs ->
                     prefs[fontTypeKey] = backup.fontType
@@ -913,8 +923,8 @@ class AppSettingsViewModel(
                     prefs[themeKey] = backup.themeMode
                     prefs[transitionTypeKey] = backup.transitionType
                     prefs[defaultDialerConsentKey] = backup.defaultDialerConsent
-                    prefs[passwordManagerEnabledKey] = backup.passwordManagerEnabled
-                    prefs[sensitiveSectionsLockKey] = backup.sensitiveSectionsLockEnabled
+                    prefs[passwordManagerEnabledKey] = importedPasswordManagerEnabled
+                    prefs[sensitiveSectionsLockKey] = importedSensitiveLock
                     prefs[defaultAccountNameKey] = backup.defaultContactAccount
                     prefs[defaultAccountTypeKey] = backup.defaultContactAccount
                     prefs[favoritesColumnsKey] = backup.favoritesColumns
@@ -952,8 +962,9 @@ class AppSettingsViewModel(
                 }
                 _transitionType.value = TransitionType.fromName(backup.transitionType)
                 _defaultDialerConsent.value = backup.defaultDialerConsent
-                _passwordManagerEnabled.value = backup.passwordManagerEnabled
-                _sensitiveSectionsLockEnabled.value = backup.sensitiveSectionsLockEnabled
+                _passwordManagerEnabled.value = importedPasswordManagerEnabled
+                if (!importedPasswordManagerEnabled) lockProtectedSession()
+                _sensitiveSectionsLockEnabled.value = importedSensitiveLock
                 _defaultContactAccount.value = ContactAccount(
                     name = backup.defaultContactAccount,
                     type = backup.defaultContactAccount,

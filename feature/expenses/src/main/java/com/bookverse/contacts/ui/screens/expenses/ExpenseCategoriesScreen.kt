@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.data.expenses.ExpenseCategory
 import com.bookverse.contacts.data.expenses.ExpenseTransaction
 import com.bookverse.contacts.data.expenses.ExpenseType
+import com.bookverse.contacts.domain.expenses.ExpenseCategoryNamePolicy
 import com.bookverse.contacts.domain.expenses.ExpenseCurrency
 import com.bookverse.contacts.feature.expenses.R
 import com.bookverse.contacts.ui.components.AppCard
@@ -170,6 +171,7 @@ fun ExpenseCategoriesScreen(
     if (showDialog) {
         CategoryDialog(
             category = editingCategory,
+            existingCategories = categories,
             onDismiss = { showDialog = false },
             onSave = { category ->
                 onSaveCategory(category)
@@ -451,6 +453,7 @@ private fun ExpenseType.categoryIcon(): ImageVector =
 @Composable
 private fun CategoryDialog(
     category: ExpenseCategory?,
+    existingCategories: List<ExpenseCategory>,
     onDismiss: () -> Unit,
     onSave: (ExpenseCategory) -> Unit,
 ) {
@@ -460,6 +463,10 @@ private fun CategoryDialog(
     var name by remember(category) { mutableStateOf(initialName) }
     var colorHex by remember(category) { mutableStateOf(initialColorHex) }
     var selectedType by remember(category) { mutableStateOf(initialType) }
+    val nameTaken = remember(name, category, existingCategories) {
+        name.isNotBlank() &&
+            ExpenseCategoryNamePolicy.isDuplicate(name, category?.id ?: 0L, existingCategories)
+    }
 
     FormSheet(
         title = if (category == null) {
@@ -469,16 +476,19 @@ private fun CategoryDialog(
         },
         onDismiss = onDismiss,
         onConfirm = {
-            val base = category ?: ExpenseCategory(
-                id = 0,
-                name = name,
-                colorHex = colorHex,
-                isDefault = false,
-                type = selectedType,
-            )
-            onSave(base.copy(name = name, colorHex = colorHex, type = selectedType))
+            if (!nameTaken) {
+                val trimmedName = name.trim()
+                val base = category ?: ExpenseCategory(
+                    id = 0,
+                    name = trimmedName,
+                    colorHex = colorHex,
+                    isDefault = false,
+                    type = selectedType,
+                )
+                onSave(base.copy(name = trimmedName, colorHex = colorHex, type = selectedType))
+            }
         },
-        confirmEnabled = name.isNotBlank(),
+        confirmEnabled = name.isNotBlank() && !nameTaken,
         hasUnsavedChanges = name != initialName ||
             colorHex != initialColorHex ||
             selectedType != initialType,
@@ -488,6 +498,12 @@ private fun CategoryDialog(
             onValueChange = { name = it },
             label = stringResourceSafe(R.string.expense_category_name_label),
             modifier = Modifier.fillMaxWidth(),
+            isError = nameTaken,
+            supportingText = if (nameTaken) {
+                stringResourceSafe(R.string.expense_category_name_duplicate)
+            } else {
+                null
+            },
         )
         Text(
             text = stringResourceSafe(R.string.expense_category_type_label),

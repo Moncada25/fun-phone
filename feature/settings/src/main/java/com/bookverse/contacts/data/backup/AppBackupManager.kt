@@ -289,22 +289,26 @@ class AppBackupManager(
 
     private suspend fun restoreExpenses(backup: ExpensesBackup): Int {
         val dao = database.expenseDao()
-        val existingCategories = dao.getCategories().associateBy { BackupMergePolicy.categoryKey(it.toBackup()) }
+        val knownCategories = dao.getCategories().toMutableList()
         val categoryIds = mutableMapOf<Long, Long>()
         for (category in backup.categories.orEmpty()) {
             if (category.name.isBlank()) continue
-            val existing = existingCategories[BackupMergePolicy.categoryKey(category)]
-                ?: category.nameResKey?.let { key -> existingCategories.values.firstOrNull { it.nameResKey == key } }
-            categoryIds[category.id] = existing?.id ?: dao.insertCategory(
-                ExpenseCategoryEntity(
+            val key = BackupMergePolicy.categoryKey(category)
+            val nameKey = BackupMergePolicy.categoryNameKey(category.name)
+            val existing = knownCategories.firstOrNull { BackupMergePolicy.categoryKey(it.toBackup()) == key }
+                ?: category.nameResKey?.let { resKey -> knownCategories.firstOrNull { it.nameResKey == resKey } }
+                ?: knownCategories.firstOrNull { BackupMergePolicy.categoryNameKey(it.name) == nameKey }
+            categoryIds[category.id] = existing?.id ?: run {
+                val entity = ExpenseCategoryEntity(
                     name = category.name.trim(),
                     colorHex = category.colorHex,
                     isDefault = category.isDefault,
                     createdAt = category.createdAt,
                     type = expenseType(category.type),
                     nameResKey = category.nameResKey,
-                ),
-            )
+                )
+                dao.insertCategory(entity).also { id -> knownCategories += entity.copy(id = id) }
+            }
         }
         val existingTransactions = dao.getTransactionsForExport().map { it.toBackup() }
         val fresh = BackupMergePolicy.newTransactions(existingTransactions, backup.transactions.orEmpty())

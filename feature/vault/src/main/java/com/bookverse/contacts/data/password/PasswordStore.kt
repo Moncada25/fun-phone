@@ -1,12 +1,23 @@
 package com.bookverse.contacts.data.password
 
+import androidx.compose.runtime.Immutable
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+
+@Immutable
+data class VaultHealth(
+    val unreadableCount: Int = 0,
+    val keyUnavailable: Boolean = false,
+) {
+    val needsAttention: Boolean get() = keyUnavailable || unreadableCount > 0
+}
 
 interface PasswordStore {
     val credentials: Flow<List<PasswordCredential>>
     val allCredentials: Flow<List<PasswordCredential>> get() = credentials
     val deletedCredentials: Flow<List<PasswordCredential>>
     val folders: Flow<List<PasswordFolder>>
+    val health: Flow<VaultHealth> get() = flowOf(VaultHealth())
 
     fun setSearch(query: String)
     suspend fun get(id: Long): PasswordCredential?
@@ -23,4 +34,5 @@ interface PasswordStore {
     suspend fun deleteFolder(folder: PasswordFolder)
     suspend fun clearFolderAssignments(folderId: Long)
     suspend fun moveToFolder(id: Long, folderId: Long?)
+    suspend fun removeUnreadable(): Int = 0
 }

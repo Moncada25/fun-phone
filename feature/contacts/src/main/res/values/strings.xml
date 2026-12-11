@@ -251,6 +251,8 @@
     <string name="social_preview_unavailable">This page could not be displayed here. Try again or open it in your browser.</string>
     <string name="social_preview_invalid_url">Enter an HTTPS website or a profile from the selected network.</string>
     <string name="social_preview_hint_profile">Type a username or paste a profile link to preview it here.</string>
+    <string name="social_preview_load_message">Load the preview to see this page here. The site will receive your request.</string>
+    <string name="social_preview_load">Load preview</string>
     <string name="social_add">Add</string>
     <string name="blocked_number_added">Number blocked</string>
     <string name="blocked_number_add_error">Could not block the number</string>

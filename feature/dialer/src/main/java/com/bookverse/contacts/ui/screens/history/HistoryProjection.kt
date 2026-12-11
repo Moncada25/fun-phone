@@ -6,15 +6,17 @@ import com.bookverse.contacts.data.model.RecentType
 internal data class HistoryProjection(
     val allRecents: List<RecentOperation>,
     val filteredRecents: List<RecentOperation>,
-    val groupedOperations: Map<String, List<RecentOperation>>,
+    val groupedOperations: Map<Long, List<RecentOperation>>,
 )
+
+internal val EmptyHistoryProjection = HistoryProjection(emptyList(), emptyList(), emptyMap())
 
 internal fun buildHistoryProjection(
     localOperations: List<RecentOperation>,
     callLogs: List<RecentOperation>,
     selectedFilter: RecentType?,
     searchQuery: String = "",
-    formatDate: (Long) -> String,
+    epochDayOf: (Long) -> Long,
 ): HistoryProjection {
     val allRecents = (localOperations + callLogs).sortedByDescending { it.date }
     val typeFiltered = selectedFilter?.let { filter ->
@@ -27,19 +29,19 @@ internal fun buildHistoryProjection(
         typeFiltered.filter { it.matchesHistoryQuery(query) }
     }
     val groupedOperations = filteredRecents
-        .groupBy { operation -> formatDate(operation.date) }
+        .groupBy { operation -> epochDayOf(operation.date) }
         .toList()
         .sortedByDescending { (_, operations) ->
             operations.maxOfOrNull(RecentOperation::date) ?: 0L
         }
-        .associateTo(LinkedHashMap()) { (date, operations) ->
+        .associateTo(LinkedHashMap()) { (epochDay, operations) ->
             val latestByContact = operations
                 .groupBy(::recentContactIdentity)
                 .mapNotNull { (_, contactOperations) ->
                     contactOperations.maxByOrNull(RecentOperation::date)
                 }
                 .sortedByDescending(RecentOperation::date)
-            date to latestByContact
+            epochDay to latestByContact
         }
     return HistoryProjection(allRecents, filteredRecents, groupedOperations)
 }

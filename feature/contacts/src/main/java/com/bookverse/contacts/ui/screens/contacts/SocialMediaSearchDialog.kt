@@ -10,6 +10,7 @@ import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
+import android.webkit.WebStorage
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
@@ -71,7 +72,6 @@ import java.io.ByteArrayInputStream
 import kotlinx.coroutines.delay
 import com.bookverse.contacts.core.ui.R as CoreUiR
 
-private const val INPUT_DEBOUNCE_MS = 350L
 private const val PREVIEW_TIMEOUT_MS = 20_000L
 private val SocialPlatforms: List<SocialMediaType?> = listOf(
     SocialMediaType.INSTAGRAM,
@@ -93,7 +93,8 @@ fun SocialMediaSearchDialog(
     val network = SocialPlatforms[platformIndex]
     val typedUrl = resolveSocialLink(network, query)
     val target = previewTarget(network, query, typedUrl)
-    var previewUrl by remember { mutableStateOf<String?>(null) }
+    var requestedPreview by remember { mutableStateOf<String?>(null) }
+    val previewUrl = approvedPreview(requestedPreview, target)
     var browsedUrl by remember { mutableStateOf<String?>(null) }
     val selectedUrl = if (network == null) browsedUrl ?: typedUrl else typedUrl
     val invalid = network != null && query.isNotBlank() && typedUrl == null
@@ -108,9 +109,7 @@ fun SocialMediaSearchDialog(
 
     LaunchedEffect(target) {
         externalError = false
-        if (target != null && previewUrl != null) delay(INPUT_DEBOUNCE_MS)
         browsedUrl = null
-        previewUrl = target
     }
 
     SearchableSelectionDialog(
@@ -158,6 +157,12 @@ fun SocialMediaSearchDialog(
             EmbeddedWebsitePreview(
                 url = previewUrl,
                 emptyMessage = stringResource(if (invalid) R.string.social_preview_invalid_url else R.string.social_preview_hint_profile),
+                loadMessage = stringResource(R.string.social_preview_load_message),
+                onRequestLoad = if (target != null && previewUrl == null) {
+                    { requestedPreview = target }
+                } else {
+                    null
+                },
                 onPageVisited = { visited -> if (network == null) browsedUrl = browsedSelection(visited) },
                 retry = retry,
                 onRetry = { retry++ },
@@ -242,6 +247,8 @@ private fun SupportingMessage(text: String, error: Boolean) {
 private fun EmbeddedWebsitePreview(
     url: String?,
     emptyMessage: String,
+    loadMessage: String,
+    onRequestLoad: (() -> Unit)?,
     onPageVisited: (String) -> Unit,
     retry: Int,
     onRetry: () -> Unit,
@@ -316,13 +323,28 @@ private fun EmbeddedWebsitePreview(
                 view.stopLoading()
                 view.webViewClient = WebViewClient()
                 view.loadUrl("about:blank")
+                view.clearHistory()
+                view.clearFormData()
+                view.clearCache(true)
+                CookieManager.getInstance().removeAllCookies(null)
+                CookieManager.getInstance().flush()
+                WebStorage.getInstance().deleteAllData()
                 view.removeAllViews()
                 view.destroy()
             },
         )
         when {
-            url == null -> PreviewMessage(emptyMessage, onRetry = null)
-            status == PreviewStatus.ERROR -> PreviewMessage(stringResource(R.string.social_preview_unavailable), onRetry = onRetry)
+            url == null && onRequestLoad != null -> PreviewMessage(
+                text = loadMessage,
+                actionLabel = stringResource(R.string.social_preview_load),
+                onAction = onRequestLoad,
+            )
+            url == null -> PreviewMessage(emptyMessage)
+            status == PreviewStatus.ERROR -> PreviewMessage(
+                text = stringResource(R.string.social_preview_unavailable),
+                actionLabel = stringResource(CoreUiR.string.social_preview_retry),
+                onAction = onRetry,
+            )
             status == PreviewStatus.LOADING -> CircularProgressIndicator(Modifier.align(Alignment.Center).size(32.dp), strokeWidth = 3.dp)
             else -> Unit
         }
@@ -330,7 +352,11 @@ private fun EmbeddedWebsitePreview(
 }
 
 @Composable
-private fun PreviewMessage(text: String, onRetry: (() -> Unit)?) {
+private fun PreviewMessage(
+    text: String,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
     Column(
         Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerLow).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
@@ -342,10 +368,10 @@ private fun PreviewMessage(text: String, onRetry: (() -> Unit)?) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        if (onRetry != null) {
+        if (actionLabel != null && onAction != null) {
             AppButton(
-                text = stringResource(CoreUiR.string.social_preview_retry),
-                onClick = onRetry,
+                text = actionLabel,
+                onClick = onAction,
                 variant = AppButtonVariant.Secondary,
             )
         }
@@ -367,9 +393,12 @@ internal fun detectPlatform(query: String): Int {
 internal fun previewTarget(network: SocialMediaType?, query: String, typedUrl: String?): String? = when {
     network != null -> typedUrl
     typedUrl != null -> typedUrl
-    query.isBlank() -> SocialLinkPolicy.GOOGLE_HOME
+    query.isBlank() -> null
     else -> SocialLinkPolicy.googleSearch(query)
 }
+
+internal fun approvedPreview(requested: String?, target: String?): String? =
+    requested?.takeIf { it == target }
 
 internal fun browsedSelection(url: String): String? =
     SocialLinkPolicy.website(url)?.takeUnless { SocialLinkPolicy.isSearchEngine(it) }

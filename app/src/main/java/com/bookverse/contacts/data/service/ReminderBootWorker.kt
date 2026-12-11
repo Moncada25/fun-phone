@@ -7,12 +7,12 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.Operation
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.bookverse.contacts.data.db.AppDatabase
+import androidx.work.workDataOf
 import com.bookverse.contacts.data.notes.repeats
 import com.bookverse.contacts.data.repository.ContactCacheRepository
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
-import com.bookverse.contacts.service.NotificationService
+import com.bookverse.contacts.service.ReminderReconciler
 import com.bookverse.contacts.service.birthday.BirthdayReminderNotifier
 import com.bookverse.contacts.service.birthday.BirthdayReminderScheduler
 import kotlin.coroutines.cancellation.CancellationException
@@ -36,25 +36,16 @@ class ReminderBootWorker(
 
     override suspend fun doWork(): Result {
         return try {
-            val db = AppDatabase.getInstance(applicationContext)
-            val noteDao = db.noteDao()
-            val notes = noteDao.getAllNotesSync().filter { it.isReminder }
-            val currentTime = System.currentTimeMillis()
-
-            for (note in notes) {
-                val reminderData = noteDao.getReminderDataForNote(note.id)
-                if (
-                    shouldRescheduleReminderAfterBoot(
-                        isReminder = note.isReminder,
-                        isDeleted = note.isDeleted,
-                        reminderDate = reminderData?.date,
-                        currentTime = currentTime,
-                        repeats = reminderData?.repeats == true,
-                    )
-                ) {
-                    reminderData ?: continue
-                    NotificationService.scheduleNotification(applicationContext, note, reminderData)
-                }
+            ReminderReconciler(applicationContext).reconcile(
+                catchUpMissed = inputData.getBoolean(KEY_CATCH_UP_MISSED, false),
+            ) { note, reminderData, currentTime ->
+                shouldRescheduleReminderAfterBoot(
+                    isReminder = note.isReminder,
+                    isDeleted = note.isDeleted,
+                    reminderDate = reminderData?.date,
+                    currentTime = currentTime,
+                    repeats = reminderData?.repeats == true,
+                )
             }
             BirthdayReminderNotifier(applicationContext).createChannel()
             val birthdayScheduler = BirthdayReminderScheduler(applicationContext)
@@ -78,14 +69,16 @@ class ReminderBootWorker(
 
     companion object {
         internal const val UNIQUE_WORK = "reminder_boot_reschedule"
+        private const val KEY_CATCH_UP_MISSED = "catch_up_missed"
 
-        fun enqueueReschedule(context: Context): Operation {
+        fun enqueueReschedule(context: Context, catchUpMissed: Boolean = true): Operation {
             val workRequest = OneTimeWorkRequestBuilder<ReminderBootWorker>()
+                .setInputData(workDataOf(KEY_CATCH_UP_MISSED to catchUpMissed))
                 .build()
 
             return WorkManager.getInstance(context).enqueueUniqueWork(
                 UNIQUE_WORK,
-                ExistingWorkPolicy.REPLACE,
+                ExistingWorkPolicy.APPEND_OR_REPLACE,
                 workRequest
             )
         }

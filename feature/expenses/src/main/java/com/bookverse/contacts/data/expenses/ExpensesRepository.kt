@@ -1,8 +1,10 @@
 package com.bookverse.contacts.data.expenses
 
 import android.content.Context
+import android.database.sqlite.SQLiteConstraintException
 import android.net.Uri
 import androidx.annotation.StringRes
+import com.bookverse.contacts.domain.expenses.ExpenseCategoryNamePolicy
 import com.bookverse.contacts.feature.expenses.R
 import com.bookverse.contacts.utils.FixedTransactionsBackupUtils
 import kotlinx.coroutines.Dispatchers
@@ -48,27 +50,36 @@ class ExpensesRepository(
     override suspend fun seedDefaultCategoriesIfNeeded() = withContext(Dispatchers.IO) {
         val existing = dao.getCategories()
         val existingByResKey = existing.filter { it.nameResKey != null }.associateBy { it.nameResKey }
-        val existingNames = existing.map { it.name.lowercase() }.toSet()
+        val takenNames = existing.map { ExpenseCategoryNamePolicy.key(it.name) }.toMutableSet()
         defaultCategories.forEach { preset ->
-            val localizedName = context.getString(preset.nameRes)
+            val localizedName = context.getString(preset.nameRes).trim()
+            val nameKey = ExpenseCategoryNamePolicy.key(localizedName)
             val match = existingByResKey[preset.resKey]
-            when {
-                match != null -> {
-                    if (match.name != localizedName) {
-                        dao.updateCategory(match.copy(name = localizedName))
+            try {
+                when {
+                    match != null -> {
+                        val renames = match.name != localizedName
+                        val keepsOwnKey = ExpenseCategoryNamePolicy.key(match.name) == nameKey
+                        if (renames && (keepsOwnKey || nameKey !in takenNames)) {
+                            dao.updateCategory(match.copy(name = localizedName))
+                            takenNames += nameKey
+                        }
+                    }
+                    nameKey !in takenNames -> {
+                        dao.insertCategory(
+                            ExpenseCategoryEntity(
+                                name = localizedName,
+                                colorHex = preset.color,
+                                isDefault = true,
+                                type = preset.type,
+                                nameResKey = preset.resKey
+                            )
+                        )
+                        takenNames += nameKey
                     }
                 }
-                localizedName.lowercase() !in existingNames -> {
-                    dao.insertCategory(
-                        ExpenseCategoryEntity(
-                            name = localizedName,
-                            colorHex = preset.color,
-                            isDefault = true,
-                            type = preset.type,
-                            nameResKey = preset.resKey
-                        )
-                    )
-                }
+            } catch (_: SQLiteConstraintException) {
+                takenNames += nameKey
             }
         }
     }
@@ -96,19 +107,37 @@ class ExpensesRepository(
         }
     }
 
-    override suspend fun upsertCategory(category: ExpenseCategory): Long = withContext(Dispatchers.IO) {
-        val sanitized = category.copy(
-            createdAt = if (category.id == 0L) System.currentTimeMillis() else category.createdAt
-        )
-        val entity = sanitized.toEntity()
-        if (sanitized.id == 0L) {
-            dao.insertCategory(entity)
-        } else {
-            dao.updateCategory(entity)
-            dao.updateTransactionsCategoryMeta(entity.id, entity.name, entity.colorHex)
-            sanitized.id
+    override suspend fun upsertCategory(category: ExpenseCategory): Long =
+        when (val result = saveCategory(category)) {
+            is CategorySaveResult.Saved -> result.id
+            CategorySaveResult.DuplicateName,
+            CategorySaveResult.Failed -> throw IllegalStateException("Category name already exists")
         }
-    }
+
+    override suspend fun saveCategory(category: ExpenseCategory): CategorySaveResult =
+        withContext(Dispatchers.IO) {
+            val name = category.name.trim()
+            val existing = dao.getCategories().map { it.toDomain() }
+            if (ExpenseCategoryNamePolicy.isDuplicate(name, category.id, existing)) {
+                return@withContext CategorySaveResult.DuplicateName
+            }
+            val sanitized = category.copy(
+                name = name,
+                createdAt = if (category.id == 0L) System.currentTimeMillis() else category.createdAt
+            )
+            val entity = sanitized.toEntity()
+            try {
+                if (sanitized.id == 0L) {
+                    CategorySaveResult.Saved(dao.insertCategory(entity))
+                } else {
+                    dao.updateCategory(entity)
+                    dao.updateTransactionsCategoryMeta(entity.id, entity.name, entity.colorHex)
+                    CategorySaveResult.Saved(sanitized.id)
+                }
+            } catch (_: SQLiteConstraintException) {
+                CategorySaveResult.DuplicateName
+            }
+        }
 
     override suspend fun deleteCategory(categoryId: Long): Boolean = withContext(Dispatchers.IO) {
         val entity = dao.getCategoryById(categoryId) ?: return@withContext false
@@ -211,15 +240,8 @@ class ExpensesRepository(
                 duplicates++
                 return@forEach
             }
-            val category = categories.firstOrNull {
-                it.type == row.type && it.name.equals(row.category, ignoreCase = true)
-            } ?: ExpenseCategory(
-                name = row.category,
-                colorHex = IMPORTED_CATEGORY_COLOR,
-                type = row.type,
-            ).let { created ->
-                created.copy(id = upsertCategory(created)).also(categories::add)
-            }
+            val category = ExpenseCategoryNamePolicy.resolveForImport(row.category, row.type, categories)
+                ?: createImportedCategory(row).also(categories::add)
             upsertTransaction(
                 ExpenseTransaction(
                     type = row.type,
@@ -235,6 +257,23 @@ class ExpensesRepository(
             imported++
         }
         ExpenseCsvImportSummary(imported = imported, duplicates = duplicates)
+    }
+
+    private suspend fun createImportedCategory(row: ExpenseCsvRow): ExpenseCategory {
+        val created = ExpenseCategory(
+            name = row.category.trim(),
+            colorHex = IMPORTED_CATEGORY_COLOR,
+            type = row.type,
+        )
+        return when (val result = saveCategory(created)) {
+            is CategorySaveResult.Saved -> created.copy(id = result.id)
+            CategorySaveResult.DuplicateName,
+            CategorySaveResult.Failed -> ExpenseCategoryNamePolicy.resolveForImport(
+                row.category,
+                row.type,
+                dao.getCategories().map { it.toDomain() },
+            ) ?: throw IOException("Unable to resolve imported category")
+        }
     }
 
     private companion object {

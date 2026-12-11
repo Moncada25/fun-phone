@@ -270,4 +270,8 @@
     <string name="workspace_reminder_empty_message">Schreibe, woran du erinnert werden möchtest.</string>
     <string name="workspace_reminder_remove">Erinnerung entfernen</string>
     <string name="workspace_reminder_edit">Erinnerung bearbeiten</string>
+    <string name="reminder_locked_notification_title">Geschützte Erinnerung</string>
+    <string name="reminder_locked_notification_body">Öffne Fun Phone, um die Details zu sehen.</string>
+    <string name="recording_delete_confirm_title">Aufnahme löschen?</string>
+    <string name="recording_delete_confirm_message">Die Audioaufnahme wird aus dieser Notiz entfernt.</string>
 </resources>

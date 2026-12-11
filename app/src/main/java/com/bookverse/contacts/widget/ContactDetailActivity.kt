@@ -2,8 +2,10 @@ package com.bookverse.contacts.widget
 
 import com.bookverse.contacts.utils.PhoneActions
 import com.bookverse.contacts.navigation.AppEntryPoints
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -32,9 +34,11 @@ import com.bookverse.contacts.App
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.model.ContactPhone
+import com.bookverse.contacts.security.AppLockSession
 import com.bookverse.contacts.settings.AnimationSpeed.Companion.LocalAnimationSpeed
 import com.bookverse.contacts.settings.Fonts
 import com.bookverse.contacts.ui.activities.LocalizedAppCompatActivity
+import com.bookverse.contacts.ui.auth.AppLockGate
 import com.bookverse.contacts.ui.screens.contacts.ContactDetailsScreen
 import com.bookverse.contacts.ui.screens.contacts.UpdateContactScreen
 import com.bookverse.contacts.ui.system.configureTransparentSystemBars
@@ -167,10 +171,27 @@ class ContactDetailActivity : LocalizedAppCompatActivity() {
                                 )
                             }
                         }
+                        AppLockGate(
+                            onCallScreen = false,
+                            callActive = false,
+                            onReturnToCall = {},
+                        )
                     }
                 }
             }
         }
+    }
+
+    @Suppress("OVERRIDE_DEPRECATION")
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        AppLockSession.onOwnActivityLaunchedForResult()
+        super.startActivityForResult(intent, requestCode, options)
+    }
+
+    @Suppress("OVERRIDE_DEPRECATION", "DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        AppLockSession.onOwnActivityResult(SystemClock.elapsedRealtime())
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     @Composable

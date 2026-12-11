@@ -452,4 +452,6 @@
         <item quantity="other">%1$d selected</item>
     </plurals>
     <string name="tag_name_exists">A tag with that name already exists</string>
+    <string name="color_picker_swatch_description">Predefined color %1$s</string>
+    <string name="color_picker_spectrum_description">Hue and saturation picker</string>
 </resources>

@@ -34,4 +34,8 @@
     <string name="collapse_keypad">Replier le clavier</string>
     <string name="expand_keypad">Déployer le clavier</string>
     <string name="history_open_contact">Ouvrir le contact</string>
+    <string name="keypad_key_star">Étoile</string>
+    <string name="keypad_key_pound">Dièse</string>
+    <string name="keypad_action_call_voicemail">Appeler la messagerie vocale</string>
+    <string name="keypad_action_speed_dial">Numérotation rapide %1$d</string>
 </resources>

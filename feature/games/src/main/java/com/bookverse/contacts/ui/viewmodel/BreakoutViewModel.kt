@@ -24,6 +24,7 @@ import kotlinx.coroutines.launch
 sealed interface BreakoutEvent {
     data object Start : BreakoutEvent
     data object TogglePause : BreakoutEvent
+    data object Pause : BreakoutEvent
     data object Restart : BreakoutEvent
     data class SetPaddleInput(val input: BreakoutPaddleInput) : BreakoutEvent
     data object ReleasePaddle : BreakoutEvent
@@ -58,6 +59,9 @@ class BreakoutViewModel(
         when (event) {
             BreakoutEvent.Start -> startGame()
             BreakoutEvent.TogglePause -> togglePause()
+            BreakoutEvent.Pause -> {
+                if (_uiState.value.phase == BreakoutPhase.RUNNING) togglePause()
+            }
             BreakoutEvent.Restart -> startGame()
             is BreakoutEvent.SetPaddleInput -> {
                 _uiState.update { state -> engine.setPaddleInput(state, event.input) }

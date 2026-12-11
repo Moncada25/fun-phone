@@ -390,4 +390,6 @@
         <item quantity="other">%1$d sélectionnés</item>
     </plurals>
     <string name="tag_name_exists">Une étiquette portant ce nom existe déjà</string>
+    <string name="color_picker_swatch_description">Couleur prédéfinie %1$s</string>
+    <string name="color_picker_spectrum_description">Sélecteur de teinte et de saturation</string>
 </resources>

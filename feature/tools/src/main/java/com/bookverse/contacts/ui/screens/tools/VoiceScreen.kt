@@ -99,10 +99,12 @@ import com.bookverse.contacts.utils.ClipboardUtils
 import com.bookverse.contacts.utils.LanguageOption
 import com.bookverse.contacts.utils.SpeechUtils
 import com.bookverse.contacts.utils.VoiceOption
-import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.concurrent.atomic.AtomicReference
 
 @Composable
 fun VoiceScreen(
@@ -122,10 +124,10 @@ fun VoiceScreen(
         rememberPagerState(initialPage = if (initialTextToSpeak == null) 0 else 1) { 2 }
     }
     var isListening by remember { mutableStateOf(false) }
-    var transcriptionText by remember { mutableStateOf("") }
+    var transcriptionText by rememberSaveable { mutableStateOf("") }
     var partialTranscription by remember { mutableStateOf("") }
     var showTranscription by remember { mutableStateOf(true) }
-    var textToSpeak by remember { mutableStateOf("") }
+    var textToSpeak by rememberSaveable { mutableStateOf("") }
     var isSpeaking by remember { mutableStateOf(false) }
     var availableVoices by remember { mutableStateOf<List<VoiceOption>>(emptyList()) }
     var selectedVoice by remember { mutableStateOf<VoiceOption?>(null) }
@@ -136,13 +138,15 @@ fun VoiceScreen(
     var showValidationDialog by remember { mutableStateOf(false) }
     var validationMessage by remember { mutableStateOf("") }
     var showPermissionDialog by remember { mutableStateOf(false) }
-    var showImportSnackbar by remember { mutableStateOf(showSnackbar) }
+    var showImportSnackbar by rememberSaveable { mutableStateOf(showSnackbar) }
+    var initialTextApplied by rememberSaveable(initialTextToSpeak) { mutableStateOf(false) }
 
     val speechUtils = remember { SpeechUtils(context) }
 
     LaunchedEffect(initialTextToSpeak) {
-        initialTextToSpeak?.let {
+        initialTextToSpeak?.takeUnless { initialTextApplied }?.let {
             textToSpeak = it
+            initialTextApplied = true
             if (showImportSnackbar) {
                 snackbarState.show(
                     message = resources.getString(R.string.note_imported_to_voice),
@@ -267,16 +271,20 @@ fun VoiceScreen(
                     isSpeaking = isSpeaking,
                     onSelectVoice = { showVoiceSelector = true },
                     onShare = {
-                        shareAudio(
-                            context = context,
-                            text = textToSpeak.trim(),
-                            voice = selectedVoice,
-                            speechUtils = speechUtils,
-                            onError = { error ->
-                                validationMessage = error
-                                showValidationDialog = true
-                            },
-                        )
+                        val textToShare = textToSpeak.trim()
+                        val voiceToShare = selectedVoice
+                        coroutineScope.launch {
+                            shareAudio(
+                                context = context,
+                                text = textToShare,
+                                voice = voiceToShare,
+                                speechUtils = speechUtils,
+                                onError = { error ->
+                                    validationMessage = error
+                                    showValidationDialog = true
+                                },
+                            )
+                        }
                     },
                     onSpeak = {
                         if (isSpeaking) {
@@ -803,56 +811,64 @@ private fun LanguageOptionSheet(
     }
 }
 
-private fun shareAudio(
+private suspend fun shareAudio(
     context: Context,
     text: String,
     voice: VoiceOption?,
     speechUtils: SpeechUtils,
     onError: (String) -> Unit,
 ) {
-    val cachePath = File(context.cacheDir, "audio")
-    cachePath.mkdirs()
-    val file = File(cachePath, "voice_audio_${System.currentTimeMillis()}.wav")
+    val file = try {
+        withContext(Dispatchers.IO) {
+            val cachePath = File(context.cacheDir, "audio")
+            cachePath.mkdirs()
+            File(cachePath, "voice_audio_${System.currentTimeMillis()}.wav")
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        onError(context.getString(R.string.audio_file_create_error))
+        return
+    }
     try {
-        CoroutineScope(Dispatchers.IO).launch {
+        val synthesisError = AtomicReference<String?>(null)
+        val synthesized = withContext(Dispatchers.IO) {
             speechUtils.synthesizeToFile(
                 text = text,
                 voice = voice?.voice,
                 outputFile = file,
-                onStart = { },
-                onDone = {
-                    CoroutineScope(Dispatchers.Main).launch {
-                        try {
-                            val contentUri = FileProvider.getUriForFile(
-                                context,
-                                context.packageName + ".provider",
-                                file,
-                            )
-                            val shareIntent = Intent().apply {
-                                action = Intent.ACTION_SEND
-                                type = "audio/*"
-                                putExtra(Intent.EXTRA_STREAM, contentUri)
-                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                            }
-                            context.startActivity(
-                                Intent.createChooser(
-                                    shareIntent,
-                                    context.getString(R.string.share_audio),
-                                ),
-                            )
-                        } catch (_: Exception) {
-                            onError(context.getString(R.string.error_sharing_audio))
-                        }
-                    }
-                },
-                onError = { error ->
-                    CoroutineScope(Dispatchers.Main).launch {
-                        onError(context.getString(R.string.audio_generate_error, error))
-                    }
-                },
+                onError = { error -> synthesisError.set(error) },
             )
         }
+        if (!synthesized) {
+            onError(
+                context.getString(
+                    R.string.audio_generate_error,
+                    synthesisError.get() ?: context.getString(CoreUiR.string.unknown),
+                ),
+            )
+            return
+        }
+        val contentUri = FileProvider.getUriForFile(
+            context,
+            context.packageName + ".provider",
+            file,
+        )
+        val shareIntent = Intent().apply {
+            action = Intent.ACTION_SEND
+            type = "audio/*"
+            putExtra(Intent.EXTRA_STREAM, contentUri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        context.startActivity(
+            Intent.createChooser(
+                shareIntent,
+                context.getString(R.string.share_audio),
+            ),
+        )
+    } catch (e: CancellationException) {
+        throw e
     } catch (_: Exception) {
-        onError(context.getString(R.string.audio_file_create_error))
+        onError(context.getString(R.string.error_sharing_audio))
     }
 }

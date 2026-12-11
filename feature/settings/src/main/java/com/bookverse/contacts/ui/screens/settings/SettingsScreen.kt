@@ -315,7 +315,9 @@ fun SettingsScreen(
             }
         }
     val shareJsonLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
+        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            JsonUtils.onShareFinished(context)
+        }
     val restoreJsonLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) {
@@ -1023,7 +1025,7 @@ fun SettingsScreen(
             onAssignmentChanged = { number, contactId ->
                 appSettingsViewModel.setSpeedDialContact(context, number, contactId)
             },
-            loadContactPhoto = contactsViewModel::uriToBitmap,
+            loadContactPhoto = contactsViewModel::loadContactPhoto,
         )
     }
 }

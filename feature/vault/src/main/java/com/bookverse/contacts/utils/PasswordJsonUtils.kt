@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.util.Base64
+import androidx.activity.result.ActivityResultLauncher
 import androidx.core.content.FileProvider
 import com.bookverse.contacts.data.password.PasswordCredential
 import com.bookverse.contacts.data.password.PasswordFolder
@@ -22,7 +23,6 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
-import java.io.File
 import java.io.FileOutputStream
 import java.util.UUID
 
@@ -66,12 +66,21 @@ object PasswordJsonUtils {
         return gson.toJson(payload)
     }
 
-    suspend fun sharePasswordCredential(context: Context, credential: PasswordCredential): Boolean =
+    fun onShareFinished(context: Context) {
+        ShareCacheFiles.schedulePurge(context)
+    }
+
+    suspend fun sharePasswordCredential(
+        context: Context,
+        credential: PasswordCredential,
+        shareLauncher: ActivityResultLauncher<Intent>? = null,
+    ): Boolean =
         withContext(Dispatchers.IO) {
             try {
                 val json = gson.toJson(passwordCredentialToMap(credential))
                 SharedCredentialFiles.purgeStale(context.cacheDir, System.currentTimeMillis())
-                val file = File(
+                ShareCacheFiles.purgeStale(context.cacheDir, System.currentTimeMillis())
+                val file = ShareCacheFiles.newFile(
                     context.cacheDir,
                     "${SharedCredentialFiles.PREFIX}${UUID.randomUUID()}${SharedCredentialFiles.SUFFIX}",
                 )
@@ -84,12 +93,16 @@ object PasswordJsonUtils {
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
                 withContext(Dispatchers.Main) {
-                    context.startActivity(
-                        Intent.createChooser(
-                            intent,
-                            context.getString(R.string.password_share_chooser)
-                        )
+                    val chooser = Intent.createChooser(
+                        intent,
+                        context.getString(R.string.password_share_chooser)
                     )
+                    if (shareLauncher != null) {
+                        shareLauncher.launch(chooser)
+                    } else {
+                        context.startActivity(chooser)
+                        ShareCacheFiles.schedulePurge(context)
+                    }
                 }
                 true
             } catch (error: CancellationException) {

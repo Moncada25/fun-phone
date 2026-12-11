@@ -55,6 +55,7 @@
     <string name="expense_category_custom_badge">Custom</string>
     <string name="expense_category_row_summary" translatable="false">%1$s · %2$s</string>
     <string name="expense_category_name_label">Category name</string>
+    <string name="expense_category_name_duplicate">A category with this name already exists</string>
     <string name="expense_category_color_label">Color</string>
     <string name="expense_category_color_option">Category color %1$d</string>
     <string name="expense_category_generic">Uncategorized</string>

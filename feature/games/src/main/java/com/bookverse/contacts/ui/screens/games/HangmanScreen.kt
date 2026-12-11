@@ -51,6 +51,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -140,21 +141,22 @@ fun HangmanScreen(
     val gameSession = rememberGameSessionRecorder(GameId.HANGMAN, gameStatsRepository)
     val scrollBehavior = com.bookverse.contacts.ui.components.rememberAppBarScrollBehavior(expandable = false)
 
-    var showCategoryDialog by remember { mutableStateOf(false) }
-    var selectedCategory by remember { mutableStateOf("") }
-    var targetWord by remember { mutableStateOf("") }
-    var guessedLetters by remember { mutableStateOf(emptySet<Char>()) }
-    var mistakes by remember { mutableIntStateOf(0) }
-    var hasStarted by remember { mutableStateOf(false) }
-    var showGameModeSelection by remember { mutableStateOf(true) }
-    var setupSelectedIndex by remember { mutableIntStateOf(0) }
-    var isHardMode by remember { mutableStateOf(false) }
-    var showCustomWordDialog by remember { mutableStateOf(false) }
-    var customWordInput by remember { mutableStateOf("") }
-    var customWordError by remember { mutableStateOf<String?>(null) }
-    var showResultDialog by remember { mutableStateOf(false) }
-    var lastGuessOutcome by remember { mutableStateOf<HangmanGuessOutcome?>(null) }
-    var guessFeedback by remember { mutableStateOf<String?>(null) }
+    var showCategoryDialog by rememberSaveable { mutableStateOf(false) }
+    var selectedCategory by rememberSaveable { mutableStateOf("") }
+    var targetWord by rememberSaveable { mutableStateOf("") }
+    var targetWordSource by rememberSaveable { mutableStateOf("") }
+    var guessedLetters by rememberSaveable(stateSaver = CharSetSaver) { mutableStateOf(emptySet<Char>()) }
+    var mistakes by rememberSaveable { mutableIntStateOf(0) }
+    var hasStarted by rememberSaveable { mutableStateOf(false) }
+    var showGameModeSelection by rememberSaveable { mutableStateOf(true) }
+    var setupSelectedIndex by rememberSaveable { mutableIntStateOf(0) }
+    var isHardMode by rememberSaveable { mutableStateOf(false) }
+    var showCustomWordDialog by rememberSaveable { mutableStateOf(false) }
+    var customWordInput by rememberSaveable { mutableStateOf("") }
+    var customWordError by rememberSaveable { mutableStateOf<String?>(null) }
+    var showResultDialog by rememberSaveable { mutableStateOf(false) }
+    var lastGuessOutcome by rememberSaveable { mutableStateOf<HangmanGuessOutcome?>(null) }
+    var guessFeedback by rememberSaveable { mutableStateOf<String?>(null) }
 
     val anyDialogVisible =
         showGameModeSelection || showCategoryDialog || showCustomWordDialog
@@ -185,6 +187,7 @@ fun HangmanScreen(
     fun resetRound() {
         gameSession.abandon()
         targetWord = ""
+        targetWordSource = ""
         guessedLetters = emptySet()
         mistakes = 0
         hasStarted = false
@@ -208,6 +211,9 @@ fun HangmanScreen(
 
     LaunchedEffect(selectedCategory, selectedLocale) {
         if (selectedCategory.isNotEmpty() && selectedCategory != customCategory) {
+            val wordSource = "$selectedCategory|${selectedLocale.toLanguageTag()}"
+            if (targetWord.isNotEmpty() && targetWordSource == wordSource) return@LaunchedEffect
+            targetWordSource = wordSource
             targetWord = HangmanWords.getRandomWord(selectedCategory, selectedLocale)
                 .lowercase(selectedLocale)
             guessedLetters = emptySet()
@@ -501,6 +507,7 @@ fun HangmanScreen(
 
                     else -> {
                         selectedCategory = customCategory
+                        targetWordSource = ""
                         targetWord = sanitized.lowercase(selectedLocale)
                         guessedLetters = emptySet()
                         mistakes = 0

@@ -5,6 +5,7 @@ import android.graphics.Color
 import androidx.core.net.toUri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.bookverse.contacts.domain.contacts.StoredMediaReconcilePolicy
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
@@ -98,7 +99,10 @@ class InCallBackgroundStoreTest {
             store.replace(orphan, sourceFile("orphan", jpegBytes(Color.MAGENTA)).toUri()),
         )
 
-        store.reconcile(setOf(active))
+        store.reconcile(
+            setOf(active),
+            nowMillis = System.currentTimeMillis() + StoredMediaReconcilePolicy.ORPHAN_GRACE_MILLIS + 1L,
+        )
 
         assertNotNull(store.resolve(active))
         assertNull(store.resolve(orphan))

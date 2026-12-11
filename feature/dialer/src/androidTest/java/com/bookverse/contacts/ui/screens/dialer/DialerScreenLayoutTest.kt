@@ -96,7 +96,7 @@ class DialerScreenLayoutTest {
     fun swipeFromDigitCollapsesAndSwipeFromCallRestoresKeypad() {
         val result = composeRule.activity.getString(R.string.add_contact)
         val call = composeRule.onNodeWithText(composeRule.activity.getString(CoreUiR.string.call))
-        val digit = composeRule.onNodeWithText("2")
+        val digit = composeRule.onNodeWithContentDescription("2, ABC")
         val pressed = AtomicReference<String>()
         val called = AtomicBoolean(false)
 

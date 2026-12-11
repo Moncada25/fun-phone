@@ -55,10 +55,10 @@ import com.bookverse.contacts.settings.ListDensity
 import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.ui.theme.AppChrome
 import com.bookverse.contacts.ui.utils.rememberHapticFeedback
+import com.bookverse.contacts.utils.rememberNoteDateTimeFormatter
 import com.bookverse.contacts.utils.shortDateLabel
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Tags
-import java.text.SimpleDateFormat
 import java.util.Date
 import com.bookverse.contacts.core.ui.R as CoreUiR
 
@@ -98,8 +98,6 @@ fun NoteItem(
     val textColor = MaterialTheme.colorScheme.onBackground
     val locale = LocaleController.effectiveLocale(LocalContext.current)
 
-    val dateFormatter = SimpleDateFormat("dd/MM/yyyy", locale)
-    val timeFormatter = SimpleDateFormat("HH:mm", locale)
     val effectiveCreatedAt = when {
         createdAt > 0L -> createdAt
         timestamp > 0L -> timestamp
@@ -110,11 +108,6 @@ fun NoteItem(
         timestamp > 0L -> timestamp
         else -> effectiveCreatedAt
     }
-    val formattedCreatedDate = dateFormatter.format(Date(effectiveCreatedAt))
-    val formattedCreatedTime = timeFormatter.format(Date(effectiveCreatedAt))
-    val formattedUpdatedDate = dateFormatter.format(Date(effectiveUpdatedAt))
-    val formattedUpdatedTime = timeFormatter.format(Date(effectiveUpdatedAt))
-
     val dateLabel = remember(effectiveUpdatedAt, locale) {
         shortDateLabel(effectiveUpdatedAt, System.currentTimeMillis(), locale)
     }
@@ -246,6 +239,13 @@ fun NoteItem(
     }
 
     if (showOptionsSheet) {
+        val dateTimeFormatter = rememberNoteDateTimeFormatter()
+        val formattedCreated = remember(dateTimeFormatter, effectiveCreatedAt) {
+            dateTimeFormatter.format(Date(effectiveCreatedAt))
+        }
+        val formattedUpdated = remember(dateTimeFormatter, effectiveUpdatedAt) {
+            dateTimeFormatter.format(Date(effectiveUpdatedAt))
+        }
         val restoreIcon = restoreActionIcon
         val restoreLabel = restoreActionDescription
         val restoreClick = onRestoreActionClick
@@ -341,9 +341,9 @@ fun NoteItem(
                 null
             },
             OptionsDialogItem(
-                label = "${stringResource(CoreUiR.string.created_label)}: $formattedCreatedDate $formattedCreatedTime",
+                label = "${stringResource(CoreUiR.string.created_label)}: $formattedCreated",
                 icon = null,
-                description = "${stringResource(CoreUiR.string.updated_label)}: $formattedUpdatedDate $formattedUpdatedTime",
+                description = "${stringResource(CoreUiR.string.updated_label)}: $formattedUpdated",
                 enabled = false,
                 onClick = {},
             ),

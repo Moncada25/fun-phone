@@ -104,5 +104,9 @@ class BackupPayloadTest {
             BackupMergePolicy.categoryKey(ExpenseCategoryBackup(name = " Food", type = "EXPENSE")),
             BackupMergePolicy.categoryKey(ExpenseCategoryBackup(name = "food ", type = "EXPENSE")),
         )
+        assertEquals(
+            BackupMergePolicy.categoryNameKey(ExpenseCategoryBackup(name = " Food", type = "EXPENSE").name),
+            BackupMergePolicy.categoryNameKey(ExpenseCategoryBackup(name = "food ", type = "INCOME").name),
+        )
     }
 }

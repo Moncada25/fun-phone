@@ -24,6 +24,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -89,6 +91,7 @@ private data class FunBirdPipe(
 
 private const val SCORE_PER_LEVEL = 100
 private const val MAX_LEVEL = 5
+private const val MAX_FRAME_DELTA_SECONDS = 1f / 30f
 
 private data class FunBirdCloudLayer(
     val heightFactor: Float,
@@ -468,6 +471,10 @@ fun FunBirdScreen(
         }
     }
 
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
+        pauseGame()
+    }
+
     LaunchedEffect(layoutSize) {
         if (layoutSize.width > 0 && layoutSize.height > 0) {
             prepareGame()
@@ -482,7 +489,8 @@ fun FunBirdScreen(
                 lastFrameTime = frameTime
                 continue
             }
-            val delta = (frameTime - lastFrameTime) / 1_000_000_000f
+            val delta = ((frameTime - lastFrameTime) / 1_000_000_000f)
+                .coerceIn(0f, MAX_FRAME_DELTA_SECONDS)
             lastFrameTime = frameTime
 
             if (layoutSize.width > 0) {

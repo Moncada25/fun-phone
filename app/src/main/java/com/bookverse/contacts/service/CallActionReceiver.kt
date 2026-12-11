@@ -36,7 +36,11 @@ class CallActionReceiver : BroadcastReceiver() {
             ACTION_END -> {
                 DiagnosticLog.debug(DiagnosticEvent.CALL_END_REQUESTED)
                 CallController.end(callId)
-                CallNotificationManager.stopOngoing(context)
+                if (callId == null) {
+                    CallNotificationManager.stopOngoing(context)
+                } else {
+                    updateOngoingNotificationAfterCallEnded(context, callId)
+                }
             }
             ACTION_TOGGLE_MUTE -> {
                 DiagnosticLog.debug(DiagnosticEvent.CALL_MUTE_REQUESTED)

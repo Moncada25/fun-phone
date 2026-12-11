@@ -77,7 +77,6 @@ import com.bookverse.contacts.data.notes.ReminderType
 import com.bookverse.contacts.data.notes.nextOccurrence
 import com.bookverse.contacts.data.notes.repeats
 import com.bookverse.contacts.data.notes.searchNotes
-import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.ui.auth.PasswordAuthDialogs
 import com.bookverse.contacts.ui.auth.rememberPasswordAuthState
 import com.bookverse.contacts.ui.components.AppSnackbarHost
@@ -100,6 +99,10 @@ import com.bookverse.contacts.ui.components.rememberFloatingOptionsState
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.NotesViewModel
 import com.bookverse.contacts.utils.NoteShareUtils
+import com.bookverse.contacts.utils.ShareCacheFiles
+import com.bookverse.contacts.utils.noteDateSections
+import com.bookverse.contacts.utils.rememberNoteDateTimeFormatter
+import com.bookverse.contacts.utils.rememberNoteSectionDateFormatter
 import com.composables.icons.lucide.ListCheck
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Mic
@@ -110,6 +113,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.text.SimpleDateFormat
+import java.time.ZoneId
 import java.util.Date
 import java.util.Locale
 
@@ -162,7 +166,7 @@ fun NoteListScreen(
     val blurRadius = floatingOptionsBlur(floatingOptionsState)
     val shareNoteLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
-    ) {}
+    ) { ShareCacheFiles.schedulePurge(context) }
     var pendingSavePayload by remember { mutableStateOf<NoteShareUtils.NoteSharePayload?>(null) }
     val saveDocumentLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -197,9 +201,7 @@ fun NoteListScreen(
     }
     var backupInProgress by remember { mutableStateOf(false) }
     val exportDateFormatter = remember { SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT) }
-    val reminderOccurrenceFormatter = remember(context) {
-        SimpleDateFormat("dd/MM/yyyy HH:mm", LocaleController.effectiveLocale(context))
-    }
+    val reminderOccurrenceFormatter = rememberNoteDateTimeFormatter()
     val importMimeTypes = remember {
         arrayOf(
             "application/zip",
@@ -1089,32 +1091,18 @@ fun NoteListScreen(
                                 )
                             }
                         }
-                        val noteSections = remember(filtered) {
-                            filtered.map { note ->
-                                note.timestamp.let {
-                                    val date = SimpleDateFormat(
-                                        "yyyy-MM-dd", Locale.ROOT
-                                    ).format(
-                                        Date(it)
-                                    )
-                                    date
-                                } ?: "#"
-                            }.distinct().map { date ->
-                                val index = filtered.indexOfFirst { note ->
-                                    note.timestamp.let {
-                                        val noteDate = SimpleDateFormat(
-                                            "yyyy-MM-dd", Locale.ROOT
-                                        ).format(Date(it))
-                                        noteDate == date
-                                    }
-                                }
-                                date to index
-                            }
+                        val sectionDateFormatter = rememberNoteSectionDateFormatter()
+                        val noteSections = remember(filtered, sectionDateFormatter) {
+                            noteDateSections(
+                                timestamps = filtered.map { note -> note.timestamp },
+                                zone = ZoneId.systemDefault(),
+                                label = { date -> sectionDateFormatter.format(date) },
+                            )
                         }
                         if (search.isEmpty() && filtered.size > 8) {
                             FastScroller(
                                 listState = pageListState,
-                                sections = noteSections.map { it.first to it.second },
+                                sections = noteSections,
                                 modifier = Modifier
                                     .align(Alignment.CenterEnd)
                                     .padding(top = contentTopPadding, end = 8.dp),

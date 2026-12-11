@@ -16,7 +16,6 @@ import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.File
 import java.io.FileOutputStream
 import java.util.UUID
 
@@ -46,7 +45,7 @@ object JsonUtils {
     ) {
         val jsonFile = withContext(Dispatchers.IO) {
             val jsonString = buildContactsJson(contacts)
-            File(context.cacheDir, "contacts_${UUID.randomUUID()}.json").also { file ->
+            ShareCacheFiles.newFile(context.cacheDir, "contacts_${UUID.randomUUID()}.json").also { file ->
                 FileOutputStream(file).use { it.write(jsonString.toByteArray()) }
             }
         }
@@ -66,6 +65,10 @@ object JsonUtils {
                 )
             )
         }
+    }
+
+    fun onShareFinished(context: Context) {
+        ShareCacheFiles.schedulePurge(context)
     }
 
     suspend fun importContactsFromJson(
