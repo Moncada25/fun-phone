@@ -58,10 +58,15 @@ object CredentialMatchPolicy {
         structureDomain: String?,
         trustedBrowser: Boolean,
     ): CredentialTarget {
-        val ownDomain = fieldDomain?.trim()?.takeIf { it.isNotEmpty() }
-        val fallbackDomain = structureDomain?.trim()?.takeIf { it.isNotEmpty() && !trustedBrowser }
-        val domain = ownDomain ?: fallbackDomain
-            ?: return CredentialTarget(packageName = packageName, webDomain = null)
+        val domain = fieldDomain?.trim()?.takeIf { it.isNotEmpty() }
+        if (domain == null) {
+            val hostsWebContent = !structureDomain.isNullOrBlank()
+            return CredentialTarget(
+                packageName = packageName,
+                webDomain = null,
+                confirmationRequired = !trustedBrowser && hostsWebContent,
+            )
+        }
         val scheme = fieldScheme?.trim()?.lowercase(Locale.ROOT)?.takeIf { it.isNotEmpty() }
         return CredentialTarget(
             packageName = packageName,
@@ -76,8 +81,15 @@ object CredentialMatchPolicy {
             (target.webDomain == null || target.domainVerified) &&
             matchesExactly(storedUrl, target)
 
+    fun hasUnverifiedDomain(target: CredentialTarget): Boolean =
+        target.webDomain != null && !target.domainVerified
+
+    fun displayTarget(target: CredentialTarget): String =
+        hostOf(target.webDomain)?.takeUnless { hasUnverifiedDomain(target) } ?: target.packageName
+
     fun matches(storedUrl: String?, target: CredentialTarget): Boolean =
-        matchesExactly(storedUrl, target) || matchesKnownService(storedUrl, target)
+        !hasUnverifiedDomain(target) &&
+            (matchesExactly(storedUrl, target) || matchesKnownService(storedUrl, target))
 
     private fun matchesKnownService(storedUrl: String?, target: CredentialTarget): Boolean {
         val service = KnownServices.forHost(hostOf(storedUrl)) ?: return false

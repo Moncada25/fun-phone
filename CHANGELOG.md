@@ -11,7 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Only Fun Phone's own missed-call notification can trigger "Call back"; other apps can no longer
   make the app dial through launch extras, and call-screen extras need a live call.
 - Autofill keeps the website for browsers outside the trusted list and always shows the picker
-  there and on non-HTTPS pages, so a login saved for one site is never filled into another.
+  there and on non-HTTPS pages, so a login saved for one site is never filled into another. An
+  app that is not a trusted browser gets no suggested logins for the website it reports, and a
+  native login next to web content always goes through the picker.
 - The app lock also covers the contact detail opened from the favorites widget and birthday
   notifications, stays locked when authentication is temporarily unavailable, and hides the recents
   preview. Importing settings can no longer switch a lock off.

@@ -221,8 +221,7 @@ internal sealed interface VaultAutofillRequest {
     ) : VaultAutofillRequest
 }
 
-private fun targetLabel(target: CredentialTarget): String =
-    CredentialMatchPolicy.hostOf(target.webDomain) ?: target.packageName
+private fun targetLabel(target: CredentialTarget): String = CredentialMatchPolicy.displayTarget(target)
 
 @Composable
 private fun VaultAutofillContent(
@@ -433,7 +432,7 @@ private fun SaveCredentialForm(
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
-    val label = targetLabel(request.target)
+    val label = CredentialMatchPolicy.hostOf(request.target.webDomain) ?: request.target.packageName
     var name by remember { mutableStateOf(KnownServices.forTarget(request.target)?.name ?: label) }
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf<String?>(null) }

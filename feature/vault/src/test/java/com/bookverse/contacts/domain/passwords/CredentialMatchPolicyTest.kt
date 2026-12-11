@@ -12,6 +12,11 @@ class CredentialMatchPolicyTest {
 
     private fun web(domain: String) = CredentialTarget(browser, domain)
 
+    private fun credential(id: Long, url: String?, deleted: Boolean = false) = PasswordCredential(
+        id = id, name = "n$id", username = "u", password = "p", note = null,
+        updatedAt = 0, createdAt = 0, isDeleted = deleted, url = url,
+    )
+
     @Test
     fun hostIsNormalizedFromLooseInput() {
         assertEquals("example.com", CredentialMatchPolicy.hostOf("https://www.Example.com/login?x=1"))
@@ -70,26 +75,38 @@ class CredentialMatchPolicyTest {
     }
 
     @Test
-    fun untrustedBrowserKeepsTheDomainButNeverFillsSilently() {
+    fun untrustedAppKeepsTheClaimedDomainForSavingButSuggestsNothing() {
         val target = CredentialMatchPolicy.resolveTarget("com.unknown.browser", "example.com", "https", "example.com", false)
         assertEquals("example.com", target.webDomain)
         assertFalse(target.domainVerified)
         assertTrue(target.confirmationRequired)
         assertEquals("https://example.com", CredentialMatchPolicy.targetUrl(target))
-        assertTrue(CredentialMatchPolicy.matches("https://example.com", target))
+        assertFalse(CredentialMatchPolicy.matches("https://example.com", target))
         assertFalse(CredentialMatchPolicy.matches("https://evil.org", target))
         assertFalse(CredentialMatchPolicy.matches("androidapp://com.unknown.browser", target))
         assertFalse(CredentialMatchPolicy.allowsSilentFill("https://example.com", target))
+        assertEquals("com.unknown.browser", CredentialMatchPolicy.displayTarget(target))
     }
 
     @Test
-    fun untrustedAppWithWebContentNeverBecomesAPackageTarget() {
-        val target = CredentialMatchPolicy.resolveTarget("com.unknown.browser", null, null, "evil.org", false)
-        assertEquals("evil.org", target.webDomain)
-        assertFalse(target.domainVerified)
-        assertEquals("https://evil.org", CredentialMatchPolicy.targetUrl(target))
-        assertFalse(CredentialMatchPolicy.matches("androidapp://com.unknown.browser", target))
-        assertFalse(CredentialMatchPolicy.allowsSilentFill("https://evil.org", target))
+    fun untrustedAppCannotClaimAnotherSitesLogins() {
+        val target = CredentialMatchPolicy.resolveTarget("com.evil.app", "accounts.google.com", "https", null, false)
+        val credentials = listOf(
+            credential(1, "https://accounts.google.com"),
+            credential(2, "https://google.com"),
+        )
+        assertTrue(CredentialMatchPolicy.matching(credentials, target).isEmpty())
+        assertEquals("com.evil.app", CredentialMatchPolicy.displayTarget(target))
+    }
+
+    @Test
+    fun nativeFieldNextToWebContentKeepsItsAppLoginBehindThePicker() {
+        val target = CredentialMatchPolicy.resolveTarget("com.example.app", null, null, "ads.example.net", false)
+        assertEquals(CredentialTarget("com.example.app", null, confirmationRequired = true), target)
+        assertEquals("androidapp://com.example.app", CredentialMatchPolicy.targetUrl(target))
+        assertTrue(CredentialMatchPolicy.matches("androidapp://com.example.app", target))
+        assertFalse(CredentialMatchPolicy.matches("https://ads.example.net", target))
+        assertFalse(CredentialMatchPolicy.allowsSilentFill("androidapp://com.example.app", target))
     }
 
     @Test
@@ -135,10 +152,6 @@ class CredentialMatchPolicyTest {
 
     @Test
     fun matchingSkipsDeletedEntries() {
-        fun credential(id: Long, url: String?, deleted: Boolean = false) = PasswordCredential(
-            id = id, name = "n$id", username = "u", password = "p", note = null,
-            updatedAt = 0, createdAt = 0, isDeleted = deleted, url = url,
-        )
         val all = listOf(
             credential(1, "example.com"),
             credential(2, "example.com", deleted = true),
