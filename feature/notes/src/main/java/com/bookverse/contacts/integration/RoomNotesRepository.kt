@@ -16,7 +16,9 @@ import com.bookverse.contacts.data.notes.WorkspaceBlock
 import com.bookverse.contacts.data.notes.WorkspaceBlockType
 import com.bookverse.contacts.utils.NotesBackupUtils
 import com.bookverse.contacts.utils.NotesImageStore
+import com.bookverse.contacts.utils.RecordingFiles
 import com.bookverse.contacts.utils.WorkspaceAudioStore
+import com.bookverse.contacts.utils.supersededRecordingPath
 
 class RoomNotesRepository(context: Context) : NotesRepository {
     private val appContext = context.applicationContext
@@ -52,9 +54,13 @@ class RoomNotesRepository(context: Context) : NotesRepository {
         val audioFileNames = noteDao.getWorkspaceBlocks(noteId)
             .filter { it.type == WorkspaceBlockType.AUDIO }
             .map { it.fileName }
+        val recordingPath = noteDao.getRecordingDataForNote(noteId)?.filePath
         noteDao.permanentlyDeleteNote(noteId)
         NotesImageStore.delete(appContext, imageFileNames)
         WorkspaceAudioStore.delete(appContext, audioFileNames)
+        supersededRecordingPath(recordingPath, null)?.let { path ->
+            RecordingFiles.delete(appContext, path)
+        }
     }
 
     override suspend fun addNoteWithChecklist(
@@ -80,7 +86,13 @@ class RoomNotesRepository(context: Context) : NotesRepository {
     override suspend fun updateNoteWithRecording(
         note: Note,
         recordingData: RecordingData?,
-    ) = noteDao.updateNoteWithRecording(note, recordingData)
+    ) {
+        val previousPath = noteDao.getRecordingDataForNote(note.id)?.filePath
+        noteDao.updateNoteWithRecording(note, recordingData)
+        supersededRecordingPath(previousPath, recordingData?.filePath)?.let { path ->
+            RecordingFiles.delete(appContext, path)
+        }
+    }
 
     override suspend fun exportNotes(uri: Uri): NotesExportSummary {
         val summary = NotesBackupUtils.exportNotes(appContext, noteDao, uri)

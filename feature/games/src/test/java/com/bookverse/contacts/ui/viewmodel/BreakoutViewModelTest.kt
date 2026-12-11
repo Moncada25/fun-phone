@@ -10,6 +10,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -57,6 +58,30 @@ class BreakoutViewModelTest {
 
         assertEquals(BreakoutPhase.READY, viewModel.uiState.value.phase)
         assertTrue(repository.completions.isEmpty())
+    }
+
+    @Test
+    fun pauseStopsTheLoopAndNeverResumesAPausedGame() = runTest(dispatcher) {
+        val viewModel = BreakoutViewModel(
+            statsRepository = BreakoutFakeGameStatsRepository(),
+            tickDispatcher = dispatcher,
+            sessionIdFactory = { "breakout-session" },
+        )
+
+        viewModel.onEvent(BreakoutEvent.Pause)
+        assertEquals(BreakoutPhase.READY, viewModel.uiState.value.phase)
+
+        viewModel.onEvent(BreakoutEvent.Start)
+        runCurrent()
+        viewModel.onEvent(BreakoutEvent.Pause)
+        val pausedBall = viewModel.uiState.value.ball
+        advanceTimeBy(1_000)
+
+        assertEquals(BreakoutPhase.PAUSED, viewModel.uiState.value.phase)
+        assertEquals(pausedBall, viewModel.uiState.value.ball)
+
+        viewModel.onEvent(BreakoutEvent.Pause)
+        assertEquals(BreakoutPhase.PAUSED, viewModel.uiState.value.phase)
     }
 }
 

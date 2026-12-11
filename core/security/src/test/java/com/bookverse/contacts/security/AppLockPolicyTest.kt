@@ -1,6 +1,8 @@
 package com.bookverse.contacts.security
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class AppLockPolicyTest {
@@ -57,5 +59,20 @@ class AppLockPolicyTest {
         assertEquals(false, tracker.shouldLockOnStop(nowMillis = 100))
         assertEquals(true, tracker.shouldLockOnResult(nowMillis = 5_000))
         assertEquals(false, tracker.shouldLockOnResult(nowMillis = 5_100))
+    }
+
+    @Test
+    fun failsOpenOnlyWhenTheDeviceHasNoSecureKeyguard() {
+        assertTrue(AppLockPolicy.shouldFailOpen(canAuthenticate = false, deviceSecure = false))
+        assertFalse(AppLockPolicy.shouldFailOpen(canAuthenticate = false, deviceSecure = true))
+        assertFalse(AppLockPolicy.shouldFailOpen(canAuthenticate = true, deviceSecure = true))
+        assertFalse(AppLockPolicy.shouldFailOpen(canAuthenticate = true, deviceSecure = false))
+    }
+
+    @Test
+    fun recentsThumbnailIsOnlyAllowedOnceTheLockIsKnownToBeOff() {
+        assertTrue(AppLockPolicy.recentsScreenshotEnabled(false))
+        assertFalse(AppLockPolicy.recentsScreenshotEnabled(true))
+        assertFalse(AppLockPolicy.recentsScreenshotEnabled(null))
     }
 }

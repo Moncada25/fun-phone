@@ -74,15 +74,18 @@ class HistoryFlowTest {
                 }
             }
 
-            composeRule
-                .onNode(
-                    hasText(composeRule.activity.getString(DialerR.string.search_history)) or
-                        hasContentDescription(composeRule.activity.getString(DialerR.string.search_history))
-                )
-                .performClick()
+            val searchMatcher = hasText(composeRule.activity.getString(DialerR.string.search_history)) or
+                hasContentDescription(composeRule.activity.getString(DialerR.string.search_history))
+            composeRule.waitUntil(timeoutMillis = 10_000) {
+                composeRule.onAllNodes(searchMatcher).fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNode(searchMatcher).performClick()
             composeRule
                 .onAllNodes(hasSetTextAction())[0]
                 .performTextInput("Alpha $suffix")
+            composeRule.waitUntil(timeoutMillis = 10_000) {
+                composeRule.onAllNodes(hasText(retainedName)).fetchSemanticsNodes().isEmpty()
+            }
             composeRule.onNodeWithText(selectedName).assertIsDisplayed()
             composeRule.onNodeWithText(retainedName).assertDoesNotExist()
 

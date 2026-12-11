@@ -6,6 +6,9 @@ import android.content.Context
 import android.content.Intent
 import com.bookverse.contacts.service.awaitWorkEnqueue
 
+internal fun shouldCatchUpMissedReminders(action: String?): Boolean =
+    action == Intent.ACTION_BOOT_COMPLETED || action == Intent.ACTION_MY_PACKAGE_REPLACED
+
 class ReminderBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (
@@ -15,12 +18,13 @@ class ReminderBootReceiver : BroadcastReceiver() {
             intent.action == Intent.ACTION_TIMEZONE_CHANGED ||
             intent.action == AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED
         ) {
+            val catchUpMissed = shouldCatchUpMissedReminders(intent.action)
             val pendingResult = goAsync()
             awaitWorkEnqueue(
                 context = context,
                 pendingResult = pendingResult,
             ) {
-                ReminderBootWorker.enqueueReschedule(context.applicationContext)
+                ReminderBootWorker.enqueueReschedule(context.applicationContext, catchUpMissed)
             }
         }
     }

@@ -40,9 +40,9 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -85,6 +85,7 @@ import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.AppFilterChip
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import com.bookverse.contacts.ui.components.AppSnackbarHost
+import com.bookverse.contacts.ui.components.ConfirmDialog
 import com.bookverse.contacts.ui.components.DatePickerDialog
 import com.bookverse.contacts.ui.components.GroupedCardList
 import com.bookverse.contacts.ui.components.InfoGroupItem
@@ -141,13 +142,12 @@ fun ReminderScreen(
         else -> stringResource(R.string.reminder_in_progress)
     }
 
-    var title by remember { mutableStateOf(note?.title ?: "") }
-    var message by remember { mutableStateOf(reminderData?.message ?: "") }
+    val draftSaveable = note?.isLocked != true
+    var title by rememberReminderDraftState(draftSaveable) { note?.title ?: "" }
+    var message by rememberReminderDraftState(draftSaveable) { reminderData?.message ?: "" }
 
-    var selectedDate by remember {
-        mutableLongStateOf(
-            reminderData?.date ?: initialDate ?: System.currentTimeMillis()
-        )
+    var selectedDate by rememberReminderDraftState(draftSaveable) {
+        reminderData?.date ?: initialDate ?: System.currentTimeMillis()
     }
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
@@ -160,24 +160,20 @@ fun ReminderScreen(
     val dayFormatter = remember(pickerLocale) { SimpleDateFormat("EEE, d MMM yyyy", pickerLocale) }
     val timeFormatter = remember(pickerLocale) { DateFormat.getTimeInstance(DateFormat.SHORT, pickerLocale) }
 
-    var reminderType by remember {
-        mutableStateOf(
-            reminderData?.type
-                ?: if (initialDate != null) ReminderType.SINGLE_EVENT else ReminderType.PERIODIC
-        )
+    var reminderType by rememberReminderDraftState(draftSaveable) {
+        reminderData?.type
+            ?: if (initialDate != null) ReminderType.SINGLE_EVENT else ReminderType.PERIODIC
     }
 
-    var repeatMode by remember {
-        mutableStateOf(reminderData?.repeatMode ?: ReminderRepeat.NONE)
+    var repeatMode by rememberReminderDraftState(draftSaveable) {
+        reminderData?.repeatMode ?: ReminderRepeat.NONE
     }
-    var customRepeat by remember {
-        mutableStateOf((reminderData?.effectiveRepeatEvery ?: 1) > 1)
+    var customRepeat by rememberReminderDraftState(draftSaveable) {
+        (reminderData?.effectiveRepeatEvery ?: 1) > 1
     }
-    var customRepeatEvery by remember {
-        mutableStateOf(
-            reminderData?.effectiveRepeatEvery?.takeIf { it > 1 }?.toString()
-                ?: DEFAULT_CUSTOM_REPEAT_EVERY.toString()
-        )
+    var customRepeatEvery by rememberReminderDraftState(draftSaveable) {
+        reminderData?.effectiveRepeatEvery?.takeIf { it > 1 }?.toString()
+            ?: DEFAULT_CUSTOM_REPEAT_EVERY.toString()
     }
 
     val intervalOptions = listOf(60, 600, 1800, 3600, -1)
@@ -188,20 +184,16 @@ fun ReminderScreen(
         "60 min",
         stringResource(R.string.custom_interval_seconds)
     )
-    var selectedIntervalIndex by remember {
-        mutableIntStateOf(
-            if (reminderData != null) {
-                val index = intervalOptions.indexOf(reminderData.interval)
-                if (index >= 0) index else 4
-            } else 0
-        )
+    var selectedIntervalIndex by rememberReminderDraftState(draftSaveable) {
+        if (reminderData != null) {
+            val index = intervalOptions.indexOf(reminderData.interval)
+            if (index >= 0) index else 4
+        } else 0
     }
-    var customInterval by remember {
-        mutableStateOf(
-            if (reminderData != null && !intervalOptions.contains(reminderData.interval)) {
-                reminderData.interval.toString()
-            } else "60"
-        )
+    var customInterval by rememberReminderDraftState(draftSaveable) {
+        if (reminderData != null && !intervalOptions.contains(reminderData.interval)) {
+            reminderData.interval.toString()
+        } else "60"
     }
 
     val advanceNotificationOptions = listOf(0, 5, 10, 15, 30, 60, -1)
@@ -214,29 +206,35 @@ fun ReminderScreen(
         stringResource(R.string.advance_1_hour),
         stringResource(R.string.advance_custom)
     )
-    var selectedAdvanceIndex by remember {
-        mutableIntStateOf(
-            if (reminderData != null) {
-                val index =
-                    advanceNotificationOptions.indexOf(reminderData.advanceNotificationMinutes)
-                if (index >= 0) index else 6
-            } else 2
-        )
+    var selectedAdvanceIndex by rememberReminderDraftState(draftSaveable) {
+        if (reminderData != null) {
+            val index =
+                advanceNotificationOptions.indexOf(reminderData.advanceNotificationMinutes)
+            if (index >= 0) index else 6
+        } else 2
     }
-    var customAdvanceMinutes by remember {
-        mutableStateOf(
-            if (reminderData != null && !advanceNotificationOptions.contains(reminderData.advanceNotificationMinutes)) {
-                reminderData.advanceNotificationMinutes.toString()
-            } else "10"
-        )
+    var customAdvanceMinutes by rememberReminderDraftState(draftSaveable) {
+        if (reminderData != null && !advanceNotificationOptions.contains(reminderData.advanceNotificationMinutes)) {
+            reminderData.advanceNotificationMinutes.toString()
+        } else "10"
     }
+
+    val draftSnapshot: () -> Map<String, String> = {
+        mapOf("title" to title, "message" to message, "date" to selectedDate.toString(), "type" to reminderType.name, "intervalIndex" to selectedIntervalIndex.toString(), "interval" to customInterval, "advanceIndex" to selectedAdvanceIndex.toString(), "advance" to customAdvanceMinutes, "repeat" to repeatMode.name, "repeatCustom" to customRepeat.toString(), "repeatEvery" to customRepeatEvery)
+    }
+    val initialDraft: Map<String, String> = if (draftSaveable) {
+        rememberSaveable { HashMap(draftSnapshot()) }
+    } else {
+        remember { draftSnapshot() }
+    }
+    var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
 
     val protectedDraft = if (note?.isLocked == true) com.bookverse.contacts.ui.auth.encryptedDraft("reminder-draft-${note.id}", appSettingsViewModel) else null
     val snackbar = rememberAppSnackbarState()
     com.bookverse.contacts.ui.auth.BindProtectedDraft(
         draft = protectedDraft,
         snackbar = snackbar,
-        snapshot = { mapOf("title" to title, "message" to message, "date" to selectedDate.toString(), "type" to reminderType.name, "intervalIndex" to selectedIntervalIndex.toString(), "interval" to customInterval, "advanceIndex" to selectedAdvanceIndex.toString(), "advance" to customAdvanceMinutes, "repeat" to repeatMode.name, "repeatCustom" to customRepeat.toString(), "repeatEvery" to customRepeatEvery) },
+        snapshot = draftSnapshot,
         restore = { fields ->
             title = fields["title"].orEmpty()
             message = fields["message"].orEmpty()
@@ -458,8 +456,23 @@ fun ReminderScreen(
         }
     }
 
+    fun handleBack() {
+        if (
+            !hasSaved &&
+            reminderDraftHasChanges(
+                editable = isNewReminder,
+                initial = initialDraft,
+                current = draftSnapshot(),
+            )
+        ) {
+            showDiscardDialog = true
+        } else {
+            onCancel()
+        }
+    }
+
     BackHandler {
-        onCancel()
+        handleBack()
     }
 
     val topBarActions: (@Composable ActionPillScope.() -> Unit)? =
@@ -487,7 +500,7 @@ fun ReminderScreen(
         topBar = {
             SecondaryTopBar(
                 title = topBarTitle,
-                onBackClick = { onCancel() },
+                onBackClick = { handleBack() },
                 actions = topBarActions
             )
         },
@@ -987,6 +1000,20 @@ fun ReminderScreen(
             )
         }
 
+        if (showDiscardDialog) {
+            ConfirmDialog(
+                onDismiss = { showDiscardDialog = false },
+                onConfirm = {
+                    protectedDraft?.clear()
+                    onCancel()
+                },
+                title = stringResource(CoreUiR.string.form_discard_title),
+                message = stringResource(CoreUiR.string.form_discard_message),
+                confirmButtonLabel = stringResource(CoreUiR.string.form_discard_action),
+                dismissLabel = stringResource(CoreUiR.string.form_keep_editing),
+            )
+        }
+
         if (showSilentChannelDialog) {
             MessageDialog(
                 title = stringResource(R.string.reminder_silent_channel_title),
@@ -1012,6 +1039,23 @@ fun ReminderScreen(
 }
 
 private const val DEFAULT_CUSTOM_REPEAT_EVERY = 2
+
+@Composable
+private fun <T : Any> rememberReminderDraftState(
+    saveable: Boolean,
+    initialValue: () -> T,
+): MutableState<T> =
+    if (saveable) {
+        rememberSaveable { mutableStateOf(initialValue()) }
+    } else {
+        remember { mutableStateOf(initialValue()) }
+    }
+
+internal fun reminderDraftHasChanges(
+    editable: Boolean,
+    initial: Map<String, String>,
+    current: Map<String, String>,
+): Boolean = editable && initial != current
 
 internal fun parseCustomRepeatEvery(value: String): Int? =
     value.trim().toIntOrNull()?.takeIf { it in 1..REMINDER_REPEAT_EVERY_MAX }

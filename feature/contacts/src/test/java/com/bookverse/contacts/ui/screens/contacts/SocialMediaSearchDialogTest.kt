@@ -24,11 +24,20 @@ class SocialMediaSearchDialogTest {
     }
 
     @Test
-    fun websiteModeStartsOnGoogleAndSearchesFreeText() {
-        assertEquals("https://www.google.com/", previewTarget(null, "", null))
+    fun emptyQueryNeverRequestsAPageAndFreeTextTargetsASearch() {
+        assertNull(previewTarget(null, "", null))
+        assertNull(previewTarget(null, "   ", null))
         assertEquals("https://www.google.com/search?q=fun+phone", previewTarget(null, "fun phone", null))
         assertEquals("https://example.com", previewTarget(null, "example.com", "https://example.com"))
         assertNull(previewTarget(SocialMediaType.GITHUB, "", null))
+    }
+
+    @Test
+    fun previewLoadsOnlyTheTargetTheUserApproved() {
+        assertNull(approvedPreview(null, "https://example.com"))
+        assertNull(approvedPreview("https://example.com", "https://example.com/other"))
+        assertNull(approvedPreview("https://example.com", null))
+        assertEquals("https://example.com", approvedPreview("https://example.com", "https://example.com"))
     }
 
     @Test

@@ -257,6 +257,8 @@
     <string name="social_preview_unavailable">Não foi possível exibir esta página aqui. Tente novamente ou abra no navegador.</string>
     <string name="social_preview_invalid_url">Insira um site HTTPS ou um perfil da rede selecionada.</string>
     <string name="social_preview_hint_profile">Digite um usuário ou cole o link de um perfil para vê-lo aqui.</string>
+    <string name="social_preview_load_message">Carregue a prévia para ver esta página aqui. O site receberá sua solicitação.</string>
+    <string name="social_preview_load">Carregar prévia</string>
     <string name="social_add">Adicionar</string>
     <string name="blocked_number_added">Número bloqueado com sucesso</string>
     <string name="blocked_number_add_error">Não foi possível bloquear o número</string>

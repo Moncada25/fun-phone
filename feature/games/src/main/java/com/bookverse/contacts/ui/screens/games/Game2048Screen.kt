@@ -30,6 +30,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
@@ -67,6 +68,8 @@ import androidx.compose.ui.graphics.luminance
 import com.bookverse.contacts.ui.components.GameBoard
 import com.bookverse.contacts.ui.components.GameSurfaceDefaults
 
+private const val GAME_2048_SIZE = 5
+
 @OptIn(ExperimentalMaterial3Api::class)
 @SuppressLint("UnusedBoxWithConstraintsScope")
 @Composable
@@ -80,15 +83,19 @@ fun Game2048Screen(
         initialValue = GameStatsSnapshot(),
     )
 
-    val size = 5
-    var showInstructions by remember { mutableStateOf(true) }
+    val size = GAME_2048_SIZE
+    var showInstructions by rememberSaveable { mutableStateOf(true) }
     val blurRadius = retroGameDialogBlur(showInstructions)
-    var gameOver by remember { mutableStateOf(false) }
-    var score by remember { mutableIntStateOf(0) }
-    var highScore by remember { mutableIntStateOf(0) }
-    var values by remember { mutableStateOf(Array(size) { IntArray(size) }) }
-    var ids by remember { mutableStateOf(Array(size) { LongArray(size) }) }
-    var nextId by remember { mutableLongStateOf(1L) }
+    var gameOver by rememberSaveable { mutableStateOf(false) }
+    var score by rememberSaveable { mutableIntStateOf(0) }
+    var highScore by rememberSaveable { mutableIntStateOf(0) }
+    var values by rememberSaveable(stateSaver = intGridSaver(GAME_2048_SIZE)) {
+        mutableStateOf(Array(size) { IntArray(size) })
+    }
+    var ids by rememberSaveable(stateSaver = longGridSaver(GAME_2048_SIZE)) {
+        mutableStateOf(Array(size) { LongArray(size) })
+    }
+    var nextId by rememberSaveable { mutableLongStateOf(1L) }
 
     fun empties(): List<Pair<Int, Int>> {
         val list = ArrayList<Pair<Int, Int>>()
@@ -258,7 +265,9 @@ fun Game2048Screen(
         return moved
     }
 
-    LaunchedEffect(Unit) { startNew(recordSession = false) }
+    LaunchedEffect(Unit) {
+        if (values.all { row -> row.all { it == 0 } }) startNew(recordSession = false)
+    }
     LaunchedEffect(stats) {
         highScore = maxOf(highScore, stats.games[GameId.GAME_2048]?.bestScore ?: 0)
     }

@@ -382,4 +382,6 @@
         <item quantity="other">%1$d ausgewählt</item>
     </plurals>
     <string name="tag_name_exists">Ein Tag mit diesem Namen existiert bereits</string>
+    <string name="color_picker_swatch_description">Vordefinierte Farbe %1$s</string>
+    <string name="color_picker_spectrum_description">Farbton- und Sättigungsauswahl</string>
 </resources>

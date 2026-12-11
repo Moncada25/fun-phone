@@ -126,4 +126,18 @@
     <string name="passwords_import_passphrase_message">Saisissez la phrase secrète choisie lors de la création de ce fichier.</string>
     <string name="passwords_import_wrong_passphrase">Phrase secrète incorrecte ou fichier endommagé</string>
     <string name="passwords_import_no_passwords">Ce fichier ne contient aucun mot de passe</string>
+    <plurals name="vault_unreadable_entries">
+        <item quantity="one">%1$d entrée ne peut pas être déchiffrée sur cet appareil</item>
+        <item quantity="many">%1$d entrées ne peuvent pas être déchiffrées sur cet appareil</item>
+        <item quantity="other">%1$d entrées ne peuvent pas être déchiffrées sur cet appareil</item>
+    </plurals>
+    <string name="vault_key_unavailable_message">La clé de chiffrement du coffre n\'est pas disponible sur cet appareil</string>
+    <string name="vault_unreadable_restore_hint">Cela arrive généralement après un changement de téléphone. Importez votre sauvegarde chiffrée du coffre pour les restaurer.</string>
+    <string name="vault_key_unavailable_restore_hint">Les entrées enregistrées ne peuvent pas être déchiffrées ici. Cela arrive généralement après un changement de téléphone. Supprimez les entrées illisibles pour réinitialiser le coffre, puis importez votre sauvegarde chiffrée du coffre.</string>
+    <string name="vault_unreadable_remove_action">Supprimer les entrées illisibles</string>
+    <string name="vault_unreadable_remove_title">Supprimer les entrées illisibles ?</string>
+    <string name="vault_unreadable_remove_message">Les entrées qui ne peuvent pas être déchiffrées seront supprimées définitivement. Les entrées encore lisibles sont conservées. Cette action est irréversible.</string>
+    <string name="vault_key_reset_message">Toutes les entrées qui ne peuvent pas être déchiffrées seront supprimées définitivement et une nouvelle clé de chiffrement sera créée sur cet appareil. Cette action est irréversible. Importez ensuite votre sauvegarde chiffrée du coffre pour restaurer vos mots de passe.</string>
+    <string name="vault_unreadable_removed">Entrées illisibles supprimées</string>
+    <string name="vault_write_failed">Impossible d\'enregistrer la modification. Réessayez.</string>
 </resources>

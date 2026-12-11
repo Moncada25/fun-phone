@@ -3,12 +3,13 @@ package com.bookverse.contacts.ui.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -18,6 +19,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -42,13 +45,22 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.toColorInt
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
+private const val PREDEFINED_COLORS_PER_ROW = 7
+private const val ARGB_MATCH_TOLERANCE = 2
+private val PredefinedColorTouchTarget = 48.dp
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ColorPickerDialog(
     initialColor: Color,
@@ -211,60 +223,66 @@ fun ColorPickerDialog(
                 modifier = Modifier.align(Alignment.Start)
             )
 
-            Row(
+            FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 8.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly
+                    .padding(top = 8.dp)
+                    .selectableGroup(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                maxItemsInEachRow = PREDEFINED_COLORS_PER_ROW,
             ) {
-                predefinedColors.values.take(7).forEach { color ->
-                    Box(
-                        modifier = Modifier
-                            .size(30.dp)
-                            .clip(CircleShape)
-                            .background(color)
-                            .border(1.dp, Color.Gray, CircleShape)
-                            .clickable {
-                                val hsv = FloatArray(3)
-                                android.graphics.Color.colorToHSV(color.toArgb(), hsv)
-                                hue = hsv[0]
-                                saturation = hsv[1]
-                                value = hsv[2]
-                                updateHexFromColor(color)
-                            }
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                predefinedColors.values.drop(7).forEach { color ->
-                    Box(
-                        modifier = Modifier
-                            .size(30.dp)
-                            .clip(CircleShape)
-                            .background(color)
-                            .border(1.dp, Color.Gray, CircleShape)
-                            .clickable {
-                                val hsv = FloatArray(3)
-                                android.graphics.Color.colorToHSV(color.toArgb(), hsv)
-                                hue = hsv[0]
-                                saturation = hsv[1]
-                                value = hsv[2]
-                                updateHexFromColor(color)
-                            }
+                predefinedColors.values.forEach { color ->
+                    PredefinedColorSwatch(
+                        color = color,
+                        selected = argbColorsMatch(color.toArgb(), selectedColor.toArgb()),
+                        onClick = {
+                            val hsv = FloatArray(3)
+                            android.graphics.Color.colorToHSV(color.toArgb(), hsv)
+                            hue = hsv[0]
+                            saturation = hsv[1]
+                            value = hsv[2]
+                            updateHexFromColor(color)
+                        },
                     )
                 }
             }
         }
     }
 }
+
+@Composable
+private fun PredefinedColorSwatch(
+    color: Color,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val description = stringResource(R.string.color_picker_swatch_description, "#${colorToHex(color)}")
+    Box(
+        modifier = Modifier
+            .size(PredefinedColorTouchTarget)
+            .clip(CircleShape)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(30.dp)
+                .clip(CircleShape)
+                .background(color)
+                .border(
+                    width = if (selected) 3.dp else 1.dp,
+                    color = if (selected) MaterialTheme.colorScheme.onSurface else Color.Gray,
+                    shape = CircleShape,
+                ),
+        )
+    }
+}
+
+internal fun argbColorsMatch(first: Int, second: Int, tolerance: Int = ARGB_MATCH_TOLERANCE): Boolean =
+    listOf(24, 16, 8, 0).all { shift ->
+        abs(((first ushr shift) and 0xFF) - ((second ushr shift) and 0xFF)) <= tolerance
+    }
 
 private fun colorToHex(color: Color): String {
     val red = (color.red * 255).roundToInt()
@@ -282,6 +300,7 @@ fun LucidColorPicker(
     modifier: Modifier = Modifier
 ) {
     var currentPosition by remember { mutableStateOf(Offset.Zero) }
+    val spectrumDescription = stringResource(R.string.color_picker_spectrum_description)
 
     val initialPosition = remember(hue, saturation) {
         val x = hue / 360f
@@ -296,6 +315,7 @@ fun LucidColorPicker(
     Canvas(
         modifier = modifier
             .fillMaxSize()
+            .semantics { contentDescription = spectrumDescription }
             .pointerInput(Unit) {
                 detectTapGestures { offset ->
                     val normalizedX = (offset.x / size.width).coerceIn(0f, 1f)

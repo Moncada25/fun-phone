@@ -404,6 +404,9 @@ class StorePreviewActivity : FragmentActivity() {
         val categories = localizedList("expenseCategories")
         val colors = listOf("#D67247", "#6B8C70", "#6388AA", "#C39A54", "#8E6BB0", "#C2577A")
         categories.forEachIndexed { index, name ->
+            db.expenseDao().getCategories()
+                .filter { it.id == 90_301L + index || it.name == name }
+                .forEach { db.expenseDao().deleteCategory(it) }
             db.expenseDao().insertCategory(ExpenseCategoryEntity(90_301L + index, name, colors[index], type = if (index == 3) ExpenseType.INCOME else ExpenseType.EXPENSE))
         }
         // A full fictional year so the yearly view has every month up to the capture date.

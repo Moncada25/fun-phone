@@ -1,6 +1,7 @@
 package com.bookverse.contacts.ui.components
 
 import com.bookverse.contacts.utils.ContactDisplay
+import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,6 +22,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,7 +36,6 @@ import com.bookverse.contacts.data.model.RecentOperation
 import com.bookverse.contacts.data.model.RecentType
 import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.utils.ContactDisplay.toRelativeDate
-import java.text.SimpleDateFormat
 import java.util.Date
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,7 +47,16 @@ fun HistoryItem(
     onEditBeforeDial: ((String) -> Unit)? = null
 ) {
     val context = LocalContext.current
-    val timeFormat = SimpleDateFormat("HH:mm", LocaleController.effectiveLocale(context))
+    val locale = LocaleController.effectiveLocale(context)
+    val timeFormat = rememberLocalizedTimeFormat()
+    val fullDate = remember(operation.date, timeFormat, locale) {
+        val relativeDate = operation.date.toRelativeDate(
+            context = context,
+            pattern = DateFormat.getBestDateTimePattern(locale, "MMMd"),
+            locale = locale,
+        )
+        ContactDisplay.capitalizeFirstLetter(relativeDate) + ", " + timeFormat.format(Date(operation.date))
+    }
     val (icon, label) = when (operation.type) {
         RecentType.WHATSAPP_OPEN -> Icons.Default.Whatsapp to stringResource(R.string.recent_type_whatsapp)
         RecentType.CALL_SENT -> Icons.AutoMirrored.Filled.CallMade to stringResource(R.string.recent_type_call_sent)
@@ -97,10 +107,6 @@ fun HistoryItem(
             )
         }
         Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-            val fullDate = ContactDisplay.capitalizeFirstLetter(
-                operation.date.toRelativeDate(context)
-            ) + ", " + timeFormat.format(Date(operation.date))
-
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = fullDate,

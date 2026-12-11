@@ -64,20 +64,34 @@ object ContactUtils {
     ) = ClipboardUtils.copyToClipboard(context, text, toast, label)
 
     fun uriToBitmap(uri: Uri, context: Context): Bitmap? {
+        val maxDimension = contactPhotoMaxDimension(context)
+        return decodeBitmap(
+            uri = uri,
+            context = context,
+            target = ImageTarget(
+                maxLongEdge = maxDimension,
+                maxPixels = maxDimension.toLong() * maxDimension.toLong(),
+            ),
+        )
+    }
+
+    fun uriToThumbnail(uri: Uri, context: Context): Bitmap? =
+        decodeBitmap(uri, context, ContactPhotoSizingPolicy.thumbnailTarget())
+
+    fun uriToTile(uri: Uri, context: Context): Bitmap? =
+        decodeBitmap(uri, context, ContactPhotoSizingPolicy.tileTarget())
+
+    private fun decodeBitmap(uri: Uri, context: Context, target: ImageTarget): Bitmap? {
         return try {
             val source = ImageDecoder.createSource(context.contentResolver, uri)
-            val maxDimension = contactPhotoMaxDimension(context)
             ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
                 decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-                val target = ImageSizingPolicy.fit(
+                val dimensions = ImageSizingPolicy.fit(
                     sourceWidth = info.size.width,
                     sourceHeight = info.size.height,
-                    target = ImageTarget(
-                        maxLongEdge = maxDimension,
-                        maxPixels = maxDimension.toLong() * maxDimension.toLong(),
-                    ),
+                    target = target,
                 )
-                decoder.setTargetSize(target.width, target.height)
+                decoder.setTargetSize(dimensions.width, dimensions.height)
             }
         } catch (_: Exception) {
             DiagnosticLog.error(DiagnosticEvent.CONTACT_PHOTO_DECODE_FAILED)

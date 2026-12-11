@@ -26,6 +26,7 @@ sealed interface SnakeEvent {
     data class Start(val boundaryMode: SnakeBoundaryMode) : SnakeEvent
     data class ChangeDirection(val direction: SnakeDirection) : SnakeEvent
     data object TogglePause : SnakeEvent
+    data object Pause : SnakeEvent
     data object Restart : SnakeEvent
     data object ChangeMode : SnakeEvent
     data object ScreenExit : SnakeEvent
@@ -62,6 +63,9 @@ class SnakeViewModel(
                 _uiState.update { state -> engine.queueDirection(state, event.direction) }
             }
             SnakeEvent.TogglePause -> togglePause()
+            SnakeEvent.Pause -> {
+                if (_uiState.value.phase == SnakePhase.RUNNING) togglePause()
+            }
             SnakeEvent.Restart -> startGame(_uiState.value.boundaryMode)
             SnakeEvent.ChangeMode -> returnToSetup()
             SnakeEvent.ScreenExit -> exitScreen()

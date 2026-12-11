@@ -42,10 +42,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
@@ -218,8 +220,9 @@ fun ProfileScreen(
                 .fillMaxSize()
                 .background(backgroundColor)
         ) {
-            val photoBitmap = remember(contact.photoUri) {
-                contact.photoUri?.let(contactsViewModel::uriToBitmap)?.asImageBitmap()
+            val photoUri = contact.photoUri
+            val photoBitmap by produceState<ImageBitmap?>(initialValue = null, key1 = photoUri) {
+                value = photoUri?.let { contactsViewModel.loadContactPhotoFullSize(it) }?.asImageBitmap()
             }
             val firstName = ContactDisplay.getFirstName(contact.name)
             val phoneCopied = stringResource(R.string.phone_copied)
@@ -478,14 +481,11 @@ fun ProfileScreen(
             }
 
             if (showFullImage) {
-                contact.photoUri?.let { uri ->
-                    val bmpFull = remember(uri) { contactsViewModel.uriToBitmap(uri) }
-                    bmpFull?.let { bitmap ->
-                        FullScreenImage(
-                            bitmap = bitmap.asImageBitmap(),
-                            onDismiss = { showFullImage = false }
-                        )
-                    }
+                photoBitmap?.let { bitmap ->
+                    FullScreenImage(
+                        bitmap = bitmap,
+                        onDismiss = { showFullImage = false }
+                    )
                 }
             }
 

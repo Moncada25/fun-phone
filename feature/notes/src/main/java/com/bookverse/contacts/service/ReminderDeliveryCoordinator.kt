@@ -19,17 +19,54 @@ import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
 import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.core.ui.R as CoreUiR
+import kotlinx.coroutines.sync.withLock
 
-internal fun reminderNotificationTitle(note: Note, reminderData: ReminderData): String =
-    if (note.isWorkspace) reminderData.message else note.title
+internal fun reminderNotificationTitle(
+    note: Note,
+    reminderData: ReminderData,
+    lockedTitle: String,
+): String = when {
+    note.isLocked -> lockedTitle
+    note.isWorkspace -> reminderData.message
+    else -> note.title
+}
 
-internal fun reminderNotificationBody(note: Note, reminderData: ReminderData): String =
-    if (note.isWorkspace) "" else reminderData.message
+internal fun reminderNotificationBody(
+    note: Note,
+    reminderData: ReminderData,
+    lockedBody: String,
+): String = when {
+    note.isLocked -> lockedBody
+    note.isWorkspace -> ""
+    else -> reminderData.message
+}
+
+internal fun reminderAdvanceSubject(
+    note: Note,
+    reminderData: ReminderData,
+    lockedTitle: String,
+): String = if (note.isLocked) lockedTitle else reminderData.message
 
 class ReminderDeliveryCoordinator(
     private val context: Context,
 ) {
     suspend fun deliver(noteId: Long, notificationType: String) {
+        ReminderReconcileStore.deliveryMutex.withLock {
+            deliverLocked(noteId, notificationType)
+        }
+    }
+
+    internal fun deliverCatchUp(note: Note, reminderData: ReminderData) {
+        NotificationService.createNotificationChannels(context)
+        showAlarmNotification(
+            noteId = note.id,
+            title = notificationTitle(note, reminderData),
+            message = notificationBody(note, reminderData),
+            isLocked = note.isLocked,
+        )
+    }
+
+    private suspend fun deliverLocked(noteId: Long, notificationType: String) {
         NotificationService.createNotificationChannels(context)
         val noteDao = AppDatabase.getInstance(context).noteDao()
         val note = noteDao.getNoteById(noteId)
@@ -61,9 +98,10 @@ class ReminderDeliveryCoordinator(
             ReminderDeliveryAction.CANCEL -> NotificationService.cancelNotification(context, noteId)
             ReminderDeliveryAction.SHOW_PERIODIC -> {
                 showPeriodicNotification(
-                    noteId,
-                    reminderNotificationTitle(note, reminderData),
-                    reminderNotificationBody(note, reminderData),
+                    noteId = noteId,
+                    title = notificationTitle(note, reminderData),
+                    message = notificationBody(note, reminderData),
+                    isLocked = note.isLocked,
                 )
                 resolveNextPeriodicNotificationTime(
                     currentTime = currentTime,
@@ -80,11 +118,16 @@ class ReminderDeliveryCoordinator(
                 }
             }
             ReminderDeliveryAction.SHOW_ALARM -> {
-                showAlarmNotification(
-                    noteId,
-                    reminderNotificationTitle(note, reminderData),
-                    reminderNotificationBody(note, reminderData),
-                )
+                val dueOccurrence = latestReminderOccurrenceAtOrBefore(reminderData, currentTime)
+                if (!ReminderReconcileStore.consumeCaughtUp(noteId, dueOccurrence)) {
+                    showAlarmNotification(
+                        noteId = noteId,
+                        title = notificationTitle(note, reminderData),
+                        message = notificationBody(note, reminderData),
+                        isLocked = note.isLocked,
+                    )
+                    ReminderReconcileStore.markReconciled(context, currentTime)
+                }
                 if (reminderData.repeats) {
                     NotificationService.scheduleEventOccurrence(
                         context,
@@ -99,16 +142,52 @@ class ReminderDeliveryCoordinator(
                 val message = localizedResources.getQuantityString(
                     R.plurals.reminder_advance_notification,
                     reminderData.advanceNotificationMinutes,
-                    reminderData.message,
+                    reminderAdvanceSubject(note, reminderData, lockedTitle()),
                     reminderData.advanceNotificationMinutes,
                 )
-                showAdvanceNotification(noteId, reminderNotificationTitle(note, reminderData), message)
+                showAdvanceNotification(
+                    noteId = noteId,
+                    title = notificationTitle(note, reminderData),
+                    message = message,
+                    isLocked = note.isLocked,
+                )
             }
             ReminderDeliveryAction.IGNORE -> Unit
         }
     }
 
-    private fun showPeriodicNotification(noteId: Long, title: String, message: String) {
+    private fun lockedTitle(): String =
+        LocaleController.localizedContext(context).getString(R.string.reminder_locked_notification_title)
+
+    private fun lockedBody(): String =
+        LocaleController.localizedContext(context).getString(R.string.reminder_locked_notification_body)
+
+    private fun notificationTitle(note: Note, reminderData: ReminderData): String =
+        reminderNotificationTitle(note, reminderData, lockedTitle())
+
+    private fun notificationBody(note: Note, reminderData: ReminderData): String =
+        reminderNotificationBody(note, reminderData, lockedBody())
+
+    private fun NotificationCompat.Builder.redactWhenLocked(
+        isLocked: Boolean,
+        channelId: String,
+    ): NotificationCompat.Builder {
+        if (!isLocked) return this
+        val publicVersion = NotificationCompat.Builder(context, channelId)
+            .setSmallIcon(CoreUiR.drawable.ic_notification_reminder)
+            .setContentTitle(lockedTitle())
+            .setContentText(lockedBody())
+            .build()
+        return setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setPublicVersion(publicVersion)
+    }
+
+    private fun showPeriodicNotification(
+        noteId: Long,
+        title: String,
+        message: String,
+        isLocked: Boolean,
+    ) {
         val notification = NotificationCompat.Builder(
             context,
             NotificationService.PERIODIC_CHANNEL_ID,
@@ -121,17 +200,24 @@ class ReminderDeliveryCoordinator(
             .setContentIntent(createContentIntent())
             .setAutoCancel(true)
             .setVibrate(longArrayOf(0, 250, 250, 250))
+            .redactWhenLocked(isLocked, NotificationService.PERIODIC_CHANNEL_ID)
             .build()
 
         postNotification(
             channelId = NotificationService.PERIODIC_CHANNEL_ID,
-            notificationId = NotificationService.NOTIFICATION_ID_PREFIX + noteId.toInt(),
+            kind = REMINDER_KIND_PERIODIC,
+            noteId = noteId,
             notification = notification,
         )
     }
 
     @SuppressLint("FullScreenIntentPolicy")
-    private fun showAlarmNotification(noteId: Long, title: String, message: String) {
+    private fun showAlarmNotification(
+        noteId: Long,
+        title: String,
+        message: String,
+        isLocked: Boolean,
+    ) {
         val contentIntent = createContentIntent()
         val notification = NotificationCompat.Builder(
             context,
@@ -148,16 +234,23 @@ class ReminderDeliveryCoordinator(
             .setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM))
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setFullScreenIntent(contentIntent, true)
+            .redactWhenLocked(isLocked, NotificationService.ALARM_CHANNEL_ID)
             .build()
 
         postNotification(
             channelId = NotificationService.ALARM_CHANNEL_ID,
-            notificationId = NotificationService.NOTIFICATION_ID_PREFIX + noteId.toInt(),
+            kind = REMINDER_KIND_ALARM,
+            noteId = noteId,
             notification = notification,
         )
     }
 
-    private fun showAdvanceNotification(noteId: Long, title: String, message: String) {
+    private fun showAdvanceNotification(
+        noteId: Long,
+        title: String,
+        message: String,
+        isLocked: Boolean,
+    ) {
         val notification = NotificationCompat.Builder(
             context,
             NotificationService.ADVANCE_CHANNEL_ID,
@@ -170,25 +263,32 @@ class ReminderDeliveryCoordinator(
             .setContentIntent(createContentIntent())
             .setAutoCancel(true)
             .setVibrate(longArrayOf(0, 150, 150, 150))
+            .redactWhenLocked(isLocked, NotificationService.ADVANCE_CHANNEL_ID)
             .build()
 
         postNotification(
             channelId = NotificationService.ADVANCE_CHANNEL_ID,
-            notificationId = (NotificationService.NOTIFICATION_ID_PREFIX + 500 + noteId).toInt(),
+            kind = REMINDER_KIND_ADVANCE,
+            noteId = noteId,
             notification = notification,
         )
     }
 
     private fun postNotification(
         channelId: String,
-        notificationId: Int,
+        kind: String,
+        noteId: Long,
         notification: android.app.Notification,
     ) {
         if (!NotificationService.isReminderChannelEnabled(context, channelId)) {
             DiagnosticLog.warning(DiagnosticEvent.REMINDER_NOTIFICATION_SKIPPED)
             return
         }
-        notificationManager().notify(notificationId, notification)
+        notificationManager().notify(
+            reminderNotificationTag(kind),
+            reminderNotificationId(noteId),
+            notification,
+        )
     }
 
     private fun createContentIntent(): PendingIntent {

@@ -6,8 +6,6 @@ import com.bookverse.contacts.service.MissedCallContactLookup
 class RepositoryMissedCallContactLookup(
     private val repository: ContactRepository,
 ) : MissedCallContactLookup {
-    override suspend fun findName(number: String): String? {
-        val contacts = repository.getContacts()
-        return repository.findContactByPhoneNumber(contacts, number)?.name
-    }
+    override suspend fun findName(number: String): String? =
+        repository.findContactByPhoneNumber(number)?.name
 }

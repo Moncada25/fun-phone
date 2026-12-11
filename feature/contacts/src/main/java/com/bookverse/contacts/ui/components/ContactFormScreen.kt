@@ -64,6 +64,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -137,37 +138,38 @@ fun ContactFormScreen(
     val callAnswerStyle by appSettingsViewModel.callAnswerStyle.collectAsStateWithLifecycle()
     val accounts by contactsViewModel.accounts.collectAsStateWithLifecycle()
 
-    val formKey = remember { "form_${contactToEdit?.id ?: "new"}_${System.currentTimeMillis()}" }
+    val formKey = rememberSaveable { "form_${contactToEdit?.id ?: "new"}_${System.currentTimeMillis()}" }
 
-    var name by remember(formKey) { mutableStateOf(contactToEdit?.name ?: "") }
-    var nameEdited by remember(formKey) { mutableStateOf(isEditMode) }
-    var email by remember(formKey) { mutableStateOf(contactToEdit?.email ?: "") }
-    var company by remember(formKey) { mutableStateOf(contactToEdit?.company ?: "") }
-    var notes by remember(formKey) { mutableStateOf(contactToEdit?.notes ?: "") }
-    var selectedCountry by remember(formKey) { mutableStateOf(country) }
-    var phones by remember(formKey) {
-        mutableStateOf(
-            if (contactToEdit?.phones?.isNotEmpty() == true) {
-                contactToEdit.phones.map { phone ->
-                    val detectedCountry = Countries.detectCountryFromPhoneNumber(phone.number)
-                    if (detectedCountry != null) {
-                        phone.copy(
-                            number = Countries.removeCountryCodeFromPhoneNumber(
-                                phone.number,
-                                detectedCountry
-                            ),
-                            countryCode = detectedCountry.code
-                        )
-                    } else {
-                        phone.copy(countryCode = phone.countryCode)
-                    }
+    var name by rememberSaveable(formKey) { mutableStateOf(contactToEdit?.name ?: "") }
+    var nameEdited by rememberSaveable(formKey) { mutableStateOf(isEditMode) }
+    var email by rememberSaveable(formKey) { mutableStateOf(contactToEdit?.email ?: "") }
+    var company by rememberSaveable(formKey) { mutableStateOf(contactToEdit?.company ?: "") }
+    var notes by rememberSaveable(formKey) { mutableStateOf(contactToEdit?.notes ?: "") }
+    var selectedCountry by rememberSaveable(formKey, stateSaver = CountryDraftSaver) { mutableStateOf(country) }
+    val initialPhones = remember(formKey) {
+        if (contactToEdit?.phones?.isNotEmpty() == true) {
+            contactToEdit.phones.map { phone ->
+                val detectedCountry = Countries.detectCountryFromPhoneNumber(phone.number)
+                if (detectedCountry != null) {
+                    phone.copy(
+                        number = Countries.removeCountryCodeFromPhoneNumber(
+                            phone.number,
+                            detectedCountry
+                        ),
+                        countryCode = detectedCountry.code
+                    )
+                } else {
+                    phone.copy(countryCode = phone.countryCode)
                 }
-            } else if (!phoneNumber.isNullOrBlank()) {
-                listOf(ContactPhone(phoneNumber, PhoneEntity.Type.MOBILE, country?.code))
-            } else {
-                emptyList()
             }
-        )
+        } else if (!phoneNumber.isNullOrBlank()) {
+            listOf(ContactPhone(phoneNumber, PhoneEntity.Type.MOBILE, country?.code))
+        } else {
+            emptyList()
+        }
+    }
+    var phones by rememberSaveable(formKey, stateSaver = ContactPhonesDraftSaver) {
+        mutableStateOf(initialPhones)
     }
     val originalPhoneCountries = remember(formKey) {
         mutableMapOf<Int, Country?>().apply {
@@ -218,27 +220,30 @@ fun ContactFormScreen(
         }
     }
 
-    var photoUri by remember(formKey) { mutableStateOf(contactToEdit?.photoUri) }
-    var photoUpdateKey by remember(formKey) { mutableIntStateOf(0) }
+    var photoUri by rememberSaveable(formKey) { mutableStateOf(contactToEdit?.photoUri) }
+    var photoUpdateKey by rememberSaveable(formKey) { mutableIntStateOf(0) }
     val defaultContactAccount by appSettingsViewModel.defaultContactAccount.collectAsStateWithLifecycle()
-    var selectedAccount by remember(formKey) { mutableStateOf(defaultContactAccount) }
-    var showSheet by remember(formKey) { mutableStateOf(false) }
-    var showIncomingCallBackgroundSheet by remember(formKey) { mutableStateOf(false) }
-    var showIncomingCallPreview by remember(formKey) { mutableStateOf(false) }
-    var showInCallBackgroundSheet by remember(formKey) { mutableStateOf(false) }
-    var showInCallPreview by remember(formKey) { mutableStateOf(false) }
-    var birthday by remember(formKey) { mutableStateOf(contactToEdit?.birthday) }
-    var showBirthdayPicker by remember(formKey) { mutableStateOf(false) }
-    var showAccountSelector by remember(formKey) { mutableStateOf(false) }
-    var socialNetworks by remember(formKey) {
+    var selectedAccount by rememberSaveable(formKey) { mutableStateOf(defaultContactAccount) }
+    var showSheet by rememberSaveable(formKey) { mutableStateOf(false) }
+    var showIncomingCallBackgroundSheet by rememberSaveable(formKey) { mutableStateOf(false) }
+    var showIncomingCallPreview by rememberSaveable(formKey) { mutableStateOf(false) }
+    var showInCallBackgroundSheet by rememberSaveable(formKey) { mutableStateOf(false) }
+    var showInCallPreview by rememberSaveable(formKey) { mutableStateOf(false) }
+    var birthday by rememberSaveable(formKey) { mutableStateOf(contactToEdit?.birthday) }
+    var showBirthdayPicker by rememberSaveable(formKey) { mutableStateOf(false) }
+    var showAccountSelector by rememberSaveable(formKey) { mutableStateOf(false) }
+    var socialNetworks by rememberSaveable(formKey, stateSaver = StringListDraftSaver) {
         mutableStateOf(
             contactToEdit?.socialMedia ?: emptyList()
         )
     }
-    var showSocialNetworkDialog by remember(formKey) { mutableStateOf(false) }
-    var ringtoneUri by remember(formKey) { mutableStateOf(contactToEdit?.ringtone) }
-    var showTagDialog by remember(formKey) { mutableStateOf(false) }
-    var pendingTagIds by remember(formKey) { mutableStateOf<Set<Long>>(emptySet()) }
+    var showSocialNetworkDialog by rememberSaveable(formKey) { mutableStateOf(false) }
+    var ringtoneUri by rememberSaveable(formKey) { mutableStateOf(contactToEdit?.ringtone) }
+    var showTagDialog by rememberSaveable(formKey) { mutableStateOf(false) }
+    var pendingTagIds by rememberSaveable(formKey, stateSaver = TagIdsDraftSaver) {
+        mutableStateOf<Set<Long>>(emptySet())
+    }
+    var showDiscardConfirmation by rememberSaveable(formKey) { mutableStateOf(false) }
     val allTags by contactTagViewModel?.allTags?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(emptyList()) }
     val contactTagsMap by contactTagViewModel?.contactTags?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(emptyMap()) }
     val currentContactTags = if (isEditMode && contactToEdit.id.isNotBlank() == true) {
@@ -250,14 +255,20 @@ fun ContactFormScreen(
     val resources = LocalResources.current
     var isSaving by remember(formKey) { mutableStateOf(false) }
     var existingIncomingCallBackgroundUri by remember(formKey) { mutableStateOf<Uri?>(null) }
-    var incomingCallBackgroundChange by remember(formKey) {
+    var incomingCallBackgroundChange by rememberSaveable(
+        formKey,
+        stateSaver = IncomingCallBackgroundChangeSaver,
+    ) {
         mutableStateOf<IncomingCallBackgroundChange>(IncomingCallBackgroundChange.Unchanged)
     }
     var isIncomingCallBackgroundLoading by remember(formKey) {
         mutableStateOf(isEditMode && !isProfileEdit)
     }
     var existingInCallBackgroundUri by remember(formKey) { mutableStateOf<Uri?>(null) }
-    var inCallBackgroundChange by remember(formKey) {
+    var inCallBackgroundChange by rememberSaveable(
+        formKey,
+        stateSaver = InCallBackgroundChangeSaver,
+    ) {
         mutableStateOf<InCallBackgroundChange>(InCallBackgroundChange.Unchanged)
     }
     var isInCallBackgroundLoading by remember(formKey) {
@@ -314,6 +325,45 @@ fun ContactFormScreen(
         onCancel()
     }
 
+    val initialSnapshot = remember(formKey) {
+        ContactFormSnapshot(
+            name = contactToEdit?.name ?: "",
+            email = contactToEdit?.email ?: "",
+            company = contactToEdit?.company ?: "",
+            notes = contactToEdit?.notes ?: "",
+            phones = initialPhones,
+            photoUri = contactToEdit?.photoUri?.toString(),
+            birthday = contactToEdit?.birthday,
+            socialNetworks = contactToEdit?.socialMedia ?: emptyList(),
+            ringtoneUri = contactToEdit?.ringtone?.toString(),
+            pendingTagIds = emptySet(),
+            backgroundsChanged = false,
+        )
+    }
+
+    fun requestCancel() {
+        val currentSnapshot = ContactFormSnapshot(
+            name = name,
+            email = email,
+            company = company,
+            notes = notes,
+            phones = phones,
+            photoUri = photoUri?.toString(),
+            birthday = birthday,
+            socialNetworks = socialNetworks,
+            ringtoneUri = ringtoneUri?.toString(),
+            pendingTagIds = pendingTagIds,
+            backgroundsChanged =
+                incomingCallBackgroundChange != IncomingCallBackgroundChange.Unchanged ||
+                    inCallBackgroundChange != InCallBackgroundChange.Unchanged,
+        )
+        if (contactFormHasChanges(initialSnapshot, currentSnapshot)) {
+            showDiscardConfirmation = true
+        } else {
+            cancelForm()
+        }
+    }
+
     LaunchedEffect(formKey, contactToEdit?.id, isProfileEdit) {
         existingIncomingCallBackgroundUri = if (
             !isProfileEdit && contactToEdit != null && contactToEdit.id.isNotBlank()
@@ -335,8 +385,10 @@ fun ContactFormScreen(
 
     DisposableEffect(formKey, pendingIncomingCallBackgroundUri, pendingInCallBackgroundUri) {
         onDispose {
-            cleanupIncomingCallBackgroundTemporary(pendingIncomingCallBackgroundUri)
-            cleanupInCallBackgroundTemporary(pendingInCallBackgroundUri)
+            if (!context.isActivityChangingConfigurations()) {
+                cleanupIncomingCallBackgroundTemporary(pendingIncomingCallBackgroundUri)
+                cleanupInCallBackgroundTemporary(pendingInCallBackgroundUri)
+            }
         }
     }
 
@@ -356,7 +408,7 @@ fun ContactFormScreen(
         }
     }
 
-    BackHandler(onBack = ::cancelForm)
+    BackHandler(onBack = ::requestCancel)
 
     val scrollBehavior = rememberAppBarScrollBehavior(expandable = false)
 
@@ -367,7 +419,7 @@ fun ContactFormScreen(
         topBar = {
             SecondaryTopBar(
                 title = title,
-                onBackClick = ::cancelForm,
+                onBackClick = ::requestCancel,
                 scrollBehavior = scrollBehavior
             )
         },
@@ -682,7 +734,7 @@ fun ContactFormScreen(
                 ) {
                     AppButton(
                         text = stringResource(CoreUiR.string.cancel),
-                        onClick = ::cancelForm,
+                        onClick = ::requestCancel,
                         modifier = Modifier.weight(1f),
                         variant = AppButtonVariant.Text,
                     )
@@ -936,6 +988,20 @@ fun ContactFormScreen(
                     photoUri = photoUri,
                     backgroundUri = effectiveInCallBackgroundUri,
                     onDismiss = { showInCallPreview = false },
+                )
+            }
+
+            if (showDiscardConfirmation) {
+                ConfirmDialog(
+                    onDismiss = { showDiscardConfirmation = false },
+                    onConfirm = {
+                        showDiscardConfirmation = false
+                        cancelForm()
+                    },
+                    title = stringResource(CoreUiR.string.form_discard_title),
+                    message = stringResource(CoreUiR.string.form_discard_message),
+                    confirmButtonLabel = stringResource(CoreUiR.string.form_discard_action),
+                    dismissLabel = stringResource(CoreUiR.string.form_keep_editing),
                 )
             }
 

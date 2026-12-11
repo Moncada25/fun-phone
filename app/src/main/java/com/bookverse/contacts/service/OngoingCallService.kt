@@ -139,13 +139,9 @@ class OngoingCallService : Service() {
     }
 
     private suspend fun refreshContactNotification(callId: String, number: String) {
-        val contact = withContext(Dispatchers.IO) {
-            val repository = ContactRepository(applicationContext)
-            val contacts = repository.getContacts()
-            repository.findContactByPhoneNumber(contacts, number)
-        }
-        val avatarBitmap = contact?.photoUri?.let {
-            ContactUtils.uriToBitmap(it, applicationContext)
+        val contact = ContactRepository(applicationContext).findContactByPhoneNumber(number)
+        val avatarBitmap = withContext(Dispatchers.IO) {
+            contact?.photoUri?.let { ContactUtils.uriToThumbnail(it, applicationContext) }
         }
         val updated = createOngoingCallNotification(
             callId = callId,

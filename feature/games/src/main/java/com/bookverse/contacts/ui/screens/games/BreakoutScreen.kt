@@ -28,7 +28,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -44,7 +46,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookverse.contacts.domain.games.BREAKOUT_BALL_RADIUS
@@ -176,6 +180,10 @@ fun BreakoutScreen(
         prevPhase = state.phase
         prevVelocityX = state.ball.velocity.x
         prevVelocityY = state.ball.velocity.y
+    }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
+        viewModel.onEvent(BreakoutEvent.Pause)
     }
 
     DisposableEffect(viewModel) {
@@ -435,23 +443,26 @@ private fun BreakoutArena(
         prevBricks = state.bricks
     }
 
-    LaunchedEffect(state.ball.position) {
+    val currentBallPosition by rememberUpdatedState(state.ball.position)
+    LaunchedEffect(animationsEnabled) {
         if (!animationsEnabled) {
             particles = emptyList()
             return@LaunchedEffect
         }
-        if (particles.isNotEmpty()) {
-            particles = particles.mapNotNull { particle ->
-                val ttl = particle.ttl - 1
-                if (ttl <= 0) {
-                    null
-                } else {
-                    particle.copy(
-                        x = particle.x + particle.vx,
-                        y = particle.y + particle.vy,
-                        vy = particle.vy + 0.0012f,
-                        ttl = ttl,
-                    )
+        snapshotFlow { currentBallPosition }.collect {
+            if (particles.isNotEmpty()) {
+                particles = particles.mapNotNull { particle ->
+                    val ttl = particle.ttl - 1
+                    if (ttl <= 0) {
+                        null
+                    } else {
+                        particle.copy(
+                            x = particle.x + particle.vx,
+                            y = particle.y + particle.vy,
+                            vy = particle.vy + 0.0012f,
+                            ttl = ttl,
+                        )
+                    }
                 }
             }
         }

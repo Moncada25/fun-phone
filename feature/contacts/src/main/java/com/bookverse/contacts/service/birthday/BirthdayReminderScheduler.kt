@@ -26,17 +26,16 @@ class BirthdayReminderScheduler(
 
     @SuppressLint("ScheduleExactAlarm")
     fun scheduleNext(catchUpToday: Boolean = false): BirthdayScheduleResult {
-        if (!canScheduleExactAlarms()) {
-            cancel()
-            return BirthdayScheduleResult.EXACT_ALARM_PERMISSION_REQUIRED
-        }
-
         val now = clock.instant()
         val shouldCatchUp = catchUpToday && BirthdayReminderPolicy.shouldCatchUpToday(now, zoneId)
         val triggerAt = if (shouldCatchUp) {
             now.plusMillis(CATCH_UP_DELAY_MILLIS)
         } else {
             BirthdayReminderPolicy.nextNineAm(now, zoneId)
+        }
+
+        if (!canScheduleExactAlarms()) {
+            return scheduleInexact(triggerAt.toEpochMilli())
         }
 
         return try {
@@ -47,11 +46,23 @@ class BirthdayReminderScheduler(
             )
             BirthdayScheduleResult.SCHEDULED
         } catch (_: SecurityException) {
-            BirthdayScheduleResult.EXACT_ALARM_PERMISSION_REQUIRED
+            scheduleInexact(triggerAt.toEpochMilli())
         } catch (_: Exception) {
             BirthdayScheduleResult.FAILED
         }
     }
+
+    private fun scheduleInexact(triggerAtMillis: Long): BirthdayScheduleResult =
+        try {
+            alarmManager.setAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                triggerAtMillis,
+                pendingIntent(),
+            )
+            BirthdayScheduleResult.EXACT_ALARM_PERMISSION_REQUIRED
+        } catch (_: Exception) {
+            BirthdayScheduleResult.FAILED
+        }
 
     fun cancel() {
         try {

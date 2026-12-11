@@ -68,6 +68,7 @@ import com.bookverse.contacts.feature.notes.R
 import com.bookverse.contacts.integration.NotesViewModelFactory
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import com.bookverse.contacts.ui.components.AppSnackbarHost
+import com.bookverse.contacts.ui.components.ConfirmDialog
 import com.bookverse.contacts.ui.components.MessageDialog
 import com.bookverse.contacts.ui.components.NoteTitle
 import com.bookverse.contacts.ui.components.SecondaryTopBar
@@ -77,6 +78,7 @@ import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
 import com.bookverse.contacts.ui.theme.AppChrome
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.NotesViewModel
+import com.bookverse.contacts.utils.isUnsavedRecordingClip
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Mic
 import java.io.File
@@ -122,6 +124,8 @@ fun RecordingScreen(
     var showValidationDialog by remember { mutableStateOf(false) }
     var validationMessage by remember { mutableStateOf("") }
     var showPermissionDialog by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
+    var showDiscardDialog by remember { mutableStateOf(false) }
 
     val recordingTimer = remember { mutableLongStateOf(0L) }
     var currentDuration by remember { mutableLongStateOf(0L) }
@@ -240,6 +244,13 @@ fun RecordingScreen(
             recordingDuration = System.currentTimeMillis() - recordingTimer.longValue
 
             audioFile?.let { file ->
+                val replacedPath = currentRecordingData?.filePath
+                if (
+                    replacedPath != file.absolutePath &&
+                    isUnsavedRecordingClip(replacedPath, originalRecordingData?.filePath)
+                ) {
+                    replacedPath?.let { File(it).delete() }
+                }
                 currentRecordingData = RecordingData(
                     id = currentRecordingData?.id ?: 0,
                     noteId = note?.id ?: 0,
@@ -281,11 +292,35 @@ fun RecordingScreen(
     fun deleteRecordingLogic() {
         stopPlayingLogic()
         currentRecordingData?.filePath?.let { filePath ->
-            File(filePath).delete()
+            if (isUnsavedRecordingClip(filePath, originalRecordingData?.filePath)) {
+                File(filePath).delete()
+            }
         }
         currentRecordingData = null
         audioFile = null
         recordingDuration = 0L
+    }
+
+    fun abandonFailedRecording() {
+        mediaRecorder?.release()
+        mediaRecorder = null
+        isRecording = false
+        val keptPath = currentRecordingData?.filePath
+        audioFile?.let { file ->
+            if (
+                file.absolutePath != keptPath &&
+                isUnsavedRecordingClip(file.absolutePath, originalRecordingData?.filePath)
+            ) {
+                file.delete()
+            }
+        }
+        audioFile = keptPath?.let { File(it) }
+    }
+
+    fun discardAndExit() {
+        deleteRecordingLogic()
+        protectedDraft?.clear()
+        onCancel()
     }
 
     fun handleSaveLogic() {
@@ -355,12 +390,25 @@ fun RecordingScreen(
         }
     }
 
-    BackHandler {
-        if (hasChanges()) {
-            handleSaveLogic()
-        } else {
-            onCancel()
+    fun handleBack() {
+        if (isRecording && !stopRecordingLogic()) {
+            abandonFailedRecording()
         }
+        when (
+            resolveRecordingBackAction(
+                hasChanges = hasChanges(),
+                hasTitle = title.trim().isNotEmpty(),
+                hasClip = currentRecordingData != null,
+            )
+        ) {
+            RecordingBackAction.EXIT -> onCancel()
+            RecordingBackAction.SAVE -> handleSaveLogic()
+            RecordingBackAction.CONFIRM_DISCARD -> showDiscardDialog = true
+        }
+    }
+
+    BackHandler {
+        handleBack()
     }
 
     Scaffold(
@@ -369,7 +417,7 @@ fun RecordingScreen(
             SecondaryTopBar(
                 title = if (recordingData != null) stringResource(R.string.edit_recording)
                 else stringResource(R.string.create_recording),
-                onBackClick = onCancel,
+                onBackClick = { handleBack() },
                 actions = {
                     if (noteFolders.isNotEmpty() && note == null) {
                         IconAction(
@@ -456,7 +504,7 @@ fun RecordingScreen(
                         val hasClip = currentRecordingData != null && !isRecording
                         if (hasClip) {
                             FilledTonalIconButton(
-                                onClick = { deleteRecordingLogic() },
+                                onClick = { showDeleteDialog = true },
                                 modifier = Modifier.size(56.dp),
                                 colors = IconButtonDefaults.filledTonalIconButtonColors(
                                     containerColor = MaterialTheme.colorScheme.errorContainer,
@@ -560,6 +608,26 @@ fun RecordingScreen(
         )
     }
 
+    if (showDeleteDialog) {
+        ConfirmDialog(
+            onDismiss = { showDeleteDialog = false },
+            onConfirm = { deleteRecordingLogic() },
+            title = stringResource(R.string.recording_delete_confirm_title),
+            message = stringResource(R.string.recording_delete_confirm_message),
+        )
+    }
+
+    if (showDiscardDialog) {
+        ConfirmDialog(
+            onDismiss = { showDiscardDialog = false },
+            onConfirm = { discardAndExit() },
+            title = stringResource(CoreUiR.string.form_discard_title),
+            message = stringResource(CoreUiR.string.form_discard_message),
+            confirmButtonLabel = stringResource(CoreUiR.string.form_discard_action),
+            dismissLabel = stringResource(CoreUiR.string.form_keep_editing),
+        )
+    }
+
     if (showValidationDialog) {
         MessageDialog(
             title = stringResource(CoreUiR.string.error_title),
@@ -579,4 +647,20 @@ fun RecordingScreen(
             onDismiss = { showPermissionDialog = false },
         )
     }
+}
+
+internal enum class RecordingBackAction {
+    EXIT,
+    SAVE,
+    CONFIRM_DISCARD,
+}
+
+internal fun resolveRecordingBackAction(
+    hasChanges: Boolean,
+    hasTitle: Boolean,
+    hasClip: Boolean,
+): RecordingBackAction = when {
+    !hasChanges -> RecordingBackAction.EXIT
+    hasTitle && hasClip -> RecordingBackAction.SAVE
+    else -> RecordingBackAction.CONFIRM_DISCARD
 }

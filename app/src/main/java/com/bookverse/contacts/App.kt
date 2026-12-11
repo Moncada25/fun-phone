@@ -13,6 +13,7 @@ import com.bookverse.contacts.security.autofill.VaultGate
 import com.bookverse.contacts.service.DefaultCallRepository
 import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.ui.navigation.DynamicShortcuts
+import com.bookverse.contacts.utils.ShareCacheFiles
 import com.bookverse.contacts.widget.WidgetSync
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -45,6 +46,7 @@ class App : Application() {
         }
         cleanupAppCheckStateOnUpdate()
         Thread { SharedCredentialFiles.purgeStale(cacheDir, System.currentTimeMillis()) }.start()
+        ShareCacheFiles.schedulePurge(this)
         ReminderBootWorker.enqueueReschedule(this)
         WidgetSync.start(this)
         LauncherIconBackgroundApplier.register(

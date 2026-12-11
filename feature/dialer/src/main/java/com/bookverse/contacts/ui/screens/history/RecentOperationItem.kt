@@ -50,10 +50,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.data.model.RecentOperation
 import com.bookverse.contacts.data.model.RecentType
-import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.ui.components.getPhoneTypeLabel
+import com.bookverse.contacts.ui.components.rememberLocalizedTimeFormat
 import com.bookverse.contacts.utils.contactInitials
-import java.text.SimpleDateFormat
 import java.util.Date
 import com.bookverse.contacts.core.ui.R as CoreUiR
 
@@ -71,7 +70,7 @@ fun RecentOperationItem(
     phoneActions: PhoneActionLauncher,
 ) {
     val context = LocalContext.current
-    val timeFormat = SimpleDateFormat("HH:mm", LocaleController.effectiveLocale(context))
+    val timeFormat = rememberLocalizedTimeFormat()
     val hasSavedContact = operation.contact.id.isNotBlank()
     val contactName = if (hasSavedContact) {
         operation.contact.name.ifBlank { stringResource(CoreUiR.string.unknown) }
@@ -88,7 +87,7 @@ fun RecentOperationItem(
         }?.type ?: operation.contact.phones.firstOrNull()?.type
     }
     val phoneTypeLabel = getPhoneTypeLabel(phoneType)
-    val timeLabel = timeFormat.format(Date(operation.date))
+    val timeLabel = remember(timeFormat, operation.date) { timeFormat.format(Date(operation.date)) }
     val phoneNumber = remember(operation.target, operation.contact.phones) {
         operation.target.ifBlank {
             operation.contact.phones.firstOrNull()?.number.orEmpty()

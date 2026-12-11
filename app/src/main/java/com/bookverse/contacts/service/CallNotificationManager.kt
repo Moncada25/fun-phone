@@ -4,6 +4,7 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -15,11 +16,13 @@ import android.annotation.SuppressLint
 import androidx.annotation.RequiresPermission
 import androidx.core.app.NotificationCompat
 import com.bookverse.contacts.App
-import com.bookverse.contacts.MainActivity
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
 import com.bookverse.contacts.settings.LocaleController
+import com.bookverse.contacts.ui.navigation.INTERNAL_NOTIFICATION_ENTRY_CLASS_NAME
+import com.bookverse.contacts.ui.navigation.MISSED_CALL_ACTION_CALL
+import com.bookverse.contacts.ui.navigation.MISSED_CALL_ACTION_MESSAGE
 import com.bookverse.contacts.utils.PermissionUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -255,7 +258,8 @@ object CallNotificationManager {
     }
 
     private fun missedCallActivityIntent(context: Context, number: String?, action: String?): Intent =
-        Intent(context, MainActivity::class.java).apply {
+        Intent().apply {
+            component = ComponentName(context, INTERNAL_NOTIFICATION_ENTRY_CLASS_NAME)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra("open_recents", action == null)
             putExtra(EXTRA_CLEAR_MISSED_CALLS, true)
@@ -271,8 +275,8 @@ object CallNotificationManager {
     const val EXTRA_CLEAR_MISSED_CALLS = "clear_missed_calls"
     const val EXTRA_MISSED_CALL_ACTION = "missed_call_action"
     const val EXTRA_MISSED_CALL_NUMBER = "missed_call_number"
-    const val MISSED_ACTION_CALL = "call"
-    const val MISSED_ACTION_MESSAGE = "message"
+    const val MISSED_ACTION_CALL = MISSED_CALL_ACTION_CALL
+    const val MISSED_ACTION_MESSAGE = MISSED_CALL_ACTION_MESSAGE
     private const val MISSED_NOTIFICATION_ID = 6000
     private const val MISSED_TAG_PREFIX = "missed:"
     private const val MISSED_SUMMARY_TAG = "missed:summary"

@@ -3,6 +3,8 @@ package com.bookverse.contacts.ui.viewmodel
 import com.bookverse.contacts.data.password.PasswordCredential
 import com.bookverse.contacts.data.password.PasswordFolder
 import com.bookverse.contacts.data.password.PasswordStore
+import com.bookverse.contacts.data.password.VaultHealth
+import com.bookverse.contacts.security.VaultKeyUnavailableException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -126,6 +128,52 @@ class PasswordsViewModelTest {
         assertEquals(false, viewModel.loadFailed.value)
     }
 
+    @Test
+    fun failedWritesSurfaceARecoverableOperationInsteadOfCrashing() = runTest(dispatcher) {
+        val store = FakePasswordStore(failWrites = true)
+        val viewModel = PasswordsViewModel(store).also { it.unlock() }
+
+        viewModel.upsert(credential(id = 0))
+        advanceUntilIdle()
+        assertEquals(PasswordOp.FAILED, viewModel.operation.value)
+
+        viewModel.clearOperation()
+        viewModel.delete(42)
+        advanceUntilIdle()
+        assertEquals(PasswordOp.FAILED, viewModel.operation.value)
+        viewModel.lock()
+    }
+
+    @Test
+    fun exposesVaultHealthAndRemovesUnreadableEntriesOnlyWhileUnlocked() = runTest(dispatcher) {
+        val store = FakePasswordStore()
+        store.health.value = VaultHealth(unreadableCount = 3, keyUnavailable = true)
+        val viewModel = PasswordsViewModel(store)
+
+        viewModel.removeUnreadableEntries()
+        advanceUntilIdle()
+        assertEquals(VaultHealth(), viewModel.vaultHealth.value)
+        assertEquals(0, store.removeUnreadableCalls)
+
+        viewModel.unlock()
+        advanceUntilIdle()
+        assertEquals(VaultHealth(unreadableCount = 3, keyUnavailable = true), viewModel.vaultHealth.value)
+
+        viewModel.removeUnreadableEntries()
+        advanceUntilIdle()
+        assertEquals(1, store.removeUnreadableCalls)
+        assertEquals(VaultHealth(), viewModel.vaultHealth.value)
+        assertEquals(PasswordOp.UNREADABLE_REMOVED, viewModel.operation.value)
+
+        store.health.value = VaultHealth(keyUnavailable = true)
+        viewModel.retryLoad()
+        advanceUntilIdle()
+        assertEquals(true, viewModel.vaultHealth.value.keyUnavailable)
+
+        viewModel.lock()
+        assertEquals(VaultHealth(), viewModel.vaultHealth.value)
+    }
+
     private fun credential(id: Long) = PasswordCredential(
         id = id,
         name = "Bank",
@@ -139,7 +187,10 @@ class PasswordsViewModelTest {
     private class FakePasswordStore(
         private val stored: PasswordCredential? = null,
         private val corrupt: Boolean = false,
+        private val failWrites: Boolean = false,
     ) : PasswordStore {
+        override val health = MutableStateFlow(VaultHealth())
+        var removeUnreadableCalls = 0
         val rows = MutableStateFlow<List<PasswordCredential>>(emptyList())
         override val credentials: Flow<List<PasswordCredential>> = if (corrupt) flow { error("Invalid synthetic ciphertext") } else rows
         override val deletedCredentials = MutableStateFlow<List<PasswordCredential>>(emptyList())
@@ -164,11 +215,19 @@ class PasswordsViewModelTest {
 
         override suspend fun getFoldersForBackup(): List<PasswordFolder> = folders.value
 
+        override suspend fun removeUnreadable(): Int {
+            removeUnreadableCalls++
+            health.value = VaultHealth()
+            return 0
+        }
+
         override suspend fun upsert(credential: PasswordCredential) {
+            if (failWrites) throw VaultKeyUnavailableException()
             upserted = credential
         }
 
         override suspend fun markAsDeleted(id: Long) {
+            if (failWrites) throw IllegalStateException("synthetic")
             deletedId = id
         }
 

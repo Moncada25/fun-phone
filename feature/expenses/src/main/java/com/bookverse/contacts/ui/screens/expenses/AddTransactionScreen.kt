@@ -20,7 +20,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -56,6 +59,17 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+private const val NO_CATEGORY_ID = -1L
+
+private fun <T> draftStateSaver(
+    persist: Boolean,
+    save: (T) -> Any,
+    restore: (Any) -> T,
+): Saver<MutableState<T>, Any> = Saver(
+    save = { state -> if (persist) save(state.value) else null },
+    restore = { saved -> mutableStateOf(restore(saved)) },
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddTransactionScreen(
@@ -69,13 +83,26 @@ fun AddTransactionScreen(
     appSettingsViewModel: AppSettingsViewModel,
     snackbar: AppSnackbarState,
 ) {
-    var type by remember(transaction) { mutableStateOf(transaction?.type ?: ExpenseType.EXPENSE) }
+    val sensitiveLock by appSettingsViewModel.sensitiveSectionsLockEnabled.collectAsStateWithLifecycle()
+    val persistDraft = !sensitiveLock
+    var type by rememberSaveable(
+        transaction,
+        saver = draftStateSaver<ExpenseType>(
+            persist = persistDraft,
+            save = { it.name },
+            restore = { saved -> ExpenseType.entries.firstOrNull { it.name == saved } ?: ExpenseType.EXPENSE },
+        ),
+    ) { mutableStateOf(transaction?.type ?: ExpenseType.EXPENSE) }
     val configuration = LocalConfiguration.current
     val locale = remember(configuration) {
         runCatching { configuration.locales[0] }.getOrElse { Locale.ENGLISH }
     }
     val decimalSymbols = remember(locale) { DecimalFormatSymbols(locale) }
-    var amountRaw by remember(transaction, currency) {
+    var amountRaw by rememberSaveable(
+        transaction,
+        currency,
+        saver = draftStateSaver<String>(persist = persistDraft, save = { it }, restore = { it as? String ?: "" }),
+    ) {
         mutableStateOf(formatRawAmount(transaction?.amount, currency))
     }
     val amountVisualTransformation = remember(currency, decimalSymbols) {
@@ -84,25 +111,40 @@ fun AddTransactionScreen(
             decimalSeparator = decimalSymbols.decimalSeparator
         )
     }
-    var selectedCategory by remember(transaction, categories) {
-        mutableStateOf(
-            categories.firstOrNull { it.id == transaction?.categoryId }
-        )
+    var selectedCategoryId by rememberSaveable(
+        transaction,
+        saver = draftStateSaver<Long?>(
+            persist = persistDraft,
+            save = { it ?: NO_CATEGORY_ID },
+            restore = { saved -> (saved as? Long)?.takeIf { it != NO_CATEGORY_ID } },
+        ),
+    ) { mutableStateOf(transaction?.categoryId) }
+    val selectedCategory = remember(categories, selectedCategoryId) {
+        categories.firstOrNull { it.id == selectedCategoryId }
     }
-    var note by remember(transaction) { mutableStateOf(transaction?.note ?: "") }
-    var date by remember(transaction) { mutableStateOf(transaction?.date ?: LocalDate.now()) }
-    val sensitiveLock by appSettingsViewModel.sensitiveSectionsLockEnabled.collectAsStateWithLifecycle()
+    var note by rememberSaveable(
+        transaction,
+        saver = draftStateSaver<String>(persist = persistDraft, save = { it }, restore = { it as? String ?: "" }),
+    ) { mutableStateOf(transaction?.note ?: "") }
+    var date by rememberSaveable(
+        transaction,
+        saver = draftStateSaver<LocalDate>(
+            persist = persistDraft,
+            save = { it.toString() },
+            restore = { saved -> runCatching { LocalDate.parse(saved as String) }.getOrElse { LocalDate.now() } },
+        ),
+    ) { mutableStateOf(transaction?.date ?: LocalDate.now()) }
     val protectedDraft = if (sensitiveLock) com.bookverse.contacts.ui.auth.encryptedDraft("expense-draft-${transaction?.id}", appSettingsViewModel) else null
     com.bookverse.contacts.ui.auth.BindProtectedDraft(
         draft = protectedDraft,
         snackbar = snackbar,
-        snapshot = { mapOf("type" to type.name, "amount" to amountRaw, "note" to note, "date" to date.toString(), "category" to selectedCategory?.id.toString()) },
+        snapshot = { mapOf("type" to type.name, "amount" to amountRaw, "note" to note, "date" to date.toString(), "category" to selectedCategoryId.toString()) },
         restore = { fields ->
             type = ExpenseType.entries.firstOrNull { it.name == fields["type"] } ?: type
             amountRaw = fields["amount"].orEmpty()
             note = fields["note"].orEmpty()
             date = runCatching { LocalDate.parse(fields["date"]) }.getOrDefault(date)
-            selectedCategory = categories.firstOrNull { it.id == fields["category"]?.toLongOrNull() }
+            selectedCategoryId = fields["category"]?.toLongOrNull()
         },
     )
     var showCategoryDialog by remember { mutableStateOf(false) }
@@ -112,8 +154,9 @@ fun AddTransactionScreen(
         categories.filter { it.type == type }
     }
     LaunchedEffect(type, categories) {
-        if (selectedCategory == null || selectedCategory?.type != type) {
-            selectedCategory = filteredCategories.firstOrNull()
+        if (categories.isEmpty()) return@LaunchedEffect
+        if (selectedCategory == null || selectedCategory.type != type) {
+            selectedCategoryId = filteredCategories.firstOrNull()?.id
         }
     }
     val amountValue = remember(amountRaw, currency) { parseAmountInput(amountRaw, currency) }
@@ -325,7 +368,7 @@ fun AddTransactionScreen(
             title = stringResource(R.string.expense_category_picker_title),
             options = filteredCategories,
             selectedOption = selectedCategory,
-            onSelected = { selectedCategory = it },
+            onSelected = { selectedCategoryId = it.id },
             optionKey = { category -> category.id },
             optionLabel = { it.localizedName() },
         )

@@ -7,6 +7,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- Only Fun Phone's own missed-call notification can trigger "Call back"; other apps can no longer
+  make the app dial through launch extras, and call-screen extras need a live call.
+- Autofill keeps the website for browsers outside the trusted list and always shows the picker
+  there and on non-HTTPS pages, so a login saved for one site is never filled into another. An
+  app that is not a trusted browser gets no suggested logins for the website it reports, and a
+  native login next to web content always goes through the picker.
+- The app lock also covers the contact detail opened from the favorites widget and birthday
+  notifications, stays locked when authentication is temporarily unavailable, and hides the recents
+  preview. Importing settings can no longer switch a lock off.
+- Reminders of locked notes show generic text in notifications.
+- Shared files live in a dedicated cache folder that is purged, and the web preview loads only
+  after tapping "Load preview" and clears its cookies and storage afterwards.
+
+### Fixed
+- The vault no longer becomes unusable after moving to a new phone: unreadable entries are listed
+  in a banner and can be removed, one damaged entry no longer blocks the rest, and failed saves
+  show a message instead of closing the app.
+- A duplicate expense category name is rejected instead of replacing the existing category.
+- Incoming calls ring without waiting for a full contacts scan, and the ongoing-call notification
+  stays while another call is still active.
+- Contact photos and call backgrounds are no longer deleted while reading contacts.
+- Deleting an audio clip asks for confirmation and keeps the saved file until the note is saved.
+- Note reminders missed while the phone was off are delivered after boot, still fire without the
+  exact-alarm permission, and no longer collide between notes.
+- Contact, reminder, expense, voice and history inputs survive rotation, and Back asks before
+  discarding a contact or reminder being edited.
+- Breakout, Snake and Fun Bird pause when the app goes to the background; Hangman, Tic-Tac-Toe and
+  2048 keep the match on rotation.
+
+### Changed
+- Dial pad keys and color swatches are usable with TalkBack, Switch Access and keyboards.
+- Dates and times in notes and call history follow the device language and 12/24-hour setting.
+- Contact avatars load as thumbnails off the main thread, and scanning a QR code from a large
+  gallery image no longer freezes the screen.
+
 ## [3.22.1] - 2026-12-09
 
 ### Changed

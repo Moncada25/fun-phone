@@ -11,7 +11,10 @@ import androidx.work.WorkerParameters
 import com.bookverse.contacts.data.repository.ContactCacheRepository
 import com.bookverse.contacts.data.repository.ContactRepository
 import com.bookverse.contacts.data.repository.ProfileRepository
+import com.bookverse.contacts.diagnostics.DiagnosticEvent
+import com.bookverse.contacts.diagnostics.DiagnosticLog
 import com.bookverse.contacts.utils.PermissionUtils
+import kotlinx.coroutines.CancellationException
 import java.util.concurrent.TimeUnit
 
 class ContactSyncWorker(
@@ -28,14 +31,27 @@ class ContactSyncWorker(
             return Result.failure()
         }
 
-        return runCatching {
+        return try {
             val contacts = contactRepository.getContacts()
             val profile = profileRepository.getProfileContact()
             contactCacheRepository.replaceCachedContacts(contacts, profile)
-        }.fold(
-            onSuccess = { Result.success() },
-            onFailure = { Result.retry() }
-        )
+            reconcileStoredMedia()
+            Result.success()
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (_: Exception) {
+            Result.retry()
+        }
+    }
+
+    private suspend fun reconcileStoredMedia() {
+        try {
+            contactRepository.reconcileStoredMedia()
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (_: Exception) {
+            DiagnosticLog.warning(DiagnosticEvent.CONTACT_REFRESH_FAILED)
+        }
     }
 
     companion object {

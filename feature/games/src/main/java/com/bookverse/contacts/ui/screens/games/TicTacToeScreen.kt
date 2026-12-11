@@ -73,6 +73,8 @@ import androidx.compose.ui.semantics.Role
 import com.bookverse.contacts.ui.components.GameBoard
 import com.bookverse.contacts.ui.components.GameSurfaceDefaults
 
+private const val TIC_TAC_TOE_SIZE = 3
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TicTacToeScreen(
@@ -82,28 +84,34 @@ fun TicTacToeScreen(
     val playerX = "X"
     val playerY = "O"
     val gameSession = rememberGameSessionRecorder(GameId.TIC_TAC_TOE, gameStatsRepository)
-    var board by remember { mutableStateOf(List(3) { MutableList(3) { "" } }) }
-    var currentPlayer by remember { mutableStateOf(playerX) }
-    var piecesOnBoard by remember { mutableStateOf(mapOf(playerX to 0, playerY to 0)) }
-    var selectedCell by remember { mutableStateOf<Pair<Int, Int>?>(null) }
-    var winner by remember { mutableStateOf<String?>(null) }
-    var winningLine by remember { mutableStateOf<List<Pair<Int, Int>>?>(null) }
-    var showSetupDialog by remember { mutableStateOf(true) }
+    var board by rememberSaveable(stateSaver = textBoardSaver(TIC_TAC_TOE_SIZE)) {
+        mutableStateOf(List(TIC_TAC_TOE_SIZE) { MutableList(TIC_TAC_TOE_SIZE) { "" } })
+    }
+    var currentPlayer by rememberSaveable { mutableStateOf(playerX) }
+    var piecesOnBoard by rememberSaveable(stateSaver = pieceCountSaver(playerX, playerY)) {
+        mutableStateOf(mapOf(playerX to 0, playerY to 0))
+    }
+    var selectedCell by rememberSaveable(stateSaver = CellSaver) { mutableStateOf<Pair<Int, Int>?>(null) }
+    var winner by rememberSaveable { mutableStateOf<String?>(null) }
+    var winningLine by rememberSaveable(stateSaver = CellListSaver) {
+        mutableStateOf<List<Pair<Int, Int>>?>(null)
+    }
+    var showSetupDialog by rememberSaveable { mutableStateOf(true) }
     var setupSelectedIndex by rememberSaveable { mutableIntStateOf(0) }
 
     val anyDialogVisible = showSetupDialog
     val blurRadius = retroGameDialogBlur(anyDialogVisible)
 
-    var isCpuMode by remember { mutableStateOf(false) }
-    var isCpuTurn by remember { mutableStateOf(false) }
-    var cpuStartsNext by remember { mutableStateOf(false) }
+    var isCpuMode by rememberSaveable { mutableStateOf(false) }
+    var isCpuTurn by rememberSaveable { mutableStateOf(false) }
+    var cpuStartsNext by rememberSaveable { mutableStateOf(false) }
     var isCpuThinking by remember { mutableStateOf(false) }
-    var playerStartsNext by remember { mutableStateOf(true) }
+    var playerStartsNext by rememberSaveable { mutableStateOf(true) }
 
-    var scoreX by remember { mutableIntStateOf(0) }
-    var scoreO by remember { mutableIntStateOf(0) }
-    var showRoundWonMessage by remember { mutableStateOf(false) }
-    var roundWinner by remember { mutableStateOf<String?>(null) }
+    var scoreX by rememberSaveable { mutableIntStateOf(0) }
+    var scoreO by rememberSaveable { mutableIntStateOf(0) }
+    var showRoundWonMessage by rememberSaveable { mutableStateOf(false) }
+    var roundWinner by rememberSaveable { mutableStateOf<String?>(null) }
     val accentColor = MaterialTheme.colorScheme.primary
     val backgroundColor = MaterialTheme.colorScheme.background
 

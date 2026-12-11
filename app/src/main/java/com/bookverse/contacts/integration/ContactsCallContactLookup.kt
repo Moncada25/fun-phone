@@ -38,7 +38,7 @@ class ContactsCallContactLookup(
         )
     }
 
-    override suspend fun loadPhoto(uri: Uri): Bitmap? = contactsViewModel.loadContactPhoto(uri)
+    override suspend fun loadPhoto(uri: Uri): Bitmap? = contactsViewModel.loadContactPhotoFullSize(uri)
 
     private companion object {
         const val CONTACT_LOAD_TIMEOUT_MILLIS = 3_000L

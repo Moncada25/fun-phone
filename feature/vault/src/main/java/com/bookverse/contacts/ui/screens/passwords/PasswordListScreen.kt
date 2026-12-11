@@ -1,6 +1,8 @@
 package com.bookverse.contacts.ui.screens.passwords
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -75,6 +77,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -84,6 +87,7 @@ import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.data.password.PASSWORD_FOLDER_FILTER_ALL
 import com.bookverse.contacts.data.password.PasswordCredential
 import com.bookverse.contacts.data.password.PasswordFolder
+import com.bookverse.contacts.data.password.VaultHealth
 import com.bookverse.contacts.domain.passwords.CredentialMatchPolicy
 import com.bookverse.contacts.domain.passwords.Totp
 import com.bookverse.contacts.feature.vault.R
@@ -143,6 +147,7 @@ fun PasswordListScreen(
 ) {
     val credentials by passwordsViewModel.credentials.collectAsStateWithLifecycle()
     val loadFailed by passwordsViewModel.loadFailed.collectAsStateWithLifecycle()
+    val vaultHealth by passwordsViewModel.vaultHealth.collectAsStateWithLifecycle()
     val folders by passwordsViewModel.folders.collectAsStateWithLifecycle()
     val reusedIds by passwordsViewModel.reusedPasswordIds.collectAsStateWithLifecycle()
     val accentColor = MaterialTheme.colorScheme.primary
@@ -175,20 +180,29 @@ fun PasswordListScreen(
     var showAutofillInfo by remember { mutableStateOf(false) }
     val passwordCreatedSuccess = stringResource(R.string.password_created_success)
     val passwordUpdatedSuccess = stringResource(R.string.password_updated_success)
+    val vaultWriteFailed = stringResource(R.string.vault_write_failed)
+    val unreadableRemoved = stringResource(R.string.vault_unreadable_removed)
+    var showRemoveUnreadable by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(searchActive) { if (searchActive) focusRequester.requestFocus() }
 
     LaunchedEffect(op) {
-        if (op != null) {
-            val snackMsg = if (op == PasswordOp.CREATED) passwordCreatedSuccess else passwordUpdatedSuccess
-            snackHost.show(snackMsg, SnackbarType.Success)
-            passwordsViewModel.clearOperation()
+        when (op) {
+            PasswordOp.CREATED -> snackHost.show(passwordCreatedSuccess, SnackbarType.Success)
+            PasswordOp.UPDATED -> snackHost.show(passwordUpdatedSuccess, SnackbarType.Success)
+            PasswordOp.UNREADABLE_REMOVED -> snackHost.show(unreadableRemoved, SnackbarType.Success)
+            PasswordOp.FAILED -> snackHost.show(vaultWriteFailed, SnackbarType.Error)
+            null -> Unit
         }
+        if (op != null) passwordsViewModel.clearOperation()
     }
 
     UiMessageEffect(backupActions.messages, snackHost)
 
     val scope = rememberCoroutineScope()
+    val shareCredentialLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { PasswordJsonUtils.onShareFinished(context) }
     val floatingOptionsState = rememberFloatingOptionsState()
     val orderedFolders = remember(folders, folderOrder) {
         if (folderOrder.isEmpty()) folders else folders.sortedBy { folder ->
@@ -316,6 +330,13 @@ fun PasswordListScreen(
                         text = stringResource(CoreUiR.string.social_preview_retry),
                         onClick = passwordsViewModel::unlock,
                         variant = AppButtonVariant.Text,
+                    )
+                }
+                if (!loadFailed && vaultHealth.needsAttention) {
+                    VaultUnreadableBanner(
+                        health = vaultHealth,
+                        onRemove = { showRemoveUnreadable = true },
+                        onRetry = passwordsViewModel::retryLoad,
                     )
                 }
                 if (folders.isNotEmpty()) {
@@ -446,7 +467,7 @@ fun PasswordListScreen(
                                     },
                                     onShare = {
                                         scope.launch {
-                                            if (!PasswordJsonUtils.sharePasswordCredential(context, cred)) {
+                                            if (!PasswordJsonUtils.sharePasswordCredential(context, cred, shareCredentialLauncher)) {
                                                 snackHost.show(shareErrorStr, SnackbarType.Error)
                                             }
                                         }
@@ -537,6 +558,25 @@ fun PasswordListScreen(
         )
     }
 
+    if (showRemoveUnreadable && vaultHealth.needsAttention) {
+        ConfirmDialog(
+            onDismiss = { showRemoveUnreadable = false },
+            onConfirm = {
+                showRemoveUnreadable = false
+                passwordsViewModel.removeUnreadableEntries()
+            },
+            title = stringResource(R.string.vault_unreadable_remove_title),
+            message = stringResource(
+                if (vaultHealth.keyUnavailable) {
+                    R.string.vault_key_reset_message
+                } else {
+                    R.string.vault_unreadable_remove_message
+                },
+            ),
+            confirmButtonLabel = stringResource(R.string.vault_unreadable_remove_action),
+        )
+    }
+
     if (showOptionsDialog) {
         OptionsDialog(
             title = stringResource(CoreUiR.string.more_options),
@@ -622,6 +662,62 @@ fun PasswordListScreen(
 private data class PasswordFolderOption(val id: Long?, val label: String)
 
 private fun PasswordFolder.toUiModel() = FolderUiModel(id, name, description, colorHex, createdAt)
+
+@Composable
+private fun VaultUnreadableBanner(
+    health: VaultHealth,
+    onRemove: () -> Unit,
+    onRetry: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .clip(MaterialTheme.shapes.large)
+            .background(MaterialTheme.colorScheme.errorContainer)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = if (health.keyUnavailable) {
+                stringResource(R.string.vault_key_unavailable_message)
+            } else {
+                pluralStringResource(
+                    R.plurals.vault_unreadable_entries,
+                    health.unreadableCount,
+                    health.unreadableCount,
+                )
+            },
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onErrorContainer,
+        )
+        Text(
+            text = stringResource(
+                if (health.keyUnavailable) {
+                    R.string.vault_key_unavailable_restore_hint
+                } else {
+                    R.string.vault_unreadable_restore_hint
+                },
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onErrorContainer,
+        )
+        AppButton(
+            text = stringResource(R.string.vault_unreadable_remove_action),
+            onClick = onRemove,
+            modifier = Modifier.fillMaxWidth(),
+            variant = AppButtonVariant.Danger,
+        )
+        if (health.keyUnavailable) {
+            AppButton(
+                text = stringResource(CoreUiR.string.social_preview_retry),
+                onClick = onRetry,
+                modifier = Modifier.fillMaxWidth(),
+                variant = AppButtonVariant.Secondary,
+            )
+        }
+    }
+}
 
 @Composable
 private fun PasswordGlobalEmptyState() {

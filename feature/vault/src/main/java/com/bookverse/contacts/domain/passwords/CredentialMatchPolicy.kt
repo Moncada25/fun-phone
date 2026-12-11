@@ -7,6 +7,8 @@ import java.util.Locale
 data class CredentialTarget(
     val packageName: String,
     val webDomain: String?,
+    val domainVerified: Boolean = true,
+    val confirmationRequired: Boolean = false,
 )
 
 object CredentialMatchPolicy {
@@ -15,7 +17,9 @@ object CredentialMatchPolicy {
     fun appUrl(packageName: String): String = APP_SCHEME + packageName
 
     fun targetUrl(target: CredentialTarget): String =
-        hostOf(target.webDomain)?.let { "https://$it" } ?: appUrl(target.packageName)
+        hostOf(target.webDomain)?.let { "https://$it" }
+            ?: target.webDomain?.trim()?.takeIf { it.isNotEmpty() }?.let { "https://$it" }
+            ?: appUrl(target.packageName)
 
     fun hostOf(url: String?): String? {
         val value = url?.trim().orEmpty()
@@ -47,8 +51,45 @@ object CredentialMatchPolicy {
         return requestHost == storedHost || requestHost.endsWith(".$storedHost")
     }
 
+    fun resolveTarget(
+        packageName: String,
+        fieldDomain: String?,
+        fieldScheme: String?,
+        structureDomain: String?,
+        trustedBrowser: Boolean,
+    ): CredentialTarget {
+        val domain = fieldDomain?.trim()?.takeIf { it.isNotEmpty() }
+        if (domain == null) {
+            val hostsWebContent = !structureDomain.isNullOrBlank()
+            return CredentialTarget(
+                packageName = packageName,
+                webDomain = null,
+                confirmationRequired = !trustedBrowser && hostsWebContent,
+            )
+        }
+        val scheme = fieldScheme?.trim()?.lowercase(Locale.ROOT)?.takeIf { it.isNotEmpty() }
+        return CredentialTarget(
+            packageName = packageName,
+            webDomain = domain,
+            domainVerified = trustedBrowser,
+            confirmationRequired = !trustedBrowser || (scheme != null && scheme != "https"),
+        )
+    }
+
+    fun allowsSilentFill(storedUrl: String?, target: CredentialTarget): Boolean =
+        !target.confirmationRequired &&
+            (target.webDomain == null || target.domainVerified) &&
+            matchesExactly(storedUrl, target)
+
+    fun hasUnverifiedDomain(target: CredentialTarget): Boolean =
+        target.webDomain != null && !target.domainVerified
+
+    fun displayTarget(target: CredentialTarget): String =
+        hostOf(target.webDomain)?.takeUnless { hasUnverifiedDomain(target) } ?: target.packageName
+
     fun matches(storedUrl: String?, target: CredentialTarget): Boolean =
-        matchesExactly(storedUrl, target) || matchesKnownService(storedUrl, target)
+        !hasUnverifiedDomain(target) &&
+            (matchesExactly(storedUrl, target) || matchesKnownService(storedUrl, target))
 
     private fun matchesKnownService(storedUrl: String?, target: CredentialTarget): Boolean {
         val service = KnownServices.forHost(hostOf(storedUrl)) ?: return false

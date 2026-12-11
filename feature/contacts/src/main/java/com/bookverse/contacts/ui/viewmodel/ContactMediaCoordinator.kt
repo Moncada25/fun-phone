@@ -13,6 +13,8 @@ import com.bookverse.contacts.data.repository.IncomingCallBackgroundUpdateResult
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
 import com.bookverse.contacts.feature.contacts.R
+import com.bookverse.contacts.utils.ContactPhotoSizingPolicy
+import com.bookverse.contacts.utils.ContactUtils
 import com.bookverse.contacts.utils.PreparedContactPhoto
 import contacts.core.Contacts
 import contacts.core.entities.ExistingContactEntity
@@ -27,19 +29,36 @@ internal class ContactMediaCoordinator(
     private val scope: CoroutineScope,
     private val onBackgroundWarning: (Int) -> Unit,
 ) {
-    private val photoCache = LruCache<String, Bitmap>(50)
+    private val photoCache = object : LruCache<String, Bitmap>(
+        ContactPhotoSizingPolicy.thumbnailCacheBytes(Runtime.getRuntime().maxMemory()),
+    ) {
+        override fun sizeOf(key: String, value: Bitmap): Int = value.allocationByteCount
+    }
     private val contactPhotoWriter = ContactPhotoWriter(application)
 
     fun uriToBitmap(uri: Uri): Bitmap? =
-        com.bookverse.contacts.utils.ContactUtils.uriToBitmap(uri, application)
+        ContactUtils.uriToBitmap(uri, application)
 
     suspend fun loadContactPhoto(uri: Uri): Bitmap? = withContext(Dispatchers.IO) {
         val key = uri.toString()
         photoCache.get(key)?.let { return@withContext it }
-        val bitmap = uriToBitmap(uri)
+        val bitmap = ContactUtils.uriToThumbnail(uri, application)
         DiagnosticLog.debug(DiagnosticEvent.CONTACT_PHOTO_LOAD_COMPLETED)
         if (bitmap != null) photoCache.put(key, bitmap)
         bitmap
+    }
+
+    suspend fun loadContactPhotoTile(uri: Uri): Bitmap? = withContext(Dispatchers.IO) {
+        val key = "tile:$uri"
+        photoCache.get(key)?.let { return@withContext it }
+        val bitmap = ContactUtils.uriToTile(uri, application)
+        DiagnosticLog.debug(DiagnosticEvent.CONTACT_PHOTO_LOAD_COMPLETED)
+        if (bitmap != null) photoCache.put(key, bitmap)
+        bitmap
+    }
+
+    suspend fun loadContactPhotoFullSize(uri: Uri): Bitmap? = withContext(Dispatchers.IO) {
+        uriToBitmap(uri)
     }
 
     suspend fun getIncomingCallBackgroundUri(contactId: String): Uri? =

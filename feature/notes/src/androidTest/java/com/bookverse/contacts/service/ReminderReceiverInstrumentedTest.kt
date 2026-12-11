@@ -53,7 +53,10 @@ class ReminderReceiverInstrumentedTest {
     @After
     fun tearDown() {
         runBlocking {
-            notificationManager.cancel(NotificationService.NOTIFICATION_ID_PREFIX + noteId.toInt())
+            notificationManager.cancel(
+                reminderNotificationTag(REMINDER_KIND_ALARM),
+                reminderNotificationId(noteId),
+            )
             val noteDao = AppDatabase.getInstance(context).noteDao()
             noteDao.getNoteById(noteId)?.let { noteDao.deleteNote(it) }
         }

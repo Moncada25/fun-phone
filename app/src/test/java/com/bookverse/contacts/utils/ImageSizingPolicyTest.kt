@@ -45,6 +45,36 @@ class ImageSizingPolicyTest {
     }
 
     @Test
+    fun thumbnailTargetKeepsListAvatarsSmall() {
+        val target = ContactPhotoSizingPolicy.thumbnailTarget()
+        val fitted = ImageSizingPolicy.fit(sourceWidth = 2_048, sourceHeight = 1_024, target = target)
+
+        assertEquals(256, target.maxLongEdge)
+        assertEquals(256L * 256L, target.maxPixels)
+        assertEquals(256, fitted.width)
+        assertEquals(128, fitted.height)
+    }
+
+    @Test
+    fun tileTargetKeepsFavoriteTilesSharpWithoutFullSizeDecode() {
+        val target = ContactPhotoSizingPolicy.tileTarget()
+        val fitted = ImageSizingPolicy.fit(sourceWidth = 2_048, sourceHeight = 2_048, target = target)
+
+        assertEquals(768, target.maxLongEdge)
+        assertEquals(768, fitted.width)
+        assertEquals(768, fitted.height)
+    }
+
+    @Test
+    fun thumbnailCacheUsesASixteenthOfTheHeapWithinBounds() {
+        val megabyte = 1024L * 1024L
+
+        assertEquals((16L * megabyte).toInt(), ContactPhotoSizingPolicy.thumbnailCacheBytes(256L * megabyte))
+        assertEquals((4L * megabyte).toInt(), ContactPhotoSizingPolicy.thumbnailCacheBytes(32L * megabyte))
+        assertEquals((48L * megabyte).toInt(), ContactPhotoSizingPolicy.thumbnailCacheBytes(4_096L * megabyte))
+    }
+
+    @Test
     fun localContactTargetUsesSelectedHighQualityProfile() {
         val target = ContactPhotoSizingPolicy.localTarget()
 

@@ -34,4 +34,8 @@
     <string name="collapse_keypad">Collapse keypad</string>
     <string name="expand_keypad">Expand keypad</string>
     <string name="history_open_contact">Open contact</string>
+    <string name="keypad_key_star">Star</string>
+    <string name="keypad_key_pound">Pound</string>
+    <string name="keypad_action_call_voicemail">Call voicemail</string>
+    <string name="keypad_action_speed_dial">Speed dial %1$d</string>
 </resources>

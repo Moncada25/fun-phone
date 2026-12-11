@@ -3,6 +3,7 @@ package com.bookverse.contacts.service
 import android.annotation.SuppressLint
 import android.app.KeyguardManager
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.telecom.Call
 import android.telecom.CallAudioState
@@ -11,7 +12,6 @@ import android.telecom.DisconnectCause
 import android.telecom.InCallService
 import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
-import android.telephony.PhoneNumberUtils
 import androidx.annotation.RequiresApi
 import androidx.core.os.BundleCompat
 import com.bookverse.contacts.core.ui.R
@@ -19,6 +19,7 @@ import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.model.ContactPhone
 import com.bookverse.contacts.data.model.RecentOperation
 import com.bookverse.contacts.data.model.RecentType
+import com.bookverse.contacts.data.repository.BlockedNumberLookup
 import com.bookverse.contacts.data.repository.ContactRepository
 import com.bookverse.contacts.data.repository.RecentOperationsRepository
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
@@ -37,12 +38,14 @@ import contacts.core.entities.PhoneEntity
 import android.graphics.Bitmap
 import com.bookverse.contacts.utils.ContactUtils
 import java.io.ByteArrayOutputStream
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.core.graphics.scale
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 
@@ -147,7 +150,7 @@ class FunPhoneInCallService : InCallService() {
                             DiagnosticLog.error(DiagnosticEvent.CALL_MISSED_NOTIFICATION_FAILED)
                         }
                     }
-                    CallNotificationManager.stopOngoing(this@FunPhoneInCallService)
+                    updateOngoingNotificationAfterCallEnded(this@FunPhoneInCallService, id)
                     endRinging(id)
                     incomingCallIds.remove(id)
                     answeredFromNotification.remove(id)
@@ -209,7 +212,7 @@ class FunPhoneInCallService : InCallService() {
             incomingCallIds.remove(id)
             handledIncomingCallIds.remove(id)
             endRinging(id)
-            CallNotificationManager.stopOngoing(this@FunPhoneInCallService)
+            updateOngoingNotificationAfterCallEnded(this@FunPhoneInCallService, id)
         }
     }
 
@@ -279,7 +282,7 @@ class FunPhoneInCallService : InCallService() {
         answeredFromNotification.remove(id)
         handledIncomingCallIds.remove(id)
         endRinging(id)
-        CallNotificationManager.stopOngoing(this)
+        updateOngoingNotificationAfterCallEnded(this, id)
     }
 
     @Deprecated("Use onCallAudioStateChanged with explicit handling")
@@ -393,95 +396,118 @@ class FunPhoneInCallService : InCallService() {
     @RequiresApi(Build.VERSION_CODES.R)
     private fun handleIncomingCall(call: Call, id: String, number: String) {
         serviceScope.launch {
-            val repository = ContactRepository(this@FunPhoneInCallService)
-            val blockedInfo = withContext(Dispatchers.IO) {
-                val contacts = repository.getContacts()
-                val infos = repository.getBlockedNumberInfos(contacts)
-                val normalizedIncoming = PhoneNumberUtils.normalizeNumber(number)
-                infos.firstOrNull { info ->
-                    val infoNormalized =
-                        info.normalizedNumber ?: PhoneNumberUtils.normalizeNumber(info.displayNumber)
-                    when {
-                        normalizedIncoming != null && infoNormalized != null -> infoNormalized == normalizedIncoming
-                        normalizedIncoming == null && infoNormalized == null -> info.displayNumber == number
-                        normalizedIncoming == null -> info.displayNumber == number
-                        else -> false
-                    }
+            val blocked = try {
+                isBlockedWithinDeadline(serviceScope, BLOCKED_LOOKUP_TIMEOUT_MILLIS) {
+                    BlockedNumberLookup.isBlocked(applicationContext, number)
                 }
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (_: Exception) {
+                false
             }
             DiagnosticLog.debug(DiagnosticEvent.CALL_BLOCKED_LOOKUP_COMPLETED)
 
-            if (blockedInfo != null) {
-                DiagnosticLog.debug(DiagnosticEvent.CALL_BLOCKED_REJECTED)
-                withContext(Dispatchers.Main) {
-                    try {
-                        call.reject(Call.REJECT_REASON_DECLINED)
-                    } catch (_: Throwable) {
-                        call.disconnect()
-                    }
-                }
-
-                withContext(Dispatchers.IO) {
-                    val contactForLog = blockedInfo.contact ?: createPlaceholderContact(number)
-                    val recentsRepository = RecentOperationsRepository(this@FunPhoneInCallService)
-                    recentsRepository.addRecentOperation(
-                        RecentOperation(
-                            contact = contactForLog,
-                            date = System.currentTimeMillis(),
-                            type = RecentType.CALL_BLOCKED,
-                            target = number
-                        )
-                    )
-                }
-
-                withContext(Dispatchers.Main) {
-                    CallNotificationManager.stopOngoing(this@FunPhoneInCallService)
-                    endRinging(id)
-                }
+            if (blocked) {
+                rejectBlockedCall(call, id, number)
                 return@launch
             }
 
-            val immersiveIncomingCallsEnabled = AppSettingsViewModel.isImmersiveIncomingCallsEnabled(
-                applicationContext
-            )
-            val volumeKeyActionEnabled = AppSettingsViewModel.isIncomingCallVolumeKeyActionEnabled(
-                applicationContext
-            )
+            val immersiveIncomingCallsEnabled = readIncomingCallSetting {
+                AppSettingsViewModel.isImmersiveIncomingCallsEnabled(applicationContext)
+            }
+            val volumeKeyActionEnabled = readIncomingCallSetting {
+                AppSettingsViewModel.isIncomingCallVolumeKeyActionEnabled(applicationContext)
+            }
             withContext(Dispatchers.Main) {
                 presentIncomingCall(id, number, immersiveIncomingCallsEnabled, volumeKeyActionEnabled)
             }
 
-            val displayContact = withContext(Dispatchers.IO) {
-                val contacts = repository.getContacts()
-                repository.findContactByPhoneNumber(contacts, number)
+            enrichIncomingCall(call, id, number)
+        }
+    }
+
+    private suspend fun readIncomingCallSetting(read: suspend () -> Boolean): Boolean = try {
+        withTimeoutOrNull(INCOMING_SETTING_TIMEOUT_MILLIS) { read() } ?: false
+    } catch (cancellation: CancellationException) {
+        throw cancellation
+    } catch (_: Exception) {
+        false
+    }
+
+    @RequiresApi(Build.VERSION_CODES.R)
+    private suspend fun rejectBlockedCall(call: Call, id: String, number: String) {
+        DiagnosticLog.debug(DiagnosticEvent.CALL_BLOCKED_REJECTED)
+        withContext(Dispatchers.Main) {
+            try {
+                call.reject(Call.REJECT_REASON_DECLINED)
+            } catch (_: Throwable) {
+                call.disconnect()
             }
-            val preloadedAvatarBytes = withContext(Dispatchers.IO) {
-                displayContact?.photoUri?.let { uri ->
-                    runCatching {
-                        val bmp = ContactUtils.uriToBitmap(uri, this@FunPhoneInCallService)
-                            ?: return@let null
-                        val targetSize = 196
-                        val scaled = if (bmp.width > targetSize || bmp.height > targetSize) {
-                            bmp.scale(targetSize, targetSize)
-                        } else bmp
-                        ByteArrayOutputStream().use { stream ->
-                            scaled.compress(Bitmap.CompressFormat.PNG, 90, stream)
-                            stream.toByteArray()
-                        }
-                    }.getOrNull()
-                }
+        }
+
+        try {
+            val contactForLog = ContactRepository(applicationContext).findContactByPhoneNumber(number)
+                ?: createPlaceholderContact(number)
+            RecentOperationsRepository(applicationContext).addRecentOperation(
+                RecentOperation(
+                    contact = contactForLog,
+                    date = System.currentTimeMillis(),
+                    type = RecentType.CALL_BLOCKED,
+                    target = number,
+                ),
+            )
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (_: Exception) {
+            DiagnosticLog.warning(DiagnosticEvent.CALL_BLOCKED_LOG_FAILED)
+        }
+
+        withContext(Dispatchers.Main) {
+            updateOngoingNotificationAfterCallEnded(this@FunPhoneInCallService, id)
+            endRinging(id)
+        }
+    }
+
+    private suspend fun enrichIncomingCall(call: Call, id: String, number: String) {
+        try {
+            val displayContact = ContactRepository(applicationContext).findContactByPhoneNumber(number)
+            if (displayContact == null) {
+                DiagnosticLog.debug(DiagnosticEvent.CALL_CONTACT_LOOKUP_COMPLETED)
+                return
             }
+            val preloadedAvatarBytes = displayContact.photoUri?.let(::encodeCallAvatar)
             withContext(Dispatchers.Main) {
                 val existingCall = DefaultCallRepository.calls.value.firstOrNull { it.id == id }
                     ?: return@withContext
                 val enrichedCall = existingCall.copy(
-                    displayName = displayContact?.name ?: existingCall.displayName,
-                    photoUri = displayContact?.photoUri?.toString() ?: existingCall.photoUri,
+                    displayName = displayContact.name,
+                    photoUri = displayContact.photoUri?.toString() ?: existingCall.photoUri,
                     avatarBytes = preloadedAvatarBytes ?: existingCall.avatarBytes,
                 )
                 DefaultCallRepository.upsert(id, enrichedCall, call)
             }
             DiagnosticLog.debug(DiagnosticEvent.CALL_CONTACT_LOOKUP_COMPLETED)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (_: Exception) {
+            DiagnosticLog.warning(DiagnosticEvent.CALL_CONTACT_LOOKUP_FAILED)
+        }
+    }
+
+    private fun encodeCallAvatar(uri: Uri): ByteArray? {
+        return try {
+            val bitmap = ContactUtils.uriToThumbnail(uri, applicationContext) ?: return null
+            val scaled = if (bitmap.width > CALL_AVATAR_SIZE || bitmap.height > CALL_AVATAR_SIZE) {
+                bitmap.scale(CALL_AVATAR_SIZE, CALL_AVATAR_SIZE)
+            } else {
+                bitmap
+            }
+            ByteArrayOutputStream().use { stream ->
+                scaled.compress(Bitmap.CompressFormat.PNG, 90, stream)
+                stream.toByteArray()
+            }
+        } catch (_: Exception) {
+            null
         }
     }
 
@@ -559,6 +585,12 @@ class FunPhoneInCallService : InCallService() {
     fun markCallAnsweredFromNotification(callId: String) {
         answeredFromNotification.add(callId)
         DiagnosticLog.debug(DiagnosticEvent.CALL_ANSWERED_FROM_NOTIFICATION)
+    }
+
+    private companion object {
+        const val BLOCKED_LOOKUP_TIMEOUT_MILLIS = 1_000L
+        const val INCOMING_SETTING_TIMEOUT_MILLIS = 1_000L
+        const val CALL_AVATAR_SIZE = 196
     }
 }
 

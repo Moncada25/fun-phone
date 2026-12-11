@@ -178,9 +178,9 @@ class ReminderDeliveryActionTest {
     }
 
     @Test
-    fun shouldReportExactAlarmUnavailableWhenPermissionIsDenied() {
+    fun shouldFallBackToInexactAlarmWhenPermissionIsDenied() {
         assertEquals(
-            AlarmSchedulingMode.UNAVAILABLE,
+            AlarmSchedulingMode.INEXACT,
             resolveAlarmSchedulingMode(
                 requiresExactAlarmPermission = true,
                 canScheduleExactAlarms = false,

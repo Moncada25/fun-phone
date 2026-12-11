@@ -78,4 +78,13 @@ class ReminderBootDecisionTest {
             )
         )
     }
+
+    @Test
+    fun shouldCatchUpMissedRemindersOnlyAfterBootOrUpdate() {
+        assertTrue(shouldCatchUpMissedReminders("android.intent.action.BOOT_COMPLETED"))
+        assertTrue(shouldCatchUpMissedReminders("android.intent.action.MY_PACKAGE_REPLACED"))
+        assertFalse(shouldCatchUpMissedReminders("android.intent.action.TIME_SET"))
+        assertFalse(shouldCatchUpMissedReminders("android.intent.action.TIMEZONE_CHANGED"))
+        assertFalse(shouldCatchUpMissedReminders(null))
+    }
 }

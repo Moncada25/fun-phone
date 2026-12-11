@@ -3,6 +3,7 @@ package com.bookverse.contacts.ui.viewmodel
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.bookverse.contacts.data.expenses.CategorySaveResult
 import com.bookverse.contacts.data.expenses.ExpenseBudget
 import com.bookverse.contacts.data.expenses.ExpenseCategory
 import com.bookverse.contacts.data.expenses.ExpenseCsvHeaders
@@ -69,7 +70,13 @@ class ExpensesViewModel(
 
     init {
         viewModelScope.launch {
-            categoriesUseCase.ensureDefaults()
+            try {
+                categoriesUseCase.ensureDefaults()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                return@launch
+            }
         }
     }
 
@@ -122,7 +129,8 @@ class ExpensesViewModel(
         colorHex: String,
         isDefault: Boolean = false,
         type: ExpenseType = ExpenseType.EXPENSE,
-        nameResKey: String? = null
+        nameResKey: String? = null,
+        onResult: (CategorySaveResult) -> Unit = {},
     ) {
         viewModelScope.launch {
             val category = ExpenseCategory(
@@ -133,7 +141,14 @@ class ExpensesViewModel(
                 type = type,
                 nameResKey = nameResKey
             )
-            categoriesUseCase.save(category)
+            val result = try {
+                categoriesUseCase.save(category)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                CategorySaveResult.Failed
+            }
+            onResult(result)
         }
     }
 

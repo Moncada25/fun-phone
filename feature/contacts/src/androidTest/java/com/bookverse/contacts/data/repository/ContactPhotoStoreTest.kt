@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.net.Uri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.bookverse.contacts.domain.contacts.StoredMediaReconcilePolicy
 import com.bookverse.contacts.utils.ContactPhotoFormat
 import com.bookverse.contacts.utils.ContactUtils
 import com.bookverse.contacts.utils.EncodedPhoto
@@ -89,7 +90,10 @@ class ContactPhotoStoreTest {
         assertTrue(store.saveContactPhoto(activeLookupKey, jpegPhoto(Color.GREEN)))
         assertTrue(store.saveContactPhoto(orphanLookupKey, jpegPhoto(Color.YELLOW)))
 
-        store.reconcileContacts(setOf(activeLookupKey))
+        store.reconcileContacts(
+            setOf(activeLookupKey),
+            nowMillis = System.currentTimeMillis() + StoredMediaReconcilePolicy.ORPHAN_GRACE_MILLIS + 1L,
+        )
 
         assertTrue(store.resolveContactPhoto(activeLookupKey, null) != null)
         assertNull(store.resolveContactPhoto(orphanLookupKey, null))

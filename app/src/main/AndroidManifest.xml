@@ -273,6 +273,11 @@
             </intent-filter>
         </activity-alias>
 
+        <activity-alias
+            android:name=".InternalNotificationEntry"
+            android:exported="false"
+            android:targetActivity=".MainActivity" />
+
         <activity
             android:name=".widget.ContactDetailActivity"
             android:exported="false"

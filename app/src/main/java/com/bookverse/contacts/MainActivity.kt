@@ -47,7 +47,12 @@ import com.bookverse.contacts.ui.auth.AppLockGate
 import com.bookverse.contacts.ui.navigation.DynamicShortcuts
 import com.bookverse.contacts.ui.navigation.HomeShortcutDestination
 import com.bookverse.contacts.ui.navigation.NavigationItem
+import com.bookverse.contacts.ui.navigation.MissedCallRequest
+import com.bookverse.contacts.ui.navigation.isInternalNotificationEntry
 import com.bookverse.contacts.ui.navigation.resolveDialerLaunchRequest
+import com.bookverse.contacts.ui.navigation.resolveMissedCallRequest
+import com.bookverse.contacts.ui.navigation.shouldHonorInCallSurfaceExtras
+import com.bookverse.contacts.ui.navigation.shouldHonorIncomingSurfaceExtras
 import com.bookverse.contacts.ui.screens.MainScreen
 import com.bookverse.contacts.ui.screens.settings.OnboardingFlowScreen
 import com.bookverse.contacts.ui.screens.settings.readPhoneStatus
@@ -67,6 +72,7 @@ import com.bookverse.contacts.ui.viewmodel.NavigationViewModel
 import com.bookverse.contacts.ui.viewmodel.PomodoroViewModel
 import com.bookverse.contacts.ui.viewmodel.QRHistoryViewModel
 import com.bookverse.contacts.utils.AppVisibility
+import com.bookverse.contacts.utils.InCallNavigator
 import com.bookverse.contacts.utils.PermissionUtils
 import com.bookverse.contacts.utils.SecondaryScreen
 import kotlinx.coroutines.Dispatchers
@@ -514,11 +520,14 @@ class MainActivity : LocalizedAppCompatActivity() {
     }
 
     private fun readCallExtras(intent: Intent) {
-        if (intent.hasExtra("open_incoming")) {
+        val hasLiveCall = DefaultCallRepository.calls.value.any { it.state != CallState.DISCONNECTED }
+        if (intent.hasExtra("open_incoming") && shouldHonorIncomingSurfaceExtras(hasLiveCall)) {
             openIncoming = intent.getBooleanExtra("open_incoming", false)
             incomingCallId = intent.getStringExtra("incoming_call_id")
         }
-        if (intent.hasExtra("open_incall")) {
+        if (intent.hasExtra("open_incall") &&
+            shouldHonorInCallSurfaceExtras(hasLiveCall, InCallNavigator.wasRequestedRecently())
+        ) {
             openInCall = intent.getBooleanExtra("open_incall", false)
             inCallCallId = intent.getStringExtra("incall_call_id")
             inCallNumber = intent.getStringExtra("incall_number")
@@ -527,17 +536,28 @@ class MainActivity : LocalizedAppCompatActivity() {
     }
 
     private fun handleMissedCallExtras(intent: Intent) {
-        if (!intent.getBooleanExtra(CallNotificationManager.EXTRA_CLEAR_MISSED_CALLS, false)) return
-        intent.removeExtra(CallNotificationManager.EXTRA_CLEAR_MISSED_CALLS)
-        CallNotificationManager.clearMissedCalls(this)
+        val trusted = isInternalNotificationEntry(
+            appPackageName = packageName,
+            componentPackageName = intent.component?.packageName,
+            componentClassName = intent.component?.className,
+        )
+        val clearRequested = intent.getBooleanExtra(CallNotificationManager.EXTRA_CLEAR_MISSED_CALLS, false)
         val number = intent.getStringExtra(CallNotificationManager.EXTRA_MISSED_CALL_NUMBER)
         val action = intent.getStringExtra(CallNotificationManager.EXTRA_MISSED_CALL_ACTION)
+        intent.removeExtra(CallNotificationManager.EXTRA_CLEAR_MISSED_CALLS)
         intent.removeExtra(CallNotificationManager.EXTRA_MISSED_CALL_ACTION)
-        if (number.isNullOrBlank()) return
-        when (action) {
-            CallNotificationManager.MISSED_ACTION_CALL -> PhoneActions.callPhoneNumber(this, number)
-            CallNotificationManager.MISSED_ACTION_MESSAGE ->
-                runCatching { PhoneActions.openSmsApp(this, number) }
+        intent.removeExtra(CallNotificationManager.EXTRA_MISSED_CALL_NUMBER)
+        when (val request = resolveMissedCallRequest(trusted, clearRequested, action, number)) {
+            MissedCallRequest.Ignore -> Unit
+            MissedCallRequest.ClearOnly -> CallNotificationManager.clearMissedCalls(this)
+            is MissedCallRequest.Call -> {
+                CallNotificationManager.clearMissedCalls(this)
+                PhoneActions.callPhoneNumber(this, request.number)
+            }
+            is MissedCallRequest.Message -> {
+                CallNotificationManager.clearMissedCalls(this)
+                runCatching { PhoneActions.openSmsApp(this, request.number) }
+            }
         }
     }
 

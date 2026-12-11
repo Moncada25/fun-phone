@@ -209,7 +209,7 @@ object NoteShareUtils {
         context: Context,
         payload: NoteSharePayload
     ): File = withContext(Dispatchers.IO) {
-        File(context.cacheDir, "${UUID.randomUUID()}_${payload.fileName}").also { file ->
+        ShareCacheFiles.newFile(context.cacheDir, "${UUID.randomUUID()}_${payload.fileName}").also { file ->
             FileOutputStream(file).use { it.write(payload.bytes) }
         }
     }

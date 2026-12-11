@@ -1,6 +1,7 @@
 package com.bookverse.contacts.ui.viewmodel
 
 import android.net.Uri
+import com.bookverse.contacts.data.expenses.CategorySaveResult
 import com.bookverse.contacts.data.expenses.ExpenseBudget
 import com.bookverse.contacts.data.expenses.ExpenseCategory
 import com.bookverse.contacts.data.expenses.ExpenseCsvHeaders
@@ -133,7 +134,36 @@ class ExpensesViewModelTest {
         assertNull(viewModel.csvExportResult.value)
     }
 
+    @Test
+    fun savingACategoryReportsDuplicatesAndFailuresWithoutCrashing() = runTest(dispatcher) {
+        val store = FakeExpensesStore()
+        val viewModel = ExpensesViewModel(store)
+        val results = mutableListOf<CategorySaveResult>()
+
+        viewModel.saveCategory(id = 7, name = "Food", colorHex = "#111111", onResult = { results += it })
+        advanceUntilIdle()
+        store.categoryResult = CategorySaveResult.DuplicateName
+        viewModel.saveCategory(name = "Food", colorHex = "#111111", onResult = { results += it })
+        advanceUntilIdle()
+        store.categoryFailure = IllegalStateException("synthetic")
+        viewModel.saveCategory(name = "Food", colorHex = "#111111", onResult = { results += it })
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf(CategorySaveResult.Saved(7), CategorySaveResult.DuplicateName, CategorySaveResult.Failed),
+            results,
+        )
+    }
+
     private class FakeExpensesStore : ExpensesStore {
+        var categoryResult: CategorySaveResult? = null
+        var categoryFailure: Exception? = null
+
+        override suspend fun saveCategory(category: ExpenseCategory): CategorySaveResult {
+            categoryFailure?.let { throw it }
+            return categoryResult ?: CategorySaveResult.Saved(upsertCategory(category))
+        }
+
         override val categories = MutableStateFlow<List<ExpenseCategory>>(emptyList())
         override val transactions = MutableStateFlow<List<ExpenseTransaction>>(emptyList())
         override val budgetsWithCategories =

@@ -124,4 +124,17 @@
     <string name="passwords_import_passphrase_message">Enter the passphrase you chose when you created this file.</string>
     <string name="passwords_import_wrong_passphrase">Wrong passphrase or damaged file</string>
     <string name="passwords_import_no_passwords">This file doesn\'t contain passwords</string>
+    <plurals name="vault_unreadable_entries">
+        <item quantity="one">%1$d entry cannot be decrypted on this device</item>
+        <item quantity="other">%1$d entries cannot be decrypted on this device</item>
+    </plurals>
+    <string name="vault_key_unavailable_message">The vault encryption key is not available on this device</string>
+    <string name="vault_unreadable_restore_hint">This usually happens after moving to a new phone. Import your encrypted vault backup to restore them.</string>
+    <string name="vault_key_unavailable_restore_hint">Saved entries cannot be decrypted here. This usually happens after moving to a new phone. Remove the unreadable entries to reset the vault, then import your encrypted vault backup.</string>
+    <string name="vault_unreadable_remove_action">Remove unreadable entries</string>
+    <string name="vault_unreadable_remove_title">Remove unreadable entries?</string>
+    <string name="vault_unreadable_remove_message">The entries that cannot be decrypted will be permanently deleted. Entries you can still read are kept. This cannot be undone.</string>
+    <string name="vault_key_reset_message">Every entry that cannot be decrypted will be permanently deleted and a new encryption key will be created on this device. This cannot be undone. Import your encrypted vault backup afterwards to restore your passwords.</string>
+    <string name="vault_unreadable_removed">Unreadable entries removed</string>
+    <string name="vault_write_failed">Could not save the change. Try again.</string>
 </resources>

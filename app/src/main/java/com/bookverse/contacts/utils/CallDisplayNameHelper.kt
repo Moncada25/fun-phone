@@ -20,9 +20,8 @@ fun rememberCallDisplayName(activeCall: UiCall?): String {
     LaunchedEffect(activeCall) {
         if (activeCall != null) {
             displayName = withContext(Dispatchers.IO) {
-                val repository = ContactRepository(context.applicationContext)
-                val contacts = repository.getContacts()
-                val contact = repository.findContactByPhoneNumber(contacts, activeCall.number)
+                val contact = ContactRepository(context.applicationContext)
+                    .findContactByPhoneNumber(activeCall.number)
                 contact?.name ?: activeCall.number
             }
         }

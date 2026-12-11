@@ -6,6 +6,7 @@ import com.bookverse.contacts.data.password.PASSWORD_FOLDER_FILTER_ALL
 import com.bookverse.contacts.data.password.PasswordCredential
 import com.bookverse.contacts.data.password.PasswordFolder
 import com.bookverse.contacts.data.password.PasswordStore
+import com.bookverse.contacts.data.password.VaultHealth
 import com.bookverse.contacts.domain.passwords.PasswordReusePolicy
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,7 +16,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-enum class PasswordOp { CREATED, UPDATED }
+enum class PasswordOp { CREATED, UPDATED, FAILED, UNREADABLE_REMOVED }
 
 class PasswordsViewModel(
     private val store: PasswordStore,
@@ -42,6 +43,8 @@ class PasswordsViewModel(
     private var isUnlocked = false
     private val _loadFailed = MutableStateFlow(false)
     val loadFailed = _loadFailed.asStateFlow()
+    private val _vaultHealth = MutableStateFlow(VaultHealth())
+    val vaultHealth = _vaultHealth.asStateFlow()
 
     fun unlock() {
         if (sessionJob?.isActive == true) return
@@ -53,6 +56,7 @@ class PasswordsViewModel(
                     launch { store.credentials.collect { _credentials.value = it } }
                     launch { store.deletedCredentials.collect { _deletedCredentials.value = it } }
                     launch { store.folders.collect { _folders.value = it } }
+                    launch { store.health.collect { _vaultHealth.value = it } }
                     launch {
                         store.allCredentials.collect { all ->
                             unfilteredCredentials = all
@@ -67,9 +71,17 @@ class PasswordsViewModel(
                 _deletedCredentials.value = emptyList()
                 _folders.value = emptyList()
                 clearReuseState()
+                _vaultHealth.value = VaultHealth()
                 _loadFailed.value = true
             }
         }
+    }
+
+    fun retryLoad() {
+        if (!isUnlocked) return
+        sessionJob?.cancel()
+        sessionJob = null
+        unlock()
     }
 
     fun lock() {
@@ -80,6 +92,7 @@ class PasswordsViewModel(
         _credentials.value = emptyList()
         _deletedCredentials.value = emptyList()
         _folders.value = emptyList()
+        _vaultHealth.value = VaultHealth()
         clearReuseState()
         _search.value = ""
         store.setSearch("")
@@ -104,9 +117,19 @@ class PasswordsViewModel(
         store.setSearch(q)
     }
 
+    private fun launchWrite(block: suspend () -> Unit): Job = viewModelScope.launch {
+        if (!isUnlocked) return@launch
+        try {
+            block()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            _operation.value = PasswordOp.FAILED
+        }
+    }
+
     fun upsert(cred: PasswordCredential) {
-        viewModelScope.launch {
-            if (!isUnlocked) return@launch
+        launchWrite {
             val isCreate = cred.id == 0L
             store.upsert(cred)
             _operation.value = if (isCreate) PasswordOp.CREATED else PasswordOp.UPDATED
@@ -118,19 +141,25 @@ class PasswordsViewModel(
     }
 
     fun delete(id: Long) {
-        viewModelScope.launch { if (isUnlocked) store.markAsDeleted(id) }
+        launchWrite { store.markAsDeleted(id) }
     }
 
     fun restore(id: Long) {
-        viewModelScope.launch { if (isUnlocked) store.restore(id) }
+        launchWrite { store.restore(id) }
     }
 
     fun permanentlyDelete(id: Long) {
-        viewModelScope.launch { if (isUnlocked) store.permanentlyDelete(id) }
+        launchWrite { store.permanentlyDelete(id) }
     }
 
-    fun saveFolder(folder: PasswordFolder) = viewModelScope.launch {
-        if (!isUnlocked) return@launch
+    fun removeUnreadableEntries() {
+        launchWrite {
+            store.removeUnreadable()
+            _operation.value = PasswordOp.UNREADABLE_REMOVED
+        }
+    }
+
+    fun saveFolder(folder: PasswordFolder) = launchWrite {
         val prepared = if (folder.id == 0L) {
             folder.copy(createdAt = folder.createdAt.takeIf { it != 0L } ?: System.currentTimeMillis())
         } else {
@@ -139,14 +168,12 @@ class PasswordsViewModel(
         if (prepared.id == 0L) store.insertFolder(prepared) else store.updateFolder(prepared)
     }
 
-    fun deleteFolder(folder: PasswordFolder) = viewModelScope.launch {
-        if (!isUnlocked) return@launch
+    fun deleteFolder(folder: PasswordFolder) = launchWrite {
         store.deleteFolder(folder)
         store.clearFolderAssignments(folder.id)
     }
 
-    fun moveToFolder(id: Long, folderId: Long?) = viewModelScope.launch {
-        if (!isUnlocked) return@launch
+    fun moveToFolder(id: Long, folderId: Long?) = launchWrite {
         store.moveToFolder(id, folderId)
     }
 

@@ -8,6 +8,7 @@ import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
+import java.util.regex.Pattern
 
 private const val SETUP_ACTIVITY = "com.bookverse.contacts.benchmark.BenchmarkSetupActivity"
 private const val SYNTHETIC_CONTACT_COUNT = 2_000
@@ -100,7 +101,7 @@ private fun MacrobenchmarkScope.findRequired(selector: BySelector): UiObject2 =
     }
 
 private fun MacrobenchmarkScope.keypadKey(digit: Char): UiObject2 {
-    val selector = By.text(digit.toString())
+    val selector = By.desc(Pattern.compile("^${Regex.escape(digit.toString())}(,.*)?$"))
     findRequired(selector)
     return device.findObjects(selector).maxBy { it.visibleBounds.top }
 }

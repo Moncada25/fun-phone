@@ -579,6 +579,10 @@ class ContactsViewModel(
     override fun uriToBitmap(uri: Uri): Bitmap? = contactMediaCoordinator.uriToBitmap(uri)
 
     override suspend fun loadContactPhoto(uri: Uri): Bitmap? = contactMediaCoordinator.loadContactPhoto(uri)
+    suspend fun loadContactPhotoTile(uri: Uri): Bitmap? = contactMediaCoordinator.loadContactPhotoTile(uri)
+
+    suspend fun loadContactPhotoFullSize(uri: Uri): Bitmap? =
+        contactMediaCoordinator.loadContactPhotoFullSize(uri)
 
     suspend fun getSipAddresses(contactId: String): List<String> = contactRepository.getSipAddresses(contactId)
     suspend fun getIncomingCallBackgroundUri(contactId: String): Uri? = contactMediaCoordinator.getIncomingCallBackgroundUri(contactId)
@@ -1575,9 +1579,10 @@ class ContactsViewModel(
         }
         val recentOps = _localOperations.value.filter { it.contact.id == req.desired.id }
         recentOps.forEach { recentOperationsRepository.updateRecentOperation(it.copy(contact = req.desired)) }
+        val storedMediaMoved = moveStoredMediaToCurrentLookupKey(api, existing.lookupKey, resolvedId)
 
         val persistedContact = if (resolvedId == req.desired.id) {
-            contactPhotoUpdateResolver.resolve(req, photoChanged)
+            contactPhotoUpdateResolver.resolve(req, photoChanged || storedMediaMoved)
         } else {
             runCatching {
                 contactRepository.getContacts().firstOrNull { it.id == resolvedId }
@@ -1587,6 +1592,24 @@ class ContactsViewModel(
             photoWarning = !photoSaved,
             persistedContact = persistedContact,
         )
+    }
+
+    private suspend fun moveStoredMediaToCurrentLookupKey(
+        api: Contacts,
+        previousLookupKey: String?,
+        contactId: String,
+    ): Boolean {
+        val currentLookupKey = runCatching { findContactEntity(api, contactId)?.lookupKey }.getOrNull()
+        if (
+            previousLookupKey.isNullOrBlank() ||
+            currentLookupKey.isNullOrBlank() ||
+            previousLookupKey == currentLookupKey
+        ) {
+            return false
+        }
+        val moved = contactRepository.moveStoredMedia(previousLookupKey, currentLookupKey)
+        contactMediaCoordinator.evictContactPhotos()
+        return moved
     }
 
     private fun findContactEntity(api: Contacts, contactId: String) = api.query()

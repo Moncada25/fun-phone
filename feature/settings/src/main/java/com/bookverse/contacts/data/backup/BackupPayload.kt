@@ -217,5 +217,7 @@ object BackupMergePolicy {
     }
 
     fun categoryKey(category: ExpenseCategoryBackup): String =
-        category.type + "|" + category.name.trim().lowercase()
+        category.type + "|" + categoryNameKey(category.name)
+
+    fun categoryNameKey(name: String): String = name.trim().lowercase()
 }

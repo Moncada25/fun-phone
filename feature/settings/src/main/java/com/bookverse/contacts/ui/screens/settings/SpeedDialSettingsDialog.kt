@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -78,7 +79,7 @@ internal fun SpeedDialConfigSheet(
     contacts: List<Contact>,
     speedDialContacts: Map<Int, String>,
     onAssignmentChanged: (Int, String?) -> Unit,
-    loadContactPhoto: (Uri) -> Bitmap?,
+    loadContactPhoto: suspend (Uri) -> Bitmap?,
 ) {
     var selectedNumber by remember { mutableStateOf<Int?>(null) }
     val pickerNumber = selectedNumber
@@ -205,7 +206,7 @@ private fun SpeedDialNumberItem(
 @Composable
 private fun androidx.compose.foundation.layout.ColumnScope.ContactPickerContent(
     contacts: List<Contact>,
-    loadContactPhoto: (Uri) -> Bitmap?,
+    loadContactPhoto: suspend (Uri) -> Bitmap?,
     onContactSelected: (Contact) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -291,11 +292,12 @@ private fun androidx.compose.foundation.layout.ColumnScope.ContactPickerContent(
 @Composable
 private fun ContactPickerItem(
     contact: Contact,
-    loadContactPhoto: (Uri) -> Bitmap?,
+    loadContactPhoto: suspend (Uri) -> Bitmap?,
     onClick: () -> Unit,
 ) {
-    val photoBitmap = remember(contact.photoUri) {
-        contact.photoUri?.let(loadContactPhoto)
+    val photoUri = contact.photoUri
+    val photoBitmap by produceState<Bitmap?>(initialValue = null, key1 = photoUri) {
+        value = photoUri?.let { loadContactPhoto(it) }
     }
 
     ListRow(
@@ -306,9 +308,10 @@ private fun ContactPickerItem(
         supportingMaxLines = 1,
         modifier = Modifier.clip(AppCardDefaults.InnerShape),
         leading = {
-            if (photoBitmap != null) {
+            val avatarBitmap = photoBitmap
+            if (avatarBitmap != null) {
                 Image(
-                    bitmap = photoBitmap.asImageBitmap(),
+                    bitmap = avatarBitmap.asImageBitmap(),
                     contentDescription = null,
                     modifier = Modifier
                         .size(IconTileSize.Medium.container)
