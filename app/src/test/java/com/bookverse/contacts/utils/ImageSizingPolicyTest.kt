@@ -56,6 +56,16 @@ class ImageSizingPolicyTest {
     }
 
     @Test
+    fun tileTargetKeepsFavoriteTilesSharpWithoutFullSizeDecode() {
+        val target = ContactPhotoSizingPolicy.tileTarget()
+        val fitted = ImageSizingPolicy.fit(sourceWidth = 2_048, sourceHeight = 2_048, target = target)
+
+        assertEquals(768, target.maxLongEdge)
+        assertEquals(768, fitted.width)
+        assertEquals(768, fitted.height)
+    }
+
+    @Test
     fun thumbnailCacheUsesASixteenthOfTheHeapWithinBounds() {
         val megabyte = 1024L * 1024L
 

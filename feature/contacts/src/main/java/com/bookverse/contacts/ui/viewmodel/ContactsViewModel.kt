@@ -579,6 +579,7 @@ class ContactsViewModel(
     override fun uriToBitmap(uri: Uri): Bitmap? = contactMediaCoordinator.uriToBitmap(uri)
 
     override suspend fun loadContactPhoto(uri: Uri): Bitmap? = contactMediaCoordinator.loadContactPhoto(uri)
+    suspend fun loadContactPhotoTile(uri: Uri): Bitmap? = contactMediaCoordinator.loadContactPhotoTile(uri)
 
     suspend fun loadContactPhotoFullSize(uri: Uri): Bitmap? =
         contactMediaCoordinator.loadContactPhotoFullSize(uri)

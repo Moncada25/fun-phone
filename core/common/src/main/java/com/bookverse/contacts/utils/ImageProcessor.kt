@@ -102,6 +102,7 @@ object ContactPhotoSizingPolicy {
     const val LOCAL_MAX_DIMENSION = 2048
     const val LOCAL_JPEG_QUALITY = 97
     const val THUMBNAIL_MAX_DIMENSION = 256
+    const val TILE_MAX_DIMENSION = 768
 
     private const val THUMBNAIL_CACHE_HEAP_FRACTION = 16L
     private const val THUMBNAIL_CACHE_MIN_BYTES = 4L * 1024L * 1024L
@@ -116,6 +117,11 @@ object ContactPhotoSizingPolicy {
     fun thumbnailTarget(): ImageTarget = ImageTarget(
         maxLongEdge = THUMBNAIL_MAX_DIMENSION,
         maxPixels = THUMBNAIL_MAX_DIMENSION.toLong() * THUMBNAIL_MAX_DIMENSION.toLong(),
+    )
+
+    fun tileTarget(): ImageTarget = ImageTarget(
+        maxLongEdge = TILE_MAX_DIMENSION,
+        maxPixels = TILE_MAX_DIMENSION.toLong() * TILE_MAX_DIMENSION.toLong(),
     )
 
     fun thumbnailCacheBytes(maxHeapBytes: Long): Int =

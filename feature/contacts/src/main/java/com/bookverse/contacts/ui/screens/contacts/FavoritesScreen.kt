@@ -413,7 +413,7 @@ fun FavoriteContactItem(
 ) {
     val photoUri = contact.photoUri
     val bitmap by produceState<Bitmap?>(initialValue = null, key1 = photoUri) {
-        value = photoUri?.let { contactsViewModel.loadContactPhoto(it) }
+        value = photoUri?.let { contactsViewModel.loadContactPhotoTile(it) }
     }
 
     Box(
@@ -483,7 +483,7 @@ fun ProfileFavoriteItem(
 ) {
     val photoUri = profileContact?.photoUri
     val bitmap by produceState<Bitmap?>(initialValue = null, key1 = photoUri) {
-        value = photoUri?.let { contactsViewModel.loadContactPhoto(it) }
+        value = photoUri?.let { contactsViewModel.loadContactPhotoTile(it) }
     }
 
     Box(

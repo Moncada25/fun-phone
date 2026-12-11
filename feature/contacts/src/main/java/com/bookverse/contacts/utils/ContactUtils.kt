@@ -78,6 +78,9 @@ object ContactUtils {
     fun uriToThumbnail(uri: Uri, context: Context): Bitmap? =
         decodeBitmap(uri, context, ContactPhotoSizingPolicy.thumbnailTarget())
 
+    fun uriToTile(uri: Uri, context: Context): Bitmap? =
+        decodeBitmap(uri, context, ContactPhotoSizingPolicy.tileTarget())
+
     private fun decodeBitmap(uri: Uri, context: Context, target: ImageTarget): Bitmap? {
         return try {
             val source = ImageDecoder.createSource(context.contentResolver, uri)
