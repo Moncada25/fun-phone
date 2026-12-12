@@ -5,6 +5,7 @@ import com.bookverse.contacts.navigation.AppEntryPoints
 import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
@@ -39,19 +40,20 @@ class NotesWidget : GlanceAppWidget() {
     override val sizeMode: SizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val notes = withContext(Dispatchers.IO) {
-            AppDatabase.getInstance(context).noteDao().getAllNotesSync().take(MAX_NOTES)
+        val (candidates, folderIds) = withContext(Dispatchers.IO) {
+            val dao = AppDatabase.getInstance(context).noteDao()
+            val notes = widgetNoteCandidates(dao.getAllNotesSync(), Note::folderId)
+            notes to dao.getNoteFoldersSync().map { it.id }.toSet()
         }
+        val accentSeed = loadWidgetAccentSeed(context)
         val strings = context.widgetStrings()
         provideContent {
-            FunPhoneWidgetTheme {
+            val options = currentWidgetOptions()
+            val notes = remember(options) { selectWidgetNotes(candidates, folderIds, options, Note::folderId) }
+            FunPhoneWidgetTheme(options, accentSeed) {
                 NotesContent(context = context, strings = strings, notes = notes)
             }
         }
-    }
-
-    companion object {
-        private const val MAX_NOTES = 12
     }
 }
 

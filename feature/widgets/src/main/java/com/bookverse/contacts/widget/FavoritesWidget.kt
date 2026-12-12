@@ -67,10 +67,12 @@ class FavoritesWidget : GlanceAppWidget() {
         val entries = withContext(Dispatchers.IO) {
             favoriteWidgetEntries(context, FavoritesWidgetDataSource.loadFavorites(context).take(MAX_FAVORITES))
         }
+        val accentSeed = loadWidgetAccentSeed(context)
         val strings = context.widgetStrings()
         provideContent {
-            FunPhoneWidgetTheme {
-                FavoritesContent(context, strings, entries)
+            val options = currentWidgetOptions()
+            FunPhoneWidgetTheme(options, accentSeed) {
+                FavoritesContent(context, strings, entries, options.showFavoriteNames)
             }
         }
     }
@@ -109,7 +111,12 @@ private fun contactIntent(context: Context, entry: FavoriteWidgetEntry): Intent 
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
 
 @Composable
-private fun FavoritesContent(context: Context, strings: Context, entries: List<FavoriteWidgetEntry>) {
+private fun FavoritesContent(
+    context: Context,
+    strings: Context,
+    entries: List<FavoriteWidgetEntry>,
+    showNames: Boolean,
+) {
     val openFavorites = actionStartActivity(favoritesIntent(context))
     WidgetSurface {
         if (entries.isEmpty()) {
@@ -119,14 +126,14 @@ private fun FavoritesContent(context: Context, strings: Context, entries: List<F
         val columns = ((LocalSize.current.width - 24.dp) / CELL_WIDTH).toInt().coerceIn(1, 5)
         LazyVerticalGrid(gridCells = GridCells.Fixed(columns)) {
             items(entries, itemId = { it.id.hashCode().toLong() }) { entry ->
-                FavoriteCell(context, entry)
+                FavoriteCell(context, entry, showNames)
             }
         }
     }
 }
 
 @Composable
-private fun FavoriteCell(context: Context, entry: FavoriteWidgetEntry) {
+private fun FavoriteCell(context: Context, entry: FavoriteWidgetEntry, showNames: Boolean) {
     Column(
         modifier = GlanceModifier
             .fillMaxWidth()
@@ -139,17 +146,19 @@ private fun FavoriteCell(context: Context, entry: FavoriteWidgetEntry) {
             contentDescription = entry.name,
             modifier = GlanceModifier.size(48.dp),
         )
-        Spacer(GlanceModifier.height(4.dp))
-        Text(
-            text = entry.name,
-            maxLines = 1,
-            style = TextStyle(
-                color = GlanceTheme.colors.onSurface,
-                fontWeight = FontWeight.Medium,
-                fontSize = 12.sp,
-                textAlign = TextAlign.Center,
-            ),
-        )
+        if (showNames) {
+            Spacer(GlanceModifier.height(4.dp))
+            Text(
+                text = entry.name,
+                maxLines = 1,
+                style = TextStyle(
+                    color = GlanceTheme.colors.onSurface,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 12.sp,
+                    textAlign = TextAlign.Center,
+                ),
+            )
+        }
     }
 }
 

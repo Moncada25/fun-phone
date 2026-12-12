@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.glance.appwidget.GlanceAppWidget
 import com.bookverse.contacts.data.db.AppDatabase
+import com.bookverse.contacts.settings.AccentColorCatalog
 import com.bookverse.contacts.settings.AppDataStore
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -31,12 +32,16 @@ object WidgetSync {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var started = false
 
-    private val notesTables = arrayOf("notes", "checklist_items", "reminder_data")
+    private val notesTables = arrayOf("notes", "note_folders", "checklist_items", "reminder_data")
     private val expenseTables = arrayOf("expense_transactions", "expense_budgets", "expense_categories")
     private val expensePrefs = listOf(
         booleanPreferencesKey("sensitive_sections_lock"),
         stringPreferencesKey("password_auth_method"),
         stringPreferencesKey("expense_currency"),
+    )
+    private val accentPrefs = listOf(
+        stringPreferencesKey(AccentColorCatalog.ACCENT_COLOR_NAME_KEY_NAME),
+        stringPreferencesKey(AccentColorCatalog.ACCENT_COLOR_KEY_NAME),
     )
     private val favoritesPrefs = listOf(
         stringPreferencesKey(AppSettingsViewModel.FAVORITES_SORT_KEY_NAME),
@@ -54,6 +59,9 @@ object WidgetSync {
             val prefs = AppDataStore.getDataStore(appContext).data
             refreshOn(appContext, prefs.map { p -> expensePrefs.map { p[it] } }.distinctUntilChanged().drop(1), ExpensesWidget())
             refreshOn(appContext, prefs.map { p -> favoritesPrefs.map { p[it] } }.distinctUntilChanged().drop(1), FavoritesWidget())
+            allWidgets().forEach { widget ->
+                refreshOn(appContext, prefs.map { p -> accentPrefs.map { p[it] } }.distinctUntilChanged().drop(1), widget)
+            }
             observe(appContext, CallLog.Calls.CONTENT_URI, RecentCallsWidget())
             observe(appContext, ContactsContract.Contacts.CONTENT_URI, FavoritesWidget())
             delay(STARTUP_REFRESH_DELAY_MS)

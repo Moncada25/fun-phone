@@ -12,6 +12,7 @@ import android.icu.text.RelativeDateTimeFormatter
 import android.icu.util.ULocale
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -69,7 +70,13 @@ internal sealed interface RecentCallsState {
 }
 
 internal object RecentCallsDataSource {
-    fun load(context: Context, limit: Int): RecentCallsState {
+    private val missedTypes = arrayOf(
+        CallLog.Calls.MISSED_TYPE.toString(),
+        CallLog.Calls.REJECTED_TYPE.toString(),
+        CallLog.Calls.BLOCKED_TYPE.toString(),
+    )
+
+    fun load(context: Context, limit: Int, onlyMissed: Boolean = false): RecentCallsState {
         val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALL_LOG) ==
             PackageManager.PERMISSION_GRANTED
         if (!granted) return RecentCallsState.NoPermission
@@ -78,7 +85,13 @@ internal object RecentCallsDataSource {
             .appendQueryParameter(CallLog.Calls.LIMIT_PARAM_KEY, limit.toString())
             .build()
         val calls = runCatching {
-            context.contentResolver.query(uri, projection, null, null, "${CallLog.Calls.DATE} DESC")?.use { cursor ->
+            context.contentResolver.query(
+                uri,
+                projection,
+                if (onlyMissed) "${CallLog.Calls.TYPE} IN (?, ?, ?)" else null,
+                if (onlyMissed) missedTypes else null,
+                "${CallLog.Calls.DATE} DESC",
+            )?.use { cursor ->
                 buildList {
                     while (cursor.moveToNext()) {
                         val number = cursor.getString(0).orEmpty()
@@ -110,13 +123,32 @@ class RecentCallsWidget : GlanceAppWidget() {
     override val sizeMode: SizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val initialOptions = loadWidgetOptions(context, id)
         val state = withContext(Dispatchers.IO) { RecentCallsDataSource.load(context, MAX_CALLS) }
+        val missed = if (initialOptions.onlyMissedCalls) {
+            withContext(Dispatchers.IO) {
+                (RecentCallsDataSource.load(context, MAX_CALLS, onlyMissed = true) as? RecentCallsState.Calls)?.calls
+            }
+        } else {
+            null
+        }
+        val accentSeed = loadWidgetAccentSeed(context)
         val canCall = ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) ==
             PackageManager.PERMISSION_GRANTED
         val strings = context.widgetStrings()
         provideContent {
-            FunPhoneWidgetTheme {
-                RecentCallsContent(context, strings, state, canCall)
+            val options = currentWidgetOptions()
+            val onlyMissed = options.onlyMissedCalls
+            val visible = remember(onlyMissed) {
+                when (state) {
+                    is RecentCallsState.Calls -> RecentCallsState.Calls(
+                        selectWidgetCalls(state.calls, missed, onlyMissed) { it.kind == RecentCallKind.MISSED },
+                    )
+                    RecentCallsState.NoPermission -> state
+                }
+            }
+            FunPhoneWidgetTheme(options, accentSeed) {
+                RecentCallsContent(context, strings, visible, canCall, onlyMissed)
             }
         }
     }
@@ -142,7 +174,13 @@ private fun callIntent(number: String): Intent =
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
 @Composable
-private fun RecentCallsContent(context: Context, strings: Context, state: RecentCallsState, canCall: Boolean) {
+private fun RecentCallsContent(
+    context: Context,
+    strings: Context,
+    state: RecentCallsState,
+    canCall: Boolean,
+    onlyMissed: Boolean,
+) {
     val openRecents = actionStartActivity(recentsIntent(context))
     WidgetSurface {
         WidgetHeader(title = strings.getString(CoreUiR.string.recent_calls_widget_title), onTitleClick = openRecents)
@@ -154,7 +192,8 @@ private fun RecentCallsContent(context: Context, strings: Context, state: Recent
                 CoreUiR.drawable.ic_widget_lock,
             )
             is RecentCallsState.Calls -> if (state.calls.isEmpty()) {
-                WidgetMessage(strings.getString(R.string.recent_calls_widget_empty), openRecents)
+                val empty = if (onlyMissed) R.string.recent_calls_widget_no_missed else R.string.recent_calls_widget_empty
+                WidgetMessage(strings.getString(empty), openRecents)
             } else {
                 val now = System.currentTimeMillis()
                 LazyColumn {
