@@ -1,7 +1,9 @@
 package com.bookverse.contacts.ui.viewmodel
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.bookverse.contacts.settings.AppDataStore
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,7 +25,10 @@ data class PomodoroSettings(
     val sessionsUntilLongBreak: Int = 4
 )
 
-class PomodoroViewModel : ViewModel() {
+class PomodoroViewModel(application: Application) : AndroidViewModel(application) {
+    private val settingsStore = PomodoroSettingsStore(AppDataStore.getDataStore(application))
+    private var settingsEdited = false
+
     private val _settings = MutableStateFlow(PomodoroSettings())
     val settings: StateFlow<PomodoroSettings> = _settings.asStateFlow()
 
@@ -41,8 +46,21 @@ class PomodoroViewModel : ViewModel() {
 
     private var timerJob: Job? = null
 
+    init {
+        viewModelScope.launch {
+            val stored = runCatching { settingsStore.load() }.getOrNull() ?: return@launch
+            if (!settingsEdited) {
+                _settings.value = stored
+            }
+        }
+    }
+
     fun updateSettings(newSettings: PomodoroSettings) {
+        settingsEdited = true
         _settings.value = newSettings
+        viewModelScope.launch {
+            runCatching { settingsStore.save(newSettings) }
+        }
         if (_timerState.value == PomodoroTimerState.IDLE) {
             _timeLeftSeconds.value = newSettings.workMinutes * 60
             _totalSeconds.value = newSettings.workMinutes * 60

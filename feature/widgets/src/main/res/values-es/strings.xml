@@ -13,4 +13,18 @@
     <string name="expenses_widget_budget">%1$s de %2$s de presupuesto</string>
     <string name="expenses_widget_no_budget">Sin presupuesto</string>
     <string name="expenses_widget_locked">Los gastos están bloqueados. Toca para abrir.</string>
+    <string name="recent_calls_widget_no_missed">No hay llamadas perdidas</string>
+    <string name="widget_config_title">Ajustes del widget</string>
+    <string name="widget_config_content_title">Contenido</string>
+    <string name="widget_config_color_title">Colores</string>
+    <string name="widget_config_color_system">Colores del sistema</string>
+    <string name="widget_config_color_system_description">Sigue tu fondo de pantalla y el tema del sistema</string>
+    <string name="widget_config_color_accent">Color de acento de la app</string>
+    <string name="widget_config_color_accent_description">Usa el color de acento elegido en Fun Phone</string>
+    <string name="widget_config_opacity_title">Opacidad del fondo</string>
+    <string name="widget_config_notes_folder_title">Carpeta</string>
+    <string name="widget_config_notes_all_folders">Todas las carpetas</string>
+    <string name="widget_config_notes_count_title">Número de notas</string>
+    <string name="widget_config_favorites_names">Mostrar nombres</string>
+    <string name="widget_config_calls_only_missed">Solo llamadas perdidas</string>
 </resources>

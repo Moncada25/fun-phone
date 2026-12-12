@@ -14,6 +14,7 @@ import com.bookverse.contacts.ui.theme.AccentBarStyle
 import com.bookverse.contacts.ui.viewmodel.AppLanguage
 import com.bookverse.contacts.ui.theme.DarkModeStyle
 import com.bookverse.contacts.ui.theme.ThemeMode
+import com.bookverse.contacts.ui.theme.ThemeSchedule
 import com.bookverse.contacts.core.ui.R as CoreUiR
 
 internal enum class SettingsPreferenceSheet {
@@ -40,7 +41,10 @@ internal data class SettingsPreferenceSheetState(
     val vibrationDuration: Int,
     val vibrationPattern: String,
     val accentSeed: Color,
+    val accentKey: String,
+    val wallpaperColorsAvailable: Boolean,
     val themeMode: ThemeMode,
+    val themeSchedule: ThemeSchedule,
     val darkModeStyle: DarkModeStyle,
     val accentBarStyle: AccentBarStyle,
     val appLanguage: AppLanguage,
@@ -77,6 +81,7 @@ internal fun SettingsPreferenceSheets(
     onCallAnswerStyleSelected: (String) -> Unit,
     onThemeModeSelected: (ThemeMode) -> Unit,
     onDarkModeStyleSelected: (DarkModeStyle) -> Unit,
+    onThemeScheduleSelected: (ThemeSchedule) -> Unit,
     onTransitionSelected: (TransitionType) -> Unit,
 ) {
     when (activeSheet) {
@@ -114,8 +119,10 @@ internal fun SettingsPreferenceSheets(
         )
 
         SettingsPreferenceSheet.COLOR -> SettingsColorSheet(
-            selectedColor = state.accentSeed,
+            selectedKey = state.accentKey,
+            currentSeed = state.accentSeed,
             availableColors = state.availableColors,
+            wallpaperColorsAvailable = state.wallpaperColorsAvailable,
             onColorSelected = onColorSelected,
             onDismiss = onDismiss,
         )
@@ -189,6 +196,8 @@ internal fun SettingsPreferenceSheets(
             darkModeStyles = state.darkModeStyles,
             onThemeModeSelected = onThemeModeSelected,
             onDarkModeStyleSelected = onDarkModeStyleSelected,
+            themeSchedule = state.themeSchedule,
+            onThemeScheduleSelected = onThemeScheduleSelected,
             onDismiss = onDismiss,
         )
 
@@ -206,7 +215,6 @@ internal fun SettingsPreferenceSheets(
     }
 }
 
-private val STARTUP_SCREEN_OPTIONS = listOf("favorites", "contacts", "history", "extras")
 private val CALL_ANSWER_STYLE_OPTIONS = listOf("swipe", "buttons")
 
 @StringRes
@@ -301,3 +309,5 @@ internal fun transitionTypeLabelRes(transition: TransitionType): Int = when (tra
 }
 
 internal fun fontScalePercent(scale: Float): Int = (scale * 100).roundToInt()
+
+private val STARTUP_SCREEN_OPTIONS = listOf("favorites", "contacts", "history", "extras")

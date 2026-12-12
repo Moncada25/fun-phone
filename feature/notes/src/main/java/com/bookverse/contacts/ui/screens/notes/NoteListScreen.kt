@@ -13,13 +13,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
@@ -28,6 +25,7 @@ import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.RestorePage
@@ -50,7 +48,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.focus.FocusRequester
@@ -71,6 +68,8 @@ import com.bookverse.contacts.integration.NotesViewModelFactory
 import com.bookverse.contacts.data.notes.NoteFolder
 import com.bookverse.contacts.data.notes.notePreview
 import com.bookverse.contacts.data.notes.NoteTag
+import com.bookverse.contacts.data.notes.NotesViewMode
+import com.bookverse.contacts.data.notes.sortNotes
 import com.bookverse.contacts.data.notes.RecordingData
 import com.bookverse.contacts.data.notes.ReminderData
 import com.bookverse.contacts.data.notes.ReminderType
@@ -82,7 +81,6 @@ import com.bookverse.contacts.ui.auth.rememberPasswordAuthState
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.ConfirmDialog
 import com.bookverse.contacts.ui.components.EmptyState
-import com.bookverse.contacts.ui.components.FastScroller
 import com.bookverse.contacts.ui.components.FloatingOptionItem
 import com.bookverse.contacts.ui.components.FloatingOptions
 import com.bookverse.contacts.ui.components.NoteItem
@@ -100,9 +98,7 @@ import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.NotesViewModel
 import com.bookverse.contacts.utils.NoteShareUtils
 import com.bookverse.contacts.utils.ShareCacheFiles
-import com.bookverse.contacts.utils.noteDateSections
 import com.bookverse.contacts.utils.rememberNoteDateTimeFormatter
-import com.bookverse.contacts.utils.rememberNoteSectionDateFormatter
 import com.composables.icons.lucide.ListCheck
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Mic
@@ -113,7 +109,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.text.SimpleDateFormat
-import java.time.ZoneId
 import java.util.Date
 import java.util.Locale
 
@@ -146,6 +141,8 @@ fun NoteListScreen(
     val noteTags by notesViewModel.noteTags.collectAsStateWithLifecycle()
     val tagIdsByNoteId by notesViewModel.tagIdsByNoteId.collectAsStateWithLifecycle()
     val selectedTagFilter by notesViewModel.selectedTagFilter.collectAsStateWithLifecycle()
+    val viewMode by notesViewModel.viewMode.collectAsStateWithLifecycle()
+    val sortOrder by notesViewModel.sortOrder.collectAsStateWithLifecycle()
     val sharedTags = remember(noteTags) { noteTags.map { it.asSharedTag() } }
     val tagFilterActive = selectedTagFilter.isNotEmpty()
     var noteForTags by remember { mutableStateOf<Note?>(null) }
@@ -296,6 +293,7 @@ fun NoteListScreen(
     val focusRequester = remember { FocusRequester() }
     var showNotesDialog by remember { mutableStateOf(false) }
     var showOptionsDialog by remember { mutableStateOf(false) }
+    var showViewSortSheet by remember { mutableStateOf(false) }
     var showCreateOptionsDialog by remember { mutableStateOf(false) }
     var selectedFolderId by rememberSaveable {
         mutableLongStateOf(notesViewModel.lastOpenedFolderId)
@@ -727,6 +725,7 @@ fun NoteListScreen(
                         pageFolderId,
                         selectedTagFilter,
                         tagIdsByNoteId,
+                        sortOrder,
                     ) {
                         val folderFiltered = notes.filter { note ->
                             val inFolder = if (pageFolderId == NOTE_FOLDER_FILTER_ALL) {
@@ -736,7 +735,7 @@ fun NoteListScreen(
                             }
                             inFolder && matchesTagFilter(note.id)
                         }
-                        if (globalSearchActive) globalResults else folderFiltered
+                        if (globalSearchActive) globalResults else sortNotes(folderFiltered, sortOrder)
                     }
                     val selectedFolder = noteFolders.firstOrNull { it.id == pageFolderId }
                     val pageListState = remember(pageFolderId) {
@@ -772,14 +771,14 @@ fun NoteListScreen(
                             notesViewModel.setLastOpenedFolder(NOTE_FOLDER_FILTER_ALL)
                         })
                 } else {
-                        Box(modifier = Modifier.fillMaxSize()) {
-                        LazyColumn(
-                            state = pageListState,
-                            modifier = Modifier.fillMaxSize(),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = contentTopPadding + 8.dp),
-                        ) {
-                            items(filtered, key = { it.id }) { note ->
+                        NoteListCollection(
+                            notes = filtered,
+                            viewMode = viewMode,
+                            sortOrder = sortOrder,
+                            listState = pageListState,
+                            topPadding = contentTopPadding,
+                            fastScrollerEnabled = search.isEmpty(),
+                        ) { note ->
                                 val checklist = checklistsByNoteId[note.id] ?: emptyList()
                                 val reminderData = remindersByNoteId[note.id]
                                 val recordingData = recordingsByNoteId[note.id]
@@ -1088,28 +1087,8 @@ fun NoteListScreen(
                                     tagsContent = noteTagsFor(note.id).takeIf { it.isNotEmpty() }?.let { tags ->
                                         { NoteTagsRow(tags = tags) }
                                     },
+                                    gridCell = viewMode == NotesViewMode.GRID,
                                 )
-                            }
-                        }
-                        val sectionDateFormatter = rememberNoteSectionDateFormatter()
-                        val noteSections = remember(filtered, sectionDateFormatter) {
-                            noteDateSections(
-                                timestamps = filtered.map { note -> note.timestamp },
-                                zone = ZoneId.systemDefault(),
-                                label = { date -> sectionDateFormatter.format(date) },
-                            )
-                        }
-                        if (search.isEmpty() && filtered.size > 8) {
-                            FastScroller(
-                                listState = pageListState,
-                                sections = noteSections,
-                                modifier = Modifier
-                                    .align(Alignment.CenterEnd)
-                                    .padding(top = contentTopPadding, end = 8.dp),
-                                accentColor = accentColor,
-                                isDate = true
-                            )
-                        }
                         }
                     }
                     }
@@ -1216,6 +1195,14 @@ fun NoteListScreen(
 
             val optionItems = listOf(
                 OptionsDialogItem(
+                    label = stringResource(R.string.notes_view_sort_title),
+                    icon = Icons.Default.GridView,
+                    onClick = {
+                        showOptionsDialog = false
+                        showViewSortSheet = true
+                    }
+                ),
+                OptionsDialogItem(
                     label = stringResource(CoreUiR.string.note_folders_title),
                     icon = Icons.Default.Folder,
                     enabled = true,
@@ -1266,6 +1253,15 @@ fun NoteListScreen(
                 title = stringResource(CoreUiR.string.more_options),
                 options = optionItems,
                 onDismiss = { showOptionsDialog = false },
+            )
+        }
+        if (showViewSortSheet) {
+            NotesViewSortSheet(
+                viewMode = viewMode,
+                sortOrder = sortOrder,
+                onViewModeChange = notesViewModel::setViewMode,
+                onSortOrderChange = notesViewModel::setSortOrder,
+                onDismiss = { showViewSortSheet = false },
             )
         }
         if (showDeleteDialog && noteToDelete != null) {

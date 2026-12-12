@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.screens.calls
 
+import com.bookverse.contacts.domain.call.CallBackgroundPreset
 import android.app.Activity
 import android.net.Uri
 import androidx.compose.animation.animateColorAsState
@@ -107,9 +108,11 @@ fun IncomingCallLayout(
     onDraggingChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     photoUri: Uri? = null,
+    backgroundPreset: CallBackgroundPreset? = null,
 ) {
     var backgroundLoadFailed by remember(backgroundUri) { mutableStateOf(false) }
-    val hasIncomingCallBackground = backgroundUri != null && !backgroundLoadFailed
+    val hasBackgroundImage = backgroundUri != null && !backgroundLoadFailed
+    val hasIncomingCallBackground = hasBackgroundImage || backgroundPreset != null
     val palette = callPalette(overImage = hasIncomingCallBackground)
     val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val view = LocalView.current
@@ -134,8 +137,9 @@ fun IncomingCallLayout(
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         CallBackdrop(
-            imageUri = backgroundUri?.takeIf { hasIncomingCallBackground },
+            imageUri = backgroundUri?.takeIf { hasBackgroundImage },
             onImageFailed = { backgroundLoadFailed = true },
+            preset = backgroundPreset,
         )
 
         val compactHeight = maxHeight < 600.dp || LocalDensity.current.fontScale >= 1.5f
@@ -143,7 +147,7 @@ fun IncomingCallLayout(
         val actionBottomPadding = if (compactHeight) 8.dp else 32.dp
         val maxAvatar = when {
             compactHeight -> 88.dp
-            hasIncomingCallBackground -> 0.dp
+            hasBackgroundImage -> 0.dp
             else -> 168.dp
         }
 

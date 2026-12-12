@@ -128,6 +128,7 @@ fun MainScreen(
     val accentColor = MaterialTheme.colorScheme.primary
     val accentSeed = MaterialTheme.accentPalette.seed
     val themeMode by appSettingsViewModel.themeMode.collectAsStateWithLifecycle()
+    val themeSchedule by appSettingsViewModel.themeSchedule.collectAsStateWithLifecycle()
     val darkModeStyle by appSettingsViewModel.darkModeStyle.collectAsStateWithLifecycle()
     val fontType by appSettingsViewModel.fontType.collectAsStateWithLifecycle()
     val animationSpeed by appSettingsViewModel.animationSpeed.collectAsStateWithLifecycle()
@@ -467,6 +468,7 @@ fun MainScreen(
                 fontScale = 1f,
                 themeMode = themeMode,
                 darkModeStyle = darkModeStyle,
+                themeSchedule = themeSchedule,
             ) {
                 Scaffold(
                     contentWindowInsets = WindowInsets(0, 0, 0, 0),

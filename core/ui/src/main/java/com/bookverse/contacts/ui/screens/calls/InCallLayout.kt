@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.screens.calls
 
+import com.bookverse.contacts.domain.call.CallBackgroundPreset
 import android.net.Uri
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -96,15 +97,17 @@ fun InCallLayout(
     onHangUp: () -> Unit,
     modifier: Modifier = Modifier,
     keypad: @Composable (palette: CallPalette, keySize: Dp) -> Unit = { _, _ -> },
+    backgroundPreset: CallBackgroundPreset? = null,
 ) {
     var backgroundLoadFailed by remember(backgroundUri) { mutableStateOf(false) }
     val hasBackground = backgroundUri != null && !backgroundLoadFailed
-    val palette = callPalette(overImage = hasBackground)
+    val palette = callPalette(overImage = hasBackground || backgroundPreset != null)
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         CallBackdrop(
             imageUri = backgroundUri?.takeIf { hasBackground },
             onImageFailed = { backgroundLoadFailed = true },
+            preset = backgroundPreset,
         )
         val landscape = maxWidth > maxHeight
         val fontScale = LocalDensity.current.fontScale

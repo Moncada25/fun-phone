@@ -137,4 +137,12 @@
     <string name="vault_key_reset_message">Alle Einträge, die nicht entschlüsselt werden können, werden endgültig gelöscht und auf diesem Gerät wird ein neuer Verschlüsselungsschlüssel erstellt. Das kann nicht rückgängig gemacht werden. Importiere danach deine verschlüsselte Tresorsicherung, um deine Passwörter wiederherzustellen.</string>
     <string name="vault_unreadable_removed">Unlesbare Einträge entfernt</string>
     <string name="vault_write_failed">Die Änderung konnte nicht gespeichert werden. Versuche es erneut.</string>
+    <string name="passwords_view_sort_title">Ansicht und Sortierung</string>
+    <string name="passwords_view_section">Ansicht</string>
+    <string name="passwords_view_list">Liste</string>
+    <string name="passwords_view_grid">Raster</string>
+    <string name="passwords_sort_section">Sortieren nach</string>
+    <string name="passwords_sort_name">Alphabetisch</string>
+    <string name="passwords_sort_modified">Änderungsdatum</string>
+    <string name="passwords_sort_created">Erstellungsdatum</string>
 </resources>

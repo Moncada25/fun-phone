@@ -23,7 +23,6 @@
     <string name="puzzle_win_message">Vous avez résolu le puzzle !</string>
     <string name="time_label">Temps</string>
     <string name="puzzle_views_label">Vues</string>
-    <string name="puzzle_time">Temps : %1$s</string>
     <string name="puzzle_mode_numbers">Tuiles numérotées</string>
     <string name="puzzle_mode_numbers_description">Rangez les tuiles de 1 à 15 en un minimum de coups.</string>
     <string name="puzzle_mode_image">Mode image</string>
@@ -43,9 +42,9 @@
     <string name="puzzle_preview">Aperçu de l\'image du puzzle</string>
     <string name="hangman_title">Pendu</string>
     <string name="hangman_select_category">Catégorie</string>
-    <string name="hangman_win_title">Vous avez gagné ! 🎉</string>
+    <string name="hangman_win_title">Vous avez gagné !</string>
     <string name="hangman_win_msg">Vous avez deviné le mot %1$s !</string>
-    <string name="lose_title">Vous avez perdu 🥺</string>
+    <string name="lose_title">Vous avez perdu</string>
     <string name="hangman_lose_msg">Le mot était : %1$s</string>
     <string name="hangman_attempts_label">Essais</string>
     <string name="hangman_attempts_value">%1$d sur %2$d</string>
@@ -114,7 +113,6 @@
     <string name="snake_food_same_column">dans la même colonne</string>
     <string name="snake_food_none">aucune nourriture</string>
     <string name="snake_board_description">Plateau Snake. %1$s. Score %2$d. %3$s. Nourriture %4$s et %5$s.</string>
-    <string name="game_over_message">Votre score : %1$d</string>
     <string name="snake_up">Haut</string>
     <string name="snake_down">Bas</string>
     <string name="snake_left">Gauche</string>
@@ -137,7 +135,6 @@
     <string name="breakout_phase_game_over">Fin de partie</string>
     <string name="memory_game_title">Jeu de mémoire</string>
     <string name="moves_label">Coups</string>
-    <string name="moves_count">Coups : %1$d</string>
     <string name="memory_pairs_label">Paires trouvées</string>
     <string name="memory_pairs_value">%1$d / %2$d</string>
     <string name="memory_win_message">Félicitations ! Vous avez trouvé toutes les paires !</string>
@@ -230,4 +227,5 @@
     <string name="games_record_fewest_moves">Moins de coups</string>
     <string name="games_record_wins">Victoires</string>
     <string name="games_record_none">Pas encore de record</string>
+    <string name="game_result_new_best">Nouveau record</string>
 </resources>

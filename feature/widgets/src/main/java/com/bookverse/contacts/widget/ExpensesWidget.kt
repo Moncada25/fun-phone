@@ -103,9 +103,10 @@ class ExpensesWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val state = ExpensesWidgetDataSource.load(context)
+        val accentSeed = loadWidgetAccentSeed(context)
         val strings = context.widgetStrings()
         provideContent {
-            FunPhoneWidgetTheme {
+            FunPhoneWidgetTheme(currentWidgetOptions(), accentSeed) {
                 ExpensesContent(context, strings, state)
             }
         }

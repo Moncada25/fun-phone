@@ -23,7 +23,6 @@
     <string name="puzzle_win_message">¡Resolviste el puzzle!</string>
     <string name="time_label">Tiempo</string>
     <string name="puzzle_views_label">Vistas</string>
-    <string name="puzzle_time">Tiempo: %1$s</string>
     <string name="puzzle_mode_numbers">Fichas con números</string>
     <string name="puzzle_mode_numbers_description">Ordena las fichas del 1 al 15 con los menos movimientos.</string>
     <string name="puzzle_mode_image">Imagen</string>
@@ -41,7 +40,6 @@
     <string name="puzzle_hint_button">Ver pista</string>
     <string name="memory_game_title">Cartas de Memoria</string>
     <string name="moves_label">Movimientos</string>
-    <string name="moves_count">Movimientos: %1$d</string>
     <string name="memory_pairs_label">Pares armados</string>
     <string name="memory_pairs_value">%1$d / %2$d</string>
     <string name="memory_win_message">¡Felicidades! ¡Encontraste todos los pares!</string>
@@ -120,9 +118,9 @@
     <string name="puzzle_preview">Vista previa de la imagen del puzzle</string>
     <string name="hangman_title">Ahorcadito</string>
     <string name="hangman_select_category">Categoría</string>
-    <string name="hangman_win_title">¡Ganaste! 🎉</string>
+    <string name="hangman_win_title">¡Ganaste!</string>
     <string name="hangman_win_msg">¡Adivinaste la palabra %1$s!</string>
-    <string name="lose_title">Perdiste 🥺</string>
+    <string name="lose_title">Perdiste</string>
     <string name="hangman_lose_msg">La palabra era: %1$s</string>
     <string name="hangman_attempts_label">Intentos</string>
     <string name="hangman_attempts_value">%1$d de %2$d</string>
@@ -207,7 +205,6 @@
     <string name="snake_food_same_column">en la misma columna</string>
     <string name="snake_food_none">sin comida</string>
     <string name="snake_board_description">Tablero de la serpiente. %1$s. Puntuación %2$d. %3$s. Comida %4$s y %5$s.</string>
-    <string name="game_over_message">Tu puntuación: %1$d</string>
     <string name="snake_up">Arriba</string>
     <string name="snake_down">Abajo</string>
     <string name="snake_left">Izquierda</string>
@@ -230,4 +227,5 @@
     <string name="games_record_fewest_moves">Menos movimientos</string>
     <string name="games_record_wins">Victorias</string>
     <string name="games_record_none">Sin récord aún</string>
+    <string name="game_result_new_best">Nuevo récord</string>
 </resources>

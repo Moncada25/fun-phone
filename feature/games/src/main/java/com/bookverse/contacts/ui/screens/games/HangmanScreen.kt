@@ -95,7 +95,8 @@ import com.bookverse.contacts.domain.games.isHangmanLost
 import com.bookverse.contacts.domain.games.isHangmanWon
 import com.bookverse.contacts.settings.AnimationSpeed
 import com.bookverse.contacts.settings.LocaleController
-import com.bookverse.contacts.ui.components.MessageDialog
+import com.bookverse.contacts.ui.components.GameResultDialog
+import com.bookverse.contacts.ui.components.GameResultTone
 import com.bookverse.contacts.ui.components.RetroGameOptionsDialog
 import com.bookverse.contacts.ui.components.GameSetupDialog
 import com.bookverse.contacts.ui.components.GameSetupOption
@@ -405,12 +406,13 @@ fun HangmanScreen(
         } else {
             stringResource(R.string.hangman_lose_msg, targetWord)
         }
-        MessageDialog(
+        GameResultDialog(
             title = dialogTitle,
+            tone = if (isWon) GameResultTone.WIN else GameResultTone.LOSS,
             message = dialogMessage,
-            buttonText = stringResource(R.string.play_again),
+            primaryText = stringResource(R.string.play_again),
+            onPrimaryClick = ::resetRound,
             onDismiss = ::resetRound,
-            onButtonClick = ::resetRound,
         )
     }
 

@@ -33,6 +33,9 @@ data class AppSettingsBackup(
     val favoritesCardShape: String = "SQUARE",
     val darkModeStyle: String = "AMOLED",
     val customAccentColor: String? = null,
+    val dynamicColor: Boolean = false,
+    val themeScheduleStart: Int? = null,
+    val themeScheduleEnd: Int? = null,
     val backupVersion: Int = 4,
     val backupDate: Long = System.currentTimeMillis()
 ) {

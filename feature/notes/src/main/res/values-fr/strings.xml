@@ -283,4 +283,12 @@
     <string name="reminder_locked_notification_body">Ouvrez Fun Phone pour voir les détails.</string>
     <string name="recording_delete_confirm_title">Supprimer l\'enregistrement ?</string>
     <string name="recording_delete_confirm_message">L\'audio sera retiré de cette note.</string>
+    <string name="notes_view_sort_title">Affichage et tri</string>
+    <string name="notes_view_section">Affichage</string>
+    <string name="notes_view_list">Liste</string>
+    <string name="notes_view_grid">Grille</string>
+    <string name="notes_sort_section">Trier par</string>
+    <string name="notes_sort_modified">Date de modification</string>
+    <string name="notes_sort_created">Date de création</string>
+    <string name="notes_sort_title">Titre</string>
 </resources>

@@ -275,4 +275,12 @@
     <string name="reminder_locked_notification_body">Open Fun Phone to see the details.</string>
     <string name="recording_delete_confirm_title">Delete recording?</string>
     <string name="recording_delete_confirm_message">The audio clip will be removed from this note.</string>
+    <string name="notes_view_sort_title">View and sort</string>
+    <string name="notes_view_section">View</string>
+    <string name="notes_view_list">List</string>
+    <string name="notes_view_grid">Grid</string>
+    <string name="notes_sort_section">Sort by</string>
+    <string name="notes_sort_modified">Date modified</string>
+    <string name="notes_sort_created">Date created</string>
+    <string name="notes_sort_title">Title</string>
 </resources>

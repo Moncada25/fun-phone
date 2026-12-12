@@ -1,20 +1,16 @@
 package com.bookverse.contacts.utils
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import com.bookverse.contacts.ui.theme.ThemeMode
+import com.bookverse.contacts.ui.theme.isDarkTheme
 
 object GradientUtils {
 
     @Composable
     fun getBackgroundGradient(themeMode: ThemeMode): Brush {
-        val isDark = when (themeMode) {
-            ThemeMode.DARK -> true
-            ThemeMode.LIGHT -> false
-            ThemeMode.SYSTEM -> isSystemInDarkTheme()
-        }
+        val isDark = isDarkTheme(themeMode)
 
         return if (isDark) {
             Brush.verticalGradient(

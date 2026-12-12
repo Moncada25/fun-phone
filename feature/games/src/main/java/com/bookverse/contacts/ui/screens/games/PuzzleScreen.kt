@@ -79,6 +79,9 @@ import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.GameSetupDialog
 import com.bookverse.contacts.ui.components.GameSetupOption
+import com.bookverse.contacts.ui.components.GameResultDialog
+import com.bookverse.contacts.ui.components.GameResultStat
+import com.bookverse.contacts.ui.components.GameResultTone
 import com.bookverse.contacts.ui.components.MessageDialog
 import com.bookverse.contacts.ui.components.RetroGameOptionsDialog
 import com.bookverse.contacts.ui.components.ScoreCard
@@ -563,19 +566,22 @@ fun PuzzleScreen(
             }
         }
         if (won) {
-            MessageDialog(
+            GameResultDialog(
                 title = stringResource(R.string.puzzle_win_message),
-                message = stringResource(R.string.moves_count, attempts) + "\n" +
-                        stringResource(
-                            R.string.puzzle_time, String.format(
-                                "%02d:%02d", elapsedSeconds / 60, elapsedSeconds % 60
-                            )
-                        ),
-                buttonText = stringResource(R.string.play_again),
-                onButtonClick = {
+                tone = GameResultTone.WIN,
+                stats = listOf(
+                    GameResultStat(stringResource(R.string.moves_label), attempts.toString()),
+                    GameResultStat(
+                        stringResource(R.string.time_label),
+                        String.format("%02d:%02d", elapsedSeconds / 60, elapsedSeconds % 60),
+                    ),
+                ),
+                primaryText = stringResource(R.string.play_again),
+                onPrimaryClick = {
                     val bitmap = if (puzzleMode == PuzzleMode.Image) imageBitmap else null
                     startPuzzle(puzzleMode, bitmap)
                 },
+                onDismiss = {},
             )
         }
     }

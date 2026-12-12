@@ -5,8 +5,10 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.bookverse.contacts.domain.call.CallBackgroundChoice
 import com.bookverse.contacts.domain.call.CallScreeningOption
 import com.bookverse.contacts.domain.call.CallScreeningSettings
+import com.bookverse.contacts.domain.call.QuickReplyPolicy
 import com.bookverse.contacts.domain.call.SimPreference
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -23,6 +25,36 @@ object CallPreferences {
     private val silenceNotInContactsKey = booleanPreferencesKey("call_screening_silence_not_in_contacts")
     private val allowRecentlyDialedKey = booleanPreferencesKey("call_screening_allow_recently_dialed")
     private val allowRepeatedCallsKey = booleanPreferencesKey("call_screening_allow_repeated_calls")
+
+    private val quickRepliesKey = stringPreferencesKey("reject_quick_replies")
+    private val callBackgroundKey = stringPreferencesKey("call_background")
+
+    fun quickReplies(context: Context): Flow<List<String>?> =
+        AppDataStore.getDataStore(context.applicationContext).data
+            .map { prefs -> QuickReplyPolicy.decode(prefs[quickRepliesKey]) }
+            .distinctUntilChanged()
+
+    suspend fun setQuickReplies(context: Context, replies: List<String>?) {
+        AppDataStore.getDataStore(context.applicationContext).edit { prefs ->
+            if (replies == null) {
+                prefs.remove(quickRepliesKey)
+            } else {
+                prefs[quickRepliesKey] = QuickReplyPolicy.encode(replies)
+            }
+        }
+    }
+
+    fun callBackground(context: Context): Flow<CallBackgroundChoice> =
+        AppDataStore.getDataStore(context.applicationContext).data
+            .map { prefs -> CallBackgroundChoice.fromStoredValue(prefs[callBackgroundKey]) }
+            .distinctUntilChanged()
+
+    suspend fun setCallBackground(context: Context, choice: CallBackgroundChoice) {
+        AppDataStore.getDataStore(context.applicationContext).edit { prefs ->
+            val stored = choice.toStoredValue()
+            if (stored == null) prefs.remove(callBackgroundKey) else prefs[callBackgroundKey] = stored
+        }
+    }
 
     fun simPreference(context: Context): Flow<SimPreference> =
         AppDataStore.getDataStore(context.applicationContext).data

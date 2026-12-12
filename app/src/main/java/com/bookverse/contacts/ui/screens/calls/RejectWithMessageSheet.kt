@@ -37,7 +37,9 @@ internal val rejectQuickReplies = listOf(
 internal fun RejectWithMessageSheet(
     onSend: (String) -> Unit,
     onDismiss: () -> Unit,
+    replies: List<String>? = null,
 ) {
+    val quickReplies = replies ?: rejectQuickReplies.map { stringResource(it) }
     var customMessage by rememberSaveable { mutableStateOf("") }
     val canSendCustom = RejectMessagePolicy.sanitize(customMessage) != null
 
@@ -57,8 +59,7 @@ internal fun RejectWithMessageSheet(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            rejectQuickReplies.forEachIndexed { index, replyRes ->
-                val reply = stringResource(replyRes)
+            quickReplies.forEachIndexed { index, reply ->
                 SettingsChoiceRow(
                     label = reply,
                     selected = false,

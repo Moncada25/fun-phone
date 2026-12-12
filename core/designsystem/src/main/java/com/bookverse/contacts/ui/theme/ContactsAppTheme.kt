@@ -1,7 +1,6 @@
 package com.bookverse.contacts.ui.theme
 
 import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -113,22 +112,14 @@ fun ContactsAppTheme(
     fontScale: Float = 1.0f,
     themeMode: ThemeMode,
     darkModeStyle: DarkModeStyle = DarkModeStyle.AMOLED,
+    themeSchedule: ThemeSchedule = ThemeSchedule(),
     accentBarStyle: AccentBarStyle = LocalAppChromeStyle.current,
     glassEffects: GlassEffects = LocalGlassEffects.current,
     content: @Composable () -> Unit
 ) {
-    val darkTheme = when (themeMode) {
-        ThemeMode.LIGHT -> false
-        ThemeMode.DARK -> true
-        ThemeMode.SYSTEM -> isSystemInDarkTheme()
-    }
+    val darkTheme = isDarkTheme(themeMode, themeSchedule)
 
     val baseColorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
         darkTheme -> when (darkModeStyle) {
             DarkModeStyle.AMOLED -> DarkColorScheme
             DarkModeStyle.DARK_GRAY -> DarkGrayColorScheme
@@ -136,8 +127,14 @@ fun ContactsAppTheme(
         }
         else -> LightColorScheme
     }
+    val resolvedSeed = if (dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        val context = LocalContext.current
+        if (darkTheme) dynamicDarkColorScheme(context).primary else dynamicLightColorScheme(context).primary
+    } else {
+        accentSeed
+    }
     val accentPalette = createAccentPalette(
-        seed = accentSeed,
+        seed = resolvedSeed,
         background = baseColorScheme.background,
         surface = baseColorScheme.surface,
         onBackground = baseColorScheme.onBackground,
@@ -145,9 +142,9 @@ fun ContactsAppTheme(
     )
     val colorScheme = rememberAnimatedColorScheme(
         target = baseColorScheme.withAccentPalette(accentPalette),
-        key = listOf(dynamicColor, darkTheme, darkModeStyle, accentSeed),
+        key = listOf(darkTheme, darkModeStyle, resolvedSeed),
         durationMs = LocalAnimationSpeed.current.durationMs,
-        snapKey = if (LocalThemeRevealState.current != null) listOf(dynamicColor, darkTheme, darkModeStyle) else null,
+        snapKey = if (LocalThemeRevealState.current != null) listOf(darkTheme, darkModeStyle) else null,
     )
 
     val defaults = Typography()

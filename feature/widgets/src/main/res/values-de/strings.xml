@@ -13,4 +13,18 @@
     <string name="expenses_widget_no_budget">Kein Budget festgelegt</string>
     <string name="expenses_widget_locked">Ausgaben sind gesperrt. Zum Öffnen tippen.</string>
     <string name="notes_widget_locked_title">Geschützte Notiz 🔐</string>
+    <string name="recent_calls_widget_no_missed">Keine verpassten Anrufe</string>
+    <string name="widget_config_title">Widget-Einstellungen</string>
+    <string name="widget_config_content_title">Inhalt</string>
+    <string name="widget_config_color_title">Farben</string>
+    <string name="widget_config_color_system">Systemfarben</string>
+    <string name="widget_config_color_system_description">Folgt deinem Hintergrundbild und dem Systemdesign</string>
+    <string name="widget_config_color_accent">Akzentfarbe der App</string>
+    <string name="widget_config_color_accent_description">Verwendet die in Fun Phone gewählte Akzentfarbe</string>
+    <string name="widget_config_opacity_title">Deckkraft des Hintergrunds</string>
+    <string name="widget_config_notes_folder_title">Ordner</string>
+    <string name="widget_config_notes_all_folders">Alle Ordner</string>
+    <string name="widget_config_notes_count_title">Anzahl der Notizen</string>
+    <string name="widget_config_favorites_names">Namen anzeigen</string>
+    <string name="widget_config_calls_only_missed">Nur verpasste Anrufe</string>
 </resources>

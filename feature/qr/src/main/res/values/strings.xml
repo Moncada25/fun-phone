@@ -51,4 +51,17 @@
     <string name="qr_email_subject">Subject (optional)</string>
     <string name="qr_email_body">Message (optional)</string>
     <string name="qr_phone_number">Phone number</string>
+    <string name="qr_style_color">Code color</string>
+    <string name="qr_style_shape">Module shape</string>
+    <string name="qr_shape_square">Square</string>
+    <string name="qr_shape_rounded">Round</string>
+    <string name="qr_shape_dots">Dots</string>
+    <string name="qr_color_black">Black</string>
+    <string name="qr_color_navy">Navy blue</string>
+    <string name="qr_color_green">Dark green</string>
+    <string name="qr_color_red">Dark red</string>
+    <string name="qr_color_purple">Purple</string>
+    <string name="qr_color_teal">Teal</string>
+    <string name="qr_color_brown">Brown</string>
+    <string name="qr_color_slate">Slate gray</string>
 </resources>

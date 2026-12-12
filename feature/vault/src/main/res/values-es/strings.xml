@@ -140,4 +140,12 @@
     <string name="vault_key_reset_message">Todas las entradas que no se pueden descifrar se eliminarán de forma permanente y se creará una nueva clave de cifrado en este dispositivo. Esta acción no se puede deshacer. Después, importa tu copia cifrada de la bóveda para restaurar tus contraseñas.</string>
     <string name="vault_unreadable_removed">Entradas ilegibles eliminadas</string>
     <string name="vault_write_failed">No se pudo guardar el cambio. Inténtalo de nuevo.</string>
+    <string name="passwords_view_sort_title">Vista y orden</string>
+    <string name="passwords_view_section">Vista</string>
+    <string name="passwords_view_list">Lista</string>
+    <string name="passwords_view_grid">Cuadrícula</string>
+    <string name="passwords_sort_section">Ordenar por</string>
+    <string name="passwords_sort_name">Alfabético</string>
+    <string name="passwords_sort_modified">Fecha de modificación</string>
+    <string name="passwords_sort_created">Fecha de creación</string>
 </resources>

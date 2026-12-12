@@ -13,13 +13,17 @@ import com.bookverse.contacts.data.notes.NoteFolder
 import com.bookverse.contacts.data.notes.NoteTag
 import com.bookverse.contacts.data.notes.NotesExportSummary
 import com.bookverse.contacts.data.notes.NotesImportSummary
+import com.bookverse.contacts.data.notes.NotesListPreferences
 import com.bookverse.contacts.data.notes.NotesRepository
+import com.bookverse.contacts.data.notes.NotesSortOrder
+import com.bookverse.contacts.data.notes.NotesViewMode
 import com.bookverse.contacts.data.notes.ReminderData
 import com.bookverse.contacts.data.notes.WorkspaceBlock
 import com.bookverse.contacts.data.notes.RecordingData
 import com.bookverse.contacts.data.notes.buildNoteSearchIndex
 import com.bookverse.contacts.data.notes.nextOccurrence
 import com.bookverse.contacts.service.NotificationService
+import com.bookverse.contacts.settings.AppDataStore
 import com.bookverse.contacts.utils.NoteShareUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -37,7 +41,24 @@ import kotlinx.coroutines.launch
 class NotesViewModel(
     app: Application,
     private val repository: NotesRepository,
+    private val listPreferences: NotesListPreferences = NotesListPreferences(AppDataStore.getDataStore(app)),
 ) : AndroidViewModel(app) {
+    val viewMode: StateFlow<NotesViewMode> = listPreferences.viewMode.stateIn(
+        viewModelScope, SharingStarted.Eagerly, NotesViewMode.LIST
+    )
+
+    val sortOrder: StateFlow<NotesSortOrder> = listPreferences.sortOrder.stateIn(
+        viewModelScope, SharingStarted.Eagerly, NotesSortOrder.MODIFIED
+    )
+
+    fun setViewMode(mode: NotesViewMode) {
+        viewModelScope.launch { listPreferences.setViewMode(mode) }
+    }
+
+    fun setSortOrder(order: NotesSortOrder) {
+        viewModelScope.launch { listPreferences.setSortOrder(order) }
+    }
+
     private var lastOpenedFolderInternal: Long = NOTE_FOLDER_FILTER_ALL
 
     val lastOpenedFolderId: Long

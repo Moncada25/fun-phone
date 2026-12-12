@@ -1,5 +1,14 @@
 package com.bookverse.contacts.ui.screens.calls
 
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bookverse.contacts.domain.call.CallBackgroundChoice
+import com.bookverse.contacts.domain.call.CallBackgroundPolicy
+import com.bookverse.contacts.domain.call.CallBackgroundPreset
+import com.bookverse.contacts.domain.call.ResolvedCallBackground
+import com.bookverse.contacts.settings.CallPreferences
+import com.bookverse.contacts.settings.GlobalCallBackgroundStore
 import android.net.Uri
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
@@ -128,21 +137,45 @@ fun callPalette(overImage: Boolean): CallPalette {
     }
 }
 
+fun callBackgroundBrush(preset: CallBackgroundPreset): Brush =
+    Brush.linearGradient(colors = preset.colors.map(::Color))
+
+@Composable
+fun rememberCallBackground(contactImage: Uri?): ResolvedCallBackground<Uri> {
+    val context = LocalContext.current
+    val choiceFlow = remember(context) { CallPreferences.callBackground(context) }
+    val choice by choiceFlow.collectAsStateWithLifecycle(initialValue = CallBackgroundChoice.None)
+    val globalImage by produceState<Uri?>(initialValue = null, choice, context) {
+        value = if (choice == CallBackgroundChoice.CustomImage) {
+            GlobalCallBackgroundStore(context).resolve()
+        } else {
+            null
+        }
+    }
+    return remember(contactImage, choice, globalImage) {
+        CallBackgroundPolicy.resolve(contactImage, choice, globalImage)
+    }
+}
+
 @Composable
 fun CallBackdrop(
     imageUri: Uri?,
     onImageFailed: () -> Unit,
     modifier: Modifier = Modifier,
+    preset: CallBackgroundPreset? = null,
 ) {
     val colors = MaterialTheme.colorScheme
+    val brush = if (preset != null && imageUri == null) {
+        callBackgroundBrush(preset)
+    } else {
+        Brush.verticalGradient(
+            colors = listOf(colors.surfaceContainer, colors.background, colors.background),
+        )
+    }
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(colors.surfaceContainer, colors.background, colors.background),
-                ),
-            ),
+            .background(brush),
     ) {
         if (imageUri != null) {
             AsyncImage(

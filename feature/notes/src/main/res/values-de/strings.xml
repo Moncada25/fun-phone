@@ -274,4 +274,12 @@
     <string name="reminder_locked_notification_body">Öffne Fun Phone, um die Details zu sehen.</string>
     <string name="recording_delete_confirm_title">Aufnahme löschen?</string>
     <string name="recording_delete_confirm_message">Die Audioaufnahme wird aus dieser Notiz entfernt.</string>
+    <string name="notes_view_sort_title">Ansicht und Sortierung</string>
+    <string name="notes_view_section">Ansicht</string>
+    <string name="notes_view_list">Liste</string>
+    <string name="notes_view_grid">Raster</string>
+    <string name="notes_sort_section">Sortieren nach</string>
+    <string name="notes_sort_modified">Änderungsdatum</string>
+    <string name="notes_sort_created">Erstellungsdatum</string>
+    <string name="notes_sort_title">Titel</string>
 </resources>

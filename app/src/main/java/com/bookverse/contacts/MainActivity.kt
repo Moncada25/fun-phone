@@ -283,6 +283,8 @@ class MainActivity : LocalizedAppCompatActivity() {
             val themeMode by settingsViewModel.themeMode.collectAsStateWithLifecycle()
             val darkModeStyle by settingsViewModel.darkModeStyle.collectAsStateWithLifecycle()
             val accentColor by settingsViewModel.accentColor.collectAsStateWithLifecycle()
+            val dynamicColor by settingsViewModel.dynamicColor.collectAsStateWithLifecycle()
+            val themeSchedule by settingsViewModel.themeSchedule.collectAsStateWithLifecycle()
             val accentBarStyle by settingsViewModel.accentBarStyle.collectAsStateWithLifecycle()
             val openFavorites = openFavoritesShortcut
             val openContactDetails = openContactDetailsShortcut
@@ -304,6 +306,8 @@ class MainActivity : LocalizedAppCompatActivity() {
                 ) { appearance ->
                     ContactsAppTheme(
                         accentSeed = accentColor,
+                        dynamicColor = dynamicColor,
+                        themeSchedule = themeSchedule,
                         fontFamily = fontFamily,
                         fontScale = fontScale,
                         themeMode = appearance.first,
