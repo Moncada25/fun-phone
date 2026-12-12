@@ -46,7 +46,8 @@ import com.bookverse.contacts.domain.games.GameCompletion
 import com.bookverse.contacts.domain.games.GameId
 import com.bookverse.contacts.domain.games.GameOutcome
 import com.bookverse.contacts.domain.games.GameStatsRepository
-import com.bookverse.contacts.ui.components.MessageDialog
+import com.bookverse.contacts.ui.components.GameResultDialog
+import com.bookverse.contacts.ui.components.GameResultTone
 import com.bookverse.contacts.ui.components.GameSetupDialog
 import com.bookverse.contacts.ui.components.GameSetupOption
 import com.bookverse.contacts.ui.components.ScoreCard
@@ -218,16 +219,17 @@ fun SudokuScreen(
     }
 
     if (uiState.showVictoryDialog) {
-        MessageDialog(
+        GameResultDialog(
             title = stringResource(R.string.sudoku_victory_title),
+            tone = GameResultTone.WIN,
             message = pluralStringResource(
                 R.plurals.sudoku_victory_message,
                 uiState.mistakes,
                 formattedTime,
                 uiState.mistakes,
             ),
-            buttonText = stringResource(R.string.play_again),
-            onButtonClick = {
+            primaryText = stringResource(R.string.play_again),
+            onPrimaryClick = {
                 viewModel.dismissVictoryDialog()
                 viewModel.startNewGame(uiState.difficulty)
                 gameSession.start()

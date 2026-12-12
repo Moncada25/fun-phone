@@ -79,7 +79,9 @@ import com.bookverse.contacts.domain.games.SnakePhase
 import com.bookverse.contacts.domain.games.SnakePoint
 import com.bookverse.contacts.settings.AnimationSpeed
 import com.bookverse.contacts.ui.components.GameButton
-import com.bookverse.contacts.ui.components.MessageDialog
+import com.bookverse.contacts.ui.components.GameResultDialog
+import com.bookverse.contacts.ui.components.GameResultStat
+import com.bookverse.contacts.ui.components.GameResultTone
 import com.bookverse.contacts.ui.components.ScoreCard
 import com.bookverse.contacts.ui.components.ScoreCardEntry
 import com.bookverse.contacts.ui.components.SecondaryTopBar
@@ -298,17 +300,19 @@ fun SnakeScreen(
     }
 
     if (state.phase == SnakePhase.GAME_OVER || state.phase == SnakePhase.WON) {
-        MessageDialog(
-            title = if (state.phase == SnakePhase.WON) {
-                stringResource(R.string.snake_victory_title)
-            } else {
-                stringResource(R.string.lose_title)
-            },
-            message = stringResource(R.string.game_over_message, state.score),
-            buttonText = stringResource(R.string.play_again),
-            onButtonClick = { viewModel.onEvent(SnakeEvent.Restart) },
-            secondaryButtonText = stringResource(R.string.snake_change_mode),
-            onSecondaryButtonClick = { viewModel.onEvent(SnakeEvent.ChangeMode) },
+        val won = state.phase == SnakePhase.WON
+        GameResultDialog(
+            title = stringResource(if (won) R.string.snake_victory_title else R.string.lose_title),
+            tone = if (won) GameResultTone.WIN else GameResultTone.LOSS,
+            stats = listOf(
+                GameResultStat(stringResource(R.string.score_label), state.score.toString()),
+                GameResultStat(stringResource(R.string.best_score_label), state.highScore.toString()),
+            ),
+            newBest = state.score > 0 && state.score >= state.highScore,
+            primaryText = stringResource(R.string.play_again),
+            onPrimaryClick = { viewModel.onEvent(SnakeEvent.Restart) },
+            secondaryText = stringResource(R.string.snake_change_mode),
+            onSecondaryClick = { viewModel.onEvent(SnakeEvent.ChangeMode) },
             onDismiss = onBackClick,
         )
     }

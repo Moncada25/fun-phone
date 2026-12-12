@@ -51,7 +51,9 @@ import com.bookverse.contacts.domain.games.GameCompletion
 import com.bookverse.contacts.domain.games.GameId
 import com.bookverse.contacts.domain.games.GameStatsRepository
 import com.bookverse.contacts.domain.games.GameStatsSnapshot
-import com.bookverse.contacts.ui.components.MessageDialog
+import com.bookverse.contacts.ui.components.GameResultDialog
+import com.bookverse.contacts.ui.components.GameResultStat
+import com.bookverse.contacts.ui.components.GameResultTone
 import com.bookverse.contacts.ui.components.RetroGameInstructionsDialog
 import com.bookverse.contacts.ui.components.ScoreCard
 import com.bookverse.contacts.ui.components.ScoreCardEntry
@@ -459,12 +461,17 @@ fun Game2048Screen(
     }
 
     if (gameOver) {
-        MessageDialog(
+        GameResultDialog(
             title = stringResource(R.string.lose_title),
-            message = stringResource(R.string.game_over_message, score),
-            buttonText = stringResource(R.string.restart_game),
+            tone = GameResultTone.LOSS,
+            stats = listOf(
+                GameResultStat(stringResource(R.string.score_label), score.toString()),
+                GameResultStat(stringResource(R.string.best_score_label), highScore.toString()),
+            ),
+            newBest = score > 0 && score >= highScore,
+            primaryText = stringResource(R.string.play_again),
+            onPrimaryClick = { showInstructions = false; startNew() },
             onDismiss = { onBackClick() },
-            onButtonClick = { showInstructions = false; startNew() },
         )
     }
 }

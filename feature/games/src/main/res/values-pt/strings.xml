@@ -23,7 +23,6 @@
     <string name="puzzle_win_message">Você resolveu o quebra-cabeça!</string>
     <string name="time_label">Tempo</string>
     <string name="puzzle_views_label">Visualizações</string>
-    <string name="puzzle_time">Tempo: %1$s</string>
     <string name="puzzle_mode_numbers">Peças numeradas</string>
     <string name="puzzle_mode_numbers_description">Ordene as peças de 1 a 15 com menos movimentos.</string>
     <string name="puzzle_mode_image">Imagem</string>
@@ -43,9 +42,9 @@
     <string name="puzzle_preview">Pré-visualização da imagem do quebra-cabeça</string>
     <string name="hangman_title">Forca</string>
     <string name="hangman_select_category">Categoria</string>
-    <string name="hangman_win_title">Você venceu! 🎉</string>
+    <string name="hangman_win_title">Você venceu!</string>
     <string name="hangman_win_msg">Você adivinhou a palavra %1$s!</string>
-    <string name="lose_title">Você perdeu 🥺</string>
+    <string name="lose_title">Você perdeu</string>
     <string name="hangman_lose_msg">A palavra era: %1$s</string>
     <string name="hangman_attempts_label">Tentativas</string>
     <string name="hangman_attempts_value">%1$d de %2$d</string>
@@ -114,7 +113,6 @@
     <string name="snake_food_same_column">na mesma coluna</string>
     <string name="snake_food_none">sem comida</string>
     <string name="snake_board_description">Tabuleiro da cobrinha. %1$s. Pontuação %2$d. %3$s. Comida %4$s e %5$s.</string>
-    <string name="game_over_message">Sua pontuação: %1$d</string>
     <string name="snake_up">Cima</string>
     <string name="snake_down">Baixo</string>
     <string name="snake_left">Esquerda</string>
@@ -137,7 +135,6 @@
     <string name="breakout_phase_game_over">Fim de jogo</string>
     <string name="memory_game_title">Jogo da memória</string>
     <string name="moves_label">Movimentos</string>
-    <string name="moves_count">Movimentos: %1$d</string>
     <string name="memory_pairs_label">Pares combinados</string>
     <string name="memory_pairs_value">%1$d / %2$d</string>
     <string name="memory_win_message">Parabéns! Você encontrou todos os pares!</string>
@@ -230,4 +227,5 @@
     <string name="games_record_fewest_moves">Menos movimentos</string>
     <string name="games_record_wins">Vitórias</string>
     <string name="games_record_none">Sem recorde ainda</string>
+    <string name="game_result_new_best">Novo recorde</string>
 </resources>

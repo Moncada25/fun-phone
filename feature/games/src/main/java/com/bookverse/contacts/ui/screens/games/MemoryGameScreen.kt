@@ -81,7 +81,9 @@ import com.bookverse.contacts.domain.games.GameStatsSnapshot
 import com.bookverse.contacts.settings.AnimationSpeed
 import com.bookverse.contacts.ui.components.GameSetupDialog
 import com.bookverse.contacts.ui.components.GameSetupOption
-import com.bookverse.contacts.ui.components.MessageDialog
+import com.bookverse.contacts.ui.components.GameResultDialog
+import com.bookverse.contacts.ui.components.GameResultStat
+import com.bookverse.contacts.ui.components.GameResultTone
 import com.bookverse.contacts.ui.components.RetroGameOptionsDialog
 import com.bookverse.contacts.ui.components.ScoreCard
 import com.bookverse.contacts.ui.components.ScoreCardEntry
@@ -393,11 +395,12 @@ fun MemoryGameScreen(
     }
 
     if (showWinDialog) {
-        MessageDialog(
+        GameResultDialog(
             title = stringResource(R.string.memory_win_message),
-            message = stringResource(R.string.moves_count, moves),
-            buttonText = stringResource(R.string.play_again),
-            onButtonClick = ::restartGame,
+            tone = GameResultTone.WIN,
+            stats = listOf(GameResultStat(stringResource(R.string.moves_label), moves.toString())),
+            primaryText = stringResource(R.string.play_again),
+            onPrimaryClick = ::restartGame,
             onDismiss = { showWinDialog = false },
         )
     }
