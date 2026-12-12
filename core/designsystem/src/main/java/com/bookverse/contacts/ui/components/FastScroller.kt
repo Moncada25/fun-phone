@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -59,6 +60,8 @@ private data class ScrollSnapshot(
     val listOffset: Int,
     val gridFirstIndex: Int,
     val gridOffset: Int,
+    val staggeredFirstIndex: Int,
+    val staggeredOffset: Int,
     val containerHeight: Float,
 )
 
@@ -66,6 +69,7 @@ private data class ScrollSnapshot(
 fun FastScroller(
     listState: LazyListState? = null,
     gridState: LazyGridState? = null,
+    staggeredGridState: LazyStaggeredGridState? = null,
     sections: List<Pair<String, Int>>,
     @SuppressLint("ModifierParameter") modifier: Modifier = Modifier,
     accentColor: Color,
@@ -120,11 +124,19 @@ fun FastScroller(
                     visible.map { it.size.height }.average().toFloat().coerceAtLeast(1f)
             }
         }
+        staggeredGridState?.layoutInfo?.visibleItemsInfo?.let { visible ->
+            if (visible.isNotEmpty()) {
+                cachedVisibleCount = visible.size
+                cachedAverageItemSize =
+                    visible.map { it.size.height }.average().toFloat().coerceAtLeast(1f)
+            }
+        }
     }
 
     fun maxScrollableIndex(): Int {
         val total = listState?.layoutInfo?.totalItemsCount
             ?: gridState?.layoutInfo?.totalItemsCount
+            ?: staggeredGridState?.layoutInfo?.totalItemsCount
             ?: 0
         return (total - cachedVisibleCount).coerceAtLeast(0)
     }
@@ -152,16 +164,27 @@ fun FastScroller(
             return (fractional / maxIndex).coerceIn(0f, 1f)
         }
 
+        staggeredGridState?.let { state ->
+            val firstItemHeight =
+                state.layoutInfo.visibleItemsInfo.firstOrNull()?.size?.height?.toFloat()
+                    ?: cachedAverageItemSize
+            val fractional = state.firstVisibleItemIndex +
+                (state.firstVisibleItemScrollOffset / firstItemHeight).coerceIn(0f, 1f)
+            return (fractional / maxIndex).coerceIn(0f, 1f)
+        }
+
         return 0f
     }
 
-    LaunchedEffect(listState, gridState) {
+    LaunchedEffect(listState, gridState, staggeredGridState) {
         snapshotFlow {
             ScrollSnapshot(
                 listState?.firstVisibleItemIndex ?: 0,
                 listState?.firstVisibleItemScrollOffset ?: 0,
                 gridState?.firstVisibleItemIndex ?: 0,
                 gridState?.firstVisibleItemScrollOffset ?: 0,
+                staggeredGridState?.firstVisibleItemIndex ?: 0,
+                staggeredGridState?.firstVisibleItemScrollOffset ?: 0,
                 containerHeight,
             )
         }.collect {
@@ -205,6 +228,13 @@ fun FastScroller(
             }
         }
         gridState?.let { state ->
+            if (targetIndex < state.layoutInfo.totalItemsCount) {
+                coroutineScope.launch {
+                    state.scrollToItem(targetIndex, scrollOffset)
+                }
+            }
+        }
+        staggeredGridState?.let { state ->
             if (targetIndex < state.layoutInfo.totalItemsCount) {
                 coroutineScope.launch {
                     state.scrollToItem(targetIndex, scrollOffset)

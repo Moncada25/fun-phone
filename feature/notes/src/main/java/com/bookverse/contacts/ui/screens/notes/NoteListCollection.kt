@@ -7,11 +7,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyGridState
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -43,15 +43,15 @@ internal fun NoteListCollection(
     itemContent: @Composable (Note) -> Unit,
 ) {
     val isGrid = viewMode == NotesViewMode.GRID
-    val gridState = rememberSaveable(saver = LazyGridState.Saver) { LazyGridState() }
+    val gridState = rememberSaveable(saver = LazyStaggeredGridState.Saver) { LazyStaggeredGridState() }
     val contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = topPadding + 8.dp)
     Box(modifier = Modifier.fillMaxSize()) {
         if (isGrid) {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(NOTE_GRID_COLUMNS),
+            LazyVerticalStaggeredGrid(
+                columns = StaggeredGridCells.Fixed(NOTE_GRID_COLUMNS),
                 state = gridState,
                 modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalItemSpacing = 8.dp,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = contentPadding,
             ) {
@@ -83,7 +83,7 @@ internal fun NoteListCollection(
         if (fastScrollerEnabled && notes.size > FAST_SCROLLER_MIN_NOTES && sections.isNotEmpty()) {
             FastScroller(
                 listState = listState.takeUnless { isGrid },
-                gridState = gridState.takeIf { isGrid },
+                staggeredGridState = gridState.takeIf { isGrid },
                 sections = sections,
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
