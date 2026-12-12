@@ -858,7 +858,7 @@ private fun PasswordCard(
             .fillMaxWidth()
             .combinedClickable(
                 onClick = {
-                    if (compact) showOptionsSheet = true else onExpandedChange(!expanded)
+                    if (compact) onEdit(credential) else onExpandedChange(!expanded)
                 },
                 onLongClick = {
                     performHaptic()
