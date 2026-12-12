@@ -16,6 +16,7 @@ val MonochromeAccentSeed = Color.Black
 
 @Immutable
 data class AccentPalette(
+    val requestedSeed: Color,
     val seed: Color,
     val onSeed: Color,
     val primary: Color,
@@ -70,6 +71,7 @@ fun createAccentPalette(
     )
 
     return AccentPalette(
+        requestedSeed = seed,
         seed = opaqueSeed,
         onSeed = highestContrastContent(opaqueSeed),
         primary = primary,

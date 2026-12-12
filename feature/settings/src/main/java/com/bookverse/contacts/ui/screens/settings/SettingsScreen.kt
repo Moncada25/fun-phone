@@ -527,7 +527,11 @@ fun SettingsScreen(
         else -> "$themeModeValue · ${stringResource(darkModeStyleLabelRes(darkModeStyle))}"
     }
     val dynamicColor by appSettingsViewModel.dynamicColor.collectAsStateWithLifecycle()
-    val selectedColorKey = accentColorKey(accentSeed, appSettingsViewModel.availableColors, dynamicColor)
+    val selectedColorKey = accentColorKey(
+        MaterialTheme.accentPalette.requestedSeed,
+        appSettingsViewModel.availableColors,
+        dynamicColor,
+    )
     var showAccentColorPicker by remember { mutableStateOf(false) }
     var showAppLockTimeoutSheet by remember { mutableStateOf(false) }
     val defaultAccountValue = if (defaultAccount.type == ContactAccount.LOCAL_ACCOUNT.type) {

@@ -99,6 +99,7 @@ class AccentPaletteTest {
         schemes.forEach { scheme ->
             val palette = scheme.palette(MonochromeAccentSeed)
 
+            assertEquals(MonochromeAccentSeed, palette.requestedSeed)
             assertEquals(palette.primary, palette.seed)
             assertTrue(abs(palette.primary.red - palette.primary.blue) < 0.02f)
             assertTrue(contrastRatio(palette.primary, scheme.background) >= 12f)
