@@ -1,7 +1,7 @@
 # Google Play listing source
 
 **Listing copy:** 3.21.1/270 behavior; saved in Play Console on 2026-11-19
-**Release notes candidate below:** 3.22.1 (281)
+**Release notes candidate below:** 3.22.2 (282)
 **Graphics candidate:** current 3.19.6/259 UI; not a Play publication claim
 **Primary markets:** English global and Spanish LATAM
 **Available app languages:** English, Spanish, Portuguese, French and German
@@ -232,37 +232,37 @@ Privado por natureza: contatos, chamadas, notas e senhas são processados no apa
 
 Para começar, abra Status do dispositivo após instalar, conceda as permissões e escolha o Fun Phone como app de telefone padrão. Alguns recursos dependem do aparelho e da versão do Android.
 
-## What's new — 3.22.1
+## What's new — 3.22.2
 
 ### English
 
-• Redesigned call screens: round buttons, a wide hang up button and the keypad in place; the caller's name and photo no longer disappear.
-• Incoming calls on a locked phone show slide to answer instead of the PIN, and the app stays locked during the call.
-• National numbers are dialed correctly with the selected country code (for example Belgium 015…).
+• Personalize more: wallpaper or custom accent color, scheduled dark theme, app lock delay and call backgrounds.
+• Grid view and sorting for notes and passwords, styled QR codes and settings for each widget.
+• Security and reliability fixes: safer autofill, a stricter app lock and a vault that keeps working after moving phones.
 
 ### Español
 
-• Pantallas de llamada rediseñadas: botones redondos, colgar ancho y teclado en el mismo lugar; el nombre y la foto ya no desaparecen.
-• Con el teléfono bloqueado, una llamada entrante muestra deslizar para contestar en vez del PIN y la app sigue bloqueada.
-• Los números nacionales se marcan bien con el código del país elegido (por ejemplo Bélgica 015…).
+• Más personalización: color de acento del fondo o propio, tema oscuro programado, retraso del bloqueo y fondos de llamada.
+• Vista en cuadrícula y orden para notas y contraseñas, códigos QR con estilo y ajustes para cada widget.
+• Arreglos de seguridad y estabilidad: autocompletar más seguro, bloqueo más estricto y una bóveda que funciona tras cambiar de teléfono.
 
 ### Deutsch
 
-• Neue Anrufbildschirme: runde Tasten, breiter Auflegen-Button und Tastenfeld an Ort und Stelle; Name und Foto verschwinden nicht mehr.
-• Bei gesperrtem Handy zeigt ein Anruf „Zum Annehmen wischen“ statt der PIN, und die App bleibt gesperrt.
-• Nationale Nummern werden mit der gewählten Ländervorwahl richtig gewählt (z. B. Belgien 015…).
+• Mehr Personalisierung: Akzentfarbe vom Hintergrund oder frei wählbar, geplantes dunkles Design, Sperrverzögerung und Anrufhintergründe.
+• Rasteransicht und Sortierung für Notizen und Passwörter, gestaltete QR-Codes und Einstellungen pro Widget.
+• Sicherheits- und Stabilitätsfixes: sichereres Autofill, strengere App-Sperre und ein Tresor, der nach dem Handywechsel weiter funktioniert.
 
 ### Français
 
-• Écrans d’appel repensés : boutons ronds, large bouton raccrocher et clavier sur place ; le nom et la photo ne disparaissent plus.
-• Téléphone verrouillé : un appel entrant propose de glisser pour répondre au lieu du PIN, et l’app reste verrouillée.
-• Les numéros nationaux sont composés correctement avec l’indicatif choisi (par exemple Belgique 015…).
+• Plus de personnalisation : couleur d’accent du fond d’écran ou libre, thème sombre programmé, délai de verrouillage et fonds d’appel.
+• Vue en grille et tri pour les notes et mots de passe, codes QR stylisés et réglages pour chaque widget.
+• Correctifs de sécurité et de fiabilité : saisie auto plus sûre, verrouillage plus strict et coffre qui fonctionne après un changement de téléphone.
 
 ### Português
 
-• Telas de chamada redesenhadas: botões redondos, desligar largo e teclado no lugar; o nome e a foto não somem mais.
-• Com o telefone bloqueado, uma chamada mostra deslizar para atender em vez do PIN, e o app continua bloqueado.
-• Números nacionais são discados corretamente com o código do país escolhido (por exemplo Bélgica 015…).
+• Mais personalização: cor de destaque do papel de parede ou própria, tema escuro programado, atraso do bloqueio e fundos de chamada.
+• Visualização em grade e ordenação para notas e senhas, códigos QR estilizados e ajustes para cada widget.
+• Correções de segurança e estabilidade: preenchimento automático mais seguro, bloqueio mais rígido e cofre que funciona após trocar de aparelho.
 
 ## Screenshot order
 

@@ -1,0 +1,3 @@
+• Mehr Personalisierung: Akzentfarbe vom Hintergrund oder frei wählbar, geplantes dunkles Design, Sperrverzögerung und Anrufhintergründe.
+• Rasteransicht und Sortierung für Notizen und Passwörter, gestaltete QR-Codes und Einstellungen pro Widget.
+• Sicherheits- und Stabilitätsfixes: sichereres Autofill, strengere App-Sperre und ein Tresor, der nach dem Handywechsel weiter funktioniert.

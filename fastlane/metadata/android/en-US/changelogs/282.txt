@@ -1,0 +1,3 @@
+• Personalize more: wallpaper or custom accent color, scheduled dark theme, app lock delay and call backgrounds.
+• Grid view and sorting for notes and passwords, styled QR codes and settings for each widget.
+• Security and reliability fixes: safer autofill, a stricter app lock and a vault that keeps working after moving phones.

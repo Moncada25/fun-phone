@@ -1,0 +1,3 @@
+• Plus de personnalisation : couleur d’accent du fond d’écran ou libre, thème sombre programmé, délai de verrouillage et fonds d’appel.
+• Vue en grille et tri pour les notes et mots de passe, codes QR stylisés et réglages pour chaque widget.
+• Correctifs de sécurité et de fiabilité : saisie auto plus sûre, verrouillage plus strict et coffre qui fonctionne après un changement de téléphone.
