@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.22.2] - 2026-12-12
+
+### Added
+- The accent color can follow the wallpaper (Material You) or be any custom color; a color that
+  matches the background falls back to a readable selection color.
+- A scheduled theme turns dark between two chosen times.
+- The app lock can wait 1, 5 or 15 minutes in the background before locking.
+- Declining a call with a message uses quick replies you can edit, and calls can have a global
+  background (six gradients or your own image) that a contact's own background overrides.
+- Notes and the password list can switch between a list and a two-column grid and sort by date or
+  name, with pinned notes first. Tapping a password tile opens its editor.
+- Generated QR codes can use one of eight dark colors and square, round or dot modules, and still
+  scan.
+- Each widget can be configured from the launcher: background opacity and color source for all of
+  them, the folder and count for Notes, names for Favorites and missed calls only for Recent calls.
+- Games end with a new result dialog showing a win or loss badge, the score and a new best.
+- Pomodoro work, break, long break and session settings are kept across restarts.
+
 ### Security
 - Only Fun Phone's own missed-call notification can trigger "Call back"; other apps can no longer
   make the app dial through launch extras, and call-screen extras need a live call.
@@ -22,6 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   after tapping "Load preview" and clears its cookies and storage afterwards.
 
 ### Fixed
+- A new password saved from the form keeps the typed name, user and password instead of being
+  stored empty.
 - The vault no longer becomes unusable after moving to a new phone: unreadable entries are listed
   in a banner and can be removed, one damaged entry no longer blocks the rest, and failed saves
   show a message instead of closing the app.

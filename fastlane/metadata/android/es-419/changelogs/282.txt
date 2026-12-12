@@ -1,0 +1,3 @@
+• Más personalización: color de acento del fondo o propio, tema oscuro programado, retraso del bloqueo y fondos de llamada.
+• Vista en cuadrícula y orden para notas y contraseñas, códigos QR con estilo y ajustes para cada widget.
+• Arreglos de seguridad y estabilidad: autocompletar más seguro, bloqueo más estricto y una bóveda que funciona tras cambiar de teléfono.
