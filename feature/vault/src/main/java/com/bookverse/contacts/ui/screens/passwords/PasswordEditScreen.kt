@@ -330,7 +330,7 @@ fun PasswordEditScreen(
                     ) {
                         AppButton(
                             text = stringResource(R.string.save_password),
-                            onClick = ::savePassword,
+                            onClick = { savePassword() },
                             enabled = readyToSave,
                             modifier = Modifier
                                 .fillMaxWidth()
