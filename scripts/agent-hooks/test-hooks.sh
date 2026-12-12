@@ -93,6 +93,8 @@ expect allow post-edit.sh "$(file_payload Edit "$repo_root/README.md" 'x')"
 expect allow post-edit.sh "$(file_payload Edit /tmp/outside.kt 'x')"
 expect allow post-edit.sh "$(file_payload Edit "$repo_root/feature/notes/src/main/res/values/strings.xml" 'x')"
 
+expect allow stop-check.sh '{"hook_event_name": "Stop", "stop_hook_active": true}'
+
 if ((failures > 0)); then
     printf '%d of %d agent hook cases failed.\n' "$failures" "$cases" >&2
     exit 1

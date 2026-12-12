@@ -13,8 +13,8 @@ Research first, then plan, then implement one phase at a time with `implement-pl
 1. Read AGENTS.md, the canonical source for the area (see its "Fuentes de verdad" table) and the
    `docs/conventions/` documents the change touches.
 2. Find the entry points, the closest existing screen or repository to copy, the tests that cover
-   them and the guards in `scripts/` that apply. Delegate wide searches to subagents and keep only
-   their conclusions.
+   them and the guards in `scripts/` that apply. A subagent is worth it for a search that spans many
+   modules, when only its conclusion matters.
 3. Resolve facts from the code. Ask the user only about intent or real tradeoffs, in one message.
 
 ## Plan
@@ -32,7 +32,7 @@ Write `docs/plans/<YYYY-MM-DD>-<slug>.md`:
 - [ ] Contracts: <UiState, repository interface, entity and migration, strings, navigation>
 - [ ] Files: <paths>
 - [ ] Tests: <the few tests that prove it: JVM first, Compose or instrumented when needed>
-- [ ] Validation: <rows of AGENTS.md §7>
+- [ ] Validation: <rows of AGENTS.md §6>
 ```
 
 Rules for phases:

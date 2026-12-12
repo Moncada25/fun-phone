@@ -41,7 +41,13 @@ for guard in "${guards[@]}"; do
 done
 
 if ((failed)); then
-    printf 'Fun Phone guards found a problem. Fix it before you continue.%s' "$report" >&2
-    exit 2
+    context="Fun Phone guards report a problem after this edit.${report}
+If the edit is one step of a change still in progress, such as a string not yet added to every locale, keep going. The Stop hook runs scripts/check.sh --guards when you finish."
+    jq -n --arg context "$context" '{
+        hookSpecificOutput: {
+            hookEventName: "PostToolUse",
+            additionalContext: $context
+        }
+    }'
 fi
 exit 0

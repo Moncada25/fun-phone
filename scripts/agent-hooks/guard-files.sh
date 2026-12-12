@@ -20,7 +20,7 @@ deny() {
 case "$file_name" in
     keystore.properties | gradle.properties.private | local.properties | *.jks | *.keystore)
         deny "$file_name holds signing material or local credentials. Ask the user for what you need from it." \
-            "AGENTS.md §6 (Release o build logic)"
+            "AGENTS.md §5 (Release o build logic)"
         ;;
 esac
 
