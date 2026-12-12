@@ -92,7 +92,6 @@ internal fun SpeedDialConfigSheet(
                 R.string.speed_dial_assign_contact
             },
         ),
-        subtitle = if (pickerNumber == null) stringResource(R.string.speed_dial_description) else null,
         onDismiss = onDismiss,
         confirmDismiss = {
             if (selectedNumber == null) {

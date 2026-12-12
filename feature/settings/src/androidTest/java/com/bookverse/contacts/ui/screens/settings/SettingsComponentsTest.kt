@@ -38,7 +38,7 @@ class SettingsComponentsTest {
     }
 
     @Test
-    fun itemWithValueShowsTitleAndValueWithoutDescription() {
+    fun itemDisplaysDescriptionAndCurrentValue() {
         composeRule.setContent {
             MaterialTheme {
                 SettingsItemRow(
@@ -48,21 +48,8 @@ class SettingsComponentsTest {
         }
 
         composeRule.onNodeWithText("Theme option").assertIsDisplayed()
-        composeRule.onNodeWithText("System · AMOLED").assertIsDisplayed()
-        composeRule.onNodeWithText("Controls the visual theme").assertDoesNotExist()
-    }
-
-    @Test
-    fun itemWithoutValueShowsDescription() {
-        composeRule.setContent {
-            MaterialTheme {
-                SettingsItemRow(
-                    item = testSection().items.single().copy(currentValue = null),
-                )
-            }
-        }
-
         composeRule.onNodeWithText("Controls the visual theme").assertIsDisplayed()
+        composeRule.onNodeWithText("System · AMOLED").assertIsDisplayed()
     }
 
     @Test

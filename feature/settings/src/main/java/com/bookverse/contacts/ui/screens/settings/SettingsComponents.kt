@@ -8,7 +8,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandMore
@@ -192,14 +191,13 @@ private fun SettingsItemContent(
     modifier: Modifier,
     toggle: SettingsToggleModel?,
 ) {
-    BoxWithConstraints(
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = ListRowDefaults.MinHeight)
             .padding(ListRowDefaults.ContentPadding),
         contentAlignment = Alignment.CenterStart,
     ) {
-        val valueMaxWidth = maxWidth * VALUE_MAX_WIDTH_FRACTION
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(ListRowDefaults.Spacing),
@@ -216,13 +214,17 @@ private fun SettingsItemContent(
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                if (item.currentValue == null) {
-                    Text(
-                        text = item.description,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
+                Text(
+                    text = item.description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = if (item.currentValue != null) 3 else 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (item.currentValue != null) {
+                    ListRowValue(
+                        value = item.currentValue,
+                        modifier = Modifier.padding(top = 4.dp),
                     )
                 }
             }
@@ -233,18 +235,8 @@ private fun SettingsItemContent(
                     onCheckedChange = null,
                 )
 
-                else -> {
-                    if (item.currentValue != null) {
-                        ListRowValue(
-                            value = item.currentValue,
-                            modifier = Modifier.widthIn(max = valueMaxWidth),
-                        )
-                    }
-                    ListRowChevron()
-                }
+                else -> ListRowChevron()
             }
         }
     }
 }
-
-private const val VALUE_MAX_WIDTH_FRACTION = 0.45f

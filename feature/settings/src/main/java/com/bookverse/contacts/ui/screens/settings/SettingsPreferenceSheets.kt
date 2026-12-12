@@ -93,7 +93,6 @@ internal fun SettingsPreferenceSheets(
 
         SettingsPreferenceSheet.LANGUAGE -> SettingsSelectionSheet(
             title = stringResource(R.string.app_language_title),
-            subtitle = stringResource(R.string.app_language_description),
             options = state.languageOptions,
             selectedOption = state.appLanguage,
             onSelected = onLanguageSelected,
@@ -110,7 +109,6 @@ internal fun SettingsPreferenceSheets(
 
         SettingsPreferenceSheet.ACCENT_STYLE -> SettingsSelectionSheet(
             title = stringResource(R.string.accent_usage_title),
-            subtitle = stringResource(R.string.accent_usage_description),
             options = AccentBarStyle.entries,
             selectedOption = state.accentBarStyle,
             onSelected = onAccentStyleSelected,
@@ -131,7 +129,6 @@ internal fun SettingsPreferenceSheets(
 
         SettingsPreferenceSheet.VIBRATION_DURATION -> SettingsSelectionSheet(
             title = stringResource(R.string.vibration_duration),
-            subtitle = stringResource(R.string.vibration_duration_description),
             options = state.vibrationDurations,
             selectedOption = state.vibrationDuration,
             onSelected = onVibrationDurationSelected,
@@ -142,7 +139,6 @@ internal fun SettingsPreferenceSheets(
 
         SettingsPreferenceSheet.VIBRATION_PATTERN -> SettingsSelectionSheet(
             title = stringResource(R.string.vibration_pattern),
-            subtitle = stringResource(R.string.vibration_pattern_description),
             options = state.vibrationPatterns,
             selectedOption = state.vibrationPattern,
             onSelected = onVibrationPatternSelected,
@@ -165,7 +161,6 @@ internal fun SettingsPreferenceSheets(
 
         SettingsPreferenceSheet.GLASS_EFFECTS -> SettingsSelectionSheet(
             title = stringResource(R.string.glass_effects),
-            subtitle = stringResource(R.string.glass_effects_description),
             options = GlassEffects.entries,
             selectedOption = state.glassEffects,
             onSelected = onGlassEffectsSelected,
@@ -176,7 +171,6 @@ internal fun SettingsPreferenceSheets(
 
         SettingsPreferenceSheet.STARTUP_SCREEN -> SettingsSelectionSheet(
             title = stringResource(R.string.startup_screen_title),
-            subtitle = stringResource(R.string.startup_screen_description),
             options = STARTUP_SCREEN_OPTIONS,
             selectedOption = state.startupScreen,
             onSelected = onStartupScreenSelected,
@@ -187,7 +181,6 @@ internal fun SettingsPreferenceSheets(
 
         SettingsPreferenceSheet.CALL_ANSWER_STYLE -> SettingsSelectionSheet(
             title = stringResource(R.string.call_answer_style_title),
-            subtitle = stringResource(R.string.call_answer_style_description),
             options = CALL_ANSWER_STYLE_OPTIONS,
             selectedOption = state.callAnswerStyle,
             onSelected = onCallAnswerStyleSelected,
@@ -210,7 +203,6 @@ internal fun SettingsPreferenceSheets(
 
         SettingsPreferenceSheet.TRANSITION -> SettingsSelectionSheet(
             title = stringResource(R.string.transition_type),
-            subtitle = stringResource(R.string.transition_type_description),
             options = state.transitionOptions,
             selectedOption = state.transitionType,
             onSelected = onTransitionSelected,
