@@ -54,10 +54,13 @@ fun createAccentPalette(
         backgrounds = listOf(opaqueBackground, opaqueSurface),
         toward = contrastTarget,
     )
-    val primaryContainer = seed
-        .copy(alpha = if (isDark) DARK_CONTAINER_ALPHA else LIGHT_CONTAINER_ALPHA)
-        .compositeOver(opaqueSurface)
-        .copy(alpha = 1f)
+    val containerAlpha = if (isDark) DARK_CONTAINER_ALPHA else LIGHT_CONTAINER_ALPHA
+    val seedContainer = opaqueSeed.tintOver(opaqueSurface, containerAlpha)
+    val primaryContainer = if (channelDistance(seedContainer, opaqueSurface) >= MIN_CONTAINER_DISTANCE) {
+        seedContainer
+    } else {
+        primary.tintOver(opaqueSurface, containerAlpha)
+    }
     val onPrimaryContainer = ensureContrast(
         color = opaqueSeed,
         backgrounds = listOf(primaryContainer),
@@ -160,12 +163,22 @@ fun highestContrastContent(background: Color): Color {
     return if (blackContrast >= whiteContrast) Color.Black else Color.White
 }
 
+private fun Color.tintOver(surface: Color, alpha: Float): Color =
+    copy(alpha = alpha).compositeOver(surface).copy(alpha = 1f)
+
+private fun channelDistance(first: Color, second: Color): Float = maxOf(
+    kotlin.math.abs(first.red - second.red),
+    kotlin.math.abs(first.green - second.green),
+    kotlin.math.abs(first.blue - second.blue),
+)
+
 private fun Color.opaqueOver(background: Color): Color =
     if (alpha >= 1f) this else compositeOver(background).copy(alpha = 1f)
 
 private const val MIN_CONTENT_CONTRAST = 4.5f
 private const val LIGHT_CONTAINER_ALPHA = 0.12f
 private const val DARK_CONTAINER_ALPHA = 0.18f
+private const val MIN_CONTAINER_DISTANCE = 0.03f
 private const val CONTRAST_SEARCH_STEPS = 24
 private const val LIGHT_NEUTRAL_VARIANT_FRACTION = 0.06f
 private const val DARK_NEUTRAL_VARIANT_FRACTION = 0.12f

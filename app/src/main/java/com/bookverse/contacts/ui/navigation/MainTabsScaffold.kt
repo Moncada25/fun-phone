@@ -83,8 +83,8 @@ fun MainTabsScaffold(
                 androidx.compose.runtime.CompositionLocalProvider(
                     com.bookverse.contacts.ui.components.LocalAppBarRoute provides mainTabs[page].route,
                     LocalUiMessagesActive provides (isMainTab && pagerState.currentPage == page),
-                ) { when (page) {
-                0 -> FavoritesScreen(
+                ) { when (mainTabs[page]) {
+                NavigationItem.Favorites -> FavoritesScreen(
                     contactsViewModel = contactsViewModel,
                     onContactClick = { onSelectContact(it) },
                     onOpenFavoritesOrder = onOpenFavoritesOrder,
@@ -97,7 +97,7 @@ fun MainTabsScaffold(
                     onChooseTools = { navigationViewModel.openSecondary(SecondaryScreen.TOOLS_ORDER) },
                 )
 
-                1 -> ContactListScreen(
+                NavigationItem.Contacts -> ContactListScreen(
                     contactsViewModel = contactsViewModel,
                     contactTagViewModel = contactTagViewModel,
                     onContactClick = { onSelectContact(it) },
@@ -110,7 +110,7 @@ fun MainTabsScaffold(
                     onChooseTools = { navigationViewModel.openSecondary(SecondaryScreen.TOOLS_ORDER) },
                 )
 
-                2 -> HistoryScreen(
+                NavigationItem.Recents -> HistoryScreen(
                     callHistory = contactsViewModel,
                     onOpenSecondary = { navigationViewModel.openSecondary(it) },
                     phoneActions = PhoneActions,
@@ -124,8 +124,8 @@ fun MainTabsScaffold(
                     listState = historyListState
                 )
 
-                3 -> ToolsScreen(
-                    onBackClick = { navigationViewModel.navigateTo(NavigationItem.Favorites.route) },
+                NavigationItem.Extras -> ToolsScreen(
+                    onBackClick = { navigationViewModel.navigateTo(mainTabs.first().route) },
                     onNavigateToSettings = { navigationViewModel.openSecondary(SecondaryScreen.SETTINGS) },
                     onNavigateToGames = { navigationViewModel.openSecondary(SecondaryScreen.GAMES) },
                     onNavigateToNotes = { navigationViewModel.openSecondary(SecondaryScreen.NOTES) },

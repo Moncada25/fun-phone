@@ -70,6 +70,7 @@ fun InCallScreen(
         vm.resolveContact(active?.id, active?.number, number, callContactLookup)
     }
     val contact by vm.contact.collectAsStateWithLifecycle()
+    val callBackground = rememberCallBackground(contact?.inCallBackgroundUri)
     val contactNumber by vm.contactNumber.collectAsStateWithLifecycle()
     val resolvedNumber = active?.number?.takeIf { it.isNotBlank() } ?: contactNumber ?: number.orEmpty()
 
@@ -205,7 +206,8 @@ fun InCallScreen(
         identity = identity,
         controls = controlState,
         actions = controlActions,
-        backgroundUri = contact?.inCallBackgroundUri,
+        backgroundUri = callBackground.image,
+        backgroundPreset = callBackground.preset,
         heldCallName = heldCallName,
         onSwap = { vm.swap() },
         keypadVisible = keypadVisible,

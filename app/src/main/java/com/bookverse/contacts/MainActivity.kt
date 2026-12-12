@@ -1,5 +1,6 @@
 package com.bookverse.contacts
 
+import com.bookverse.contacts.data.model.MainTabsConfig
 import com.bookverse.contacts.utils.PhoneActions
 import android.content.Intent
 import android.os.Bundle
@@ -269,9 +270,16 @@ class MainActivity : LocalizedAppCompatActivity() {
             }
 
             val startupScreen by settingsViewModel.startupScreen.collectAsStateWithLifecycle()
-            LaunchedEffect(startupScreen, isDataLoaded, openRecents) {
+            val startupTabs by settingsViewModel.mainTabs.collectAsStateWithLifecycle()
+            val startupToolsOrder by settingsViewModel.toolsOrder.collectAsStateWithLifecycle()
+            LaunchedEffect(startupScreen, isDataLoaded, openRecents, startupTabs, startupToolsOrder) {
                 if (isDataLoaded) {
-                    navigationViewModel.setInitialRoute(startupScreen)
+                    navigationViewModel.setInitialRoute(
+                        MainTabsConfig.startupRoute(
+                            startupScreen,
+                            startupTabs.visibleRoutes(extrasHidden = startupToolsOrder.toolsMenuHidden),
+                        ),
+                    )
                     if (openRecents) {
                         navigationViewModel.navigateTo(NavigationItem.Recents.route)
                         openRecents = false
@@ -283,6 +291,8 @@ class MainActivity : LocalizedAppCompatActivity() {
             val themeMode by settingsViewModel.themeMode.collectAsStateWithLifecycle()
             val darkModeStyle by settingsViewModel.darkModeStyle.collectAsStateWithLifecycle()
             val accentColor by settingsViewModel.accentColor.collectAsStateWithLifecycle()
+            val dynamicColor by settingsViewModel.dynamicColor.collectAsStateWithLifecycle()
+            val themeSchedule by settingsViewModel.themeSchedule.collectAsStateWithLifecycle()
             val accentBarStyle by settingsViewModel.accentBarStyle.collectAsStateWithLifecycle()
             val openFavorites = openFavoritesShortcut
             val openContactDetails = openContactDetailsShortcut
@@ -304,6 +314,8 @@ class MainActivity : LocalizedAppCompatActivity() {
                 ) { appearance ->
                     ContactsAppTheme(
                         accentSeed = accentColor,
+                        dynamicColor = dynamicColor,
+                        themeSchedule = themeSchedule,
                         fontFamily = fontFamily,
                         fontScale = fontScale,
                         themeMode = appearance.first,

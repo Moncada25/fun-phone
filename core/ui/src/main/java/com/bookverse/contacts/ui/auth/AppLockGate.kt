@@ -123,9 +123,15 @@ fun AppLockGate(
             if (event == Lifecycle.Event.ON_STOP && !activity.isChangingConfigurations) {
                 AppLockSession.onStopped(SystemClock.elapsedRealtime())
             }
+            if (event == Lifecycle.Event.ON_START) {
+                AppLockSession.onStarted(SystemClock.elapsedRealtime())
+            }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(context) {
+        AppLockSettings.timeout(context).collect { AppLockSession.timeout = it }
     }
     LaunchedEffect(enabled, activity) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

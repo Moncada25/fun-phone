@@ -1,5 +1,8 @@
 package com.bookverse.contacts.ui.viewmodel.calls
 
+import android.net.Uri
+import com.bookverse.contacts.domain.call.CallBackgroundChoice
+import com.bookverse.contacts.settings.GlobalCallBackgroundStore
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
@@ -29,6 +32,9 @@ data class CallSettingsUiState(
     val screeningRoleActive: Boolean = false,
     val screeningRoleAvailable: Boolean = false,
     val hasProfileNumber: Boolean = false,
+    val quickReplies: List<String>? = null,
+    val callBackground: CallBackgroundChoice = CallBackgroundChoice.None,
+    val callBackgroundImage: Uri? = null,
 ) {
     val hasMultipleSims: Boolean
         get() = simAccounts.size > 1
@@ -40,6 +46,7 @@ data class CallSettingsUiState(
 class CallSettingsViewModel(application: Application) : AndroidViewModel(application) {
     private val _uiState = MutableStateFlow(CallSettingsUiState())
     val uiState: StateFlow<CallSettingsUiState> = _uiState.asStateFlow()
+    private val callBackgroundStore = GlobalCallBackgroundStore(application)
 
     init {
         viewModelScope.launch {
@@ -52,7 +59,38 @@ class CallSettingsViewModel(application: Application) : AndroidViewModel(applica
                 _uiState.update { it.copy(screeningSettings = settings) }
             }
         }
+        viewModelScope.launch {
+            CallPreferences.quickReplies(application).collect { replies ->
+                _uiState.update { it.copy(quickReplies = replies) }
+            }
+        }
+        viewModelScope.launch {
+            CallPreferences.callBackground(application).collect { choice ->
+                val image = callBackgroundStore.resolve()
+                _uiState.update { it.copy(callBackground = choice, callBackgroundImage = image) }
+            }
+        }
         refreshDeviceState()
+    }
+
+    fun setQuickReplies(replies: List<String>?) {
+        viewModelScope.launch { CallPreferences.setQuickReplies(getApplication(), replies) }
+    }
+
+    fun setCallBackground(choice: CallBackgroundChoice) {
+        viewModelScope.launch { CallPreferences.setCallBackground(getApplication(), choice) }
+    }
+
+    fun setCallBackgroundImage(source: Uri, onResult: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            val stored = callBackgroundStore.replace(source)
+            if (stored) {
+                val image = callBackgroundStore.resolve()
+                _uiState.update { it.copy(callBackgroundImage = image) }
+                CallPreferences.setCallBackground(getApplication(), CallBackgroundChoice.CustomImage)
+            }
+            onResult(stored)
+        }
     }
 
     fun refreshDeviceState() {

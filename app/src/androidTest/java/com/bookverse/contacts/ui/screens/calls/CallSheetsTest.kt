@@ -90,11 +90,22 @@ class CallSheetsTest {
         composeRule.waitForIdle()
     }
 
-    private fun showRejectSheet(onSend: (String) -> Unit) {
+    @Test
+    fun rejectSheetShowsTheUsersOwnQuickReplies() {
+        val sent = AtomicReference<String>()
+        showRejectSheet(onSend = sent::set, replies = listOf("Walking the dog", "In class"))
+
+        composeRule.onNodeWithText("Walking the dog").assertIsDisplayed()
+        composeRule.onNodeWithTag(rejectQuickReplyTag(1)).performClick()
+
+        assertEquals("In class", sent.get())
+    }
+
+    private fun showRejectSheet(onSend: (String) -> Unit, replies: List<String>? = null) {
         composeRule.runOnUiThread {
             ComposeTestContent.show {
                 MaterialTheme {
-                    RejectWithMessageSheet(onSend = onSend, onDismiss = {})
+                    RejectWithMessageSheet(replies = replies, onSend = onSend, onDismiss = {})
                 }
             }
         }

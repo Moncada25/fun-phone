@@ -62,6 +62,41 @@ class AppLockPolicyTest {
     }
 
     @Test
+    fun immediateTimeoutLocksAsSoonAsTheAppStops() {
+        val timer = AppLockBackgroundTimer()
+
+        assertTrue(timer.shouldLockOnStop(nowMillis = 0, timeout = AppLockTimeout.IMMEDIATE))
+        assertFalse(timer.shouldLockOnStart(nowMillis = 10, timeout = AppLockTimeout.IMMEDIATE))
+    }
+
+    @Test
+    fun delayedTimeoutOnlyLocksAfterTheChosenTimeInBackground() {
+        val timer = AppLockBackgroundTimer()
+
+        assertFalse(timer.shouldLockOnStop(nowMillis = 1_000, timeout = AppLockTimeout.ONE_MINUTE))
+        assertFalse(timer.shouldLockOnStart(nowMillis = 60_999, timeout = AppLockTimeout.ONE_MINUTE))
+
+        assertFalse(timer.shouldLockOnStop(nowMillis = 100_000, timeout = AppLockTimeout.ONE_MINUTE))
+        assertTrue(timer.shouldLockOnStart(nowMillis = 160_000, timeout = AppLockTimeout.ONE_MINUTE))
+        assertFalse(timer.shouldLockOnStart(nowMillis = 900_000, timeout = AppLockTimeout.ONE_MINUTE))
+    }
+
+    @Test
+    fun shorteningTheTimeoutWhileInBackgroundAppliesOnReturn() {
+        val timer = AppLockBackgroundTimer()
+
+        assertFalse(timer.shouldLockOnStop(nowMillis = 0, timeout = AppLockTimeout.FIFTEEN_MINUTES))
+        assertTrue(timer.shouldLockOnStart(nowMillis = 120_000, timeout = AppLockTimeout.ONE_MINUTE))
+    }
+
+    @Test
+    fun unknownTimeoutNamesFallBackToImmediate() {
+        assertEquals(AppLockTimeout.IMMEDIATE, AppLockTimeout.fromName(null))
+        assertEquals(AppLockTimeout.IMMEDIATE, AppLockTimeout.fromName("SOON"))
+        assertEquals(AppLockTimeout.FIVE_MINUTES, AppLockTimeout.fromName("FIVE_MINUTES"))
+    }
+
+    @Test
     fun failsOpenOnlyWhenTheDeviceHasNoSecureKeyguard() {
         assertTrue(AppLockPolicy.shouldFailOpen(canAuthenticate = false, deviceSecure = false))
         assertFalse(AppLockPolicy.shouldFailOpen(canAuthenticate = false, deviceSecure = true))

@@ -15,16 +15,26 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Wallpaper
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.feature.settings.R
@@ -35,53 +45,115 @@ import com.bookverse.contacts.ui.theme.DimBackgroundColor
 import com.bookverse.contacts.ui.theme.createAccentPalette
 import com.bookverse.contacts.ui.theme.DarkModeStyle
 import com.bookverse.contacts.ui.theme.LocalThemeRevealState
+import com.bookverse.contacts.ui.components.TimePickerDialog
 import com.bookverse.contacts.ui.theme.ThemeMode
+import com.bookverse.contacts.ui.theme.ThemeSchedule
+import java.util.Calendar
 import com.bookverse.contacts.ui.theme.themeRevealOrigin
+
+internal const val ACCENT_KEY_WALLPAPER = "wallpaper"
+internal const val ACCENT_KEY_CUSTOM = "custom"
+
+internal fun accentColorKey(
+    seed: Color,
+    availableColors: Map<String, Color>,
+    dynamicColor: Boolean,
+): String = when {
+    dynamicColor -> ACCENT_KEY_WALLPAPER
+    else -> availableColors.entries.firstOrNull { it.value == seed }?.key ?: ACCENT_KEY_CUSTOM
+}
 
 @Composable
 internal fun SettingsColorSheet(
-    selectedColor: Color,
+    selectedKey: String,
+    currentSeed: Color,
     availableColors: Map<String, Color>,
+    wallpaperColorsAvailable: Boolean,
     onColorSelected: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val selectedKey = availableColors.entries.firstOrNull { it.value == selectedColor }?.key ?: "blue"
+    val options = remember(availableColors, wallpaperColorsAvailable) {
+        buildList {
+            if (wallpaperColorsAvailable) add(ACCENT_KEY_WALLPAPER)
+            add(ACCENT_KEY_CUSTOM)
+            addAll(availableColors.keys)
+        }
+    }
     SettingsSelectionSheet(
         title = stringResource(R.string.accent_color),
-        options = availableColors.entries.toList(),
-        selectedOption = availableColors.entries.firstOrNull { it.key == selectedKey },
-        onSelected = { entry -> onColorSelected(entry.key) },
+        options = options,
+        selectedOption = selectedKey.takeIf { it in options },
+        onSelected = onColorSelected,
         onDismiss = onDismiss,
-        optionKey = { entry -> entry.key },
-        optionLabel = { entry -> settingsColorName(entry.key) },
-        optionLeadingContent = { entry ->
-            val colorScheme = MaterialTheme.colorScheme
-            val preview = remember(entry.value, colorScheme) {
-                createAccentPalette(
-                    seed = entry.value,
-                    background = colorScheme.background,
-                    surface = colorScheme.surface,
-                    onBackground = colorScheme.onBackground,
-                    isDark = colorScheme.background.luminance() < 0.5f,
-                )
+        optionKey = { key -> key },
+        optionLabel = { key -> settingsColorName(key) },
+        optionSupportingText = { key ->
+            when (key) {
+                ACCENT_KEY_WALLPAPER -> stringResource(R.string.accent_wallpaper_description)
+                ACCENT_KEY_CUSTOM -> stringResource(R.string.accent_custom_description)
+                else -> null
             }
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(CircleShape)
-                    .background(preview.primaryContainer)
-                    .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(16.dp)
-                        .clip(CircleShape)
-                        .background(preview.seed),
+        },
+        optionLeadingContent = { key ->
+            val swatch = availableColors[key] ?: currentSeed.takeIf { key == selectedKey }
+            if (swatch != null) {
+                AccentSwatch(seed = swatch)
+            } else {
+                AccentOptionIcon(
+                    icon = if (key == ACCENT_KEY_WALLPAPER) Icons.Default.Wallpaper else Icons.Default.Palette,
                 )
             }
         },
     )
+}
+
+@Composable
+private fun AccentSwatch(seed: Color) {
+    val colorScheme = MaterialTheme.colorScheme
+    val preview = remember(seed, colorScheme) {
+        createAccentPalette(
+            seed = seed,
+            background = colorScheme.background,
+            surface = colorScheme.surface,
+            onBackground = colorScheme.onBackground,
+            isDark = colorScheme.background.luminance() < 0.5f,
+        )
+    }
+    Box(
+        modifier = Modifier
+            .size(34.dp)
+            .clip(CircleShape)
+            .background(preview.primaryContainer)
+            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(16.dp)
+                .clip(CircleShape)
+                .background(preview.seed)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
+        )
+    }
+}
+
+@Composable
+private fun AccentOptionIcon(icon: ImageVector) {
+    Box(
+        modifier = Modifier
+            .size(34.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.size(18.dp),
+        )
+    }
 }
 
 @Composable
@@ -93,7 +165,32 @@ internal fun SettingsThemeSheet(
     onThemeModeSelected: (ThemeMode) -> Unit,
     onDarkModeStyleSelected: (DarkModeStyle) -> Unit,
     onDismiss: () -> Unit,
+    themeSchedule: ThemeSchedule = ThemeSchedule(),
+    onThemeScheduleSelected: (ThemeSchedule) -> Unit = {},
 ) {
+    var editingScheduleStart by remember { mutableStateOf<Boolean?>(null) }
+    editingScheduleStart?.let { editingStart ->
+        val minutes = if (editingStart) themeSchedule.darkStartMinutes else themeSchedule.darkEndMinutes
+        TimePickerDialog(
+            selectedDate = minutesToTodayMillis(minutes),
+            onTimeSelected = { millis ->
+                val picked = millisToMinuteOfDay(millis)
+                onThemeScheduleSelected(
+                    if (editingStart) {
+                        themeSchedule.copy(darkStartMinutes = picked)
+                    } else {
+                        themeSchedule.copy(darkEndMinutes = picked)
+                    },
+                )
+                editingScheduleStart = null
+            },
+            onDismiss = { editingScheduleStart = null },
+            title = stringResource(
+                if (editingStart) R.string.theme_schedule_start else R.string.theme_schedule_end,
+            ),
+        )
+    }
+
     SettingsSheetScaffold(
         title = stringResource(R.string.theme),
         onDismiss = onDismiss,
@@ -117,6 +214,30 @@ internal fun SettingsThemeSheet(
                     selected = mode == selectedMode,
                     onClick = { onThemeModeSelected(mode) },
                     leadingContent = { ThemeModeSwatch(mode) },
+                )
+            }
+
+            if (selectedMode == ThemeMode.SCHEDULED) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.theme_schedule_label),
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                SettingsChoiceRow(
+                    label = stringResource(R.string.theme_schedule_start),
+                    supportingText = formatMinuteOfDay(themeSchedule.darkStartMinutes),
+                    selected = false,
+                    onClick = { editingScheduleStart = true },
+                    modifier = Modifier.testTag(THEME_SCHEDULE_START_TAG),
+                )
+                SettingsChoiceRow(
+                    label = stringResource(R.string.theme_schedule_end),
+                    supportingText = formatMinuteOfDay(themeSchedule.darkEndMinutes),
+                    selected = false,
+                    onClick = { editingScheduleStart = false },
+                    modifier = Modifier.testTag(THEME_SCHEDULE_END_TAG),
                 )
             }
 
@@ -152,14 +273,43 @@ internal fun settingsFontDisplayName(key: String): String =
     stringResource(FONT_NAME_RES[key] ?: R.string.font_default)
 
 @Composable
-internal fun settingsColorName(key: String): String =
-    stringResource(COLOR_NAME_RES[key] ?: R.string.accent_color)
+internal fun settingsColorName(key: String): String = stringResource(
+    when (key) {
+        ACCENT_KEY_WALLPAPER -> R.string.accent_wallpaper
+        ACCENT_KEY_CUSTOM -> R.string.accent_custom
+        else -> COLOR_NAME_RES[key] ?: R.string.accent_color
+    },
+)
 
 @StringRes
 internal fun themeModeLabelRes(mode: ThemeMode): Int = when (mode) {
     ThemeMode.LIGHT -> R.string.theme_light
     ThemeMode.DARK -> R.string.theme_dark
     ThemeMode.SYSTEM -> R.string.theme_system
+    ThemeMode.SCHEDULED -> R.string.theme_scheduled
+}
+
+internal const val THEME_SCHEDULE_START_TAG = "theme_schedule_start"
+internal const val THEME_SCHEDULE_END_TAG = "theme_schedule_end"
+
+@Composable
+internal fun formatMinuteOfDay(minutes: Int): String {
+    val context = LocalContext.current
+    return remember(minutes, context) {
+        android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(minutesToTodayMillis(minutes)))
+    }
+}
+
+private fun minutesToTodayMillis(minutes: Int): Long = Calendar.getInstance().apply {
+    set(Calendar.HOUR_OF_DAY, minutes / 60)
+    set(Calendar.MINUTE, minutes % 60)
+    set(Calendar.SECOND, 0)
+    set(Calendar.MILLISECOND, 0)
+}.timeInMillis
+
+private fun millisToMinuteOfDay(millis: Long): Int = Calendar.getInstance().run {
+    timeInMillis = millis
+    get(Calendar.HOUR_OF_DAY) * 60 + get(Calendar.MINUTE)
 }
 
 @StringRes
@@ -191,6 +341,10 @@ private fun ThemeModeSwatch(mode: ThemeMode) {
             ThemeMode.SYSTEM -> {
                 drawArc(lightColor, 90f, 180f, true)
                 drawArc(darkColor, 270f, 180f, true)
+            }
+            ThemeMode.SCHEDULED -> {
+                drawArc(lightColor, 180f, 180f, true)
+                drawArc(darkColor, 0f, 180f, true)
             }
         }
         drawCircle(

@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.screens
 
+import com.bookverse.contacts.data.model.MainTabsConfig
 import android.app.Application
 import android.app.Activity
 import android.widget.Toast
@@ -128,6 +129,7 @@ fun MainScreen(
     val accentColor = MaterialTheme.colorScheme.primary
     val accentSeed = MaterialTheme.accentPalette.seed
     val themeMode by appSettingsViewModel.themeMode.collectAsStateWithLifecycle()
+    val themeSchedule by appSettingsViewModel.themeSchedule.collectAsStateWithLifecycle()
     val darkModeStyle by appSettingsViewModel.darkModeStyle.collectAsStateWithLifecycle()
     val fontType by appSettingsViewModel.fontType.collectAsStateWithLifecycle()
     val animationSpeed by appSettingsViewModel.animationSpeed.collectAsStateWithLifecycle()
@@ -155,22 +157,17 @@ fun MainScreen(
     val currentScreen = navState.currentScreen
     val secondaryScreen = navState.secondaryScreen
     val toolsOrder by appSettingsViewModel.toolsOrder.collectAsStateWithLifecycle()
-    val mainTabs = remember(toolsOrder.toolsMenuHidden) {
-        buildList {
-            add(NavigationItem.Favorites)
-            add(NavigationItem.Contacts)
-            add(NavigationItem.Recents)
-            if (!toolsOrder.toolsMenuHidden) {
-                add(NavigationItem.Extras)
-            }
-        }
+    val mainTabsConfig by appSettingsViewModel.mainTabs.collectAsStateWithLifecycle()
+    val mainTabRoutes = remember(mainTabsConfig, toolsOrder.toolsMenuHidden) {
+        mainTabsConfig.visibleRoutes(extrasHidden = toolsOrder.toolsMenuHidden)
     }
-    val mainTabRoutes = mainTabs.map { it.route }
+    val mainTabs = remember(mainTabRoutes) { mainTabRoutes.mapNotNull(NavigationItem::fromRoute) }
+    val homeRoute = MainTabsConfig.homeRoute(mainTabRoutes)
     val isMainTab = mainTabRoutes.contains(currentScreen)
 
-    LaunchedEffect(toolsOrder.toolsMenuHidden) {
-        if (toolsOrder.toolsMenuHidden && currentScreen == NavigationItem.Extras.route) {
-            navigationViewModel.navigateTo(NavigationItem.Favorites.route)
+    LaunchedEffect(mainTabRoutes, currentScreen) {
+        if (currentScreen in MainTabsConfig.DEFAULT_ORDER && currentScreen !in mainTabRoutes) {
+            navigationViewModel.navigateTo(homeRoute)
         }
     }
 
@@ -442,8 +439,8 @@ fun MainScreen(
         if (secondaryScreen != null) {
             navigationViewModel.navigateBack()
             backPressedOnce.value = false
-        } else if (currentScreen != NavigationItem.Favorites.route) {
-            navigationViewModel.navigateTo(NavigationItem.Favorites.route)
+        } else if (currentScreen != homeRoute) {
+            navigationViewModel.navigateTo(homeRoute)
             backPressedOnce.value = false
         } else {
             if (!backPressedOnce.value) {
@@ -467,6 +464,7 @@ fun MainScreen(
                 fontScale = 1f,
                 themeMode = themeMode,
                 darkModeStyle = darkModeStyle,
+                themeSchedule = themeSchedule,
             ) {
                 Scaffold(
                     contentWindowInsets = WindowInsets(0, 0, 0, 0),

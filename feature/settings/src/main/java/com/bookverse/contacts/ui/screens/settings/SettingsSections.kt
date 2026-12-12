@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Transform
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Vibration
+import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.runtime.Composable
@@ -43,10 +44,13 @@ import com.composables.icons.lucide.KeyRound
 import com.composables.icons.lucide.Languages
 import com.composables.icons.lucide.LockKeyhole
 import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.PanelBottom
+import com.composables.icons.lucide.MessageSquareReply
 import com.composables.icons.lucide.PhoneForwarded
 import com.composables.icons.lucide.SaveAll
 import com.composables.icons.lucide.ShieldBan
 import com.composables.icons.lucide.ShieldCheck
+import com.composables.icons.lucide.Timer
 import com.composables.icons.lucide.Tags
 import com.composables.icons.lucide.Upload
 import com.composables.icons.lucide.UsersRound
@@ -75,7 +79,10 @@ internal data class SettingsSectionsState(
     val callSimValue: String,
     val spamFilterValue: String,
     val speedDialValue: String,
+    val quickRepliesValue: String,
+    val callBackgroundValue: String,
     val startupScreenValue: String,
+    val mainTabsValue: String,
     val languageValue: String,
     val toolsMenuVisible: Boolean,
     val immersiveIncomingCallsEnabled: Boolean,
@@ -86,6 +93,7 @@ internal data class SettingsSectionsState(
     val passwordManagerEnabled: Boolean,
     val sensitiveSectionsLockEnabled: Boolean,
     val appLockEnabled: Boolean,
+    val appLockTimeoutValue: String,
 )
 
 internal data class SettingsSectionsActions(
@@ -112,6 +120,8 @@ internal data class SettingsSectionsActions(
     val onCallSim: () -> Unit,
     val onSpamFilter: () -> Unit,
     val onSpeedDial: () -> Unit,
+    val onQuickReplies: () -> Unit,
+    val onCallBackground: () -> Unit,
     val onPhoneStatus: () -> Unit,
     val onImmersiveIncomingCallsChanged: (Boolean) -> Unit,
     val onAnswerWithVolumeChanged: (Boolean) -> Unit,
@@ -126,6 +136,7 @@ internal data class SettingsSectionsActions(
     val onPasswordManagerChanged: (Boolean) -> Unit,
     val onSensitiveSectionsLockChanged: (Boolean) -> Unit,
     val onAppLockChanged: (Boolean) -> Unit,
+    val onAppLockTimeout: () -> Unit,
     val onSaveContacts: () -> Unit,
     val onShareContacts: () -> Unit,
     val onRestoreContacts: () -> Unit,
@@ -136,6 +147,7 @@ internal data class SettingsSectionsActions(
     val onRestoreSettings: () -> Unit,
     val onProtectionBackup: () -> Unit,
     val onStartupScreen: () -> Unit,
+    val onMainTabs: () -> Unit,
     val onLanguage: () -> Unit,
     val onAbout: () -> Unit,
 )
@@ -227,6 +239,8 @@ internal fun buildSettingsSections(
             }
             add(SettingsItemModel("spam_filter", Lucide.ShieldBan, stringResource(R.string.spam_filter_title), stringResource(R.string.spam_filter_description), actions.onSpamFilter, state.spamFilterValue))
             add(SettingsItemModel("speed_dial", Lucide.PhoneForwarded, stringResource(R.string.speed_dial_title), stringResource(R.string.speed_dial_description), actions.onSpeedDial, state.speedDialValue))
+            add(SettingsItemModel("quick_replies", Lucide.MessageSquareReply, stringResource(R.string.quick_replies_title), stringResource(R.string.quick_replies_description), actions.onQuickReplies, state.quickRepliesValue))
+            add(SettingsItemModel("call_background", Icons.Default.Wallpaper, stringResource(R.string.call_background_title), stringResource(R.string.call_background_description), actions.onCallBackground, state.callBackgroundValue))
             add(SettingsItemModel("phone_status", Icons.Default.SecurityUpdateGood, stringResource(R.string.status_resume), stringResource(R.string.phone_status_description), actions.onPhoneStatus))
             add(SettingsItemModel("immersive_calls", Icons.Default.Fullscreen, stringResource(R.string.incoming_call_immersive_title), stringResource(R.string.incoming_call_immersive_description), {}, toggle = SettingsToggleModel(state.immersiveIncomingCallsEnabled, actions.onImmersiveIncomingCallsChanged)))
             add(SettingsItemModel("volume_answer", Icons.AutoMirrored.Filled.VolumeUp, stringResource(R.string.answer_with_volume_title), stringResource(R.string.answer_with_volume_description), {}, toggle = SettingsToggleModel(state.answerWithVolumeUpEnabled, actions.onAnswerWithVolumeChanged)))
@@ -250,12 +264,13 @@ internal fun buildSettingsSections(
         key = "security",
         title = stringResource(R.string.security_settings),
         description = stringResource(R.string.security_settings_description),
-        items = listOf(
-            SettingsItemModel("app_lock", Lucide.LockKeyhole, stringResource(R.string.app_lock_setting_title), stringResource(R.string.app_lock_setting_description), {}, toggle = SettingsToggleModel(state.appLockEnabled, actions.onAppLockChanged)),
-            SettingsItemModel("biometrics", Icons.Default.Fingerprint, stringResource(CoreUiR.string.security_biometrics), stringResource(R.string.biometrics_protection), {}, toggle = SettingsToggleModel(state.passwordAuthEnabled, actions.onPasswordAuthChanged)),
-            SettingsItemModel("passwords", Lucide.KeyRound, stringResource(CoreUiR.string.passwords_item), stringResource(R.string.password_manager_switch), {}, toggle = SettingsToggleModel(state.passwordManagerEnabled, actions.onPasswordManagerChanged)),
-            SettingsItemModel("sensitive_lock", Lucide.ShieldCheck, stringResource(R.string.expenses_lock_title), stringResource(R.string.expenses_lock_description), {}, toggle = SettingsToggleModel(state.sensitiveSectionsLockEnabled, actions.onSensitiveSectionsLockChanged)),
-        ),
+        items = buildList {
+            add(SettingsItemModel("app_lock", Lucide.LockKeyhole, stringResource(R.string.app_lock_setting_title), stringResource(R.string.app_lock_setting_description), {}, toggle = SettingsToggleModel(state.appLockEnabled, actions.onAppLockChanged)))
+            if (state.appLockEnabled) {
+                add(SettingsItemModel("app_lock_timeout", Lucide.Timer, stringResource(R.string.app_lock_timeout_title), stringResource(R.string.app_lock_timeout_description), actions.onAppLockTimeout, state.appLockTimeoutValue))
+            }
+            addAll(securityItems(state, actions))
+        },
     ),
     SettingsSectionModel(
         key = "backup",
@@ -278,8 +293,19 @@ internal fun buildSettingsSections(
         description = stringResource(R.string.general_section_description),
         items = listOf(
             SettingsItemModel("startup", Icons.Default.Home, stringResource(R.string.startup_screen_title), stringResource(R.string.startup_screen_description), actions.onStartupScreen, state.startupScreenValue),
+            SettingsItemModel("main_tabs", Lucide.PanelBottom, stringResource(R.string.main_tabs_title), stringResource(R.string.main_tabs_description), actions.onMainTabs, state.mainTabsValue),
             SettingsItemModel("language", Lucide.Languages, stringResource(R.string.app_language_title), stringResource(R.string.app_language_description), actions.onLanguage, state.languageValue),
             SettingsItemModel("about", Lucide.BadgeInfo, stringResource(R.string.about_title_item), stringResource(R.string.about_description), actions.onAbout),
         ),
     ),
+)
+
+@Composable
+private fun securityItems(
+    state: SettingsSectionsState,
+    actions: SettingsSectionsActions,
+): List<SettingsItemModel> = listOf(
+    SettingsItemModel("biometrics", Icons.Default.Fingerprint, stringResource(CoreUiR.string.security_biometrics), stringResource(R.string.biometrics_protection), {}, toggle = SettingsToggleModel(state.passwordAuthEnabled, actions.onPasswordAuthChanged)),
+    SettingsItemModel("passwords", Lucide.KeyRound, stringResource(CoreUiR.string.passwords_item), stringResource(R.string.password_manager_switch), {}, toggle = SettingsToggleModel(state.passwordManagerEnabled, actions.onPasswordManagerChanged)),
+    SettingsItemModel("sensitive_lock", Lucide.ShieldCheck, stringResource(R.string.expenses_lock_title), stringResource(R.string.expenses_lock_description), {}, toggle = SettingsToggleModel(state.sensitiveSectionsLockEnabled, actions.onSensitiveSectionsLockChanged)),
 )

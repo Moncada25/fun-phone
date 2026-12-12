@@ -77,8 +77,10 @@ class SettingsSheetsTest {
         composeRule.setContent {
             MaterialTheme {
                 SettingsColorSheet(
-                    selectedColor = colors.getValue("blue"),
+                    selectedKey = "blue",
+                    currentSeed = colors.getValue("blue"),
                     availableColors = colors,
+                    wallpaperColorsAvailable = true,
                     onColorSelected = selected::set,
                     onDismiss = {},
                 )

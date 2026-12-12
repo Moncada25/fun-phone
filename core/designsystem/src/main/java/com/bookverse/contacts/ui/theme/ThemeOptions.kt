@@ -1,13 +1,14 @@
 package com.bookverse.contacts.ui.theme
 
 enum class ThemeMode {
-    LIGHT, DARK, SYSTEM;
+    LIGHT, DARK, SYSTEM, SCHEDULED;
 
     companion object {
         fun fromName(name: String?): ThemeMode {
             return when (name) {
                 "LIGHT" -> LIGHT
                 "DARK" -> DARK
+                "SCHEDULED" -> SCHEDULED
                 else -> SYSTEM
             }
         }

@@ -77,6 +77,24 @@ class AccentPaletteTest {
     }
 
     @Test
+    fun seedsThatMatchTheThemeStillProduceAVisibleContainer() {
+        schemes.forEach { scheme ->
+            listOf(scheme.background, scheme.surface).forEach { seed ->
+                val palette = scheme.palette(seed)
+
+                assertTrue(
+                    "Seed $seed disappears on ${scheme.surface}",
+                    channelGap(palette.primaryContainer, scheme.surface) >= 0.03f,
+                )
+                assertTrue(
+                    contrastRatio(palette.onPrimaryContainer, palette.primaryContainer) >= 4.49f,
+                )
+                assertTrue(contrastRatio(palette.primary, scheme.surface) >= 4.49f)
+            }
+        }
+    }
+
+    @Test
     fun paletteGenerationIsDeterministic() {
         configuredSeeds.forEach { seed ->
             schemes.forEach { scheme ->
@@ -189,4 +207,10 @@ class AccentPaletteTest {
         const val MIN_HUE_CHROMA = 0.05f
         const val MAX_REASONABLE_HUE_SHIFT = 20f
     }
+
+    private fun channelGap(first: Color, second: Color): Float = maxOf(
+        abs(first.red - second.red),
+        abs(first.green - second.green),
+        abs(first.blue - second.blue),
+    )
 }

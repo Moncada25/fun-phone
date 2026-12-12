@@ -1,5 +1,7 @@
 package com.bookverse.contacts.ui.viewmodel
 
+import com.bookverse.contacts.settings.AccentColorCatalog
+import com.bookverse.contacts.data.model.MainTabsConfig
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
@@ -29,6 +31,7 @@ import com.bookverse.contacts.settings.TransitionType
 import com.bookverse.contacts.ui.theme.AccentBarStyle
 import com.bookverse.contacts.ui.theme.DarkModeStyle
 import com.bookverse.contacts.ui.theme.ThemeMode
+import com.bookverse.contacts.ui.theme.ThemeSchedule
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -163,11 +166,18 @@ class AppSettingsViewModel(
     private val fontScaleKey = stringPreferencesKey("font_scale")
     private val listDensityKey = stringPreferencesKey("list_density")
     private val glassEffectsKey = stringPreferencesKey("glass_effects")
+    private val dynamicColorKey = booleanPreferencesKey("dynamic_color")
+    private val mainTabsKey = stringPreferencesKey("main_tabs")
+    private val themeScheduleStartKey = intPreferencesKey("theme_schedule_start")
+    private val themeScheduleEndKey = intPreferencesKey("theme_schedule_end")
     private val birthdayReminderPromptShownKey =
         booleanPreferencesKey("birthday_reminder_prompt_shown")
 
     private val _accentColor = MutableStateFlow(Color(0xFF2196F3))
     val accentColor: StateFlow<Color> = _accentColor.asStateFlow()
+
+    private val _dynamicColor = MutableStateFlow(false)
+    val dynamicColor: StateFlow<Boolean> = _dynamicColor.asStateFlow()
 
     private val _accentColorName = MutableStateFlow("blue")
 
@@ -290,46 +300,12 @@ class AppSettingsViewModel(
 
     val vibrationDurations = listOf(20, 30, 50, 80, 120)
     val vibrationPatterns = listOf("off", "simple", "double", "triple")
-    val themeModes = listOf(ThemeMode.LIGHT, ThemeMode.DARK, ThemeMode.SYSTEM)
+    val themeModes = listOf(ThemeMode.LIGHT, ThemeMode.DARK, ThemeMode.SYSTEM, ThemeMode.SCHEDULED)
     val darkModeStyles = listOf(DarkModeStyle.AMOLED, DarkModeStyle.DARK_GRAY, DarkModeStyle.DIM)
     val appLanguageOptions = AppLanguage.entries.toList()
     val transitionOptions = TransitionType.entries.toList()
 
-    val availableColors = mapOf(
-        "blue" to Color(0xFF1E88E5),
-        "blue_dark" to Color(0xFF1565C0),
-        "blue_light" to Color(0xFF90CAF9),
-        "green" to Color(0xFF43A047),
-        "green_dark" to Color(0xFF2E7D32),
-        "green_light" to Color(0xFFA5D6A7),
-        "red" to Color(0xFFD32F2F),
-        "red_dark" to Color(0xFFB71C1C),
-        "red_light" to Color(0xFFEF9A9A),
-        "orange" to Color(0xFFFB8C00),
-        "orange_dark" to Color(0xFFEF6C00),
-        "orange_light" to Color(0xFFFFCC80),
-        "amber" to Color(0xFFFFA000),
-        "purple" to Color(0xFF7E57C2),
-        "purple_dark" to Color(0xFF6A1B9A),
-        "purple_light" to Color(0xFFAF89F5),
-        "pink" to Color(0xFFD81B60),
-        "pink_dark" to Color(0xFFC2185B),
-        "pink_light" to Color(0xFFF48FB1),
-        "teal" to Color(0xFF009688),
-        "teal_dark" to Color(0xFF00695C),
-        "teal_light" to Color(0xFF80CBC4),
-        "cyan" to Color(0xFF00ACC1),
-        "cyan_light" to Color(0xFF80DEEA),
-        "indigo" to Color(0xFF3949AB),
-        "blue_grey" to Color(0xFF607D8B),
-        "yellow" to Color(0xFFFBC02D),
-        "sage" to Color(0xFF748873),
-        "petrol" to Color(0xFF276C76),
-        "terracotta" to Color(0xFFB76E56),
-        "mauve" to Color(0xFF9473A6),
-        "sand" to Color(0xFFAA8C62),
-        "graphite" to Color(0xFF62666D),
-    )
+    val availableColors = AccentColorCatalog.colors
 
     val defaultColors = mapOf(
         "blue" to Color(0xFF2196F3),
@@ -357,6 +333,41 @@ class AppSettingsViewModel(
         val colorName = availableColors.entries.find { it.value == color }?.key ?: "custom"
         _accentColorName.value = colorName
         _accentColor.value = color
+    }
+
+    private val _themeSchedule = MutableStateFlow(ThemeSchedule())
+    val themeSchedule: StateFlow<ThemeSchedule> = _themeSchedule.asStateFlow()
+
+    fun setThemeSchedule(context: Context, schedule: ThemeSchedule) {
+        viewModelScope.launch {
+            settingsStore.dataStore(context).edit { prefs ->
+                prefs[themeScheduleStartKey] = schedule.darkStartMinutes
+                prefs[themeScheduleEndKey] = schedule.darkEndMinutes
+            }
+            _themeSchedule.value = schedule
+        }
+    }
+
+    private val _mainTabs = MutableStateFlow(MainTabsConfig())
+    val mainTabs: StateFlow<MainTabsConfig> = _mainTabs.asStateFlow()
+
+    fun setMainTabs(context: Context, config: MainTabsConfig) {
+        val normalized = config.normalized()
+        viewModelScope.launch {
+            settingsStore.dataStore(context).edit { prefs ->
+                prefs[mainTabsKey] = normalized.toStoredValue()
+            }
+            _mainTabs.value = normalized
+        }
+    }
+
+    fun setDynamicColor(context: Context, enabled: Boolean) {
+        viewModelScope.launch {
+            settingsStore.dataStore(context).edit { prefs ->
+                prefs[dynamicColorKey] = enabled
+            }
+            _dynamicColor.value = enabled
+        }
     }
 
     fun setFontType(fontType: String) {
@@ -832,6 +843,9 @@ class AppSettingsViewModel(
             _fontScale.value = prefs[fontScaleKey]?.toFloatOrNull() ?: 1.0f
             _listDensity.value = ListDensity.fromName(prefs[listDensityKey])
             _glassEffects.value = GlassEffects.fromName(prefs[glassEffectsKey])
+            _dynamicColor.value = prefs[dynamicColorKey] ?: false
+            _mainTabs.value = MainTabsConfig.fromStoredValue(prefs[mainTabsKey])
+            _themeSchedule.value = ThemeSchedule.of(prefs[themeScheduleStartKey], prefs[themeScheduleEndKey])
             _contactSortOrder.value = ContactSortOrder.fromName(prefs[contactSortOrderKey])
             _callAnswerStyle.value = prefs[callAnswerStyleKey] ?: "swipe"
             _dtmfTonesEnabled.value = prefs[dtmfTonesEnabledKey] ?: "disabled"
@@ -889,6 +903,10 @@ class AppSettingsViewModel(
             listDensity = _listDensity.value.name,
             darkModeStyle = _darkModeStyle.value.name,
             customAccentColor = _accentColor.value.value.toString().takeIf { _accentColorName.value == "custom" },
+            dynamicColor = _dynamicColor.value,
+            mainTabs = _mainTabs.value.toStoredValue(),
+            themeScheduleStart = _themeSchedule.value.darkStartMinutes,
+            themeScheduleEnd = _themeSchedule.value.darkEndMinutes,
         )
         return backup.toJson()
     }
@@ -914,13 +932,18 @@ class AppSettingsViewModel(
                     imported = backup.sensitiveSectionsLockEnabled,
                     authConfigured = _passwordAuthMethod.value != null,
                 )
+                val importedMainTabs = MainTabsConfig.fromStoredValue(backup.mainTabs)
+                val importedSchedule = ThemeSchedule.of(backup.themeScheduleStart, backup.themeScheduleEnd)
                 val dataStore = settingsStore.dataStore(context)
                 dataStore.edit { prefs ->
+                    prefs[mainTabsKey] = importedMainTabs.toStoredValue()
+                    prefs[themeScheduleStartKey] = importedSchedule.darkStartMinutes
+                    prefs[themeScheduleEndKey] = importedSchedule.darkEndMinutes
                     prefs[fontTypeKey] = backup.fontType
                     prefs[animationSpeedKey] = backup.animationSpeed
                     prefs[vibrationDurationKey] = backup.vibrationDuration
                     prefs[vibrationPatternKey] = backup.vibrationPattern
-                    prefs[themeKey] = backup.themeMode
+                    prefs[themeKey] = ThemeMode.fromName(backup.themeMode).name
                     prefs[transitionTypeKey] = backup.transitionType
                     prefs[defaultDialerConsentKey] = backup.defaultDialerConsent
                     prefs[passwordManagerEnabledKey] = importedPasswordManagerEnabled
@@ -946,6 +969,7 @@ class AppSettingsViewModel(
                     prefs[darkModeStyleKey] = DarkModeStyle.fromName(backup.darkModeStyle).name
                     prefs[fontScaleKey] = backup.fontScale.toString()
                     prefs[listDensityKey] = backup.listDensity
+                    prefs[dynamicColorKey] = backup.dynamicColor
                 }
                 localeController.persist(context, importedLanguage)
                 localeController.apply(importedLanguage)
@@ -955,11 +979,9 @@ class AppSettingsViewModel(
                 _animationSpeed.value = AnimationSpeed.fromName(backup.animationSpeed)
                 _vibrationDuration.value = backup.vibrationDuration
                 _vibrationPattern.value = backup.vibrationPattern
-                try {
-                    _themeMode.value = ThemeMode.valueOf(backup.themeMode)
-                } catch (_: Exception) {
-                    _themeMode.value = ThemeMode.SYSTEM
-                }
+                _themeMode.value = ThemeMode.fromName(backup.themeMode)
+                _themeSchedule.value = importedSchedule
+                _mainTabs.value = importedMainTabs
                 _transitionType.value = TransitionType.fromName(backup.transitionType)
                 _defaultDialerConsent.value = backup.defaultDialerConsent
                 _passwordManagerEnabled.value = importedPasswordManagerEnabled
@@ -996,6 +1018,7 @@ class AppSettingsViewModel(
                 _declineWithVolumeDownEnabled.value = backup.declineWithVolumeDown
                 _fontScale.value = backup.fontScale
                 _listDensity.value = ListDensity.fromName(backup.listDensity)
+                _dynamicColor.value = backup.dynamicColor
             }
             true
         } catch (_: Exception) {

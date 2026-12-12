@@ -92,6 +92,8 @@ class ContactDetailActivity : LocalizedAppCompatActivity() {
             val themeMode by appSettingsViewModel.themeMode.collectAsStateWithLifecycle()
             val darkModeStyle by appSettingsViewModel.darkModeStyle.collectAsStateWithLifecycle()
             val accentSeed by appSettingsViewModel.accentColor.collectAsStateWithLifecycle()
+            val dynamicColor by appSettingsViewModel.dynamicColor.collectAsStateWithLifecycle()
+            val themeSchedule by appSettingsViewModel.themeSchedule.collectAsStateWithLifecycle()
             val accentBarStyle by appSettingsViewModel.accentBarStyle.collectAsStateWithLifecycle()
             val animationSpeed by appSettingsViewModel.animationSpeed.collectAsStateWithLifecycle()
             val fontType by appSettingsViewModel.fontType.collectAsStateWithLifecycle()
@@ -100,6 +102,8 @@ class ContactDetailActivity : LocalizedAppCompatActivity() {
             val glassEffects by appSettingsViewModel.glassEffects.collectAsStateWithLifecycle()
             ContactsAppTheme(
                 accentSeed = accentSeed,
+                dynamicColor = dynamicColor,
+                themeSchedule = themeSchedule,
                 fontFamily = fontFamily,
                 fontScale = fontScale,
                 themeMode = themeMode,

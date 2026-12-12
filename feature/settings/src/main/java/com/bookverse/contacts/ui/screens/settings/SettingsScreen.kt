@@ -1,5 +1,8 @@
 package com.bookverse.contacts.ui.screens.settings
 
+import com.bookverse.contacts.data.model.MainTabsConfig
+import androidx.activity.result.PickVisualMediaRequest
+import android.os.Build
 import com.bookverse.contacts.data.backup.AppBackupManager
 import com.bookverse.contacts.feature.settings.R
 import com.bookverse.contacts.navigation.AppEntryPoints
@@ -99,6 +102,7 @@ import com.bookverse.contacts.ui.components.TopBarSearchField
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
 import com.bookverse.contacts.ui.feedback.UiMessageEffect
 import com.bookverse.contacts.ui.navigation.HomeShortcutDestination
+import com.bookverse.contacts.ui.components.ColorPickerDialog
 import com.bookverse.contacts.ui.theme.accentPalette
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.ContactsViewModel
@@ -214,6 +218,19 @@ fun SettingsScreen(
     }
     var showCallSimSheet by remember { mutableStateOf(false) }
     var showSpamFilterSheet by remember { mutableStateOf(false) }
+    var showQuickRepliesSheet by remember { mutableStateOf(false) }
+    var showMainTabsSheet by remember { mutableStateOf(false) }
+    var showCallBackgroundSheet by remember { mutableStateOf(false) }
+    val callBackgroundImageError = stringResource(R.string.call_background_image_error)
+    val callBackgroundPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia(),
+    ) { uri ->
+        if (uri != null) {
+            callSettingsViewModel.setCallBackgroundImage(uri) { stored ->
+                if (!stored) snackbar.show(message = callBackgroundImageError, type = SnackbarType.Error)
+            }
+        }
+    }
     val requestCallScreeningRole = rememberCallScreeningRoleRequest(
         onResult = callSettingsViewModel::refreshDeviceState,
     )
@@ -474,6 +491,9 @@ fun SettingsScreen(
         onMessage = { message, type -> snackbar.show(message = message, type = type) },
     )
     val toolsOrder by appSettingsViewModel.toolsOrder.collectAsStateWithLifecycle()
+    val mainTabsConfig by appSettingsViewModel.mainTabs.collectAsStateWithLifecycle()
+    val visibleMainTabs = mainTabsConfig.visibleRoutes(extrasHidden = toolsOrder.toolsMenuHidden)
+    val effectiveStartupScreen = MainTabsConfig.startupRoute(startupScreen, visibleMainTabs)
 
     val hasContactsPermission = PermissionUtils.hasContactsPermission(context)
 
@@ -500,15 +520,21 @@ fun SettingsScreen(
     }
 
     val themeModeValue = stringResource(themeModeLabelRes(themeMode))
-    val themeValue = if (themeMode == com.bookverse.contacts.ui.theme.ThemeMode.LIGHT) {
-        themeModeValue
-    } else {
-        "$themeModeValue · ${stringResource(darkModeStyleLabelRes(darkModeStyle))}"
+    val themeSchedule by appSettingsViewModel.themeSchedule.collectAsStateWithLifecycle()
+    val themeValue = when (themeMode) {
+        com.bookverse.contacts.ui.theme.ThemeMode.LIGHT -> themeModeValue
+        com.bookverse.contacts.ui.theme.ThemeMode.SCHEDULED -> stringResource(
+            R.string.theme_schedule_value,
+            themeModeValue,
+            formatMinuteOfDay(themeSchedule.darkStartMinutes),
+            formatMinuteOfDay(themeSchedule.darkEndMinutes),
+        )
+        else -> "$themeModeValue · ${stringResource(darkModeStyleLabelRes(darkModeStyle))}"
     }
-    val selectedColorKey = appSettingsViewModel.availableColors.entries
-        .firstOrNull { it.value == accentSeed }
-        ?.key
-        ?: "blue"
+    val dynamicColor by appSettingsViewModel.dynamicColor.collectAsStateWithLifecycle()
+    val selectedColorKey = accentColorKey(accentSeed, appSettingsViewModel.availableColors, dynamicColor)
+    var showAccentColorPicker by remember { mutableStateOf(false) }
+    var showAppLockTimeoutSheet by remember { mutableStateOf(false) }
     val defaultAccountValue = if (defaultAccount.type == ContactAccount.LOCAL_ACCOUNT.type) {
         stringResource(CoreUiR.string.device)
     } else {
@@ -560,7 +586,12 @@ fun SettingsScreen(
             spamFilterValue = spamFilterValue,
             callAnswerStyleValue = stringResource(callAnswerStyleLabelRes(callAnswerStyle)),
             speedDialValue = speedDialValue,
-            startupScreenValue = stringResource(startupScreenLabelRes(startupScreen)),
+            quickRepliesValue = stringResource(
+                if (callSettings.quickReplies == null) R.string.quick_replies_default else R.string.quick_replies_custom,
+            ),
+            callBackgroundValue = callBackgroundLabel(callSettings.callBackground),
+            startupScreenValue = stringResource(startupScreenLabelRes(effectiveStartupScreen)),
+            mainTabsValue = stringResource(R.string.main_tabs_value, visibleMainTabs.size),
             languageValue = stringResource(appLanguage.labelRes),
             toolsMenuVisible = !toolsOrder.toolsMenuHidden,
             immersiveIncomingCallsEnabled = immersiveIncomingCallsEnabled,
@@ -571,6 +602,7 @@ fun SettingsScreen(
             passwordManagerEnabled = passwordManagerEnabled,
             sensitiveSectionsLockEnabled = sensitiveSectionsLockEnabled,
             appLockEnabled = appLockToggle.enabled,
+            appLockTimeoutValue = stringResource(appLockTimeoutLabelRes(appLockToggle.timeout)),
         ),
         actions = SettingsSectionsActions(
             onTheme = { activePreferenceSheet = SettingsPreferenceSheet.THEME },
@@ -606,6 +638,8 @@ fun SettingsScreen(
             onCallSim = { showCallSimSheet = true },
             onSpamFilter = { showSpamFilterSheet = true },
             onSpeedDial = { showSpeedDialDialog = true },
+            onQuickReplies = { showQuickRepliesSheet = true },
+            onCallBackground = { showCallBackgroundSheet = true },
             onPhoneStatus = onNavigateToPhoneStatus,
             onImmersiveIncomingCallsChanged = { enabled ->
                 appSettingsViewModel.setImmersiveIncomingCalls(context, enabled)
@@ -644,6 +678,7 @@ fun SettingsScreen(
                 appSettingsViewModel.setPasswordManagerEnabled(context, enabled)
             },
             onAppLockChanged = appLockToggle.onChange,
+            onAppLockTimeout = { showAppLockTimeoutSheet = true },
             onSensitiveSectionsLockChanged = { enabled ->
                 if (enabled) {
                     if (passwordAuthMethod == null) {
@@ -682,6 +717,7 @@ fun SettingsScreen(
             onRestoreSettings = {
                 restoreSettingsLauncher.launch(arrayOf("application/json"))
             },
+            onMainTabs = { showMainTabsSheet = true },
             onStartupScreen = {
                 activePreferenceSheet = SettingsPreferenceSheet.STARTUP_SCREEN
             },
@@ -852,6 +888,37 @@ fun SettingsScreen(
         onConsumed = contactsViewModel.vCard::clearResult,
         onMessage = { message, type -> snackbar.show(message, type) },
     )
+    if (showMainTabsSheet) {
+        MainTabsSheet(
+            config = mainTabsConfig,
+            extrasHidden = toolsOrder.toolsMenuHidden,
+            onConfigChanged = { appSettingsViewModel.setMainTabs(context, it) },
+            onExtrasHiddenChanged = { appSettingsViewModel.setToolsMenuHidden(context, it) },
+            onDismiss = { showMainTabsSheet = false },
+        )
+    }
+    if (showAppLockTimeoutSheet) {
+        AppLockTimeoutSheet(
+            selected = appLockToggle.timeout,
+            onSelected = appLockToggle.onTimeoutChange,
+            onDismiss = { showAppLockTimeoutSheet = false },
+        )
+    }
+    if (showAccentColorPicker) {
+        ColorPickerDialog(
+            initialColor = accentSeed,
+            onColorSelected = { color ->
+                appSettingsViewModel.setDynamicColor(context, false)
+                appSettingsViewModel.setAccentColor(color.copy(alpha = 1f))
+                appSettingsViewModel.saveSettings(context)
+                showAccentColorPicker = false
+            },
+            onDismiss = { showAccentColorPicker = false },
+            appSettingsViewModel = appSettingsViewModel,
+            title = stringResource(R.string.accent_custom),
+        )
+    }
+
     SettingsPreferenceSheets(
         activeSheet = activePreferenceSheet,
         state = SettingsPreferenceSheetState(
@@ -861,11 +928,15 @@ fun SettingsScreen(
             vibrationDuration = vibrationDuration,
             vibrationPattern = vibrationPattern,
             accentSeed = accentSeed,
+            accentKey = selectedColorKey,
+            wallpaperColorsAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
             themeMode = themeMode,
+            themeSchedule = themeSchedule,
             darkModeStyle = darkModeStyle,
             accentBarStyle = accentBarStyle,
             appLanguage = appLanguage,
-            startupScreen = startupScreen,
+            startupScreen = effectiveStartupScreen,
+            startupScreenOptions = visibleMainTabs,
             callAnswerStyle = callAnswerStyle,
             fontScale = fontScale,
             listDensity = listDensity,
@@ -890,10 +961,15 @@ fun SettingsScreen(
         },
         onAccentStyleSelected = { style -> appSettingsViewModel.setAccentBarStyle(context, style) },
         onColorSelected = { key ->
-            val selectedColor = appSettingsViewModel.availableColors[key]
-                ?: appSettingsViewModel.availableColors.getValue("blue")
-            appSettingsViewModel.setAccentColor(selectedColor)
-            appSettingsViewModel.saveSettings(context)
+            when (key) {
+                ACCENT_KEY_WALLPAPER -> appSettingsViewModel.setDynamicColor(context, true)
+                ACCENT_KEY_CUSTOM -> showAccentColorPicker = true
+                else -> {
+                    appSettingsViewModel.setDynamicColor(context, false)
+                    appSettingsViewModel.setAccentColor(appSettingsViewModel.availableColors.getValue(key))
+                    appSettingsViewModel.saveSettings(context)
+                }
+            }
         },
         onVibrationDurationSelected = { duration ->
             appSettingsViewModel.setVibrationDuration(context, duration)
@@ -913,6 +989,7 @@ fun SettingsScreen(
         onThemeModeSelected = { mode ->
             appSettingsViewModel.setThemeMode(context, mode)
         },
+        onThemeScheduleSelected = { schedule -> appSettingsViewModel.setThemeSchedule(context, schedule) },
         onDarkModeStyleSelected = { style ->
             appSettingsViewModel.setDarkModeStyle(context, style)
         },
@@ -935,6 +1012,35 @@ fun SettingsScreen(
             onLoadPreviews = launcherIconViewModel::loadPreviews,
             onSelected = launcherIconViewModel::select,
             onDismiss = { showLauncherIconSheet = false },
+        )
+    }
+    if (showQuickRepliesSheet) {
+        val defaultQuickReplies = listOf(
+            stringResource(CoreUiR.string.reject_message_quick_busy),
+            stringResource(CoreUiR.string.reject_message_quick_call_back),
+            stringResource(CoreUiR.string.reject_message_quick_meeting),
+            stringResource(CoreUiR.string.reject_message_quick_driving),
+        )
+        QuickRepliesSheet(
+            replies = callSettings.quickReplies ?: defaultQuickReplies,
+            onSave = { replies ->
+                callSettingsViewModel.setQuickReplies(replies.takeIf { it != defaultQuickReplies })
+            },
+            onReset = { callSettingsViewModel.setQuickReplies(null) },
+            onDismiss = { showQuickRepliesSheet = false },
+        )
+    }
+    if (showCallBackgroundSheet) {
+        CallBackgroundSheet(
+            choice = callSettings.callBackground,
+            customImage = callSettings.callBackgroundImage,
+            onChoiceSelected = callSettingsViewModel::setCallBackground,
+            onPickImage = {
+                callBackgroundPicker.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                )
+            },
+            onDismiss = { showCallBackgroundSheet = false },
         )
     }
     if (showCallSimSheet) {

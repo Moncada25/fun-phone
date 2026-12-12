@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.screens.calls
 
+import com.bookverse.contacts.settings.CallPreferences
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -85,6 +86,8 @@ fun IncomingCallScreen(
         dragOffset = 0f
     }
 
+    val quickRepliesFlow = remember(context) { CallPreferences.quickReplies(context) }
+    val quickReplies by quickRepliesFlow.collectAsStateWithLifecycle(initialValue = null)
     var showReplySheet by remember(call?.id) { mutableStateOf(false) }
     val canReplyWithMessage = call?.canRespondViaText == true && callState == CallState.RINGING
 
@@ -113,6 +116,7 @@ fun IncomingCallScreen(
         vm.resolveContact(number, callContactLookup)
     }
     val contact by vm.contact.collectAsStateWithLifecycle()
+    val callBackground = rememberCallBackground(contact?.incomingCallBackgroundUri)
     val contactBitmap by vm.contactPhoto.collectAsStateWithLifecycle()
     val prefilledAvatarBytes = presentedCall?.avatarBytes
     val prefilledBitmap = remember(prefilledAvatarBytes) {
@@ -142,7 +146,8 @@ fun IncomingCallScreen(
             contactName = contactSnapshot?.name,
             phoneLabel = phoneLabel,
             photo = photo,
-            backgroundUri = contact?.incomingCallBackgroundUri,
+            backgroundUri = callBackground.image,
+            backgroundPreset = callBackground.preset,
             callAnswerStyle = callAnswerStyle,
             canReplyWithMessage = canReplyWithMessage,
             onReplyWithMessage = { showReplySheet = true },
@@ -156,6 +161,7 @@ fun IncomingCallScreen(
 
         if (showReplySheet && canReplyWithMessage) {
             RejectWithMessageSheet(
+                replies = quickReplies,
                 onSend = ::rejectWithMessage,
                 onDismiss = { showReplySheet = false },
             )
