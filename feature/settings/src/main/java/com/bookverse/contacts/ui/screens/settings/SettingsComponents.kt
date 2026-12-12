@@ -8,7 +8,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -33,7 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -192,16 +191,13 @@ private fun SettingsItemContent(
     modifier: Modifier,
     toggle: SettingsToggleModel?,
 ) {
-    BoxWithConstraints(
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = ListRowDefaults.MinHeight)
             .padding(ListRowDefaults.ContentPadding),
         contentAlignment = Alignment.CenterStart,
     ) {
-        val fontScale = LocalDensity.current.fontScale
-        val valueBelowText = item.currentValue != null && (maxWidth < 340.dp || fontScale >= 1.3f)
-
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(ListRowDefaults.Spacing),
@@ -222,10 +218,10 @@ private fun SettingsItemContent(
                     text = item.description,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = if (valueBelowText) 3 else 2,
+                    maxLines = if (item.currentValue != null) 3 else 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (valueBelowText) {
+                if (item.currentValue != null) {
                     ListRowValue(
                         value = item.currentValue,
                         modifier = Modifier.padding(top = 4.dp),
@@ -239,12 +235,7 @@ private fun SettingsItemContent(
                     onCheckedChange = null,
                 )
 
-                else -> {
-                    if (!valueBelowText && item.currentValue != null) {
-                        ListRowValue(value = item.currentValue)
-                    }
-                    ListRowChevron()
-                }
+                else -> ListRowChevron()
             }
         }
     }
