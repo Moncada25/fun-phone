@@ -8,7 +8,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandMore
@@ -45,7 +46,6 @@ import com.bookverse.contacts.ui.components.AppCard
 import com.bookverse.contacts.ui.components.IconTile
 import com.bookverse.contacts.ui.components.ListRowChevron
 import com.bookverse.contacts.ui.components.ListRowDefaults
-import com.bookverse.contacts.ui.components.ListRowValue
 import com.bookverse.contacts.ui.components.SettingSwitch
 
 @Immutable
@@ -191,13 +191,14 @@ private fun SettingsItemContent(
     modifier: Modifier,
     toggle: SettingsToggleModel?,
 ) {
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = ListRowDefaults.MinHeight)
             .padding(ListRowDefaults.ContentPadding),
         contentAlignment = Alignment.CenterStart,
     ) {
+        val valueMaxWidth = maxWidth * VALUE_MAX_WIDTH_FRACTION
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(ListRowDefaults.Spacing),
@@ -208,25 +209,37 @@ private fun SettingsItemContent(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Text(
-                    text = item.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = item.title,
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .alignByBaseline(),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    if (item.currentValue != null) {
+                        Text(
+                            text = item.currentValue,
+                            modifier = Modifier
+                                .widthIn(max = valueMaxWidth)
+                                .alignByBaseline(),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
                 Text(
                     text = item.description,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = if (item.currentValue != null) 3 else 2,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (item.currentValue != null) {
-                    ListRowValue(
-                        value = item.currentValue,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                }
             }
 
             when {
@@ -240,3 +253,5 @@ private fun SettingsItemContent(
         }
     }
 }
+
+private const val VALUE_MAX_WIDTH_FRACTION = 0.4f
