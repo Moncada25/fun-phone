@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -461,12 +460,12 @@ fun PasswordListScreen(
                         else -> {
                             val cardContent: @Composable (PasswordCredential) -> Unit = { cred ->
                                 val revealed = revealMap[cred.id] ?: false
-                                val expanded = expandedMap[cred.id] ?: false
+                                val expanded = !isGrid && (expandedMap[cred.id] ?: false)
                                 PasswordCard(
                                     credential = cred,
                                     expanded = expanded,
                                     onExpandedChange = { expandedMap[cred.id] = it },
-                                    compact = isGrid && !expanded,
+                                    compact = isGrid,
                                     passwordsViewModel = passwordsViewModel,
                                     listDensity = listDensity,
                                     revealed = revealed,
@@ -519,13 +518,7 @@ fun PasswordListScreen(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     contentPadding = listPadding,
                                 ) {
-                                    items(
-                                        items = pageCredentials,
-                                        key = { it.id },
-                                        span = { cred ->
-                                            GridItemSpan(if (expandedMap[cred.id] == true) maxLineSpan else 1)
-                                        },
-                                    ) { cred -> cardContent(cred) }
+                                    items(pageCredentials, key = { it.id }) { cred -> cardContent(cred) }
                                 }
                             } else {
                                 LazyColumn(
@@ -864,7 +857,9 @@ private fun PasswordCard(
         modifier = Modifier
             .fillMaxWidth()
             .combinedClickable(
-                onClick = { onExpandedChange(!expanded) },
+                onClick = {
+                    if (compact) showOptionsSheet = true else onExpandedChange(!expanded)
+                },
                 onLongClick = {
                     performHaptic()
                     showOptionsSheet = true
@@ -1058,12 +1053,18 @@ private fun PasswordCard(
 
     if (showOptionsSheet) {
         val options = listOf(
-            OptionsDialogItem(
-                label = if (revealed) stringResource(R.string.toggle_hide)
-                else stringResource(R.string.toggle_reveal),
-                icon = if (revealed) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                onClick = onToggleReveal,
-            ),
+            *if (compact) {
+                emptyArray()
+            } else {
+                arrayOf(
+                    OptionsDialogItem(
+                        label = if (revealed) stringResource(R.string.toggle_hide)
+                        else stringResource(R.string.toggle_reveal),
+                        icon = if (revealed) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                        onClick = onToggleReveal,
+                    ),
+                )
+            },
             OptionsDialogItem(
                 label = stringResource(CoreUiR.string.share),
                 icon = Icons.Default.Share,
