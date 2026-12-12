@@ -1,7 +1,6 @@
 package com.bookverse.contacts.ui.viewmodel
 
 import com.bookverse.contacts.settings.AccentColorCatalog
-import com.bookverse.contacts.data.model.MainTabsConfig
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
@@ -167,7 +166,6 @@ class AppSettingsViewModel(
     private val listDensityKey = stringPreferencesKey("list_density")
     private val glassEffectsKey = stringPreferencesKey("glass_effects")
     private val dynamicColorKey = booleanPreferencesKey("dynamic_color")
-    private val mainTabsKey = stringPreferencesKey("main_tabs")
     private val themeScheduleStartKey = intPreferencesKey("theme_schedule_start")
     private val themeScheduleEndKey = intPreferencesKey("theme_schedule_end")
     private val birthdayReminderPromptShownKey =
@@ -345,19 +343,6 @@ class AppSettingsViewModel(
                 prefs[themeScheduleEndKey] = schedule.darkEndMinutes
             }
             _themeSchedule.value = schedule
-        }
-    }
-
-    private val _mainTabs = MutableStateFlow(MainTabsConfig())
-    val mainTabs: StateFlow<MainTabsConfig> = _mainTabs.asStateFlow()
-
-    fun setMainTabs(context: Context, config: MainTabsConfig) {
-        val normalized = config.normalized()
-        viewModelScope.launch {
-            settingsStore.dataStore(context).edit { prefs ->
-                prefs[mainTabsKey] = normalized.toStoredValue()
-            }
-            _mainTabs.value = normalized
         }
     }
 
@@ -844,7 +829,6 @@ class AppSettingsViewModel(
             _listDensity.value = ListDensity.fromName(prefs[listDensityKey])
             _glassEffects.value = GlassEffects.fromName(prefs[glassEffectsKey])
             _dynamicColor.value = prefs[dynamicColorKey] ?: false
-            _mainTabs.value = MainTabsConfig.fromStoredValue(prefs[mainTabsKey])
             _themeSchedule.value = ThemeSchedule.of(prefs[themeScheduleStartKey], prefs[themeScheduleEndKey])
             _contactSortOrder.value = ContactSortOrder.fromName(prefs[contactSortOrderKey])
             _callAnswerStyle.value = prefs[callAnswerStyleKey] ?: "swipe"
@@ -904,7 +888,6 @@ class AppSettingsViewModel(
             darkModeStyle = _darkModeStyle.value.name,
             customAccentColor = _accentColor.value.value.toString().takeIf { _accentColorName.value == "custom" },
             dynamicColor = _dynamicColor.value,
-            mainTabs = _mainTabs.value.toStoredValue(),
             themeScheduleStart = _themeSchedule.value.darkStartMinutes,
             themeScheduleEnd = _themeSchedule.value.darkEndMinutes,
         )
@@ -932,11 +915,9 @@ class AppSettingsViewModel(
                     imported = backup.sensitiveSectionsLockEnabled,
                     authConfigured = _passwordAuthMethod.value != null,
                 )
-                val importedMainTabs = MainTabsConfig.fromStoredValue(backup.mainTabs)
                 val importedSchedule = ThemeSchedule.of(backup.themeScheduleStart, backup.themeScheduleEnd)
                 val dataStore = settingsStore.dataStore(context)
                 dataStore.edit { prefs ->
-                    prefs[mainTabsKey] = importedMainTabs.toStoredValue()
                     prefs[themeScheduleStartKey] = importedSchedule.darkStartMinutes
                     prefs[themeScheduleEndKey] = importedSchedule.darkEndMinutes
                     prefs[fontTypeKey] = backup.fontType
@@ -981,7 +962,6 @@ class AppSettingsViewModel(
                 _vibrationPattern.value = backup.vibrationPattern
                 _themeMode.value = ThemeMode.fromName(backup.themeMode)
                 _themeSchedule.value = importedSchedule
-                _mainTabs.value = importedMainTabs
                 _transitionType.value = TransitionType.fromName(backup.transitionType)
                 _defaultDialerConsent.value = backup.defaultDialerConsent
                 _passwordManagerEnabled.value = importedPasswordManagerEnabled

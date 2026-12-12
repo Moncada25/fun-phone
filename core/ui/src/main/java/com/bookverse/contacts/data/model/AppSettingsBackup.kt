@@ -34,7 +34,6 @@ data class AppSettingsBackup(
     val darkModeStyle: String = "AMOLED",
     val customAccentColor: String? = null,
     val dynamicColor: Boolean = false,
-    val mainTabs: String? = null,
     val themeScheduleStart: Int? = null,
     val themeScheduleEnd: Int? = null,
     val backupVersion: Int = 4,

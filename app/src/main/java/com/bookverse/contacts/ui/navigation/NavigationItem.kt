@@ -37,14 +37,4 @@ sealed class NavigationItem(
         titleResId = R.string.tab_extras,
         icon = Icons.Filled.Star
     )
-
-    companion object {
-        fun fromRoute(route: String): NavigationItem? = when (route) {
-            Favorites.route -> Favorites
-            Contacts.route -> Contacts
-            Recents.route -> Recents
-            Extras.route -> Extras
-            else -> null
-        }
-    }
 }

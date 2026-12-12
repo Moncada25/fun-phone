@@ -1,6 +1,5 @@
 package com.bookverse.contacts.ui.screens.settings
 
-import com.bookverse.contacts.data.model.MainTabsConfig
 import androidx.activity.result.PickVisualMediaRequest
 import android.os.Build
 import com.bookverse.contacts.data.backup.AppBackupManager
@@ -219,7 +218,6 @@ fun SettingsScreen(
     var showCallSimSheet by remember { mutableStateOf(false) }
     var showSpamFilterSheet by remember { mutableStateOf(false) }
     var showQuickRepliesSheet by remember { mutableStateOf(false) }
-    var showMainTabsSheet by remember { mutableStateOf(false) }
     var showCallBackgroundSheet by remember { mutableStateOf(false) }
     val callBackgroundImageError = stringResource(R.string.call_background_image_error)
     val callBackgroundPicker = rememberLauncherForActivityResult(
@@ -491,9 +489,6 @@ fun SettingsScreen(
         onMessage = { message, type -> snackbar.show(message = message, type = type) },
     )
     val toolsOrder by appSettingsViewModel.toolsOrder.collectAsStateWithLifecycle()
-    val mainTabsConfig by appSettingsViewModel.mainTabs.collectAsStateWithLifecycle()
-    val visibleMainTabs = mainTabsConfig.visibleRoutes(extrasHidden = toolsOrder.toolsMenuHidden)
-    val effectiveStartupScreen = MainTabsConfig.startupRoute(startupScreen, visibleMainTabs)
 
     val hasContactsPermission = PermissionUtils.hasContactsPermission(context)
 
@@ -590,8 +585,7 @@ fun SettingsScreen(
                 if (callSettings.quickReplies == null) R.string.quick_replies_default else R.string.quick_replies_custom,
             ),
             callBackgroundValue = callBackgroundLabel(callSettings.callBackground),
-            startupScreenValue = stringResource(startupScreenLabelRes(effectiveStartupScreen)),
-            mainTabsValue = stringResource(R.string.main_tabs_value, visibleMainTabs.size),
+            startupScreenValue = stringResource(startupScreenLabelRes(startupScreen)),
             languageValue = stringResource(appLanguage.labelRes),
             toolsMenuVisible = !toolsOrder.toolsMenuHidden,
             immersiveIncomingCallsEnabled = immersiveIncomingCallsEnabled,
@@ -717,7 +711,6 @@ fun SettingsScreen(
             onRestoreSettings = {
                 restoreSettingsLauncher.launch(arrayOf("application/json"))
             },
-            onMainTabs = { showMainTabsSheet = true },
             onStartupScreen = {
                 activePreferenceSheet = SettingsPreferenceSheet.STARTUP_SCREEN
             },
@@ -888,15 +881,6 @@ fun SettingsScreen(
         onConsumed = contactsViewModel.vCard::clearResult,
         onMessage = { message, type -> snackbar.show(message, type) },
     )
-    if (showMainTabsSheet) {
-        MainTabsSheet(
-            config = mainTabsConfig,
-            extrasHidden = toolsOrder.toolsMenuHidden,
-            onConfigChanged = { appSettingsViewModel.setMainTabs(context, it) },
-            onExtrasHiddenChanged = { appSettingsViewModel.setToolsMenuHidden(context, it) },
-            onDismiss = { showMainTabsSheet = false },
-        )
-    }
     if (showAppLockTimeoutSheet) {
         AppLockTimeoutSheet(
             selected = appLockToggle.timeout,
@@ -935,8 +919,7 @@ fun SettingsScreen(
             darkModeStyle = darkModeStyle,
             accentBarStyle = accentBarStyle,
             appLanguage = appLanguage,
-            startupScreen = effectiveStartupScreen,
-            startupScreenOptions = visibleMainTabs,
+            startupScreen = startupScreen,
             callAnswerStyle = callAnswerStyle,
             fontScale = fontScale,
             listDensity = listDensity,

@@ -44,7 +44,6 @@ import com.composables.icons.lucide.KeyRound
 import com.composables.icons.lucide.Languages
 import com.composables.icons.lucide.LockKeyhole
 import com.composables.icons.lucide.Lucide
-import com.composables.icons.lucide.PanelBottom
 import com.composables.icons.lucide.MessageSquareReply
 import com.composables.icons.lucide.PhoneForwarded
 import com.composables.icons.lucide.SaveAll
@@ -82,7 +81,6 @@ internal data class SettingsSectionsState(
     val quickRepliesValue: String,
     val callBackgroundValue: String,
     val startupScreenValue: String,
-    val mainTabsValue: String,
     val languageValue: String,
     val toolsMenuVisible: Boolean,
     val immersiveIncomingCallsEnabled: Boolean,
@@ -147,7 +145,6 @@ internal data class SettingsSectionsActions(
     val onRestoreSettings: () -> Unit,
     val onProtectionBackup: () -> Unit,
     val onStartupScreen: () -> Unit,
-    val onMainTabs: () -> Unit,
     val onLanguage: () -> Unit,
     val onAbout: () -> Unit,
 )
@@ -293,7 +290,6 @@ internal fun buildSettingsSections(
         description = stringResource(R.string.general_section_description),
         items = listOf(
             SettingsItemModel("startup", Icons.Default.Home, stringResource(R.string.startup_screen_title), stringResource(R.string.startup_screen_description), actions.onStartupScreen, state.startupScreenValue),
-            SettingsItemModel("main_tabs", Lucide.PanelBottom, stringResource(R.string.main_tabs_title), stringResource(R.string.main_tabs_description), actions.onMainTabs, state.mainTabsValue),
             SettingsItemModel("language", Lucide.Languages, stringResource(R.string.app_language_title), stringResource(R.string.app_language_description), actions.onLanguage, state.languageValue),
             SettingsItemModel("about", Lucide.BadgeInfo, stringResource(R.string.about_title_item), stringResource(R.string.about_description), actions.onAbout),
         ),

@@ -1,6 +1,5 @@
 package com.bookverse.contacts
 
-import com.bookverse.contacts.data.model.MainTabsConfig
 import com.bookverse.contacts.utils.PhoneActions
 import android.content.Intent
 import android.os.Bundle
@@ -270,16 +269,9 @@ class MainActivity : LocalizedAppCompatActivity() {
             }
 
             val startupScreen by settingsViewModel.startupScreen.collectAsStateWithLifecycle()
-            val startupTabs by settingsViewModel.mainTabs.collectAsStateWithLifecycle()
-            val startupToolsOrder by settingsViewModel.toolsOrder.collectAsStateWithLifecycle()
-            LaunchedEffect(startupScreen, isDataLoaded, openRecents, startupTabs, startupToolsOrder) {
+            LaunchedEffect(startupScreen, isDataLoaded, openRecents) {
                 if (isDataLoaded) {
-                    navigationViewModel.setInitialRoute(
-                        MainTabsConfig.startupRoute(
-                            startupScreen,
-                            startupTabs.visibleRoutes(extrasHidden = startupToolsOrder.toolsMenuHidden),
-                        ),
-                    )
+                    navigationViewModel.setInitialRoute(startupScreen)
                     if (openRecents) {
                         navigationViewModel.navigateTo(NavigationItem.Recents.route)
                         openRecents = false

@@ -527,11 +527,4 @@
     <string name="call_background_image_error">Impossible d\'utiliser cette image. Essayez-en une autre.</string>
     <string name="call_background_preview_name">Nom du contact</string>
     <string name="call_background_preview_status">Appel entrant</string>
-    <string name="main_tabs_title">Onglets</string>
-    <string name="main_tabs_description">Réorganisez les onglets principaux et choisissez ceux à afficher</string>
-    <string name="main_tabs_sheet_subtitle">Contacts et Historique sont toujours affichés.</string>
-    <string name="main_tabs_value">%1$d affichés</string>
-    <string name="main_tabs_move_up">Monter %1$s</string>
-    <string name="main_tabs_move_down">Descendre %1$s</string>
-    <string name="main_tabs_show">Afficher %1$s</string>
 </resources>

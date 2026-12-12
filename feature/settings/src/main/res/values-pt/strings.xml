@@ -527,11 +527,4 @@
     <string name="call_background_image_error">Não foi possível usar essa imagem. Experimente outra.</string>
     <string name="call_background_preview_name">Nome do contacto</string>
     <string name="call_background_preview_status">Chamada recebida</string>
-    <string name="main_tabs_title">Separadores</string>
-    <string name="main_tabs_description">Reordene os separadores principais e escolha quais mostrar</string>
-    <string name="main_tabs_sheet_subtitle">Contactos e Histórico são sempre mostrados.</string>
-    <string name="main_tabs_value">%1$d visíveis</string>
-    <string name="main_tabs_move_up">Subir %1$s</string>
-    <string name="main_tabs_move_down">Descer %1$s</string>
-    <string name="main_tabs_show">Mostrar %1$s</string>
 </resources>

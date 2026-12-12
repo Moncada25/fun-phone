@@ -1,6 +1,5 @@
 package com.bookverse.contacts.ui.screens
 
-import com.bookverse.contacts.data.model.MainTabsConfig
 import android.app.Application
 import android.app.Activity
 import android.widget.Toast
@@ -157,17 +156,22 @@ fun MainScreen(
     val currentScreen = navState.currentScreen
     val secondaryScreen = navState.secondaryScreen
     val toolsOrder by appSettingsViewModel.toolsOrder.collectAsStateWithLifecycle()
-    val mainTabsConfig by appSettingsViewModel.mainTabs.collectAsStateWithLifecycle()
-    val mainTabRoutes = remember(mainTabsConfig, toolsOrder.toolsMenuHidden) {
-        mainTabsConfig.visibleRoutes(extrasHidden = toolsOrder.toolsMenuHidden)
+    val mainTabs = remember(toolsOrder.toolsMenuHidden) {
+        buildList {
+            add(NavigationItem.Favorites)
+            add(NavigationItem.Contacts)
+            add(NavigationItem.Recents)
+            if (!toolsOrder.toolsMenuHidden) {
+                add(NavigationItem.Extras)
+            }
+        }
     }
-    val mainTabs = remember(mainTabRoutes) { mainTabRoutes.mapNotNull(NavigationItem::fromRoute) }
-    val homeRoute = MainTabsConfig.homeRoute(mainTabRoutes)
+    val mainTabRoutes = mainTabs.map { it.route }
     val isMainTab = mainTabRoutes.contains(currentScreen)
 
-    LaunchedEffect(mainTabRoutes, currentScreen) {
-        if (currentScreen in MainTabsConfig.DEFAULT_ORDER && currentScreen !in mainTabRoutes) {
-            navigationViewModel.navigateTo(homeRoute)
+    LaunchedEffect(toolsOrder.toolsMenuHidden) {
+        if (toolsOrder.toolsMenuHidden && currentScreen == NavigationItem.Extras.route) {
+            navigationViewModel.navigateTo(NavigationItem.Favorites.route)
         }
     }
 
@@ -439,8 +443,8 @@ fun MainScreen(
         if (secondaryScreen != null) {
             navigationViewModel.navigateBack()
             backPressedOnce.value = false
-        } else if (currentScreen != homeRoute) {
-            navigationViewModel.navigateTo(homeRoute)
+        } else if (currentScreen != NavigationItem.Favorites.route) {
+            navigationViewModel.navigateTo(NavigationItem.Favorites.route)
             backPressedOnce.value = false
         } else {
             if (!backPressedOnce.value) {

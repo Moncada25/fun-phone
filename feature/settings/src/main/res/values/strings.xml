@@ -532,11 +532,4 @@
     <string name="call_background_image_error">That image couldn\'t be used. Try another one.</string>
     <string name="call_background_preview_name">Contact name</string>
     <string name="call_background_preview_status">Incoming call</string>
-    <string name="main_tabs_title">Tabs</string>
-    <string name="main_tabs_description">Reorder the main tabs and choose which ones to show</string>
-    <string name="main_tabs_sheet_subtitle">Contacts and History are always shown.</string>
-    <string name="main_tabs_value">%1$d shown</string>
-    <string name="main_tabs_move_up">Move %1$s up</string>
-    <string name="main_tabs_move_down">Move %1$s down</string>
-    <string name="main_tabs_show">Show %1$s</string>
 </resources>

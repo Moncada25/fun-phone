@@ -521,11 +521,4 @@
     <string name="call_background_image_error">Dieses Bild konnte nicht verwendet werden. Versuche ein anderes.</string>
     <string name="call_background_preview_name">Name des Kontakts</string>
     <string name="call_background_preview_status">Eingehender Anruf</string>
-    <string name="main_tabs_title">Haupt-Tabs</string>
-    <string name="main_tabs_description">Ordne die Haupt-Tabs neu und wähle, welche angezeigt werden</string>
-    <string name="main_tabs_sheet_subtitle">Kontakte und Verlauf werden immer angezeigt.</string>
-    <string name="main_tabs_value">%1$d sichtbar</string>
-    <string name="main_tabs_move_up">%1$s nach oben</string>
-    <string name="main_tabs_move_down">%1$s nach unten</string>
-    <string name="main_tabs_show">%1$s anzeigen</string>
 </resources>

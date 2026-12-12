@@ -527,11 +527,4 @@
     <string name="call_background_image_error">No se pudo usar esa imagen. Prueba con otra.</string>
     <string name="call_background_preview_name">Nombre del contacto</string>
     <string name="call_background_preview_status">Llamada entrante</string>
-    <string name="main_tabs_title">Pestañas</string>
-    <string name="main_tabs_description">Reordena las pestañas principales y elige cuáles mostrar</string>
-    <string name="main_tabs_sheet_subtitle">Contactos e Historial se muestran siempre.</string>
-    <string name="main_tabs_value">%1$d visibles</string>
-    <string name="main_tabs_move_up">Subir %1$s</string>
-    <string name="main_tabs_move_down">Bajar %1$s</string>
-    <string name="main_tabs_show">Mostrar %1$s</string>
 </resources>

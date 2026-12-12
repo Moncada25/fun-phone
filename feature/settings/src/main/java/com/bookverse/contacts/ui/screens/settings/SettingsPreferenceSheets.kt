@@ -49,7 +49,6 @@ internal data class SettingsPreferenceSheetState(
     val accentBarStyle: AccentBarStyle,
     val appLanguage: AppLanguage,
     val startupScreen: String,
-    val startupScreenOptions: List<String>,
     val callAnswerStyle: String,
     val fontScale: Float,
     val listDensity: ListDensity,
@@ -172,7 +171,7 @@ internal fun SettingsPreferenceSheets(
 
         SettingsPreferenceSheet.STARTUP_SCREEN -> SettingsSelectionSheet(
             title = stringResource(R.string.startup_screen_title),
-            options = state.startupScreenOptions,
+            options = STARTUP_SCREEN_OPTIONS,
             selectedOption = state.startupScreen,
             onSelected = onStartupScreenSelected,
             onDismiss = onDismiss,
@@ -310,3 +309,5 @@ internal fun transitionTypeLabelRes(transition: TransitionType): Int = when (tra
 }
 
 internal fun fontScalePercent(scale: Float): Int = (scale * 100).roundToInt()
+
+private val STARTUP_SCREEN_OPTIONS = listOf("favorites", "contacts", "history", "extras")

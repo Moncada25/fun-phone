@@ -52,7 +52,8 @@ la versión 33) ni añade permisos, red o dependencias.
   es `elapsedRealtime`, que no se puede adelantar cambiando la hora del sistema.
 - **Respuestas rápidas**: hasta 6, de 160 caracteres como máximo (`RejectMessagePolicy`),
   guardadas en DataStore. Mientras el usuario no las edite se muestran las 4 localizadas.
-- **Navegación**: las cuatro pestañas se reordenan; Favoritos y Extras se pueden ocultar;
+- **Navegación** (retirada, ver "Decisiones que cambiaron"): las cuatro pestañas se reordenan;
+  Favoritos y Extras se pueden ocultar;
   Contactos y Recientes son fijas, porque Ajustes vive en Contactos y la notificación de llamada
   perdida y el widget aterrizan en Recientes. Extras sigue usando `toolsMenuHidden` como única
   fuente. La pantalla de inicio solo ofrece pestañas visibles y cae en la primera visible.
@@ -87,11 +88,9 @@ la versión 33) ni añade permisos, red o dependencias.
 - **Fase 5 y 7, ajustes de llamadas en `CallPreferences`**: igual que el resto de ajustes de
   llamadas, no entran en el backup JSON. El fondo global ofrece seis degradados y una imagen
   propia copiada a `filesDir/call_background`; el avatar solo se oculta con imagen.
-- **Fase 6, hoja en lugar de pantalla**: el orden se cambia con flechas arriba/abajo en una hoja
-  de Ajustes (accesible sin arrastre). Extras se sigue ocultando con el ajuste existente
-  `toolsMenuHidden`; `MainTabsConfig.hidden` solo cubre Favoritos. `NavigationViewModel` no cambia:
-  la pestaña inicial y el destino de Atrás se resuelven con `MainTabsConfig.startupRoute` y
-  `homeRoute`.
+- **Fase 6, retirada**: se implementó y se quitó antes de fusionar, a petición del usuario
+  (2026-12-11): con cuatro pestañas hay poco margen y el cambio aporta poco. La navegación queda
+  como en `main`: orden fijo y Extras oculta con `toolsMenuHidden`.
 - **Fase 9, solo paleta fija**: ocho colores validados, sin color libre, porque
   `QRGeneratorScreen` no recibe los ajustes de la app. Rasterizador en Kotlin puro, salida 1024 px.
 - **Fase 10, catálogo de acentos compartido**: `AccentColorCatalog` en `:core:ui` es ahora la
@@ -166,7 +165,7 @@ la versión 33) ni añade permisos, red o dependencias.
       `TELECOM_REGRESSION_MATRIX.md` en emulador (llamada entrante simulada). El envío real del
       SMS depende del operador y queda como verificación manual en dispositivo.
 
-### Fase 6: las pestañas principales se reordenan y se ocultan
+### Fase 6 (retirada): las pestañas principales se reordenan y se ocultan
 - [x] Contratos: `MainTabsConfig(order, hidden)` con `normalized()` (Contactos y Recientes nunca
       ocultas, rutas desconocidas descartadas, faltantes añadidas); clave `main_tabs`;
       `MainTabsScaffold` resuelve la página por ruta; `NavigationViewModel` valida contra las
