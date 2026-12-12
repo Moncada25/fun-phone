@@ -92,6 +92,7 @@ fun NoteItem(
     deleteForeverActionDescription: String? = null,
     onTagsClick: (() -> Unit)? = null,
     tagsContent: (@Composable () -> Unit)? = null,
+    gridCell: Boolean = false,
 ) {
     val accentColor = MaterialTheme.colorScheme.primary
     val performHaptic = rememberHapticFeedback(HapticFeedbackType.Confirm)
@@ -126,7 +127,21 @@ fun NoteItem(
             containerColor = MaterialTheme.colorScheme.surface
         )
     ) {
-        Column(
+        if (gridCell) {
+            NoteGridCardContent(
+                icon = icon,
+                title = title,
+                dateLabel = dateLabel,
+                subtitle = subtitle,
+                isLocked = isLocked,
+                isPinned = isPinned,
+                onMoreClick = {
+                    performHaptic()
+                    showOptionsSheet = true
+                },
+                tagsContent = tagsContent,
+            )
+        } else Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(listDensity.itemPadding)
