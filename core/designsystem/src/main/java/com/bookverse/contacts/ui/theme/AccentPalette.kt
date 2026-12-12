@@ -12,6 +12,8 @@ import androidx.compose.ui.graphics.luminance
 
 val DefaultAccentSeed = Color(0xFF1E88E5)
 
+val MonochromeAccentSeed = Color.Black
+
 @Immutable
 data class AccentPalette(
     val seed: Color,
@@ -47,8 +49,8 @@ fun createAccentPalette(
 ): AccentPalette {
     val opaqueBackground = background.opaqueOver(Color.Black)
     val opaqueSurface = surface.opaqueOver(opaqueBackground)
-    val opaqueSeed = seed.copy(alpha = 1f)
     val contrastTarget = onBackground.opaqueOver(opaqueBackground)
+    val opaqueSeed = if (seed == MonochromeAccentSeed) contrastTarget else seed.copy(alpha = 1f)
     val primary = ensureContrast(
         color = opaqueSeed,
         backgrounds = listOf(opaqueBackground, opaqueSurface),

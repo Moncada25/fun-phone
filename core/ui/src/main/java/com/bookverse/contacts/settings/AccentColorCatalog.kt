@@ -1,16 +1,19 @@
 package com.bookverse.contacts.settings
 
 import androidx.compose.ui.graphics.Color
+import com.bookverse.contacts.ui.theme.MonochromeAccentSeed
 
 object AccentColorCatalog {
     const val DEFAULT_NAME = "blue"
     const val CUSTOM_NAME = "custom"
+    const val MONOCHROME_NAME = "monochrome"
     const val ACCENT_COLOR_KEY_NAME = "accent_color"
     const val ACCENT_COLOR_NAME_KEY_NAME = "accent_color_name"
 
     private val fallback = Color(0xFF2196F3)
 
     val colors: Map<String, Color> = mapOf(
+        MONOCHROME_NAME to MonochromeAccentSeed,
         "blue" to Color(0xFF1E88E5),
         "blue_dark" to Color(0xFF1565C0),
         "blue_light" to Color(0xFF90CAF9),

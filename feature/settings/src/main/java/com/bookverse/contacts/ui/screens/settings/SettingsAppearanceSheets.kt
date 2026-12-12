@@ -38,6 +38,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.feature.settings.R
+import com.bookverse.contacts.settings.AccentColorCatalog
 import com.bookverse.contacts.settings.Fonts
 import com.bookverse.contacts.ui.theme.DarkBackgroundColor
 import com.bookverse.contacts.ui.theme.DarkGrayBackgroundColor
@@ -91,6 +92,7 @@ internal fun SettingsColorSheet(
             when (key) {
                 ACCENT_KEY_WALLPAPER -> stringResource(R.string.accent_wallpaper_description)
                 ACCENT_KEY_CUSTOM -> stringResource(R.string.accent_custom_description)
+                AccentColorCatalog.MONOCHROME_NAME -> stringResource(R.string.accent_monochrome_description)
                 else -> null
             }
         },
@@ -401,6 +403,7 @@ private val FONT_NAME_RES = mapOf(
 )
 
 private val COLOR_NAME_RES = mapOf(
+    AccentColorCatalog.MONOCHROME_NAME to R.string.color_monochrome,
     "sage" to R.string.color_sage,
     "petrol" to R.string.color_petrol,
     "terracotta" to R.string.color_terracotta,

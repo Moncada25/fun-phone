@@ -1,6 +1,7 @@
 package com.bookverse.contacts.settings
 
 import androidx.compose.ui.graphics.Color
+import com.bookverse.contacts.ui.theme.MonochromeAccentSeed
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -45,8 +46,13 @@ class AccentColorCatalogTest {
     }
 
     @Test
+    fun monochromeNameResolvesToTheMonochromeSeed() {
+        assertEquals(MonochromeAccentSeed, AccentColorCatalog.resolve("monochrome", null))
+    }
+
+    @Test
     fun catalogKeepsEveryPaletteEntry() {
-        assertEquals(33, AccentColorCatalog.colors.size)
+        assertEquals(34, AccentColorCatalog.colors.size)
         assertEquals(blue, AccentColorCatalog.colors["blue"])
         assertEquals(Color(0xFF62666D), AccentColorCatalog.colors["graphite"])
     }

@@ -95,6 +95,20 @@ class AccentPaletteTest {
     }
 
     @Test
+    fun monochromeSeedFollowsTheThemeTextColorWithNeutralContainers() {
+        schemes.forEach { scheme ->
+            val palette = scheme.palette(MonochromeAccentSeed)
+
+            assertEquals(palette.primary, palette.seed)
+            assertTrue(abs(palette.primary.red - palette.primary.blue) < 0.02f)
+            assertTrue(contrastRatio(palette.primary, scheme.background) >= 12f)
+            assertTrue(abs(palette.primaryContainer.red - palette.primaryContainer.blue) < 0.02f)
+            assertTrue(abs(palette.primaryContainer.green - palette.primaryContainer.blue) < 0.02f)
+            assertTrue(channelGap(palette.primaryContainer, scheme.surface) >= 0.03f)
+        }
+    }
+
+    @Test
     fun paletteGenerationIsDeterministic() {
         configuredSeeds.forEach { seed ->
             schemes.forEach { scheme ->

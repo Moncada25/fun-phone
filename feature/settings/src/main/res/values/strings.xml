@@ -336,6 +336,7 @@
     <string name="color_mauve">Mauve</string>
     <string name="color_sand">Sand</string>
     <string name="color_graphite">Graphite</string>
+    <string name="color_monochrome">Black &amp; white</string>
     <string name="call_sim_title">SIM for calls</string>
     <string name="call_sim_description">Choose which SIM places your calls</string>
     <string name="call_sim_sheet_subtitle">Pick a default SIM or decide on every call.</string>
@@ -496,6 +497,7 @@
     <string name="accent_wallpaper_description">Follows the colors Android takes from your wallpaper.</string>
     <string name="accent_custom">Custom color</string>
     <string name="accent_custom_description">Pick any color. Fun Phone adjusts it so text stays readable.</string>
+    <string name="accent_monochrome_description">Neutral black, white and gray tones that follow the light or dark theme.</string>
     <string name="theme_scheduled">Scheduled</string>
     <string name="theme_schedule_label">Dark mode hours</string>
     <string name="theme_schedule_start">Dark from</string>
