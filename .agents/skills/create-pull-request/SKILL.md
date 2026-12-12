@@ -12,9 +12,9 @@ Reviewers review what the change does, not every line. The pull request must sho
 
 1. Confirm the branch is not `main`, the work is committed and the user asked to push. Run
    `gh auth status` and make sure the active account owns the repository before `git push -u`.
-2. Run `./scripts/check.sh` (the same checks as `.github/workflows/pr-checks.yml`) plus any row
-   of AGENTS.md §7 it does not cover, such as instrumented tests. Record each command and its
-   result.
+2. Run `./scripts/check.sh` (the same checks as `.github/workflows/pr-checks.yml`) unless it
+   already passed on the current commit, plus any row of AGENTS.md §6 it does not cover, such as
+   instrumented tests. Record each command and its result.
 3. Gather evidence for anything a user can see or hear:
    - UI: screenshots or a short recording, before and after, in light and dark when the change
      touches color. Capture from an emulator with `adb exec-out screencap -p > after.png` or
@@ -22,7 +22,7 @@ Reviewers review what the change does, not every line. The pull request must sho
    - Calls: the rows of `TELECOM_REGRESSION_MATRIX.md` that you covered and the ones left for a
      device.
    - Architecture: a Mermaid diagram when the change moves a boundary between modules or layers.
-4. Write the title and the body **in English** (AGENTS.md rule 13), whatever the conversation
+4. Write the title and the body **in English** (AGENTS.md rule 12), whatever the conversation
    language:
    - Title: the Conventional Commit summary of the whole change, at most 72 characters.
    - Body: follow `.github/PULL_REQUEST_TEMPLATE.md`. Fill **Description** with what changes and
