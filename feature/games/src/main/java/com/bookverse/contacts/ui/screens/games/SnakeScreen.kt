@@ -423,7 +423,7 @@ private fun SnakeBoard(
                         },
                     )
                 }
-                .padding(GameSurfaceDefaults.BoardPadding),
+                .padding(SNAKE_BOARD_EDGE_WIDTH),
         ) {
             drawSnakeGrid(neutralColor = neutralDecorationColor)
             drawOrganicSnake(state, accentColor)
@@ -432,8 +432,10 @@ private fun SnakeBoard(
     }
 }
 
+private val SNAKE_BOARD_EDGE_WIDTH = 2.dp
+
 private fun DrawScope.drawBoardEdge(color: Color, dashed: Boolean) {
-    val strokeWidth = 2.dp.toPx()
+    val strokeWidth = SNAKE_BOARD_EDGE_WIDTH.toPx()
     val inset = strokeWidth / 2f
     val cornerRadius = AppChrome.groupCorner.toPx() - inset
     drawRoundRect(
