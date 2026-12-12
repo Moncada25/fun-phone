@@ -1,22 +1,29 @@
 package com.bookverse.contacts.ui.screens.widgets
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.feature.widgets.R
 import com.bookverse.contacts.ui.components.AppActionRow
 import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
+import com.bookverse.contacts.ui.components.AppFilterChip
 import com.bookverse.contacts.ui.components.AppScreenScaffold
 import com.bookverse.contacts.ui.components.GroupedCard
 import com.bookverse.contacts.ui.components.LoadingState
@@ -120,16 +127,11 @@ private fun WidgetConfigOptions(
                 },
             )
             SectionHeader(text = stringResource(R.string.widget_config_notes_count_title))
-            GroupedCard(
-                items = WidgetOptions.NOTES_COUNT_CHOICES.map { count ->
-                    {
-                        RadioListRow(
-                            title = numberFormat.format(count),
-                            selected = options.notesCount == count,
-                            onClick = { onOptionsChange(options.copy(notesCount = count)) },
-                        )
-                    }
-                },
+            ChoiceChipRow(
+                choices = WidgetOptions.NOTES_COUNT_CHOICES,
+                selected = options.notesCount,
+                label = { numberFormat.format(it) },
+                onSelected = { onOptionsChange(options.copy(notesCount = it)) },
             )
         }
         WidgetKind.FAVORITES -> {
@@ -182,15 +184,40 @@ private fun WidgetConfigOptions(
     )
 
     SectionHeader(text = stringResource(R.string.widget_config_opacity_title))
-    GroupedCard(
-        items = WidgetOptions.OPACITY_CHOICES.map { opacity ->
-            {
-                RadioListRow(
-                    title = percentFormat.format(opacity / 100.0),
-                    selected = options.backgroundOpacity == opacity,
-                    onClick = { onOptionsChange(options.copy(backgroundOpacity = opacity)) },
-                )
-            }
-        },
+    ChoiceChipRow(
+        choices = WidgetOptions.OPACITY_CHOICES,
+        selected = options.backgroundOpacity,
+        label = { percentFormat.format(it / 100.0) },
+        onSelected = { onOptionsChange(options.copy(backgroundOpacity = it)) },
     )
 }
+
+@Composable
+private fun ChoiceChipRow(
+    choices: List<Int>,
+    selected: Int,
+    label: (Int) -> String,
+    onSelected: (Int) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        choices.forEach { choice ->
+            AppFilterChip(
+                selected = choice == selected,
+                onClick = { onSelected(choice) },
+                label = label(choice),
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
+                    .testTag(widgetChoiceTag(choice)),
+                showCheckmark = false,
+            )
+        }
+    }
+}
+
+internal fun widgetChoiceTag(choice: Int): String = "widget_choice_$choice"
