@@ -47,6 +47,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -62,7 +63,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
-import androidx.core.graphics.createBitmap
 import androidx.core.net.toUri
 import com.bookverse.contacts.ui.components.AppActionRow
 import com.bookverse.contacts.ui.components.AppCard
@@ -82,16 +82,14 @@ import com.bookverse.contacts.data.qr.QRType
 import com.bookverse.contacts.utils.UrlUtils
 import com.bookverse.contacts.utils.QRContentClassifier
 import com.bookverse.contacts.utils.QRContentType
-import com.google.zxing.BarcodeFormat
-import com.google.zxing.EncodeHintType
-import com.google.zxing.qrcode.QRCodeWriter
-import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
+import com.bookverse.contacts.utils.QrStyle
+import com.bookverse.contacts.utils.generateStyledQrBitmap
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import java.io.File
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.EnumMap
 import java.util.Locale
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -110,6 +108,9 @@ fun QRGeneratorScreen(
 
     var inputText by remember { mutableStateOf("") }
     var qrBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    var qrStyle by remember { mutableStateOf(QrStyle()) }
+    var generationRequest by remember { mutableStateOf<QrGenerationRequest?>(null) }
+    var recordedRequestId by remember { mutableIntStateOf(0) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var linkPreviewState by remember { mutableStateOf<LinkPreviewState>(LinkPreviewState.None) }
     val templateState = remember { QrTemplateState() }
@@ -134,6 +135,26 @@ fun QRGeneratorScreen(
         linkPreviewState = LinkPreviewState.Loading
         delay(350.milliseconds)
         linkPreviewState = fetchLinkPreview(trimmed)
+    }
+
+    LaunchedEffect(generationRequest, qrStyle) {
+        val request = generationRequest ?: return@LaunchedEffect
+        try {
+            qrBitmap = generateStyledQrBitmap(request.content, qrStyle)
+            errorMessage = null
+            if (request.recordHistory && request.id != recordedRequestId) {
+                recordedRequestId = request.id
+                qrHistoryViewModel.addQRHistory(
+                    content = request.content,
+                    isUrl = request.isOpenable,
+                    type = QRType.GENERATED
+                )
+            }
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (_: Exception) {
+            errorMessage = resources.getString(CoreUiR.string.qr_error_generating)
+        }
     }
 
     Scaffold(
@@ -178,6 +199,7 @@ fun QRGeneratorScreen(
                         templateState.template = it
                         errorMessage = null
                         qrBitmap = null
+                        generationRequest = null
                     }
                 },
             )
@@ -192,6 +214,7 @@ fun QRGeneratorScreen(
                         errorMessage = null
                         if (it.isBlank()) {
                             qrBitmap = null
+                            generationRequest = null
                         }
                     },
                     label = stringResource(R.string.qr_generator_hint),
@@ -203,6 +226,7 @@ fun QRGeneratorScreen(
                     onChanged = {
                         errorMessage = null
                         qrBitmap = null
+                        generationRequest = null
                     },
                 )
             }
@@ -246,6 +270,13 @@ fun QRGeneratorScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
+            QrStylePicker(
+                style = qrStyle,
+                onStyleChange = { qrStyle = it },
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
             AppButton(
                 text = stringResource(R.string.qr_generator_button),
                 onClick = {
@@ -260,19 +291,12 @@ fun QRGeneratorScreen(
                         return@AppButton
                     }
 
-                    try {
-                        qrBitmap = generateQRCode(payload)
-                        errorMessage = null
-                        if (templateState.template != QrTemplate.WIFI) {
-                            qrHistoryViewModel.addQRHistory(
-                                content = payload,
-                                isUrl = contentType.isOpenable,
-                                type = QRType.GENERATED
-                            )
-                        }
-                    } catch (_: Exception) {
-                        errorMessage = resources.getString(CoreUiR.string.qr_error_generating)
-                    }
+                    generationRequest = QrGenerationRequest(
+                        content = payload,
+                        recordHistory = templateState.template != QrTemplate.WIFI,
+                        isOpenable = contentType.isOpenable,
+                        id = (generationRequest?.id ?: 0) + 1,
+                    )
                 },
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -483,31 +507,12 @@ private fun normalizeUrl(rawUrl: String): String {
         ?: rawUrl.trim()
 }
 
-private fun generateQRCode(content: String, size: Int = 512): Bitmap {
-    val hints = EnumMap<EncodeHintType, Any>(EncodeHintType::class.java)
-    hints[EncodeHintType.MARGIN] = 1
-    hints[EncodeHintType.ERROR_CORRECTION] = ErrorCorrectionLevel.H
-    hints[EncodeHintType.CHARACTER_SET] = "UTF-8"
-
-    val writer = QRCodeWriter()
-    val bitMatrix = writer.encode(content, BarcodeFormat.QR_CODE, size, size, hints)
-
-    val width = bitMatrix.width
-    val height = bitMatrix.height
-    val pixels = IntArray(width * height)
-
-    for (y in 0 until height) {
-        for (x in 0 until width) {
-            pixels[y * width + x] =
-                if (bitMatrix[x, y]) android.graphics.Color.BLACK else android.graphics.Color.WHITE
-        }
-    }
-
-    val bitmap = createBitmap(width, height)
-    bitmap.setPixels(pixels, 0, width, 0, 0, width, height)
-
-    return bitmap
-}
+private data class QrGenerationRequest(
+    val content: String,
+    val recordHistory: Boolean,
+    val isOpenable: Boolean,
+    val id: Int,
+)
 
 private fun shareQRCode(context: Context, bitmap: Bitmap): Result<Unit> {
     return runCatching {
