@@ -11,7 +11,7 @@ cmd="$(jq -r '.tool_input.command // empty' <<<"$input")"
 [[ -n "$cmd" ]] || exit 0
 
 deny() {
-    printf 'Blocked by the Fun Phone harness: %s\nConvention: AGENTS.md §10 (agent hooks).\n' "$1" >&2
+    printf 'Blocked by the Fun Phone harness: %s\nConvention: AGENTS.md §8 (agent hooks).\n' "$1" >&2
     exit 2
 }
 
@@ -59,7 +59,7 @@ if [[ "$cmd" =~ ${starts}git[[:space:]]+(reset[[:space:]]+--hard|clean[[:space:]
 fi
 
 if [[ "$cmd" =~ gradlew([[:space:]].*)?[[:space:]](clean|ktlintFormat|[^[:space:]]*:ktlintFormat)([[:space:]]|$) ]]; then
-    ask "AGENTS.md §7: clean and ktlintFormat can disturb work in progress. Prefer the focused check."
+    ask "AGENTS.md §6: clean and ktlintFormat can disturb work in progress. Prefer the focused check."
 fi
 
 exit 0
