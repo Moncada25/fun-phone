@@ -12,6 +12,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bookverse.contacts.core.ui.R
+import com.bookverse.contacts.data.model.PasswordsSortOrder
+import com.bookverse.contacts.data.model.PasswordsViewMode
 import com.bookverse.contacts.data.model.ContactAccount
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
@@ -157,6 +159,8 @@ class AppSettingsViewModel(
     private val toolsOrderKey = stringPreferencesKey("tools_order_v2")
     private val noteFoldersOrderKey = stringPreferencesKey("note_folders_order")
     private val passwordFoldersOrderKey = stringPreferencesKey("password_folders_order")
+    private val passwordsViewModeKey = stringPreferencesKey("passwords_view_mode")
+    private val passwordsSortOrderKey = stringPreferencesKey("passwords_sort_order")
     private val startupScreenKey = stringPreferencesKey("startup_screen")
     private val callAnswerStyleKey = stringPreferencesKey("call_answer_style")
     private val dtmfTonesEnabledKey = stringPreferencesKey("dtmf_tones_enabled")
@@ -256,6 +260,12 @@ class AppSettingsViewModel(
 
     private val _passwordFoldersOrder = MutableStateFlow<List<Long>>(emptyList())
     val passwordFoldersOrder: StateFlow<List<Long>> = _passwordFoldersOrder.asStateFlow()
+
+    private val _passwordsViewMode = MutableStateFlow(PasswordsViewMode.LIST)
+    val passwordsViewMode: StateFlow<PasswordsViewMode> = _passwordsViewMode.asStateFlow()
+
+    private val _passwordsSortOrder = MutableStateFlow(PasswordsSortOrder.NAME)
+    val passwordsSortOrder: StateFlow<PasswordsSortOrder> = _passwordsSortOrder.asStateFlow()
 
     private val _startupScreen = MutableStateFlow("contacts")
     val startupScreen: StateFlow<String> = _startupScreen.asStateFlow()
@@ -639,6 +649,20 @@ class AppSettingsViewModel(
         }
     }
 
+    fun setPasswordsViewMode(context: Context, mode: PasswordsViewMode) {
+        _passwordsViewMode.value = mode
+        viewModelScope.launch {
+            settingsStore.dataStore(context).edit { prefs -> prefs[passwordsViewModeKey] = mode.name }
+        }
+    }
+
+    fun setPasswordsSortOrder(context: Context, order: PasswordsSortOrder) {
+        _passwordsSortOrder.value = order
+        viewModelScope.launch {
+            settingsStore.dataStore(context).edit { prefs -> prefs[passwordsSortOrderKey] = order.name }
+        }
+    }
+
     fun setPasswordFoldersOrder(context: Context, order: List<Long>) {
         _passwordFoldersOrder.value = order
         viewModelScope.launch {
@@ -818,6 +842,8 @@ class AppSettingsViewModel(
                 ?.split(',')
                 ?.mapNotNull { it.toLongOrNull() }
                 ?: emptyList()
+            _passwordsViewMode.value = PasswordsViewMode.fromName(prefs[passwordsViewModeKey])
+            _passwordsSortOrder.value = PasswordsSortOrder.fromName(prefs[passwordsSortOrderKey])
             val storedPasswordFoldersOrder = prefs[passwordFoldersOrderKey]
             _passwordFoldersOrder.value = storedPasswordFoldersOrder
                 ?.split(',')

@@ -140,4 +140,12 @@
     <string name="vault_key_reset_message">Toutes les entrées qui ne peuvent pas être déchiffrées seront supprimées définitivement et une nouvelle clé de chiffrement sera créée sur cet appareil. Cette action est irréversible. Importez ensuite votre sauvegarde chiffrée du coffre pour restaurer vos mots de passe.</string>
     <string name="vault_unreadable_removed">Entrées illisibles supprimées</string>
     <string name="vault_write_failed">Impossible d\'enregistrer la modification. Réessayez.</string>
+    <string name="passwords_view_sort_title">Affichage et tri</string>
+    <string name="passwords_view_section">Affichage</string>
+    <string name="passwords_view_list">Liste</string>
+    <string name="passwords_view_grid">Grille</string>
+    <string name="passwords_sort_section">Trier par</string>
+    <string name="passwords_sort_name">Alphabétique</string>
+    <string name="passwords_sort_modified">Date de modification</string>
+    <string name="passwords_sort_created">Date de création</string>
 </resources>

@@ -23,6 +23,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
@@ -38,6 +43,7 @@ import androidx.compose.material.icons.filled.CopyAll
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MoreVert
@@ -75,6 +81,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
@@ -83,6 +90,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bookverse.contacts.data.model.PasswordsViewMode
+import com.bookverse.contacts.data.password.sortCredentials
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.data.password.PASSWORD_FOLDER_FILTER_ALL
 import com.bookverse.contacts.data.password.PasswordCredential
@@ -145,7 +154,7 @@ fun PasswordListScreen(
     appSettingsViewModel: AppSettingsViewModel,
     backupActions: PasswordBackupActions,
 ) {
-    val credentials by passwordsViewModel.credentials.collectAsStateWithLifecycle()
+    val storedCredentials by passwordsViewModel.credentials.collectAsStateWithLifecycle()
     val loadFailed by passwordsViewModel.loadFailed.collectAsStateWithLifecycle()
     val vaultHealth by passwordsViewModel.vaultHealth.collectAsStateWithLifecycle()
     val folders by passwordsViewModel.folders.collectAsStateWithLifecycle()
@@ -154,6 +163,8 @@ fun PasswordListScreen(
     val accentBarStyle by appSettingsViewModel.accentBarStyle.collectAsStateWithLifecycle()
     val listDensity by appSettingsViewModel.listDensity.collectAsStateWithLifecycle()
     val folderOrder by appSettingsViewModel.passwordFoldersOrder.collectAsStateWithLifecycle()
+    val viewMode by appSettingsViewModel.passwordsViewMode.collectAsStateWithLifecycle()
+    val sortOrder by appSettingsViewModel.passwordsSortOrder.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val resources = LocalResources.current
     val backgroundColor = MaterialTheme.colorScheme.background
@@ -167,6 +178,13 @@ fun PasswordListScreen(
         mutableLongStateOf(passwordsViewModel.lastOpenedFolderId)
     }
     val revealMap = remember { mutableStateMapOf<Long, Boolean>() }
+    val expandedMap = remember { mutableStateMapOf<Long, Boolean>() }
+    var showViewSortSheet by remember { mutableStateOf(false) }
+    val sortLocale = LocaleController.effectiveLocale(context)
+    val credentials = remember(storedCredentials, sortOrder, sortLocale) {
+        sortCredentials(storedCredentials, sortOrder, sortLocale)
+    }
+    val isGrid = viewMode == PasswordsViewMode.GRID
     val snackHost = rememberAppSnackbarState()
     val focusRequester = remember { FocusRequester() }
     var showStrengthSheet by remember { mutableStateOf(false) }
@@ -224,6 +242,7 @@ fun PasswordListScreen(
         }
     }
     val folderListStates = remember { mutableMapOf<Long, LazyListState>() }
+    val folderGridStates = remember { mutableMapOf<Long, LazyGridState>() }
     val scrollRegistry = com.bookverse.contacts.ui.components.LocalAppBarStateRegistry.current
     val scrollRoute = com.bookverse.contacts.ui.components.LocalAppBarRoute.current
     val listState = remember(selectedFolderId) {
@@ -253,9 +272,16 @@ fun PasswordListScreen(
     }
     val scrollBehavior = com.bookverse.contacts.ui.components.rememberAppBarScrollBehavior { !searchActive }
     val blurRadius = floatingOptionsBlur(floatingOptionsState)
-    val hideOnScroll by remember(listState) {
+    val gridState = remember(selectedFolderId) {
+        folderGridStates.getOrPut(selectedFolderId) { LazyGridState() }
+    }
+    val hideOnScroll by remember(listState, gridState, isGrid) {
         derivedStateOf {
-            listState.isScrollInProgress && listState.firstVisibleItemScrollOffset > 0
+            if (isGrid) {
+                gridState.isScrollInProgress && gridState.firstVisibleItemScrollOffset > 0
+            } else {
+                listState.isScrollInProgress && listState.firstVisibleItemScrollOffset > 0
+            }
         }
     }
     val fabOffset by animateDpAsState(
@@ -432,16 +458,15 @@ fun PasswordListScreen(
                                 stringResource(R.string.password_folder_empty_hint)
                             } else null,
                         )
-                        else -> LazyColumn(
-                            state = pageListState,
-                            modifier = Modifier.fillMaxSize().background(backgroundColor),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = contentTopPadding + 8.dp),
-                        ) {
-                            items(pageCredentials, key = { it.id }) { cred ->
+                        else -> {
+                            val cardContent: @Composable (PasswordCredential) -> Unit = { cred ->
                                 val revealed = revealMap[cred.id] ?: false
+                                val expanded = expandedMap[cred.id] ?: false
                                 PasswordCard(
                                     credential = cred,
+                                    expanded = expanded,
+                                    onExpandedChange = { expandedMap[cred.id] = it },
+                                    compact = isGrid && !expanded,
                                     passwordsViewModel = passwordsViewModel,
                                     listDensity = listDensity,
                                     revealed = revealed,
@@ -482,6 +507,36 @@ fun PasswordListScreen(
                                     snackHost = snackHost,
                                 )
                             }
+                            val listPadding = PaddingValues(start = 16.dp, end = 16.dp, top = contentTopPadding + 8.dp)
+                            if (isGrid) {
+                                LazyVerticalGrid(
+                                    columns = GridCells.Fixed(PASSWORD_GRID_COLUMNS),
+                                    state = remember(pageFolderId) {
+                                        folderGridStates.getOrPut(pageFolderId) { LazyGridState() }
+                                    },
+                                    modifier = Modifier.fillMaxSize().background(backgroundColor).testTag(PASSWORD_GRID_TAG),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    contentPadding = listPadding,
+                                ) {
+                                    items(
+                                        items = pageCredentials,
+                                        key = { it.id },
+                                        span = { cred ->
+                                            GridItemSpan(if (expandedMap[cred.id] == true) maxLineSpan else 1)
+                                        },
+                                    ) { cred -> cardContent(cred) }
+                                }
+                            } else {
+                                LazyColumn(
+                                    state = pageListState,
+                                    modifier = Modifier.fillMaxSize().background(backgroundColor),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    contentPadding = listPadding,
+                                ) {
+                                    items(pageCredentials, key = { it.id }) { cred -> cardContent(cred) }
+                                }
+                            }
                         }
                     }
                     }
@@ -489,6 +544,16 @@ fun PasswordListScreen(
             }
 
         }
+    }
+
+    if (showViewSortSheet) {
+        PasswordsViewSortSheet(
+            viewMode = viewMode,
+            sortOrder = sortOrder,
+            onViewModeChange = { appSettingsViewModel.setPasswordsViewMode(context, it) },
+            onSortOrderChange = { appSettingsViewModel.setPasswordsSortOrder(context, it) },
+            onDismiss = { showViewSortSheet = false },
+        )
     }
 
     if (showStrengthSheet) {
@@ -581,6 +646,14 @@ fun PasswordListScreen(
         OptionsDialog(
             title = stringResource(CoreUiR.string.more_options),
             options = listOfNotNull(
+                OptionsDialogItem(
+                    label = stringResource(R.string.passwords_view_sort_title),
+                    icon = Icons.Default.GridView,
+                    onClick = {
+                        showOptionsDialog = false
+                        showViewSortSheet = true
+                    },
+                ),
                 OptionsDialogItem(
                     label = stringResource(CoreUiR.string.note_folders_title),
                     icon = Icons.Default.Folder,
@@ -736,6 +809,9 @@ private fun PasswordNoResultsState() {
 @Composable
 private fun PasswordCard(
     credential: PasswordCredential,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    compact: Boolean,
     passwordsViewModel: PasswordsViewModel,
     listDensity: ListDensity = ListDensity.NORMAL,
     revealed: Boolean,
@@ -766,7 +842,6 @@ private fun PasswordCard(
     val totpConfig = remember(credential.totp) { Totp.parse(credential.totp) }
     val website = remember(credential.url) { CredentialMatchPolicy.webUrl(credential.url) }
     val reusedLabel = stringResource(R.string.password_reused_label)
-    var expanded by remember { mutableStateOf(false) }
     val locale = LocaleController.effectiveLocale(LocalContext.current)
     val dateFormatter = remember(locale) { SimpleDateFormat("dd/MM/yyyy", locale) }
     val timeFormatter = remember(locale) { SimpleDateFormat("HH:mm", locale) }
@@ -789,7 +864,7 @@ private fun PasswordCard(
         modifier = Modifier
             .fillMaxWidth()
             .combinedClickable(
-                onClick = { expanded = !expanded },
+                onClick = { onExpandedChange(!expanded) },
                 onLongClick = {
                     performHaptic()
                     showOptionsSheet = true
@@ -804,67 +879,63 @@ private fun PasswordCard(
                 .padding(listDensity.itemPadding),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f)
+            val avatar: @Composable () -> Unit = {
+                Box(
+                    modifier = Modifier
+                        .size(listDensity.avatarSize)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primaryContainer),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(listDensity.avatarSize)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.VpnKey,
-                            contentDescription = stringResource(
-                                R.string.password_item_icon_description,
-                                credential.name
-                            ),
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.size(14.dp))
-                    Column(modifier = Modifier.weight(1f)) {
+                    Icon(
+                        imageVector = Icons.Default.VpnKey,
+                        contentDescription = stringResource(
+                            R.string.password_item_icon_description,
+                            credential.name
+                        ),
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+            }
+            val titleBlock: @Composable (Modifier) -> Unit = { titleModifier ->
+                Column(modifier = titleModifier) {
+                    Text(
+                        text = credential.name,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            text = credential.name,
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                            text = listDateLabel,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                        )
+                        Text(
+                            text = strengthLabel,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = strengthColor,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (reused) {
                             Text(
-                                text = listDateLabel,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                            )
-                            Text(
-                                text = strengthLabel,
+                                text = reusedLabel,
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Medium,
-                                color = strengthColor,
+                                color = MaterialTheme.colorScheme.error,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
-                            if (reused) {
-                                Text(
-                                    text = reusedLabel,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.Medium,
-                                    color = MaterialTheme.colorScheme.error,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
                         }
                     }
                 }
+            }
+            val actions: @Composable () -> Unit = {
                 IconButton(onClick = {
                     onCopyPass()
                     copied = true
@@ -898,6 +969,21 @@ private fun PasswordCard(
                             modifier = Modifier.size(24.dp)
                         )
                     }
+                }
+            }
+            if (compact) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    avatar()
+                    Spacer(modifier = Modifier.weight(1f))
+                    actions()
+                }
+                titleBlock(Modifier.fillMaxWidth())
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    avatar()
+                    Spacer(modifier = Modifier.size(14.dp))
+                    titleBlock(Modifier.weight(1f))
+                    actions()
                 }
             }
             AnimatedVisibility(
@@ -1066,3 +1152,6 @@ private fun PasswordCard(
         )
     }
 }
+
+private const val PASSWORD_GRID_COLUMNS = 2
+internal const val PASSWORD_GRID_TAG = "password_grid"

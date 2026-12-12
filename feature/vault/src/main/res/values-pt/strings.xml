@@ -140,4 +140,12 @@
     <string name="vault_key_reset_message">Todas as entradas que não podem ser descriptografadas serão excluídas permanentemente e uma nova chave de criptografia será criada neste dispositivo. Esta ação não pode ser desfeita. Depois, importe seu backup criptografado do cofre para restaurar suas senhas.</string>
     <string name="vault_unreadable_removed">Entradas ilegíveis removidas</string>
     <string name="vault_write_failed">Não foi possível salvar a alteração. Tente novamente.</string>
+    <string name="passwords_view_sort_title">Visualização e ordem</string>
+    <string name="passwords_view_section">Visualização</string>
+    <string name="passwords_view_list">Lista</string>
+    <string name="passwords_view_grid">Grade</string>
+    <string name="passwords_sort_section">Ordenar por</string>
+    <string name="passwords_sort_name">Alfabética</string>
+    <string name="passwords_sort_modified">Data de modificação</string>
+    <string name="passwords_sort_created">Data de criação</string>
 </resources>

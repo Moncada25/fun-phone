@@ -137,4 +137,12 @@
     <string name="vault_key_reset_message">Every entry that cannot be decrypted will be permanently deleted and a new encryption key will be created on this device. This cannot be undone. Import your encrypted vault backup afterwards to restore your passwords.</string>
     <string name="vault_unreadable_removed">Unreadable entries removed</string>
     <string name="vault_write_failed">Could not save the change. Try again.</string>
+    <string name="passwords_view_sort_title">View and sort</string>
+    <string name="passwords_view_section">View</string>
+    <string name="passwords_view_list">List</string>
+    <string name="passwords_view_grid">Grid</string>
+    <string name="passwords_sort_section">Sort by</string>
+    <string name="passwords_sort_name">Alphabetical</string>
+    <string name="passwords_sort_modified">Date modified</string>
+    <string name="passwords_sort_created">Date created</string>
 </resources>
