@@ -36,6 +36,29 @@ class AccentColorKeyTest {
     }
 
     @Test
+    fun nestedThemeKeepsMonochromeWhenFedTheOuterRequestedSeed() {
+        val outer = createAccentPalette(
+            seed = MonochromeAccentSeed,
+            background = DarkBackgroundColor,
+            surface = DarkSurfaceColor,
+            onBackground = DarkTextColor,
+            isDark = true,
+        )
+        val inner = createAccentPalette(
+            seed = outer.requestedSeed,
+            background = DarkBackgroundColor,
+            surface = DarkSurfaceColor,
+            onBackground = DarkTextColor,
+            isDark = true,
+        )
+
+        assertEquals(
+            AccentColorCatalog.MONOCHROME_NAME,
+            accentColorKey(inner.requestedSeed, AccentColorCatalog.colors, dynamicColor = false),
+        )
+    }
+
+    @Test
     fun unknownSeedIsCustomAndWallpaperWinsWhenDynamic() {
         val custom = Color(0xFF123456)
 
