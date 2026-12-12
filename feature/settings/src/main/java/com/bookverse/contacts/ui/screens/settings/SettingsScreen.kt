@@ -1093,6 +1093,7 @@ fun SettingsScreen(
 
         SettingsSelectionSheet(
             title = stringResource(R.string.default_account_title),
+            subtitle = stringResource(R.string.default_account_description),
             options = accounts,
             selectedOption = preselected,
             onDismiss = { showDefaultAccountDialog = false },

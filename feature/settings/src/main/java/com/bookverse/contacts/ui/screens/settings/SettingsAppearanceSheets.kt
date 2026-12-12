@@ -82,6 +82,7 @@ internal fun SettingsColorSheet(
     }
     SettingsSelectionSheet(
         title = stringResource(R.string.accent_color),
+        subtitle = stringResource(R.string.accent_color_description),
         options = options,
         selectedOption = selectedKey.takeIf { it in options },
         onSelected = onColorSelected,
@@ -195,6 +196,7 @@ internal fun SettingsThemeSheet(
 
     SettingsSheetScaffold(
         title = stringResource(R.string.theme),
+        subtitle = stringResource(R.string.theme_description),
         onDismiss = onDismiss,
     ) {
         Column(

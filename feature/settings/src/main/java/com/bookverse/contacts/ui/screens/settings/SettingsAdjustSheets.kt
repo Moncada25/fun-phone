@@ -62,6 +62,7 @@ internal fun SettingsFontCatalogSheet(
     val grouped = remember { FontCatalog.orderedKeys().groupBy(FontCatalog::category) }
     SettingsSheetScaffold(
         title = stringResource(R.string.font_type),
+        subtitle = stringResource(R.string.font_type_description),
         onDismiss = onDismiss,
     ) {
         LazyColumn(
@@ -119,7 +120,11 @@ internal fun SettingsFontScaleSheet(
     onDismiss: () -> Unit,
 ) {
     val applied = fontScalePercent(fontScale).coerceIn(FONT_SCALE_MIN_PERCENT, FONT_SCALE_MAX_PERCENT)
-    SettingsSheetScaffold(title = stringResource(R.string.font_scale), onDismiss = onDismiss) {
+    SettingsSheetScaffold(
+        title = stringResource(R.string.font_scale),
+        subtitle = stringResource(R.string.font_scale_description),
+        onDismiss = onDismiss,
+    ) {
         SettingsStepSlider(
             label = stringResource(R.string.font_scale),
             appliedValue = applied,
@@ -140,7 +145,11 @@ internal fun SettingsAnimationSpeedSheet(
     onSpeedSelected: (AnimationSpeed) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    SettingsSheetScaffold(title = stringResource(R.string.transition_speed), onDismiss = onDismiss) {
+    SettingsSheetScaffold(
+        title = stringResource(R.string.transition_speed),
+        subtitle = stringResource(R.string.transition_speed_description),
+        onDismiss = onDismiss,
+    ) {
         SettingsStepSlider(
             label = stringResource(R.string.transition_speed),
             appliedValue = animationSpeedSliderValue(speed),
@@ -184,7 +193,11 @@ internal fun SettingsListDensitySheet(
     onDensitySelected: (ListDensity) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    SettingsSheetScaffold(title = stringResource(R.string.list_density), onDismiss = onDismiss) {
+    SettingsSheetScaffold(
+        title = stringResource(R.string.list_density),
+        subtitle = stringResource(R.string.list_density_description),
+        onDismiss = onDismiss,
+    ) {
         SettingsStepSlider(
             label = stringResource(R.string.list_density),
             appliedValue = density.spacing,

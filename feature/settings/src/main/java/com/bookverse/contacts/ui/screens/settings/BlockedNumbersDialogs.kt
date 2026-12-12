@@ -64,6 +64,11 @@ internal fun BlockedNumbersSheet(
 
     SettingsSheetScaffold(
         title = sheetTitle,
+        subtitle = if (!isAddingNumber && pending == null) {
+            stringResource(R.string.blocked_numbers_description)
+        } else {
+            null
+        },
         onDismiss = {
             when {
                 isAddingNumber -> isAddingNumber = false
