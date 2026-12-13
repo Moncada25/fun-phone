@@ -25,6 +25,7 @@ import com.bookverse.contacts.settings.AnimationSpeed
 import com.bookverse.contacts.settings.AppDataStore
 import com.bookverse.contacts.settings.AppSettingsStore
 import com.bookverse.contacts.settings.DataStoreAppSettingsStore
+import com.bookverse.contacts.settings.Fonts
 import com.bookverse.contacts.settings.ListDensity
 import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.settings.SettingsImportPolicy
@@ -779,7 +780,7 @@ class AppSettingsViewModel(
                 _accentColorName.value = storedColorName
             }
 
-            _fontType.value = prefs[fontTypeKey] ?: "default"
+            _fontType.value = Fonts.canonicalFontKey(prefs[fontTypeKey] ?: "default")
             _animationSpeed.value = AnimationSpeed.fromName(prefs[animationSpeedKey])
             _transitionType.value = TransitionType.fromName(prefs[transitionTypeKey])
             _vibrationDuration.value = prefs[vibrationDurationKey] ?: 50
@@ -946,7 +947,7 @@ class AppSettingsViewModel(
                 dataStore.edit { prefs ->
                     prefs[themeScheduleStartKey] = importedSchedule.darkStartMinutes
                     prefs[themeScheduleEndKey] = importedSchedule.darkEndMinutes
-                    prefs[fontTypeKey] = backup.fontType
+                    prefs[fontTypeKey] = Fonts.canonicalFontKey(backup.fontType)
                     prefs[animationSpeedKey] = backup.animationSpeed
                     prefs[vibrationDurationKey] = backup.vibrationDuration
                     prefs[vibrationPatternKey] = backup.vibrationPattern
@@ -982,7 +983,7 @@ class AppSettingsViewModel(
                 localeController.apply(importedLanguage)
 
                 _darkModeStyle.value = DarkModeStyle.fromName(backup.darkModeStyle)
-                _fontType.value = backup.fontType
+                _fontType.value = Fonts.canonicalFontKey(backup.fontType)
                 _animationSpeed.value = AnimationSpeed.fromName(backup.animationSpeed)
                 _vibrationDuration.value = backup.vibrationDuration
                 _vibrationPattern.value = backup.vibrationPattern

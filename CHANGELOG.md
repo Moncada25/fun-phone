@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Atkinson Hyperlegible, a font designed for low vision, joins the recommended fonts.
+
+### Changed
+- Fewer near-duplicate fonts: Roboto and Roboto Serif were removed. Anyone who had one selected
+  moves to System or Noto Serif.
+- Noto Sans and Noto Serif ship as smaller static Latin, Greek and Cyrillic files, and unused
+  font files were removed, cutting about 9 MB of fonts from the app.
+
 ## [3.22.3] - 2026-12-12
 
 ### Added
