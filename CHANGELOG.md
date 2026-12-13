@@ -13,8 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Fewer near-duplicate fonts: Roboto and Roboto Serif were removed. Anyone who had one selected
   moves to System or Noto Serif.
-- Noto Sans and Noto Serif ship as smaller static Latin, Greek and Cyrillic files, and unused
-  font files were removed, cutting about 9 MB of fonts from the app.
+- Noto Sans and Noto Serif ship as smaller static Latin, Greek and Cyrillic files. Together with
+  the removed fonts, this cuts about 7 MB of fonts from the release app. Unused font files were
+  also deleted from the source tree.
 
 ## [3.22.3] - 2026-12-12
 
