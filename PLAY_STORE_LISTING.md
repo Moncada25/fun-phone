@@ -1,7 +1,7 @@
 # Google Play listing source
 
 **Listing copy:** 3.21.1/270 behavior; saved in Play Console on 2026-11-19
-**Release notes candidate below:** 3.22.2 (282)
+**Release notes candidate below:** 3.22.3 (283)
 **Graphics candidate:** current 3.19.6/259 UI; not a Play publication claim
 **Primary markets:** English global and Spanish LATAM
 **Available app languages:** English, Spanish, Portuguese, French and German
@@ -232,37 +232,37 @@ Privado por natureza: contatos, chamadas, notas e senhas são processados no apa
 
 Para começar, abra Status do dispositivo após instalar, conceda as permissões e escolha o Fun Phone como app de telefone padrão. Alguns recursos dependem do aparelho e da versão do Android.
 
-## What's new — 3.22.2
+## What's new — 3.22.3
 
 ### English
 
-• Personalize more: wallpaper or custom accent color, scheduled dark theme, app lock delay and call backgrounds.
-• Grid view and sorting for notes and passwords, styled QR codes and settings for each widget.
-• Security and reliability fixes: safer autofill, a stricter app lock and a vault that keeps working after moving phones.
+• New "Black & white" accent color for a fully neutral look.
+• Clearer settings: each option shows its current value next to its name.
+• Fixes: the notes grid no longer leaves gaps and the snake reaches the edge of the board.
 
 ### Español
 
-• Más personalización: color de acento del fondo o propio, tema oscuro programado, retraso del bloqueo y fondos de llamada.
-• Vista en cuadrícula y orden para notas y contraseñas, códigos QR con estilo y ajustes para cada widget.
-• Arreglos de seguridad y estabilidad: autocompletar más seguro, bloqueo más estricto y una bóveda que funciona tras cambiar de teléfono.
+• Nuevo color de acento "Blanco y negro" para un aspecto totalmente neutro.
+• Ajustes más claros: cada opción muestra su valor actual junto a su nombre.
+• Arreglos: la cuadrícula de notas ya no deja huecos y la serpiente llega al borde del tablero.
 
 ### Deutsch
 
-• Mehr Personalisierung: Akzentfarbe vom Hintergrund oder frei wählbar, geplantes dunkles Design, Sperrverzögerung und Anrufhintergründe.
-• Rasteransicht und Sortierung für Notizen und Passwörter, gestaltete QR-Codes und Einstellungen pro Widget.
-• Sicherheits- und Stabilitätsfixes: sichereres Autofill, strengere App-Sperre und ein Tresor, der nach dem Handywechsel weiter funktioniert.
+• Neue Akzentfarbe „Schwarz-Weiß“ für einen komplett neutralen Look.
+• Übersichtlichere Einstellungen: Jede Option zeigt ihren aktuellen Wert neben dem Namen.
+• Fixes: Das Notizraster hat keine Lücken mehr und die Schlange erreicht den Spielfeldrand.
 
 ### Français
 
-• Plus de personnalisation : couleur d’accent du fond d’écran ou libre, thème sombre programmé, délai de verrouillage et fonds d’appel.
-• Vue en grille et tri pour les notes et mots de passe, codes QR stylisés et réglages pour chaque widget.
-• Correctifs de sécurité et de fiabilité : saisie auto plus sûre, verrouillage plus strict et coffre qui fonctionne après un changement de téléphone.
+• Nouvelle couleur d’accent « Noir et blanc » pour un rendu entièrement neutre.
+• Réglages plus clairs : chaque option affiche sa valeur actuelle à côté de son nom.
+• Correctifs : la grille des notes ne laisse plus de vides et le serpent atteint le bord du plateau.
 
 ### Português
 
-• Mais personalização: cor de destaque do papel de parede ou própria, tema escuro programado, atraso do bloqueio e fundos de chamada.
-• Visualização em grade e ordenação para notas e senhas, códigos QR estilizados e ajustes para cada widget.
-• Correções de segurança e estabilidade: preenchimento automático mais seguro, bloqueio mais rígido e cofre que funciona após trocar de aparelho.
+• Nova cor de destaque "Preto e branco" para um visual totalmente neutro.
+• Ajustes mais claros: cada opção mostra seu valor atual ao lado do nome.
+• Correções: a grade de notas não deixa mais espaços vazios e a cobrinha chega à borda do tabuleiro.
 
 ## Screenshot order
 

@@ -1,0 +1,3 @@
+• Nuevo color de acento "Blanco y negro" para un aspecto totalmente neutro.
+• Ajustes más claros: cada opción muestra su valor actual junto a su nombre.
+• Arreglos: la cuadrícula de notas ya no deja huecos y la serpiente llega al borde del tablero.

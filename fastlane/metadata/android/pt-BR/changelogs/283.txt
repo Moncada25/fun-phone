@@ -1,0 +1,3 @@
+• Nova cor de destaque "Preto e branco" para um visual totalmente neutro.
+• Ajustes mais claros: cada opção mostra seu valor atual ao lado do nome.
+• Correções: a grade de notas não deixa mais espaços vazios e a cobrinha chega à borda do tabuleiro.

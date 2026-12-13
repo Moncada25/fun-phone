@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.22.3] - 2026-12-12
+
+### Added
+- A "Black & white" accent color makes the app fully neutral: black accents on light themes and
+  white accents on dark themes.
+
+### Changed
+- Settings rows that open a picker show their current value beside the title, and the description
+  moves to the sheet the row opens, so long titles are no longer squeezed.
+
+### Fixed
+- The notes grid packs cards of different heights without gaps, and fast scrolling still works in
+  grid mode.
+- The snake can reach the edge of the board before wrapping or hitting the wall.
+
 ## [3.22.2] - 2026-12-12
 
 ### Added

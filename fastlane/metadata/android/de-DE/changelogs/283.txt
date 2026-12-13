@@ -1,0 +1,3 @@
+• Neue Akzentfarbe „Schwarz-Weiß“ für einen komplett neutralen Look.
+• Übersichtlichere Einstellungen: Jede Option zeigt ihren aktuellen Wert neben dem Namen.
+• Fixes: Das Notizraster hat keine Lücken mehr und die Schlange erreicht den Spielfeldrand.

@@ -1,0 +1,3 @@
+• New "Black & white" accent color for a fully neutral look.
+• Clearer settings: each option shows its current value next to its name.
+• Fixes: the notes grid no longer leaves gaps and the snake reaches the edge of the board.
