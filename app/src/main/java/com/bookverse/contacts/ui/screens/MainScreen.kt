@@ -126,7 +126,7 @@ fun MainScreen(
     val expensesViewModel: ExpensesViewModel = viewModel(factory = ExpensesViewModelFactory(app))
 
     val accentColor = MaterialTheme.colorScheme.primary
-    val accentSeed = MaterialTheme.accentPalette.seed
+    val accentSeed = MaterialTheme.accentPalette.requestedSeed
     val themeMode by appSettingsViewModel.themeMode.collectAsStateWithLifecycle()
     val themeSchedule by appSettingsViewModel.themeSchedule.collectAsStateWithLifecycle()
     val darkModeStyle by appSettingsViewModel.darkModeStyle.collectAsStateWithLifecycle()
