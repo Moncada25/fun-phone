@@ -462,9 +462,13 @@ Apariencia edita un borrador local con una vista previa conjunta y datos fictici
 escribe sus valores en una transacción; Cancelar descarta el borrador. Se conservan las 27 semillas
 y se añaden salvia `#748873`, petróleo `#276C76`, terracota `#B76E56`, malva `#9473A6`, arena
 `#AA8C62` y grafito `#62666D`. Los roles y contrastes se siguen derivando en `AccentPalette`.
-Las 27 fuentes se agrupan por familia y se destacan Sistema, Inter, Manrope, Roboto y Noto Sans.
-Inter y Manrope incluyen fuentes variables locales con pesos 400/500/600/700, procedentes de
-Google Fonts (directorios `ofl/inter` y `ofl/manrope`); licencias en `assets/font-licenses`.
+Las 26 fuentes se agrupan por familia y se destacan Sistema, Inter, Manrope, Noto Sans y Atkinson
+Hyperlegible, pensada para baja visión. Inter y Manrope incluyen fuentes variables locales con pesos
+400/500/600/700, procedentes de Google Fonts (directorios `ofl/inter` y `ofl/manrope`); Atkinson
+Hyperlegible viene de `ofl/atkinsonhyperlegible`; licencias en `assets/font-licenses`. Noto Sans y
+Noto Serif se empaquetan como instancias estáticas 400 recortadas a latino, griego y cirílico.
+Las claves retiradas se traducen al leerlas o restaurarlas (`Fonts.canonicalFontKey`): Roboto pasa
+a Sistema y Roboto Serif a Noto Serif.
 La escala tipográfica se aplica una sola vez sobre la de Android, sin recrear la navegación.
 
 La revisión en dispositivo se realiza con Appium MCP o ADB. La evidencia de emulador no sustituye

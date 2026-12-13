@@ -120,15 +120,14 @@
     <string name="font_henny_penny">Henny Penny</string>
     <string name="doto">Doto</string>
     <string name="font_inter">Inter</string>
-    <string name="font_roboto">Roboto</string>
     <string name="font_roboto_condensed">Roboto Condensada</string>
-    <string name="font_roboto_serif">Roboto Serif</string>
     <string name="font_noto_sans">Noto Sans</string>
     <string name="font_noto_serif">Noto Serif</string>
     <string name="font_manrope">Manrope</string>
     <string name="font_rubik">Rubik</string>
     <string name="font_urbanist">Urbanist</string>
     <string name="font_nunito">Nunito</string>
+    <string name="font_atkinson_hyperlegible">Atkinson Hyperlegible</string>
     <string name="font_jetbrains_mono">JetBrains Mono</string>
     <string name="font_caveat">Caveat</string>
     <string name="font_lobster">Lobster</string>

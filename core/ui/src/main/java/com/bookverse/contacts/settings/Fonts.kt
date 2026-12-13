@@ -20,15 +20,14 @@ enum class Fonts(val font: String, val fontFamily: FontFamily) {
     DOTO("doto", FontFamily(Font(R.font.doto))),
     HENNY_PENNY("henny_penny", FontFamily(Font(R.font.henny_penny))),
     INTER("inter", variableFontFamily(R.font.inter_variable)),
-    ROBOTO("roboto", FontFamily(Font(R.font.roboto_regular))),
     ROBOTO_CONDENSED("roboto_condensed", FontFamily(Font(R.font.roboto_condensed_regular))),
-    ROBOTO_SERIF("roboto_serif", FontFamily(Font(R.font.roboto_serif_regular))),
     NOTO_SANS("noto_sans", FontFamily(Font(R.font.noto_sans_regular))),
     NOTO_SERIF("noto_serif", FontFamily(Font(R.font.noto_serif_regular))),
     MANROPE("manrope", variableFontFamily(R.font.manrope_variable)),
     RUBIK("rubik", FontFamily(Font(R.font.rubik_regular))),
     URBANIST("urbanist", FontFamily(Font(R.font.urbanist_regular))),
     NUNITO("nunito", FontFamily(Font(R.font.nunito_regular))),
+    ATKINSON_HYPERLEGIBLE("atkinson_hyperlegible", FontFamily(Font(R.font.atkinson_hyperlegible_regular))),
     JETBRAINS_MONO("jetbrains_mono", FontFamily(Font(R.font.jetbrains_mono_regular))),
     CAVEAT("caveat", FontFamily(Font(R.font.caveat_regular))),
     LOBSTER("lobster", FontFamily(Font(R.font.lobster_regular))),
@@ -37,10 +36,18 @@ enum class Fonts(val font: String, val fontFamily: FontFamily) {
     PIXELIFY_SANS("pixelify_sans", FontFamily(Font(R.font.pixelify_sans_regular)));
 
     companion object {
+        private val retiredFontReplacements = mapOf(
+            "roboto" to DEFAULT.font,
+            "roboto_serif" to NOTO_SERIF.font,
+        )
+
         fun getAvailableFonts() = entries.map { it.font }
-        fun getFontFamily(fontName: String) = entries.find {
-            it.font == fontName
-        }?.fontFamily ?: FontFamily.Default
+
+        fun canonicalFontKey(fontName: String): String = retiredFontReplacements[fontName] ?: fontName
+
+        fun getFontFamily(fontName: String) = canonicalFontKey(fontName).let { key ->
+            entries.find { it.font == key }?.fontFamily ?: FontFamily.Default
+        }
 
         private val largeButtonFonts = setOf(
             PLAYWRITE.font, HENNY_PENNY.font, PLAYPEN.font, YELLOWTAIL.font,
