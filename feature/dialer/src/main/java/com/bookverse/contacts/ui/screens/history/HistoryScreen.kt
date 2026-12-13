@@ -151,7 +151,7 @@ fun HistoryScreen(
         DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "yMMMEd"), locale)
     }
     val sectionDateFormatter = remember(locale) {
-        DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(locale)
+        DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
     }
     val callLogPermissions =
         arrayOf(Manifest.permission.READ_CALL_LOG, Manifest.permission.WRITE_CALL_LOG)

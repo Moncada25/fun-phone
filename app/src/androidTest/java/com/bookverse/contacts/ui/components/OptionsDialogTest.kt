@@ -176,4 +176,29 @@ class OptionsDialogTest {
         assertEquals(1, selected.get())
         assertFalse(dismissed.get())
     }
+
+    @Test
+    fun footerLinesAreShownAsNonActionableText() {
+        composeRule.setContent {
+            MaterialTheme {
+                OptionsDialog(
+                    title = "More options",
+                    options = listOf(
+                        OptionsDialogItem(
+                            label = "Delete",
+                            icon = Icons.Default.Delete,
+                            destructive = true,
+                            onClick = {},
+                        ),
+                    ),
+                    onDismiss = {},
+                    footerLines = listOf("Created: Dec 9, 2026, 6:58 PM"),
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Created: Dec 9, 2026, 6:58 PM")
+            .assertIsDisplayed()
+            .assert(!hasClickAction())
+    }
 }

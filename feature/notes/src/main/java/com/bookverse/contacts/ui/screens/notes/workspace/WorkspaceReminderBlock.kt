@@ -16,7 +16,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -27,12 +26,10 @@ import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.data.notes.ReminderData
 import com.bookverse.contacts.data.notes.repeats
 import com.bookverse.contacts.feature.notes.R
+import com.bookverse.contacts.ui.components.formatEpochMillis
+import com.bookverse.contacts.ui.components.rememberLocalizedDateTimeFormatter
 import com.bookverse.contacts.ui.screens.notes.reminderRepeatLabel
 import com.bookverse.contacts.ui.theme.AppChrome
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 @Composable
 internal fun WorkspaceReminderBlock(
@@ -42,8 +39,8 @@ internal fun WorkspaceReminderBlock(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val formatter = remember { DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT) }
-    val whenText = formatter.format(Instant.ofEpochMilli(reminder.date).atZone(ZoneId.systemDefault()))
+    val formatter = rememberLocalizedDateTimeFormatter()
+    val whenText = formatter.formatEpochMillis(reminder.date)
     val detail = if (reminder.repeats) "$whenText · ${reminderRepeatLabel(reminder)}" else whenText
     Row(
         modifier = modifier

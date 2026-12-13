@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -74,12 +75,14 @@ fun OptionsDialog(
     title: String,
     options: List<OptionsDialogItem>,
     onDismiss: () -> Unit,
+    footerLines: List<String> = emptyList(),
 ) {
     OptionsDialog(
         title = title,
         options = options,
         onDismiss = onDismiss,
         dismissOnOptionClick = true,
+        footerLines = footerLines,
     )
 }
 
@@ -89,6 +92,7 @@ private fun OptionsDialog(
     options: List<OptionsDialogItem>,
     onDismiss: () -> Unit,
     dismissOnOptionClick: Boolean,
+    footerLines: List<String> = emptyList(),
 ) {
     ButtonSheetScaffold(
         title = title,
@@ -109,6 +113,28 @@ private fun OptionsDialog(
                     onDismiss = if (dismissOnOptionClick) onDismiss else ({}),
                 )
             }
+        }
+        if (footerLines.isNotEmpty()) {
+            OptionsDialogFooter(lines = footerLines)
+        }
+    }
+}
+
+@Composable
+private fun OptionsDialogFooter(lines: List<String>) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 14.dp, end = 14.dp, top = 12.dp)
+            .semantics(mergeDescendants = true) {},
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        lines.forEach { line ->
+            Text(
+                text = line,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

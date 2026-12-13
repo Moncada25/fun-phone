@@ -120,8 +120,11 @@ import com.bookverse.contacts.ui.components.floatingOptionsBlur
 import com.bookverse.contacts.ui.components.folders.FolderEmptyState
 import com.bookverse.contacts.ui.components.folders.FolderFilterRow
 import com.bookverse.contacts.ui.components.folders.FolderUiModel
+import com.bookverse.contacts.ui.components.formatEpochMillis
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
 import com.bookverse.contacts.ui.components.rememberFloatingOptionsState
+import com.bookverse.contacts.ui.components.rememberLocalizedDateTimeFormatter
+import com.bookverse.contacts.ui.components.timestampFooterLines
 import com.bookverse.contacts.ui.components.withoutTop
 import com.bookverse.contacts.ui.feedback.UiMessageEffect
 import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
@@ -137,8 +140,6 @@ import com.composables.icons.lucide.KeyRound
 import com.composables.icons.lucide.Lucide
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
-import java.util.Date
 import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -836,22 +837,15 @@ private fun PasswordCard(
     val website = remember(credential.url) { CredentialMatchPolicy.webUrl(credential.url) }
     val reusedLabel = stringResource(R.string.password_reused_label)
     val locale = LocaleController.effectiveLocale(LocalContext.current)
-    val dateFormatter = remember(locale) { SimpleDateFormat("dd/MM/yyyy", locale) }
-    val timeFormatter = remember(locale) { SimpleDateFormat("HH:mm", locale) }
-    val formattedCreated = remember(credential.createdAt) {
-        dateFormatter.format(Date(credential.createdAt))
+    val dateTimeFormatter = rememberLocalizedDateTimeFormatter()
+    val formattedCreated = remember(dateTimeFormatter, credential.createdAt) {
+        dateTimeFormatter.formatEpochMillis(credential.createdAt)
     }
-    val formattedUpdated = remember(credential.updatedAt) {
-        dateFormatter.format(Date(credential.updatedAt))
+    val formattedUpdated = remember(dateTimeFormatter, credential.updatedAt) {
+        dateTimeFormatter.formatEpochMillis(credential.updatedAt)
     }
     val listDateLabel = remember(credential.updatedAt, locale) {
         shortDateLabel(credential.updatedAt, System.currentTimeMillis(), locale)
-    }
-    val formattedCreatedTime = remember(credential.createdAt) {
-        timeFormatter.format(Date(credential.createdAt))
-    }
-    val formattedUpdatedTime = remember(credential.updatedAt) {
-        timeFormatter.format(Date(credential.updatedAt))
     }
     ElevatedCard(
         modifier = Modifier
@@ -1121,18 +1115,17 @@ private fun PasswordCard(
                 destructive = true,
                 onClick = { showDeleteDialog = true },
             ),
-            OptionsDialogItem(
-                label = "${stringResource(CoreUiR.string.created_label)}: $formattedCreated $formattedCreatedTime",
-                icon = null,
-                description = "${stringResource(CoreUiR.string.updated_label)}: $formattedUpdated $formattedUpdatedTime",
-                enabled = false,
-                onClick = {},
-            ),
         )
         OptionsDialog(
             title = stringResource(CoreUiR.string.more_options),
             options = options,
             onDismiss = { showOptionsSheet = false },
+            footerLines = timestampFooterLines(
+                createdLabel = stringResource(CoreUiR.string.created_label),
+                createdText = formattedCreated,
+                updatedLabel = stringResource(CoreUiR.string.updated_label),
+                updatedText = formattedUpdated,
+            ),
         )
     }
 

@@ -92,13 +92,14 @@ import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.TagFilterBar
 import com.bookverse.contacts.ui.components.TopBarSearchField
 import com.bookverse.contacts.ui.components.floatingOptionsBlur
+import com.bookverse.contacts.ui.components.formatEpochMillis
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
 import com.bookverse.contacts.ui.components.rememberFloatingOptionsState
+import com.bookverse.contacts.ui.components.rememberLocalizedDateTimeFormatter
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.NotesViewModel
 import com.bookverse.contacts.utils.NoteShareUtils
 import com.bookverse.contacts.utils.ShareCacheFiles
-import com.bookverse.contacts.utils.rememberNoteDateTimeFormatter
 import com.composables.icons.lucide.ListCheck
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Mic
@@ -198,7 +199,7 @@ fun NoteListScreen(
     }
     var backupInProgress by remember { mutableStateOf(false) }
     val exportDateFormatter = remember { SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT) }
-    val reminderOccurrenceFormatter = rememberNoteDateTimeFormatter()
+    val reminderOccurrenceFormatter = rememberLocalizedDateTimeFormatter()
     val importMimeTypes = remember {
         arrayOf(
             "application/zip",
@@ -818,7 +819,7 @@ fun NoteListScreen(
                                                 stringResource(
                                                     R.string.reminder_repeat_list,
                                                     reminderRepeatLabel(data),
-                                                    reminderOccurrenceFormatter.format(Date(nextOccurrence)),
+                                                    reminderOccurrenceFormatter.formatEpochMillis(nextOccurrence),
                                                 )
                                             }
                                         } else {

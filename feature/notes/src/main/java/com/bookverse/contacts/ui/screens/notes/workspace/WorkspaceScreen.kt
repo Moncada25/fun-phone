@@ -71,8 +71,10 @@ import com.bookverse.contacts.ui.components.OptionsDialogItem
 import com.bookverse.contacts.ui.components.SecondaryTopBar
 import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
 import com.bookverse.contacts.ui.components.SnackbarType
+import com.bookverse.contacts.ui.components.formatEpochMillis
 import com.bookverse.contacts.ui.components.rememberAppBarScrollBehavior
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
+import com.bookverse.contacts.ui.components.rememberLocalizedDateTimeFormatter
 import com.bookverse.contacts.ui.screens.notes.FolderSelectionOption
 import com.bookverse.contacts.ui.screens.notes.LocalNoteImagePicker
 import com.bookverse.contacts.ui.screens.notes.NoteImageViewer
@@ -86,10 +88,6 @@ import com.bookverse.contacts.ui.viewmodel.WorkspaceUiState
 import com.bookverse.contacts.ui.viewmodel.WorkspaceViewModel
 import com.bookverse.contacts.ui.viewmodel.encodeWorkspaceDraft
 import com.mohamedrejeb.richeditor.model.RichTextState
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 private val HEADING_SIZES: List<TextUnit> = listOf(36.sp, 33.sp, 30.sp)
 
@@ -574,11 +572,9 @@ private fun WorkspaceBlockUi.isEmbedded(): Boolean =
 
 @Composable
 private fun WorkspaceMetaRow(timestamp: Long?, folderName: String?) {
-    val formatter = remember { DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT) }
+    val formatter = rememberLocalizedDateTimeFormatter()
     val parts = listOfNotNull(
-        timestamp?.takeIf { it > 0 }?.let {
-            formatter.format(Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()))
-        },
+        timestamp?.takeIf { it > 0 }?.let(formatter::formatEpochMillis),
         folderName,
     )
     if (parts.isEmpty()) return

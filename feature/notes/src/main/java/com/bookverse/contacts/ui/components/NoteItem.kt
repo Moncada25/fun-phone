@@ -53,13 +53,14 @@ import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.feature.notes.R
 import com.bookverse.contacts.settings.ListDensity
 import com.bookverse.contacts.settings.LocaleController
+import com.bookverse.contacts.ui.components.formatEpochMillis
+import com.bookverse.contacts.ui.components.rememberLocalizedDateTimeFormatter
+import com.bookverse.contacts.ui.components.timestampFooterLines
 import com.bookverse.contacts.ui.theme.AppChrome
 import com.bookverse.contacts.ui.utils.rememberHapticFeedback
-import com.bookverse.contacts.utils.rememberNoteDateTimeFormatter
 import com.bookverse.contacts.utils.shortDateLabel
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Tags
-import java.util.Date
 import com.bookverse.contacts.core.ui.R as CoreUiR
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -254,13 +255,19 @@ fun NoteItem(
     }
 
     if (showOptionsSheet) {
-        val dateTimeFormatter = rememberNoteDateTimeFormatter()
+        val dateTimeFormatter = rememberLocalizedDateTimeFormatter()
         val formattedCreated = remember(dateTimeFormatter, effectiveCreatedAt) {
-            dateTimeFormatter.format(Date(effectiveCreatedAt))
+            dateTimeFormatter.formatEpochMillis(effectiveCreatedAt)
         }
         val formattedUpdated = remember(dateTimeFormatter, effectiveUpdatedAt) {
-            dateTimeFormatter.format(Date(effectiveUpdatedAt))
+            dateTimeFormatter.formatEpochMillis(effectiveUpdatedAt)
         }
+        val footerLines = timestampFooterLines(
+            createdLabel = stringResource(CoreUiR.string.created_label),
+            createdText = formattedCreated,
+            updatedLabel = stringResource(CoreUiR.string.updated_label),
+            updatedText = formattedUpdated,
+        )
         val restoreIcon = restoreActionIcon
         val restoreLabel = restoreActionDescription
         val restoreClick = onRestoreActionClick
@@ -355,18 +362,12 @@ fun NoteItem(
             } else {
                 null
             },
-            OptionsDialogItem(
-                label = "${stringResource(CoreUiR.string.created_label)}: $formattedCreated",
-                icon = null,
-                description = "${stringResource(CoreUiR.string.updated_label)}: $formattedUpdated",
-                enabled = false,
-                onClick = {},
-            ),
         )
         OptionsDialog(
             title = stringResource(CoreUiR.string.more_options),
             options = options,
             onDismiss = { showOptionsSheet = false },
+            footerLines = footerLines,
         )
     }
 }
