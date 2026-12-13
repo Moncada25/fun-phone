@@ -1,0 +1,3 @@
+• Nouvelle couleur d’accent « Noir et blanc » pour un rendu entièrement neutre.
+• Réglages plus clairs : chaque option affiche sa valeur actuelle à côté de son nom.
+• Correctifs : la grille des notes ne laisse plus de vides et le serpent atteint le bord du plateau.
