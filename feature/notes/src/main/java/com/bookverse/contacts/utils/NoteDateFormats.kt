@@ -1,17 +1,14 @@
 package com.bookverse.contacts.utils
 
-import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.bookverse.contacts.settings.LocaleController
-import java.text.SimpleDateFormat
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import java.util.Locale
 
 internal fun noteDateSections(
     timestamps: List<Long>,
@@ -27,22 +24,6 @@ internal fun noteDateSections(
     }
     return firstIndexByEpochDay.map { (epochDay, index) ->
         label(LocalDate.ofEpochDay(epochDay)) to index
-    }
-}
-
-internal fun noteDateTimePattern(locale: Locale, is24Hour: Boolean): String {
-    val datePattern = DateFormat.getBestDateTimePattern(locale, "ddMMyyyy")
-    val timePattern = DateFormat.getBestDateTimePattern(locale, if (is24Hour) "Hm" else "hm")
-    return "$datePattern $timePattern"
-}
-
-@Composable
-internal fun rememberNoteDateTimeFormatter(): SimpleDateFormat {
-    val context = LocalContext.current
-    val locale = LocaleController.effectiveLocale(context)
-    val is24Hour = DateFormat.is24HourFormat(context)
-    return remember(locale, is24Hour) {
-        SimpleDateFormat(noteDateTimePattern(locale, is24Hour), locale)
     }
 }
 
