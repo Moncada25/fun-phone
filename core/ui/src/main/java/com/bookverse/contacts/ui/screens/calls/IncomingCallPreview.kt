@@ -1,4 +1,4 @@
-package com.bookverse.contacts.ui.components
+package com.bookverse.contacts.ui.screens.calls
 
 import android.net.Uri
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,10 +13,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.bookverse.contacts.ui.screens.calls.IncomingCallLayout
 
 @Composable
-internal fun IncomingCallPreviewDialog(
+fun IncomingCallPreviewDialog(
     displayName: String,
     phoneLabel: String?,
     photoUri: Uri?,
@@ -49,7 +48,7 @@ internal fun IncomingCallPreviewDialog(
 }
 
 @Composable
-internal fun IncomingCallPreview(
+fun IncomingCallPreview(
     displayName: String,
     phoneLabel: String?,
     photoUri: Uri?,

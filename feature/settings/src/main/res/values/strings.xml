@@ -185,6 +185,8 @@
     <string name="call_answer_style_description">Choose how to answer or reject calls</string>
     <string name="call_answer_style_swipe">Swipe</string>
     <string name="call_answer_style_vertical">Vertical swipe</string>
+    <string name="call_answer_style_ring">Circle swipe</string>
+    <string name="call_answer_style_preview_caller">Sample contact</string>
     <string name="call_answer_style_buttons">Buttons</string>
     <string name="incoming_call_immersive_title">Immersive incoming call</string>
     <string name="incoming_call_immersive_description">Always open the Incoming Call screen full-screen without notifications.</string>

@@ -658,5 +658,9 @@ ejemplo, así que no se mantiene una copia aparte.
 - El estado usa cifras tabulares, añade la hora a partir de 60 minutos y se anuncia como live
   region salvo el cronómetro.
 - Entrante: avatar con pulso, nombre `displaySmall`, número con su tipo solo si coincide con un
-  teléfono del contacto. Los botones Rechazar y Contestar son círculos de 76 dp con ripple; el
-  deslizador conserva sus acciones de accesibilidad y respeta RTL.
+  teléfono del contacto. El ajuste "Estilo de respuesta" elige entre cuatro estilos: deslizador
+  horizontal (predeterminado), círculo vacío entre los botones rojo y verde, deslizador vertical
+  (arriba contesta, abajo rechaza) y botones. Los botones Rechazar y Contestar son círculos de
+  76 dp con ripple. Los tres deslizadores deciden con `IncomingSwipePolicy`, conservan las
+  acciones de accesibilidad Contestar y Rechazar, y los horizontales respetan RTL. La hoja del
+  ajuste abre `IncomingCallPreviewDialog`, el mismo preview que el fondo de llamada del contacto.

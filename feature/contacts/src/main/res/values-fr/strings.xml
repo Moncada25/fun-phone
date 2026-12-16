@@ -132,7 +132,6 @@
     <string name="incoming_call_background_save_warning">Le contact a été enregistré, mais son arrière-plan d’appel entrant n’a pas pu être mis à jour.</string>
     <string name="incoming_call_background_too_large">Le contact a été enregistré, mais l’arrière-plan d’appel entrant dépasse 50 Mo.</string>
     <string name="incoming_call_background_invalid">Le contact a été enregistré, mais l’arrière-plan d’appel entrant sélectionné n’est pas une image valide.</string>
-    <string name="incoming_call_preview_title">Aperçu de l’appel entrant</string>
     <string name="in_call_background_title">Arrière-plan des appels en cours</string>
     <string name="in_call_background_description">S’affiche uniquement pendant l’appel en cours avec ce contact.</string>
     <string name="in_call_background_configured">Arrière-plan sélectionné</string>

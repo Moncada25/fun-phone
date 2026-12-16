@@ -24,8 +24,17 @@ class SettingsPreferencePolicyTest {
         assertEquals(CoreUiR.string.tab_contacts, startupScreenLabelRes("unknown"))
         assertEquals(R.string.call_answer_style_swipe, callAnswerStyleLabelRes("unknown"))
         assertEquals(R.string.call_answer_style_vertical, callAnswerStyleLabelRes("vertical"))
+        assertEquals(R.string.call_answer_style_ring, callAnswerStyleLabelRes("ring"))
         assertEquals(R.string.vibration_pattern_simple, vibrationPatternLabelRes("unknown"))
         assertNotEquals(startupScreenLabelRes("favorites"), startupScreenLabelRes("contacts"))
+    }
+
+    @Test
+    fun shouldGiveEveryCallAnswerStyleADistinctLabel() {
+        val labels = CALL_ANSWER_STYLE_OPTIONS.map(::callAnswerStyleLabelRes)
+
+        assertEquals(listOf("swipe", "ring", "vertical", "buttons"), CALL_ANSWER_STYLE_OPTIONS)
+        assertEquals(CALL_ANSWER_STYLE_OPTIONS.size, labels.toSet().size)
     }
 
     @Test

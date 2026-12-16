@@ -132,7 +132,6 @@
     <string name="incoming_call_background_save_warning">O contato foi salvo, mas não foi possível atualizar o fundo da chamada recebida.</string>
     <string name="incoming_call_background_too_large">O contato foi salvo, mas o fundo da chamada recebida excede 50 MB.</string>
     <string name="incoming_call_background_invalid">O contato foi salvo, mas o fundo de chamada recebida selecionado não é uma imagem válida.</string>
-    <string name="incoming_call_preview_title">Prévia da chamada recebida</string>
     <string name="in_call_background_title">Fundo de chamada em curso</string>
     <string name="in_call_background_description">É exibido apenas durante a chamada em curso com este contato.</string>
     <string name="in_call_background_configured">Fundo selecionado</string>

@@ -26,6 +26,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import com.bookverse.contacts.feature.contacts.R
+import com.bookverse.contacts.core.ui.R as CoreUiR
 import java.io.File
 
 @Composable
@@ -38,7 +39,7 @@ fun IncomingCallBackgroundSelector(
     titleRes: Int = R.string.incoming_call_background_title,
     subtitleRes: Int = R.string.incoming_call_background_description,
     removeLabelRes: Int = R.string.incoming_call_background_remove,
-    previewLabelRes: Int = R.string.incoming_call_preview_title,
+    previewLabelRes: Int = CoreUiR.string.incoming_call_preview_title,
     cameraPermissionRes: Int = R.string.incoming_call_background_camera_permission,
     temporaryFilePrefix: String = "incoming_call_background_",
 ) {

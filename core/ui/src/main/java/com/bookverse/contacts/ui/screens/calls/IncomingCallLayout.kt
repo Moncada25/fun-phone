@@ -12,6 +12,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -243,6 +244,19 @@ fun IncomingCallLayout(
                     onAnswer = onAnswer,
                     onReject = onReject,
                     modifier = Modifier.padding(bottom = actionBottomPadding),
+                )
+                CALL_ANSWER_STYLE_RING -> IncomingRingSlider(
+                    displayName = displayName,
+                    palette = palette,
+                    dragOffset = dragOffset,
+                    isDragging = isDragging,
+                    onDragOffsetChange = onDragOffsetChange,
+                    onDraggingChange = onDraggingChange,
+                    onAnswer = onAnswer,
+                    onReject = onReject,
+                    modifier = Modifier
+                        .widthIn(max = 420.dp)
+                        .padding(bottom = actionBottomPadding),
                 )
                 else -> IncomingSlider(
                     displayName = displayName,
@@ -745,7 +759,155 @@ private fun IncomingVerticalSlider(
     }
 }
 
+@Composable
+private fun IncomingRingSlider(
+    displayName: String,
+    palette: CallPalette,
+    dragOffset: Float,
+    isDragging: Boolean,
+    onDragOffsetChange: (Float) -> Unit,
+    onDraggingChange: (Boolean) -> Unit,
+    onAnswer: () -> Unit,
+    onReject: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    var trackWidthPx by remember { mutableFloatStateOf(0f) }
+    val targetSize = 64.dp
+    val ringSize = 64.dp
+    val ringSizePx = with(LocalDensity.current) { ringSize.toPx() }
+    val maxDrag = remember(trackWidthPx, ringSizePx) {
+        ((trackWidthPx - ringSizePx) / 2f).coerceAtLeast(0f)
+    }
+    val animatedOffset by animateFloatAsState(
+        targetValue = dragOffset,
+        animationSpec = if (isDragging) {
+            spring(stiffness = Spring.StiffnessMedium)
+        } else {
+            spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow)
+        },
+        label = "ringOffsetAnimation",
+    )
+    val ringOffset = if (isDragging) dragOffset else animatedOffset
+    val answerProgress = if (maxDrag > 0f) (ringOffset / maxDrag).coerceIn(0f, 1f) else 0f
+    val rejectProgress = if (maxDrag > 0f) (-ringOffset / maxDrag).coerceIn(0f, 1f) else 0f
+    val colorProgress = if (maxDrag > 0f) (abs(ringOffset) / (maxDrag * 0.55f)).coerceIn(0f, 1f) else 0f
+    val targetRingColor = if (ringOffset >= 0f) {
+        lerp(palette.content, CallAcceptColor, colorProgress)
+    } else {
+        lerp(palette.content, CallRejectColor, colorProgress)
+    }
+    val ringColor by animateColorAsState(
+        targetValue = targetRingColor,
+        animationSpec = tween(durationMillis = 160, easing = FastOutSlowInEasing),
+        label = "ringColor",
+    )
+    val answerLabel = stringResource(R.string.answer)
+    val rejectLabel = stringResource(R.string.reject)
+    val slideDescription = stringResource(R.string.slide_to_answer_or_reject, displayName)
+    val draggableState = rememberDraggableState { delta ->
+        if (maxDrag > 0f) {
+            onDragOffsetChange((dragOffset + delta).coerceIn(-maxDrag, maxDrag))
+        }
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(88.dp)
+            .padding(horizontal = 8.dp)
+            .onSizeChanged { trackWidthPx = it.toSize().width }
+            .semantics {
+                contentDescription = slideDescription
+                customActions = listOf(
+                    CustomAccessibilityAction(answerLabel) {
+                        onAnswer()
+                        true
+                    },
+                    CustomAccessibilityAction(rejectLabel) {
+                        onReject()
+                        true
+                    },
+                )
+            }
+            .testTag(INCOMING_RING_SLIDER_TAG)
+            .draggable(
+                state = draggableState,
+                orientation = Orientation.Horizontal,
+                reverseDirection = isRtl,
+                onDragStarted = { onDraggingChange(true) },
+                onDragStopped = { velocity ->
+                    onDraggingChange(false)
+                    when (IncomingSwipePolicy.actionFor(dragOffset, maxDrag, velocity)) {
+                        IncomingSwipeAction.ANSWER -> onAnswer()
+                        IncomingSwipeAction.REJECT -> onReject()
+                        null -> onDragOffsetChange(0f)
+                    }
+                },
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxSize(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            RingTarget(
+                icon = Icons.Default.CallEnd,
+                color = CallRejectColor,
+                size = targetSize,
+                progress = rejectProgress,
+                dimmed = answerProgress,
+            )
+            RingTarget(
+                icon = Icons.Default.Call,
+                color = CallAcceptColor,
+                size = targetSize,
+                progress = answerProgress,
+                dimmed = rejectProgress,
+            )
+        }
+        Box(
+            modifier = Modifier
+                .size(ringSize)
+                .offset { IntOffset(ringOffset.roundToInt(), 0) }
+                .border(width = 4.dp, color = ringColor, shape = CircleShape),
+        )
+    }
+}
+
+@Composable
+private fun RingTarget(
+    icon: ImageVector,
+    color: Color,
+    size: Dp,
+    progress: Float,
+    dimmed: Float,
+) {
+    Box(
+        modifier = Modifier
+            .size(size)
+            .graphicsLayer {
+                val scale = 1f + 0.15f * progress
+                scaleX = scale
+                scaleY = scale
+                alpha = 1f - 0.5f * dimmed
+            }
+            .clip(CircleShape)
+            .background(color),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = Color.White,
+            modifier = Modifier.size(28.dp),
+        )
+    }
+}
+
 const val CALL_ANSWER_STYLE_SWIPE = "swipe"
+const val CALL_ANSWER_STYLE_RING = "ring"
 const val CALL_ANSWER_STYLE_VERTICAL = "vertical"
 const val CALL_ANSWER_STYLE_BUTTONS = "buttons"
 
@@ -753,4 +915,5 @@ const val INCOMING_ANSWER_TAG = "incoming_answer"
 const val INCOMING_REJECT_TAG = "incoming_reject"
 const val INCOMING_SLIDER_TAG = "incoming_slider"
 const val INCOMING_VERTICAL_SLIDER_TAG = "incoming_vertical_slider"
+const val INCOMING_RING_SLIDER_TAG = "incoming_ring_slider"
 const val REJECT_MESSAGE_BUTTON_TAG = "reject_with_message_button"

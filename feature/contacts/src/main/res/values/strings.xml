@@ -131,7 +131,6 @@
     <string name="incoming_call_background_save_warning">The contact was saved, but its incoming call background could not be updated.</string>
     <string name="incoming_call_background_too_large">The contact was saved, but the incoming call background exceeds 50 MB.</string>
     <string name="incoming_call_background_invalid">The contact was saved, but the selected incoming call background is not a valid image.</string>
-    <string name="incoming_call_preview_title">Preview incoming call</string>
     <string name="in_call_background_title">Ongoing call background</string>
     <string name="in_call_background_description">Shown only during the active call with this contact.</string>
     <string name="in_call_background_configured">Background selected</string>

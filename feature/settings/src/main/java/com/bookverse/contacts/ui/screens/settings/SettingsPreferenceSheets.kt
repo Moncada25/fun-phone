@@ -12,6 +12,7 @@ import com.bookverse.contacts.settings.ListDensity
 import com.bookverse.contacts.settings.TransitionType
 import com.bookverse.contacts.ui.theme.AccentBarStyle
 import com.bookverse.contacts.ui.screens.calls.CALL_ANSWER_STYLE_BUTTONS
+import com.bookverse.contacts.ui.screens.calls.CALL_ANSWER_STYLE_RING
 import com.bookverse.contacts.ui.screens.calls.CALL_ANSWER_STYLE_SWIPE
 import com.bookverse.contacts.ui.screens.calls.CALL_ANSWER_STYLE_VERTICAL
 import com.bookverse.contacts.ui.viewmodel.AppLanguage
@@ -182,14 +183,11 @@ internal fun SettingsPreferenceSheets(
             optionLabel = { screen -> stringResource(startupScreenLabelRes(screen)) },
         )
 
-        SettingsPreferenceSheet.CALL_ANSWER_STYLE -> SettingsSelectionSheet(
-            title = stringResource(R.string.call_answer_style_title),
+        SettingsPreferenceSheet.CALL_ANSWER_STYLE -> CallAnswerStyleSheet(
             options = CALL_ANSWER_STYLE_OPTIONS,
-            selectedOption = state.callAnswerStyle,
+            selectedStyle = state.callAnswerStyle,
             onSelected = onCallAnswerStyleSelected,
             onDismiss = onDismiss,
-            optionKey = { style -> style },
-            optionLabel = { style -> stringResource(callAnswerStyleLabelRes(style)) },
         )
 
         SettingsPreferenceSheet.THEME -> SettingsThemeSheet(
@@ -218,7 +216,12 @@ internal fun SettingsPreferenceSheets(
     }
 }
 
-private val CALL_ANSWER_STYLE_OPTIONS = listOf(CALL_ANSWER_STYLE_SWIPE, CALL_ANSWER_STYLE_VERTICAL, CALL_ANSWER_STYLE_BUTTONS)
+internal val CALL_ANSWER_STYLE_OPTIONS = listOf(
+    CALL_ANSWER_STYLE_SWIPE,
+    CALL_ANSWER_STYLE_RING,
+    CALL_ANSWER_STYLE_VERTICAL,
+    CALL_ANSWER_STYLE_BUTTONS,
+)
 
 @StringRes
 internal fun animationSpeedPresetLabelRes(speed: AnimationSpeed): Int? = when (speed) {
@@ -290,6 +293,7 @@ internal fun startupScreenLabelRes(screen: String): Int = when (screen) {
 internal fun callAnswerStyleLabelRes(style: String): Int = when (style) {
     CALL_ANSWER_STYLE_BUTTONS -> R.string.call_answer_style_buttons
     CALL_ANSWER_STYLE_VERTICAL -> R.string.call_answer_style_vertical
+    CALL_ANSWER_STYLE_RING -> R.string.call_answer_style_ring
     else -> R.string.call_answer_style_swipe
 }
 
