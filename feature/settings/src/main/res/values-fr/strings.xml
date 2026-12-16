@@ -160,7 +160,9 @@
     <string name="easter_egg_toast">Merci d\'utiliser Fun Phone ! 🎉</string>
     <string name="call_answer_style_title">Style de réponse</string>
     <string name="call_answer_style_description">Choisissez comment répondre ou refuser les appels</string>
-    <string name="call_answer_style_swipe">Glisser</string>
+    <string name="call_answer_style_swipe">Curseur</string>
+    <string name="call_answer_style_vertical">Glisser vers le haut</string>
+    <string name="call_answer_style_ring">Cercle</string>
     <string name="call_answer_style_buttons">Boutons</string>
     <string name="incoming_call_immersive_title">Appel entrant immersif</string>
     <string name="incoming_call_immersive_description">Toujours ouvrir l\'écran d\'appel entrant en plein écran, sans notification.</string>

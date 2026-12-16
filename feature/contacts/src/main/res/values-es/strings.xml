@@ -44,7 +44,6 @@
     <string name="incoming_call_background_save_warning">El contacto se guardó, pero no se pudo actualizar su fondo de llamada entrante.</string>
     <string name="incoming_call_background_too_large">El contacto se guardó, pero el fondo de llamada entrante supera los 50 MB.</string>
     <string name="incoming_call_background_invalid">El contacto se guardó, pero el fondo de llamada entrante seleccionado no es una imagen válida.</string>
-    <string name="incoming_call_preview_title">Vista previa de llamada entrante</string>
     <string name="in_call_background_title">Fondo de llamada en curso</string>
     <string name="in_call_background_description">Se muestra solo durante la llamada en curso con este contacto.</string>
     <string name="in_call_background_configured">Fondo seleccionado</string>

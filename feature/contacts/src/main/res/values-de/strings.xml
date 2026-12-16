@@ -131,7 +131,6 @@
     <string name="incoming_call_background_save_warning">Der Kontakt wurde gespeichert, aber sein Hintergrund für eingehende Anrufe konnte nicht aktualisiert werden.</string>
     <string name="incoming_call_background_too_large">Der Kontakt wurde gespeichert, aber der Hintergrund für eingehende Anrufe ist größer als 50 MB.</string>
     <string name="incoming_call_background_invalid">Der Kontakt wurde gespeichert, aber der ausgewählte Hintergrund für eingehende Anrufe ist kein gültiges Bild.</string>
-    <string name="incoming_call_preview_title">Vorschau des eingehenden Anrufs</string>
     <string name="in_call_background_title">Hintergrund für laufende Anrufe</string>
     <string name="in_call_background_description">Wird nur während des laufenden Anrufs mit diesem Kontakt angezeigt.</string>
     <string name="in_call_background_configured">Hintergrund ausgewählt</string>
