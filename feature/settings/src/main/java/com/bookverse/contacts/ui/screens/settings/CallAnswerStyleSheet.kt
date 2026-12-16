@@ -63,7 +63,7 @@ internal fun CallAnswerStyleSheet(
     if (showPreview) {
         val callBackground = rememberCallBackground(contactImage = null)
         IncomingCallPreviewDialog(
-            displayName = stringResource(R.string.call_answer_style_preview_caller),
+            displayName = stringResource(CoreUiR.string.app_name),
             phoneLabel = stringResource(CoreUiR.string.phone_type_mobile) + " · " + CALL_ANSWER_STYLE_PREVIEW_NUMBER,
             photoUri = null,
             backgroundUri = callBackground.image,

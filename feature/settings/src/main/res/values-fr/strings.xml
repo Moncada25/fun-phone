@@ -163,7 +163,6 @@
     <string name="call_answer_style_swipe">Curseur</string>
     <string name="call_answer_style_vertical">Glisser vers le haut</string>
     <string name="call_answer_style_ring">Cercle</string>
-    <string name="call_answer_style_preview_caller">Contact d’exemple</string>
     <string name="call_answer_style_buttons">Boutons</string>
     <string name="incoming_call_immersive_title">Appel entrant immersif</string>
     <string name="incoming_call_immersive_description">Toujours ouvrir l\'écran d\'appel entrant en plein écran, sans notification.</string>

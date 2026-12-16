@@ -230,7 +230,6 @@
     <string name="call_answer_style_swipe">Barra deslizante</string>
     <string name="call_answer_style_vertical">Deslizar hacia arriba</string>
     <string name="call_answer_style_ring">Círculo</string>
-    <string name="call_answer_style_preview_caller">Contacto de ejemplo</string>
     <string name="call_answer_style_buttons">Botones</string>
     <string name="incoming_call_immersive_title">Llamada entrante inmersiva</string>
     <string name="incoming_call_immersive_description">Muestra siempre la pantalla de llamada a pantalla completa, sin notificaciones.</string>
