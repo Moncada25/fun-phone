@@ -1,0 +1,3 @@
+• Zwei neue Arten, Anrufe anzunehmen: „Nach oben wischen“ und „Kreis“, neben dem „Schieberegler“.
+• Neue Schrift Atkinson Hyperlegible für Sehschwäche; weniger doppelte Schriften, die App ist etwa 7 MB kleiner.
+• Fixes: Datumsangaben bei Notizen und Passwörtern folgen deiner Sprache, Einstellungstitel bleiben einzeilig.

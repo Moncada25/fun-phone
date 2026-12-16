@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.22.4] - 2026-12-16
+
 ### Added
 - Atkinson Hyperlegible, a font designed for low vision, joins the recommended fonts.
 - A "Swipe up" call answer style: swipe the phone icon up to answer or down to decline,
@@ -21,6 +23,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Noto Sans and Noto Serif ship as smaller static Latin, Greek and Cyrillic files. Together with
   the removed fonts, this cuts about 7 MB of fonts from the release app. Unused font files were
   also deleted from the source tree.
+
+### Fixed
+- Created and updated dates in the note and password sheets follow the app language instead of
+  a fixed day/month order, and the calendar dates in notes and call history use the same style.
+- Long setting values, such as an account email, no longer push the setting title onto two lines.
 
 ## [3.22.3] - 2026-12-12
 

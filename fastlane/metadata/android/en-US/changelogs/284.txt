@@ -1,0 +1,3 @@
+• Two new ways to answer calls: "Swipe up" and "Circle", next to the classic "Slider".
+• New Atkinson Hyperlegible font for low vision; fewer duplicate fonts make the app about 7 MB smaller.
+• Fixes: dates in note and password details follow your language and setting titles stay on one line.

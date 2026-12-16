@@ -1,0 +1,3 @@
+• Duas novas formas de atender: "Deslizar para cima" e "Círculo", ao lado da "Barra deslizante".
+• Nova fonte Atkinson Hyperlegible para baixa visão; menos fontes repetidas e um app cerca de 7 MB menor.
+• Correções: as datas de notas e senhas seguem seu idioma e os títulos dos ajustes ficam em uma linha.

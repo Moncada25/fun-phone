@@ -1,7 +1,7 @@
 # Google Play listing source
 
 **Listing copy:** 3.21.1/270 behavior; saved in Play Console on 2026-11-19
-**Release notes candidate below:** 3.22.3 (283)
+**Release notes candidate below:** 3.22.4 (284)
 **Graphics candidate:** current 3.19.6/259 UI; not a Play publication claim
 **Primary markets:** English global and Spanish LATAM
 **Available app languages:** English, Spanish, Portuguese, French and German
@@ -232,37 +232,37 @@ Privado por natureza: contatos, chamadas, notas e senhas são processados no apa
 
 Para começar, abra Status do dispositivo após instalar, conceda as permissões e escolha o Fun Phone como app de telefone padrão. Alguns recursos dependem do aparelho e da versão do Android.
 
-## What's new — 3.22.3
+## What's new — 3.22.4
 
 ### English
 
-• New "Black & white" accent color for a fully neutral look.
-• Clearer settings: each option shows its current value next to its name.
-• Fixes: the notes grid no longer leaves gaps and the snake reaches the edge of the board.
+• Two new ways to answer calls: "Swipe up" and "Circle", next to the classic "Slider".
+• New Atkinson Hyperlegible font for low vision; fewer duplicate fonts make the app about 7 MB smaller.
+• Fixes: dates in note and password details follow your language and setting titles stay on one line.
 
 ### Español
 
-• Nuevo color de acento "Blanco y negro" para un aspecto totalmente neutro.
-• Ajustes más claros: cada opción muestra su valor actual junto a su nombre.
-• Arreglos: la cuadrícula de notas ya no deja huecos y la serpiente llega al borde del tablero.
+• Dos nuevas formas de contestar: "Deslizar hacia arriba" y "Círculo", junto a la "Barra deslizante".
+• Nueva fuente Atkinson Hyperlegible para baja visión; menos fuentes repetidas y una app unos 7 MB más ligera.
+• Arreglos: las fechas de notas y contraseñas siguen tu idioma y los títulos de ajustes caben en una línea.
 
 ### Deutsch
 
-• Neue Akzentfarbe „Schwarz-Weiß“ für einen komplett neutralen Look.
-• Übersichtlichere Einstellungen: Jede Option zeigt ihren aktuellen Wert neben dem Namen.
-• Fixes: Das Notizraster hat keine Lücken mehr und die Schlange erreicht den Spielfeldrand.
+• Zwei neue Arten, Anrufe anzunehmen: „Nach oben wischen“ und „Kreis“, neben dem „Schieberegler“.
+• Neue Schrift Atkinson Hyperlegible für Sehschwäche; weniger doppelte Schriften, die App ist etwa 7 MB kleiner.
+• Fixes: Datumsangaben bei Notizen und Passwörtern folgen deiner Sprache, Einstellungstitel bleiben einzeilig.
 
 ### Français
 
-• Nouvelle couleur d’accent « Noir et blanc » pour un rendu entièrement neutre.
-• Réglages plus clairs : chaque option affiche sa valeur actuelle à côté de son nom.
-• Correctifs : la grille des notes ne laisse plus de vides et le serpent atteint le bord du plateau.
+• Deux nouvelles façons de répondre : « Glisser vers le haut » et « Cercle », à côté du « Curseur ».
+• Nouvelle police Atkinson Hyperlegible pour la basse vision ; moins de polices en double, l’app pèse 7 Mo de moins.
+• Correctifs : les dates des notes et mots de passe suivent votre langue et les titres des réglages tiennent sur une ligne.
 
 ### Português
 
-• Nova cor de destaque "Preto e branco" para um visual totalmente neutro.
-• Ajustes mais claros: cada opção mostra seu valor atual ao lado do nome.
-• Correções: a grade de notas não deixa mais espaços vazios e a cobrinha chega à borda do tabuleiro.
+• Duas novas formas de atender: "Deslizar para cima" e "Círculo", ao lado da "Barra deslizante".
+• Nova fonte Atkinson Hyperlegible para baixa visão; menos fontes repetidas e um app cerca de 7 MB menor.
+• Correções: as datas de notas e senhas seguem seu idioma e os títulos dos ajustes ficam em uma linha.
 
 ## Screenshot order
 
