@@ -18,7 +18,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -906,26 +905,10 @@ private fun IncomingRingSlider(
                 .offset { IntOffset(ringOffset.roundToInt(), 0) },
         ) {
             val stroke = Stroke(width = RING_STROKE.toPx())
-            val inset = stroke.width / 2f
-            val arcSize = Size(size.width - stroke.width, size.height - stroke.width)
-            val topLeft = Offset(inset, inset)
             drawCircle(color = ringColor.copy(alpha = 0.14f * colorProgress))
-            drawArc(
+            drawCircle(
                 color = ringColor,
-                startAngle = RING_GAP_DEGREES / 2f,
-                sweepAngle = 180f - RING_GAP_DEGREES,
-                useCenter = false,
-                topLeft = topLeft,
-                size = arcSize,
-                style = stroke,
-            )
-            drawArc(
-                color = ringColor,
-                startAngle = 180f + RING_GAP_DEGREES / 2f,
-                sweepAngle = 180f - RING_GAP_DEGREES,
-                useCenter = false,
-                topLeft = topLeft,
-                size = arcSize,
+                radius = (size.minDimension - stroke.width) / 2f,
                 style = stroke,
             )
             drawCircle(color = ringColor, radius = RING_CENTER_DOT_RADIUS.toPx())
@@ -962,7 +945,6 @@ private fun RingTarget(
 }
 
 private const val RING_DROPLETS = 2
-private const val RING_GAP_DEGREES = 8f
 private val RING_STROKE = 1.5.dp
 private val RING_CENTER_DOT_RADIUS = 2.dp
 private val RING_DROPLET_GAP = 6.dp
