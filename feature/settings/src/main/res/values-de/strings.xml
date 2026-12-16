@@ -159,9 +159,9 @@
     <string name="easter_egg_toast">Danke, dass du Fun Phone nutzt! 🎉</string>
     <string name="call_answer_style_title">Rufannahme-Stil</string>
     <string name="call_answer_style_description">Wähle, wie du Anrufe annimmst oder ablehnst</string>
-    <string name="call_answer_style_swipe">Wischen</string>
-    <string name="call_answer_style_vertical">Vertikal wischen</string>
-    <string name="call_answer_style_ring">Kreis wischen</string>
+    <string name="call_answer_style_swipe">Schieberegler</string>
+    <string name="call_answer_style_vertical">Nach oben wischen</string>
+    <string name="call_answer_style_ring">Kreis</string>
     <string name="call_answer_style_preview_caller">Beispielkontakt</string>
     <string name="call_answer_style_buttons">Tasten</string>
     <string name="incoming_call_immersive_title">Eingehender Anruf im Vollbild</string>

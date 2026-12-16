@@ -160,9 +160,9 @@
     <string name="easter_egg_toast">Obrigado por usar o Fun Phone! 🎉</string>
     <string name="call_answer_style_title">Estilo de atendimento</string>
     <string name="call_answer_style_description">Escolha como atender ou recusar chamadas</string>
-    <string name="call_answer_style_swipe">Deslizar</string>
-    <string name="call_answer_style_vertical">Deslizar na vertical</string>
-    <string name="call_answer_style_ring">Deslizar o círculo</string>
+    <string name="call_answer_style_swipe">Barra deslizante</string>
+    <string name="call_answer_style_vertical">Deslizar para cima</string>
+    <string name="call_answer_style_ring">Círculo</string>
     <string name="call_answer_style_preview_caller">Contato de exemplo</string>
     <string name="call_answer_style_buttons">Botões</string>
     <string name="incoming_call_immersive_title">Chamada recebida imersiva</string>

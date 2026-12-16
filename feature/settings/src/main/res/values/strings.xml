@@ -183,9 +183,9 @@
     <string name="easter_egg_toast">Thank you for using Fun Phone! 🎉</string>
     <string name="call_answer_style_title">Call answer style</string>
     <string name="call_answer_style_description">Choose how to answer or reject calls</string>
-    <string name="call_answer_style_swipe">Swipe</string>
-    <string name="call_answer_style_vertical">Vertical swipe</string>
-    <string name="call_answer_style_ring">Circle swipe</string>
+    <string name="call_answer_style_swipe">Slider</string>
+    <string name="call_answer_style_vertical">Swipe up</string>
+    <string name="call_answer_style_ring">Circle</string>
     <string name="call_answer_style_preview_caller">Sample contact</string>
     <string name="call_answer_style_buttons">Buttons</string>
     <string name="incoming_call_immersive_title">Immersive incoming call</string>

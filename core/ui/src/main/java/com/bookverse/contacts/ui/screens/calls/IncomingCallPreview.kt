@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.bookverse.contacts.domain.call.CallBackgroundPreset
 
 @Composable
 fun IncomingCallPreviewDialog(
@@ -22,6 +23,8 @@ fun IncomingCallPreviewDialog(
     backgroundUri: Uri?,
     callAnswerStyle: String,
     onDismiss: () -> Unit,
+    backgroundPreset: CallBackgroundPreset? = null,
+    canReplyWithMessage: Boolean = false,
 ) {
     Dialog(
         onDismissRequest = onDismiss,
@@ -42,6 +45,8 @@ fun IncomingCallPreviewDialog(
                 backgroundUri = backgroundUri,
                 callAnswerStyle = callAnswerStyle,
                 onDismiss = onDismiss,
+                backgroundPreset = backgroundPreset,
+                canReplyWithMessage = canReplyWithMessage,
             )
         }
     }
@@ -56,6 +61,8 @@ fun IncomingCallPreview(
     callAnswerStyle: String,
     modifier: Modifier = Modifier,
     onDismiss: () -> Unit = {},
+    backgroundPreset: CallBackgroundPreset? = null,
+    canReplyWithMessage: Boolean = false,
 ) {
     var dragOffset by remember { mutableFloatStateOf(0f) }
     var isDragging by remember { mutableStateOf(false) }
@@ -67,9 +74,10 @@ fun IncomingCallPreview(
         photo = null,
         photoUri = photoUri,
         backgroundUri = backgroundUri,
+        backgroundPreset = backgroundPreset,
         callAnswerStyle = callAnswerStyle,
-        canReplyWithMessage = false,
-        onReplyWithMessage = {},
+        canReplyWithMessage = canReplyWithMessage,
+        onReplyWithMessage = onDismiss,
         onAnswer = onDismiss,
         onReject = onDismiss,
         dragOffset = dragOffset,

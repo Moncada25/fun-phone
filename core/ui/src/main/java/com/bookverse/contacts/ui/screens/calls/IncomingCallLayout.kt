@@ -263,7 +263,7 @@ fun IncomingCallLayout(
                     onReject = onReject,
                     modifier = Modifier
                         .widthIn(max = 420.dp)
-                        .padding(bottom = actionBottomPadding),
+                        .padding(bottom = actionBottomPadding + if (compactHeight) 16.dp else 56.dp),
                 )
                 else -> IncomingSlider(
                     displayName = displayName,
