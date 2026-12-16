@@ -23,6 +23,7 @@ class SettingsPreferencePolicyTest {
     fun shouldPreserveSafeFallbacksForStoredStringValues() {
         assertEquals(CoreUiR.string.tab_contacts, startupScreenLabelRes("unknown"))
         assertEquals(R.string.call_answer_style_swipe, callAnswerStyleLabelRes("unknown"))
+        assertEquals(R.string.call_answer_style_vertical, callAnswerStyleLabelRes("vertical"))
         assertEquals(R.string.vibration_pattern_simple, vibrationPatternLabelRes("unknown"))
         assertNotEquals(startupScreenLabelRes("favorites"), startupScreenLabelRes("contacts"))
     }

@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Atkinson Hyperlegible, a font designed for low vision, joins the recommended fonts.
+- A "Vertical swipe" call answer style: swipe the phone icon up to answer or down to decline,
+  like the incoming call screen on Huawei and Honor phones.
 
 ### Changed
 - Fewer near-duplicate fonts: Roboto and Roboto Serif were removed. Anyone who had one selected

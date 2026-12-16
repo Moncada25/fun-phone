@@ -1,6 +1,8 @@
 package com.bookverse.contacts.ui.screens.calls
 
 import com.bookverse.contacts.domain.call.CallBackgroundPreset
+import com.bookverse.contacts.domain.call.IncomingSwipeAction
+import com.bookverse.contacts.domain.call.IncomingSwipePolicy
 import android.app.Activity
 import android.net.Uri
 import androidx.compose.animation.animateColorAsState
@@ -29,6 +31,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -219,8 +222,8 @@ fun IncomingCallLayout(
                 }
             }
 
-            if (callAnswerStyle == "buttons") {
-                IncomingButtons(
+            when (callAnswerStyle) {
+                CALL_ANSWER_STYLE_BUTTONS -> IncomingButtons(
                     palette = palette,
                     diameter = if (compactHeight) 68.dp else 76.dp,
                     onReject = onReject,
@@ -229,8 +232,19 @@ fun IncomingCallLayout(
                         .widthIn(max = 420.dp)
                         .padding(bottom = actionBottomPadding),
                 )
-            } else {
-                IncomingSlider(
+                CALL_ANSWER_STYLE_VERTICAL -> IncomingVerticalSlider(
+                    displayName = displayName,
+                    palette = palette,
+                    trackHeight = if (compactHeight) 168.dp else 232.dp,
+                    dragOffset = dragOffset,
+                    isDragging = isDragging,
+                    onDragOffsetChange = onDragOffsetChange,
+                    onDraggingChange = onDraggingChange,
+                    onAnswer = onAnswer,
+                    onReject = onReject,
+                    modifier = Modifier.padding(bottom = actionBottomPadding),
+                )
+                else -> IncomingSlider(
                     displayName = displayName,
                     palette = palette,
                     dragOffset = dragOffset,
@@ -523,16 +537,10 @@ private fun IncomingSlider(
                 onDragStarted = { onDraggingChange(true) },
                 onDragStopped = { velocity ->
                     onDraggingChange(false)
-                    if (maxDrag <= 0f) {
-                        onDragOffsetChange(0f)
-                        return@draggable
-                    }
-                    val threshold = maxDrag * 0.28f
-                    val flung = abs(velocity) > VELOCITY_THRESHOLD_PX
-                    when {
-                        dragOffset > threshold || (flung && dragOffset > 0f) -> onAnswer()
-                        dragOffset < -threshold || (flung && dragOffset < 0f) -> onReject()
-                        else -> onDragOffsetChange(0f)
+                    when (IncomingSwipePolicy.actionFor(dragOffset, maxDrag, velocity)) {
+                        IncomingSwipeAction.ANSWER -> onAnswer()
+                        IncomingSwipeAction.REJECT -> onReject()
+                        null -> onDragOffsetChange(0f)
                     }
                 },
             ),
@@ -583,9 +591,166 @@ private fun IncomingSlider(
     }
 }
 
-private const val VELOCITY_THRESHOLD_PX = 700f
+@Composable
+private fun IncomingVerticalSlider(
+    displayName: String,
+    palette: CallPalette,
+    trackHeight: Dp,
+    dragOffset: Float,
+    isDragging: Boolean,
+    onDragOffsetChange: (Float) -> Unit,
+    onDraggingChange: (Boolean) -> Unit,
+    onAnswer: () -> Unit,
+    onReject: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val trackShape = RoundedCornerShape(48.dp)
+    val onSurface = palette.content
+    val neutralKnob = if (palette.overImage) Color.White else MaterialTheme.colorScheme.surface
+    val neutralKnobIcon = if (palette.overImage) Color.Black else MaterialTheme.colorScheme.onSurface
+
+    var trackHeightPx by remember { mutableFloatStateOf(0f) }
+    val knobSize = 72.dp
+    val knobSizePx = with(LocalDensity.current) { knobSize.toPx() }
+    val maxDrag = remember(trackHeightPx, knobSizePx) {
+        ((trackHeightPx - knobSizePx) / 2f).coerceAtLeast(0f)
+    }
+    val animatedOffset by animateFloatAsState(
+        targetValue = dragOffset,
+        animationSpec = if (isDragging) {
+            spring(stiffness = Spring.StiffnessMedium)
+        } else {
+            spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow)
+        },
+        label = "verticalKnobOffsetAnimation",
+    )
+    val knobOffset = if (isDragging) dragOffset else animatedOffset
+    val answerProgress = if (maxDrag > 0f) (-knobOffset / maxDrag).coerceIn(0f, 1f) else 0f
+    val rejectProgress = if (maxDrag > 0f) (knobOffset / maxDrag).coerceIn(0f, 1f) else 0f
+    val colorProgress = if (maxDrag > 0f) (abs(knobOffset) / (maxDrag * 0.55f)).coerceIn(0f, 1f) else 0f
+    val smoothColorProgress by animateFloatAsState(
+        targetValue = colorProgress,
+        animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
+        label = "verticalColorProgress",
+    )
+    val acceptTint = lerp(CallAcceptColor.copy(alpha = 0.18f), CallAcceptColor.copy(alpha = 0.88f), answerProgress.pow(0.6f))
+    val rejectTint = lerp(CallRejectColor.copy(alpha = 0.18f), CallRejectColor.copy(alpha = 0.88f), rejectProgress.pow(0.6f))
+    val trackBrush = Brush.verticalGradient(
+        colorStops = arrayOf(
+            0f to acceptTint,
+            0.5f to onSurface.copy(alpha = 0.12f + 0.24f * smoothColorProgress),
+            1f to rejectTint,
+        ),
+    )
+    val targetKnobColor = if (knobOffset <= 0f) {
+        lerp(neutralKnob, CallAcceptColor, smoothColorProgress)
+    } else {
+        lerp(neutralKnob, CallRejectColor, smoothColorProgress)
+    }
+    val knobColor by animateColorAsState(
+        targetValue = targetKnobColor,
+        animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
+        label = "verticalKnobColor",
+    )
+    val knobScale by animateFloatAsState(
+        targetValue = if (abs(knobOffset) > knobSizePx * 0.25f) 1.05f else 1f,
+        animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
+        label = "verticalKnobScale",
+    )
+    val answerLabel = stringResource(R.string.answer)
+    val rejectLabel = stringResource(R.string.reject)
+    val slideDescription = stringResource(R.string.slide_to_answer_or_reject, displayName)
+    val draggableState = rememberDraggableState { delta ->
+        if (maxDrag > 0f) {
+            onDragOffsetChange((dragOffset + delta).coerceIn(-maxDrag, maxDrag))
+        }
+    }
+
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = answerLabel,
+            color = onSurface.copy(alpha = (1f - rejectProgress).pow(1.3f)),
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.clearAndSetSemantics {},
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        Box(
+            modifier = Modifier
+                .width(96.dp)
+                .height(trackHeight)
+                .onSizeChanged { trackHeightPx = it.toSize().height }
+                .clip(trackShape)
+                .background(palette.surface)
+                .background(trackBrush)
+                .semantics {
+                    contentDescription = slideDescription
+                    customActions = listOf(
+                        CustomAccessibilityAction(answerLabel) {
+                            onAnswer()
+                            true
+                        },
+                        CustomAccessibilityAction(rejectLabel) {
+                            onReject()
+                            true
+                        },
+                    )
+                }
+                .testTag(INCOMING_VERTICAL_SLIDER_TAG)
+                .draggable(
+                    state = draggableState,
+                    orientation = Orientation.Vertical,
+                    onDragStarted = { onDraggingChange(true) },
+                    onDragStopped = { velocity ->
+                        onDraggingChange(false)
+                        when (IncomingSwipePolicy.actionFor(-dragOffset, maxDrag, -velocity)) {
+                            IncomingSwipeAction.ANSWER -> onAnswer()
+                            IncomingSwipeAction.REJECT -> onReject()
+                            null -> onDragOffsetChange(0f)
+                        }
+                    },
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(knobSize)
+                    .offset { IntOffset(0, knobOffset.roundToInt()) }
+                    .graphicsLayer {
+                        scaleX = knobScale
+                        scaleY = knobScale
+                    }
+                    .shadow(12.dp, CircleShape, clip = false)
+                    .clip(CircleShape)
+                    .background(knobColor),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = if (knobOffset > 8f) Icons.Default.CallEnd else Icons.Default.Call,
+                    contentDescription = null,
+                    tint = if (abs(knobOffset) > 8f) Color.White else neutralKnobIcon,
+                    modifier = Modifier.size(32.dp),
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+        Text(
+            text = rejectLabel,
+            color = onSurface.copy(alpha = (1f - answerProgress).pow(1.3f)),
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.clearAndSetSemantics {},
+        )
+    }
+}
+
+const val CALL_ANSWER_STYLE_SWIPE = "swipe"
+const val CALL_ANSWER_STYLE_VERTICAL = "vertical"
+const val CALL_ANSWER_STYLE_BUTTONS = "buttons"
 
 const val INCOMING_ANSWER_TAG = "incoming_answer"
 const val INCOMING_REJECT_TAG = "incoming_reject"
 const val INCOMING_SLIDER_TAG = "incoming_slider"
+const val INCOMING_VERTICAL_SLIDER_TAG = "incoming_vertical_slider"
 const val REJECT_MESSAGE_BUTTON_TAG = "reject_with_message_button"

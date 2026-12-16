@@ -228,6 +228,7 @@
     <string name="call_answer_style_title">Estilo de respuesta de llamadas</string>
     <string name="call_answer_style_description">Elige cómo responder o rechazar llamadas</string>
     <string name="call_answer_style_swipe">Deslizar</string>
+    <string name="call_answer_style_vertical">Deslizar en vertical</string>
     <string name="call_answer_style_buttons">Botones</string>
     <string name="incoming_call_immersive_title">Llamada entrante inmersiva</string>
     <string name="incoming_call_immersive_description">Muestra siempre la pantalla de llamada a pantalla completa, sin notificaciones.</string>

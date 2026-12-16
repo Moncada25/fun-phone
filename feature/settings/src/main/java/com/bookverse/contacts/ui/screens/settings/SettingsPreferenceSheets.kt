@@ -11,6 +11,9 @@ import com.bookverse.contacts.settings.GlassEffects
 import com.bookverse.contacts.settings.ListDensity
 import com.bookverse.contacts.settings.TransitionType
 import com.bookverse.contacts.ui.theme.AccentBarStyle
+import com.bookverse.contacts.ui.screens.calls.CALL_ANSWER_STYLE_BUTTONS
+import com.bookverse.contacts.ui.screens.calls.CALL_ANSWER_STYLE_SWIPE
+import com.bookverse.contacts.ui.screens.calls.CALL_ANSWER_STYLE_VERTICAL
 import com.bookverse.contacts.ui.viewmodel.AppLanguage
 import com.bookverse.contacts.ui.theme.DarkModeStyle
 import com.bookverse.contacts.ui.theme.ThemeMode
@@ -215,7 +218,7 @@ internal fun SettingsPreferenceSheets(
     }
 }
 
-private val CALL_ANSWER_STYLE_OPTIONS = listOf("swipe", "buttons")
+private val CALL_ANSWER_STYLE_OPTIONS = listOf(CALL_ANSWER_STYLE_SWIPE, CALL_ANSWER_STYLE_VERTICAL, CALL_ANSWER_STYLE_BUTTONS)
 
 @StringRes
 internal fun animationSpeedPresetLabelRes(speed: AnimationSpeed): Int? = when (speed) {
@@ -285,7 +288,8 @@ internal fun startupScreenLabelRes(screen: String): Int = when (screen) {
 
 @StringRes
 internal fun callAnswerStyleLabelRes(style: String): Int = when (style) {
-    "buttons" -> R.string.call_answer_style_buttons
+    CALL_ANSWER_STYLE_BUTTONS -> R.string.call_answer_style_buttons
+    CALL_ANSWER_STYLE_VERTICAL -> R.string.call_answer_style_vertical
     else -> R.string.call_answer_style_swipe
 }
 
