@@ -659,7 +659,8 @@ ejemplo, así que no se mantiene una copia aparte.
   region salvo el cronómetro.
 - Entrante: avatar con pulso, nombre `displaySmall`, número con su tipo solo si coincide con un
   teléfono del contacto. El ajuste "Estilo de respuesta" elige entre cuatro estilos: deslizador
-  horizontal (predeterminado), círculo vacío entre los botones rojo y verde, deslizador vertical
+  horizontal (predeterminado), círculo vacío entre los íconos rojo y verde con gotas que salen
+  hacia cada lado, deslizador vertical
   (arriba contesta, abajo rechaza) y botones. Los botones Rechazar y Contestar son círculos de
   76 dp con ripple. Los tres deslizadores deciden con `IncomingSwipePolicy`, conservan las
   acciones de accesibilidad Contestar y Rechazar, y los horizontales respetan RTL. La hoja del

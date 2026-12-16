@@ -11,8 +11,16 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -772,12 +780,13 @@ private fun IncomingRingSlider(
     modifier: Modifier = Modifier,
 ) {
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val density = LocalDensity.current
     var trackWidthPx by remember { mutableFloatStateOf(0f) }
-    val targetSize = 64.dp
-    val ringSize = 64.dp
-    val ringSizePx = with(LocalDensity.current) { ringSize.toPx() }
-    val maxDrag = remember(trackWidthPx, ringSizePx) {
-        ((trackWidthPx - ringSizePx) / 2f).coerceAtLeast(0f)
+    val ringSize = 72.dp
+    val iconSlot = 48.dp
+    val iconSlotPx = with(density) { iconSlot.toPx() }
+    val maxDrag = remember(trackWidthPx, iconSlotPx) {
+        (trackWidthPx / 2f - iconSlotPx / 2f).coerceAtLeast(0f)
     }
     val animatedOffset by animateFloatAsState(
         targetValue = dragOffset,
@@ -792,15 +801,23 @@ private fun IncomingRingSlider(
     val answerProgress = if (maxDrag > 0f) (ringOffset / maxDrag).coerceIn(0f, 1f) else 0f
     val rejectProgress = if (maxDrag > 0f) (-ringOffset / maxDrag).coerceIn(0f, 1f) else 0f
     val colorProgress = if (maxDrag > 0f) (abs(ringOffset) / (maxDrag * 0.55f)).coerceIn(0f, 1f) else 0f
-    val targetRingColor = if (ringOffset >= 0f) {
-        lerp(palette.content, CallAcceptColor, colorProgress)
+    val ringColor = if (ringOffset >= 0f) {
+        lerp(palette.content.copy(alpha = 0.72f), CallAcceptColor, colorProgress)
     } else {
-        lerp(palette.content, CallRejectColor, colorProgress)
+        lerp(palette.content.copy(alpha = 0.72f), CallRejectColor, colorProgress)
     }
-    val ringColor by animateColorAsState(
-        targetValue = targetRingColor,
-        animationSpec = tween(durationMillis = 160, easing = FastOutSlowInEasing),
-        label = "ringColor",
+    val dropletColor = palette.content
+    val dropletAlpha by animateFloatAsState(
+        targetValue = if (isDragging || abs(ringOffset) > 1f) 0f else 1f,
+        animationSpec = tween(durationMillis = 160),
+        label = "ringDropletAlpha",
+    )
+    val dropletTransition = rememberInfiniteTransition(label = "ringDroplets")
+    val dropletProgress = dropletTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(durationMillis = 1600, easing = LinearEasing)),
+        label = "ringDropletProgress",
     )
     val answerLabel = stringResource(R.string.answer)
     val rejectLabel = stringResource(R.string.reject)
@@ -814,7 +831,7 @@ private fun IncomingRingSlider(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(88.dp)
+            .height(72.dp)
             .padding(horizontal = 8.dp)
             .onSizeChanged { trackWidthPx = it.toSize().width }
             .semantics {
@@ -831,6 +848,22 @@ private fun IncomingRingSlider(
                 )
             }
             .testTag(INCOMING_RING_SLIDER_TAG)
+            .drawBehind {
+                if (dropletAlpha <= 0f) return@drawBehind
+                val centerX = size.width / 2f
+                val ringEdge = ringSize.toPx() / 2f + RING_DROPLET_GAP.toPx()
+                val iconEdge = size.width / 2f - iconSlot.toPx()
+                if (iconEdge <= ringEdge) return@drawBehind
+                repeat(RING_DROPLETS) { index ->
+                    val phase = (dropletProgress.value + index.toFloat() / RING_DROPLETS) % 1f
+                    val distance = ringEdge + (iconEdge - ringEdge) * phase
+                    val radius = RING_DROPLET_MAX_RADIUS.toPx() * (1f - 0.6f * phase)
+                    val fade = minOf(phase / 0.15f, 1f) * (1f - phase)
+                    val color = dropletColor.copy(alpha = 0.9f * fade * dropletAlpha)
+                    drawCircle(color = color, radius = radius, center = Offset(centerX - distance, center.y))
+                    drawCircle(color = color, radius = radius, center = Offset(centerX + distance, center.y))
+                }
+            }
             .draggable(
                 state = draggableState,
                 orientation = Orientation.Horizontal,
@@ -855,24 +888,48 @@ private fun IncomingRingSlider(
             RingTarget(
                 icon = Icons.Default.CallEnd,
                 color = CallRejectColor,
-                size = targetSize,
+                slot = iconSlot,
                 progress = rejectProgress,
                 dimmed = answerProgress,
             )
             RingTarget(
                 icon = Icons.Default.Call,
                 color = CallAcceptColor,
-                size = targetSize,
+                slot = iconSlot,
                 progress = answerProgress,
                 dimmed = rejectProgress,
             )
         }
-        Box(
+        Canvas(
             modifier = Modifier
                 .size(ringSize)
-                .offset { IntOffset(ringOffset.roundToInt(), 0) }
-                .border(width = 4.dp, color = ringColor, shape = CircleShape),
-        )
+                .offset { IntOffset(ringOffset.roundToInt(), 0) },
+        ) {
+            val stroke = Stroke(width = RING_STROKE.toPx())
+            val inset = stroke.width / 2f
+            val arcSize = Size(size.width - stroke.width, size.height - stroke.width)
+            val topLeft = Offset(inset, inset)
+            drawCircle(color = ringColor.copy(alpha = 0.14f * colorProgress))
+            drawArc(
+                color = ringColor,
+                startAngle = RING_GAP_DEGREES / 2f,
+                sweepAngle = 180f - RING_GAP_DEGREES,
+                useCenter = false,
+                topLeft = topLeft,
+                size = arcSize,
+                style = stroke,
+            )
+            drawArc(
+                color = ringColor,
+                startAngle = 180f + RING_GAP_DEGREES / 2f,
+                sweepAngle = 180f - RING_GAP_DEGREES,
+                useCenter = false,
+                topLeft = topLeft,
+                size = arcSize,
+                style = stroke,
+            )
+            drawCircle(color = ringColor, radius = RING_CENTER_DOT_RADIUS.toPx())
+        }
     }
 }
 
@@ -880,31 +937,36 @@ private fun IncomingRingSlider(
 private fun RingTarget(
     icon: ImageVector,
     color: Color,
-    size: Dp,
+    slot: Dp,
     progress: Float,
     dimmed: Float,
 ) {
     Box(
         modifier = Modifier
-            .size(size)
+            .size(slot)
             .graphicsLayer {
-                val scale = 1f + 0.15f * progress
+                val scale = 1f + 0.25f * progress
                 scaleX = scale
                 scaleY = scale
-                alpha = 1f - 0.5f * dimmed
-            }
-            .clip(CircleShape)
-            .background(color),
+                alpha = 1f - 0.6f * dimmed
+            },
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = Color.White,
-            modifier = Modifier.size(28.dp),
+            tint = color,
+            modifier = Modifier.size(34.dp),
         )
     }
 }
+
+private const val RING_DROPLETS = 2
+private const val RING_GAP_DEGREES = 8f
+private val RING_STROKE = 1.5.dp
+private val RING_CENTER_DOT_RADIUS = 2.dp
+private val RING_DROPLET_GAP = 6.dp
+private val RING_DROPLET_MAX_RADIUS = 4.dp
 
 const val CALL_ANSWER_STYLE_SWIPE = "swipe"
 const val CALL_ANSWER_STYLE_RING = "ring"

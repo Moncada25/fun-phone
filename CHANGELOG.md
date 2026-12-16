@@ -11,8 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Atkinson Hyperlegible, a font designed for low vision, joins the recommended fonts.
 - A "Vertical swipe" call answer style: swipe the phone icon up to answer or down to decline,
   like the incoming call screen on some Huawei and Honor phones.
-- A "Circle swipe" call answer style: drag the empty circle between the red and green buttons,
-  right to answer or left to decline.
+- A "Circle swipe" call answer style: drag the empty circle between the red and green phone
+  icons, right to answer or left to decline, with droplets flowing toward each side as a hint.
 
 ### Changed
 - Fewer near-duplicate fonts: Roboto and Roboto Serif were removed. Anyone who had one selected
