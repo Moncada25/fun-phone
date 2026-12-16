@@ -1,0 +1,3 @@
+• Deux nouvelles façons de répondre : « Glisser vers le haut » et « Cercle », à côté du « Curseur ».
+• Nouvelle police Atkinson Hyperlegible pour la basse vision ; moins de polices en double, l’app pèse 7 Mo de moins.
+• Correctifs : les dates des notes et mots de passe suivent votre langue et les titres des réglages tiennent sur une ligne.
