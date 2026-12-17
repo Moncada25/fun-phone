@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The Slider, Circle and Swipe up call answer styles now answer or decline only when the knob
+  or circle reaches the end, instead of after a short drag or flick, so calls are not taken by
+  accident.
+
 ## [3.22.4] - 2026-12-16
 
 ### Added

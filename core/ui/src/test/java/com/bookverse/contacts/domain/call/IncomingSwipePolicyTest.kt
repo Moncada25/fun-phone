@@ -8,46 +8,34 @@ class IncomingSwipePolicyTest {
     private val maxDrag = 100f
 
     @Test
-    fun answersPastTheThresholdTowardAnswer() {
+    fun answersWhenTheKnobReachesTheAnswerEnd() {
         assertEquals(
             IncomingSwipeAction.ANSWER,
-            IncomingSwipePolicy.actionFor(towardAnswerOffset = 29f, maxDrag = maxDrag, velocity = 0f),
+            IncomingSwipePolicy.actionAtEnd(towardAnswerOffset = 90f, maxDrag = maxDrag),
         )
-    }
-
-    @Test
-    fun rejectsPastTheThresholdTowardReject() {
-        assertEquals(
-            IncomingSwipeAction.REJECT,
-            IncomingSwipePolicy.actionFor(towardAnswerOffset = -29f, maxDrag = maxDrag, velocity = 0f),
-        )
-    }
-
-    @Test
-    fun shortSlowDragsSnapBack() {
-        assertNull(IncomingSwipePolicy.actionFor(towardAnswerOffset = 27f, maxDrag = maxDrag, velocity = 100f))
-        assertNull(IncomingSwipePolicy.actionFor(towardAnswerOffset = -27f, maxDrag = maxDrag, velocity = -100f))
-    }
-
-    @Test
-    fun aFlingActsInTheDirectionTheKnobMoved() {
         assertEquals(
             IncomingSwipeAction.ANSWER,
-            IncomingSwipePolicy.actionFor(towardAnswerOffset = 5f, maxDrag = maxDrag, velocity = 900f),
-        )
-        assertEquals(
-            IncomingSwipeAction.REJECT,
-            IncomingSwipePolicy.actionFor(towardAnswerOffset = -5f, maxDrag = maxDrag, velocity = -900f),
+            IncomingSwipePolicy.actionAtEnd(towardAnswerOffset = 100f, maxDrag = maxDrag),
         )
     }
 
     @Test
-    fun aFlingWithoutMovementDoesNothing() {
-        assertNull(IncomingSwipePolicy.actionFor(towardAnswerOffset = 0f, maxDrag = maxDrag, velocity = 2000f))
+    fun rejectsWhenTheKnobReachesTheRejectEnd() {
+        assertEquals(
+            IncomingSwipeAction.REJECT,
+            IncomingSwipePolicy.actionAtEnd(towardAnswerOffset = -90f, maxDrag = maxDrag),
+        )
+    }
+
+    @Test
+    fun snapsBackShortOfAnEnd() {
+        assertNull(IncomingSwipePolicy.actionAtEnd(towardAnswerOffset = 89f, maxDrag = maxDrag))
+        assertNull(IncomingSwipePolicy.actionAtEnd(towardAnswerOffset = -60f, maxDrag = maxDrag))
+        assertNull(IncomingSwipePolicy.actionAtEnd(towardAnswerOffset = 0f, maxDrag = maxDrag))
     }
 
     @Test
     fun anUnmeasuredTrackNeverActs() {
-        assertNull(IncomingSwipePolicy.actionFor(towardAnswerOffset = 50f, maxDrag = 0f, velocity = 2000f))
+        assertNull(IncomingSwipePolicy.actionAtEnd(towardAnswerOffset = 100f, maxDrag = 0f))
     }
 }
