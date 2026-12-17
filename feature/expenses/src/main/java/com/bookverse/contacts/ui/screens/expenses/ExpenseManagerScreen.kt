@@ -2,6 +2,7 @@ package com.bookverse.contacts.ui.screens.expenses
 
 import com.bookverse.contacts.ui.components.IconSegmentedRow
 import com.bookverse.contacts.ui.components.IconSegment
+import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -145,6 +146,16 @@ fun ExpenseManagerScreen(
             linkedCategoryId = null
             isFixedMode = false
         }
+    }
+
+    val launchRequest by expensesViewModel.launchRequest.collectAsStateWithLifecycle()
+    LaunchedEffect(launchRequest) {
+        if (launchRequest == null) return@LaunchedEffect
+        if (expensesViewModel.consumeLaunchRequest(SystemClock.elapsedRealtime()) == null) return@LaunchedEffect
+        editingTransactionId = null
+        isFixedMode = false
+        transactionReturnSection = ExpenseSection.HOME
+        currentSection = ExpenseSection.ADD
     }
 
     BackHandler(onBack = handleBack)

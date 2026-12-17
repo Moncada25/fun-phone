@@ -11,6 +11,7 @@
     <string name="expenses_widget_income">Receitas</string>
     <string name="expenses_widget_budget">%1$s de %2$s do orçamento</string>
     <string name="expenses_widget_no_budget">Nenhum orçamento definido</string>
+    <string name="expenses_widget_new_expense">Nova despesa</string>
     <string name="expenses_widget_locked">As despesas estão bloqueadas. Toque para abrir.</string>
     <string name="notes_widget_locked_title">Nota protegida 🔐</string>
     <string name="recent_calls_widget_no_missed">Nenhuma chamada perdida</string>

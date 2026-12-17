@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.screens
 
+import android.os.SystemClock
 import android.app.Application
 import android.app.Activity
 import android.widget.Toast
@@ -404,6 +405,9 @@ fun MainScreen(
         if (homeShortcutDestination == HomeShortcutDestination.NEW_NOTE) {
             editorNoteId = null
             editNoteData = null to emptyList()
+        }
+        if (homeShortcutDestination == HomeShortcutDestination.NEW_EXPENSE) {
+            expensesViewModel.requestNewTransaction(SystemClock.elapsedRealtime())
         }
     }
 

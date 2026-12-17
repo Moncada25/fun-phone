@@ -12,6 +12,7 @@
     <string name="expenses_widget_income">Ingresos</string>
     <string name="expenses_widget_budget">%1$s de %2$s de presupuesto</string>
     <string name="expenses_widget_no_budget">Sin presupuesto</string>
+    <string name="expenses_widget_new_expense">Nuevo gasto</string>
     <string name="expenses_widget_locked">Los gastos están bloqueados. Toca para abrir.</string>
     <string name="recent_calls_widget_no_missed">No hay llamadas perdidas</string>
     <string name="widget_config_title">Ajustes del widget</string>

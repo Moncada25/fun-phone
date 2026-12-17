@@ -90,6 +90,12 @@ permisos, dependencias ni rutas de red.
 - **Fase 4, el test de Compose va en un archivo nuevo** (`ExpenseQuickEntryTest`) en lugar de
   `ExpenseRevampScreensTest`, y cubre también la captura rápida. Compila, pero no se ha
   ejecutado: necesita emulador.
+- **Fase 5, la petición vive en `ExpensesViewModel`, no en `NavigationViewModel`**:
+  `MainScreen` ya comparte ese ViewModel con `ExpenseManagerScreen`, así que no hay que pasar
+  un parámetro por `MainTabsScaffold` y `SecondaryScreenContent`. La petición caduca a los dos
+  minutos para que una autenticación cancelada no abra el formulario más tarde.
+- **Fase 5, sin shortcut dinámico**: ya hay cuatro y los launchers muestran cuatro; añadir
+  "Nuevo gasto" habría escondido uno de los actuales. Queda la acción del widget.
 
 ## Fases
 
@@ -141,16 +147,16 @@ permisos, dependencias ni rutas de red.
 - [ ] Manual: TalkBack sobre las teclas, pantalla pequeña y tablet, fuente grande.
 
 ### Fase 5: añadir un gasto desde el widget o un shortcut
-- [ ] Contracts: `HomeShortcutDestination.NEW_EXPENSE`; `ExpenseLaunchRequest` de un solo uso
+- [x] Contracts: `HomeShortcutDestination.NEW_EXPENSE`; `ExpenseLaunchRequest` de un solo uso
       desde `NavigationViewModel` hasta `ExpenseManagerScreen`; acción "+" en el header de
       `ExpensesWidget` (también en estado bloqueado, donde abre la autenticación); shortcut
       dinámico "Nuevo gasto".
-- [ ] Files: `HomeShortcutDestination.kt`, `DynamicShortcuts.kt`, `MainScreen.kt`,
+- [x] Files: `HomeShortcutDestination.kt`, `DynamicShortcuts.kt`, `MainScreen.kt`,
       `NavigationViewModel`, `SecondaryScreenContent.kt`, `ExpenseManagerScreen.kt`,
       `ExpensesWidget.kt`, strings e ícono del shortcut en `:core:ui`.
-- [ ] Tests: test JVM de `NavigationViewModel` para la petición de un solo uso; test existente
+- [x] Tests: test JVM de `NavigationViewModel` para la petición de un solo uso; test existente
       de `DynamicShortcuts.specs`.
-- [ ] Validation: `./scripts/check.sh`, `./gradlew assembleCommunityDebug lintCommunityDebug`.
+- [x] Validation: `./scripts/check.sh`, `./gradlew assembleCommunityDebug lintCommunityDebug`.
 - [ ] Manual: widget con y sin bloqueo de secciones sensibles, app cerrada y app abierta en otra
       pantalla, Back desde el formulario.
 

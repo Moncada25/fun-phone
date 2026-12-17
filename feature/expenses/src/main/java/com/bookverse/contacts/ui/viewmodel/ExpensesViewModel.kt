@@ -28,6 +28,12 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth
 
+data class ExpenseLaunchRequest(val requestedAtMillis: Long) {
+    companion object {
+        const val VALIDITY_MILLIS = 2 * 60 * 1000L
+    }
+}
+
 class ExpensesViewModel(
     private val store: ExpensesStore,
 ) : ViewModel() {
@@ -62,6 +68,9 @@ class ExpensesViewModel(
     private val _transactionFilter = MutableStateFlow(ExpenseTransactionFilter())
     val transactionFilter: StateFlow<ExpenseTransactionFilter> = _transactionFilter.asStateFlow()
 
+    private val _launchRequest = MutableStateFlow<ExpenseLaunchRequest?>(null)
+    val launchRequest: StateFlow<ExpenseLaunchRequest?> = _launchRequest.asStateFlow()
+
     private val _pendingCsvExport = MutableStateFlow<Uri?>(null)
     val pendingCsvExport: StateFlow<Uri?> = _pendingCsvExport.asStateFlow()
 
@@ -78,6 +87,16 @@ class ExpensesViewModel(
                 return@launch
             }
         }
+    }
+
+    fun requestNewTransaction(nowMillis: Long) {
+        _launchRequest.value = ExpenseLaunchRequest(requestedAtMillis = nowMillis)
+    }
+
+    fun consumeLaunchRequest(nowMillis: Long): ExpenseLaunchRequest? {
+        val request = _launchRequest.value ?: return null
+        _launchRequest.value = null
+        return request.takeIf { nowMillis - it.requestedAtMillis in 0..ExpenseLaunchRequest.VALIDITY_MILLIS }
     }
 
     fun incrementMonth(offset: Long) {

@@ -44,6 +44,27 @@ class ExpensesViewModelTest {
     }
 
     @Test
+    fun aNewTransactionRequestIsConsumedOnce() {
+        val viewModel = ExpensesViewModel(FakeExpensesStore())
+
+        viewModel.requestNewTransaction(nowMillis = 1_000)
+
+        assertEquals(ExpenseLaunchRequest(1_000), viewModel.consumeLaunchRequest(nowMillis = 5_000))
+        assertNull(viewModel.consumeLaunchRequest(nowMillis = 5_000))
+        assertNull(viewModel.launchRequest.value)
+    }
+
+    @Test
+    fun aNewTransactionRequestExpiresWhenTheFormNeverOpened() {
+        val viewModel = ExpensesViewModel(FakeExpensesStore())
+
+        viewModel.requestNewTransaction(nowMillis = 1_000)
+
+        assertNull(viewModel.consumeLaunchRequest(nowMillis = 1_000 + ExpenseLaunchRequest.VALIDITY_MILLIS + 1))
+        assertNull(viewModel.launchRequest.value)
+    }
+
+    @Test
     fun shouldInitializeDefaultsAndMoveSelectedMonth() = runTest(dispatcher) {
         val store = FakeExpensesStore()
         val viewModel = ExpensesViewModel(store)
