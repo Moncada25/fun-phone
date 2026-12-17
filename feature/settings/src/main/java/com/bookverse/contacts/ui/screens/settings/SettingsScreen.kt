@@ -173,6 +173,7 @@ fun SettingsScreen(
     val fontScale by appSettingsViewModel.fontScale.collectAsStateWithLifecycle()
     val listDensity by appSettingsViewModel.listDensity.collectAsStateWithLifecycle()
     val glassEffects by appSettingsViewModel.glassEffects.collectAsStateWithLifecycle()
+    val navigationLabelMode by appSettingsViewModel.navigationLabelMode.collectAsStateWithLifecycle()
     val dtmfTonesEnabled by appSettingsViewModel.dtmfTonesEnabled.collectAsStateWithLifecycle()
     val immersiveIncomingCallsEnabled by appSettingsViewModel.immersiveIncomingCalls.collectAsStateWithLifecycle()
     val answerWithVolumeUpEnabled by appSettingsViewModel.answerWithVolumeUpEnabled.collectAsStateWithLifecycle()
@@ -571,6 +572,7 @@ fun SettingsScreen(
             fontScaleValue = stringResource(R.string.font_scale_value, fontScalePercent(fontScale)),
             listDensityValue = listDensityLabel(listDensity),
             glassEffectsValue = stringResource(glassEffectsLabelRes(glassEffects)),
+            navigationLabelsValue = stringResource(navigationLabelModeLabelRes(navigationLabelMode)),
             animationSpeedValue = animationSpeedLabel(animationSpeed),
             transitionValue = stringResource(transitionTypeLabelRes(transitionType)),
             vibrationDurationValue = stringResource(
@@ -611,6 +613,7 @@ fun SettingsScreen(
             onFontScale = { activePreferenceSheet = SettingsPreferenceSheet.FONT_SCALE },
             onListDensity = { activePreferenceSheet = SettingsPreferenceSheet.LIST_DENSITY },
             onGlassEffects = { activePreferenceSheet = SettingsPreferenceSheet.GLASS_EFFECTS },
+            onNavigationLabels = { activePreferenceSheet = SettingsPreferenceSheet.NAVIGATION_LABELS },
             onAnimationSpeed = {
                 activePreferenceSheet = SettingsPreferenceSheet.ANIMATION_SPEED
             },
@@ -928,6 +931,7 @@ fun SettingsScreen(
             fontScale = fontScale,
             listDensity = listDensity,
             glassEffects = glassEffects,
+            navigationLabelMode = navigationLabelMode,
             languageOptions = appSettingsViewModel.appLanguageOptions,
             availableColors = appSettingsViewModel.availableColors,
             vibrationDurations = appSettingsViewModel.vibrationDurations,
@@ -969,6 +973,7 @@ fun SettingsScreen(
             appSettingsViewModel.setListDensity(context, selectedDensity)
         },
         onGlassEffectsSelected = { effects -> appSettingsViewModel.setGlassEffects(context, effects) },
+        onNavigationLabelModeSelected = { mode -> appSettingsViewModel.setNavigationLabelMode(context, mode) },
         onStartupScreenSelected = { screen -> appSettingsViewModel.setStartupScreen(context, screen) },
         onCallAnswerStyleSelected = { style ->
             appSettingsViewModel.setCallAnswerStyle(context, style)

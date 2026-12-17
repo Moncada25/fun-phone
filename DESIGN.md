@@ -198,7 +198,7 @@ sea realmente común.
 | Barra secundaria | `SecondaryTopBar` | Back localizado, título por estilo y acciones contextuales |
 | Barra de selección | `SelectionTopBar` | conteo en plural anunciado, Cerrar, seleccionar todo y acciones de lote |
 | Acciones de barra | `ActionPillScope` y top-bar pills | targets accesibles y contraste sobre acento/superficie |
-| Navegación principal | `MainTabNavigationBar` | cuatro destinos, selección visible y labels localizados |
+| Navegación principal | `MainTabNavigationBar` | cuatro destinos, selección visible y labels localizados según `NavigationLabelMode` (siempre, solo la pestaña activa o solo iconos); un icono sin label visible anuncia el título como `contentDescription` |
 | Acciones | `AppButton` (`Primary`, `Secondary`, `Text`, `Destructive`, `Danger`) y `AppActionRow` | forma de píldora, altura mínima de 52 dp, cancelar a la izquierda y confirmar a la derecha |
 | Campos | `TextField` y `AppTextFieldDefaults` | label persistente, error y ayuda en `supportingText`, selección `primaryContainer` |
 | Feedback breve | `AppSnackbarHost`, `AppSnackbarState` y `UiMessage`/`UiMessageEffect` | mensaje accionable, no bloqueante y sin datos sensibles; los ViewModels envían recursos, no texto |

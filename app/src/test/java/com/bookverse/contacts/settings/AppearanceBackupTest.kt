@@ -34,6 +34,22 @@ class AppearanceBackupTest {
         assertEquals("MINIMAL", imported?.accentBarStyle)
     }
 
+    @Test
+    fun navigationLabelModeSurvivesExportAndImport() {
+        NavigationLabelMode.entries.forEach { mode ->
+            val original = backup().copy(navigationLabelMode = mode.name)
+            assertEquals(original, AppSettingsBackup.fromJson(original.toJson()))
+        }
+    }
+
+    @Test
+    fun oldBackupsWithoutNavigationLabelModeKeepLabelsVisible() {
+        val json = JsonParser.parseString(backup().toJson()).asJsonObject
+        json.remove("navigationLabelMode")
+        val imported = AppSettingsBackup.fromJson(json.toString())
+        assertEquals(NavigationLabelMode.ALWAYS.name, imported?.navigationLabelMode)
+    }
+
     private fun backup() = AppSettingsBackup(
         accentColorName = "sage", fontType = "manrope", animationSpeed = "NORMAL",
         vibrationDuration = 50, vibrationPattern = "simple", themeMode = "LIGHT",
