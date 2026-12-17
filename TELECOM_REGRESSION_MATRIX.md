@@ -56,7 +56,7 @@ signed off without the matching hardware/carrier setup.
 | TEL-M07 | Earpiece, speaker, wired, and Bluetooth routing | Selected route becomes audible, survives mute changes, and falls back safely on disconnect; with a car/Android Auto connected the call stays on the car and a route picked on the car screen sticks |
 | TEL-M08 | Full-screen incoming call while locked/backgrounded | UI appears under allowed system policy; otherwise notification fallback is actionable |
 | TEL-M09 | Notification answer/reject/end actions | Each action affects only the intended call and clears stale notifications |
-| TEL-M10 | Recents, contact name, missed-call fallback, and process return | Call log is correct; a saved contact's name is on the incoming screen and notification from the first frame; unavailable or slow contact lookup falls back to number and the name fills in later; reopening shows no ghost call |
+| TEL-M10 | Recents, contact name, missed-call fallback, and process return | Call log is correct; a saved contact's name is on the incoming screen and notification from the first frame, taken from Telecom's own contact name when the system provides it and from the app lookup otherwise; unavailable or slow contact lookup falls back to number and the name fills in later; reopening shows no ghost call |
 
 ## Required OS/OEM release rows
 

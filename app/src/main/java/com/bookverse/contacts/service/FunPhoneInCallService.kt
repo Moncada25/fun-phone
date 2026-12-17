@@ -341,6 +341,7 @@ class FunPhoneInCallService : InCallService() {
         val isConference = details.hasProperty(Call.Details.PROPERTY_CONFERENCE)
         return copy(
             displayName = displayName
+                ?: telecomContactName(details, number)
                 ?: getString(R.string.conference_call).takeIf { isConference && number.isBlank() },
             isConference = isConference,
             parentId = call.parent?.let(::callId),
@@ -348,6 +349,11 @@ class FunPhoneInCallService : InCallService() {
                 call.conferenceableCalls.isNotEmpty(),
             canRespondViaText = details.can(Call.Details.CAPABILITY_RESPOND_VIA_TEXT),
         )
+    }
+
+    private fun telecomContactName(details: Call.Details, number: String): String? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+        return TelecomCallerNamePolicy.usableName(details.contactDisplayName, number)
     }
 
     private fun refreshTelecomTraits(call: Call) {
@@ -426,13 +432,18 @@ class FunPhoneInCallService : InCallService() {
             val volumeKeyActionEnabled = readIncomingCallSetting {
                 AppSettingsViewModel.isIncomingCallVolumeKeyActionEnabled(applicationContext)
             }
-            val caller = awaitCallerWithinDeadline(callerLookup, CALLER_NAME_DEADLINE_MILLIS)
+            val telecomName = withContext(Dispatchers.Main) { knownCallerName(id) }
+            val caller = if (telecomName == null) {
+                awaitCallerWithinDeadline(callerLookup, CALLER_NAME_DEADLINE_MILLIS)
+            } else {
+                null
+            }
             withContext(Dispatchers.Main) {
                 caller?.let { applyCallerName(call, id, it.name) }
                 presentIncomingCall(
                     id = id,
                     number = number,
-                    displayName = caller?.name,
+                    displayName = telecomName ?: caller?.name,
                     immersive = immersiveIncomingCallsEnabled,
                     volumeKeyActionEnabled = volumeKeyActionEnabled,
                 )
@@ -492,6 +503,9 @@ class FunPhoneInCallService : InCallService() {
         DiagnosticLog.warning(DiagnosticEvent.CALL_CONTACT_LOOKUP_FAILED)
         null
     }
+
+    private fun knownCallerName(id: String): String? =
+        DefaultCallRepository.calls.value.firstOrNull { it.id == id }?.displayName
 
     private fun applyCallerName(call: Call, id: String, name: String) {
         val existingCall = DefaultCallRepository.calls.value.firstOrNull { it.id == id } ?: return
