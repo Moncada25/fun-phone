@@ -1,0 +1,3 @@
+• Navigation labels for the Modern style: always, only on the selected tab, or icons only with larger icons.
+• Fewer, clearer settings: Calls style, Animations and Vibration each gather related options in one sheet.
+• Fix: the Slider, Circle and Swipe up answer styles act only at the end of the track, so calls are not taken by accident.

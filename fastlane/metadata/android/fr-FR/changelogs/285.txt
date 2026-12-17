@@ -1,0 +1,3 @@
+• Libellés de navigation pour le style Moderne : toujours, onglet actif uniquement ou icônes seules, plus grandes.
+• Réglages plus clairs : Style des appels, Animations et Vibration réunissent leurs options dans une seule fiche.
+• Correctif : Curseur, Cercle et Glisser vers le haut ne répondent qu’en fin de course, sans appel pris par erreur.
