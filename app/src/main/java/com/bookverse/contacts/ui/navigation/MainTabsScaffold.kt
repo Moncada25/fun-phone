@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.ui.feedback.LocalUiMessagesActive
 import com.bookverse.contacts.ui.screens.contacts.ContactListScreen
@@ -50,6 +51,7 @@ fun MainTabsScaffold(
     floatingActionButton: @Composable () -> Unit = {},
 ) {
     val tabStateHolder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+    val navigationLabelMode by appSettingsViewModel.navigationLabelMode.collectAsStateWithLifecycle()
     val indicatorProgress by remember {
         derivedStateOf {
             pagerState.currentPage + pagerState.currentPageOffsetFraction
@@ -64,6 +66,7 @@ fun MainTabsScaffold(
                     indicatorProgress = indicatorProgress,
                     backgroundColor = backgroundColor,
                     onTabSelected = { navigationViewModel.navigateTo(it.route) },
+                    labelMode = navigationLabelMode,
                 )
             }
         },

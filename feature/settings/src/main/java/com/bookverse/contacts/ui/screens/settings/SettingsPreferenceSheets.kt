@@ -9,6 +9,7 @@ import androidx.compose.ui.res.stringResource
 import com.bookverse.contacts.settings.AnimationSpeed
 import com.bookverse.contacts.settings.GlassEffects
 import com.bookverse.contacts.settings.ListDensity
+import com.bookverse.contacts.settings.NavigationLabelMode
 import com.bookverse.contacts.settings.TransitionType
 import com.bookverse.contacts.ui.theme.AccentBarStyle
 import com.bookverse.contacts.ui.screens.calls.CALL_ANSWER_STYLE_BUTTONS
@@ -32,6 +33,7 @@ internal enum class SettingsPreferenceSheet {
     FONT_SCALE,
     LIST_DENSITY,
     GLASS_EFFECTS,
+    NAVIGATION_LABELS,
     STARTUP_SCREEN,
     CALL_ANSWER_STYLE,
     THEME,
@@ -57,6 +59,7 @@ internal data class SettingsPreferenceSheetState(
     val fontScale: Float,
     val listDensity: ListDensity,
     val glassEffects: GlassEffects,
+    val navigationLabelMode: NavigationLabelMode,
     val languageOptions: List<AppLanguage>,
     val availableColors: Map<String, Color>,
     val vibrationDurations: List<Int>,
@@ -81,6 +84,7 @@ internal fun SettingsPreferenceSheets(
     onFontScaleSelected: (Float) -> Unit,
     onListDensitySelected: (ListDensity) -> Unit,
     onGlassEffectsSelected: (GlassEffects) -> Unit,
+    onNavigationLabelModeSelected: (NavigationLabelMode) -> Unit,
     onStartupScreenSelected: (String) -> Unit,
     onCallAnswerStyleSelected: (String) -> Unit,
     onThemeModeSelected: (ThemeMode) -> Unit,
@@ -173,6 +177,16 @@ internal fun SettingsPreferenceSheets(
             optionLabel = { effects -> stringResource(glassEffectsLabelRes(effects)) },
         )
 
+        SettingsPreferenceSheet.NAVIGATION_LABELS -> SettingsSelectionSheet(
+            title = stringResource(R.string.navigation_labels),
+            options = NavigationLabelMode.entries,
+            selectedOption = state.navigationLabelMode,
+            onSelected = onNavigationLabelModeSelected,
+            onDismiss = onDismiss,
+            optionKey = NavigationLabelMode::name,
+            optionLabel = { mode -> stringResource(navigationLabelModeLabelRes(mode)) },
+        )
+
         SettingsPreferenceSheet.STARTUP_SCREEN -> SettingsSelectionSheet(
             title = stringResource(R.string.startup_screen_title),
             options = STARTUP_SCREEN_OPTIONS,
@@ -256,6 +270,13 @@ internal fun glassEffectsLabelRes(effects: GlassEffects): Int = when (effects) {
     GlassEffects.AUTO -> R.string.glass_effects_auto
     GlassEffects.ON -> R.string.glass_effects_on
     GlassEffects.OFF -> R.string.glass_effects_off
+}
+
+@StringRes
+internal fun navigationLabelModeLabelRes(mode: NavigationLabelMode): Int = when (mode) {
+    NavigationLabelMode.ALWAYS -> R.string.navigation_labels_always
+    NavigationLabelMode.SELECTED -> R.string.navigation_labels_selected
+    NavigationLabelMode.NEVER -> R.string.navigation_labels_never
 }
 
 @StringRes

@@ -197,6 +197,11 @@
     <string name="glass_effects_auto">Automático</string>
     <string name="glass_effects_on">Activados</string>
     <string name="glass_effects_off">Desactivados</string>
+    <string name="navigation_labels">Etiquetas de navegación</string>
+    <string name="navigation_labels_description">Texto bajo los iconos de la barra inferior.</string>
+    <string name="navigation_labels_always">Siempre</string>
+    <string name="navigation_labels_selected">Solo la pestaña activa</string>
+    <string name="navigation_labels_never">Solo iconos</string>
     <string name="save_contacts_description">Genera un archivo JSON con todos tus contactos para guardar un respaldo.</string>
     <string name="share_contacts_description">Comparte ese respaldo JSON con otra app o dispositivo.</string>
     <string name="restore_contacts_description">Importa contactos desde un respaldo JSON existente.</string>

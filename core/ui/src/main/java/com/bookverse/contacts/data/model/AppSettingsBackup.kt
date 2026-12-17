@@ -31,6 +31,7 @@ data class AppSettingsBackup(
     val fontScale: Float = 1.0f,
     val listDensity: String = "NORMAL",
     val favoritesCardShape: String = "SQUARE",
+    val navigationLabelMode: String = "ALWAYS",
     val darkModeStyle: String = "AMOLED",
     val customAccentColor: String? = null,
     val dynamicColor: Boolean = false,
@@ -77,6 +78,10 @@ data class AppSettingsBackup(
                     declineWithVolumeDown = declineWithVolumeDown,
                     favoritesCardShape = favoritesCardShape,
                     darkModeStyle = jsonObject.get("darkModeStyle")?.asString ?: "AMOLED",
+                    navigationLabelMode = jsonObject.get("navigationLabelMode")
+                        ?.takeIf { it.isJsonPrimitive }
+                        ?.asString
+                        ?: "ALWAYS",
                 )
             } catch (_: Exception) {
                 null

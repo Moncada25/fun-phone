@@ -27,6 +27,7 @@ import com.bookverse.contacts.settings.AppSettingsStore
 import com.bookverse.contacts.settings.DataStoreAppSettingsStore
 import com.bookverse.contacts.settings.Fonts
 import com.bookverse.contacts.settings.ListDensity
+import com.bookverse.contacts.settings.NavigationLabelMode
 import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.settings.SettingsImportPolicy
 import com.bookverse.contacts.settings.TransitionType
@@ -170,6 +171,7 @@ class AppSettingsViewModel(
     private val fontScaleKey = stringPreferencesKey("font_scale")
     private val listDensityKey = stringPreferencesKey("list_density")
     private val glassEffectsKey = stringPreferencesKey("glass_effects")
+    private val navigationLabelModeKey = stringPreferencesKey("navigation_label_mode")
     private val dynamicColorKey = booleanPreferencesKey("dynamic_color")
     private val themeScheduleStartKey = intPreferencesKey("theme_schedule_start")
     private val themeScheduleEndKey = intPreferencesKey("theme_schedule_end")
@@ -301,6 +303,9 @@ class AppSettingsViewModel(
     private val _glassEffects = MutableStateFlow(GlassEffects.AUTO)
     val glassEffects: StateFlow<GlassEffects> = _glassEffects.asStateFlow()
 
+    private val _navigationLabelMode = MutableStateFlow(NavigationLabelMode.ALWAYS)
+    val navigationLabelMode: StateFlow<NavigationLabelMode> = _navigationLabelMode.asStateFlow()
+
     private val _birthdayReminderPromptShown = MutableStateFlow(false)
     val birthdayReminderPromptShown: StateFlow<Boolean> =
         _birthdayReminderPromptShown.asStateFlow()
@@ -421,6 +426,15 @@ class AppSettingsViewModel(
                 prefs[listDensityKey] = density.name
             }
             _listDensity.value = density
+        }
+    }
+
+    fun setNavigationLabelMode(context: Context, mode: NavigationLabelMode) {
+        viewModelScope.launch {
+            settingsStore.dataStore(context).edit { prefs ->
+                prefs[navigationLabelModeKey] = mode.name
+            }
+            _navigationLabelMode.value = mode
         }
     }
 
@@ -855,6 +869,7 @@ class AppSettingsViewModel(
             _fontScale.value = prefs[fontScaleKey]?.toFloatOrNull() ?: 1.0f
             _listDensity.value = ListDensity.fromName(prefs[listDensityKey])
             _glassEffects.value = GlassEffects.fromName(prefs[glassEffectsKey])
+            _navigationLabelMode.value = NavigationLabelMode.fromName(prefs[navigationLabelModeKey])
             _dynamicColor.value = prefs[dynamicColorKey] ?: false
             _themeSchedule.value = ThemeSchedule.of(prefs[themeScheduleStartKey], prefs[themeScheduleEndKey])
             _contactSortOrder.value = ContactSortOrder.fromName(prefs[contactSortOrderKey])
@@ -912,6 +927,7 @@ class AppSettingsViewModel(
             declineWithVolumeDown = _declineWithVolumeDownEnabled.value,
             fontScale = _fontScale.value,
             listDensity = _listDensity.value.name,
+            navigationLabelMode = _navigationLabelMode.value.name,
             darkModeStyle = _darkModeStyle.value.name,
             customAccentColor = _accentColor.value.value.toString().takeIf { _accentColorName.value == "custom" },
             dynamicColor = _dynamicColor.value,
@@ -926,6 +942,7 @@ class AppSettingsViewModel(
             val backup = com.bookverse.contacts.data.model.AppSettingsBackup.fromJson(json) ?: return false
             val importedLanguage = LocaleController.languageForStoredValue(backup.appLanguage)
             val importedFavoritesCardShape = FavoritesCardShape.fromName(backup.favoritesCardShape)
+            val importedNavigationLabelMode = NavigationLabelMode.fromName(backup.navigationLabelMode)
             _appLanguage.value = importedLanguage
 
             viewModelScope.launch {
@@ -977,6 +994,7 @@ class AppSettingsViewModel(
                     prefs[darkModeStyleKey] = DarkModeStyle.fromName(backup.darkModeStyle).name
                     prefs[fontScaleKey] = backup.fontScale.toString()
                     prefs[listDensityKey] = backup.listDensity
+                    prefs[navigationLabelModeKey] = importedNavigationLabelMode.name
                     prefs[dynamicColorKey] = backup.dynamicColor
                 }
                 localeController.persist(context, importedLanguage)
@@ -1025,6 +1043,7 @@ class AppSettingsViewModel(
                 _declineWithVolumeDownEnabled.value = backup.declineWithVolumeDown
                 _fontScale.value = backup.fontScale
                 _listDensity.value = ListDensity.fromName(backup.listDensity)
+                _navigationLabelMode.value = importedNavigationLabelMode
                 _dynamicColor.value = backup.dynamicColor
             }
             true
