@@ -678,6 +678,7 @@ fun SettingsScreen(
                 requestSensitiveLockDisable()
             }
         },
+        onContactsBackup = { activeSheet = SettingsSheet.CONTACTS_BACKUP },
         onSaveContacts = {
             val date = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).format(Date())
             saveJsonLauncher.launch("Contacts_$date.json")
@@ -1024,8 +1025,18 @@ fun SettingsScreen(
         )
     }
     if (activeSheet == SettingsSheet.CALL_OPTIONS) {
-        CallOptionsSheet(
-            options = callOptionItems(sectionsState, sectionsActions),
+        SettingsGroupSheet(
+            title = stringResource(R.string.call_options_title),
+            subtitle = stringResource(R.string.call_options_description),
+            items = callOptionItems(sectionsState, sectionsActions),
+            onDismiss = dismissSheet,
+        )
+    }
+    if (activeSheet == SettingsSheet.CONTACTS_BACKUP) {
+        SettingsGroupSheet(
+            title = stringResource(R.string.contacts_backup_title),
+            subtitle = stringResource(R.string.contacts_backup_description),
+            items = contactsBackupItems(sectionsActions),
             onDismiss = dismissSheet,
         )
     }

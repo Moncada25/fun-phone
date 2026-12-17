@@ -216,6 +216,8 @@
     <string name="navigation_labels_always">Immer</string>
     <string name="navigation_labels_selected">Nur aktiver Tab</string>
     <string name="navigation_labels_never">Nur Symbole</string>
+    <string name="contacts_backup_title">Kontaktsicherung</string>
+    <string name="contacts_backup_description">Alle Kontakte als JSON-Datei sichern, teilen oder wiederherstellen</string>
     <string name="save_contacts_description">Erstelle eine JSON-Sicherung mit all deinen Kontakten.</string>
     <string name="share_contacts_description">Teile diese JSON-Sicherung mit einer anderen App oder einem anderen Gerät.</string>
     <string name="restore_contacts_description">Importiere Kontakte aus einer vorhandenen JSON-Sicherung.</string>

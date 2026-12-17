@@ -217,6 +217,8 @@
     <string name="navigation_labels_always">Sempre</string>
     <string name="navigation_labels_selected">Só a aba ativa</string>
     <string name="navigation_labels_never">Só ícones</string>
+    <string name="contacts_backup_title">Backup de contatos</string>
+    <string name="contacts_backup_description">Salve, compartilhe ou restaure todos os seus contatos em um arquivo JSON</string>
     <string name="save_contacts_description">Crie um backup em JSON com todos os seus contatos.</string>
     <string name="share_contacts_description">Compartilhe esse backup em JSON com outro app ou dispositivo.</string>
     <string name="restore_contacts_description">Importe contatos de um backup em JSON existente.</string>

@@ -128,6 +128,7 @@ internal data class SettingsSectionsActions(
     val onSensitiveSectionsLockChanged: (Boolean) -> Unit,
     val onAppLockChanged: (Boolean) -> Unit,
     val onAppLockTimeout: () -> Unit,
+    val onContactsBackup: () -> Unit,
     val onSaveContacts: () -> Unit,
     val onShareContacts: () -> Unit,
     val onRestoreContacts: () -> Unit,
@@ -286,9 +287,7 @@ internal fun buildSettingsSections(
         title = stringResource(R.string.backup_section),
         description = stringResource(R.string.backup_section_description),
         items = listOf(
-            SettingsItemModel("save_contacts", Lucide.SaveAll, stringResource(R.string.extras_save_contacts), stringResource(R.string.save_contacts_description), actions.onSaveContacts),
-            SettingsItemModel("share_contacts", Icons.Default.Share, stringResource(R.string.extras_share_contacts), stringResource(R.string.share_contacts_description), actions.onShareContacts),
-            SettingsItemModel("restore_contacts", Icons.Default.SettingsBackupRestore, stringResource(CoreUiR.string.extras_restore_contacts), stringResource(R.string.restore_contacts_description), actions.onRestoreContacts),
+            contactsBackupItem(actions),
             SettingsItemModel("export_vcard", Lucide.FileOutput, stringResource(R.string.vcard_export_title), stringResource(R.string.vcard_export_description), actions.onExportVCard),
             SettingsItemModel("import_vcard", Lucide.FileInput, stringResource(R.string.vcard_import_title), stringResource(R.string.vcard_import_description), actions.onImportVCard),
             SettingsItemModel("save_settings", Lucide.Download, stringResource(R.string.save_settings_title), stringResource(R.string.save_settings_description), actions.onSaveSettings),
@@ -346,6 +345,26 @@ private fun callOptionsItem(
             options.count { it.toggle?.checked == true },
             options.size,
         ),
+        searchTerms = options.flatMap { listOf(it.title, it.description) },
+    )
+}
+
+@Composable
+internal fun contactsBackupItems(actions: SettingsSectionsActions): List<SettingsItemModel> = listOf(
+    SettingsItemModel("save_contacts", Lucide.SaveAll, stringResource(R.string.extras_save_contacts), stringResource(R.string.save_contacts_description), actions.onSaveContacts),
+    SettingsItemModel("share_contacts", Icons.Default.Share, stringResource(R.string.extras_share_contacts), stringResource(R.string.share_contacts_description), actions.onShareContacts),
+    SettingsItemModel("restore_contacts", Icons.Default.SettingsBackupRestore, stringResource(CoreUiR.string.extras_restore_contacts), stringResource(R.string.restore_contacts_description), actions.onRestoreContacts),
+)
+
+@Composable
+private fun contactsBackupItem(actions: SettingsSectionsActions): SettingsItemModel {
+    val options = contactsBackupItems(actions)
+    return SettingsItemModel(
+        key = "contacts_backup",
+        icon = Lucide.SaveAll,
+        title = stringResource(R.string.contacts_backup_title),
+        description = stringResource(R.string.contacts_backup_description),
+        onClick = actions.onContactsBackup,
         searchTerms = options.flatMap { listOf(it.title, it.description) },
     )
 }

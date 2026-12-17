@@ -119,12 +119,15 @@ class PersonalizationSheetsTest {
     }
 
     @Test
-    fun callOptionsTogglesEachSwitchInsideTheSheet() {
+    fun groupSheetTogglesSwitchesAndRunsActionsAfterClosing() {
         val volumeAnswer = AtomicReference<Boolean>()
+        val events = mutableListOf<String>()
         composeRule.setContent {
             MaterialTheme {
-                CallOptionsSheet(
-                    options = listOf(
+                SettingsGroupSheet(
+                    title = "Group",
+                    subtitle = "Grouped settings",
+                    items = listOf(
                         SettingsItemModel(
                             key = "volume_answer",
                             icon = Icons.Default.Settings,
@@ -133,15 +136,24 @@ class PersonalizationSheetsTest {
                             onClick = {},
                             toggle = SettingsToggleModel(false, volumeAnswer::set),
                         ),
+                        SettingsItemModel(
+                            key = "save_contacts",
+                            icon = Icons.Default.Settings,
+                            title = "Save contacts",
+                            description = "Create a JSON backup",
+                            onClick = { events += "save" },
+                        ),
                     ),
-                    onDismiss = {},
+                    onDismiss = { events += "dismiss" },
                 )
             }
         }
 
-        composeRule.onNodeWithTag(callOptionTag("volume_answer")).performClick()
+        composeRule.onNodeWithTag(settingsGroupItemTag("volume_answer")).performClick()
+        composeRule.onNodeWithTag(settingsGroupItemTag("save_contacts")).performClick()
 
         assertEquals(true, volumeAnswer.get())
+        assertEquals(listOf("dismiss", "save"), events)
     }
 
     @Test

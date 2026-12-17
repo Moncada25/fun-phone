@@ -673,3 +673,6 @@ ejemplo, así que no se mantiene una copia aparte.
   del contacto. Opciones de llamada reúne en una sola hoja los interruptores de llamada entrante
   inmersiva, responder y rechazar con volumen, y tonos de marcación; la fila muestra cuántos
   están activos y la búsqueda la encuentra por el nombre de cada interruptor.
+- Las filas que agrupan opciones (Opciones de llamada, Copia de contactos) abren `SettingsGroupSheet`:
+  los interruptores cambian dentro de la hoja y las acciones la cierran antes de ejecutarse, para
+  que el selector de archivos o el menú de compartir no queden detrás.

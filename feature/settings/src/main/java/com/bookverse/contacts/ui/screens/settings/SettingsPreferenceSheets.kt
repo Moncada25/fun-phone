@@ -37,6 +37,7 @@ internal enum class SettingsSheet {
     CALL_ANSWER_STYLE,
     CALL_BACKGROUND,
     CALL_OPTIONS,
+    CONTACTS_BACKUP,
     CALL_SIM,
     SPAM_FILTER,
     SPEED_DIAL,

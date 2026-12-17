@@ -255,32 +255,6 @@ internal fun CallBackgroundSheet(
 }
 
 @Composable
-internal fun CallOptionsSheet(
-    options: List<SettingsItemModel>,
-    onDismiss: () -> Unit,
-) {
-    SettingsSheetScaffold(
-        title = stringResource(R.string.call_options_title),
-        subtitle = stringResource(R.string.call_options_description),
-        onDismiss = onDismiss,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f, fill = false)
-                .verticalScroll(rememberScrollState()),
-        ) {
-            options.forEach { option ->
-                SettingsToggleItem(
-                    item = option,
-                    modifier = Modifier.testTag(callOptionTag(option.key)),
-                )
-            }
-        }
-    }
-}
-
-@Composable
 private fun IncomingCallPreviewButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -372,8 +346,6 @@ internal fun quickReplyRemoveTag(index: Int): String = "quick_reply_remove_$inde
 internal fun callBackgroundOptionTag(key: String): String = "call_background_$key"
 
 internal fun callAnswerStyleOptionTag(style: String): String = "call_answer_style_$style"
-
-internal fun callOptionTag(key: String): String = "call_option_$key"
 
 internal const val CALL_ANSWER_STYLE_PREVIEW_BUTTON_TAG = "call_answer_style_preview_button"
 internal const val CALL_BACKGROUND_PREVIEW_BUTTON_TAG = "call_background_preview_button"
