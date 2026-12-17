@@ -14,7 +14,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -81,11 +83,15 @@ internal fun ModernNavigationDock(
                 ) {
                     val title = stringResource(tab.titleResId)
                     val labelVisible = labelMode.showsLabel(selected)
+                    val iconSize by animateDpAsState(
+                        targetValue = if (labelVisible) DockIconSize else DockIconOnlySize,
+                        label = "dockIconSize",
+                    )
                     Icon(
                         tab.icon,
                         contentDescription = if (labelVisible) null else title,
                         tint = color,
-                        modifier = Modifier.size(22.dp),
+                        modifier = Modifier.size(iconSize),
                     )
                     if (labelVisible) {
                         Text(
@@ -101,3 +107,6 @@ internal fun ModernNavigationDock(
         }
     }
 }
+
+internal val DockIconSize = 22.dp
+internal val DockIconOnlySize = 28.dp

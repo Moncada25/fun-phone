@@ -37,6 +37,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -65,6 +66,7 @@ internal data class SettingsItemModel(
     val onClick: () -> Unit,
     val currentValue: String? = null,
     val toggle: SettingsToggleModel? = null,
+    val searchTerms: List<String> = emptyList(),
 )
 
 @Immutable
@@ -294,6 +296,32 @@ private fun SettingsTitleWithValue(
                 titlePlaceable.place(0, 0)
                 valuePlaceable.place(0, titlePlaceable.height)
             }
+        }
+    }
+}
+
+@Composable
+internal fun SettingsSheetSectionTitle(
+    text: String,
+    modifier: Modifier = Modifier,
+    description: String? = null,
+) {
+    Column(
+        modifier = modifier.padding(horizontal = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(
+            text = text,
+            modifier = Modifier.semantics { heading() },
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        description?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

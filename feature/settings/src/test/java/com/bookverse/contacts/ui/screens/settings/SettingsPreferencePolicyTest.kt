@@ -6,6 +6,7 @@ import com.bookverse.contacts.feature.settings.R
 import com.bookverse.contacts.settings.FONT_SCALE_MAX_PERCENT
 import com.bookverse.contacts.settings.FONT_SCALE_MIN_PERCENT
 import com.bookverse.contacts.settings.TransitionType
+import com.bookverse.contacts.ui.theme.AccentBarStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
@@ -70,5 +71,47 @@ class SettingsPreferencePolicyTest {
         assertEquals("theme", filterSettingsItems(listOf(section), "amoled").single().key)
         assertEquals("theme", filterSettingsItems(listOf(section), "interface").single().key)
         assertEquals("theme", filterSettingsItems(listOf(section), "theme").single().key)
+    }
+
+    @Test
+    fun shouldFindMergedSettingsByTheNamesOfTheOptionsTheyNowContain() {
+        val section = SettingsSectionModel(
+            key = "calls",
+            title = "Calls",
+            description = "Call options",
+            items = listOf(
+                SettingsItemModel(
+                    key = "calls_style",
+                    icon = Icons.Default.Settings,
+                    title = "Calls style",
+                    description = "How you answer calls",
+                    onClick = {},
+                    searchTerms = listOf("Call answer style", "Call background"),
+                ),
+                SettingsItemModel(
+                    key = "spam_filter",
+                    icon = Icons.Default.Settings,
+                    title = "Spam filter",
+                    description = "Block unwanted calls",
+                    onClick = {},
+                ),
+            ),
+        )
+
+        assertEquals("calls_style", filterSettingsItems(listOf(section), "background").single().key)
+        assertEquals("calls_style", filterSettingsItems(listOf(section), "ANSWER STYLE").single().key)
+        assertEquals(emptyList<SettingsItemModel>(), filterSettingsItems(listOf(section), "wallpaper"))
+    }
+
+    @Test
+    fun shouldListEveryThemeStyleOnceWithModernLastSoItsOptionsUnfoldBelowIt() {
+        assertEquals(AccentBarStyle.entries.toSet(), THEME_STYLE_SHEET_ORDER.toSet())
+        assertEquals(AccentBarStyle.entries.size, THEME_STYLE_SHEET_ORDER.size)
+        assertEquals(AccentBarStyle.MODERN, THEME_STYLE_SHEET_ORDER.last())
+    }
+
+    @Test
+    fun shouldListEveryVibrationPatternIncludingOff() {
+        assertEquals(R.string.off, vibrationPatternLabelRes(VIBRATION_PATTERN_OFF))
     }
 }

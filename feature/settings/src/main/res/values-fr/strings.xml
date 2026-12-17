@@ -159,7 +159,6 @@
     <string name="about_developer_title">Développeur</string>
     <string name="easter_egg_toast">Merci d\'utiliser Fun Phone ! 🎉</string>
     <string name="call_answer_style_title">Style de réponse</string>
-    <string name="call_answer_style_description">Choisissez comment répondre ou refuser les appels</string>
     <string name="call_answer_style_swipe">Curseur</string>
     <string name="call_answer_style_vertical">Glisser vers le haut</string>
     <string name="call_answer_style_ring">Cercle</string>
@@ -184,10 +183,6 @@
     <string name="theme_description">Basculez entre clair, sombre ou suivez le système automatiquement.</string>
     <string name="accent_color_description">Choisissez une couleur distinctive utilisée avec modération pour les actions principales et les états actifs.</string>
     <string name="font_type_description">Changez la police utilisée dans l\'interface.</string>
-    <string name="transition_speed_description">Contrôlez la vitesse ou la fluidité des animations de navigation.</string>
-    <string name="transition_type_description">Choisissez l\'animation jouée entre les écrans.</string>
-    <string name="vibration_duration_description">Définissez la durée de la vibration lors de la numérotation.</string>
-    <string name="vibration_pattern_description">Choisissez la séquence de vibration ressentie sur le composeur.</string>
     <string name="font_scale">Taille de la police</string>
     <string name="font_scale_description">Ajustez la taille du texte dans toute l\'app.</string>
     <string name="font_scale_value">%d %%</string>
@@ -209,8 +204,14 @@
     <string name="glass_effects_auto">Automatique</string>
     <string name="glass_effects_on">Activés</string>
     <string name="glass_effects_off">Désactivés</string>
+    <string name="calls_style_title">Style des appels</string>
+    <string name="calls_style_description">Votre façon de répondre et le fond des écrans d\'appel</string>
+    <string name="animations_settings_title">Animations</string>
+    <string name="animations_settings_description">Vitesse et style des transitions entre les écrans</string>
+    <string name="vibration_settings_title">Vibration</string>
+    <string name="vibration_settings_description">Motif et durée de la vibration sur le composeur</string>
     <string name="navigation_labels">Libellés de navigation</string>
-    <string name="navigation_labels_description">Texte sous les icônes de la barre inférieure.</string>
+    <string name="navigation_labels_description">Texte sous les icônes de la navigation flottante.</string>
     <string name="navigation_labels_always">Toujours</string>
     <string name="navigation_labels_selected">Onglet actif uniquement</string>
     <string name="navigation_labels_never">Icônes uniquement</string>
@@ -520,8 +521,6 @@
     <string name="quick_replies_remove">Supprimer la réponse</string>
     <string name="quick_replies_reset">Rétablir</string>
     <string name="call_background_title">Fond d\'appel</string>
-    <string name="call_background_description">Fond des appels entrants et en cours</string>
-    <string name="call_background_sheet_subtitle">Utilisé pour tous les appels. Les contacts ayant leur propre fond le conservent.</string>
     <string name="call_background_none">Celui du thème</string>
     <string name="call_background_none_description">Fond uni qui suit votre thème.</string>
     <string name="call_background_aurora">Aurore</string>

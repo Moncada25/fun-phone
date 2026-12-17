@@ -22,22 +22,27 @@ import com.bookverse.contacts.ui.theme.ThemeMode
 import com.bookverse.contacts.ui.theme.ThemeSchedule
 import com.bookverse.contacts.core.ui.R as CoreUiR
 
-internal enum class SettingsPreferenceSheet {
-    ANIMATION_SPEED,
-    LANGUAGE,
-    FONT,
-    ACCENT_STYLE,
+internal enum class SettingsSheet {
+    THEME,
+    THEME_STYLE,
     COLOR,
-    VIBRATION_DURATION,
-    VIBRATION_PATTERN,
+    LAUNCHER_ICON,
+    FONT,
     FONT_SCALE,
     LIST_DENSITY,
-    GLASS_EFFECTS,
-    NAVIGATION_LABELS,
+    ANIMATIONS,
+    VIBRATION,
+    DEFAULT_ACCOUNT,
+    BLOCKED_NUMBERS,
+    CALLS_STYLE,
+    CALL_SIM,
+    SPAM_FILTER,
+    SPEED_DIAL,
+    QUICK_REPLIES,
+    HOME_SHORTCUTS,
+    APP_LOCK_TIMEOUT,
     STARTUP_SCREEN,
-    CALL_ANSWER_STYLE,
-    THEME,
-    TRANSITION,
+    LANGUAGE,
 }
 
 internal data class SettingsPreferenceSheetState(
@@ -55,7 +60,6 @@ internal data class SettingsPreferenceSheetState(
     val accentBarStyle: AccentBarStyle,
     val appLanguage: AppLanguage,
     val startupScreen: String,
-    val callAnswerStyle: String,
     val fontScale: Float,
     val listDensity: ListDensity,
     val glassEffects: GlassEffects,
@@ -71,7 +75,7 @@ internal data class SettingsPreferenceSheetState(
 
 @Composable
 internal fun SettingsPreferenceSheets(
-    activeSheet: SettingsPreferenceSheet?,
+    activeSheet: SettingsSheet?,
     state: SettingsPreferenceSheetState,
     onDismiss: () -> Unit,
     onAnimationSpeedSelected: (AnimationSpeed) -> Unit,
@@ -86,20 +90,22 @@ internal fun SettingsPreferenceSheets(
     onGlassEffectsSelected: (GlassEffects) -> Unit,
     onNavigationLabelModeSelected: (NavigationLabelMode) -> Unit,
     onStartupScreenSelected: (String) -> Unit,
-    onCallAnswerStyleSelected: (String) -> Unit,
     onThemeModeSelected: (ThemeMode) -> Unit,
     onDarkModeStyleSelected: (DarkModeStyle) -> Unit,
     onThemeScheduleSelected: (ThemeSchedule) -> Unit,
     onTransitionSelected: (TransitionType) -> Unit,
 ) {
     when (activeSheet) {
-        SettingsPreferenceSheet.ANIMATION_SPEED -> SettingsAnimationSpeedSheet(
+        SettingsSheet.ANIMATIONS -> SettingsAnimationsSheet(
             speed = state.animationSpeed,
+            transition = state.transitionType,
+            transitionOptions = state.transitionOptions,
             onSpeedSelected = onAnimationSpeedSelected,
+            onTransitionSelected = onTransitionSelected,
             onDismiss = onDismiss,
         )
 
-        SettingsPreferenceSheet.LANGUAGE -> SettingsSelectionSheet(
+        SettingsSheet.LANGUAGE -> SettingsSelectionSheet(
             title = stringResource(R.string.app_language_title),
             options = state.languageOptions,
             selectedOption = state.appLanguage,
@@ -109,24 +115,23 @@ internal fun SettingsPreferenceSheets(
             optionLabel = { language -> stringResource(language.labelRes) },
         )
 
-        SettingsPreferenceSheet.FONT -> SettingsFontCatalogSheet(
+        SettingsSheet.FONT -> SettingsFontCatalogSheet(
             selectedFontKey = state.fontType,
             onFontSelected = onFontSelected,
             onDismiss = onDismiss,
         )
 
-        SettingsPreferenceSheet.ACCENT_STYLE -> SettingsSelectionSheet(
-            title = stringResource(R.string.accent_usage_title),
-            options = AccentBarStyle.entries,
-            selectedOption = state.accentBarStyle,
-            onSelected = onAccentStyleSelected,
+        SettingsSheet.THEME_STYLE -> SettingsThemeStyleSheet(
+            selectedStyle = state.accentBarStyle,
+            glassEffects = state.glassEffects,
+            navigationLabelMode = state.navigationLabelMode,
+            onStyleSelected = onAccentStyleSelected,
+            onGlassEffectsSelected = onGlassEffectsSelected,
+            onNavigationLabelModeSelected = onNavigationLabelModeSelected,
             onDismiss = onDismiss,
-            optionKey = AccentBarStyle::name,
-            optionLabel = { style -> stringResource(accentStyleLabelRes(style)) },
-            optionSupportingText = { style -> stringResource(accentStyleDescriptionRes(style)) },
         )
 
-        SettingsPreferenceSheet.COLOR -> SettingsColorSheet(
+        SettingsSheet.COLOR -> SettingsColorSheet(
             selectedKey = state.accentKey,
             currentSeed = state.accentSeed,
             availableColors = state.availableColors,
@@ -135,59 +140,29 @@ internal fun SettingsPreferenceSheets(
             onDismiss = onDismiss,
         )
 
-        SettingsPreferenceSheet.VIBRATION_DURATION -> SettingsSelectionSheet(
-            title = stringResource(R.string.vibration_duration),
-            options = state.vibrationDurations,
-            selectedOption = state.vibrationDuration,
-            onSelected = onVibrationDurationSelected,
+        SettingsSheet.VIBRATION -> SettingsVibrationSheet(
+            duration = state.vibrationDuration,
+            pattern = state.vibrationPattern,
+            durations = state.vibrationDurations,
+            patterns = state.vibrationPatterns,
+            onDurationSelected = onVibrationDurationSelected,
+            onPatternSelected = onVibrationPatternSelected,
             onDismiss = onDismiss,
-            optionKey = { duration -> duration },
-            optionLabel = { duration -> stringResource(R.string.vibration_duration_value, duration) },
         )
 
-        SettingsPreferenceSheet.VIBRATION_PATTERN -> SettingsSelectionSheet(
-            title = stringResource(R.string.vibration_pattern),
-            options = state.vibrationPatterns,
-            selectedOption = state.vibrationPattern,
-            onSelected = onVibrationPatternSelected,
-            onDismiss = onDismiss,
-            optionKey = { pattern -> pattern },
-            optionLabel = { pattern -> stringResource(vibrationPatternLabelRes(pattern)) },
-        )
-
-        SettingsPreferenceSheet.FONT_SCALE -> SettingsFontScaleSheet(
+        SettingsSheet.FONT_SCALE -> SettingsFontScaleSheet(
             fontScale = state.fontScale,
             onFontScaleSelected = onFontScaleSelected,
             onDismiss = onDismiss,
         )
 
-        SettingsPreferenceSheet.LIST_DENSITY -> SettingsListDensitySheet(
+        SettingsSheet.LIST_DENSITY -> SettingsListDensitySheet(
             density = state.listDensity,
             onDensitySelected = onListDensitySelected,
             onDismiss = onDismiss,
         )
 
-        SettingsPreferenceSheet.GLASS_EFFECTS -> SettingsSelectionSheet(
-            title = stringResource(R.string.glass_effects),
-            options = GlassEffects.entries,
-            selectedOption = state.glassEffects,
-            onSelected = onGlassEffectsSelected,
-            onDismiss = onDismiss,
-            optionKey = GlassEffects::name,
-            optionLabel = { effects -> stringResource(glassEffectsLabelRes(effects)) },
-        )
-
-        SettingsPreferenceSheet.NAVIGATION_LABELS -> SettingsSelectionSheet(
-            title = stringResource(R.string.navigation_labels),
-            options = NavigationLabelMode.entries,
-            selectedOption = state.navigationLabelMode,
-            onSelected = onNavigationLabelModeSelected,
-            onDismiss = onDismiss,
-            optionKey = NavigationLabelMode::name,
-            optionLabel = { mode -> stringResource(navigationLabelModeLabelRes(mode)) },
-        )
-
-        SettingsPreferenceSheet.STARTUP_SCREEN -> SettingsSelectionSheet(
+        SettingsSheet.STARTUP_SCREEN -> SettingsSelectionSheet(
             title = stringResource(R.string.startup_screen_title),
             options = STARTUP_SCREEN_OPTIONS,
             selectedOption = state.startupScreen,
@@ -197,14 +172,7 @@ internal fun SettingsPreferenceSheets(
             optionLabel = { screen -> stringResource(startupScreenLabelRes(screen)) },
         )
 
-        SettingsPreferenceSheet.CALL_ANSWER_STYLE -> CallAnswerStyleSheet(
-            options = CALL_ANSWER_STYLE_OPTIONS,
-            selectedStyle = state.callAnswerStyle,
-            onSelected = onCallAnswerStyleSelected,
-            onDismiss = onDismiss,
-        )
-
-        SettingsPreferenceSheet.THEME -> SettingsThemeSheet(
+        SettingsSheet.THEME -> SettingsThemeSheet(
             selectedMode = state.themeMode,
             selectedDarkStyle = state.darkModeStyle,
             themeModes = state.themeModes,
@@ -216,17 +184,7 @@ internal fun SettingsPreferenceSheets(
             onDismiss = onDismiss,
         )
 
-        SettingsPreferenceSheet.TRANSITION -> SettingsSelectionSheet(
-            title = stringResource(R.string.transition_type),
-            options = state.transitionOptions,
-            selectedOption = state.transitionType,
-            onSelected = onTransitionSelected,
-            onDismiss = onDismiss,
-            optionKey = TransitionType::name,
-            optionLabel = { transition -> stringResource(transitionTypeLabelRes(transition)) },
-        )
-
-        null -> Unit
+        else -> Unit
     }
 }
 

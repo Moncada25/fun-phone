@@ -20,13 +20,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,8 +48,10 @@ import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.TextField
 import com.bookverse.contacts.ui.screens.calls.CallBackdrop
+import com.bookverse.contacts.ui.screens.calls.IncomingCallPreviewDialog
 import com.bookverse.contacts.ui.screens.calls.callBackgroundBrush
 import com.bookverse.contacts.ui.screens.calls.callPalette
+import com.bookverse.contacts.ui.screens.calls.rememberCallBackground
 import com.bookverse.contacts.core.ui.R as CoreUiR
 
 @Composable
@@ -133,16 +140,20 @@ internal fun QuickRepliesSheet(
 }
 
 @Composable
-internal fun CallBackgroundSheet(
-    choice: CallBackgroundChoice,
+internal fun CallsStyleSheet(
+    answerStyles: List<String>,
+    selectedAnswerStyle: String,
+    background: CallBackgroundChoice,
     customImage: Uri?,
-    onChoiceSelected: (CallBackgroundChoice) -> Unit,
+    onAnswerStyleSelected: (String) -> Unit,
+    onBackgroundSelected: (CallBackgroundChoice) -> Unit,
     onPickImage: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    var showPreview by rememberSaveable { mutableStateOf(false) }
     SettingsSheetScaffold(
-        title = stringResource(R.string.call_background_title),
-        subtitle = stringResource(R.string.call_background_sheet_subtitle),
+        title = stringResource(R.string.calls_style_title),
+        subtitle = stringResource(R.string.calls_style_description),
         onDismiss = onDismiss,
     ) {
         Column(
@@ -152,19 +163,32 @@ internal fun CallBackgroundSheet(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            CallBackgroundPreview(choice = choice, customImage = customImage)
+            SettingsSheetSectionTitle(stringResource(R.string.call_answer_style_title))
+            answerStyles.forEach { style ->
+                SettingsChoiceRow(
+                    label = stringResource(callAnswerStyleLabelRes(style)),
+                    selected = style == selectedAnswerStyle,
+                    onClick = { onAnswerStyleSelected(style) },
+                    modifier = Modifier.testTag(callAnswerStyleOptionTag(style)),
+                )
+            }
+            SettingsSheetSectionTitle(
+                text = stringResource(R.string.call_background_title),
+                modifier = Modifier.padding(top = 8.dp),
+            )
+            CallBackgroundPreview(choice = background, customImage = customImage)
             SettingsChoiceRow(
                 label = stringResource(R.string.call_background_none),
                 supportingText = stringResource(R.string.call_background_none_description),
-                selected = choice == CallBackgroundChoice.None,
-                onClick = { onChoiceSelected(CallBackgroundChoice.None) },
+                selected = background == CallBackgroundChoice.None,
+                onClick = { onBackgroundSelected(CallBackgroundChoice.None) },
                 modifier = Modifier.testTag(callBackgroundOptionTag("none")),
             )
             CallBackgroundPreset.entries.forEach { preset ->
                 SettingsChoiceRow(
                     label = stringResource(callBackgroundPresetLabelRes(preset)),
-                    selected = choice == CallBackgroundChoice.Preset(preset),
-                    onClick = { onChoiceSelected(CallBackgroundChoice.Preset(preset)) },
+                    selected = background == CallBackgroundChoice.Preset(preset),
+                    onClick = { onBackgroundSelected(CallBackgroundChoice.Preset(preset)) },
                     modifier = Modifier.testTag(callBackgroundOptionTag(preset.name)),
                     leadingContent = {
                         Box(
@@ -180,7 +204,7 @@ internal fun CallBackgroundSheet(
             SettingsChoiceRow(
                 label = stringResource(R.string.call_background_image),
                 supportingText = stringResource(R.string.call_background_image_description),
-                selected = choice == CallBackgroundChoice.CustomImage,
+                selected = background == CallBackgroundChoice.CustomImage,
                 onClick = onPickImage,
                 modifier = Modifier.testTag(callBackgroundOptionTag("image")),
                 leadingContent = {
@@ -188,6 +212,30 @@ internal fun CallBackgroundSheet(
                 },
             )
         }
+        AppButton(
+            text = stringResource(CoreUiR.string.incoming_call_preview_title),
+            onClick = { showPreview = true },
+            variant = AppButtonVariant.Secondary,
+            icon = Icons.Default.Visibility,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp)
+                .testTag(CALLS_STYLE_PREVIEW_BUTTON_TAG),
+        )
+    }
+
+    if (showPreview) {
+        val callBackground = rememberCallBackground(contactImage = null)
+        IncomingCallPreviewDialog(
+            displayName = stringResource(CoreUiR.string.app_name),
+            phoneLabel = stringResource(CoreUiR.string.phone_type_mobile) + " · " + CALLS_STYLE_PREVIEW_NUMBER,
+            photoUri = null,
+            backgroundUri = callBackground.image,
+            backgroundPreset = callBackground.preset,
+            callAnswerStyle = selectedAnswerStyle,
+            canReplyWithMessage = true,
+            onDismiss = { showPreview = false },
+        )
     }
 }
 
@@ -247,6 +295,11 @@ internal fun quickReplyFieldTag(index: Int): String = "quick_reply_field_$index"
 internal fun quickReplyRemoveTag(index: Int): String = "quick_reply_remove_$index"
 
 internal fun callBackgroundOptionTag(key: String): String = "call_background_$key"
+
+internal fun callAnswerStyleOptionTag(style: String): String = "call_answer_style_$style"
+
+internal const val CALLS_STYLE_PREVIEW_BUTTON_TAG = "calls_style_preview_button"
+private const val CALLS_STYLE_PREVIEW_NUMBER = "+1 555 0100"
 
 internal const val QUICK_REPLIES_ADD_TAG = "quick_replies_add"
 internal const val QUICK_REPLIES_RESET_TAG = "quick_replies_reset"

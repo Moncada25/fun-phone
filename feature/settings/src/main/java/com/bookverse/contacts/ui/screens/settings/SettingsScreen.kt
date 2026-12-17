@@ -49,6 +49,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -181,8 +182,8 @@ fun SettingsScreen(
     val speedDialContacts by appSettingsViewModel.speedDialContacts.collectAsStateWithLifecycle()
     val shortcutContainerColor = MaterialTheme.colorScheme.background
     val shortcutIconColor = MaterialTheme.colorScheme.onBackground
-    var activePreferenceSheet by remember { mutableStateOf<SettingsPreferenceSheet?>(null) }
-    var showSpeedDialDialog by remember { mutableStateOf(false) }
+    var activeSheet by rememberSaveable { mutableStateOf<SettingsSheet?>(null) }
+    val dismissSheet = { activeSheet = null }
     val coroutineScope = rememberCoroutineScope()
     val contacts by contactsViewModel.contacts.collectAsStateWithLifecycle()
     val accounts by contactsViewModel.accounts.collectAsStateWithLifecycle()
@@ -201,7 +202,6 @@ fun SettingsScreen(
         ),
     )
     val launcherIconState by launcherIconViewModel.uiState.collectAsStateWithLifecycle()
-    var showLauncherIconSheet by remember { mutableStateOf(false) }
     LaunchedEffect(launcherIconViewModel) {
         launcherIconViewModel.events.collect { event ->
             when (event) {
@@ -216,10 +216,6 @@ fun SettingsScreen(
             }
         }
     }
-    var showCallSimSheet by remember { mutableStateOf(false) }
-    var showSpamFilterSheet by remember { mutableStateOf(false) }
-    var showQuickRepliesSheet by remember { mutableStateOf(false) }
-    var showCallBackgroundSheet by remember { mutableStateOf(false) }
     val callBackgroundImageError = stringResource(R.string.call_background_image_error)
     val callBackgroundPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.PickVisualMedia(),
@@ -237,9 +233,6 @@ fun SettingsScreen(
         callSettingsViewModel.refreshDeviceState()
     }
     val defaultAccount by appSettingsViewModel.defaultContactAccount.collectAsStateWithLifecycle()
-    var showDefaultAccountDialog by remember { mutableStateOf(false) }
-    var showBlockedNumbersDialog by remember { mutableStateOf(false) }
-    var showShortcutSheet by remember { mutableStateOf(false) }
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
     val shortcutOptions = listOf(
@@ -451,7 +444,7 @@ fun SettingsScreen(
             type = if (success) SnackbarType.Success else SnackbarType.Error
         )
         if (success) {
-            showShortcutSheet = false
+            dismissSheet()
         }
     }
 
@@ -534,7 +527,6 @@ fun SettingsScreen(
         dynamicColor,
     )
     var showAccentColorPicker by remember { mutableStateOf(false) }
-    var showAppLockTimeoutSheet by remember { mutableStateOf(false) }
     val defaultAccountValue = if (defaultAccount.type == ContactAccount.LOCAL_ACCOUNT.type) {
         stringResource(CoreUiR.string.device)
     } else {
@@ -571,26 +563,34 @@ fun SettingsScreen(
             fontValue = settingsFontDisplayName(fontType),
             fontScaleValue = stringResource(R.string.font_scale_value, fontScalePercent(fontScale)),
             listDensityValue = listDensityLabel(listDensity),
-            glassEffectsValue = stringResource(glassEffectsLabelRes(glassEffects)),
-            navigationLabelsValue = stringResource(navigationLabelModeLabelRes(navigationLabelMode)),
-            animationSpeedValue = animationSpeedLabel(animationSpeed),
-            transitionValue = stringResource(transitionTypeLabelRes(transitionType)),
-            vibrationDurationValue = stringResource(
-                R.string.vibration_duration_value,
-                vibrationDuration,
+            animationsValue = stringResource(
+                R.string.settings_value_pair,
+                animationSpeedLabel(animationSpeed),
+                stringResource(transitionTypeLabelRes(transitionType)),
             ),
-            vibrationPatternValue = stringResource(vibrationPatternLabelRes(vibrationPattern)),
+            vibrationValue = if (vibrationPattern == VIBRATION_PATTERN_OFF) {
+                stringResource(vibrationPatternLabelRes(vibrationPattern))
+            } else {
+                stringResource(
+                    R.string.settings_value_pair,
+                    stringResource(vibrationPatternLabelRes(vibrationPattern)),
+                    stringResource(R.string.vibration_duration_value, vibrationDuration),
+                )
+            },
             defaultAccountValue = defaultAccountValue,
             blockedNumbersValue = blockedNumbersValue,
             callSimVisible = callSettings.hasMultipleSims,
             callSimValue = callSimValue,
             spamFilterValue = spamFilterValue,
-            callAnswerStyleValue = stringResource(callAnswerStyleLabelRes(callAnswerStyle)),
+            callsStyleValue = stringResource(
+                R.string.settings_value_pair,
+                stringResource(callAnswerStyleLabelRes(callAnswerStyle)),
+                callBackgroundLabel(callSettings.callBackground),
+            ),
             speedDialValue = speedDialValue,
             quickRepliesValue = stringResource(
                 if (callSettings.quickReplies == null) R.string.quick_replies_default else R.string.quick_replies_custom,
             ),
-            callBackgroundValue = callBackgroundLabel(callSettings.callBackground),
             startupScreenValue = stringResource(startupScreenLabelRes(startupScreen)),
             languageValue = stringResource(appLanguage.labelRes),
             toolsMenuVisible = !toolsOrder.toolsMenuHidden,
@@ -605,42 +605,29 @@ fun SettingsScreen(
             appLockTimeoutValue = stringResource(appLockTimeoutLabelRes(appLockToggle.timeout)),
         ),
         actions = SettingsSectionsActions(
-            onTheme = { activePreferenceSheet = SettingsPreferenceSheet.THEME },
-            onAccentStyle = { activePreferenceSheet = SettingsPreferenceSheet.ACCENT_STYLE },
-            onAccentColor = { activePreferenceSheet = SettingsPreferenceSheet.COLOR },
-            onLauncherIcon = { showLauncherIconSheet = true },
-            onFont = { activePreferenceSheet = SettingsPreferenceSheet.FONT },
-            onFontScale = { activePreferenceSheet = SettingsPreferenceSheet.FONT_SCALE },
-            onListDensity = { activePreferenceSheet = SettingsPreferenceSheet.LIST_DENSITY },
-            onGlassEffects = { activePreferenceSheet = SettingsPreferenceSheet.GLASS_EFFECTS },
-            onNavigationLabels = { activePreferenceSheet = SettingsPreferenceSheet.NAVIGATION_LABELS },
-            onAnimationSpeed = {
-                activePreferenceSheet = SettingsPreferenceSheet.ANIMATION_SPEED
-            },
-            onTransition = { activePreferenceSheet = SettingsPreferenceSheet.TRANSITION },
-            onVibrationDuration = {
-                activePreferenceSheet = SettingsPreferenceSheet.VIBRATION_DURATION
-            },
-            onVibrationPattern = {
-                activePreferenceSheet = SettingsPreferenceSheet.VIBRATION_PATTERN
-            },
+            onTheme = { activeSheet = SettingsSheet.THEME },
+            onAccentStyle = { activeSheet = SettingsSheet.THEME_STYLE },
+            onAccentColor = { activeSheet = SettingsSheet.COLOR },
+            onLauncherIcon = { activeSheet = SettingsSheet.LAUNCHER_ICON },
+            onFont = { activeSheet = SettingsSheet.FONT },
+            onFontScale = { activeSheet = SettingsSheet.FONT_SCALE },
+            onListDensity = { activeSheet = SettingsSheet.LIST_DENSITY },
+            onAnimations = { activeSheet = SettingsSheet.ANIMATIONS },
+            onVibration = { activeSheet = SettingsSheet.VIBRATION },
             onToolsMenuVisibleChanged = { visible ->
                 appSettingsViewModel.setToolsMenuHidden(context, !visible)
             },
             onCustomizeTools = onNavigateToToolsReorder,
             onProfile = onNavigateToProfile,
-            onDefaultAccount = { showDefaultAccountDialog = true },
+            onDefaultAccount = { activeSheet = SettingsSheet.DEFAULT_ACCOUNT },
             onTagManager = onNavigateToTagManager,
             onDuplicateContacts = onNavigateToDuplicateContacts,
-            onBlockedNumbers = { showBlockedNumbersDialog = true },
-            onCallAnswerStyle = {
-                activePreferenceSheet = SettingsPreferenceSheet.CALL_ANSWER_STYLE
-            },
-            onCallSim = { showCallSimSheet = true },
-            onSpamFilter = { showSpamFilterSheet = true },
-            onSpeedDial = { showSpeedDialDialog = true },
-            onQuickReplies = { showQuickRepliesSheet = true },
-            onCallBackground = { showCallBackgroundSheet = true },
+            onBlockedNumbers = { activeSheet = SettingsSheet.BLOCKED_NUMBERS },
+            onCallsStyle = { activeSheet = SettingsSheet.CALLS_STYLE },
+            onCallSim = { activeSheet = SettingsSheet.CALL_SIM },
+            onSpamFilter = { activeSheet = SettingsSheet.SPAM_FILTER },
+            onSpeedDial = { activeSheet = SettingsSheet.SPEED_DIAL },
+            onQuickReplies = { activeSheet = SettingsSheet.QUICK_REPLIES },
             onPhoneStatus = onNavigateToPhoneStatus,
             onImmersiveIncomingCallsChanged = { enabled ->
                 appSettingsViewModel.setImmersiveIncomingCalls(context, enabled)
@@ -657,7 +644,7 @@ fun SettingsScreen(
                     if (enabled) "enabled" else "disabled",
                 )
             },
-            onHomeShortcuts = { showShortcutSheet = true },
+            onHomeShortcuts = { activeSheet = SettingsSheet.HOME_SHORTCUTS },
             onFavoritesWidget = { requestWidget(FavoritesWidgetProvider::class.java) },
             onNotesWidget = { requestWidget(NotesWidgetReceiver::class.java) },
             onRecentCallsWidget = { requestWidget(RecentCallsWidgetReceiver::class.java) },
@@ -679,7 +666,7 @@ fun SettingsScreen(
                 appSettingsViewModel.setPasswordManagerEnabled(context, enabled)
             },
             onAppLockChanged = appLockToggle.onChange,
-            onAppLockTimeout = { showAppLockTimeoutSheet = true },
+            onAppLockTimeout = { activeSheet = SettingsSheet.APP_LOCK_TIMEOUT },
             onSensitiveSectionsLockChanged = { enabled ->
                 if (enabled) {
                     if (passwordAuthMethod == null) {
@@ -718,10 +705,8 @@ fun SettingsScreen(
             onRestoreSettings = {
                 restoreSettingsLauncher.launch(arrayOf("application/json"))
             },
-            onStartupScreen = {
-                activePreferenceSheet = SettingsPreferenceSheet.STARTUP_SCREEN
-            },
-            onLanguage = { activePreferenceSheet = SettingsPreferenceSheet.LANGUAGE },
+            onStartupScreen = { activeSheet = SettingsSheet.STARTUP_SCREEN },
+            onLanguage = { activeSheet = SettingsSheet.LANGUAGE },
             onAbout = onNavigateToAbout,
             onProtectionBackup = { showProtectionBackup = true },
         ),
@@ -729,8 +714,8 @@ fun SettingsScreen(
     val filteredSettings = filterSettingsItems(settingsSections, search)
 
     BackHandler {
-        if (showShortcutSheet) {
-            showShortcutSheet = false
+        if (activeSheet == SettingsSheet.HOME_SHORTCUTS) {
+            dismissSheet()
         } else {
             onBackClick()
         }
@@ -888,11 +873,11 @@ fun SettingsScreen(
         onConsumed = contactsViewModel.vCard::clearResult,
         onMessage = { message, type -> snackbar.show(message, type) },
     )
-    if (showAppLockTimeoutSheet) {
+    if (activeSheet == SettingsSheet.APP_LOCK_TIMEOUT) {
         AppLockTimeoutSheet(
             selected = appLockToggle.timeout,
             onSelected = appLockToggle.onTimeoutChange,
-            onDismiss = { showAppLockTimeoutSheet = false },
+            onDismiss = dismissSheet,
         )
     }
     if (showAccentColorPicker) {
@@ -911,7 +896,7 @@ fun SettingsScreen(
     }
 
     SettingsPreferenceSheets(
-        activeSheet = activePreferenceSheet,
+        activeSheet = activeSheet,
         state = SettingsPreferenceSheetState(
             fontType = fontType,
             animationSpeed = animationSpeed,
@@ -927,7 +912,6 @@ fun SettingsScreen(
             accentBarStyle = accentBarStyle,
             appLanguage = appLanguage,
             startupScreen = startupScreen,
-            callAnswerStyle = callAnswerStyle,
             fontScale = fontScale,
             listDensity = listDensity,
             glassEffects = glassEffects,
@@ -940,7 +924,7 @@ fun SettingsScreen(
             themeModes = appSettingsViewModel.themeModes,
             darkModeStyles = appSettingsViewModel.darkModeStyles,
         ),
-        onDismiss = { activePreferenceSheet = null },
+        onDismiss = dismissSheet,
         onAnimationSpeedSelected = { speed -> appSettingsViewModel.setAnimationSpeed(context, speed) },
         onLanguageSelected = { language -> appSettingsViewModel.setAppLanguage(context, language) },
         onFontSelected = { chosen ->
@@ -975,9 +959,6 @@ fun SettingsScreen(
         onGlassEffectsSelected = { effects -> appSettingsViewModel.setGlassEffects(context, effects) },
         onNavigationLabelModeSelected = { mode -> appSettingsViewModel.setNavigationLabelMode(context, mode) },
         onStartupScreenSelected = { screen -> appSettingsViewModel.setStartupScreen(context, screen) },
-        onCallAnswerStyleSelected = { style ->
-            appSettingsViewModel.setCallAnswerStyle(context, style)
-        },
         onThemeModeSelected = { mode ->
             appSettingsViewModel.setThemeMode(context, mode)
         },
@@ -989,24 +970,24 @@ fun SettingsScreen(
             appSettingsViewModel.setTransitionType(context, transition)
         },
     )
-    if (showBlockedNumbersDialog) {
+    if (activeSheet == SettingsSheet.BLOCKED_NUMBERS) {
         BlockedNumbersSheet(
             blockedNumbers = blockedNumbers,
-            onDismiss = { showBlockedNumbersDialog = false },
+            onDismiss = dismissSheet,
             onUnblockContact = contactsViewModel::unblockContact,
             onUnblockNumber = contactsViewModel::unblockNumber,
             onBlockNumber = contactsViewModel::blockNumber,
         )
     }
-    if (showLauncherIconSheet) {
+    if (activeSheet == SettingsSheet.LAUNCHER_ICON) {
         LauncherIconSheet(
             state = launcherIconState,
             onLoadPreviews = launcherIconViewModel::loadPreviews,
             onSelected = launcherIconViewModel::select,
-            onDismiss = { showLauncherIconSheet = false },
+            onDismiss = dismissSheet,
         )
     }
-    if (showQuickRepliesSheet) {
+    if (activeSheet == SettingsSheet.QUICK_REPLIES) {
         val defaultQuickReplies = listOf(
             stringResource(CoreUiR.string.reject_message_quick_busy),
             stringResource(CoreUiR.string.reject_message_quick_call_back),
@@ -1019,31 +1000,34 @@ fun SettingsScreen(
                 callSettingsViewModel.setQuickReplies(replies.takeIf { it != defaultQuickReplies })
             },
             onReset = { callSettingsViewModel.setQuickReplies(null) },
-            onDismiss = { showQuickRepliesSheet = false },
+            onDismiss = dismissSheet,
         )
     }
-    if (showCallBackgroundSheet) {
-        CallBackgroundSheet(
-            choice = callSettings.callBackground,
+    if (activeSheet == SettingsSheet.CALLS_STYLE) {
+        CallsStyleSheet(
+            answerStyles = CALL_ANSWER_STYLE_OPTIONS,
+            selectedAnswerStyle = callAnswerStyle,
+            background = callSettings.callBackground,
             customImage = callSettings.callBackgroundImage,
-            onChoiceSelected = callSettingsViewModel::setCallBackground,
+            onAnswerStyleSelected = { style -> appSettingsViewModel.setCallAnswerStyle(context, style) },
+            onBackgroundSelected = callSettingsViewModel::setCallBackground,
             onPickImage = {
                 callBackgroundPicker.launch(
                     PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
                 )
             },
-            onDismiss = { showCallBackgroundSheet = false },
+            onDismiss = dismissSheet,
         )
     }
-    if (showCallSimSheet) {
+    if (activeSheet == SettingsSheet.CALL_SIM) {
         CallSimPreferenceSheet(
             accounts = callSettings.simAccounts,
             selected = callSettings.effectiveSimPreference,
             onSelected = callSettingsViewModel::setSimPreference,
-            onDismiss = { showCallSimSheet = false },
+            onDismiss = dismissSheet,
         )
     }
-    if (showSpamFilterSheet) {
+    if (activeSheet == SettingsSheet.SPAM_FILTER) {
         CallScreeningSheet(
             settings = callSettings.screeningSettings,
             roleActive = callSettings.screeningRoleActive,
@@ -1051,15 +1035,15 @@ fun SettingsScreen(
             hasProfileNumber = callSettings.hasProfileNumber,
             onOptionChanged = callSettingsViewModel::setScreeningOption,
             onRequestRole = requestCallScreeningRole,
-            onDismiss = { showSpamFilterSheet = false },
+            onDismiss = dismissSheet,
         )
     }
-    if (showShortcutSheet) {
+    if (activeSheet == SettingsSheet.HOME_SHORTCUTS) {
         val sheetScrollState = rememberScrollState()
         SettingsSheetScaffold(
             title = stringResource(R.string.home_shortcuts_sheet_title),
             subtitle = stringResource(R.string.home_shortcuts_sheet_subtitle),
-            onDismiss = { showShortcutSheet = false },
+            onDismiss = dismissSheet,
         ) {
             Column(
                 modifier = Modifier
@@ -1091,7 +1075,7 @@ fun SettingsScreen(
     PasswordAuthDialogs(
         state = passwordAuthState,
     )
-    if (showDefaultAccountDialog) {
+    if (activeSheet == SettingsSheet.DEFAULT_ACCOUNT) {
         val preselected = accounts.firstOrNull {
             it.name == defaultAccount.name && it.type == defaultAccount.type
         } ?: ContactAccount.LOCAL_ACCOUNT
@@ -1100,7 +1084,7 @@ fun SettingsScreen(
             title = stringResource(R.string.default_account_title),
             options = accounts,
             selectedOption = preselected,
-            onDismiss = { showDefaultAccountDialog = false },
+            onDismiss = dismissSheet,
             onSelected = { acc ->
                 appSettingsViewModel.setDefaultContactAccount(context, acc)
             },
@@ -1115,9 +1099,9 @@ fun SettingsScreen(
         )
     }
 
-    if (showSpeedDialDialog) {
+    if (activeSheet == SettingsSheet.SPEED_DIAL) {
         SpeedDialConfigSheet(
-            onDismiss = { showSpeedDialDialog = false },
+            onDismiss = dismissSheet,
             contacts = contacts,
             speedDialContacts = speedDialContacts,
             onAssignmentChanged = { number, contactId ->

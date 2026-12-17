@@ -7,7 +7,6 @@ import androidx.compose.material.icons.automirrored.filled.VolumeDown
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AppBlocking
 import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.BlurOn
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.DarkMode
@@ -22,11 +21,9 @@ import androidx.compose.material.icons.filled.SecurityUpdateGood
 import androidx.compose.material.icons.filled.SettingsBackupRestore
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SimCard
-import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Transform
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Vibration
-import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.runtime.Composable
@@ -52,9 +49,7 @@ import com.composables.icons.lucide.ShieldCheck
 import com.composables.icons.lucide.Timer
 import com.composables.icons.lucide.Tags
 import com.composables.icons.lucide.Upload
-import com.composables.icons.lucide.PanelBottom
 import com.composables.icons.lucide.UsersRound
-import com.composables.icons.lucide.Vibrate
 import com.composables.icons.lucide.Volume2
 import com.bookverse.contacts.core.ui.R as CoreUiR
 
@@ -67,21 +62,16 @@ internal data class SettingsSectionsState(
     val fontValue: String,
     val fontScaleValue: String,
     val listDensityValue: String,
-    val glassEffectsValue: String,
-    val navigationLabelsValue: String,
-    val animationSpeedValue: String,
-    val transitionValue: String,
-    val vibrationDurationValue: String,
-    val vibrationPatternValue: String,
+    val animationsValue: String,
+    val vibrationValue: String,
     val defaultAccountValue: String,
     val blockedNumbersValue: String,
-    val callAnswerStyleValue: String,
+    val callsStyleValue: String,
     val callSimVisible: Boolean,
     val callSimValue: String,
     val spamFilterValue: String,
     val speedDialValue: String,
     val quickRepliesValue: String,
-    val callBackgroundValue: String,
     val startupScreenValue: String,
     val languageValue: String,
     val toolsMenuVisible: Boolean,
@@ -104,12 +94,8 @@ internal data class SettingsSectionsActions(
     val onFont: () -> Unit,
     val onFontScale: () -> Unit,
     val onListDensity: () -> Unit,
-    val onGlassEffects: () -> Unit,
-    val onNavigationLabels: () -> Unit,
-    val onAnimationSpeed: () -> Unit,
-    val onTransition: () -> Unit,
-    val onVibrationDuration: () -> Unit,
-    val onVibrationPattern: () -> Unit,
+    val onAnimations: () -> Unit,
+    val onVibration: () -> Unit,
     val onToolsMenuVisibleChanged: (Boolean) -> Unit,
     val onCustomizeTools: () -> Unit,
     val onProfile: () -> Unit,
@@ -117,12 +103,11 @@ internal data class SettingsSectionsActions(
     val onTagManager: () -> Unit,
     val onDuplicateContacts: () -> Unit,
     val onBlockedNumbers: () -> Unit,
-    val onCallAnswerStyle: () -> Unit,
+    val onCallsStyle: () -> Unit,
     val onCallSim: () -> Unit,
     val onSpamFilter: () -> Unit,
     val onSpeedDial: () -> Unit,
     val onQuickReplies: () -> Unit,
-    val onCallBackground: () -> Unit,
     val onPhoneStatus: () -> Unit,
     val onImmersiveIncomingCallsChanged: (Boolean) -> Unit,
     val onAnswerWithVolumeChanged: (Boolean) -> Unit,
@@ -162,7 +147,8 @@ internal fun filterSettingsItems(
     return items.filter { item ->
         item.title.contains(query, ignoreCase = true) ||
             item.description.contains(query, ignoreCase = true) ||
-            item.currentValue?.contains(query, ignoreCase = true) == true
+            item.currentValue?.contains(query, ignoreCase = true) == true ||
+            item.searchTerms.any { it.contains(query, ignoreCase = true) }
     }
 }
 
@@ -177,14 +163,20 @@ internal fun buildSettingsSections(
         description = stringResource(R.string.appearance_description),
         items = listOf(
             SettingsItemModel("theme", Icons.Default.DarkMode, stringResource(R.string.theme), stringResource(R.string.theme_description), actions.onTheme, state.themeValue),
-            SettingsItemModel("accent_style", Icons.Default.Tune, stringResource(R.string.accent_usage_title), stringResource(R.string.accent_usage_description), actions.onAccentStyle, state.accentStyleValue),
+            SettingsItemModel(
+                key = "accent_style",
+                icon = Icons.Default.Tune,
+                title = stringResource(R.string.accent_usage_title),
+                description = stringResource(R.string.accent_usage_description),
+                onClick = actions.onAccentStyle,
+                currentValue = state.accentStyleValue,
+                searchTerms = listOf(stringResource(R.string.glass_effects), stringResource(R.string.navigation_labels)),
+            ),
             SettingsItemModel("accent_color", Icons.Default.ColorLens, stringResource(R.string.accent_color), stringResource(R.string.accent_color_description), actions.onAccentColor, state.accentColorValue),
             SettingsItemModel("launcher_icon", Icons.Default.Apps, stringResource(R.string.launcher_icon_title), stringResource(R.string.launcher_icon_description), actions.onLauncherIcon, state.launcherIconValue),
             SettingsItemModel("font", Icons.Default.FontDownload, stringResource(R.string.font_type), stringResource(R.string.font_type_description), actions.onFont, state.fontValue),
             SettingsItemModel("font_scale", Lucide.AArrowUp, stringResource(R.string.font_scale), stringResource(R.string.font_scale_description), actions.onFontScale, state.fontScaleValue),
             SettingsItemModel("list_density", Lucide.AlignJustify, stringResource(R.string.list_density), stringResource(R.string.list_density_description), actions.onListDensity, state.listDensityValue),
-            SettingsItemModel("glass_effects", Icons.Default.BlurOn, stringResource(R.string.glass_effects), stringResource(R.string.glass_effects_description), actions.onGlassEffects, state.glassEffectsValue),
-            SettingsItemModel("navigation_labels", Lucide.PanelBottom, stringResource(R.string.navigation_labels), stringResource(R.string.navigation_labels_description), actions.onNavigationLabels, state.navigationLabelsValue),
         ),
     ),
     SettingsSectionModel(
@@ -192,10 +184,24 @@ internal fun buildSettingsSections(
         title = stringResource(R.string.animations_vibration_section),
         description = stringResource(R.string.animations_vibration_section_description),
         items = listOf(
-            SettingsItemModel("animation_speed", Icons.Default.Speed, stringResource(R.string.transition_speed), stringResource(R.string.transition_speed_description), actions.onAnimationSpeed, state.animationSpeedValue),
-            SettingsItemModel("transition", Icons.Default.Transform, stringResource(R.string.transition_type), stringResource(R.string.transition_type_description), actions.onTransition, state.transitionValue),
-            SettingsItemModel("vibration_duration", Icons.Default.Vibration, stringResource(R.string.vibration_duration), stringResource(R.string.vibration_duration_description), actions.onVibrationDuration, state.vibrationDurationValue),
-            SettingsItemModel("vibration_pattern", Lucide.Vibrate, stringResource(R.string.vibration_pattern), stringResource(R.string.vibration_pattern_description), actions.onVibrationPattern, state.vibrationPatternValue),
+            SettingsItemModel(
+                key = "animations",
+                icon = Icons.Default.Transform,
+                title = stringResource(R.string.animations_settings_title),
+                description = stringResource(R.string.animations_settings_description),
+                onClick = actions.onAnimations,
+                currentValue = state.animationsValue,
+                searchTerms = listOf(stringResource(R.string.transition_speed), stringResource(R.string.transition_type)),
+            ),
+            SettingsItemModel(
+                key = "vibration",
+                icon = Icons.Default.Vibration,
+                title = stringResource(R.string.vibration_settings_title),
+                description = stringResource(R.string.vibration_settings_description),
+                onClick = actions.onVibration,
+                currentValue = state.vibrationValue,
+                searchTerms = listOf(stringResource(R.string.vibration_pattern), stringResource(R.string.vibration_duration)),
+            ),
         ),
     ),
     SettingsSectionModel(
@@ -234,14 +240,23 @@ internal fun buildSettingsSections(
         title = stringResource(R.string.calls_section),
         description = stringResource(R.string.calls_section_description),
         items = buildList {
-            add(SettingsItemModel("answer_style", Icons.Default.Call, stringResource(R.string.call_answer_style_title), stringResource(R.string.call_answer_style_description), actions.onCallAnswerStyle, state.callAnswerStyleValue))
+            add(
+                SettingsItemModel(
+                    key = "calls_style",
+                    icon = Icons.Default.Call,
+                    title = stringResource(R.string.calls_style_title),
+                    description = stringResource(R.string.calls_style_description),
+                    onClick = actions.onCallsStyle,
+                    currentValue = state.callsStyleValue,
+                    searchTerms = listOf(stringResource(R.string.call_answer_style_title), stringResource(R.string.call_background_title)),
+                ),
+            )
             if (state.callSimVisible) {
                 add(SettingsItemModel("call_sim", Icons.Default.SimCard, stringResource(R.string.call_sim_title), stringResource(R.string.call_sim_description), actions.onCallSim, state.callSimValue))
             }
             add(SettingsItemModel("spam_filter", Lucide.ShieldBan, stringResource(R.string.spam_filter_title), stringResource(R.string.spam_filter_description), actions.onSpamFilter, state.spamFilterValue))
             add(SettingsItemModel("speed_dial", Lucide.PhoneForwarded, stringResource(R.string.speed_dial_title), stringResource(R.string.speed_dial_description), actions.onSpeedDial, state.speedDialValue))
             add(SettingsItemModel("quick_replies", Lucide.MessageSquareReply, stringResource(R.string.quick_replies_title), stringResource(R.string.quick_replies_description), actions.onQuickReplies, state.quickRepliesValue))
-            add(SettingsItemModel("call_background", Icons.Default.Wallpaper, stringResource(R.string.call_background_title), stringResource(R.string.call_background_description), actions.onCallBackground, state.callBackgroundValue))
             add(SettingsItemModel("phone_status", Icons.Default.SecurityUpdateGood, stringResource(R.string.status_resume), stringResource(R.string.phone_status_description), actions.onPhoneStatus))
             add(SettingsItemModel("immersive_calls", Icons.Default.Fullscreen, stringResource(R.string.incoming_call_immersive_title), stringResource(R.string.incoming_call_immersive_description), {}, toggle = SettingsToggleModel(state.immersiveIncomingCallsEnabled, actions.onImmersiveIncomingCallsChanged)))
             add(SettingsItemModel("volume_answer", Icons.AutoMirrored.Filled.VolumeUp, stringResource(R.string.answer_with_volume_title), stringResource(R.string.answer_with_volume_description), {}, toggle = SettingsToggleModel(state.answerWithVolumeUpEnabled, actions.onAnswerWithVolumeChanged)))

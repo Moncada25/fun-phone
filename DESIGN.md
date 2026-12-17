@@ -198,14 +198,14 @@ sea realmente común.
 | Barra secundaria | `SecondaryTopBar` | Back localizado, título por estilo y acciones contextuales |
 | Barra de selección | `SelectionTopBar` | conteo en plural anunciado, Cerrar, seleccionar todo y acciones de lote |
 | Acciones de barra | `ActionPillScope` y top-bar pills | targets accesibles y contraste sobre acento/superficie |
-| Navegación principal | `MainTabNavigationBar` | cuatro destinos, selección visible y labels localizados según `NavigationLabelMode` (siempre, solo la pestaña activa o solo iconos); un icono sin label visible anuncia el título como `contentDescription` |
+| Navegación principal | `MainTabNavigationBar` | cuatro destinos, selección visible y labels localizados; en el dock Moderno, según `NavigationLabelMode` (siempre, solo la pestaña activa o solo iconos), con el icono de 22 a 28 dp cuando no lleva label y el título como `contentDescription`; las barras Minimal y Retro siempre muestran labels |
 | Acciones | `AppButton` (`Primary`, `Secondary`, `Text`, `Destructive`, `Danger`) y `AppActionRow` | forma de píldora, altura mínima de 52 dp, cancelar a la izquierda y confirmar a la derecha |
 | Campos | `TextField` y `AppTextFieldDefaults` | label persistente, error y ayuda en `supportingText`, selección `primaryContainer` |
 | Feedback breve | `AppSnackbarHost`, `AppSnackbarState` y `UiMessage`/`UiMessageEffect` | mensaje accionable, no bloqueante y sin datos sensibles; los ViewModels envían recursos, no texto |
 | Permisos | `PermissionBanner` / `PermissionRationaleSheet` | propósito, consecuencia y ruta de recuperación |
 | Confirmación | `ConfirmDialog` | Cancelar siempre visible, verbo específico y `Danger` para lo destructivo |
 | Avisos y diálogos centrados | `MessageDialog`, `LoaderDialog`, `OptionsDialog`, `AppDialogSurface` | marco común de 28 dp con la cabecera de los sheets |
-| Sheets y formularios | `ButtonSheetScaffold`, `FormSheet`, `SettingsSelectionSheet` | acciones abajo y confirmación al descartar cambios |
+| Sheets y formularios | `ButtonSheetScaffold`, `FormSheet`, `SettingsSelectionSheet` | acciones abajo y confirmación al descartar cambios; en Ajustes, una sola hoja abierta (`SettingsSheet`), y las opciones de un mismo tema van juntas en una hoja con secciones (`SettingsSheetSectionTitle`) en vez de filas separadas |
 | Estados | `EmptyState`, `LoadingState`, `ErrorState` (`Full`, `Compact`, `Inline`) | título como cabecera, icono neutro y live region en carga y error |
 | Contenido agrupado | `AppCard`, `GroupedCard`, `SectionHeader`, `ListRow`, `IconTile` | esquinas de 24 dp (16 dp anidadas), filas de 56 dp y cabeceras con semántica de heading |
 | Selección | `SwitchListRow`, `CheckboxListRow`, `RadioListRow`, `SettingSwitch`, `AppFilterChip` | toda la fila conmuta, colores Material 3 y marca visible además del color |
@@ -385,7 +385,7 @@ La fuente incluye el color base del `Scaffold`: el espacio vacío conserva el fo
 desenfocarse, sin convertirse en el blanco del material de las barras.
 La implementación Haze y Activity se fijan en `gradle/libs.versions.toml`, sin cambiar Kotlin ni BOM.
 Android 12+ usa blur de 16 dp con reducción automática de resolución del fondo; el texto y los
-iconos mantienen su resolución. Ajustes › Efectos de cristal decide cuánto se usa. Automático (por
+iconos mantienen su resolución. Ajustes › Estilo de tema › Efectos de cristal, visible solo con Moderno, decide cuánto se usa. Automático (por
 defecto) da blur y refracción a equipos que declaran clase de rendimiento multimedia 12 o superior;
 en gama media (≥ 6 GB de RAM, unos 5 GB reportados) deja solo el blur, porque la refracción añade
 otra capa por superficie que no cabe a 120 Hz; por debajo usa la superficie sólida. Activados fuerza
@@ -658,12 +658,12 @@ ejemplo, así que no se mantiene una copia aparte.
 - El estado usa cifras tabulares, añade la hora a partir de 60 minutos y se anuncia como live
   region salvo el cronómetro.
 - Entrante: avatar con pulso, nombre `displaySmall`, número con su tipo solo si coincide con un
-  teléfono del contacto. El ajuste "Estilo de respuesta" elige entre cuatro estilos: barra
+  teléfono del contacto. La sección "Estilo de respuesta" de Ajustes › Estilo de llamadas elige entre cuatro estilos: barra
   deslizante horizontal (predeterminado); círculo vacío entre los íconos rojo y verde, con gotas
   que salen hacia cada lado y algo más alto que la barra para distinguirse; deslizar hacia arriba
   (arriba contesta, abajo rechaza), y botones. Los botones Rechazar y Contestar son círculos de
   76 dp con ripple. Los tres deslizadores deciden con `IncomingSwipePolicy` y solo
   actúan al llegar al extremo, sin umbral corto ni gesto rápido. Conservan las
-  acciones de accesibilidad Contestar y Rechazar, y los horizontales respetan RTL. La hoja del
-  ajuste abre `IncomingCallPreviewDialog` con el fondo global de llamada, el mismo preview que el
-  fondo de llamada del contacto.
+  acciones de accesibilidad Contestar y Rechazar, y los horizontales respetan RTL. La misma hoja
+  elige el fondo global de llamada y abre `IncomingCallPreviewDialog` con ambos, el mismo preview
+  que el fondo de llamada del contacto.

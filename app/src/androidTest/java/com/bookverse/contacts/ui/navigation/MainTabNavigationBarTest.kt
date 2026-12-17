@@ -2,9 +2,7 @@ package com.bookverse.contacts.ui.navigation
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -61,42 +59,18 @@ class MainTabNavigationBarTest {
     }
 
     @Test
-    fun iconOnlyTabsStayAnnouncedByTheirTitle() {
-        val selectedRoute = AtomicReference<String>()
-        showTabs(
-            tabs = allTabs,
-            indicatorProgress = 1f,
-            onTabSelected = { selectedRoute.set(it.route) },
-            labelMode = NavigationLabelMode.NEVER,
-        )
-
-        assertEquals(0, textNodes(R.string.tab_contacts))
-        composeRule
-            .onNodeWithContentDescription(composeRule.activity.getString(R.string.tab_contacts))
-            .assertIsSelected()
-        composeRule
-            .onNodeWithContentDescription(composeRule.activity.getString(R.string.tab_history))
-            .performClick()
-
-        assertEquals(NavigationItem.Recents.route, selectedRoute.get())
-    }
-
-    @Test
-    fun selectedOnlyLabelsAnnounceEachTabOnce() {
+    fun classicBarKeepsEveryLabelWhateverTheLabelMode() {
         showTabs(
             tabs = allTabs,
             indicatorProgress = 1f,
             onTabSelected = {},
-            labelMode = NavigationLabelMode.SELECTED,
+            labelMode = NavigationLabelMode.NEVER,
         )
 
         composeRule
             .onNodeWithText(composeRule.activity.getString(R.string.tab_contacts))
             .assertIsSelected()
-        assertEquals(0, textNodes(R.string.tab_history))
-        composeRule
-            .onNodeWithContentDescription(composeRule.activity.getString(R.string.tab_history))
-            .assertIsNotSelected()
+        allTabs.forEach { assertEquals(1, textNodes(it.titleResId)) }
     }
 
     private fun textNodes(titleResId: Int): Int = composeRule

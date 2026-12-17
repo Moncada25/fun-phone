@@ -114,6 +114,8 @@ EXACT_VALUE_ALLOWLIST.update(
         "tag_color": ("Color", {"es"}, "Spanish palette label"),
         "theme_system": ("System", {"de"}, "technical platform value"),
         "transition_cube": ("Cube", {"fr"}, "French lexical form"),
+        "animations_settings_title": ("Animations", {"fr"}, "French lexical form"),
+        "vibration_settings_title": ("Vibration", {"de", "fr"}, "German and French lexical form"),
         "website": ("Website", {"de"}, "web term"),
         "websites": ("Websites", {"de"}, "web term"),
     }
