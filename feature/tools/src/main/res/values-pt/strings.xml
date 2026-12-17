@@ -74,6 +74,8 @@
     <string name="add_text">Adicionar texto</string>
     <string name="holidays_title">Calendário de feriados</string>
     <string name="holidays_select_country">Selecionar país</string>
+    <string name="holidays_sync_calendars">Sincronizar calendários</string>
+    <string name="holidays_syncing_calendars">Sincronizando calendários…</string>
     <string name="holidays_agenda_title">Agenda do mês</string>
     <string name="holidays_loading">Carregando feriados públicos…</string>
     <string name="holidays_loading_events">Carregando eventos do calendário…</string>

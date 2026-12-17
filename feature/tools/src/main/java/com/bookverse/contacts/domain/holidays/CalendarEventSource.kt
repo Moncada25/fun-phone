@@ -1,6 +1,8 @@
 package com.bookverse.contacts.domain.holidays
 
 import com.bookverse.contacts.data.model.CalendarEvent
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 data class CalendarSource(
     val id: Long,
@@ -8,6 +10,11 @@ data class CalendarSource(
     val accountName: String,
     val accountType: String,
     val isPrimary: Boolean = false,
+)
+
+data class CalendarAccount(
+    val name: String,
+    val type: String,
 )
 
 interface CalendarEventSource {
@@ -18,4 +25,8 @@ interface CalendarEventSource {
     ): List<CalendarEvent>
 
     suspend fun getCalendars(): List<CalendarSource>
+
+    fun requestSync(accounts: Set<CalendarAccount>): Boolean = false
+
+    fun changes(): Flow<Unit> = emptyFlow()
 }

@@ -90,6 +90,8 @@
     <string name="add_text">Add text</string>
     <string name="holidays_title">Holidays Calendar</string>
     <string name="holidays_select_country">Select country</string>
+    <string name="holidays_sync_calendars">Sync calendars</string>
+    <string name="holidays_syncing_calendars">Syncing calendars…</string>
     <string name="holidays_agenda_title">Agenda</string>
     <string name="holidays_loading">Loading public holidays…</string>
     <string name="holidays_loading_events">Loading calendar events…</string>

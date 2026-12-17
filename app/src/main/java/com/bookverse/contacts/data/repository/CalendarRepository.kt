@@ -1,18 +1,27 @@
 package com.bookverse.contacts.data.repository
 
 import android.Manifest
+import android.accounts.Account
 import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.Context
 import android.content.pm.PackageManager
+import android.database.ContentObserver
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.CalendarContract
 import androidx.core.content.ContextCompat
 import com.bookverse.contacts.data.model.CalendarAttendee
 import com.bookverse.contacts.data.model.CalendarEvent
+import com.bookverse.contacts.domain.holidays.CalendarAccount
 import com.bookverse.contacts.domain.holidays.CalendarEventSource
 import com.bookverse.contacts.domain.holidays.CalendarSource
 import com.bookverse.contacts.settings.LocaleController
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.withContext
 
 class CalendarRepository(private val context: Context) : CalendarEventSource {
@@ -110,6 +119,45 @@ class CalendarRepository(private val context: Context) : CalendarEventSource {
                     it.name.lowercase(LocaleController.effectiveLocale(context))
                 },
             )
+    }
+
+    override fun requestSync(accounts: Set<CalendarAccount>): Boolean {
+        if (!hasPermission(Manifest.permission.READ_CALENDAR)) return false
+        val extras = Bundle().apply {
+            putBoolean(ContentResolver.SYNC_EXTRAS_MANUAL, true)
+            putBoolean(ContentResolver.SYNC_EXTRAS_EXPEDITED, true)
+        }
+        return accounts.count { account ->
+            try {
+                ContentResolver.requestSync(
+                    Account(account.name, account.type),
+                    CalendarContract.AUTHORITY,
+                    extras,
+                )
+                true
+            } catch (_: RuntimeException) {
+                false
+            }
+        } > 0
+    }
+
+    override fun changes(): Flow<Unit> = callbackFlow {
+        if (!hasPermission(Manifest.permission.READ_CALENDAR)) {
+            close()
+            return@callbackFlow
+        }
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                trySend(Unit)
+            }
+        }
+        try {
+            contentResolver.registerContentObserver(CalendarContract.CONTENT_URI, true, observer)
+        } catch (_: SecurityException) {
+            close()
+            return@callbackFlow
+        }
+        awaitClose { contentResolver.unregisterContentObserver(observer) }
     }
 
     private fun getCalendarsByIds(calendarIds: Set<Long>): List<CalendarSource> {

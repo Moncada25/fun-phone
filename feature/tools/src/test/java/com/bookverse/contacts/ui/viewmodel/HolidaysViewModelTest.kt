@@ -3,6 +3,7 @@ package com.bookverse.contacts.ui.viewmodel
 import com.bookverse.contacts.data.model.CalendarAttendee
 import com.bookverse.contacts.data.model.CalendarEvent
 import com.bookverse.contacts.data.model.PublicHoliday
+import com.bookverse.contacts.domain.holidays.CalendarAccount
 import com.bookverse.contacts.domain.holidays.CalendarEventSource
 import com.bookverse.contacts.domain.holidays.CalendarSource
 import com.bookverse.contacts.domain.holidays.HolidayPreferences
@@ -11,13 +12,17 @@ import com.bookverse.contacts.settings.Country
 import com.bookverse.contacts.ui.state.HolidaysUiError
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -118,6 +123,75 @@ class HolidaysViewModelTest {
         assertTrue(preferences.legacyCleared)
     }
 
+    @Test
+    fun syncRequestsTheAccountsOfTheSelectedCalendarsAndShowsProgress() = runTest(dispatcher) {
+        val calendarSource = FakeCalendarEventSource()
+        val viewModel = viewModel(
+            calendarEventSource = calendarSource,
+            preferences = FakeHolidayPreferences(savedCalendarIds = setOf(11L, 12L)),
+        )
+        viewModel.refreshCalendarSources()
+        advanceUntilIdle()
+
+        viewModel.syncCalendars()
+
+        assertEquals(setOf(CalendarAccount("ada@example.com", "com.google")), calendarSource.syncedAccounts)
+        assertTrue(viewModel.uiState.value.isSyncingCalendars)
+    }
+
+    @Test
+    fun aCalendarChangeReloadsEventsAndEndsTheSync() = runTest(dispatcher) {
+        val calendarSource = FakeCalendarEventSource()
+        val viewModel = viewModel(
+            calendarEventSource = calendarSource,
+            preferences = FakeHolidayPreferences(savedCalendarIds = setOf(11L)),
+        )
+        viewModel.refreshCalendarSources()
+        advanceUntilIdle()
+        viewModel.syncCalendars()
+        advanceTimeBy(100)
+        val loadsBefore = calendarSource.eventLoads
+
+        calendarSource.changes.emit(Unit)
+        advanceTimeBy(600)
+
+        assertFalse(viewModel.uiState.value.isSyncingCalendars)
+        assertTrue(calendarSource.eventLoads > loadsBefore)
+    }
+
+    @Test
+    fun theSyncIndicatorStopsAfterATimeoutWithoutChanges() = runTest(dispatcher) {
+        val calendarSource = FakeCalendarEventSource()
+        val viewModel = viewModel(
+            calendarEventSource = calendarSource,
+            preferences = FakeHolidayPreferences(savedCalendarIds = setOf(11L)),
+        )
+        viewModel.refreshCalendarSources()
+        advanceUntilIdle()
+        viewModel.syncCalendars()
+
+        advanceTimeBy(15_001)
+
+        assertFalse(viewModel.uiState.value.isSyncingCalendars)
+    }
+
+    @Test
+    fun localCalendarsOnlyReloadWithoutRequestingASync() = runTest(dispatcher) {
+        val calendarSource = FakeCalendarEventSource()
+        val viewModel = viewModel(
+            calendarEventSource = calendarSource,
+            preferences = FakeHolidayPreferences(savedCalendarIds = setOf(13L)),
+        )
+        viewModel.refreshCalendarSources()
+        advanceUntilIdle()
+
+        viewModel.syncCalendars()
+        advanceTimeBy(100)
+
+        assertTrue(calendarSource.syncedAccounts.isEmpty())
+        assertFalse(viewModel.uiState.value.isSyncingCalendars)
+    }
+
     private fun viewModel(
         source: HolidaySource = FakeHolidaySource(isOnline = true),
         calendarEventSource: CalendarEventSource = FakeCalendarEventSource(),
@@ -190,6 +264,9 @@ class HolidaysViewModelTest {
             CalendarSource(13L, "Other", "grace@example.com", "local"),
         )
         var requestedCalendarIds: Set<Long> = emptySet()
+        var eventLoads = 0
+        var syncedAccounts: Set<CalendarAccount> = emptySet()
+        val changes = MutableSharedFlow<Unit>()
 
         override suspend fun getCalendarEvents(
             calendarIds: Set<Long>,
@@ -197,17 +274,25 @@ class HolidaysViewModelTest {
             endDate: Long,
         ): List<CalendarEvent> {
             requestedCalendarIds = calendarIds
+            eventLoads++
             return listOf(event)
         }
 
         override suspend fun getCalendars(): List<CalendarSource> = calendars
+
+        override fun requestSync(accounts: Set<CalendarAccount>): Boolean {
+            syncedAccounts = accounts
+            return accounts.isNotEmpty()
+        }
+
+        override fun changes(): Flow<Unit> = changes
     }
 
     private class FakeHolidayPreferences(
         private var disclosureAccepted: Boolean = true,
         private val legacyAccounts: Set<String> = emptySet(),
+        var savedCalendarIds: Set<Long> = emptySet(),
     ) : HolidayPreferences {
-        var savedCalendarIds: Set<Long> = emptySet()
         var legacyCleared = false
 
         override fun isNetworkDisclosureAccepted(): Boolean = disclosureAccepted
