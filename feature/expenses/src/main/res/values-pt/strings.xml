@@ -46,6 +46,12 @@
     <string name="expense_calculator_divide">Dividir</string>
     <string name="expense_calculator_decimal">Separador decimal</string>
     <string name="expense_calculator_backspace">Apagar a última tecla</string>
+    <string name="expense_budget_alerts_title">Alertas de orçamento</string>
+    <string name="expense_budget_alerts_description">Receba um aviso quando um orçamento estiver quase no fim ou passar do limite.</string>
+    <string name="expense_budget_alerts_permission_missing">As notificações estão desativadas, então os alertas só aparecem dentro do app. Toque para permitir.</string>
+    <string name="expense_budget_alert_warning">%1$s já usou 75%% do orçamento neste mês.</string>
+    <string name="expense_budget_alert_exceeded">%1$s passou do orçamento neste mês.</string>
+    <string name="expense_budget_alert_redacted">Um orçamento precisa da sua atenção. Abra Despesas para ver.</string>
     <string name="expense_frequent_notes_label">Frequentes</string>
     <string name="expense_delete_transaction">Excluir transação</string>
     <string name="expense_delete_transaction_confirm">Deseja excluir esta transação?</string>

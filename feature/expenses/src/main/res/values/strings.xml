@@ -46,6 +46,12 @@
     <string name="expense_calculator_divide">Divide</string>
     <string name="expense_calculator_decimal">Decimal separator</string>
     <string name="expense_calculator_backspace">Delete last key</string>
+    <string name="expense_budget_alerts_title">Budget alerts</string>
+    <string name="expense_budget_alerts_description">Get a notice when a budget is almost used up or goes over its limit.</string>
+    <string name="expense_budget_alerts_permission_missing">Notifications are off, so alerts only show inside the app. Tap to allow them.</string>
+    <string name="expense_budget_alert_warning">%1$s has used 75%% of its budget this month.</string>
+    <string name="expense_budget_alert_exceeded">%1$s went over its budget this month.</string>
+    <string name="expense_budget_alert_redacted">A budget needs your attention. Open Expenses to see it.</string>
     <string name="expense_frequent_notes_label">Frequent</string>
     <string name="expense_delete_transaction">Delete transaction</string>
     <string name="expense_delete_transaction_confirm">Do you want to delete this transaction?</string>

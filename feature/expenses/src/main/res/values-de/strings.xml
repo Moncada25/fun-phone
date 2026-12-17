@@ -46,6 +46,12 @@
     <string name="expense_calculator_divide">Dividieren</string>
     <string name="expense_calculator_decimal">Dezimaltrennzeichen</string>
     <string name="expense_calculator_backspace">Letzte Taste löschen</string>
+    <string name="expense_budget_alerts_title">Budgetwarnungen</string>
+    <string name="expense_budget_alerts_description">Erhalte einen Hinweis, wenn ein Budget fast aufgebraucht ist oder sein Limit überschreitet.</string>
+    <string name="expense_budget_alerts_permission_missing">Benachrichtigungen sind aus, daher erscheinen Warnungen nur in der App. Tippe, um sie zu erlauben.</string>
+    <string name="expense_budget_alert_warning">%1$s hat diesen Monat 75 %% des Budgets verbraucht.</string>
+    <string name="expense_budget_alert_exceeded">%1$s hat diesen Monat das Budget überschritten.</string>
+    <string name="expense_budget_alert_redacted">Ein Budget braucht deine Aufmerksamkeit. Öffne Ausgaben, um es zu sehen.</string>
     <string name="expense_frequent_notes_label">Häufig</string>
     <string name="expense_delete_transaction">Transaktion löschen</string>
     <string name="expense_delete_transaction_confirm">Möchtest du diese Transaktion löschen?</string>

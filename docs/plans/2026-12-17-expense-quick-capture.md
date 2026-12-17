@@ -105,6 +105,13 @@ permisos, dependencias ni rutas de red.
   porque el usuario lo envió a propósito; el tipo no se toca.
 - **Fase 6, los códigos ISO en mayúsculas (`USD`, `COP`) marcan el monto** igual que un símbolo,
   también en la captura rápida.
+- **Fase 7, el notificador vive en `ExpensesViewModelFactory`**, que es donde ya se construye
+  el `ExpensesViewModel`; `AppContainer` no interviene. La lista de alertas ya enviadas y el
+  ajuste se leen del DataStore compartido de ajustes.
+- **Fase 7, el backup guarda el ajuste como opcional**: un backup antiguo no trae el campo y se
+  restaura como activado, igual que una instalación nueva.
+- **Fase 7, los textos no dicen "75 %" en la descripción**: lint lee ese `%` como formato. La
+  alerta sí lo dice, escapado.
 
 ## Fases
 
@@ -184,17 +191,17 @@ permisos, dependencias ni rutas de red.
       activo y cancelando la autenticación.
 
 ### Fase 7: enterarme cuando un presupuesto llega al aviso o se excede
-- [ ] Contracts: `BudgetAlertPolicy.newAlerts(before, after, alreadySent, month)`;
+- [x] Contracts: `BudgetAlertPolicy.newAlerts(before, after, alreadySent, month)`;
       `BudgetAlertSink` en `ExpensesViewModel`; `BudgetAlertNotifier` con canal propio; ajuste
       `budgetAlertsEnabled` en `AppSettingsViewModel` y `AppSettingsBackup`; fila en
       Presupuestos con el interruptor y la petición del permiso; mensaje en la app al guardar.
-- [ ] Files: `.../domain/expenses/BudgetAlertPolicy.kt`,
+- [x] Files: `.../domain/expenses/BudgetAlertPolicy.kt`,
       `.../data/expenses/BudgetAlertNotifier.kt`, `ExpensesViewModel.kt`, `AppContainer`,
       `AppSettingsViewModel.kt`, `AppSettingsBackup.kt`, `ExpenseBudgetsScreen.kt`,
       `ExpenseManagerScreen.kt`, strings.
-- [ ] Tests: `BudgetAlertPolicyTest` (cruce a aviso, cruce a excedido, sin repetir, baja y
+- [x] Tests: `BudgetAlertPolicyTest` (cruce a aviso, cruce a excedido, sin repetir, baja y
       vuelve a subir, cambio de mes, presupuesto sin límite, ingreso que no cuenta);
       `ExpensesViewModelTest` con un sink falso para guardar e importar.
-- [ ] Validation: `./scripts/check.sh`, `./gradlew assembleCommunityDebug lintCommunityDebug`.
+- [x] Validation: `./scripts/check.sh`, `./gradlew assembleCommunityDebug lintCommunityDebug`.
 - [ ] Manual: permiso concedido, denegado y denegado permanente; notificación con el bloqueo de
       secciones sensibles activo; tocar la notificación con la app cerrada.

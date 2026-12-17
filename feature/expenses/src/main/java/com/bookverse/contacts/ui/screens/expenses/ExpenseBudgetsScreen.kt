@@ -46,6 +46,8 @@ fun ExpenseBudgetsScreen(
     onSaveBudget: (ExpenseBudget) -> Unit,
     onDeleteBudget: (ExpenseBudget) -> Unit,
     modifier: Modifier = Modifier,
+    alertsEnabled: Boolean = false,
+    onAlertsEnabledChange: (Boolean) -> Unit = {},
 ) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
     var editingBudget by remember {
@@ -84,6 +86,7 @@ fun ExpenseBudgetsScreen(
                 showDialog = true
             },
         )
+        BudgetAlertsRow(enabled = alertsEnabled, onEnabledChange = onAlertsEnabledChange)
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
