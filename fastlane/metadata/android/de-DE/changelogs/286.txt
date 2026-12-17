@@ -1,0 +1,2 @@
+• Feiertagskalender: Die neue Schaltfläche Kalender synchronisieren lässt Android deine Konten sofort abgleichen, die Agenda aktualisiert sich selbst.
+• Antwortstil Kreis: nimmt an oder lehnt ab, erst wenn das Telefonsymbol die Kreismitte erreicht.

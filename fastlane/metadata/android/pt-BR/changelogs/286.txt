@@ -1,0 +1,2 @@
+• Calendário de feriados: o novo botão Sincronizar calendários pede ao Android para sincronizar suas contas agora, e a agenda se atualiza sozinha.
+• Estilo Círculo: atende ou recusa só quando o ícone do telefone chega ao centro do círculo.

@@ -1,0 +1,2 @@
+• Calendario de Festivos: el nuevo botón Sincronizar calendarios pide a Android sincronizar tus cuentas ya, y la agenda se actualiza sola.
+• Estilo Círculo: contesta o rechaza solo cuando el icono del teléfono llega al centro del círculo.
