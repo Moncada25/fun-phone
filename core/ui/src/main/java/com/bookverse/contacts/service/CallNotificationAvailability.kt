@@ -51,6 +51,7 @@ fun resolveCallSurface(
     state: CallState,
     appInForeground: Boolean,
     notificationAvailability: CallNotificationAvailability,
+    outgoingCallStarting: Boolean = false,
 ): CallSurface = when (state) {
     CallState.RINGING -> when {
         appInForeground -> CallSurface.IN_APP_INCOMING
@@ -60,6 +61,7 @@ fun resolveCallSurface(
 
     CallState.DIALING, CallState.ACTIVE, CallState.ON_HOLD -> when {
         appInForeground -> CallSurface.IN_APP_ONGOING
+        outgoingCallStarting && state == CallState.DIALING -> CallSurface.IN_APP_ONGOING
         notificationAvailability.canShowOngoing -> CallSurface.ONGOING_NOTIFICATION
         else -> CallSurface.NONE
     }

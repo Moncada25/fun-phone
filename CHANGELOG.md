@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- The caller's name is on the incoming call screen and notification from the start, instead of the
+  number first and the name a moment later.
+- A call started from another app opens the full call screen instead of only a notification.
+
 ### Changed
 - Circle is now the default call answer style. Anyone who already picked a style keeps it.
 - The Slider and Swipe up knobs pulse like a heartbeat while a call comes in.

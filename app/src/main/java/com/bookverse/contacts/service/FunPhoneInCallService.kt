@@ -43,6 +43,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -54,6 +55,7 @@ class FunPhoneInCallService : InCallService() {
     private val previousStates = mutableMapOf<String, Int>()
     private val incomingCallIds = mutableSetOf<String>()
     private val handledIncomingCallIds = mutableSetOf<String>()
+    private val startedOutgoingCallIds = mutableSetOf<String>()
     private val answeredFromNotification = mutableSetOf<String>()
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -103,6 +105,8 @@ class FunPhoneInCallService : InCallService() {
                     incomingCallIds.remove(id)
                     answeredFromNotification.remove(id)
                     endRinging(id)
+                    val outgoingCallStarting = ui.state == CallState.DIALING && startedOutgoingCallIds.add(id)
+                    if (outgoingCallStarting) resolveOutgoingCaller(call, id, number)
 
                     when (
                         resolveCallSurface(
@@ -111,6 +115,7 @@ class FunPhoneInCallService : InCallService() {
                             notificationAvailability = CallNotificationManager.availability(
                                 this@FunPhoneInCallService,
                             ),
+                            outgoingCallStarting = outgoingCallStarting,
                         )
                     ) {
                         CallSurface.IN_APP_ONGOING -> startInCallActivity(id, number)
@@ -281,6 +286,7 @@ class FunPhoneInCallService : InCallService() {
         incomingCallIds.remove(id)
         answeredFromNotification.remove(id)
         handledIncomingCallIds.remove(id)
+        startedOutgoingCallIds.remove(id)
         endRinging(id)
         updateOngoingNotificationAfterCallEnded(this, id)
     }
@@ -396,6 +402,7 @@ class FunPhoneInCallService : InCallService() {
     @RequiresApi(Build.VERSION_CODES.R)
     private fun handleIncomingCall(call: Call, id: String, number: String) {
         serviceScope.launch {
+            val callerLookup = async { findCaller(number) }
             val blocked = try {
                 isBlockedWithinDeadline(serviceScope, BLOCKED_LOOKUP_TIMEOUT_MILLIS) {
                     BlockedNumberLookup.isBlocked(applicationContext, number)
@@ -408,6 +415,7 @@ class FunPhoneInCallService : InCallService() {
             DiagnosticLog.debug(DiagnosticEvent.CALL_BLOCKED_LOOKUP_COMPLETED)
 
             if (blocked) {
+                callerLookup.cancel()
                 rejectBlockedCall(call, id, number)
                 return@launch
             }
@@ -418,11 +426,19 @@ class FunPhoneInCallService : InCallService() {
             val volumeKeyActionEnabled = readIncomingCallSetting {
                 AppSettingsViewModel.isIncomingCallVolumeKeyActionEnabled(applicationContext)
             }
+            val caller = awaitCallerWithinDeadline(callerLookup, CALLER_NAME_DEADLINE_MILLIS)
             withContext(Dispatchers.Main) {
-                presentIncomingCall(id, number, immersiveIncomingCallsEnabled, volumeKeyActionEnabled)
+                caller?.let { applyCallerName(call, id, it.name) }
+                presentIncomingCall(
+                    id = id,
+                    number = number,
+                    displayName = caller?.name,
+                    immersive = immersiveIncomingCallsEnabled,
+                    volumeKeyActionEnabled = volumeKeyActionEnabled,
+                )
             }
 
-            enrichIncomingCall(call, id, number)
+            enrichIncomingCall(call, id, callerLookup.await())
         }
     }
 
@@ -468,9 +484,31 @@ class FunPhoneInCallService : InCallService() {
         }
     }
 
-    private suspend fun enrichIncomingCall(call: Call, id: String, number: String) {
+    private suspend fun findCaller(number: String): Contact? = try {
+        ContactRepository(applicationContext).findContactByPhoneNumber(number)
+    } catch (cancellation: CancellationException) {
+        throw cancellation
+    } catch (_: Exception) {
+        DiagnosticLog.warning(DiagnosticEvent.CALL_CONTACT_LOOKUP_FAILED)
+        null
+    }
+
+    private fun applyCallerName(call: Call, id: String, name: String) {
+        val existingCall = DefaultCallRepository.calls.value.firstOrNull { it.id == id } ?: return
+        if (existingCall.displayName != null) return
+        DefaultCallRepository.upsert(id, existingCall.copy(displayName = name), call)
+    }
+
+    private fun resolveOutgoingCaller(call: Call, id: String, number: String) {
+        if (number.isBlank()) return
+        serviceScope.launch {
+            val caller = findCaller(number) ?: return@launch
+            withContext(Dispatchers.Main) { applyCallerName(call, id, caller.name) }
+        }
+    }
+
+    private suspend fun enrichIncomingCall(call: Call, id: String, displayContact: Contact?) {
         try {
-            val displayContact = ContactRepository(applicationContext).findContactByPhoneNumber(number)
             if (displayContact == null) {
                 DiagnosticLog.debug(DiagnosticEvent.CALL_CONTACT_LOOKUP_COMPLETED)
                 return
@@ -516,6 +554,7 @@ class FunPhoneInCallService : InCallService() {
     private fun presentIncomingCall(
         id: String,
         number: String,
+        displayName: String?,
         immersive: Boolean,
         volumeKeyActionEnabled: Boolean,
     ) {
@@ -524,7 +563,7 @@ class FunPhoneInCallService : InCallService() {
             other.id != id && other.state != CallState.RINGING && other.state != CallState.DISCONNECTED
         }
         CallRinger.start(this, id, callWaiting, silenced = SilencedCalls.consume(number))
-        val notificationShown = CallNotificationManager.showIncoming(this, id, number)
+        val notificationShown = CallNotificationManager.showIncoming(this, id, number, displayName)
         if (!notificationShown) {
             DiagnosticLog.warning(DiagnosticEvent.CALL_SURFACE_UNAVAILABLE)
         }
@@ -589,6 +628,7 @@ class FunPhoneInCallService : InCallService() {
 
     private companion object {
         const val BLOCKED_LOOKUP_TIMEOUT_MILLIS = 1_000L
+        const val CALLER_NAME_DEADLINE_MILLIS = 300L
         const val INCOMING_SETTING_TIMEOUT_MILLIS = 1_000L
         const val CALL_AVATAR_SIZE = 196
     }

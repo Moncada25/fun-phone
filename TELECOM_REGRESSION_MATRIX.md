@@ -48,7 +48,7 @@ signed off without the matching hardware/carrier setup.
 | ID | Scenario | Required observation |
 | --- | --- | --- |
 | TEL-M01 | Default-dialer role grant, revoke, and re-grant | Phone Status reflects each transition; outgoing and incoming handling recover after re-grant |
-| TEL-M02 | Outgoing call and remote hang-up | Correct number/state, in-call UI, duration, recents entry, and cleanup |
+| TEL-M02 | Outgoing call and remote hang-up, started from Fun Phone and from another app (contacts app, browser `tel:` link) while Fun Phone is in the background | Correct number/state, in-call UI opens full screen in both cases, the contact name shows without a number-first flash, duration, recents entry, and cleanup |
 | TEL-M03 | Incoming answer from unlocked and locked screen, including volume up when enabled and each answer style (swipe, circle swipe, vertical swipe, buttons) | Ringing UI/notification appears once; answer reaches active audio call |
 | TEL-M04 | Incoming reject, including volume down when enabled, and unanswered/missed call | Reject does not answer; volume keys only act while ringing and only when their setting is on; missed notification and recents are correct with no duplicate system alert |
 | TEL-M05 | Hold/unhold and two-call swap | Active/held states and controls match the carrier; swap changes the audible call |
@@ -56,7 +56,7 @@ signed off without the matching hardware/carrier setup.
 | TEL-M07 | Earpiece, speaker, wired, and Bluetooth routing | Selected route becomes audible, survives mute changes, and falls back safely on disconnect; with a car/Android Auto connected the call stays on the car and a route picked on the car screen sticks |
 | TEL-M08 | Full-screen incoming call while locked/backgrounded | UI appears under allowed system policy; otherwise notification fallback is actionable |
 | TEL-M09 | Notification answer/reject/end actions | Each action affects only the intended call and clears stale notifications |
-| TEL-M10 | Recents, contact name, missed-call fallback, and process return | Call log is correct; unavailable contact lookup falls back to number; reopening shows no ghost call |
+| TEL-M10 | Recents, contact name, missed-call fallback, and process return | Call log is correct; a saved contact's name is on the incoming screen and notification from the first frame; unavailable or slow contact lookup falls back to number and the name fills in later; reopening shows no ghost call |
 
 ## Required OS/OEM release rows
 

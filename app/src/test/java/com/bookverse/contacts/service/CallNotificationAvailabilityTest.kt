@@ -108,6 +108,34 @@ class CallNotificationAvailabilityTest {
         }
     }
 
+    @Test
+    fun shouldOpenTheInCallScreen_whenAnOutgoingCallStartsInTheBackground() {
+        assertEquals(
+            CallSurface.IN_APP_ONGOING,
+            resolveCallSurface(
+                state = CallState.DIALING,
+                appInForeground = false,
+                notificationAvailability = availability(),
+                outgoingCallStarting = true,
+            ),
+        )
+    }
+
+    @Test
+    fun shouldKeepBackgroundActiveAndHeldCallsInTheNotification_evenForOutgoingCalls() {
+        listOf(CallState.ACTIVE, CallState.ON_HOLD).forEach { state ->
+            assertEquals(
+                CallSurface.ONGOING_NOTIFICATION,
+                resolveCallSurface(
+                    state = state,
+                    appInForeground = false,
+                    notificationAvailability = availability(),
+                    outgoingCallStarting = true,
+                ),
+            )
+        }
+    }
+
     private fun availability(
         permissionGranted: Boolean = true,
         appNotificationsEnabled: Boolean = true,
