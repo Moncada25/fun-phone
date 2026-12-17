@@ -50,4 +50,23 @@ class IncomingSwipePolicyTest {
     fun anUnmeasuredTrackNeverActs() {
         assertNull(IncomingSwipePolicy.actionFor(towardAnswerOffset = 50f, maxDrag = 0f, velocity = 2000f))
     }
+
+    @Test
+    fun theCircleActsOnlyWhenItReachesAnEnd() {
+        assertEquals(
+            IncomingSwipeAction.ANSWER,
+            IncomingSwipePolicy.actionAtEnd(towardAnswerOffset = 90f, maxDrag = maxDrag),
+        )
+        assertEquals(
+            IncomingSwipeAction.REJECT,
+            IncomingSwipePolicy.actionAtEnd(towardAnswerOffset = -100f, maxDrag = maxDrag),
+        )
+    }
+
+    @Test
+    fun theCircleSnapsBackShortOfAnEnd() {
+        assertNull(IncomingSwipePolicy.actionAtEnd(towardAnswerOffset = 89f, maxDrag = maxDrag))
+        assertNull(IncomingSwipePolicy.actionAtEnd(towardAnswerOffset = -60f, maxDrag = maxDrag))
+        assertNull(IncomingSwipePolicy.actionAtEnd(towardAnswerOffset = 100f, maxDrag = 0f))
+    }
 }

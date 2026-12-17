@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The Circle call answer style now answers or declines only when the circle reaches the icon,
+  like on Huawei phones, instead of after a short drag or flick.
+
 ## [3.22.4] - 2026-12-16
 
 ### Added
