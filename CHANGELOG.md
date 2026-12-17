@@ -7,7 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Navigation labels for the Modern style: show them always, only on the selected tab, or hide
+  them for an icons-only dock with larger icons.
+
 ### Changed
+- Fewer, clearer settings. Glass effects and navigation labels now live in Theme style and only
+  appear for the Modern style. Call answer style and call background are one Calls style sheet,
+  with a preview of both. Animation speed and transition style are one Animations sheet, and
+  vibration pattern and duration are one Vibration sheet.
+- Search in Settings still finds the merged options by their previous names.
 - The Slider, Circle and Swipe up call answer styles now answer or decline only when the knob
   or circle reaches the end, instead of after a short drag or flick, so calls are not taken by
   accident.

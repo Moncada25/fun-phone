@@ -172,10 +172,6 @@
     <string name="theme_mode_label">Modo</string>
     <string name="accent_color_description">Elige un color de identidad que aparecerá de forma selectiva en acciones principales y estados activos.</string>
     <string name="font_type_description">Cambia la tipografía principal de toda la interfaz.</string>
-    <string name="transition_speed_description">Controla qué tan rápidas o suaves se sienten las animaciones de navegación.</string>
-    <string name="transition_type_description">Selecciona la animación que se usa al cambiar entre pantallas.</string>
-    <string name="vibration_duration_description">Define cuánto tiempo vibra el teléfono al marcar.</string>
-    <string name="vibration_pattern_description">Configura la secuencia de vibraciones que sentirás en el marcador.</string>
     <string name="font_scale">Tamaño de fuente</string>
     <string name="font_scale_description">Ajusta el tamaño del texto en toda la app.</string>
     <string name="font_scale_value">%d%%</string>
@@ -197,6 +193,12 @@
     <string name="glass_effects_auto">Automático</string>
     <string name="glass_effects_on">Activados</string>
     <string name="glass_effects_off">Desactivados</string>
+    <string name="calls_style_title">Estilo de llamadas</string>
+    <string name="calls_style_description">Cómo contestas y el fondo de las pantallas de llamada</string>
+    <string name="animations_settings_title">Animaciones</string>
+    <string name="animations_settings_description">Velocidad y estilo de las transiciones entre pantallas</string>
+    <string name="vibration_settings_title">Vibración</string>
+    <string name="vibration_settings_description">Patrón y duración de la vibración en el marcador</string>
     <string name="navigation_labels">Etiquetas de navegación</string>
     <string name="navigation_labels_description">Texto bajo los iconos de la navegación flotante.</string>
     <string name="navigation_labels_always">Siempre</string>
@@ -231,7 +233,6 @@
     <string name="about_developer_title">Desarrollador</string>
     <string name="easter_egg_toast">¡Gracias por usar Fun Phone! 🎉</string>
     <string name="call_answer_style_title">Estilo de respuesta de llamadas</string>
-    <string name="call_answer_style_description">Elige cómo responder o rechazar llamadas</string>
     <string name="call_answer_style_swipe">Barra deslizante</string>
     <string name="call_answer_style_vertical">Deslizar hacia arriba</string>
     <string name="call_answer_style_ring">Círculo</string>
@@ -520,8 +521,6 @@
     <string name="quick_replies_remove">Quitar respuesta</string>
     <string name="quick_replies_reset">Restablecer</string>
     <string name="call_background_title">Fondo de llamada</string>
-    <string name="call_background_description">Fondo para las llamadas entrantes y en curso</string>
-    <string name="call_background_sheet_subtitle">Se usa en todas las llamadas. Los contactos con fondo propio lo conservan.</string>
     <string name="call_background_none">El del tema</string>
     <string name="call_background_none_description">Fondo liso que sigue tu tema.</string>
     <string name="call_background_aurora">Aurora</string>

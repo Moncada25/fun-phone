@@ -158,7 +158,6 @@
     <string name="about_developer_title">Entwickler</string>
     <string name="easter_egg_toast">Danke, dass du Fun Phone nutzt! 🎉</string>
     <string name="call_answer_style_title">Rufannahme-Stil</string>
-    <string name="call_answer_style_description">Wähle, wie du Anrufe annimmst oder ablehnst</string>
     <string name="call_answer_style_swipe">Schieberegler</string>
     <string name="call_answer_style_vertical">Nach oben wischen</string>
     <string name="call_answer_style_ring">Kreis</string>
@@ -183,10 +182,6 @@
     <string name="theme_description">Wechsle zwischen Hell, Dunkel oder folge automatisch dem System.</string>
     <string name="accent_color_description">Wähle eine charakteristische Farbe, die gezielt für Hauptaktionen und aktive Zustände verwendet wird.</string>
     <string name="font_type_description">Ändere die in der gesamten Oberfläche verwendete Schriftart.</string>
-    <string name="transition_speed_description">Lege fest, wie schnell oder flüssig sich die Navigationsanimationen anfühlen.</string>
-    <string name="transition_type_description">Wähle die Animation beim Wechsel zwischen Bildschirmen.</string>
-    <string name="vibration_duration_description">Lege fest, wie lange das Telefon beim Wählen vibriert.</string>
-    <string name="vibration_pattern_description">Wähle die Vibrationsfolge der Wähltastatur.</string>
     <string name="font_scale">Schriftgröße</string>
     <string name="font_scale_description">Passe die Textgröße in der gesamten App an.</string>
     <string name="font_scale_value">%d%%</string>
@@ -208,6 +203,12 @@
     <string name="glass_effects_auto">Automatisch</string>
     <string name="glass_effects_on">An</string>
     <string name="glass_effects_off">Aus</string>
+    <string name="calls_style_title">Anrufstil</string>
+    <string name="calls_style_description">Wie du Anrufe annimmst und der Hintergrund der Anrufbildschirme</string>
+    <string name="animations_settings_title">Animationen</string>
+    <string name="animations_settings_description">Geschwindigkeit und Stil der Bildschirmübergänge</string>
+    <string name="vibration_settings_title">Vibration</string>
+    <string name="vibration_settings_description">Muster und Dauer der Vibration auf der Wähltastatur</string>
     <string name="navigation_labels">Navigationsbeschriftungen</string>
     <string name="navigation_labels_description">Text unter den Symbolen der schwebenden Navigation.</string>
     <string name="navigation_labels_always">Immer</string>
@@ -514,8 +515,6 @@
     <string name="quick_replies_remove">Antwort entfernen</string>
     <string name="quick_replies_reset">Zurücksetzen</string>
     <string name="call_background_title">Anrufhintergrund</string>
-    <string name="call_background_description">Hintergrund für eingehende und laufende Anrufe</string>
-    <string name="call_background_sheet_subtitle">Gilt für alle Anrufe. Kontakte mit eigenem Hintergrund behalten ihn.</string>
     <string name="call_background_none">Wie das Design</string>
     <string name="call_background_none_description">Schlichter Hintergrund passend zu deinem Design.</string>
     <string name="call_background_aurora">Polarlicht</string>

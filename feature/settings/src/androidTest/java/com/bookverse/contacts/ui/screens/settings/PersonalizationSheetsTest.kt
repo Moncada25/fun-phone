@@ -2,6 +2,7 @@ package com.bookverse.contacts.ui.screens.settings
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -12,6 +13,9 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import com.bookverse.contacts.domain.call.CallBackgroundChoice
 import com.bookverse.contacts.domain.call.CallBackgroundPreset
+import com.bookverse.contacts.settings.GlassEffects
+import com.bookverse.contacts.settings.NavigationLabelMode
+import com.bookverse.contacts.ui.theme.AccentBarStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -68,25 +72,86 @@ class PersonalizationSheetsTest {
     }
 
     @Test
-    fun callBackgroundEmitsThePresetAndAsksForAnImage() {
+    fun callsStyleEmitsAnswerStyleAndBackgroundAndAsksForAnImage() {
+        val answerStyle = AtomicReference<String>()
         val chosen = AtomicReference<CallBackgroundChoice>()
         val pickRequested = AtomicBoolean(false)
         composeRule.setContent {
             MaterialTheme {
-                CallBackgroundSheet(
-                    choice = CallBackgroundChoice.None,
+                CallsStyleSheet(
+                    answerStyles = CALL_ANSWER_STYLE_OPTIONS,
+                    selectedAnswerStyle = "swipe",
+                    background = CallBackgroundChoice.None,
                     customImage = null,
-                    onChoiceSelected = chosen::set,
+                    onAnswerStyleSelected = answerStyle::set,
+                    onBackgroundSelected = chosen::set,
                     onPickImage = { pickRequested.set(true) },
                     onDismiss = {},
                 )
             }
         }
 
+        composeRule.onNodeWithTag(callAnswerStyleOptionTag("ring")).performScrollTo().performClick()
         composeRule.onNodeWithTag(callBackgroundOptionTag(CallBackgroundPreset.OCEAN.name)).performScrollTo().performClick()
         composeRule.onNodeWithTag(callBackgroundOptionTag("image")).performScrollTo().performClick()
 
+        assertEquals("ring", answerStyle.get())
         assertEquals(CallBackgroundChoice.Preset(CallBackgroundPreset.OCEAN), chosen.get())
         assertTrue(pickRequested.get())
+        composeRule.onNodeWithTag(CALLS_STYLE_PREVIEW_BUTTON_TAG).assertExists()
+    }
+
+    @Test
+    fun themeStyleShowsModernOptionsOnlyForTheModernStyle() {
+        var style by mutableStateOf(AccentBarStyle.MINIMAL)
+        val glass = AtomicReference<GlassEffects>()
+        val labels = AtomicReference<NavigationLabelMode>()
+        composeRule.setContent {
+            MaterialTheme {
+                SettingsThemeStyleSheet(
+                    selectedStyle = style,
+                    glassEffects = GlassEffects.AUTO,
+                    navigationLabelMode = NavigationLabelMode.ALWAYS,
+                    onStyleSelected = { style = it },
+                    onGlassEffectsSelected = glass::set,
+                    onNavigationLabelModeSelected = labels::set,
+                    onDismiss = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(glassEffectsOptionTag(GlassEffects.OFF)).assertDoesNotExist()
+        composeRule.onNodeWithTag(navigationLabelModeOptionTag(NavigationLabelMode.NEVER)).assertDoesNotExist()
+
+        composeRule.onNodeWithTag(themeStyleOptionTag(AccentBarStyle.MODERN)).performClick()
+        composeRule.onNodeWithTag(glassEffectsOptionTag(GlassEffects.OFF)).performScrollTo().performClick()
+        composeRule.onNodeWithTag(navigationLabelModeOptionTag(NavigationLabelMode.NEVER)).performScrollTo().performClick()
+
+        assertEquals(AccentBarStyle.MODERN, style)
+        assertEquals(GlassEffects.OFF, glass.get())
+        assertEquals(NavigationLabelMode.NEVER, labels.get())
+
+        composeRule.onNodeWithTag(themeStyleOptionTag(AccentBarStyle.RETRO)).performScrollTo().performClick()
+        composeRule.onNodeWithTag(navigationLabelModeOptionTag(NavigationLabelMode.NEVER)).assertDoesNotExist()
+    }
+
+    @Test
+    fun vibrationDisablesDurationWhenThePatternIsOff() {
+        val duration = AtomicReference<Int>()
+        composeRule.setContent {
+            MaterialTheme {
+                SettingsVibrationSheet(
+                    duration = 50,
+                    pattern = VIBRATION_PATTERN_OFF,
+                    durations = listOf(30, 50, 100),
+                    patterns = listOf(VIBRATION_PATTERN_OFF, "simple"),
+                    onDurationSelected = duration::set,
+                    onPatternSelected = {},
+                    onDismiss = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(vibrationDurationOptionTag(100)).performScrollTo().assertIsNotEnabled()
     }
 }

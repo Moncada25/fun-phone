@@ -1,6 +1,7 @@
 package com.bookverse.contacts.ui.screens.settings
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -20,7 +21,6 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +40,10 @@ import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.feature.settings.R
 import com.bookverse.contacts.settings.AccentColorCatalog
 import com.bookverse.contacts.settings.Fonts
+import com.bookverse.contacts.settings.GlassEffects
+import com.bookverse.contacts.settings.NavigationLabelMode
+import com.bookverse.contacts.ui.theme.AccentBarStyle
+import com.bookverse.contacts.ui.theme.chromePolicy
 import com.bookverse.contacts.ui.theme.DarkBackgroundColor
 import com.bookverse.contacts.ui.theme.DarkGrayBackgroundColor
 import com.bookverse.contacts.ui.theme.DimBackgroundColor
@@ -159,6 +163,82 @@ private fun AccentOptionIcon(icon: ImageVector) {
 }
 
 @Composable
+internal fun SettingsThemeStyleSheet(
+    selectedStyle: AccentBarStyle,
+    glassEffects: GlassEffects,
+    navigationLabelMode: NavigationLabelMode,
+    onStyleSelected: (AccentBarStyle) -> Unit,
+    onGlassEffectsSelected: (GlassEffects) -> Unit,
+    onNavigationLabelModeSelected: (NavigationLabelMode) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val policy = selectedStyle.chromePolicy
+    SettingsSheetScaffold(
+        title = stringResource(R.string.accent_usage_title),
+        subtitle = stringResource(R.string.accent_usage_description),
+        onDismiss = onDismiss,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            AccentBarStyle.entries.forEach { style ->
+                SettingsChoiceRow(
+                    label = stringResource(accentStyleLabelRes(style)),
+                    supportingText = stringResource(accentStyleDescriptionRes(style)),
+                    selected = style == selectedStyle,
+                    onClick = { onStyleSelected(style) },
+                    modifier = Modifier.testTag(themeStyleOptionTag(style)),
+                )
+            }
+            AnimatedVisibility(visible = policy.backdrop) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SettingsSheetSectionTitle(
+                        text = stringResource(R.string.glass_effects),
+                        description = stringResource(R.string.glass_effects_description),
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                    GlassEffects.entries.forEach { effects ->
+                        SettingsChoiceRow(
+                            label = stringResource(glassEffectsLabelRes(effects)),
+                            selected = effects == glassEffects,
+                            onClick = { onGlassEffectsSelected(effects) },
+                            modifier = Modifier.testTag(glassEffectsOptionTag(effects)),
+                        )
+                    }
+                }
+            }
+            AnimatedVisibility(visible = policy.floatingDock) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SettingsSheetSectionTitle(
+                        text = stringResource(R.string.navigation_labels),
+                        description = stringResource(R.string.navigation_labels_description),
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                    NavigationLabelMode.entries.forEach { mode ->
+                        SettingsChoiceRow(
+                            label = stringResource(navigationLabelModeLabelRes(mode)),
+                            selected = mode == navigationLabelMode,
+                            onClick = { onNavigationLabelModeSelected(mode) },
+                            modifier = Modifier.testTag(navigationLabelModeOptionTag(mode)),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+internal fun themeStyleOptionTag(style: AccentBarStyle): String = "theme_style_${style.name}"
+
+internal fun glassEffectsOptionTag(effects: GlassEffects): String = "glass_effects_${effects.name}"
+
+internal fun navigationLabelModeOptionTag(mode: NavigationLabelMode): String = "navigation_labels_${mode.name}"
+
+@Composable
 internal fun SettingsThemeSheet(
     selectedMode: ThemeMode,
     selectedDarkStyle: DarkModeStyle,
@@ -204,12 +284,7 @@ internal fun SettingsThemeSheet(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                text = stringResource(R.string.theme_mode_label),
-                modifier = Modifier.padding(horizontal = 4.dp),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
+            SettingsSheetSectionTitle(stringResource(R.string.theme_mode_label))
             themeModes.forEach { mode ->
                 SettingsChoiceRow(
                     label = stringResource(themeModeLabelRes(mode)),
@@ -221,12 +296,7 @@ internal fun SettingsThemeSheet(
 
             if (selectedMode == ThemeMode.SCHEDULED) {
                 Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = stringResource(R.string.theme_schedule_label),
-                    modifier = Modifier.padding(horizontal = 4.dp),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
+                SettingsSheetSectionTitle(stringResource(R.string.theme_schedule_label))
                 SettingsChoiceRow(
                     label = stringResource(R.string.theme_schedule_start),
                     supportingText = formatMinuteOfDay(themeSchedule.darkStartMinutes),
@@ -249,12 +319,7 @@ internal fun SettingsThemeSheet(
                 modifier = Modifier.alpha(if (darkStylesEnabled) 1f else DISABLED_SECTION_ALPHA),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(
-                    text = stringResource(R.string.dark_mode_style_label),
-                    modifier = Modifier.padding(horizontal = 4.dp),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
+                SettingsSheetSectionTitle(stringResource(R.string.dark_mode_style_label))
                 darkModeStyles.forEach { style ->
                     SettingsChoiceRow(
                         label = stringResource(darkModeStyleLabelRes(style)),

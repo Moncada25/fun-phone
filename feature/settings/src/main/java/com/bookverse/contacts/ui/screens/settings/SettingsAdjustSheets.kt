@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
@@ -30,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -45,6 +48,7 @@ import com.bookverse.contacts.settings.FontCatalog
 import com.bookverse.contacts.settings.FontCategory
 import com.bookverse.contacts.settings.Fonts
 import com.bookverse.contacts.settings.ListDensity
+import com.bookverse.contacts.settings.TransitionType
 import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.AppCard
@@ -135,36 +139,120 @@ internal fun SettingsFontScaleSheet(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun SettingsAnimationSpeedSheet(
+internal fun SettingsAnimationsSheet(
     speed: AnimationSpeed,
+    transition: TransitionType,
+    transitionOptions: List<TransitionType>,
     onSpeedSelected: (AnimationSpeed) -> Unit,
+    onTransitionSelected: (TransitionType) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    SettingsSheetScaffold(title = stringResource(R.string.transition_speed), onDismiss = onDismiss) {
-        SettingsStepSlider(
-            label = stringResource(R.string.transition_speed),
-            appliedValue = animationSpeedSliderValue(speed),
-            valueLabel = { animationSpeedLabel(animationSpeedFromSliderValue(it)) },
-            range = AnimationSpeed.MIN_STEP..AnimationSpeed.MAX_STEP,
-            defaultValue = animationSpeedSliderValue(AnimationSpeed.NORMAL),
-            decreaseLabel = stringResource(R.string.animation_speed_slower),
-            increaseLabel = stringResource(R.string.animation_speed_faster),
-            onCommit = { onSpeedSelected(animationSpeedFromSliderValue(it)) },
+    SettingsSheetScaffold(
+        title = stringResource(R.string.animations_settings_title),
+        subtitle = stringResource(R.string.animations_settings_description),
+        onDismiss = onDismiss,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            SettingsSheetSectionTitle(stringResource(R.string.transition_speed))
+            SettingsStepSlider(
+                label = stringResource(R.string.transition_speed),
+                appliedValue = animationSpeedSliderValue(speed),
+                valueLabel = { animationSpeedLabel(animationSpeedFromSliderValue(it)) },
+                range = AnimationSpeed.MIN_STEP..AnimationSpeed.MAX_STEP,
+                defaultValue = animationSpeedSliderValue(AnimationSpeed.NORMAL),
+                decreaseLabel = stringResource(R.string.animation_speed_slower),
+                increaseLabel = stringResource(R.string.animation_speed_faster),
+                onCommit = { onSpeedSelected(animationSpeedFromSliderValue(it)) },
             ) {
-                ANIMATION_SPEED_PRESETS.forEach { preset ->
-                    AppFilterChip(
-                        selected = speed == preset,
-                        onClick = { onSpeedSelected(preset) },
-                        label = animationSpeedLabel(preset),
-                    )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    ANIMATION_SPEED_PRESETS.forEach { preset ->
+                        AppFilterChip(
+                            selected = speed == preset,
+                            onClick = { onSpeedSelected(preset) },
+                            label = animationSpeedLabel(preset),
+                        )
+                    }
                 }
+            }
+            SettingsSheetSectionTitle(
+                text = stringResource(R.string.transition_type),
+                modifier = Modifier.padding(top = 8.dp),
+            )
+            transitionOptions.forEach { option ->
+                SettingsChoiceRow(
+                    label = stringResource(transitionTypeLabelRes(option)),
+                    selected = option == transition,
+                    onClick = { onTransitionSelected(option) },
+                    modifier = Modifier.testTag(transitionOptionTag(option)),
+                )
             }
         }
     }
 }
+
+@Composable
+internal fun SettingsVibrationSheet(
+    duration: Int,
+    pattern: String,
+    durations: List<Int>,
+    patterns: List<String>,
+    onDurationSelected: (Int) -> Unit,
+    onPatternSelected: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    SettingsSheetScaffold(
+        title = stringResource(R.string.vibration_settings_title),
+        subtitle = stringResource(R.string.vibration_settings_description),
+        onDismiss = onDismiss,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            SettingsSheetSectionTitle(stringResource(R.string.vibration_pattern))
+            patterns.forEach { option ->
+                SettingsChoiceRow(
+                    label = stringResource(vibrationPatternLabelRes(option)),
+                    selected = option == pattern,
+                    onClick = { onPatternSelected(option) },
+                    modifier = Modifier.testTag(vibrationPatternOptionTag(option)),
+                )
+            }
+            SettingsSheetSectionTitle(
+                text = stringResource(R.string.vibration_duration),
+                modifier = Modifier.padding(top = 8.dp),
+            )
+            durations.forEach { option ->
+                SettingsChoiceRow(
+                    label = stringResource(R.string.vibration_duration_value, option),
+                    selected = option == duration,
+                    onClick = { onDurationSelected(option) },
+                    enabled = pattern != VIBRATION_PATTERN_OFF,
+                    modifier = Modifier.testTag(vibrationDurationOptionTag(option)),
+                )
+            }
+        }
+    }
+}
+
+internal fun transitionOptionTag(transition: TransitionType): String = "transition_${transition.name}"
+
+internal fun vibrationPatternOptionTag(pattern: String): String = "vibration_pattern_$pattern"
+
+internal fun vibrationDurationOptionTag(duration: Int): String = "vibration_duration_$duration"
+
+internal const val VIBRATION_PATTERN_OFF = "off"
 
 internal fun animationSpeedSliderValue(speed: AnimationSpeed): Int = AnimationSpeed.MAX_STEP - speed.step
 

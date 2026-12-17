@@ -71,4 +71,39 @@ class SettingsPreferencePolicyTest {
         assertEquals("theme", filterSettingsItems(listOf(section), "interface").single().key)
         assertEquals("theme", filterSettingsItems(listOf(section), "theme").single().key)
     }
+
+    @Test
+    fun shouldFindMergedSettingsByTheNamesOfTheOptionsTheyNowContain() {
+        val section = SettingsSectionModel(
+            key = "calls",
+            title = "Calls",
+            description = "Call options",
+            items = listOf(
+                SettingsItemModel(
+                    key = "calls_style",
+                    icon = Icons.Default.Settings,
+                    title = "Calls style",
+                    description = "How you answer calls",
+                    onClick = {},
+                    searchTerms = listOf("Call answer style", "Call background"),
+                ),
+                SettingsItemModel(
+                    key = "spam_filter",
+                    icon = Icons.Default.Settings,
+                    title = "Spam filter",
+                    description = "Block unwanted calls",
+                    onClick = {},
+                ),
+            ),
+        )
+
+        assertEquals("calls_style", filterSettingsItems(listOf(section), "background").single().key)
+        assertEquals("calls_style", filterSettingsItems(listOf(section), "ANSWER STYLE").single().key)
+        assertEquals(emptyList<SettingsItemModel>(), filterSettingsItems(listOf(section), "wallpaper"))
+    }
+
+    @Test
+    fun shouldListEveryVibrationPatternIncludingOff() {
+        assertEquals(R.string.off, vibrationPatternLabelRes(VIBRATION_PATTERN_OFF))
+    }
 }

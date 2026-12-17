@@ -182,7 +182,6 @@
     <string name="about_developer_title">Developer</string>
     <string name="easter_egg_toast">Thank you for using Fun Phone! 🎉</string>
     <string name="call_answer_style_title">Call answer style</string>
-    <string name="call_answer_style_description">Choose how to answer or reject calls</string>
     <string name="call_answer_style_swipe">Slider</string>
     <string name="call_answer_style_vertical">Swipe up</string>
     <string name="call_answer_style_ring">Circle</string>
@@ -215,10 +214,6 @@
     <string name="theme_mode_label">Mode</string>
     <string name="accent_color_description">Choose a signature color used selectively for primary actions and active states.</string>
     <string name="font_type_description">Change the typeface used across the interface.</string>
-    <string name="transition_speed_description">Control how fast or smooth the navigation animations feel.</string>
-    <string name="transition_type_description">Choose the animation that runs when moving between screens.</string>
-    <string name="vibration_duration_description">Decide how long the phone vibrates while dialing.</string>
-    <string name="vibration_pattern_description">Pick the vibration sequence you feel on the dialer.</string>
     <string name="font_scale">Font size</string>
     <string name="font_scale_description">Adjust the text size throughout the app.</string>
     <string name="font_scale_value">%d%%</string>
@@ -240,6 +235,13 @@
     <string name="glass_effects_auto">Automatic</string>
     <string name="glass_effects_on">On</string>
     <string name="glass_effects_off">Off</string>
+    <string name="calls_style_title">Calls style</string>
+    <string name="calls_style_description">How you answer calls and the background of call screens</string>
+    <string name="animations_settings_title">Animations</string>
+    <string name="animations_settings_description">Speed and style of screen transitions</string>
+    <string name="vibration_settings_title">Vibration</string>
+    <string name="vibration_settings_description">Pattern and duration of vibration on the dialer</string>
+    <string name="settings_value_pair" translatable="false">%1$s · %2$s</string>
     <string name="navigation_labels">Navigation labels</string>
     <string name="navigation_labels_description">Text under the icons in the floating navigation.</string>
     <string name="navigation_labels_always">Always</string>
@@ -525,8 +527,6 @@
     <string name="quick_replies_remove">Remove reply</string>
     <string name="quick_replies_reset">Restore defaults</string>
     <string name="call_background_title">Call background</string>
-    <string name="call_background_description">Background for incoming and ongoing calls</string>
-    <string name="call_background_sheet_subtitle">Used for every call. Contacts with their own background keep it.</string>
     <string name="call_background_none">Theme default</string>
     <string name="call_background_none_description">Plain background that follows your theme.</string>
     <string name="call_background_aurora">Northern lights</string>
