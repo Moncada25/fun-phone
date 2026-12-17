@@ -52,6 +52,7 @@ import com.composables.icons.lucide.ShieldCheck
 import com.composables.icons.lucide.Timer
 import com.composables.icons.lucide.Tags
 import com.composables.icons.lucide.Upload
+import com.composables.icons.lucide.PanelBottom
 import com.composables.icons.lucide.UsersRound
 import com.composables.icons.lucide.Vibrate
 import com.composables.icons.lucide.Volume2
@@ -67,6 +68,7 @@ internal data class SettingsSectionsState(
     val fontScaleValue: String,
     val listDensityValue: String,
     val glassEffectsValue: String,
+    val navigationLabelsValue: String,
     val animationSpeedValue: String,
     val transitionValue: String,
     val vibrationDurationValue: String,
@@ -103,6 +105,7 @@ internal data class SettingsSectionsActions(
     val onFontScale: () -> Unit,
     val onListDensity: () -> Unit,
     val onGlassEffects: () -> Unit,
+    val onNavigationLabels: () -> Unit,
     val onAnimationSpeed: () -> Unit,
     val onTransition: () -> Unit,
     val onVibrationDuration: () -> Unit,
@@ -181,6 +184,7 @@ internal fun buildSettingsSections(
             SettingsItemModel("font_scale", Lucide.AArrowUp, stringResource(R.string.font_scale), stringResource(R.string.font_scale_description), actions.onFontScale, state.fontScaleValue),
             SettingsItemModel("list_density", Lucide.AlignJustify, stringResource(R.string.list_density), stringResource(R.string.list_density_description), actions.onListDensity, state.listDensityValue),
             SettingsItemModel("glass_effects", Icons.Default.BlurOn, stringResource(R.string.glass_effects), stringResource(R.string.glass_effects_description), actions.onGlassEffects, state.glassEffectsValue),
+            SettingsItemModel("navigation_labels", Lucide.PanelBottom, stringResource(R.string.navigation_labels), stringResource(R.string.navigation_labels_description), actions.onNavigationLabels, state.navigationLabelsValue),
         ),
     ),
     SettingsSectionModel(

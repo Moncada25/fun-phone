@@ -28,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.bookverse.contacts.settings.NavigationLabelMode
 import com.bookverse.contacts.ui.components.LiquidGlassSurface
 import com.bookverse.contacts.ui.components.drawLiquidGlassLens
 import com.bookverse.contacts.ui.theme.AppChrome
@@ -42,6 +43,7 @@ internal fun ModernNavigationDock(
     tabs: List<NavigationItem>,
     progress: Float,
     onTabSelected: (NavigationItem) -> Unit,
+    labelMode: NavigationLabelMode = NavigationLabelMode.ALWAYS,
 ) {
     val scheme = MaterialTheme.colorScheme
     val dark = scheme.surface.luminance() < 0.5f
@@ -77,14 +79,23 @@ internal fun ModernNavigationDock(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
                 ) {
-                    Icon(tab.icon, contentDescription = null, tint = color, modifier = Modifier.size(22.dp))
-                    Text(
-                        stringResource(tab.titleResId),
-                        color = color,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                        textAlign = TextAlign.Center,
+                    val title = stringResource(tab.titleResId)
+                    val labelVisible = labelMode.showsLabel(selected)
+                    Icon(
+                        tab.icon,
+                        contentDescription = if (labelVisible) null else title,
+                        tint = color,
+                        modifier = Modifier.size(22.dp),
                     )
+                    if (labelVisible) {
+                        Text(
+                            title,
+                            color = color,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                 }
             }
         }

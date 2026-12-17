@@ -209,6 +209,11 @@
     <string name="glass_effects_auto">Automático</string>
     <string name="glass_effects_on">Ativados</string>
     <string name="glass_effects_off">Desativados</string>
+    <string name="navigation_labels">Rótulos da navegação</string>
+    <string name="navigation_labels_description">Texto abaixo dos ícones da barra inferior.</string>
+    <string name="navigation_labels_always">Sempre</string>
+    <string name="navigation_labels_selected">Só a aba ativa</string>
+    <string name="navigation_labels_never">Só ícones</string>
     <string name="save_contacts_description">Crie um backup em JSON com todos os seus contatos.</string>
     <string name="share_contacts_description">Compartilhe esse backup em JSON com outro app ou dispositivo.</string>
     <string name="restore_contacts_description">Importe contatos de um backup em JSON existente.</string>
