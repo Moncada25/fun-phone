@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The Circle call answer style now answers or declines only when the circle is dragged all the
+  way, with the phone icon centred inside it.
+
 ## [3.22.5] - 2026-12-16
 
 ### Added
