@@ -179,4 +179,59 @@ class ExpenseCaptureParserTest {
         val spelledOut = parse("almuerzo veinticinco mil")
         assertNull(spelledOut.amount)
     }
+
+    private fun shared(text: String, locale: Locale = colombia, fractionDigits: Int = 0) =
+        ExpenseCaptureParser.parseSharedText(text, locale, today, fractionDigits)
+
+    @Test
+    fun aCurrencyCodeNextToTheAmountMarksItAndLeavesTheNote() {
+        val draft = parse("hotel 2 noches 350 USD", Locale.US, 2)
+
+        assertEquals(350.0, draft.amount!!, 0.0)
+        assertEquals("Hotel 2 noches", draft.note)
+    }
+
+    @Test
+    fun sharedTextTakesTheAmountNextToTheCurrencyNotTheAccountOrTheCard() {
+        val draft = shared(
+            "Banco Ejemplo: compra aprobada por \$45.900 en TIENDA DEMO con tu tarjeta *1234 " +
+                "el 15/12/2026 a las 18:42. Referencia 900123456789. Saldo disponible 1.250.000",
+        )
+
+        assertEquals(45900.0, draft.amount!!, 0.0)
+        assertEquals(LocalDate.of(2026, 12, 15), draft.date)
+        assertNull(draft.type)
+    }
+
+    @Test
+    fun sharedTextReadsACodeBeforeTheAmountAndAnIsoDate() {
+        val draft = shared("Payment of USD 23.40 to DEMO STORE on 2026-12-16.", Locale.US, 2)
+
+        assertEquals(23.4, draft.amount!!, 0.0)
+        assertEquals(LocalDate.of(2026, 12, 16), draft.date)
+    }
+
+    @Test
+    fun sharedTextWithoutCurrencyTakesTheLargestNumberThatIsNotALongDigitRun() {
+        val draft = shared("Transferencia enviada\nValor 80.000\nCuenta 3001234567\nComprobante 0000482215")
+
+        assertEquals(80000.0, draft.amount!!, 0.0)
+        assertNull(draft.date)
+    }
+
+    @Test
+    fun sharedTextUsesItsFirstLineAsTheNoteAndCutsItShort() {
+        val draft = shared("\n  Pago   exitoso en Demo  \nValor: (\$12.000)\n")
+        val long = shared("x".repeat(200) + " \$5")
+
+        assertEquals("Pago exitoso en Demo", draft.note)
+        assertEquals(12000.0, draft.amount!!, 0.0)
+        assertEquals(80, long.note!!.length)
+    }
+
+    @Test
+    fun sharedTextWithoutNumbersOnlyGivesTheNote() {
+        assertEquals(ExpenseCaptureDraft(note = "Hola"), shared("Hola"))
+        assertEquals(ExpenseCaptureDraft(), shared("  \n "))
+    }
 }

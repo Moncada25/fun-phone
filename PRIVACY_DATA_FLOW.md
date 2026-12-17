@@ -61,6 +61,10 @@ compatibility but are never fetched.
   (`RecognizerIntent`, offline preferred). It falls under SYSTEM-001: Fun Phone keeps only the
   returned text, which fills the form and is never logged; the app requests no microphone access
   for it.
+- Text shared to "Add expense" from another app is held in memory only, cut to 4000 characters,
+  parsed on device to prefill the transaction form and dropped once consumed or after two
+  minutes. It is never logged or written to saved state, and the form opens behind the sensitive
+  sections lock.
 - Modern Notes, Password list and Expenses chrome renders a transient, local GPU backdrop of
   visible content. Authenticated content stays inside `ProtectedScreenHost` and its secure window;
   locking removes that content and its optical layer. Backgrounding drops the backdrop state.

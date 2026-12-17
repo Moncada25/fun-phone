@@ -346,6 +346,7 @@
     <string name="autofill_save_done">Anmeldung im Tresor gespeichert</string>
     <string name="autofill_save_failed">Die Anmeldung konnte nicht gespeichert werden</string>
     <string name="autofill_save_unavailable">Richte den Fun Phone Tresor ein, bevor du Anmeldungen speicherst</string>
+    <string name="share_add_expense">Ausgabe hinzufügen</string>
     <string name="shortcut_new_note">Neue Notiz</string>
     <string name="app_lock_prompt_title">Fun Phone entsperren</string>
     <string name="app_lock_prompt_subtitle">Nutze Fingerabdruck, Gesicht oder Displaysperre</string>

@@ -89,6 +89,8 @@ fun AddTransactionScreen(
     appSettingsViewModel: AppSettingsViewModel,
     snackbar: AppSnackbarState,
     transactions: List<ExpenseTransaction> = emptyList(),
+    sharedText: String? = null,
+    onSharedTextConsumed: () -> Unit = {},
 ) {
     val sensitiveLock by appSettingsViewModel.sensitiveSectionsLockEnabled.collectAsStateWithLifecycle()
     val persistDraft = !sensitiveLock
@@ -218,6 +220,17 @@ fun AddTransactionScreen(
         quickCapture = ""
         quickCaptureAmountMissing = false
         focusManager.clearFocus()
+    }
+
+    LaunchedEffect(sharedText) {
+        val text = sharedText ?: return@LaunchedEffect
+        if (quickCaptureAvailable) {
+            val draft = ExpenseCaptureParser.parseSharedText(text, locale, LocalDate.now(), currency.fractionDigits)
+            draft.amount?.let { amountRaw = formatRawAmount(it, currency) }
+            draft.date?.let { date = it }
+            draft.note?.let { note = it }
+        }
+        onSharedTextConsumed()
     }
 
     val startVoiceCapture = rememberExpenseVoiceCapture { spoken ->

@@ -96,6 +96,15 @@ permisos, dependencias ni rutas de red.
   minutos para que una autenticación cancelada no abra el formulario más tarde.
 - **Fase 5, sin shortcut dinámico**: ya hay cuatro y los launchers muestran cuatro; añadir
   "Nuevo gasto" habría escondido uno de los actuales. Queda la acción del widget.
+- **Fase 6, una activity puente en vez de un `activity-alias`**: `MainActivity` usa el modo de
+  lanzamiento estándar, así que un alias habría creado una segunda `MainActivity` dentro de la
+  tarea de la app que comparte. `AddExpenseShareActivity` no dibuja nada: lee el texto, lo deja
+  en `PendingSharedExpense` (memoria) y abre la app con `NEW_EXPENSE` como hace el widget. Su
+  nombre de clase queda fijo.
+- **Fase 6, el texto compartido rellena lo que encuentre** aunque no haya monto (nota y fecha),
+  porque el usuario lo envió a propósito; el tipo no se toca.
+- **Fase 6, los códigos ISO en mayúsculas (`USD`, `COP`) marcan el monto** igual que un símbolo,
+  también en la captura rápida.
 
 ## Fases
 
@@ -161,15 +170,15 @@ permisos, dependencias ni rutas de red.
       pantalla, Back desde el formulario.
 
 ### Fase 6: compartir el comprobante del banco y confirmar el gasto
-- [ ] Contracts: `activity-alias` `.AddExpenseShareTarget`; función pura
+- [x] Contracts: `activity-alias` `.AddExpenseShareTarget`; función pura
       `resolveSharedExpenseText(action, mimeType, text)` en `MainActivity`; modo de texto largo
       en `ExpenseCaptureParser`; el borrador llega por `ExpenseLaunchRequest`.
-- [ ] Files: `app/src/main/AndroidManifest.xml`, `MainActivity.kt`, `ExpenseCaptureParser.kt`,
+- [x] Files: `app/src/main/AndroidManifest.xml`, `MainActivity.kt`, `ExpenseCaptureParser.kt`,
       `NavigationViewModel`, strings, `PRIVACY_DATA_FLOW.md`.
-- [ ] Tests: `resolveSharedExpenseText` (acción o tipo ajenos, texto vacío, recorte);
+- [x] Tests: `resolveSharedExpenseText` (acción o tipo ajenos, texto vacío, recorte);
       `ExpenseCaptureParserTest` con comprobantes de ejemplo inventados (símbolo y código de
       moneda, varias cifras, número de cuenta, fecha y hora en el texto).
-- [ ] Validation: `./scripts/check.sh`, `./gradlew assembleCommunityDebug lintCommunityDebug`,
+- [x] Validation: `./scripts/check.sh`, `./gradlew assembleCommunityDebug lintCommunityDebug`,
       `./scripts/verify-zero-collection.sh`.
 - [ ] Manual: compartir desde dos apps reales con la app cerrada y abierta, con el bloqueo
       activo y cancelando la autenticación.

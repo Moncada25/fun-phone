@@ -55,6 +55,16 @@ class ExpensesViewModelTest {
     }
 
     @Test
+    fun aSharedTextTravelsWithTheRequestAndIsGoneOnceConsumed() {
+        val viewModel = ExpensesViewModel(FakeExpensesStore())
+
+        viewModel.requestNewTransaction(nowMillis = 1_000, sharedText = "Compra por 20")
+
+        assertEquals("Compra por 20", viewModel.consumeLaunchRequest(nowMillis = 2_000)?.sharedText)
+        assertNull(viewModel.launchRequest.value)
+    }
+
+    @Test
     fun aNewTransactionRequestExpiresWhenTheFormNeverOpened() {
         val viewModel = ExpensesViewModel(FakeExpensesStore())
 

@@ -28,7 +28,7 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth
 
-data class ExpenseLaunchRequest(val requestedAtMillis: Long) {
+data class ExpenseLaunchRequest(val requestedAtMillis: Long, val sharedText: String? = null) {
     companion object {
         const val VALIDITY_MILLIS = 2 * 60 * 1000L
     }
@@ -89,8 +89,8 @@ class ExpensesViewModel(
         }
     }
 
-    fun requestNewTransaction(nowMillis: Long) {
-        _launchRequest.value = ExpenseLaunchRequest(requestedAtMillis = nowMillis)
+    fun requestNewTransaction(nowMillis: Long, sharedText: String? = null) {
+        _launchRequest.value = ExpenseLaunchRequest(requestedAtMillis = nowMillis, sharedText = sharedText)
     }
 
     fun consumeLaunchRequest(nowMillis: Long): ExpenseLaunchRequest? {

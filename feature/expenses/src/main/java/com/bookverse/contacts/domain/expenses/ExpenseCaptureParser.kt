@@ -21,8 +21,13 @@ data class ExpenseCaptureDraft(
 
 object ExpenseCaptureParser {
     private const val THOUSAND = 1000
+    private const val LONG_DIGIT_RUN = 9
+    private const val SHARED_NOTE_LENGTH = 80
+    private const val WRAPPING_CHARACTERS = "()[]{}\"\u00AB\u00BB"
 
     private val slashDate = Regex("""^(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2}|\d{4}))?$""")
+    private val isoDate = Regex("""^(\d{4})-(\d{1,2})-(\d{1,2})$""")
+    private val currencyCode = Regex("""^[A-Z]{3}$""")
     private val dottedDate = Regex("""^(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})?$""")
     private val amountToken = Regex("""^(\p{Sc}*)(\d(?:[\d.,']*\d)?)([kK]?)(\p{Sc}*)$""")
     private val trailingPunctuation = Regex("""[.,;:!?]+$""")
@@ -50,7 +55,12 @@ object ExpenseCaptureParser {
         var used: Boolean = false
     }
 
-    private class AmountCandidate(val value: BigDecimal, val marked: Boolean, val tokens: List<Token>)
+    private class AmountCandidate(
+        val value: BigDecimal,
+        val marked: Boolean,
+        val longDigitRun: Boolean,
+        val tokens: List<Token>,
+    )
 
     fun parse(
         text: String,
@@ -70,9 +80,9 @@ object ExpenseCaptureParser {
                 body = body.drop(1)
             }
         }
-        val tokens = body.split(whitespace).filter { it.isNotEmpty() }.map { Token(it) }
+        val tokens = tokenize(body)
         val date = extractDate(tokens, locale, today)
-        val amount = extractAmount(tokens, locale, fractionDigits)
+        val amount = extractAmount(tokens, locale, fractionDigits, skipLongDigitRuns = false)
         val note = tokens.filterNot { it.used || it.raw.all(::isCurrencySymbol) }
             .joinToString(" ") { it.raw }
             .trim()
@@ -84,6 +94,26 @@ object ExpenseCaptureParser {
             note = note.takeIf { it.isNotEmpty() },
         )
     }
+
+    fun parseSharedText(
+        text: String,
+        locale: Locale,
+        today: LocalDate,
+        fractionDigits: Int,
+    ): ExpenseCaptureDraft {
+        val tokens = tokenize(text)
+        val date = extractDate(tokens, locale, today)
+        val amount = extractAmount(tokens, locale, fractionDigits, skipLongDigitRuns = true)
+        val note = text.lineSequence()
+            .map { line -> whitespace.replace(line.trim(), " ") }
+            .firstOrNull { it.isNotEmpty() }
+            ?.take(SHARED_NOTE_LENGTH)
+            ?.trim()
+        return ExpenseCaptureDraft(amount = amount, date = date, note = note)
+    }
+
+    private fun tokenize(text: String): List<Token> =
+        text.trim().split(whitespace).filter { it.isNotEmpty() }.map { Token(it) }
 
     private fun extractDate(tokens: List<Token>, locale: Locale, today: LocalDate): LocalDate? {
         val relative = buildList {
@@ -103,7 +133,7 @@ object ExpenseCaptureParser {
         val monthFirst = isMonthFirst(locale)
         for (token in tokens) {
             val explicit = parseExplicitDate(
-                raw = softTrailingPunctuation.replace(token.raw, ""),
+                raw = softTrailingPunctuation.replace(unwrap(token.raw), ""),
                 monthFirst = monthFirst,
                 dottedWithoutYear = locale.language == "de",
                 today = today,
@@ -127,7 +157,15 @@ object ExpenseCaptureParser {
         dottedWithoutYear: Boolean,
         today: LocalDate,
     ): LocalDate? {
-        val slash = slashDate.matchEntire(raw)
+        val iso = isoDate.matchEntire(raw.trimEnd('.'))
+        if (iso != null) {
+            return try {
+                LocalDate.of(iso.groupValues[1].toInt(), iso.groupValues[2].toInt(), iso.groupValues[3].toInt())
+            } catch (_: DateTimeException) {
+                null
+            }
+        }
+        val slash = slashDate.matchEntire(raw.trimEnd('.'))
         val dotted = dottedDate.matchEntire(raw)?.takeIf { dottedWithoutYear || it.groupValues[3].isNotEmpty() }
         val match = slash ?: dotted ?: return null
         val first = match.groupValues[1].toInt()
@@ -160,12 +198,17 @@ object ExpenseCaptureParser {
         return month in 0 until day
     }
 
-    private fun extractAmount(tokens: List<Token>, locale: Locale, fractionDigits: Int): Double? {
+    private fun extractAmount(
+        tokens: List<Token>,
+        locale: Locale,
+        fractionDigits: Int,
+        skipLongDigitRuns: Boolean,
+    ): Double? {
         val scale = fractionDigits.coerceAtLeast(0)
         val decimalSeparator = DecimalFormatSymbols(locale).decimalSeparator
         val candidates = tokens.indices.mapNotNull { index ->
             amountCandidate(tokens, index, decimalSeparator, scale)
-        }
+        }.filter { candidate -> candidate.marked || !skipLongDigitRuns || !candidate.longDigitRun }
         val best = candidates.filter { it.marked }.maxByOrNull { it.value }
             ?: candidates.maxByOrNull { it.value }
             ?: return null
@@ -181,7 +224,7 @@ object ExpenseCaptureParser {
     ): AmountCandidate? {
         val token = tokens[index]
         if (token.used) return null
-        val match = amountToken.matchEntire(trailingPunctuation.replace(token.raw, "")) ?: return null
+        val match = amountToken.matchEntire(trailingPunctuation.replace(unwrap(token.raw), "")) ?: return null
         val number = parseNumber(match.groupValues[2], decimalSeparator, scale) ?: return null
         val previous = tokens.getOrNull(index - 1)?.takeIf { !it.used }
         val next = tokens.getOrNull(index + 1)?.takeIf { !it.used }
@@ -195,8 +238,15 @@ object ExpenseCaptureParser {
         }
         if (value.signum() <= 0) return null
         val attachedSymbol = match.groupValues[1].isNotEmpty() || match.groupValues[4].isNotEmpty()
-        val looseSymbol = listOfNotNull(previous, next).any { it.raw.all(::isCurrencySymbol) }
-        return AmountCandidate(value, attachedSymbol || looseSymbol, consumed)
+        val marks = listOfNotNull(previous, next).filter(::isCurrencyMark)
+        consumed += marks
+        val digits = match.groupValues[2]
+        return AmountCandidate(
+            value = value,
+            marked = attachedSymbol || marks.isNotEmpty(),
+            longDigitRun = digits.length >= LONG_DIGIT_RUN && digits.all(Char::isDigit),
+            tokens = consumed,
+        )
     }
 
     private fun parseNumber(raw: String, decimalSeparator: Char, scale: Int): BigDecimal? {
@@ -224,6 +274,13 @@ object ExpenseCaptureParser {
         }
         return plain.toBigDecimalOrNull()
     }
+
+    private fun isCurrencyMark(token: Token): Boolean {
+        val raw = trailingPunctuation.replace(unwrap(token.raw), "")
+        return raw.isNotEmpty() && (raw.all(::isCurrencySymbol) || currencyCode.matches(raw))
+    }
+
+    private fun unwrap(raw: String): String = raw.trim { it in WRAPPING_CHARACTERS }
 
     private fun isCurrencySymbol(char: Char): Boolean =
         Character.getType(char) == Character.CURRENCY_SYMBOL.toInt()

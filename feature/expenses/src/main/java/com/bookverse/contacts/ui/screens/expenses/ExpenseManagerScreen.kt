@@ -148,10 +148,12 @@ fun ExpenseManagerScreen(
         }
     }
 
+    var pendingSharedText by remember { mutableStateOf<String?>(null) }
     val launchRequest by expensesViewModel.launchRequest.collectAsStateWithLifecycle()
     LaunchedEffect(launchRequest) {
         if (launchRequest == null) return@LaunchedEffect
-        if (expensesViewModel.consumeLaunchRequest(SystemClock.elapsedRealtime()) == null) return@LaunchedEffect
+        val request = expensesViewModel.consumeLaunchRequest(SystemClock.elapsedRealtime()) ?: return@LaunchedEffect
+        pendingSharedText = request.sharedText
         editingTransactionId = null
         isFixedMode = false
         transactionReturnSection = ExpenseSection.HOME
@@ -568,6 +570,8 @@ fun ExpenseManagerScreen(
                 } else when (section) {
                         ExpenseSection.ADD -> AddTransactionScreen(
                             snackbar = snackbar,
+                            sharedText = pendingSharedText,
+                            onSharedTextConsumed = { pendingSharedText = null },
                             transactions = transactions,
                             transaction = editingTransaction,
                             categories = categories,
