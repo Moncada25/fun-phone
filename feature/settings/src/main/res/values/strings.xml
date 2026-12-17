@@ -182,6 +182,7 @@
     <string name="about_developer_title">Developer</string>
     <string name="easter_egg_toast">Thank you for using Fun Phone! 🎉</string>
     <string name="call_answer_style_title">Call answer style</string>
+    <string name="call_answer_style_description">Choose how to answer or reject calls</string>
     <string name="call_answer_style_swipe">Slider</string>
     <string name="call_answer_style_vertical">Swipe up</string>
     <string name="call_answer_style_ring">Circle</string>
@@ -194,6 +195,9 @@
     <string name="decline_with_volume_description">Allows declining the call with the volume down key.</string>
     <string name="dtmf_tones_title">Dial tones</string>
     <string name="dtmf_tones_description">Sound when dialing numbers</string>
+    <string name="call_options_title">Call options</string>
+    <string name="call_options_description">Immersive incoming call, volume keys and dial tones</string>
+    <string name="call_options_value">%1$d of %2$d on</string>
     <string name="speed_dial_title">Speed dial</string>
     <string name="speed_dial_description">Set up contacts to call by long-pressing a number</string>
     <string name="speed_dial_assign_contact">Assign contact</string>
@@ -235,8 +239,6 @@
     <string name="glass_effects_auto">Automatic</string>
     <string name="glass_effects_on">On</string>
     <string name="glass_effects_off">Off</string>
-    <string name="calls_style_title">Calls style</string>
-    <string name="calls_style_description">How you answer calls and the background of call screens</string>
     <string name="animations_settings_title">Animations</string>
     <string name="animations_settings_description">Speed and style of screen transitions</string>
     <string name="vibration_settings_title">Vibration</string>
@@ -527,6 +529,7 @@
     <string name="quick_replies_remove">Remove reply</string>
     <string name="quick_replies_reset">Restore defaults</string>
     <string name="call_background_title">Call background</string>
+    <string name="call_background_description">Background for incoming and ongoing calls</string>
     <string name="call_background_none">Theme default</string>
     <string name="call_background_none_description">Plain background that follows your theme.</string>
     <string name="call_background_aurora">Northern lights</string>

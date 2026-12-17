@@ -159,6 +159,7 @@
     <string name="about_developer_title">Développeur</string>
     <string name="easter_egg_toast">Merci d\'utiliser Fun Phone ! 🎉</string>
     <string name="call_answer_style_title">Style de réponse</string>
+    <string name="call_answer_style_description">Choisissez comment répondre ou refuser les appels</string>
     <string name="call_answer_style_swipe">Curseur</string>
     <string name="call_answer_style_vertical">Glisser vers le haut</string>
     <string name="call_answer_style_ring">Cercle</string>
@@ -171,6 +172,9 @@
     <string name="decline_with_volume_description">Permet de refuser avec la touche volume bas.</string>
     <string name="dtmf_tones_title">Tons de numérotation</string>
     <string name="dtmf_tones_description">Son lors de la numérotation</string>
+    <string name="call_options_title">Options d’appel</string>
+    <string name="call_options_description">Appel entrant immersif, touches de volume et tonalités de numérotation</string>
+    <string name="call_options_value">%1$d sur %2$d activées</string>
     <string name="speed_dial_title">Numérotation rapide</string>
     <string name="speed_dial_description">Configurez des contacts à appeler en maintenant un chiffre</string>
     <string name="speed_dial_assign_contact">Affecter un contact</string>
@@ -204,8 +208,6 @@
     <string name="glass_effects_auto">Automatique</string>
     <string name="glass_effects_on">Activés</string>
     <string name="glass_effects_off">Désactivés</string>
-    <string name="calls_style_title">Style des appels</string>
-    <string name="calls_style_description">Votre façon de répondre et le fond des écrans d\'appel</string>
     <string name="animations_settings_title">Animations</string>
     <string name="animations_settings_description">Vitesse et style des transitions entre les écrans</string>
     <string name="vibration_settings_title">Vibration</string>
@@ -521,6 +523,7 @@
     <string name="quick_replies_remove">Supprimer la réponse</string>
     <string name="quick_replies_reset">Rétablir</string>
     <string name="call_background_title">Fond d\'appel</string>
+    <string name="call_background_description">Fond des appels entrants et en cours</string>
     <string name="call_background_none">Celui du thème</string>
     <string name="call_background_none_description">Fond uni qui suit votre thème.</string>
     <string name="call_background_aurora">Aurore</string>

@@ -193,8 +193,6 @@
     <string name="glass_effects_auto">Automático</string>
     <string name="glass_effects_on">Activados</string>
     <string name="glass_effects_off">Desactivados</string>
-    <string name="calls_style_title">Estilo de llamadas</string>
-    <string name="calls_style_description">Cómo contestas y el fondo de las pantallas de llamada</string>
     <string name="animations_settings_title">Animaciones</string>
     <string name="animations_settings_description">Velocidad y estilo de las transiciones entre pantallas</string>
     <string name="vibration_settings_title">Vibración</string>
@@ -233,6 +231,7 @@
     <string name="about_developer_title">Desarrollador</string>
     <string name="easter_egg_toast">¡Gracias por usar Fun Phone! 🎉</string>
     <string name="call_answer_style_title">Estilo de respuesta de llamadas</string>
+    <string name="call_answer_style_description">Elige cómo responder o rechazar llamadas</string>
     <string name="call_answer_style_swipe">Barra deslizante</string>
     <string name="call_answer_style_vertical">Deslizar hacia arriba</string>
     <string name="call_answer_style_ring">Círculo</string>
@@ -245,6 +244,9 @@
     <string name="decline_with_volume_description">Permite rechazar la llamada con la tecla de bajar volumen.</string>
     <string name="dtmf_tones_title">Tonos de marcación</string>
     <string name="dtmf_tones_description">Sonido al marcar números</string>
+    <string name="call_options_title">Opciones de llamada</string>
+    <string name="call_options_description">Llamada entrante inmersiva, teclas de volumen y tonos de marcación</string>
+    <string name="call_options_value">%1$d de %2$d activas</string>
     <string name="speed_dial_title">Llamada rápida</string>
     <string name="speed_dial_description">Configura contactos para llamar manteniendo presionado un número</string>
     <string name="speed_dial_assign_contact">Asignar contacto</string>
@@ -521,6 +523,7 @@
     <string name="quick_replies_remove">Quitar respuesta</string>
     <string name="quick_replies_reset">Restablecer</string>
     <string name="call_background_title">Fondo de llamada</string>
+    <string name="call_background_description">Fondo para las llamadas entrantes y en curso</string>
     <string name="call_background_none">El del tema</string>
     <string name="call_background_none_description">Fondo liso que sigue tu tema.</string>
     <string name="call_background_aurora">Aurora</string>

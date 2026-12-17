@@ -658,13 +658,18 @@ ejemplo, así que no se mantiene una copia aparte.
 - El estado usa cifras tabulares, añade la hora a partir de 60 minutos y se anuncia como live
   region salvo el cronómetro.
 - Entrante: avatar con pulso, nombre `displaySmall`, número con su tipo solo si coincide con un
-  teléfono del contacto. La sección "Estilo de respuesta" de Ajustes › Estilo de llamadas elige entre cuatro estilos: barra
-  deslizante horizontal (predeterminado); círculo vacío entre los íconos rojo y verde, con gotas
-  que salen hacia cada lado y algo más alto que la barra para distinguirse; deslizar hacia arriba
+  teléfono del contacto. Ajustes › Estilo de respuesta elige entre cuatro estilos: círculo
+  vacío entre los íconos rojo y verde (predeterminado), con gotas que salen hacia cada lado y algo
+  más alto que la barra para distinguirse; barra deslizante horizontal; deslizar hacia arriba
   (arriba contesta, abajo rechaza), y botones. Los botones Rechazar y Contestar son círculos de
   76 dp con ripple. Los tres deslizadores deciden con `IncomingSwipePolicy` y solo actúan al
   llegar al extremo, sin umbral corto ni gesto rápido: la barra y deslizar hacia arriba al 90 % del
-  recorrido, y el círculo al 100 %, con el ícono centrado en él. Conservan las acciones de
-  accesibilidad Contestar y Rechazar, y los horizontales respetan RTL. La misma hoja
-  elige el fondo global de llamada y abre `IncomingCallPreviewDialog` con ambos, el mismo preview
-  que el fondo de llamada del contacto.
+  recorrido, y el círculo al 100 %, con el ícono centrado en él. Mientras suena, el ícono de la
+  barra y de deslizar hacia arriba, y el botón Contestar, se sacuden como un teléfono que timbra
+  (`RingingWigglePolicy`, ciclos de 1,6 s); el círculo ya se anima con sus gotas. Conservan las
+  acciones de accesibilidad Contestar y Rechazar, y los horizontales respetan RTL.
+- Ajustes › Llamadas separa Estilo de respuesta y Fondo de llamada, cada uno con su hoja y el
+  botón que abre `IncomingCallPreviewDialog` con ambos, el mismo preview que el fondo de llamada
+  del contacto. Opciones de llamada reúne en una sola hoja los interruptores de llamada entrante
+  inmersiva, responder y rechazar con volumen, y tonos de marcación; la fila muestra cuántos
+  están activos y la búsqueda la encuentra por el nombre de cada interruptor.

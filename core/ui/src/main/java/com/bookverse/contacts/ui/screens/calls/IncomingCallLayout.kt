@@ -3,6 +3,7 @@ package com.bookverse.contacts.ui.screens.calls
 import com.bookverse.contacts.domain.call.CallBackgroundPreset
 import com.bookverse.contacts.domain.call.IncomingSwipeAction
 import com.bookverse.contacts.domain.call.IncomingSwipePolicy
+import com.bookverse.contacts.domain.call.RingingWigglePolicy
 import android.app.Activity
 import android.net.Uri
 import androidx.compose.animation.animateColorAsState
@@ -252,20 +253,7 @@ fun IncomingCallLayout(
                     onReject = onReject,
                     modifier = Modifier.padding(bottom = actionBottomPadding),
                 )
-                CALL_ANSWER_STYLE_RING -> IncomingRingSlider(
-                    displayName = displayName,
-                    palette = palette,
-                    dragOffset = dragOffset,
-                    isDragging = isDragging,
-                    onDragOffsetChange = onDragOffsetChange,
-                    onDraggingChange = onDraggingChange,
-                    onAnswer = onAnswer,
-                    onReject = onReject,
-                    modifier = Modifier
-                        .widthIn(max = 420.dp)
-                        .padding(bottom = actionBottomPadding + if (compactHeight) 16.dp else 56.dp),
-                )
-                else -> IncomingSlider(
+                CALL_ANSWER_STYLE_SWIPE -> IncomingSlider(
                     displayName = displayName,
                     palette = palette,
                     dragOffset = dragOffset,
@@ -277,6 +265,19 @@ fun IncomingCallLayout(
                     modifier = Modifier
                         .widthIn(max = 480.dp)
                         .padding(bottom = actionBottomPadding),
+                )
+                else -> IncomingRingSlider(
+                    displayName = displayName,
+                    palette = palette,
+                    dragOffset = dragOffset,
+                    isDragging = isDragging,
+                    onDragOffsetChange = onDragOffsetChange,
+                    onDraggingChange = onDraggingChange,
+                    onAnswer = onAnswer,
+                    onReject = onReject,
+                    modifier = Modifier
+                        .widthIn(max = 420.dp)
+                        .padding(bottom = actionBottomPadding + if (compactHeight) 16.dp else 56.dp),
                 )
             }
         }
@@ -375,6 +376,7 @@ private fun IncomingButtons(
             onClick = onReject,
             modifier = Modifier.testTag(INCOMING_REJECT_TAG),
         )
+        val wiggleTime = rememberRingingWiggleTime()
         IncomingButton(
             label = stringResource(R.string.answer),
             icon = Icons.Default.Call,
@@ -382,7 +384,9 @@ private fun IncomingButtons(
             palette = palette,
             diameter = diameter,
             onClick = onAnswer,
-            modifier = Modifier.testTag(INCOMING_ANSWER_TAG),
+            modifier = Modifier
+                .testTag(INCOMING_ANSWER_TAG)
+                .graphicsLayer { rotationZ = RingingWigglePolicy.angleAt(wiggleTime.value) },
         )
     }
 }
@@ -498,6 +502,7 @@ private fun IncomingSlider(
     val answerLabel = stringResource(R.string.answer)
     val rejectLabel = stringResource(R.string.reject)
     val slideDescription = stringResource(R.string.slide_to_answer_or_reject, displayName)
+    val wiggleTime = rememberRingingWiggleTime()
     val draggableState = rememberDraggableState { delta ->
         if (maxDrag > 0f) {
             onDragOffsetChange((dragOffset + delta).coerceIn(-maxDrag, maxDrag))
@@ -606,7 +611,15 @@ private fun IncomingSlider(
                 },
                 contentDescription = null,
                 tint = if (abs(knobOffset) > 8f) Color.White else neutralKnobIcon,
-                modifier = Modifier.size(28.dp),
+                modifier = Modifier
+                    .size(28.dp)
+                    .graphicsLayer {
+                        rotationZ = if (isDragging || abs(knobOffset) > 8f) {
+                            0f
+                        } else {
+                            RingingWigglePolicy.angleAt(wiggleTime.value)
+                        }
+                    },
             )
         }
     }
@@ -681,6 +694,7 @@ private fun IncomingVerticalSlider(
     val answerLabel = stringResource(R.string.answer)
     val rejectLabel = stringResource(R.string.reject)
     val slideDescription = stringResource(R.string.slide_to_answer_or_reject, displayName)
+    val wiggleTime = rememberRingingWiggleTime()
     val draggableState = rememberDraggableState { delta ->
         if (maxDrag > 0f) {
             onDragOffsetChange((dragOffset + delta).coerceIn(-maxDrag, maxDrag))
@@ -752,7 +766,15 @@ private fun IncomingVerticalSlider(
                     imageVector = if (knobOffset > 8f) Icons.Default.CallEnd else Icons.Default.Call,
                     contentDescription = null,
                     tint = if (abs(knobOffset) > 8f) Color.White else neutralKnobIcon,
-                    modifier = Modifier.size(32.dp),
+                    modifier = Modifier
+                        .size(32.dp)
+                        .graphicsLayer {
+                            rotationZ = if (isDragging || abs(knobOffset) > 8f) {
+                                0f
+                            } else {
+                                RingingWigglePolicy.angleAt(wiggleTime.value)
+                            }
+                        },
                 )
             }
         }
@@ -959,6 +981,7 @@ const val CALL_ANSWER_STYLE_SWIPE = "swipe"
 const val CALL_ANSWER_STYLE_RING = "ring"
 const val CALL_ANSWER_STYLE_VERTICAL = "vertical"
 const val CALL_ANSWER_STYLE_BUTTONS = "buttons"
+const val CALL_ANSWER_STYLE_DEFAULT = CALL_ANSWER_STYLE_RING
 
 const val INCOMING_ANSWER_TAG = "incoming_answer"
 const val INCOMING_REJECT_TAG = "incoming_reject"

@@ -1,6 +1,7 @@
 package com.bookverse.contacts.ui.viewmodel
 
 import com.bookverse.contacts.settings.AccentColorCatalog
+import com.bookverse.contacts.ui.screens.calls.CALL_ANSWER_STYLE_DEFAULT
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
@@ -273,7 +274,7 @@ class AppSettingsViewModel(
     private val _startupScreen = MutableStateFlow("contacts")
     val startupScreen: StateFlow<String> = _startupScreen.asStateFlow()
 
-    private val _callAnswerStyle = MutableStateFlow("swipe")
+    private val _callAnswerStyle = MutableStateFlow(CALL_ANSWER_STYLE_DEFAULT)
     val callAnswerStyle: StateFlow<String> = _callAnswerStyle.asStateFlow()
 
     private val _dtmfTonesEnabled = MutableStateFlow("disabled")
@@ -873,7 +874,7 @@ class AppSettingsViewModel(
             _dynamicColor.value = prefs[dynamicColorKey] ?: false
             _themeSchedule.value = ThemeSchedule.of(prefs[themeScheduleStartKey], prefs[themeScheduleEndKey])
             _contactSortOrder.value = ContactSortOrder.fromName(prefs[contactSortOrderKey])
-            _callAnswerStyle.value = prefs[callAnswerStyleKey] ?: "swipe"
+            _callAnswerStyle.value = prefs[callAnswerStyleKey] ?: CALL_ANSWER_STYLE_DEFAULT
             _dtmfTonesEnabled.value = prefs[dtmfTonesEnabledKey] ?: "disabled"
             _immersiveIncomingCalls.value = prefs[immersiveIncomingCallsKey] ?: false
             _answerWithVolumeUpEnabled.value = prefs[answerWithVolumeUpKey] ?: false

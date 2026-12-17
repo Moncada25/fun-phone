@@ -23,7 +23,7 @@ class SettingsPreferencePolicyTest {
     @Test
     fun shouldPreserveSafeFallbacksForStoredStringValues() {
         assertEquals(CoreUiR.string.tab_contacts, startupScreenLabelRes("unknown"))
-        assertEquals(R.string.call_answer_style_swipe, callAnswerStyleLabelRes("unknown"))
+        assertEquals(R.string.call_answer_style_ring, callAnswerStyleLabelRes("unknown"))
         assertEquals(R.string.call_answer_style_vertical, callAnswerStyleLabelRes("vertical"))
         assertEquals(R.string.call_answer_style_ring, callAnswerStyleLabelRes("ring"))
         assertEquals(R.string.vibration_pattern_simple, vibrationPatternLabelRes("unknown"))
@@ -34,7 +34,7 @@ class SettingsPreferencePolicyTest {
     fun shouldGiveEveryCallAnswerStyleADistinctLabel() {
         val labels = CALL_ANSWER_STYLE_OPTIONS.map(::callAnswerStyleLabelRes)
 
-        assertEquals(listOf("swipe", "ring", "vertical", "buttons"), CALL_ANSWER_STYLE_OPTIONS)
+        assertEquals(listOf("ring", "swipe", "vertical", "buttons"), CALL_ANSWER_STYLE_OPTIONS)
         assertEquals(CALL_ANSWER_STYLE_OPTIONS.size, labels.toSet().size)
     }
 
@@ -81,12 +81,12 @@ class SettingsPreferencePolicyTest {
             description = "Call options",
             items = listOf(
                 SettingsItemModel(
-                    key = "calls_style",
+                    key = "call_options",
                     icon = Icons.Default.Settings,
-                    title = "Calls style",
-                    description = "How you answer calls",
+                    title = "Call options",
+                    description = "Immersive incoming call, volume keys and dial tones",
                     onClick = {},
-                    searchTerms = listOf("Call answer style", "Call background"),
+                    searchTerms = listOf("Answer with volume", "Decline with volume"),
                 ),
                 SettingsItemModel(
                     key = "spam_filter",
@@ -98,8 +98,8 @@ class SettingsPreferencePolicyTest {
             ),
         )
 
-        assertEquals("calls_style", filterSettingsItems(listOf(section), "background").single().key)
-        assertEquals("calls_style", filterSettingsItems(listOf(section), "ANSWER STYLE").single().key)
+        assertEquals("call_options", filterSettingsItems(listOf(section), "decline with").single().key)
+        assertEquals("call_options", filterSettingsItems(listOf(section), "ANSWER WITH VOLUME").single().key)
         assertEquals(emptyList<SettingsItemModel>(), filterSettingsItems(listOf(section), "wallpaper"))
     }
 

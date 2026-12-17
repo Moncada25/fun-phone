@@ -34,7 +34,9 @@ internal enum class SettingsSheet {
     VIBRATION,
     DEFAULT_ACCOUNT,
     BLOCKED_NUMBERS,
-    CALLS_STYLE,
+    CALL_ANSWER_STYLE,
+    CALL_BACKGROUND,
+    CALL_OPTIONS,
     CALL_SIM,
     SPAM_FILTER,
     SPEED_DIAL,
@@ -189,8 +191,8 @@ internal fun SettingsPreferenceSheets(
 }
 
 internal val CALL_ANSWER_STYLE_OPTIONS = listOf(
-    CALL_ANSWER_STYLE_SWIPE,
     CALL_ANSWER_STYLE_RING,
+    CALL_ANSWER_STYLE_SWIPE,
     CALL_ANSWER_STYLE_VERTICAL,
     CALL_ANSWER_STYLE_BUTTONS,
 )
@@ -272,8 +274,8 @@ internal fun startupScreenLabelRes(screen: String): Int = when (screen) {
 internal fun callAnswerStyleLabelRes(style: String): Int = when (style) {
     CALL_ANSWER_STYLE_BUTTONS -> R.string.call_answer_style_buttons
     CALL_ANSWER_STYLE_VERTICAL -> R.string.call_answer_style_vertical
-    CALL_ANSWER_STYLE_RING -> R.string.call_answer_style_ring
-    else -> R.string.call_answer_style_swipe
+    CALL_ANSWER_STYLE_SWIPE -> R.string.call_answer_style_swipe
+    else -> R.string.call_answer_style_ring
 }
 
 @StringRes

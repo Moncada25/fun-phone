@@ -158,6 +158,7 @@
     <string name="about_developer_title">Entwickler</string>
     <string name="easter_egg_toast">Danke, dass du Fun Phone nutzt! 🎉</string>
     <string name="call_answer_style_title">Rufannahme-Stil</string>
+    <string name="call_answer_style_description">Wähle, wie du Anrufe annimmst oder ablehnst</string>
     <string name="call_answer_style_swipe">Schieberegler</string>
     <string name="call_answer_style_vertical">Nach oben wischen</string>
     <string name="call_answer_style_ring">Kreis</string>
@@ -170,6 +171,9 @@
     <string name="decline_with_volume_description">Erlaubt das Ablehnen mit der Leiser-Taste.</string>
     <string name="dtmf_tones_title">Wähltöne</string>
     <string name="dtmf_tones_description">Ton beim Wählen von Nummern</string>
+    <string name="call_options_title">Anrufoptionen</string>
+    <string name="call_options_description">Immersiver eingehender Anruf, Lautstärketasten und Wähltöne</string>
+    <string name="call_options_value">%1$d von %2$d an</string>
     <string name="speed_dial_title">Kurzwahl</string>
     <string name="speed_dial_description">Kontakte für Anrufe per langem Druck auf eine Zahl einrichten</string>
     <string name="speed_dial_assign_contact">Kontakt zuweisen</string>
@@ -203,8 +207,6 @@
     <string name="glass_effects_auto">Automatisch</string>
     <string name="glass_effects_on">An</string>
     <string name="glass_effects_off">Aus</string>
-    <string name="calls_style_title">Anrufstil</string>
-    <string name="calls_style_description">Wie du Anrufe annimmst und der Hintergrund der Anrufbildschirme</string>
     <string name="animations_settings_title">Animationen</string>
     <string name="animations_settings_description">Geschwindigkeit und Stil der Bildschirmübergänge</string>
     <string name="vibration_settings_title">Vibration</string>
@@ -515,6 +517,7 @@
     <string name="quick_replies_remove">Antwort entfernen</string>
     <string name="quick_replies_reset">Zurücksetzen</string>
     <string name="call_background_title">Anrufhintergrund</string>
+    <string name="call_background_description">Hintergrund für eingehende und laufende Anrufe</string>
     <string name="call_background_none">Wie das Design</string>
     <string name="call_background_none_description">Schlichter Hintergrund passend zu deinem Design.</string>
     <string name="call_background_aurora">Polarlicht</string>

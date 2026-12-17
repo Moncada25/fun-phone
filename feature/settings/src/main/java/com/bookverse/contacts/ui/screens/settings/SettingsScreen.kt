@@ -553,164 +553,162 @@ fun SettingsScreen(
         speedDialContacts.size,
     )
 
-    val settingsSections = buildSettingsSections(
-        state = SettingsSectionsState(
-            hasContactsPermission = hasContactsPermission,
-            themeValue = themeValue,
-            accentStyleValue = stringResource(accentStyleLabelRes(accentBarStyle)),
-            accentColorValue = settingsColorName(selectedColorKey),
-            launcherIconValue = stringResource(launcherIconLabelRes(launcherIconState.selected)),
-            fontValue = settingsFontDisplayName(fontType),
-            fontScaleValue = stringResource(R.string.font_scale_value, fontScalePercent(fontScale)),
-            listDensityValue = listDensityLabel(listDensity),
-            animationsValue = stringResource(
-                R.string.settings_value_pair,
-                animationSpeedLabel(animationSpeed),
-                stringResource(transitionTypeLabelRes(transitionType)),
-            ),
-            vibrationValue = if (vibrationPattern == VIBRATION_PATTERN_OFF) {
-                stringResource(vibrationPatternLabelRes(vibrationPattern))
-            } else {
-                stringResource(
-                    R.string.settings_value_pair,
-                    stringResource(vibrationPatternLabelRes(vibrationPattern)),
-                    stringResource(R.string.vibration_duration_value, vibrationDuration),
-                )
-            },
-            defaultAccountValue = defaultAccountValue,
-            blockedNumbersValue = blockedNumbersValue,
-            callSimVisible = callSettings.hasMultipleSims,
-            callSimValue = callSimValue,
-            spamFilterValue = spamFilterValue,
-            callsStyleValue = stringResource(
-                R.string.settings_value_pair,
-                stringResource(callAnswerStyleLabelRes(callAnswerStyle)),
-                callBackgroundLabel(callSettings.callBackground),
-            ),
-            speedDialValue = speedDialValue,
-            quickRepliesValue = stringResource(
-                if (callSettings.quickReplies == null) R.string.quick_replies_default else R.string.quick_replies_custom,
-            ),
-            startupScreenValue = stringResource(startupScreenLabelRes(startupScreen)),
-            languageValue = stringResource(appLanguage.labelRes),
-            toolsMenuVisible = !toolsOrder.toolsMenuHidden,
-            immersiveIncomingCallsEnabled = immersiveIncomingCallsEnabled,
-            answerWithVolumeUpEnabled = answerWithVolumeUpEnabled,
-            declineWithVolumeDownEnabled = declineWithVolumeDownEnabled,
-            dtmfTonesEnabled = dtmfTonesEnabled == "enabled",
-            passwordAuthEnabled = passwordAuthMethod != null,
-            passwordManagerEnabled = passwordManagerEnabled,
-            sensitiveSectionsLockEnabled = sensitiveSectionsLockEnabled,
-            appLockEnabled = appLockToggle.enabled,
-            appLockTimeoutValue = stringResource(appLockTimeoutLabelRes(appLockToggle.timeout)),
+    val sectionsState = SettingsSectionsState(
+        hasContactsPermission = hasContactsPermission,
+        themeValue = themeValue,
+        accentStyleValue = stringResource(accentStyleLabelRes(accentBarStyle)),
+        accentColorValue = settingsColorName(selectedColorKey),
+        launcherIconValue = stringResource(launcherIconLabelRes(launcherIconState.selected)),
+        fontValue = settingsFontDisplayName(fontType),
+        fontScaleValue = stringResource(R.string.font_scale_value, fontScalePercent(fontScale)),
+        listDensityValue = listDensityLabel(listDensity),
+        animationsValue = stringResource(
+            R.string.settings_value_pair,
+            animationSpeedLabel(animationSpeed),
+            stringResource(transitionTypeLabelRes(transitionType)),
         ),
-        actions = SettingsSectionsActions(
-            onTheme = { activeSheet = SettingsSheet.THEME },
-            onAccentStyle = { activeSheet = SettingsSheet.THEME_STYLE },
-            onAccentColor = { activeSheet = SettingsSheet.COLOR },
-            onLauncherIcon = { activeSheet = SettingsSheet.LAUNCHER_ICON },
-            onFont = { activeSheet = SettingsSheet.FONT },
-            onFontScale = { activeSheet = SettingsSheet.FONT_SCALE },
-            onListDensity = { activeSheet = SettingsSheet.LIST_DENSITY },
-            onAnimations = { activeSheet = SettingsSheet.ANIMATIONS },
-            onVibration = { activeSheet = SettingsSheet.VIBRATION },
-            onToolsMenuVisibleChanged = { visible ->
-                appSettingsViewModel.setToolsMenuHidden(context, !visible)
-            },
-            onCustomizeTools = onNavigateToToolsReorder,
-            onProfile = onNavigateToProfile,
-            onDefaultAccount = { activeSheet = SettingsSheet.DEFAULT_ACCOUNT },
-            onTagManager = onNavigateToTagManager,
-            onDuplicateContacts = onNavigateToDuplicateContacts,
-            onBlockedNumbers = { activeSheet = SettingsSheet.BLOCKED_NUMBERS },
-            onCallsStyle = { activeSheet = SettingsSheet.CALLS_STYLE },
-            onCallSim = { activeSheet = SettingsSheet.CALL_SIM },
-            onSpamFilter = { activeSheet = SettingsSheet.SPAM_FILTER },
-            onSpeedDial = { activeSheet = SettingsSheet.SPEED_DIAL },
-            onQuickReplies = { activeSheet = SettingsSheet.QUICK_REPLIES },
-            onPhoneStatus = onNavigateToPhoneStatus,
-            onImmersiveIncomingCallsChanged = { enabled ->
-                appSettingsViewModel.setImmersiveIncomingCalls(context, enabled)
-            },
-            onAnswerWithVolumeChanged = { enabled ->
-                appSettingsViewModel.setAnswerWithVolumeUpEnabled(context, enabled)
-            },
-            onDeclineWithVolumeChanged = { enabled ->
-                appSettingsViewModel.setDeclineWithVolumeDownEnabled(context, enabled)
-            },
-            onDtmfTonesChanged = { enabled ->
-                appSettingsViewModel.setDtmfTonesEnabled(
-                    context,
-                    if (enabled) "enabled" else "disabled",
-                )
-            },
-            onHomeShortcuts = { activeSheet = SettingsSheet.HOME_SHORTCUTS },
-            onFavoritesWidget = { requestWidget(FavoritesWidgetProvider::class.java) },
-            onNotesWidget = { requestWidget(NotesWidgetReceiver::class.java) },
-            onRecentCallsWidget = { requestWidget(RecentCallsWidgetReceiver::class.java) },
-            onExpensesWidget = { requestWidget(ExpensesWidgetReceiver::class.java) },
-            onPasswordAuthChanged = { enabled ->
-                if (enabled) {
-                    passwordAuthState.startSetupFlow()
-                } else {
-                    passwordAuthState.requestRemoval(passwordAuthMethod) {
-                        notesViewModel.unlockAllLockedNotes()
-                        snackbar.show(
-                            message = resources.getString(R.string.biometrics_disabled_snackbar),
-                            type = SnackbarType.Warning,
-                        )
-                    }
+        vibrationValue = if (vibrationPattern == VIBRATION_PATTERN_OFF) {
+            stringResource(vibrationPatternLabelRes(vibrationPattern))
+        } else {
+            stringResource(
+                R.string.settings_value_pair,
+                stringResource(vibrationPatternLabelRes(vibrationPattern)),
+                stringResource(R.string.vibration_duration_value, vibrationDuration),
+            )
+        },
+        defaultAccountValue = defaultAccountValue,
+        blockedNumbersValue = blockedNumbersValue,
+        callSimVisible = callSettings.hasMultipleSims,
+        callSimValue = callSimValue,
+        spamFilterValue = spamFilterValue,
+        callAnswerStyleValue = stringResource(callAnswerStyleLabelRes(callAnswerStyle)),
+        callBackgroundValue = callBackgroundLabel(callSettings.callBackground),
+        speedDialValue = speedDialValue,
+        quickRepliesValue = stringResource(
+            if (callSettings.quickReplies == null) R.string.quick_replies_default else R.string.quick_replies_custom,
+        ),
+        startupScreenValue = stringResource(startupScreenLabelRes(startupScreen)),
+        languageValue = stringResource(appLanguage.labelRes),
+        toolsMenuVisible = !toolsOrder.toolsMenuHidden,
+        immersiveIncomingCallsEnabled = immersiveIncomingCallsEnabled,
+        answerWithVolumeUpEnabled = answerWithVolumeUpEnabled,
+        declineWithVolumeDownEnabled = declineWithVolumeDownEnabled,
+        dtmfTonesEnabled = dtmfTonesEnabled == "enabled",
+        passwordAuthEnabled = passwordAuthMethod != null,
+        passwordManagerEnabled = passwordManagerEnabled,
+        sensitiveSectionsLockEnabled = sensitiveSectionsLockEnabled,
+        appLockEnabled = appLockToggle.enabled,
+        appLockTimeoutValue = stringResource(appLockTimeoutLabelRes(appLockToggle.timeout)),
+    )
+    val sectionsActions = SettingsSectionsActions(
+        onTheme = { activeSheet = SettingsSheet.THEME },
+        onAccentStyle = { activeSheet = SettingsSheet.THEME_STYLE },
+        onAccentColor = { activeSheet = SettingsSheet.COLOR },
+        onLauncherIcon = { activeSheet = SettingsSheet.LAUNCHER_ICON },
+        onFont = { activeSheet = SettingsSheet.FONT },
+        onFontScale = { activeSheet = SettingsSheet.FONT_SCALE },
+        onListDensity = { activeSheet = SettingsSheet.LIST_DENSITY },
+        onAnimations = { activeSheet = SettingsSheet.ANIMATIONS },
+        onVibration = { activeSheet = SettingsSheet.VIBRATION },
+        onToolsMenuVisibleChanged = { visible ->
+            appSettingsViewModel.setToolsMenuHidden(context, !visible)
+        },
+        onCustomizeTools = onNavigateToToolsReorder,
+        onProfile = onNavigateToProfile,
+        onDefaultAccount = { activeSheet = SettingsSheet.DEFAULT_ACCOUNT },
+        onTagManager = onNavigateToTagManager,
+        onDuplicateContacts = onNavigateToDuplicateContacts,
+        onBlockedNumbers = { activeSheet = SettingsSheet.BLOCKED_NUMBERS },
+        onCallAnswerStyle = { activeSheet = SettingsSheet.CALL_ANSWER_STYLE },
+        onCallBackground = { activeSheet = SettingsSheet.CALL_BACKGROUND },
+        onCallOptions = { activeSheet = SettingsSheet.CALL_OPTIONS },
+        onCallSim = { activeSheet = SettingsSheet.CALL_SIM },
+        onSpamFilter = { activeSheet = SettingsSheet.SPAM_FILTER },
+        onSpeedDial = { activeSheet = SettingsSheet.SPEED_DIAL },
+        onQuickReplies = { activeSheet = SettingsSheet.QUICK_REPLIES },
+        onPhoneStatus = onNavigateToPhoneStatus,
+        onImmersiveIncomingCallsChanged = { enabled ->
+            appSettingsViewModel.setImmersiveIncomingCalls(context, enabled)
+        },
+        onAnswerWithVolumeChanged = { enabled ->
+            appSettingsViewModel.setAnswerWithVolumeUpEnabled(context, enabled)
+        },
+        onDeclineWithVolumeChanged = { enabled ->
+            appSettingsViewModel.setDeclineWithVolumeDownEnabled(context, enabled)
+        },
+        onDtmfTonesChanged = { enabled ->
+            appSettingsViewModel.setDtmfTonesEnabled(
+                context,
+                if (enabled) "enabled" else "disabled",
+            )
+        },
+        onHomeShortcuts = { activeSheet = SettingsSheet.HOME_SHORTCUTS },
+        onFavoritesWidget = { requestWidget(FavoritesWidgetProvider::class.java) },
+        onNotesWidget = { requestWidget(NotesWidgetReceiver::class.java) },
+        onRecentCallsWidget = { requestWidget(RecentCallsWidgetReceiver::class.java) },
+        onExpensesWidget = { requestWidget(ExpensesWidgetReceiver::class.java) },
+        onPasswordAuthChanged = { enabled ->
+            if (enabled) {
+                passwordAuthState.startSetupFlow()
+            } else {
+                passwordAuthState.requestRemoval(passwordAuthMethod) {
+                    notesViewModel.unlockAllLockedNotes()
+                    snackbar.show(
+                        message = resources.getString(R.string.biometrics_disabled_snackbar),
+                        type = SnackbarType.Warning,
+                    )
                 }
-            },
-            onPasswordManagerChanged = { enabled ->
-                appSettingsViewModel.setPasswordManagerEnabled(context, enabled)
-            },
-            onAppLockChanged = appLockToggle.onChange,
-            onAppLockTimeout = { activeSheet = SettingsSheet.APP_LOCK_TIMEOUT },
-            onSensitiveSectionsLockChanged = { enabled ->
-                if (enabled) {
-                    if (passwordAuthMethod == null) {
-                        passwordAuthState.startSetupFlow {
-                            appSettingsViewModel.setSensitiveSectionsLock(context, true)
-                        }
-                    } else {
+            }
+        },
+        onPasswordManagerChanged = { enabled ->
+            appSettingsViewModel.setPasswordManagerEnabled(context, enabled)
+        },
+        onAppLockChanged = appLockToggle.onChange,
+        onAppLockTimeout = { activeSheet = SettingsSheet.APP_LOCK_TIMEOUT },
+        onSensitiveSectionsLockChanged = { enabled ->
+            if (enabled) {
+                if (passwordAuthMethod == null) {
+                    passwordAuthState.startSetupFlow {
                         appSettingsViewModel.setSensitiveSectionsLock(context, true)
                     }
                 } else {
-                    requestSensitiveLockDisable()
+                    appSettingsViewModel.setSensitiveSectionsLock(context, true)
                 }
-            },
-            onSaveContacts = {
+            } else {
+                requestSensitiveLockDisable()
+            }
+        },
+        onSaveContacts = {
+            val date = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).format(Date())
+            saveJsonLauncher.launch("Contacts_$date.json")
+        },
+        onShareContacts = ::requestShareJson,
+        onRestoreContacts = {
+            restoreJsonLauncher.launch(arrayOf("application/json"))
+        },
+        onExportVCard = {
+            if (contacts.isEmpty()) {
+                snackbar.show(resources.getString(CoreUiR.string.contacts_empty), SnackbarType.Info)
+            } else {
                 val date = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).format(Date())
-                saveJsonLauncher.launch("Contacts_$date.json")
-            },
-            onShareContacts = ::requestShareJson,
-            onRestoreContacts = {
-                restoreJsonLauncher.launch(arrayOf("application/json"))
-            },
-            onExportVCard = {
-                if (contacts.isEmpty()) {
-                    snackbar.show(resources.getString(CoreUiR.string.contacts_empty), SnackbarType.Info)
-                } else {
-                    val date = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).format(Date())
-                    exportVCardLauncher.launch("Contacts_$date.vcf")
-                }
-            },
-            onImportVCard = { importVCardLauncher.launch(VCARD_OPEN_MIME_TYPES) },
-            onContactRecycleBin = onNavigateToContactRecycleBin,
-            onSaveSettings = {
-                val date = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).format(Date())
-                saveSettingsLauncher.launch("FunPhone_Settings_$date.json")
-            },
-            onRestoreSettings = {
-                restoreSettingsLauncher.launch(arrayOf("application/json"))
-            },
-            onStartupScreen = { activeSheet = SettingsSheet.STARTUP_SCREEN },
-            onLanguage = { activeSheet = SettingsSheet.LANGUAGE },
-            onAbout = onNavigateToAbout,
-            onProtectionBackup = { showProtectionBackup = true },
-        ),
+                exportVCardLauncher.launch("Contacts_$date.vcf")
+            }
+        },
+        onImportVCard = { importVCardLauncher.launch(VCARD_OPEN_MIME_TYPES) },
+        onContactRecycleBin = onNavigateToContactRecycleBin,
+        onSaveSettings = {
+            val date = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).format(Date())
+            saveSettingsLauncher.launch("FunPhone_Settings_$date.json")
+        },
+        onRestoreSettings = {
+            restoreSettingsLauncher.launch(arrayOf("application/json"))
+        },
+        onStartupScreen = { activeSheet = SettingsSheet.STARTUP_SCREEN },
+        onLanguage = { activeSheet = SettingsSheet.LANGUAGE },
+        onAbout = onNavigateToAbout,
+        onProtectionBackup = { showProtectionBackup = true },
     )
+    val settingsSections = buildSettingsSections(state = sectionsState, actions = sectionsActions)
     val filteredSettings = filterSettingsItems(settingsSections, search)
 
     BackHandler {
@@ -1003,19 +1001,31 @@ fun SettingsScreen(
             onDismiss = dismissSheet,
         )
     }
-    if (activeSheet == SettingsSheet.CALLS_STYLE) {
-        CallsStyleSheet(
+    if (activeSheet == SettingsSheet.CALL_ANSWER_STYLE) {
+        CallAnswerStyleSheet(
             answerStyles = CALL_ANSWER_STYLE_OPTIONS,
             selectedAnswerStyle = callAnswerStyle,
+            onAnswerStyleSelected = { style -> appSettingsViewModel.setCallAnswerStyle(context, style) },
+            onDismiss = dismissSheet,
+        )
+    }
+    if (activeSheet == SettingsSheet.CALL_BACKGROUND) {
+        CallBackgroundSheet(
             background = callSettings.callBackground,
             customImage = callSettings.callBackgroundImage,
-            onAnswerStyleSelected = { style -> appSettingsViewModel.setCallAnswerStyle(context, style) },
+            answerStyle = callAnswerStyle,
             onBackgroundSelected = callSettingsViewModel::setCallBackground,
             onPickImage = {
                 callBackgroundPicker.launch(
                     PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
                 )
             },
+            onDismiss = dismissSheet,
+        )
+    }
+    if (activeSheet == SettingsSheet.CALL_OPTIONS) {
+        CallOptionsSheet(
+            options = callOptionItems(sectionsState, sectionsActions),
             onDismiss = dismissSheet,
         )
     }

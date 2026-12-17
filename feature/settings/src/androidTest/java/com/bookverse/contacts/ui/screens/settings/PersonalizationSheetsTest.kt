@@ -1,5 +1,7 @@
 package com.bookverse.contacts.ui.screens.settings
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -72,18 +74,35 @@ class PersonalizationSheetsTest {
     }
 
     @Test
-    fun callsStyleEmitsAnswerStyleAndBackgroundAndAsksForAnImage() {
+    fun callAnswerStyleEmitsTheChosenStyleAndOffersAPreview() {
         val answerStyle = AtomicReference<String>()
+        composeRule.setContent {
+            MaterialTheme {
+                CallAnswerStyleSheet(
+                    answerStyles = CALL_ANSWER_STYLE_OPTIONS,
+                    selectedAnswerStyle = "ring",
+                    onAnswerStyleSelected = answerStyle::set,
+                    onDismiss = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(callAnswerStyleOptionTag("swipe")).performScrollTo().performClick()
+
+        assertEquals("swipe", answerStyle.get())
+        composeRule.onNodeWithTag(CALL_ANSWER_STYLE_PREVIEW_BUTTON_TAG).assertExists()
+    }
+
+    @Test
+    fun callBackgroundEmitsThePresetAndAsksForAnImage() {
         val chosen = AtomicReference<CallBackgroundChoice>()
         val pickRequested = AtomicBoolean(false)
         composeRule.setContent {
             MaterialTheme {
-                CallsStyleSheet(
-                    answerStyles = CALL_ANSWER_STYLE_OPTIONS,
-                    selectedAnswerStyle = "swipe",
+                CallBackgroundSheet(
                     background = CallBackgroundChoice.None,
                     customImage = null,
-                    onAnswerStyleSelected = answerStyle::set,
+                    answerStyle = "ring",
                     onBackgroundSelected = chosen::set,
                     onPickImage = { pickRequested.set(true) },
                     onDismiss = {},
@@ -91,14 +110,38 @@ class PersonalizationSheetsTest {
             }
         }
 
-        composeRule.onNodeWithTag(callAnswerStyleOptionTag("ring")).performScrollTo().performClick()
         composeRule.onNodeWithTag(callBackgroundOptionTag(CallBackgroundPreset.OCEAN.name)).performScrollTo().performClick()
         composeRule.onNodeWithTag(callBackgroundOptionTag("image")).performScrollTo().performClick()
 
-        assertEquals("ring", answerStyle.get())
         assertEquals(CallBackgroundChoice.Preset(CallBackgroundPreset.OCEAN), chosen.get())
         assertTrue(pickRequested.get())
-        composeRule.onNodeWithTag(CALLS_STYLE_PREVIEW_BUTTON_TAG).assertExists()
+        composeRule.onNodeWithTag(CALL_BACKGROUND_PREVIEW_BUTTON_TAG).assertExists()
+    }
+
+    @Test
+    fun callOptionsTogglesEachSwitchInsideTheSheet() {
+        val volumeAnswer = AtomicReference<Boolean>()
+        composeRule.setContent {
+            MaterialTheme {
+                CallOptionsSheet(
+                    options = listOf(
+                        SettingsItemModel(
+                            key = "volume_answer",
+                            icon = Icons.Default.Settings,
+                            title = "Answer with volume",
+                            description = "Volume up answers",
+                            onClick = {},
+                            toggle = SettingsToggleModel(false, volumeAnswer::set),
+                        ),
+                    ),
+                    onDismiss = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(callOptionTag("volume_answer")).performClick()
+
+        assertEquals(true, volumeAnswer.get())
     }
 
     @Test
