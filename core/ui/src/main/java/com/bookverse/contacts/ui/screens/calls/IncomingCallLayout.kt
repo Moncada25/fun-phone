@@ -3,6 +3,7 @@ package com.bookverse.contacts.ui.screens.calls
 import com.bookverse.contacts.domain.call.CallBackgroundPreset
 import com.bookverse.contacts.domain.call.IncomingSwipeAction
 import com.bookverse.contacts.domain.call.IncomingSwipePolicy
+import com.bookverse.contacts.domain.call.RingingPulsePolicy
 import android.app.Activity
 import android.net.Uri
 import androidx.compose.animation.animateColorAsState
@@ -366,6 +367,7 @@ private fun IncomingButtons(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val pulseTime = rememberRingingPulseTime()
         IncomingButton(
             label = stringResource(R.string.reject),
             icon = Icons.Default.CallEnd,
@@ -373,9 +375,10 @@ private fun IncomingButtons(
             palette = palette,
             diameter = diameter,
             onClick = onReject,
-            modifier = Modifier.testTag(INCOMING_REJECT_TAG),
+            modifier = Modifier
+                .testTag(INCOMING_REJECT_TAG)
+                .ringingPulse(pulseTime, RingingPulsePolicy.SUBTLE_STRENGTH),
         )
-        val wiggleTime = rememberRingingWiggleTime()
         IncomingButton(
             label = stringResource(R.string.answer),
             icon = Icons.Default.Call,
@@ -383,8 +386,9 @@ private fun IncomingButtons(
             palette = palette,
             diameter = diameter,
             onClick = onAnswer,
-            modifier = Modifier.testTag(INCOMING_ANSWER_TAG),
-            iconModifier = Modifier.ringingWiggle(wiggleTime),
+            modifier = Modifier
+                .testTag(INCOMING_ANSWER_TAG)
+                .ringingPulse(pulseTime),
         )
     }
 }
@@ -398,7 +402,6 @@ private fun IncomingButton(
     diameter: Dp,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    iconModifier: Modifier = Modifier,
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         CallRoundAction(
@@ -409,7 +412,6 @@ private fun IncomingButton(
             diameter = diameter,
             onClick = onClick,
             modifier = modifier,
-            iconModifier = iconModifier,
         )
         Spacer(modifier = Modifier.height(10.dp))
         Text(
@@ -502,7 +504,7 @@ private fun IncomingSlider(
     val answerLabel = stringResource(R.string.answer)
     val rejectLabel = stringResource(R.string.reject)
     val slideDescription = stringResource(R.string.slide_to_answer_or_reject, displayName)
-    val wiggleTime = rememberRingingWiggleTime()
+    val pulseTime = rememberRingingPulseTime()
     val draggableState = rememberDraggableState { delta ->
         if (maxDrag > 0f) {
             onDragOffsetChange((dragOffset + delta).coerceIn(-maxDrag, maxDrag))
@@ -595,8 +597,13 @@ private fun IncomingSlider(
                 .size(knobSize)
                 .offset { IntOffset(knobOffset.roundToInt(), 0) }
                 .graphicsLayer {
-                    scaleX = knobScale
-                    scaleY = knobScale
+                    val pulse = if (isDragging || abs(knobOffset) > 8f) {
+                        1f
+                    } else {
+                        RingingPulsePolicy.scaleAt(pulseTime.value)
+                    }
+                    scaleX = knobScale * pulse
+                    scaleY = knobScale * pulse
                 }
                 .shadow(12.dp, CircleShape, clip = false)
                 .clip(CircleShape)
@@ -613,7 +620,6 @@ private fun IncomingSlider(
                 tint = if (abs(knobOffset) > 8f) Color.White else neutralKnobIcon,
                 modifier = Modifier
                     .size(28.dp)
-                    .ringingWiggle(wiggleTime) { !isDragging && abs(knobOffset) <= 8f },
             )
         }
     }
@@ -688,7 +694,7 @@ private fun IncomingVerticalSlider(
     val answerLabel = stringResource(R.string.answer)
     val rejectLabel = stringResource(R.string.reject)
     val slideDescription = stringResource(R.string.slide_to_answer_or_reject, displayName)
-    val wiggleTime = rememberRingingWiggleTime()
+    val pulseTime = rememberRingingPulseTime()
     val draggableState = rememberDraggableState { delta ->
         if (maxDrag > 0f) {
             onDragOffsetChange((dragOffset + delta).coerceIn(-maxDrag, maxDrag))
@@ -748,8 +754,13 @@ private fun IncomingVerticalSlider(
                     .size(knobSize)
                     .offset { IntOffset(0, knobOffset.roundToInt()) }
                     .graphicsLayer {
-                        scaleX = knobScale
-                        scaleY = knobScale
+                        val pulse = if (isDragging || abs(knobOffset) > 8f) {
+                            1f
+                        } else {
+                            RingingPulsePolicy.scaleAt(pulseTime.value)
+                        }
+                        scaleX = knobScale * pulse
+                        scaleY = knobScale * pulse
                     }
                     .shadow(12.dp, CircleShape, clip = false)
                     .clip(CircleShape)
@@ -762,7 +773,6 @@ private fun IncomingVerticalSlider(
                     tint = if (abs(knobOffset) > 8f) Color.White else neutralKnobIcon,
                     modifier = Modifier
                         .size(32.dp)
-                        .ringingWiggle(wiggleTime) { !isDragging && abs(knobOffset) <= 8f },
                 )
             }
         }

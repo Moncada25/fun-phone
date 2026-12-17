@@ -664,11 +664,12 @@ ejemplo, así que no se mantiene una copia aparte.
   (arriba contesta, abajo rechaza), y botones. Los botones Rechazar y Contestar son círculos de
   76 dp con ripple. Los tres deslizadores deciden con `IncomingSwipePolicy` y solo actúan al
   llegar al extremo, sin umbral corto ni gesto rápido: la barra y deslizar hacia arriba al 90 % del
-  recorrido, y el círculo al 100 %, con el ícono centrado en él. Mientras suena, el ícono de la
-  barra, el de deslizar hacia arriba y el del botón Contestar timbran: tres vaivenes suaves de
-  hasta 12° con un leve aumento de tamaño, y descanso hasta completar ciclos de 1,6 s
-  (`RingingWigglePolicy`). Solo se mueve el ícono, nunca el botón ni su sombra, y se detiene al
-  arrastrar; el círculo ya se anima con sus gotas. Conservan las
+  recorrido, y el círculo al 100 %, con el ícono centrado en él. Mientras suena, la perilla
+  de la barra y la de deslizar hacia arriba, y los botones Contestar y Rechazar, laten enteros
+  (círculo e ícono): dos pulsos seguidos, el segundo más suave, que crecen hasta un 10 % y
+  descansan hasta completar ciclos de 1,5 s (`RingingPulsePolicy`). Rechazar late al 40 % para
+  no competir con Contestar, y las perillas dejan de latir al arrastrar; el círculo ya se anima
+  con sus gotas. Conservan las
   acciones de accesibilidad Contestar y Rechazar, y los horizontales respetan RTL.
 - Ajustes › Llamadas separa Estilo de respuesta y Fondo de llamada, cada uno con su hoja y el
   botón que abre `IncomingCallPreviewDialog` con ambos, el mismo preview que el fondo de llamada

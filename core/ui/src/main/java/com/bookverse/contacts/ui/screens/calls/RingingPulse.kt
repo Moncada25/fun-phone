@@ -9,29 +9,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import com.bookverse.contacts.domain.call.RingingWigglePolicy
+import com.bookverse.contacts.domain.call.RingingPulsePolicy
 
 @Composable
-internal fun rememberRingingWiggleTime(): State<Float> {
-    val transition = rememberInfiniteTransition(label = "ringingWiggle")
+internal fun rememberRingingPulseTime(): State<Float> {
+    val transition = rememberInfiniteTransition(label = "ringingPulse")
     return transition.animateFloat(
         initialValue = 0f,
-        targetValue = RingingWigglePolicy.CYCLE_MS,
+        targetValue = RingingPulsePolicy.CYCLE_MS,
         animationSpec = infiniteRepeatable(
-            tween(durationMillis = RingingWigglePolicy.CYCLE_MS.toInt(), easing = LinearEasing),
+            tween(durationMillis = RingingPulsePolicy.CYCLE_MS.toInt(), easing = LinearEasing),
         ),
-        label = "ringingWiggleTime",
+        label = "ringingPulseTime",
     )
 }
 
-internal fun Modifier.ringingWiggle(
+internal fun Modifier.ringingPulse(
     time: State<Float>,
-    active: () -> Boolean = { true },
+    strength: Float = 1f,
 ): Modifier = graphicsLayer {
-    if (active()) {
-        val scale = RingingWigglePolicy.scaleAt(time.value)
-        rotationZ = RingingWigglePolicy.angleAt(time.value)
-        scaleX = scale
-        scaleY = scale
-    }
+    val scale = RingingPulsePolicy.scaleAt(time.value, strength)
+    scaleX = scale
+    scaleY = scale
 }
