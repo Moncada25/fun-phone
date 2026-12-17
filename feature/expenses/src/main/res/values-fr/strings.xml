@@ -32,6 +32,11 @@
     <string name="expense_category_placeholder">Sélectionner une catégorie</string>
     <string name="expense_date_label">Date de l\'opération</string>
     <string name="expense_note_label">Commentaire</string>
+    <string name="expense_quick_capture_label">Saisie rapide</string>
+    <string name="expense_quick_capture_placeholder">Déjeuner 25 hier</string>
+    <string name="expense_quick_capture_hint">Saisissez le montant, une note et le jour si ce n\'était pas aujourd\'hui. Commencez par + pour un revenu.</string>
+    <string name="expense_quick_capture_no_amount">Ajoutez un montant pour remplir le formulaire.</string>
+    <string name="expense_quick_capture_apply">Remplir le formulaire</string>
     <string name="expense_delete_transaction">Supprimer la transaction</string>
     <string name="expense_delete_transaction_confirm">Voulez-vous supprimer cette transaction ?</string>
     <string name="expense_no_categories_for_type">Créez une catégorie de ce type avant d\'enregistrer des transactions.</string>

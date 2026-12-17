@@ -27,6 +27,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -34,6 +35,7 @@ import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.data.expenses.ExpenseCategory
 import com.bookverse.contacts.data.expenses.ExpenseTransaction
 import com.bookverse.contacts.data.expenses.ExpenseType
+import com.bookverse.contacts.domain.expenses.ExpenseCaptureParser
 import com.bookverse.contacts.domain.expenses.ExpenseCurrency
 import com.bookverse.contacts.feature.expenses.R
 import com.bookverse.contacts.ui.components.AppActionRow
@@ -147,6 +149,13 @@ fun AddTransactionScreen(
             selectedCategoryId = fields["category"]?.toLongOrNull()
         },
     )
+    val quickCaptureAvailable = transaction == null && !isFixedMode
+    var quickCapture by rememberSaveable(
+        transaction,
+        saver = draftStateSaver<String>(persist = persistDraft, save = { it }, restore = { it as? String ?: "" }),
+    ) { mutableStateOf("") }
+    var quickCaptureAmountMissing by remember { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
     var showCategoryDialog by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -177,6 +186,23 @@ fun AddTransactionScreen(
         val category = selectedCategory ?: return
         protectedDraft?.clear()
         onSave(type, amountDouble, category, date, note.takeIf { it.isNotBlank() }, isFixedMode)
+    }
+
+    fun applyQuickCapture() {
+        if (quickCapture.isBlank()) return
+        val draft = ExpenseCaptureParser.parse(quickCapture, locale, LocalDate.now(), currency.fractionDigits)
+        val capturedAmount = draft.amount
+        if (capturedAmount == null) {
+            quickCaptureAmountMissing = true
+            return
+        }
+        draft.type?.let { type = it }
+        amountRaw = formatRawAmount(capturedAmount, currency)
+        draft.date?.let { date = it }
+        draft.note?.let { note = it }
+        quickCapture = ""
+        quickCaptureAmountMissing = false
+        focusManager.clearFocus()
     }
 
     Box(
@@ -215,6 +241,18 @@ fun AddTransactionScreen(
                                 null
                             },
                         )
+                        if (quickCaptureAvailable) {
+                            QuickCaptureField(
+                                value = quickCapture,
+                                onValueChange = {
+                                    quickCapture = it
+                                    quickCaptureAmountMissing = false
+                                },
+                                onApply = ::applyQuickCapture,
+                                amountMissing = quickCaptureAmountMissing,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
                         if (isFixedMode) {
                             Surface(
                                 modifier = Modifier.fillMaxWidth(),

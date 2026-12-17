@@ -77,19 +77,28 @@ permisos, dependencias ni rutas de red.
   tests y previews que hoy crean `ExpensesViewModel(store)` no cambian; `AppContainer` conecta
   el real.
 
+## Decisiones que cambiaron al implementar
+
+- **Fase 1, "hier" solo es "ayer" en francés**: en alemán significa "aquí" y aparecía en notas
+  normales. El resto de palabras de fecha se aceptan en cualquier idioma de la app.
+- **Fase 1, `3.5.` sin año solo es fecha en alemán**: en los demás idiomas un punto final tras
+  un decimal ("café 3.5.") se leía como el 3 de mayo. Con año (`03.05.2025`) vale en todos.
+- **Fase 1, sin monto no se aplica nada**: el campo avisa y deja el formulario como estaba, en
+  lugar de rellenar solo la nota o la fecha.
+
 ## Fases
 
 ### Fase 1: escribir "almuerzo 25000 ayer" y que el formulario quede lleno
-- [ ] Contracts: `ExpenseCaptureDraft` y `ExpenseCaptureParser.parse(text, locale, today,
+- [x] Contracts: `ExpenseCaptureDraft` y `ExpenseCaptureParser.parse(text, locale, today,
       fractionDigits)`; campo de captura rápida arriba del formulario (solo al crear, no al
       editar ni en modo fijo) que aplica el borrador a tipo, monto, fecha y nota; strings del
       campo y su ayuda en los cinco idiomas.
-- [ ] Files: `feature/expenses/.../domain/expenses/ExpenseCaptureParser.kt`,
+- [x] Files: `feature/expenses/.../domain/expenses/ExpenseCaptureParser.kt`,
       `.../ui/screens/expenses/QuickCaptureField.kt`, `AddTransactionScreen.kt`,
       `feature/expenses/src/main/res/values*/strings.xml`.
-- [ ] Tests: `ExpenseCaptureParserTest` (separadores por locale, `k`/`mil`, `+` ingreso, fechas
+- [x] Tests: `ExpenseCaptureParserTest` (separadores por locale, `k`/`mil`, `+` ingreso, fechas
       relativas en cinco idiomas, `dd/MM`, texto sin monto, monedas sin decimales).
-- [ ] Validation: `./scripts/check.sh`, `./gradlew assembleCommunityDebug`.
+- [x] Validation: `./scripts/check.sh`, `./gradlew assembleCommunityDebug`.
 
 ### Fase 2: la categoría se elige sola según lo que ya registré
 - [ ] Contracts: `ExpenseCategorySuggester.suggest(note, type, transactions, categories)` y

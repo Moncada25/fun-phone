@@ -1,0 +1,64 @@
+package com.bookverse.contacts.ui.screens.expenses
+
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.dp
+import com.bookverse.contacts.feature.expenses.R
+import com.bookverse.contacts.ui.components.TextField
+import com.bookverse.contacts.ui.utils.rememberHapticClick
+import com.composables.icons.lucide.ArrowRight
+import com.composables.icons.lucide.Lucide
+
+const val QUICK_CAPTURE_FIELD_TAG = "expense_quick_capture_field"
+const val QUICK_CAPTURE_APPLY_TAG = "expense_quick_capture_apply"
+
+@Composable
+internal fun QuickCaptureField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    onApply: () -> Unit,
+    amountMissing: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    TextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = stringResource(R.string.expense_quick_capture_label),
+        placeholder = stringResource(R.string.expense_quick_capture_placeholder),
+        supportingText = stringResource(
+            if (amountMissing) {
+                R.string.expense_quick_capture_no_amount
+            } else {
+                R.string.expense_quick_capture_hint
+            },
+        ),
+        isError = amountMissing,
+        imeAction = ImeAction.Done,
+        capitalization = KeyboardCapitalization.Sentences,
+        onDone = onApply,
+        modifier = modifier.testTag(QUICK_CAPTURE_FIELD_TAG),
+        trailingIcon = {
+            IconButton(
+                onClick = rememberHapticClick(onApply),
+                enabled = value.isNotBlank(),
+                modifier = Modifier
+                    .size(48.dp)
+                    .testTag(QUICK_CAPTURE_APPLY_TAG),
+            ) {
+                Icon(
+                    imageVector = Lucide.ArrowRight,
+                    contentDescription = stringResource(R.string.expense_quick_capture_apply),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+    )
+}
