@@ -8,19 +8,15 @@ object RingingPulsePolicy {
     const val BEAT_MS = 320f
     const val MAX_LIFT = 0.1f
     const val SECOND_BEAT_STRENGTH = 0.55f
-    const val SUBTLE_STRENGTH = 0.4f
 
-    fun scaleAt(
-        timeMs: Float,
-        strength: Float = 1f,
-    ): Float {
+    fun scaleAt(timeMs: Float): Float {
         val time = timeMs.mod(CYCLE_MS)
         val beat = when {
             time < BEAT_MS -> bump(time)
             time < BEAT_MS * 2f -> SECOND_BEAT_STRENGTH * bump(time - BEAT_MS)
             else -> 0f
         }
-        return 1f + MAX_LIFT * strength * beat
+        return 1f + MAX_LIFT * beat
     }
 
     private fun bump(time: Float): Float {

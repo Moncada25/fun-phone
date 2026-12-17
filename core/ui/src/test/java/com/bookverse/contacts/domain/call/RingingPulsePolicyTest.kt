@@ -44,13 +44,4 @@ class RingingPulsePolicyTest {
         assertTrue(scales.all { it >= 1f && it <= 1f + RingingPulsePolicy.MAX_LIFT + 0.001f })
         assertTrue(scales.zipWithNext().all { (a, b) -> abs(b - a) < 0.002f })
     }
-
-    @Test
-    fun aSubtleStrengthKeepsTheRhythmWithLessLift() {
-        val full = RingingPulsePolicy.scaleAt(beat / 2f)
-        val subtle = RingingPulsePolicy.scaleAt(beat / 2f, RingingPulsePolicy.SUBTLE_STRENGTH)
-
-        assertEquals(1f + RingingPulsePolicy.MAX_LIFT * RingingPulsePolicy.SUBTLE_STRENGTH, subtle, 0.001f)
-        assertTrue(subtle < full)
-    }
 }

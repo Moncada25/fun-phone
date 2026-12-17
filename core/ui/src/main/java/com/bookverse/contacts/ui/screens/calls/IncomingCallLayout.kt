@@ -367,7 +367,6 @@ private fun IncomingButtons(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val pulseTime = rememberRingingPulseTime()
         IncomingButton(
             label = stringResource(R.string.reject),
             icon = Icons.Default.CallEnd,
@@ -375,9 +374,7 @@ private fun IncomingButtons(
             palette = palette,
             diameter = diameter,
             onClick = onReject,
-            modifier = Modifier
-                .testTag(INCOMING_REJECT_TAG)
-                .ringingPulse(pulseTime, RingingPulsePolicy.SUBTLE_STRENGTH),
+            modifier = Modifier.testTag(INCOMING_REJECT_TAG),
         )
         IncomingButton(
             label = stringResource(R.string.answer),
@@ -386,9 +383,7 @@ private fun IncomingButtons(
             palette = palette,
             diameter = diameter,
             onClick = onAnswer,
-            modifier = Modifier
-                .testTag(INCOMING_ANSWER_TAG)
-                .ringingPulse(pulseTime),
+            modifier = Modifier.testTag(INCOMING_ANSWER_TAG),
         )
     }
 }

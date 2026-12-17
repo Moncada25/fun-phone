@@ -665,11 +665,10 @@ ejemplo, así que no se mantiene una copia aparte.
   76 dp con ripple. Los tres deslizadores deciden con `IncomingSwipePolicy` y solo actúan al
   llegar al extremo, sin umbral corto ni gesto rápido: la barra y deslizar hacia arriba al 90 % del
   recorrido, y el círculo al 100 %, con el ícono centrado en él. Mientras suena, la perilla
-  de la barra y la de deslizar hacia arriba, y los botones Contestar y Rechazar, laten enteros
-  (círculo e ícono): dos pulsos seguidos, el segundo más suave, que crecen hasta un 10 % y
-  descansan hasta completar ciclos de 1,5 s (`RingingPulsePolicy`). Rechazar late al 40 % para
-  no competir con Contestar, y las perillas dejan de latir al arrastrar; el círculo ya se anima
-  con sus gotas. Conservan las
+  de la barra y la de deslizar hacia arriba laten enteras (círculo e ícono): dos pulsos seguidos,
+  el segundo más suave, que crecen hasta un 10 % y descansan hasta completar ciclos de 1,5 s
+  (`RingingPulsePolicy`). Dejan de latir al arrastrar. El latido invita al gesto, así que los
+  botones, que se tocan, no lo llevan; el círculo ya se anima con sus gotas. Conservan las
   acciones de accesibilidad Contestar y Rechazar, y los horizontales respetan RTL.
 - Ajustes › Llamadas separa Estilo de respuesta y Fondo de llamada, cada uno con su hoja y el
   botón que abre `IncomingCallPreviewDialog` con ambos, el mismo preview que el fondo de llamada
