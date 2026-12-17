@@ -8,8 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
-- The Circle call answer style now answers or declines only when the circle reaches the icon,
-  like on Huawei phones, instead of after a short drag or flick.
+- The Slider and Circle call answer styles now answer or decline only when the knob or circle
+  reaches the end, instead of after a short drag or flick, so calls are not taken by accident.
 
 ## [3.22.4] - 2026-12-16
 

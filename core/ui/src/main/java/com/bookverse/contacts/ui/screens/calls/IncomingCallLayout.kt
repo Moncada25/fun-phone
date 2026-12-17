@@ -556,9 +556,9 @@ private fun IncomingSlider(
                 orientation = Orientation.Horizontal,
                 reverseDirection = isRtl,
                 onDragStarted = { onDraggingChange(true) },
-                onDragStopped = { velocity ->
+                onDragStopped = {
                     onDraggingChange(false)
-                    when (IncomingSwipePolicy.actionFor(dragOffset, maxDrag, velocity)) {
+                    when (IncomingSwipePolicy.actionAtEnd(dragOffset, maxDrag)) {
                         IncomingSwipeAction.ANSWER -> onAnswer()
                         IncomingSwipeAction.REJECT -> onReject()
                         null -> onDragOffsetChange(0f)
