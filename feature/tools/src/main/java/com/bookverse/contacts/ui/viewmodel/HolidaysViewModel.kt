@@ -6,17 +6,21 @@ import com.bookverse.contacts.data.model.CalendarEvent
 import com.bookverse.contacts.data.model.PublicHoliday
 import com.bookverse.contacts.domain.holidays.CalendarEventSource
 import com.bookverse.contacts.domain.holidays.CalendarSource
+import com.bookverse.contacts.domain.holidays.CalendarSyncPolicy
 import com.bookverse.contacts.domain.holidays.HolidayPreferences
 import com.bookverse.contacts.domain.holidays.HolidaySource
 import com.bookverse.contacts.domain.holidays.HolidaySourceException
 import com.bookverse.contacts.settings.Country
 import com.bookverse.contacts.ui.state.HolidaysUiError
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.YearMonth
 import java.time.ZoneId
@@ -34,6 +38,7 @@ data class HolidaysUiState(
     val isLoadingCalendarEvents: Boolean = false,
     val holidaysError: HolidaysUiError? = null,
     val calendarError: Boolean = false,
+    val isSyncingCalendars: Boolean = false,
 )
 
 class HolidaysViewModel(
@@ -56,6 +61,8 @@ class HolidaysViewModel(
 
     private var holidayLoadJob: Job? = null
     private var calendarLoadJob: Job? = null
+    private var syncIndicatorJob: Job? = null
+    private var calendarChangesJob: Job? = null
     private var hasInitialLoad = false
 
     fun performInitialLoad() {
@@ -122,6 +129,7 @@ class HolidaysViewModel(
                     )
                 }
                 loadCalendarEvents()
+                observeCalendarChanges()
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
@@ -139,6 +147,45 @@ class HolidaysViewModel(
     }
 
     fun refreshCalendarEvents() = loadCalendarEvents()
+
+    fun syncCalendars() {
+        val state = _uiState.value
+        loadCalendarEvents()
+        val accounts = CalendarSyncPolicy.accountsToSync(state.calendarSources, state.selectedCalendarIds)
+        if (accounts.isEmpty()) return
+        val requested = try {
+            calendarEventSource.requestSync(accounts)
+        } catch (_: Exception) {
+            false
+        }
+        if (!requested) return
+        _uiState.update { it.copy(isSyncingCalendars = true) }
+        syncIndicatorJob?.cancel()
+        syncIndicatorJob = viewModelScope.launch {
+            delay(SYNC_INDICATOR_TIMEOUT_MS)
+            _uiState.update { it.copy(isSyncingCalendars = false) }
+        }
+    }
+
+    @OptIn(FlowPreview::class)
+    private fun observeCalendarChanges() {
+        if (calendarChangesJob != null) return
+        calendarChangesJob = viewModelScope.launch {
+            try {
+                calendarEventSource.changes()
+                    .debounce(CALENDAR_CHANGE_DEBOUNCE_MS)
+                    .collect {
+                        syncIndicatorJob?.cancel()
+                        _uiState.update { it.copy(isSyncingCalendars = false) }
+                        loadCalendarEvents()
+                    }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                calendarChangesJob = null
+            }
+        }
+    }
 
     private fun migrateLegacyAccounts(sources: List<CalendarSource>): Set<Long>? {
         if (_uiState.value.selectedCalendarIds.isNotEmpty()) return null
@@ -248,3 +295,6 @@ class HolidaysViewModel(
         else -> HolidaysUiError.Unknown(throwable.message)
     }
 }
+
+private const val SYNC_INDICATOR_TIMEOUT_MS = 15_000L
+private const val CALENDAR_CHANGE_DEBOUNCE_MS = 500L

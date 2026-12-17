@@ -90,6 +90,8 @@
     <string name="holidays_event_icon">Evento de calendario</string>
     <string name="holidays_title">Calendario de Festivos</string>
     <string name="holidays_select_country">Seleccionar país</string>
+    <string name="holidays_sync_calendars">Sincronizar calendarios</string>
+    <string name="holidays_syncing_calendars">Sincronizando calendarios…</string>
     <string name="holidays_agenda_title">Agenda del mes</string>
     <string name="holidays_loading">Cargando festivos públicos…</string>
     <string name="holidays_loading_events">Cargando eventos del calendario…</string>

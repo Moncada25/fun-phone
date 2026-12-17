@@ -870,7 +870,12 @@ private fun IncomingRingSlider(
                 onDragStarted = { onDraggingChange(true) },
                 onDragStopped = {
                     onDraggingChange(false)
-                    when (IncomingSwipePolicy.actionAtEnd(dragOffset, maxDrag)) {
+                    val action = IncomingSwipePolicy.actionAtEnd(
+                        towardAnswerOffset = dragOffset,
+                        maxDrag = maxDrag,
+                        endFraction = IncomingSwipePolicy.FULL_TRAVEL_FRACTION,
+                    )
+                    when (action) {
                         IncomingSwipeAction.ANSWER -> onAnswer()
                         IncomingSwipeAction.REJECT -> onReject()
                         null -> onDragOffsetChange(0f)

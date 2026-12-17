@@ -662,8 +662,9 @@ ejemplo, así que no se mantiene una copia aparte.
   deslizante horizontal (predeterminado); círculo vacío entre los íconos rojo y verde, con gotas
   que salen hacia cada lado y algo más alto que la barra para distinguirse; deslizar hacia arriba
   (arriba contesta, abajo rechaza), y botones. Los botones Rechazar y Contestar son círculos de
-  76 dp con ripple. Los tres deslizadores deciden con `IncomingSwipePolicy` y solo
-  actúan al llegar al extremo, sin umbral corto ni gesto rápido. Conservan las
-  acciones de accesibilidad Contestar y Rechazar, y los horizontales respetan RTL. La misma hoja
+  76 dp con ripple. Los tres deslizadores deciden con `IncomingSwipePolicy` y solo actúan al
+  llegar al extremo, sin umbral corto ni gesto rápido: la barra y deslizar hacia arriba al 90 % del
+  recorrido, y el círculo al 100 %, con el ícono centrado en él. Conservan las acciones de
+  accesibilidad Contestar y Rechazar, y los horizontales respetan RTL. La misma hoja
   elige el fondo global de llamada y abre `IncomingCallPreviewDialog` con ambos, el mismo preview
   que el fondo de llamada del contacto.

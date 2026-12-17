@@ -38,4 +38,19 @@ class IncomingSwipePolicyTest {
     fun anUnmeasuredTrackNeverActs() {
         assertNull(IncomingSwipePolicy.actionAtEnd(towardAnswerOffset = 100f, maxDrag = 0f))
     }
+
+    @Test
+    fun theCircleActsOnlyAtTheFullTravel() {
+        val full = IncomingSwipePolicy.FULL_TRAVEL_FRACTION
+        assertEquals(
+            IncomingSwipeAction.ANSWER,
+            IncomingSwipePolicy.actionAtEnd(towardAnswerOffset = 100f, maxDrag = maxDrag, endFraction = full),
+        )
+        assertEquals(
+            IncomingSwipeAction.REJECT,
+            IncomingSwipePolicy.actionAtEnd(towardAnswerOffset = -100f, maxDrag = maxDrag, endFraction = full),
+        )
+        assertNull(IncomingSwipePolicy.actionAtEnd(towardAnswerOffset = 95f, maxDrag = maxDrag, endFraction = full))
+        assertNull(IncomingSwipePolicy.actionAtEnd(towardAnswerOffset = -99f, maxDrag = maxDrag, endFraction = full))
+    }
 }

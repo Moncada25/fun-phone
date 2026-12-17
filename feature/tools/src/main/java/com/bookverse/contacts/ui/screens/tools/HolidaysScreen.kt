@@ -25,10 +25,16 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -41,6 +47,7 @@ import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,6 +57,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import com.bookverse.contacts.ui.components.MonthNavigator
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -133,6 +141,11 @@ fun HolidaysScreen(
     }
     val context = LocalContext.current
     val selectCountryDescription = stringResource(R.string.holidays_select_country)
+    val syncCalendarsDescription = if (state.isSyncingCalendars) {
+        stringResource(R.string.holidays_syncing_calendars)
+    } else {
+        stringResource(R.string.holidays_sync_calendars)
+    }
     val activity = context as? Activity
     val scrollBehavior = com.bookverse.contacts.ui.components.rememberAppBarScrollBehavior()
     var showCountrySelector by rememberSaveable { mutableStateOf(false) }
@@ -207,6 +220,8 @@ fun HolidaysScreen(
         val nowGranted = PermissionUtils.hasCalendarPermission(context)
         if (nowGranted && !hasCalendarPermission) {
             viewModel.refreshCalendarSources()
+        } else if (nowGranted) {
+            viewModel.refreshCalendarEvents()
         }
         hasCalendarPermission = nowGranted
         hasContactsPermission = PermissionUtils.hasPermission(context, Manifest.permission.READ_CONTACTS)
@@ -223,6 +238,17 @@ fun HolidaysScreen(
                 onBackClick = onBackClick,
                 scrollBehavior = scrollBehavior,
                 actions = {
+                    if (hasCalendarPermission && state.selectedCalendarIds.isNotEmpty()) {
+                        IconAction(
+                            onClick = viewModel::syncCalendars,
+                            enabled = !state.isSyncingCalendars,
+                        ) {
+                            CalendarSyncIcon(
+                                syncing = state.isSyncingCalendars,
+                                contentDescription = syncCalendarsDescription,
+                            )
+                        }
+                    }
                     IconAction(onClick = { showCountrySelector = true }) {
                         Text(
                             text = state.selectedCountry?.flag ?: "🌐",
@@ -458,6 +484,29 @@ fun HolidaysScreen(
         )
     }
 
+}
+
+@Composable
+private fun CalendarSyncIcon(
+    syncing: Boolean,
+    contentDescription: String,
+) {
+    val rotation: State<Float>? = if (syncing) {
+        val transition = rememberInfiniteTransition(label = "calendarSync")
+        transition.animateFloat(
+            initialValue = 0f,
+            targetValue = -360f,
+            animationSpec = infiniteRepeatable(tween(durationMillis = 1000, easing = LinearEasing)),
+            label = "calendarSyncRotation",
+        )
+    } else {
+        null
+    }
+    Icon(
+        imageVector = Icons.Default.Sync,
+        contentDescription = contentDescription,
+        modifier = Modifier.graphicsLayer { rotationZ = rotation?.value ?: 0f },
+    )
 }
 
 @Composable
