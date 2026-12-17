@@ -19,11 +19,13 @@ import androidx.compose.material.icons.filled.ManageAccounts
 import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material.icons.filled.SecurityUpdateGood
 import androidx.compose.material.icons.filled.SettingsBackupRestore
+import androidx.compose.material.icons.filled.SettingsPhone
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SimCard
 import androidx.compose.material.icons.filled.Transform
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Vibration
+import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.runtime.Composable
@@ -66,7 +68,8 @@ internal data class SettingsSectionsState(
     val vibrationValue: String,
     val defaultAccountValue: String,
     val blockedNumbersValue: String,
-    val callsStyleValue: String,
+    val callAnswerStyleValue: String,
+    val callBackgroundValue: String,
     val callSimVisible: Boolean,
     val callSimValue: String,
     val spamFilterValue: String,
@@ -103,7 +106,9 @@ internal data class SettingsSectionsActions(
     val onTagManager: () -> Unit,
     val onDuplicateContacts: () -> Unit,
     val onBlockedNumbers: () -> Unit,
-    val onCallsStyle: () -> Unit,
+    val onCallAnswerStyle: () -> Unit,
+    val onCallBackground: () -> Unit,
+    val onCallOptions: () -> Unit,
     val onCallSim: () -> Unit,
     val onSpamFilter: () -> Unit,
     val onSpeedDial: () -> Unit,
@@ -123,6 +128,7 @@ internal data class SettingsSectionsActions(
     val onSensitiveSectionsLockChanged: (Boolean) -> Unit,
     val onAppLockChanged: (Boolean) -> Unit,
     val onAppLockTimeout: () -> Unit,
+    val onContactsBackup: () -> Unit,
     val onSaveContacts: () -> Unit,
     val onShareContacts: () -> Unit,
     val onRestoreContacts: () -> Unit,
@@ -240,17 +246,8 @@ internal fun buildSettingsSections(
         title = stringResource(R.string.calls_section),
         description = stringResource(R.string.calls_section_description),
         items = buildList {
-            add(
-                SettingsItemModel(
-                    key = "calls_style",
-                    icon = Icons.Default.Call,
-                    title = stringResource(R.string.calls_style_title),
-                    description = stringResource(R.string.calls_style_description),
-                    onClick = actions.onCallsStyle,
-                    currentValue = state.callsStyleValue,
-                    searchTerms = listOf(stringResource(R.string.call_answer_style_title), stringResource(R.string.call_background_title)),
-                ),
-            )
+            add(SettingsItemModel("answer_style", Icons.Default.Call, stringResource(R.string.call_answer_style_title), stringResource(R.string.call_answer_style_description), actions.onCallAnswerStyle, state.callAnswerStyleValue))
+            add(SettingsItemModel("call_background", Icons.Default.Wallpaper, stringResource(R.string.call_background_title), stringResource(R.string.call_background_description), actions.onCallBackground, state.callBackgroundValue))
             if (state.callSimVisible) {
                 add(SettingsItemModel("call_sim", Icons.Default.SimCard, stringResource(R.string.call_sim_title), stringResource(R.string.call_sim_description), actions.onCallSim, state.callSimValue))
             }
@@ -258,10 +255,7 @@ internal fun buildSettingsSections(
             add(SettingsItemModel("speed_dial", Lucide.PhoneForwarded, stringResource(R.string.speed_dial_title), stringResource(R.string.speed_dial_description), actions.onSpeedDial, state.speedDialValue))
             add(SettingsItemModel("quick_replies", Lucide.MessageSquareReply, stringResource(R.string.quick_replies_title), stringResource(R.string.quick_replies_description), actions.onQuickReplies, state.quickRepliesValue))
             add(SettingsItemModel("phone_status", Icons.Default.SecurityUpdateGood, stringResource(R.string.status_resume), stringResource(R.string.phone_status_description), actions.onPhoneStatus))
-            add(SettingsItemModel("immersive_calls", Icons.Default.Fullscreen, stringResource(R.string.incoming_call_immersive_title), stringResource(R.string.incoming_call_immersive_description), {}, toggle = SettingsToggleModel(state.immersiveIncomingCallsEnabled, actions.onImmersiveIncomingCallsChanged)))
-            add(SettingsItemModel("volume_answer", Icons.AutoMirrored.Filled.VolumeUp, stringResource(R.string.answer_with_volume_title), stringResource(R.string.answer_with_volume_description), {}, toggle = SettingsToggleModel(state.answerWithVolumeUpEnabled, actions.onAnswerWithVolumeChanged)))
-            add(SettingsItemModel("volume_decline", Icons.AutoMirrored.Filled.VolumeDown, stringResource(R.string.decline_with_volume_title), stringResource(R.string.decline_with_volume_description), {}, toggle = SettingsToggleModel(state.declineWithVolumeDownEnabled, actions.onDeclineWithVolumeChanged)))
-            add(SettingsItemModel("dtmf", Lucide.Volume2, stringResource(R.string.dtmf_tones_title), stringResource(R.string.dtmf_tones_description), {}, toggle = SettingsToggleModel(state.dtmfTonesEnabled, actions.onDtmfTonesChanged)))
+            add(callOptionsItem(state, actions))
         },
     ),
     SettingsSectionModel(
@@ -293,9 +287,7 @@ internal fun buildSettingsSections(
         title = stringResource(R.string.backup_section),
         description = stringResource(R.string.backup_section_description),
         items = listOf(
-            SettingsItemModel("save_contacts", Lucide.SaveAll, stringResource(R.string.extras_save_contacts), stringResource(R.string.save_contacts_description), actions.onSaveContacts),
-            SettingsItemModel("share_contacts", Icons.Default.Share, stringResource(R.string.extras_share_contacts), stringResource(R.string.share_contacts_description), actions.onShareContacts),
-            SettingsItemModel("restore_contacts", Icons.Default.SettingsBackupRestore, stringResource(CoreUiR.string.extras_restore_contacts), stringResource(R.string.restore_contacts_description), actions.onRestoreContacts),
+            contactsBackupItem(actions),
             SettingsItemModel("export_vcard", Lucide.FileOutput, stringResource(R.string.vcard_export_title), stringResource(R.string.vcard_export_description), actions.onExportVCard),
             SettingsItemModel("import_vcard", Lucide.FileInput, stringResource(R.string.vcard_import_title), stringResource(R.string.vcard_import_description), actions.onImportVCard),
             SettingsItemModel("save_settings", Lucide.Download, stringResource(R.string.save_settings_title), stringResource(R.string.save_settings_description), actions.onSaveSettings),
@@ -324,3 +316,55 @@ private fun securityItems(
     SettingsItemModel("passwords", Lucide.KeyRound, stringResource(CoreUiR.string.passwords_item), stringResource(R.string.password_manager_switch), {}, toggle = SettingsToggleModel(state.passwordManagerEnabled, actions.onPasswordManagerChanged)),
     SettingsItemModel("sensitive_lock", Lucide.ShieldCheck, stringResource(R.string.expenses_lock_title), stringResource(R.string.expenses_lock_description), {}, toggle = SettingsToggleModel(state.sensitiveSectionsLockEnabled, actions.onSensitiveSectionsLockChanged)),
 )
+
+@Composable
+internal fun callOptionItems(
+    state: SettingsSectionsState,
+    actions: SettingsSectionsActions,
+): List<SettingsItemModel> = listOf(
+    SettingsItemModel("immersive_calls", Icons.Default.Fullscreen, stringResource(R.string.incoming_call_immersive_title), stringResource(R.string.incoming_call_immersive_description), {}, toggle = SettingsToggleModel(state.immersiveIncomingCallsEnabled, actions.onImmersiveIncomingCallsChanged)),
+    SettingsItemModel("volume_answer", Icons.AutoMirrored.Filled.VolumeUp, stringResource(R.string.answer_with_volume_title), stringResource(R.string.answer_with_volume_description), {}, toggle = SettingsToggleModel(state.answerWithVolumeUpEnabled, actions.onAnswerWithVolumeChanged)),
+    SettingsItemModel("volume_decline", Icons.AutoMirrored.Filled.VolumeDown, stringResource(R.string.decline_with_volume_title), stringResource(R.string.decline_with_volume_description), {}, toggle = SettingsToggleModel(state.declineWithVolumeDownEnabled, actions.onDeclineWithVolumeChanged)),
+    SettingsItemModel("dtmf", Lucide.Volume2, stringResource(R.string.dtmf_tones_title), stringResource(R.string.dtmf_tones_description), {}, toggle = SettingsToggleModel(state.dtmfTonesEnabled, actions.onDtmfTonesChanged)),
+)
+
+@Composable
+private fun callOptionsItem(
+    state: SettingsSectionsState,
+    actions: SettingsSectionsActions,
+): SettingsItemModel {
+    val options = callOptionItems(state, actions)
+    return SettingsItemModel(
+        key = "call_options",
+        icon = Icons.Default.SettingsPhone,
+        title = stringResource(R.string.call_options_title),
+        description = stringResource(R.string.call_options_description),
+        onClick = actions.onCallOptions,
+        currentValue = stringResource(
+            R.string.call_options_value,
+            options.count { it.toggle?.checked == true },
+            options.size,
+        ),
+        searchTerms = options.flatMap { listOf(it.title, it.description) },
+    )
+}
+
+@Composable
+internal fun contactsBackupItems(actions: SettingsSectionsActions): List<SettingsItemModel> = listOf(
+    SettingsItemModel("save_contacts", Lucide.SaveAll, stringResource(R.string.extras_save_contacts), stringResource(R.string.save_contacts_description), actions.onSaveContacts),
+    SettingsItemModel("share_contacts", Icons.Default.Share, stringResource(R.string.extras_share_contacts), stringResource(R.string.share_contacts_description), actions.onShareContacts),
+    SettingsItemModel("restore_contacts", Icons.Default.SettingsBackupRestore, stringResource(CoreUiR.string.extras_restore_contacts), stringResource(R.string.restore_contacts_description), actions.onRestoreContacts),
+)
+
+@Composable
+private fun contactsBackupItem(actions: SettingsSectionsActions): SettingsItemModel {
+    val options = contactsBackupItems(actions)
+    return SettingsItemModel(
+        key = "contacts_backup",
+        icon = Lucide.SaveAll,
+        title = stringResource(R.string.contacts_backup_title),
+        description = stringResource(R.string.contacts_backup_description),
+        onClick = actions.onContactsBackup,
+        searchTerms = options.flatMap { listOf(it.title, it.description) },
+    )
+}

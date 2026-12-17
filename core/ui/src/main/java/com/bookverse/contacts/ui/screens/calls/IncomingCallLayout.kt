@@ -3,6 +3,7 @@ package com.bookverse.contacts.ui.screens.calls
 import com.bookverse.contacts.domain.call.CallBackgroundPreset
 import com.bookverse.contacts.domain.call.IncomingSwipeAction
 import com.bookverse.contacts.domain.call.IncomingSwipePolicy
+import com.bookverse.contacts.domain.call.RingingPulsePolicy
 import android.app.Activity
 import android.net.Uri
 import androidx.compose.animation.animateColorAsState
@@ -252,20 +253,7 @@ fun IncomingCallLayout(
                     onReject = onReject,
                     modifier = Modifier.padding(bottom = actionBottomPadding),
                 )
-                CALL_ANSWER_STYLE_RING -> IncomingRingSlider(
-                    displayName = displayName,
-                    palette = palette,
-                    dragOffset = dragOffset,
-                    isDragging = isDragging,
-                    onDragOffsetChange = onDragOffsetChange,
-                    onDraggingChange = onDraggingChange,
-                    onAnswer = onAnswer,
-                    onReject = onReject,
-                    modifier = Modifier
-                        .widthIn(max = 420.dp)
-                        .padding(bottom = actionBottomPadding + if (compactHeight) 16.dp else 56.dp),
-                )
-                else -> IncomingSlider(
+                CALL_ANSWER_STYLE_SWIPE -> IncomingSlider(
                     displayName = displayName,
                     palette = palette,
                     dragOffset = dragOffset,
@@ -277,6 +265,19 @@ fun IncomingCallLayout(
                     modifier = Modifier
                         .widthIn(max = 480.dp)
                         .padding(bottom = actionBottomPadding),
+                )
+                else -> IncomingRingSlider(
+                    displayName = displayName,
+                    palette = palette,
+                    dragOffset = dragOffset,
+                    isDragging = isDragging,
+                    onDragOffsetChange = onDragOffsetChange,
+                    onDraggingChange = onDraggingChange,
+                    onAnswer = onAnswer,
+                    onReject = onReject,
+                    modifier = Modifier
+                        .widthIn(max = 420.dp)
+                        .padding(bottom = actionBottomPadding + if (compactHeight) 16.dp else 56.dp),
                 )
             }
         }
@@ -498,6 +499,7 @@ private fun IncomingSlider(
     val answerLabel = stringResource(R.string.answer)
     val rejectLabel = stringResource(R.string.reject)
     val slideDescription = stringResource(R.string.slide_to_answer_or_reject, displayName)
+    val pulseTime = rememberRingingPulseTime()
     val draggableState = rememberDraggableState { delta ->
         if (maxDrag > 0f) {
             onDragOffsetChange((dragOffset + delta).coerceIn(-maxDrag, maxDrag))
@@ -590,8 +592,13 @@ private fun IncomingSlider(
                 .size(knobSize)
                 .offset { IntOffset(knobOffset.roundToInt(), 0) }
                 .graphicsLayer {
-                    scaleX = knobScale
-                    scaleY = knobScale
+                    val pulse = if (isDragging || abs(knobOffset) > 8f) {
+                        1f
+                    } else {
+                        RingingPulsePolicy.scaleAt(pulseTime.value)
+                    }
+                    scaleX = knobScale * pulse
+                    scaleY = knobScale * pulse
                 }
                 .shadow(12.dp, CircleShape, clip = false)
                 .clip(CircleShape)
@@ -606,7 +613,8 @@ private fun IncomingSlider(
                 },
                 contentDescription = null,
                 tint = if (abs(knobOffset) > 8f) Color.White else neutralKnobIcon,
-                modifier = Modifier.size(28.dp),
+                modifier = Modifier
+                    .size(28.dp)
             )
         }
     }
@@ -681,6 +689,7 @@ private fun IncomingVerticalSlider(
     val answerLabel = stringResource(R.string.answer)
     val rejectLabel = stringResource(R.string.reject)
     val slideDescription = stringResource(R.string.slide_to_answer_or_reject, displayName)
+    val pulseTime = rememberRingingPulseTime()
     val draggableState = rememberDraggableState { delta ->
         if (maxDrag > 0f) {
             onDragOffsetChange((dragOffset + delta).coerceIn(-maxDrag, maxDrag))
@@ -740,8 +749,13 @@ private fun IncomingVerticalSlider(
                     .size(knobSize)
                     .offset { IntOffset(0, knobOffset.roundToInt()) }
                     .graphicsLayer {
-                        scaleX = knobScale
-                        scaleY = knobScale
+                        val pulse = if (isDragging || abs(knobOffset) > 8f) {
+                            1f
+                        } else {
+                            RingingPulsePolicy.scaleAt(pulseTime.value)
+                        }
+                        scaleX = knobScale * pulse
+                        scaleY = knobScale * pulse
                     }
                     .shadow(12.dp, CircleShape, clip = false)
                     .clip(CircleShape)
@@ -752,7 +766,8 @@ private fun IncomingVerticalSlider(
                     imageVector = if (knobOffset > 8f) Icons.Default.CallEnd else Icons.Default.Call,
                     contentDescription = null,
                     tint = if (abs(knobOffset) > 8f) Color.White else neutralKnobIcon,
-                    modifier = Modifier.size(32.dp),
+                    modifier = Modifier
+                        .size(32.dp)
                 )
             }
         }
@@ -959,6 +974,7 @@ const val CALL_ANSWER_STYLE_SWIPE = "swipe"
 const val CALL_ANSWER_STYLE_RING = "ring"
 const val CALL_ANSWER_STYLE_VERTICAL = "vertical"
 const val CALL_ANSWER_STYLE_BUTTONS = "buttons"
+const val CALL_ANSWER_STYLE_DEFAULT = CALL_ANSWER_STYLE_RING
 
 const val INCOMING_ANSWER_TAG = "incoming_answer"
 const val INCOMING_REJECT_TAG = "incoming_reject"

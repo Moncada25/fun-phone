@@ -140,20 +140,16 @@ internal fun QuickRepliesSheet(
 }
 
 @Composable
-internal fun CallsStyleSheet(
+internal fun CallAnswerStyleSheet(
     answerStyles: List<String>,
     selectedAnswerStyle: String,
-    background: CallBackgroundChoice,
-    customImage: Uri?,
     onAnswerStyleSelected: (String) -> Unit,
-    onBackgroundSelected: (CallBackgroundChoice) -> Unit,
-    onPickImage: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     var showPreview by rememberSaveable { mutableStateOf(false) }
     SettingsSheetScaffold(
-        title = stringResource(R.string.calls_style_title),
-        subtitle = stringResource(R.string.calls_style_description),
+        title = stringResource(R.string.call_answer_style_title),
+        subtitle = stringResource(R.string.call_answer_style_description),
         onDismiss = onDismiss,
     ) {
         Column(
@@ -163,7 +159,6 @@ internal fun CallsStyleSheet(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            SettingsSheetSectionTitle(stringResource(R.string.call_answer_style_title))
             answerStyles.forEach { style ->
                 SettingsChoiceRow(
                     label = stringResource(callAnswerStyleLabelRes(style)),
@@ -172,10 +167,43 @@ internal fun CallsStyleSheet(
                     modifier = Modifier.testTag(callAnswerStyleOptionTag(style)),
                 )
             }
-            SettingsSheetSectionTitle(
-                text = stringResource(R.string.call_background_title),
-                modifier = Modifier.padding(top = 8.dp),
-            )
+        }
+        IncomingCallPreviewButton(
+            onClick = { showPreview = true },
+            modifier = Modifier.testTag(CALL_ANSWER_STYLE_PREVIEW_BUTTON_TAG),
+        )
+    }
+
+    if (showPreview) {
+        SettingsIncomingCallPreview(
+            answerStyle = selectedAnswerStyle,
+            onDismiss = { showPreview = false },
+        )
+    }
+}
+
+@Composable
+internal fun CallBackgroundSheet(
+    background: CallBackgroundChoice,
+    customImage: Uri?,
+    answerStyle: String,
+    onBackgroundSelected: (CallBackgroundChoice) -> Unit,
+    onPickImage: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var showPreview by rememberSaveable { mutableStateOf(false) }
+    SettingsSheetScaffold(
+        title = stringResource(R.string.call_background_title),
+        subtitle = stringResource(R.string.call_background_description),
+        onDismiss = onDismiss,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             CallBackgroundPreview(choice = background, customImage = customImage)
             SettingsChoiceRow(
                 label = stringResource(R.string.call_background_none),
@@ -212,31 +240,52 @@ internal fun CallsStyleSheet(
                 },
             )
         }
-        AppButton(
-            text = stringResource(CoreUiR.string.incoming_call_preview_title),
+        IncomingCallPreviewButton(
             onClick = { showPreview = true },
-            variant = AppButtonVariant.Secondary,
-            icon = Icons.Default.Visibility,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 16.dp)
-                .testTag(CALLS_STYLE_PREVIEW_BUTTON_TAG),
+            modifier = Modifier.testTag(CALL_BACKGROUND_PREVIEW_BUTTON_TAG),
         )
     }
 
     if (showPreview) {
-        val callBackground = rememberCallBackground(contactImage = null)
-        IncomingCallPreviewDialog(
-            displayName = stringResource(CoreUiR.string.app_name),
-            phoneLabel = stringResource(CoreUiR.string.phone_type_mobile) + " · " + CALLS_STYLE_PREVIEW_NUMBER,
-            photoUri = null,
-            backgroundUri = callBackground.image,
-            backgroundPreset = callBackground.preset,
-            callAnswerStyle = selectedAnswerStyle,
-            canReplyWithMessage = true,
+        SettingsIncomingCallPreview(
+            answerStyle = answerStyle,
             onDismiss = { showPreview = false },
         )
     }
+}
+
+@Composable
+private fun IncomingCallPreviewButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    AppButton(
+        text = stringResource(CoreUiR.string.incoming_call_preview_title),
+        onClick = onClick,
+        variant = AppButtonVariant.Secondary,
+        icon = Icons.Default.Visibility,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 16.dp),
+    )
+}
+
+@Composable
+private fun SettingsIncomingCallPreview(
+    answerStyle: String,
+    onDismiss: () -> Unit,
+) {
+    val callBackground = rememberCallBackground(contactImage = null)
+    IncomingCallPreviewDialog(
+        displayName = stringResource(CoreUiR.string.app_name),
+        phoneLabel = stringResource(CoreUiR.string.phone_type_mobile) + " · " + CALL_PREVIEW_NUMBER,
+        photoUri = null,
+        backgroundUri = callBackground.image,
+        backgroundPreset = callBackground.preset,
+        callAnswerStyle = answerStyle,
+        canReplyWithMessage = true,
+        onDismiss = onDismiss,
+    )
 }
 
 @Composable
@@ -298,8 +347,9 @@ internal fun callBackgroundOptionTag(key: String): String = "call_background_$ke
 
 internal fun callAnswerStyleOptionTag(style: String): String = "call_answer_style_$style"
 
-internal const val CALLS_STYLE_PREVIEW_BUTTON_TAG = "calls_style_preview_button"
-private const val CALLS_STYLE_PREVIEW_NUMBER = "+1 555 0100"
+internal const val CALL_ANSWER_STYLE_PREVIEW_BUTTON_TAG = "call_answer_style_preview_button"
+internal const val CALL_BACKGROUND_PREVIEW_BUTTON_TAG = "call_background_preview_button"
+private const val CALL_PREVIEW_NUMBER = "+1 555 0100"
 
 internal const val QUICK_REPLIES_ADD_TAG = "quick_replies_add"
 internal const val QUICK_REPLIES_RESET_TAG = "quick_replies_reset"

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Circle is now the default call answer style. Anyone who already picked a style keeps it.
+- The Slider and Swipe up knobs pulse like a heartbeat while a call comes in.
+- Call answer style and Call background are separate settings again, each with its own sheet and
+  preview.
+- Immersive incoming call, answer and decline with volume, and dial tones move into one Call
+  options sheet, which shows how many are on.
+- Save, share and restore contacts as JSON move into one Contacts backup sheet.
+
 ## [3.22.6] - 2026-12-17
 
 ### Added

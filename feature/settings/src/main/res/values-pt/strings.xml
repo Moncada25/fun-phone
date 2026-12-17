@@ -159,6 +159,7 @@
     <string name="about_developer_title">Desenvolvedor</string>
     <string name="easter_egg_toast">Obrigado por usar o Fun Phone! 🎉</string>
     <string name="call_answer_style_title">Estilo de atendimento</string>
+    <string name="call_answer_style_description">Escolha como atender ou recusar chamadas</string>
     <string name="call_answer_style_swipe">Barra deslizante</string>
     <string name="call_answer_style_vertical">Deslizar para cima</string>
     <string name="call_answer_style_ring">Círculo</string>
@@ -171,6 +172,9 @@
     <string name="decline_with_volume_description">Permite recusar a chamada com a tecla de diminuir volume.</string>
     <string name="dtmf_tones_title">Tons de discagem</string>
     <string name="dtmf_tones_description">Som ao discar números</string>
+    <string name="call_options_title">Opções de chamada</string>
+    <string name="call_options_description">Chamada recebida imersiva, teclas de volume e tons de discagem</string>
+    <string name="call_options_value">%1$d de %2$d ativas</string>
     <string name="speed_dial_title">Discagem rápida</string>
     <string name="speed_dial_description">Configure contatos para ligar mantendo pressionado um número</string>
     <string name="speed_dial_assign_contact">Atribuir contato</string>
@@ -204,8 +208,6 @@
     <string name="glass_effects_auto">Automático</string>
     <string name="glass_effects_on">Ativados</string>
     <string name="glass_effects_off">Desativados</string>
-    <string name="calls_style_title">Estilo das chamadas</string>
-    <string name="calls_style_description">Como você atende e o fundo das telas de chamada</string>
     <string name="animations_settings_title">Animações</string>
     <string name="animations_settings_description">Velocidade e estilo das transições entre telas</string>
     <string name="vibration_settings_title">Vibração</string>
@@ -215,6 +217,8 @@
     <string name="navigation_labels_always">Sempre</string>
     <string name="navigation_labels_selected">Só a aba ativa</string>
     <string name="navigation_labels_never">Só ícones</string>
+    <string name="contacts_backup_title">Backup de contatos</string>
+    <string name="contacts_backup_description">Salve, compartilhe ou restaure todos os seus contatos em um arquivo JSON</string>
     <string name="save_contacts_description">Crie um backup em JSON com todos os seus contatos.</string>
     <string name="share_contacts_description">Compartilhe esse backup em JSON com outro app ou dispositivo.</string>
     <string name="restore_contacts_description">Importe contatos de um backup em JSON existente.</string>
@@ -521,6 +525,7 @@
     <string name="quick_replies_remove">Remover resposta</string>
     <string name="quick_replies_reset">Repor</string>
     <string name="call_background_title">Fundo de chamada</string>
+    <string name="call_background_description">Fundo das chamadas recebidas e em curso</string>
     <string name="call_background_none">O do tema</string>
     <string name="call_background_none_description">Fundo liso que segue o seu tema.</string>
     <string name="call_background_aurora">Aurora</string>
