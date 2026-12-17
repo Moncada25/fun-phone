@@ -36,6 +36,7 @@ import com.bookverse.contacts.data.expenses.ExpenseCategory
 import com.bookverse.contacts.data.expenses.ExpenseTransaction
 import com.bookverse.contacts.data.expenses.ExpenseType
 import com.bookverse.contacts.domain.expenses.ExpenseCaptureParser
+import com.bookverse.contacts.domain.expenses.ExpenseCategorySuggester
 import com.bookverse.contacts.domain.expenses.ExpenseCurrency
 import com.bookverse.contacts.feature.expenses.R
 import com.bookverse.contacts.ui.components.AppActionRow
@@ -84,6 +85,7 @@ fun AddTransactionScreen(
     onCancel: () -> Unit,
     appSettingsViewModel: AppSettingsViewModel,
     snackbar: AppSnackbarState,
+    transactions: List<ExpenseTransaction> = emptyList(),
 ) {
     val sensitiveLock by appSettingsViewModel.sensitiveSectionsLockEnabled.collectAsStateWithLifecycle()
     val persistDraft = !sensitiveLock
@@ -136,6 +138,7 @@ fun AddTransactionScreen(
             restore = { saved -> runCatching { LocalDate.parse(saved as String) }.getOrElse { LocalDate.now() } },
         ),
     ) { mutableStateOf(transaction?.date ?: LocalDate.now()) }
+    var categoryChosen by rememberSaveable(transaction) { mutableStateOf(transaction != null) }
     val protectedDraft = if (sensitiveLock) com.bookverse.contacts.ui.auth.encryptedDraft("expense-draft-${transaction?.id}", appSettingsViewModel) else null
     com.bookverse.contacts.ui.auth.BindProtectedDraft(
         draft = protectedDraft,
@@ -147,6 +150,7 @@ fun AddTransactionScreen(
             note = fields["note"].orEmpty()
             date = runCatching { LocalDate.parse(fields["date"]) }.getOrDefault(date)
             selectedCategoryId = fields["category"]?.toLongOrNull()
+            categoryChosen = selectedCategoryId != null
         },
     )
     val quickCaptureAvailable = transaction == null && !isFixedMode
@@ -166,6 +170,19 @@ fun AddTransactionScreen(
         if (categories.isEmpty()) return@LaunchedEffect
         if (selectedCategory == null || selectedCategory.type != type) {
             selectedCategoryId = filteredCategories.firstOrNull()?.id
+        }
+    }
+    val suggestedCategoryId = remember(note, type, transactions, categories, quickCaptureAvailable) {
+        if (quickCaptureAvailable) ExpenseCategorySuggester.suggest(note, type, transactions, categories)?.id else null
+    }
+    LaunchedEffect(suggestedCategoryId, categoryChosen) {
+        if (!categoryChosen && suggestedCategoryId != null) selectedCategoryId = suggestedCategoryId
+    }
+    val frequentNotes = remember(type, transactions, categories, quickCaptureAvailable) {
+        if (quickCaptureAvailable) {
+            ExpenseCategorySuggester.frequentNotes(type, transactions, categories)
+        } else {
+            emptyList()
         }
     }
     val amountValue = remember(amountRaw, currency) { parseAmountInput(amountRaw, currency) }
@@ -371,6 +388,18 @@ fun AddTransactionScreen(
                             modifier = Modifier.fillMaxWidth(),
                         )
 
+                        if (note.isBlank() && frequentNotes.isNotEmpty()) {
+                            FrequentNotesRow(
+                                suggestions = frequentNotes,
+                                onSelected = { suggestion ->
+                                    note = suggestion.note
+                                    selectedCategoryId = suggestion.categoryId
+                                    categoryChosen = true
+                                    if (amountRaw.isBlank()) amountRaw = formatRawAmount(suggestion.amount, currency)
+                                },
+                            )
+                        }
+
                         AppActionRow {
                             AppButton(
                                 text = stringResource(CoreUiR.string.cancel),
@@ -406,7 +435,10 @@ fun AddTransactionScreen(
             title = stringResource(R.string.expense_category_picker_title),
             options = filteredCategories,
             selectedOption = selectedCategory,
-            onSelected = { selectedCategoryId = it.id },
+            onSelected = {
+                selectedCategoryId = it.id
+                categoryChosen = true
+            },
             optionKey = { category -> category.id },
             optionLabel = { it.localizedName() },
         )

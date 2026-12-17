@@ -37,6 +37,7 @@
     <string name="expense_quick_capture_hint">Digite o valor, uma nota e o dia, se não foi hoje. Comece com + para uma receita.</string>
     <string name="expense_quick_capture_no_amount">Adicione um valor para preencher o formulário.</string>
     <string name="expense_quick_capture_apply">Preencher o formulário</string>
+    <string name="expense_frequent_notes_label">Frequentes</string>
     <string name="expense_delete_transaction">Excluir transação</string>
     <string name="expense_delete_transaction_confirm">Deseja excluir esta transação?</string>
     <string name="expense_no_categories_for_type">Crie uma categoria deste tipo antes de registrar transações.</string>

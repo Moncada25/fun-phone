@@ -85,6 +85,8 @@ permisos, dependencias ni rutas de red.
   un decimal ("café 3.5.") se leía como el 3 de mayo. Con año (`03.05.2025`) vale en todos.
 - **Fase 1, sin monto no se aplica nada**: el campo avisa y deja el formulario como estaba, en
   lugar de rellenar solo la nota o la fecha.
+- **Fase 2, los chips solo rellenan el monto si está vacío**: así un chip no pisa un importe ya
+  escrito. Solo se ofrecen notas repetidas al menos dos veces y mientras la nota está vacía.
 
 ## Fases
 
@@ -101,15 +103,15 @@ permisos, dependencias ni rutas de red.
 - [x] Validation: `./scripts/check.sh`, `./gradlew assembleCommunityDebug`.
 
 ### Fase 2: la categoría se elige sola según lo que ya registré
-- [ ] Contracts: `ExpenseCategorySuggester.suggest(note, type, transactions, categories)` y
+- [x] Contracts: `ExpenseCategorySuggester.suggest(note, type, transactions, categories)` y
       `frequentNotes(type, transactions)`; el formulario preselecciona la sugerencia mientras la
       categoría no se haya tocado a mano y muestra chips de notas frecuentes que rellenan nota,
       categoría y último monto.
-- [ ] Files: `.../domain/expenses/ExpenseCategorySuggester.kt`, `AddTransactionScreen.kt`,
+- [x] Files: `.../domain/expenses/ExpenseCategorySuggester.kt`, `AddTransactionScreen.kt`,
       `ExpenseManagerScreen.kt` (pasar `transactions`), strings.
-- [ ] Tests: `ExpenseCategorySuggesterTest` (coincidencia exacta y parcial, acentos y
+- [x] Tests: `ExpenseCategorySuggesterTest` (coincidencia exacta y parcial, acentos y
       mayúsculas, desempate por recencia, categoría borrada, tipo distinto, historial vacío).
-- [ ] Validation: `./scripts/check.sh`, `./gradlew assembleCommunityDebug`.
+- [x] Validation: `./scripts/check.sh`, `./gradlew assembleCommunityDebug`.
 
 ### Fase 3: dictar el gasto
 - [ ] Contracts: botón de micrófono en el campo de captura rápida; lanza el reconocedor del

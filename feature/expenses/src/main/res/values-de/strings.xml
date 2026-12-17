@@ -37,6 +37,7 @@
     <string name="expense_quick_capture_hint">Gib den Betrag, eine Notiz und den Tag ein, falls es nicht heute war. Beginne mit + für eine Einnahme.</string>
     <string name="expense_quick_capture_no_amount">Füge einen Betrag hinzu, um das Formular auszufüllen.</string>
     <string name="expense_quick_capture_apply">Formular ausfüllen</string>
+    <string name="expense_frequent_notes_label">Häufig</string>
     <string name="expense_delete_transaction">Transaktion löschen</string>
     <string name="expense_delete_transaction_confirm">Möchtest du diese Transaktion löschen?</string>
     <string name="expense_no_categories_for_type">Erstelle vor dem Erfassen von Transaktionen eine Kategorie für diesen Typ.</string>

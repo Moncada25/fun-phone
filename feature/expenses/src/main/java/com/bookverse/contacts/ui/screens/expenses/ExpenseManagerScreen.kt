@@ -557,6 +557,7 @@ fun ExpenseManagerScreen(
                 } else when (section) {
                         ExpenseSection.ADD -> AddTransactionScreen(
                             snackbar = snackbar,
+                            transactions = transactions,
                             transaction = editingTransaction,
                             categories = categories,
                             currency = expenseCurrency,
