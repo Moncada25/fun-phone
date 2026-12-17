@@ -1,0 +1,2 @@
+• Holidays Calendar: a new Sync calendars button asks Android to sync your accounts now, and the agenda refreshes on its own.
+• Circle answer style: answers or declines only when the phone icon reaches the centre of the circle.

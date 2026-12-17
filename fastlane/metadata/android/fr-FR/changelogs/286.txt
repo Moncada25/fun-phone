@@ -1,0 +1,2 @@
+• Calendrier des jours fériés : le nouveau bouton Synchroniser les calendriers demande à Android de synchroniser vos comptes, et l’agenda se met à jour seul.
+• Style Cercle : répond ou refuse seulement quand l’icône du téléphone atteint le centre du cercle.

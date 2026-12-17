@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.22.6] - 2026-12-17
+
 ### Added
 - A sync button in the holidays calendar asks Android to sync the selected accounts' calendars
   now, and the agenda refreshes on its own when the calendar data changes or you return to it.
