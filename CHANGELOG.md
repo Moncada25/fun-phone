@@ -9,8 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Circle is now the default call answer style. Anyone who already picked a style keeps it.
-- The Slider and Swipe up phone icons and the Buttons answer button shake like a ringing phone
-  while a call comes in.
+- The Slider and Swipe up phone icons and the Buttons answer icon ring with a gentle shake while
+  a call comes in.
 - Call answer style and Call background are separate settings again, each with its own sheet and
   preview.
 - Immersive incoming call, answer and decline with volume, and dial tones move into one Call

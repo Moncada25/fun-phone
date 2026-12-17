@@ -7,6 +7,8 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import com.bookverse.contacts.domain.call.RingingWigglePolicy
 
 @Composable
@@ -20,4 +22,16 @@ internal fun rememberRingingWiggleTime(): State<Float> {
         ),
         label = "ringingWiggleTime",
     )
+}
+
+internal fun Modifier.ringingWiggle(
+    time: State<Float>,
+    active: () -> Boolean = { true },
+): Modifier = graphicsLayer {
+    if (active()) {
+        val scale = RingingWigglePolicy.scaleAt(time.value)
+        rotationZ = RingingWigglePolicy.angleAt(time.value)
+        scaleX = scale
+        scaleY = scale
+    }
 }

@@ -7,34 +7,42 @@ import kotlin.math.abs
 
 class RingingWigglePolicyTest {
     @Test
-    fun startsAtRest() {
+    fun startsAndEndsEachShakeAtRest() {
         assertEquals(0f, RingingWigglePolicy.angleAt(0f), 0.001f)
+        assertEquals(1f, RingingWigglePolicy.scaleAt(0f), 0.001f)
+        assertEquals(0f, RingingWigglePolicy.angleAt(RingingWigglePolicy.SHAKE_MS - 0.5f), 0.1f)
+        assertEquals(1f, RingingWigglePolicy.scaleAt(RingingWigglePolicy.SHAKE_MS - 0.5f), 0.01f)
     }
 
     @Test
-    fun shakesBothWaysAtTheStartOfEachCycle() {
-        val angles = (0..480 step 10).map { RingingWigglePolicy.angleAt(it.toFloat()) }
+    fun swingsBothWaysWhileRinging() {
+        val angles = (0..480 step 5).map { RingingWigglePolicy.angleAt(it.toFloat()) }
 
-        assertTrue(angles.any { it > 5f })
-        assertTrue(angles.any { it < -5f })
+        assertTrue(angles.any { it > 6f })
+        assertTrue(angles.any { it < -6f })
     }
 
     @Test
-    fun neverExceedsTheMaximumAngle() {
-        val angles = (0..3200).map { RingingWigglePolicy.angleAt(it.toFloat()) }
+    fun movesSmoothlyWithoutJumps() {
+        val angles = (0..1600).map { RingingWigglePolicy.angleAt(it.toFloat()) }
 
-        assertTrue(angles.all { abs(it) <= RingingWigglePolicy.MAX_ANGLE_DEGREES })
+        assertTrue(angles.zipWithNext().all { (a, b) -> abs(b - a) < 1f })
     }
 
     @Test
-    fun restsUntilTheNextCycle() {
-        listOf(480f, 800f, 1200f, 1599f).forEach { time ->
-            assertEquals(0f, RingingWigglePolicy.angleAt(time), 0.001f)
+    fun staysWithinTheMaximumTiltAndLift() {
+        (0..3200).forEach { time ->
+            assertTrue(abs(RingingWigglePolicy.angleAt(time.toFloat())) <= RingingWigglePolicy.MAX_ANGLE_DEGREES)
+            assertTrue(RingingWigglePolicy.scaleAt(time.toFloat()) <= 1f + RingingWigglePolicy.MAX_SCALE_LIFT)
         }
     }
 
     @Test
-    fun repeatsEveryCycle() {
+    fun restsUntilTheNextCycleAndRepeats() {
+        listOf(500f, 800f, 1200f, 1599f).forEach { time ->
+            assertEquals(0f, RingingWigglePolicy.angleAt(time), 0.001f)
+            assertEquals(1f, RingingWigglePolicy.scaleAt(time), 0.001f)
+        }
         assertEquals(
             RingingWigglePolicy.angleAt(100f),
             RingingWigglePolicy.angleAt(100f + RingingWigglePolicy.CYCLE_MS),

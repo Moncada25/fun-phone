@@ -3,7 +3,6 @@ package com.bookverse.contacts.ui.screens.calls
 import com.bookverse.contacts.domain.call.CallBackgroundPreset
 import com.bookverse.contacts.domain.call.IncomingSwipeAction
 import com.bookverse.contacts.domain.call.IncomingSwipePolicy
-import com.bookverse.contacts.domain.call.RingingWigglePolicy
 import android.app.Activity
 import android.net.Uri
 import androidx.compose.animation.animateColorAsState
@@ -384,9 +383,8 @@ private fun IncomingButtons(
             palette = palette,
             diameter = diameter,
             onClick = onAnswer,
-            modifier = Modifier
-                .testTag(INCOMING_ANSWER_TAG)
-                .graphicsLayer { rotationZ = RingingWigglePolicy.angleAt(wiggleTime.value) },
+            modifier = Modifier.testTag(INCOMING_ANSWER_TAG),
+            iconModifier = Modifier.ringingWiggle(wiggleTime),
         )
     }
 }
@@ -400,6 +398,7 @@ private fun IncomingButton(
     diameter: Dp,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    iconModifier: Modifier = Modifier,
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         CallRoundAction(
@@ -410,6 +409,7 @@ private fun IncomingButton(
             diameter = diameter,
             onClick = onClick,
             modifier = modifier,
+            iconModifier = iconModifier,
         )
         Spacer(modifier = Modifier.height(10.dp))
         Text(
@@ -613,13 +613,7 @@ private fun IncomingSlider(
                 tint = if (abs(knobOffset) > 8f) Color.White else neutralKnobIcon,
                 modifier = Modifier
                     .size(28.dp)
-                    .graphicsLayer {
-                        rotationZ = if (isDragging || abs(knobOffset) > 8f) {
-                            0f
-                        } else {
-                            RingingWigglePolicy.angleAt(wiggleTime.value)
-                        }
-                    },
+                    .ringingWiggle(wiggleTime) { !isDragging && abs(knobOffset) <= 8f },
             )
         }
     }
@@ -768,13 +762,7 @@ private fun IncomingVerticalSlider(
                     tint = if (abs(knobOffset) > 8f) Color.White else neutralKnobIcon,
                     modifier = Modifier
                         .size(32.dp)
-                        .graphicsLayer {
-                            rotationZ = if (isDragging || abs(knobOffset) > 8f) {
-                                0f
-                            } else {
-                                RingingWigglePolicy.angleAt(wiggleTime.value)
-                            }
-                        },
+                        .ringingWiggle(wiggleTime) { !isDragging && abs(knobOffset) <= 8f },
                 )
             }
         }

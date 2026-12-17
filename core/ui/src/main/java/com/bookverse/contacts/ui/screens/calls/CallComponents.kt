@@ -421,6 +421,7 @@ fun CallRoundAction(
     modifier: Modifier = Modifier,
     elevated: Boolean = true,
     width: Dp = diameter,
+    iconModifier: Modifier = Modifier,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
@@ -452,7 +453,7 @@ fun CallRoundAction(
             imageVector = icon,
             contentDescription = null,
             tint = contentColor,
-            modifier = Modifier.size(diameter * 0.42f),
+            modifier = iconModifier.size(diameter * 0.42f),
         )
     }
 }
