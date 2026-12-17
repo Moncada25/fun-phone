@@ -20,9 +20,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -32,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.platform.app.InstrumentationRegistry
 import com.bookverse.contacts.core.ui.R
+import com.bookverse.contacts.settings.NavigationLabelMode
 import com.bookverse.contacts.ui.components.AppScreenScaffold
 import com.bookverse.contacts.ui.theme.contrastRatio
 import com.bookverse.contacts.ui.theme.ContactsAppTheme
@@ -236,6 +241,45 @@ class ModernPagerTest {
             org.junit.Assert.assertTrue(bounds.width / density >= 48f)
         }
     }
+
+    @Test
+    fun iconOnlyDockAnnouncesTitlesWithLargerIcons() {
+        var tapped: NavigationItem? = null
+        showDock(NavigationLabelMode.NEVER) { tapped = it }
+
+        for (label in listOf(R.string.tab_favorites, R.string.tab_contacts, R.string.tab_history, R.string.tab_extras)) {
+            compose.onAllNodesWithText(text(label)).assertCountEquals(0)
+            val icon = compose.onNodeWithContentDescription(text(label), useUnmergedTree = true).fetchSemanticsNode()
+            assertEquals(DockIconOnlySize.value, icon.boundsInRoot.width / density(), 0.5f)
+        }
+        compose.onNodeWithContentDescription(text(R.string.tab_contacts)).assertIsSelected()
+        compose.onNodeWithContentDescription(text(R.string.tab_history)).performClick()
+        compose.runOnIdle { assertEquals(NavigationItem.Recents, tapped) }
+    }
+
+    @Test
+    fun selectedOnlyDockLabelsTheActiveTabAndEnlargesTheRest() {
+        showDock(NavigationLabelMode.SELECTED) {}
+
+        compose.onNodeWithText(text(R.string.tab_contacts)).assertIsSelected()
+        compose.onAllNodesWithText(text(R.string.tab_history)).assertCountEquals(0)
+        compose.onNodeWithContentDescription(text(R.string.tab_history)).assertIsNotSelected()
+        val icon = compose.onNodeWithContentDescription(text(R.string.tab_history), useUnmergedTree = true).fetchSemanticsNode()
+        assertEquals(DockIconOnlySize.value, icon.boundsInRoot.width / density(), 0.5f)
+    }
+
+    private fun showDock(labelMode: NavigationLabelMode, onTabSelected: (NavigationItem) -> Unit) {
+        compose.setContent {
+            ContactsAppTheme(themeMode = ThemeMode.LIGHT, accentBarStyle = AccentBarStyle.MODERN) {
+                MainTabNavigationBar(
+                    listOf(NavigationItem.Favorites, NavigationItem.Contacts, NavigationItem.Recents, NavigationItem.Extras),
+                    1f, MaterialTheme.colorScheme.background, onTabSelected, labelMode,
+                )
+            }
+        }
+    }
+
+    private fun density() = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.density
 
     private fun text(resource: Int) = InstrumentationRegistry.getInstrumentation().targetContext.getString(resource)
 }

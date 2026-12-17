@@ -68,6 +68,7 @@ internal data class SettingsSectionsState(
     val fontScaleValue: String,
     val listDensityValue: String,
     val glassEffectsValue: String,
+    val navigationLabelsVisible: Boolean,
     val navigationLabelsValue: String,
     val animationSpeedValue: String,
     val transitionValue: String,
@@ -184,7 +185,9 @@ internal fun buildSettingsSections(
             SettingsItemModel("font_scale", Lucide.AArrowUp, stringResource(R.string.font_scale), stringResource(R.string.font_scale_description), actions.onFontScale, state.fontScaleValue),
             SettingsItemModel("list_density", Lucide.AlignJustify, stringResource(R.string.list_density), stringResource(R.string.list_density_description), actions.onListDensity, state.listDensityValue),
             SettingsItemModel("glass_effects", Icons.Default.BlurOn, stringResource(R.string.glass_effects), stringResource(R.string.glass_effects_description), actions.onGlassEffects, state.glassEffectsValue),
-            SettingsItemModel("navigation_labels", Lucide.PanelBottom, stringResource(R.string.navigation_labels), stringResource(R.string.navigation_labels_description), actions.onNavigationLabels, state.navigationLabelsValue),
+        ) + listOfNotNull(
+            SettingsItemModel("navigation_labels", Lucide.PanelBottom, stringResource(R.string.navigation_labels), stringResource(R.string.navigation_labels_description), actions.onNavigationLabels, state.navigationLabelsValue)
+                .takeIf { state.navigationLabelsVisible },
         ),
     ),
     SettingsSectionModel(

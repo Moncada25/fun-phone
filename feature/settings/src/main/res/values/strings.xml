@@ -241,7 +241,7 @@
     <string name="glass_effects_on">On</string>
     <string name="glass_effects_off">Off</string>
     <string name="navigation_labels">Navigation labels</string>
-    <string name="navigation_labels_description">Text under the icons in the bottom bar.</string>
+    <string name="navigation_labels_description">Text under the icons in the floating navigation.</string>
     <string name="navigation_labels_always">Always</string>
     <string name="navigation_labels_selected">Selected tab only</string>
     <string name="navigation_labels_never">Icons only</string>

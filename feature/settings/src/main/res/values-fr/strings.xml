@@ -210,7 +210,7 @@
     <string name="glass_effects_on">Activés</string>
     <string name="glass_effects_off">Désactivés</string>
     <string name="navigation_labels">Libellés de navigation</string>
-    <string name="navigation_labels_description">Texte sous les icônes de la barre inférieure.</string>
+    <string name="navigation_labels_description">Texte sous les icônes de la navigation flottante.</string>
     <string name="navigation_labels_always">Toujours</string>
     <string name="navigation_labels_selected">Onglet actif uniquement</string>
     <string name="navigation_labels_never">Icônes uniquement</string>

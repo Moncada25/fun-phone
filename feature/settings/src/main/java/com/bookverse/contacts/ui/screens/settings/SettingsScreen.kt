@@ -103,6 +103,7 @@ import com.bookverse.contacts.ui.feedback.UiMessageEffect
 import com.bookverse.contacts.ui.navigation.HomeShortcutDestination
 import com.bookverse.contacts.ui.components.ColorPickerDialog
 import com.bookverse.contacts.ui.theme.accentPalette
+import com.bookverse.contacts.ui.theme.chromePolicy
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.ContactsViewModel
 import com.bookverse.contacts.ui.viewmodel.NotesViewModel
@@ -572,6 +573,7 @@ fun SettingsScreen(
             fontScaleValue = stringResource(R.string.font_scale_value, fontScalePercent(fontScale)),
             listDensityValue = listDensityLabel(listDensity),
             glassEffectsValue = stringResource(glassEffectsLabelRes(glassEffects)),
+            navigationLabelsVisible = accentBarStyle.chromePolicy.floatingDock,
             navigationLabelsValue = stringResource(navigationLabelModeLabelRes(navigationLabelMode)),
             animationSpeedValue = animationSpeedLabel(animationSpeed),
             transitionValue = stringResource(transitionTypeLabelRes(transitionType)),

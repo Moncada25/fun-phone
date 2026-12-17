@@ -12,10 +12,8 @@ import com.bookverse.contacts.settings.NavigationLabelMode
 import com.bookverse.contacts.ui.theme.chromePolicy
 import com.bookverse.contacts.ui.theme.LocalAppChromeStyle
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -45,22 +43,14 @@ internal fun MainTabNavigationBar(
             tabs.forEachIndexed { index, tab ->
                 val selected =
                     indicatorProgress >= index - 0.5f && indicatorProgress < index + 0.5f
-                val title = stringResource(id = tab.titleResId)
-                val labelVisible = labelMode.showsLabel(selected)
                 NavigationBarItem(
-                    icon = { Icon(tab.icon, contentDescription = title) },
-                    label = if (labelMode == NavigationLabelMode.NEVER) {
-                        null
-                    } else {
-                        {
-                            Text(
-                                text = title,
-                                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Normal,
-                                modifier = if (labelVisible) Modifier else Modifier.clearAndSetSemantics {},
-                            )
-                        }
+                    icon = { Icon(tab.icon, contentDescription = null) },
+                    label = {
+                        Text(
+                            text = stringResource(id = tab.titleResId),
+                            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Normal,
+                        )
                     },
-                    alwaysShowLabel = labelMode == NavigationLabelMode.ALWAYS,
                     selected = selected,
                     onClick = { onTabSelected(tab) },
                     colors = NavigationBarItemDefaults.colors(

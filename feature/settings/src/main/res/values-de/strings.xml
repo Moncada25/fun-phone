@@ -209,7 +209,7 @@
     <string name="glass_effects_on">An</string>
     <string name="glass_effects_off">Aus</string>
     <string name="navigation_labels">Navigationsbeschriftungen</string>
-    <string name="navigation_labels_description">Text unter den Symbolen der unteren Leiste.</string>
+    <string name="navigation_labels_description">Text unter den Symbolen der schwebenden Navigation.</string>
     <string name="navigation_labels_always">Immer</string>
     <string name="navigation_labels_selected">Nur aktiver Tab</string>
     <string name="navigation_labels_never">Nur Symbole</string>

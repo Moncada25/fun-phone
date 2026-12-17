@@ -210,7 +210,7 @@
     <string name="glass_effects_on">Ativados</string>
     <string name="glass_effects_off">Desativados</string>
     <string name="navigation_labels">Rótulos da navegação</string>
-    <string name="navigation_labels_description">Texto abaixo dos ícones da barra inferior.</string>
+    <string name="navigation_labels_description">Texto abaixo dos ícones da navegação flutuante.</string>
     <string name="navigation_labels_always">Sempre</string>
     <string name="navigation_labels_selected">Só a aba ativa</string>
     <string name="navigation_labels_never">Só ícones</string>
