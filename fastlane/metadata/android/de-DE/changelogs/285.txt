@@ -1,0 +1,3 @@
+• Navigationsbeschriftungen im Stil Modernes Design: immer, nur beim aktiven Tab oder nur größere Symbole.
+• Übersichtlichere Einstellungen: Anrufstil, Animationen und Vibration bündeln ihre Optionen in einem Blatt.
+• Fix: Schieberegler, Kreis und Nach oben wischen nehmen erst am Ende der Bahn an, nicht mehr aus Versehen.

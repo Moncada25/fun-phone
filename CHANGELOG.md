@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.22.5] - 2026-12-16
+
 ### Added
 - Navigation labels for the Modern style: show them always, only on the selected tab, or hide
   them for an icons-only dock with larger icons.

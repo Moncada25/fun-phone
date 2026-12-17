@@ -1,0 +1,3 @@
+• Etiquetas de navegación para el estilo Moderno: siempre, solo en la pestaña activa o solo iconos más grandes.
+• Ajustes más claros: Estilo de llamadas, Animaciones y Vibración reúnen sus opciones en una sola hoja.
+• Arreglo: los estilos Barra deslizante, Círculo y Deslizar hacia arriba contestan solo al final del recorrido, sin toques accidentales.

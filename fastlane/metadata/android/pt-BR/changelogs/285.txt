@@ -1,0 +1,3 @@
+• Rótulos da navegação no estilo Moderno: sempre, só na aba ativa ou só ícones, maiores.
+• Ajustes mais claros: Estilo das chamadas, Animações e Vibração reúnem suas opções numa só folha.
+• Correção: Barra deslizante, Círculo e Deslizar para cima só atendem no fim do percurso, sem atender por engano.
