@@ -37,6 +37,7 @@
     <string name="expense_quick_capture_hint">Escribe el monto, una nota y el día si no fue hoy. Empieza con + para un ingreso.</string>
     <string name="expense_quick_capture_no_amount">Añade un monto para rellenar el formulario.</string>
     <string name="expense_quick_capture_apply">Rellenar el formulario</string>
+    <string name="expense_quick_capture_voice">Dictar el gasto</string>
     <string name="expense_frequent_notes_label">Frecuentes</string>
     <string name="expense_delete_transaction">Eliminar transacción</string>
     <string name="expense_no_categories_for_type">Crea una categoría para este tipo antes de registrar movimientos.</string>

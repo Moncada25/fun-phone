@@ -222,6 +222,12 @@ fun AddTransactionScreen(
         focusManager.clearFocus()
     }
 
+    val startVoiceCapture = rememberExpenseVoiceCapture { spoken ->
+        quickCapture = spoken
+        quickCaptureAmountMissing = false
+        applyQuickCapture()
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -268,6 +274,7 @@ fun AddTransactionScreen(
                                 onApply = ::applyQuickCapture,
                                 amountMissing = quickCaptureAmountMissing,
                                 modifier = Modifier.fillMaxWidth(),
+                                onVoice = startVoiceCapture,
                             )
                         }
                         if (isFixedMode) {

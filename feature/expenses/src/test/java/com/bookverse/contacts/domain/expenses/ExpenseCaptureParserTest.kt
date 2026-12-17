@@ -159,4 +159,24 @@ class ExpenseCaptureParserTest {
     fun zeroIsNotAnAmount() {
         assertNull(parse("nada 0").amount)
     }
+
+    @Test
+    fun readsTypicalSpeechTranscripts() {
+        val spanish = parse("almuerzo 25 mil ayer")
+        assertEquals(25000.0, spanish.amount!!, 0.0)
+        assertEquals(today.minusDays(1), spanish.date)
+        assertEquals("Almuerzo", spanish.note)
+
+        val english = parse("coffee \$4.50 today", Locale.US, 2)
+        assertEquals(4.5, english.amount!!, 0.0)
+        assertEquals(today, english.date)
+        assertEquals("Coffee", english.note)
+
+        val german = parse("Taxi 18,90 € gestern", germany, 2)
+        assertEquals(18.9, german.amount!!, 0.0)
+        assertEquals("Taxi", german.note)
+
+        val spelledOut = parse("almuerzo veinticinco mil")
+        assertNull(spelledOut.amount)
+    }
 }

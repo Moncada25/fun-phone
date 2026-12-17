@@ -114,13 +114,13 @@ permisos, dependencias ni rutas de red.
 - [x] Validation: `./scripts/check.sh`, `./gradlew assembleCommunityDebug`.
 
 ### Fase 3: dictar el gasto
-- [ ] Contracts: botón de micrófono en el campo de captura rápida; lanza el reconocedor del
+- [x] Contracts: botón de micrófono en el campo de captura rápida; lanza el reconocedor del
       sistema y pasa el resultado por el parser de la fase 1; oculto si no hay reconocedor;
       strings y `contentDescription`.
-- [ ] Files: `QuickCaptureField.kt`, `.../ui/screens/expenses/ExpenseVoiceCapture.kt`, strings,
+- [x] Files: `QuickCaptureField.kt`, `.../ui/screens/expenses/ExpenseVoiceCapture.kt`, strings,
       `PRIVACY_DATA_FLOW.md` (la captura de gastos usa el reconocedor del sistema).
-- [ ] Tests: casos de transcripción típica añadidos a `ExpenseCaptureParserTest`.
-- [ ] Validation: `./scripts/check.sh`, `./gradlew assembleCommunityDebug`,
+- [x] Tests: casos de transcripción típica añadidos a `ExpenseCaptureParserTest`.
+- [x] Validation: `./scripts/check.sh`, `./gradlew assembleCommunityDebug`,
       `./scripts/verify-zero-collection.sh`.
 - [ ] Manual: dictar en español e inglés en un dispositivo con y sin reconocedor de Google;
       cancelar el diálogo; flavor `community` en un dispositivo sin servicios de Google.

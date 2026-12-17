@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.screens.expenses
 
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -16,9 +17,11 @@ import com.bookverse.contacts.ui.components.TextField
 import com.bookverse.contacts.ui.utils.rememberHapticClick
 import com.composables.icons.lucide.ArrowRight
 import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Mic
 
 const val QUICK_CAPTURE_FIELD_TAG = "expense_quick_capture_field"
 const val QUICK_CAPTURE_APPLY_TAG = "expense_quick_capture_apply"
+const val QUICK_CAPTURE_VOICE_TAG = "expense_quick_capture_voice"
 
 @Composable
 internal fun QuickCaptureField(
@@ -27,6 +30,7 @@ internal fun QuickCaptureField(
     onApply: () -> Unit,
     amountMissing: Boolean,
     modifier: Modifier = Modifier,
+    onVoice: (() -> Unit)? = null,
 ) {
     TextField(
         value = value,
@@ -46,18 +50,34 @@ internal fun QuickCaptureField(
         onDone = onApply,
         modifier = modifier.testTag(QUICK_CAPTURE_FIELD_TAG),
         trailingIcon = {
-            IconButton(
-                onClick = rememberHapticClick(onApply),
-                enabled = value.isNotBlank(),
-                modifier = Modifier
-                    .size(48.dp)
-                    .testTag(QUICK_CAPTURE_APPLY_TAG),
-            ) {
-                Icon(
-                    imageVector = Lucide.ArrowRight,
-                    contentDescription = stringResource(R.string.expense_quick_capture_apply),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            Row {
+                if (onVoice != null) {
+                    IconButton(
+                        onClick = rememberHapticClick(onVoice),
+                        modifier = Modifier
+                            .size(48.dp)
+                            .testTag(QUICK_CAPTURE_VOICE_TAG),
+                    ) {
+                        Icon(
+                            imageVector = Lucide.Mic,
+                            contentDescription = stringResource(R.string.expense_quick_capture_voice),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                IconButton(
+                    onClick = rememberHapticClick(onApply),
+                    enabled = value.isNotBlank(),
+                    modifier = Modifier
+                        .size(48.dp)
+                        .testTag(QUICK_CAPTURE_APPLY_TAG),
+                ) {
+                    Icon(
+                        imageVector = Lucide.ArrowRight,
+                        contentDescription = stringResource(R.string.expense_quick_capture_apply),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         },
     )
