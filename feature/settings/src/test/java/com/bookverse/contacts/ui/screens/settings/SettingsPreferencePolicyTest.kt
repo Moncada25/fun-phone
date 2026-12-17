@@ -6,6 +6,7 @@ import com.bookverse.contacts.feature.settings.R
 import com.bookverse.contacts.settings.FONT_SCALE_MAX_PERCENT
 import com.bookverse.contacts.settings.FONT_SCALE_MIN_PERCENT
 import com.bookverse.contacts.settings.TransitionType
+import com.bookverse.contacts.ui.theme.AccentBarStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
@@ -100,6 +101,13 @@ class SettingsPreferencePolicyTest {
         assertEquals("calls_style", filterSettingsItems(listOf(section), "background").single().key)
         assertEquals("calls_style", filterSettingsItems(listOf(section), "ANSWER STYLE").single().key)
         assertEquals(emptyList<SettingsItemModel>(), filterSettingsItems(listOf(section), "wallpaper"))
+    }
+
+    @Test
+    fun shouldListEveryThemeStyleOnceWithModernLastSoItsOptionsUnfoldBelowIt() {
+        assertEquals(AccentBarStyle.entries.toSet(), THEME_STYLE_SHEET_ORDER.toSet())
+        assertEquals(AccentBarStyle.entries.size, THEME_STYLE_SHEET_ORDER.size)
+        assertEquals(AccentBarStyle.MODERN, THEME_STYLE_SHEET_ORDER.last())
     }
 
     @Test

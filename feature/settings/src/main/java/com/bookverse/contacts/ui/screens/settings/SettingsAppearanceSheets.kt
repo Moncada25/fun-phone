@@ -185,7 +185,7 @@ internal fun SettingsThemeStyleSheet(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            AccentBarStyle.entries.forEach { style ->
+            THEME_STYLE_SHEET_ORDER.forEach { style ->
                 SettingsChoiceRow(
                     label = stringResource(accentStyleLabelRes(style)),
                     supportingText = stringResource(accentStyleDescriptionRes(style)),
@@ -231,6 +231,8 @@ internal fun SettingsThemeStyleSheet(
         }
     }
 }
+
+internal val THEME_STYLE_SHEET_ORDER = listOf(AccentBarStyle.MINIMAL, AccentBarStyle.RETRO, AccentBarStyle.MODERN)
 
 internal fun themeStyleOptionTag(style: AccentBarStyle): String = "theme_style_${style.name}"
 
