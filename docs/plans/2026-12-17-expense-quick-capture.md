@@ -87,6 +87,9 @@ permisos, dependencias ni rutas de red.
   lugar de rellenar solo la nota o la fecha.
 - **Fase 2, los chips solo rellenan el monto si está vacío**: así un chip no pisa un importe ya
   escrito. Solo se ofrecen notas repetidas al menos dos veces y mientras la nota está vacía.
+- **Fase 4, el test de Compose va en un archivo nuevo** (`ExpenseQuickEntryTest`) en lugar de
+  `ExpenseRevampScreensTest`, y cubre también la captura rápida. Compila, pero no se ha
+  ejecutado: necesita emulador.
 
 ## Fases
 
@@ -126,14 +129,14 @@ permisos, dependencias ni rutas de red.
       cancelar el diálogo; flavor `community` en un dispositivo sin servicios de Google.
 
 ### Fase 4: sumar varios importes sin salir del campo de monto
-- [ ] Contracts: `AmountExpressionEvaluator.evaluate(expression, fractionDigits)`;
+- [x] Contracts: `AmountExpressionEvaluator.evaluate(expression, fractionDigits)`;
       `AmountCalculatorSheet` construida con los componentes compartidos de DESIGN.md §4; el
       campo de monto abre la sheet en lugar del teclado del sistema y recibe el resultado.
-- [ ] Files: `.../domain/expenses/AmountExpressionEvaluator.kt`,
+- [x] Files: `.../domain/expenses/AmountExpressionEvaluator.kt`,
       `.../ui/screens/expenses/AmountCalculatorSheet.kt`, `AddTransactionScreen.kt`, strings.
-- [ ] Tests: `AmountExpressionEvaluatorTest` (precedencia, decimales y redondeo por moneda,
+- [x] Tests: `AmountExpressionEvaluatorTest` (precedencia, decimales y redondeo por moneda,
       operador final colgante, división entre cero, resultado negativo, expresión vacía).
-- [ ] Validation: `./scripts/check.sh`, `./gradlew assembleCommunityDebug`, Compose test del
+- [x] Validation: `./scripts/check.sh`, `./gradlew assembleCommunityDebug`, Compose test del
       formulario en `ExpenseRevampScreensTest`.
 - [ ] Manual: TalkBack sobre las teclas, pantalla pequeña y tablet, fuente grande.
 

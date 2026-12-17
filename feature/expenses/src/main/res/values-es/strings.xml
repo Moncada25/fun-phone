@@ -38,6 +38,14 @@
     <string name="expense_quick_capture_no_amount">Añade un monto para rellenar el formulario.</string>
     <string name="expense_quick_capture_apply">Rellenar el formulario</string>
     <string name="expense_quick_capture_voice">Dictar el gasto</string>
+    <string name="expense_calculator_result">Resultado: %1$s</string>
+    <string name="expense_calculator_invalid">Esta operación no tiene un resultado válido</string>
+    <string name="expense_calculator_add">Sumar</string>
+    <string name="expense_calculator_subtract">Restar</string>
+    <string name="expense_calculator_multiply">Multiplicar</string>
+    <string name="expense_calculator_divide">Dividir</string>
+    <string name="expense_calculator_decimal">Separador decimal</string>
+    <string name="expense_calculator_backspace">Borrar la última tecla</string>
     <string name="expense_frequent_notes_label">Frecuentes</string>
     <string name="expense_delete_transaction">Eliminar transacción</string>
     <string name="expense_no_categories_for_type">Crea una categoría para este tipo antes de registrar movimientos.</string>

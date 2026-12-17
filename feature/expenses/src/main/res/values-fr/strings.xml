@@ -38,6 +38,14 @@
     <string name="expense_quick_capture_no_amount">Ajoutez un montant pour remplir le formulaire.</string>
     <string name="expense_quick_capture_apply">Remplir le formulaire</string>
     <string name="expense_quick_capture_voice">Dicter la dépense</string>
+    <string name="expense_calculator_result">Résultat : %1$s</string>
+    <string name="expense_calculator_invalid">Cette opération n\'a pas de résultat valide</string>
+    <string name="expense_calculator_add">Additionner</string>
+    <string name="expense_calculator_subtract">Soustraire</string>
+    <string name="expense_calculator_multiply">Multiplier</string>
+    <string name="expense_calculator_divide">Diviser</string>
+    <string name="expense_calculator_decimal">Séparateur décimal</string>
+    <string name="expense_calculator_backspace">Effacer la dernière touche</string>
     <string name="expense_frequent_notes_label">Fréquents</string>
     <string name="expense_delete_transaction">Supprimer la transaction</string>
     <string name="expense_delete_transaction_confirm">Voulez-vous supprimer cette transaction ?</string>

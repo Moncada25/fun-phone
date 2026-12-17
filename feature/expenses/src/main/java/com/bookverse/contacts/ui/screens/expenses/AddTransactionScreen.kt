@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -61,6 +62,8 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+
+const val AMOUNT_FIELD_TAG = "expense_amount_field"
 
 private const val NO_CATEGORY_ID = -1L
 
@@ -109,12 +112,6 @@ fun AddTransactionScreen(
     ) {
         mutableStateOf(formatRawAmount(transaction?.amount, currency))
     }
-    val amountVisualTransformation = remember(currency, decimalSymbols) {
-        AmountVisualTransformation(
-            groupingSeparator = decimalSymbols.groupingSeparator,
-            decimalSeparator = decimalSymbols.decimalSeparator
-        )
-    }
     var selectedCategoryId by rememberSaveable(
         transaction,
         saver = draftStateSaver<Long?>(
@@ -161,6 +158,7 @@ fun AddTransactionScreen(
     var quickCaptureAmountMissing by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
     var showCategoryDialog by remember { mutableStateOf(false) }
+    var showAmountCalculator by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     val filteredCategories = remember(categories, type) {
@@ -370,21 +368,13 @@ fun AddTransactionScreen(
                             }
                         }
 
-                        TextField(
-                            value = amountRaw,
-                            onValueChange = { input ->
-                                amountRaw = sanitizeAmountInput(
-                                    input = input,
-                                    fractionDigits = currency.fractionDigits,
-                                    groupingSeparator = decimalSymbols.groupingSeparator,
-                                    decimalSeparator = decimalSymbols.decimalSeparator,
-                                )
-                            },
+                        SelectionButton(
                             label = stringResource(R.string.expense_amount_label),
-                            keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
-                            imeAction = androidx.compose.ui.text.input.ImeAction.Next,
-                            modifier = Modifier.fillMaxWidth(),
-                            visualTransformation = amountVisualTransformation,
+                            value = formatAmountExpression(amountRaw, decimalSymbols).ifEmpty { null },
+                            onClick = { showAmountCalculator = true },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag(AMOUNT_FIELD_TAG),
                         )
 
                         TextField(
@@ -448,6 +438,19 @@ fun AddTransactionScreen(
             },
             optionKey = { category -> category.id },
             optionLabel = { it.localizedName() },
+        )
+    }
+
+    if (showAmountCalculator) {
+        AmountCalculatorSheet(
+            initialAmount = amountRaw,
+            fractionDigits = currency.fractionDigits,
+            symbols = decimalSymbols,
+            onDismiss = { showAmountCalculator = false },
+            onConfirm = { result ->
+                amountRaw = result
+                showAmountCalculator = false
+            },
         )
     }
 
