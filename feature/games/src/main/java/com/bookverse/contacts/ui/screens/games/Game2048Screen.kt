@@ -115,6 +115,7 @@ fun Game2048Screen(
     }
 
     fun startNew(recordSession: Boolean = true) {
+        if (recordSession && score > 0 && !gameOver) gameSession.complete(GameCompletion(score = score))
         score = 0
         values = Array(size) { IntArray(size) }
         ids = Array(size) { LongArray(size) }

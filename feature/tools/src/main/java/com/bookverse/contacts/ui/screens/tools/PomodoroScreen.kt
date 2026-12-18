@@ -40,7 +40,6 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -52,7 +51,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
@@ -64,7 +62,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bookverse.contacts.feature.tools.R
-import com.bookverse.contacts.service.PomodoroService
 import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.SecondaryTopBar
@@ -83,7 +80,6 @@ fun PomodoroScreen(
     onBackClick: () -> Unit,
     pomodoroViewModel: PomodoroViewModel,
 ) {
-    val context = LocalContext.current
     val timerState by pomodoroViewModel.timerState.collectAsStateWithLifecycle()
     val timeLeftSeconds by pomodoroViewModel.timeLeftSeconds.collectAsStateWithLifecycle()
     val totalSeconds by pomodoroViewModel.totalSeconds.collectAsStateWithLifecycle()
@@ -91,21 +87,6 @@ fun PomodoroScreen(
     val settings by pomodoroViewModel.settings.collectAsStateWithLifecycle()
     val scrollBehavior = com.bookverse.contacts.ui.components.rememberAppBarScrollBehavior(expandable = false)
     var showSettingsSheet by remember { mutableStateOf(false) }
-
-    LaunchedEffect(timerState) {
-        when (timerState) {
-            PomodoroTimerState.WORK -> {
-                PomodoroService.startWorkSession(context, timeLeftSeconds, totalSeconds)
-            }
-
-            PomodoroTimerState.BREAK -> {
-                PomodoroService.startBreakSession(context, timeLeftSeconds, totalSeconds)
-            }
-
-            PomodoroTimerState.PAUSED -> PomodoroService.pauseTimer(context)
-            PomodoroTimerState.IDLE -> PomodoroService.stopTimer(context)
-        }
-    }
 
     BackHandler { onBackClick() }
 

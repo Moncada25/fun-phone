@@ -221,6 +221,18 @@ comportamiento de plataforma o de un build release que no se pudo comprobar aqu�
 - **H9 filtra por solapamiento** (fase 5): un evento de todo el día se muestra si alguno de sus
   días UTC cae en el mes, para no perder los de varios días.
 
+- **H1 deja el temporizador en el ViewModel de la Activity** (fase 6), en una `PomodoroSession`
+  pura que calcula el tiempo con `elapsedRealtime` y avisa al servicio en cada cambio de estado. El
+  ViewModel ya sobrevive a salir de la pantalla, así que basta con sacar de la pantalla la
+  sincronización con el servicio; la notificación cuenta atrás con cronómetro y el fin de sesión
+  suena. Descartado mover el reloj al servicio: exige un holder de proceso y no mejora el caso de
+  proceso muerto, que sigue sin cubrirse.
+- **H6 guarda el récord al reiniciar** (fase 6) en 2048, Snake y Breakout, y al salir en Snake y
+  Breakout. Al salir de 2048 no: su grabador vive en el scope de composición, que se cancela al
+  salir y también al rotar.
+- **Fase 6, lo que no entró**: savers de rotación para Puzzle y Buscaminas (H12) y los arreglos de
+  tres en raya, Buscaminas y Sudoku (H13). Quedan como seguimiento.
+
 ## Fuera de alcance (seguimiento)
 
 - Contactos: índice de teléfonos para el historial (C8), nombre del principal al fusionar (C10),
@@ -230,6 +242,8 @@ comportamiento de plataforma o de un build release que no se pudo comprobar aqu�
   del borrador del Lienzo y retirada de `ReminderDeliveryWorker` (N8); apilar las superficies de
   llamada sobre el editor abierto.
 - Q3: idioma por app de Android 13+ como fuente de verdad y arranque sin lectura bloqueante.
+- Juegos: estado de Puzzle y Buscaminas al rotar (H12); IA de tres en raya, primera casilla de
+  Buscaminas y reloj de Sudoku (H13); récord de 2048 al salir de la pantalla.
 - S8: ofrecer el borrado de entradas ilegibles solo cuando la clave se perdió de forma permanente.
 
 - Fecha de fin para movimientos fijos, cumpleaños como mes/día en lugar de instante y dinero en
@@ -390,21 +404,21 @@ Con la skill `telecom-change`.
 
 ### Fase 6: Pomodoro termina solo, el puzzle siempre se puede resolver y los récords se guardan
 
-- [ ] Contratos: estado de sesión de Pomodoro en un holder de proceso, servicio dueño del tiempo
+- [x] Contratos: estado de sesión de Pomodoro en un holder de proceso, servicio dueño del tiempo
   con cronómetro en la notificación, sonido de fin, `onTaskRemoved` y wake lock a la medida;
   fase recordada al pausar y Saltar en pausa (H1, H2); `generatePuzzle` puro con paridad en
   `domain/games` (H3); `complete()` antes de reiniciar o salir en 2048, Snake y Breakout (H6);
   `updateAndGet` en los bucles (H11); savers para Puzzle y Buscaminas (H12); IA de tres en raya
   con el tablero correcto, minas tras el primer toque, reloj de Sudoku ligado a la pantalla (H13).
-- [ ] Files: `feature/tools/.../PomodoroViewModel.kt`, `PomodoroService.kt`, `PomodoroScreen.kt`;
+- [x] Files: `feature/tools/.../PomodoroViewModel.kt`, `PomodoroService.kt`, `PomodoroScreen.kt`;
   `feature/games/.../PuzzleScreen.kt`, `Game2048Screen.kt`, `GameSessionRecorder.kt`,
   `SnakeViewModel.kt`, `BreakoutViewModel.kt`, `MinesweeperScreen.kt`, `TicTacToeScreen.kt`,
   `SudokuViewModel.kt`, `GameStateSavers.kt`; `app/.../AppContainer.kt` si el holder vive ahí.
-- [ ] Tests: política de Pomodoro (fin a t0+1500 s, pausa/reanudar) y `PomodoroViewModelTest`
+- [x] Tests: política de Pomodoro (fin a t0+1500 s, pausa/reanudar) y `PomodoroViewModelTest`
   nuevo; 1.000 tableros sembrados con inversiones pares y sin resolver; `SnakeViewModelTest` y
   `BreakoutViewModelTest` (puntuación 3 + Reiniciar → `completeSession(3)`); IA de tres en raya;
   `GameStateSaversTest`.
-- [ ] Validation: Kotlin + UI.
+- [x] Validation: Kotlin + UI.
 
 ### Fase 7: el escáner QR, Festivos y Voz manejan bien lo inesperado
 

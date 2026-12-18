@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import com.bookverse.contacts.domain.games.SlidingPuzzle
 import com.bookverse.contacts.feature.games.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
@@ -811,9 +812,7 @@ private fun loadDrawableAsBitmap(context: Context, resId: Int, sizePx: Int = 102
 }
 
 fun generatePuzzle(size: Int): List<List<String>> {
-    val numbers = (1 until size * size).map { it.toString() }.toMutableList()
-    numbers.shuffle()
-    numbers.add("")
+    val numbers = SlidingPuzzle.shuffledTiles(size).map { it.toString() } + ""
     return numbers.chunked(size)
 }
 
