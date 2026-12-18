@@ -1,0 +1,3 @@
+• Anrufe: Der Name des Anrufers erscheint sofort, und Anrufe aus anderen Apps öffnen den vollen Anrufbildschirm.
+• Kreis ist der Standard-Antwortstil; Schieberegler und Nach oben wischen pulsieren bei eingehenden Anrufen.
+• Einfachere Einstellungen: ein Blatt Anrufoptionen, ein Blatt Kontaktsicherung; Animationen und Vibration liegen jetzt unter Personalisierung und Anrufe.

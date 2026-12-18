@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.22.7] - 2026-12-17
+
 ### Fixed
 - The caller's name is on the incoming call screen and notification from the start, instead of the
   number first and the name a moment later.

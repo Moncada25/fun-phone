@@ -1,0 +1,3 @@
+• Appels : le nom de l’appelant s’affiche dès le début, et les appels lancés depuis d’autres apps ouvrent l’écran d’appel complet.
+• Cercle devient le style de réponse par défaut ; Curseur et Glisser vers le haut pulsent pendant un appel entrant.
+• Réglages simplifiés : une feuille Options d’appel, une Sauvegarde des contacts, et Animations et Vibration passent dans Personnalisation et Appels.

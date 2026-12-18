@@ -1,0 +1,3 @@
+• Calls: the caller's name shows from the start, and calls started from other apps open the full call screen.
+• Circle is the default answer style; Slider and Swipe up pulse while a call comes in.
+• Simpler settings: one Call options sheet, one Contacts backup sheet, and Animations and Vibration moved to Personalization and Calls.
