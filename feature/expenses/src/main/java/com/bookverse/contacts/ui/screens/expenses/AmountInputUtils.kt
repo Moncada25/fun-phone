@@ -55,7 +55,7 @@ fun parseAmountInput(text: String, currency: ExpenseCurrency): Double? {
 fun formatRawAmount(value: Double?, currency: ExpenseCurrency): String {
     if (value == null) return ""
     return if (currency.fractionDigits == 0) {
-        value.toLong().toString()
+        BigDecimal.valueOf(value).setScale(0, RoundingMode.HALF_UP).toPlainString()
     } else {
         BigDecimal.valueOf(value)
             .setScale(currency.fractionDigits, RoundingMode.HALF_UP)

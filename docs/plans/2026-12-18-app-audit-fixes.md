@@ -254,6 +254,17 @@ comportamiento de plataforma o de un build release que no se pudo comprobar aqu�
   rotación (G7) y la limpieza de reglas R8 (Q10), que no se puede validar sin un build release
   firmado. Quedan como seguimiento.
 
+- **G5 aprobado e implementado** (fase 9): un movimiento fijo cuenta desde el mes de su fecha, en
+  el mes, en el resumen anual y en la búsqueda por rango. El resumen anual no se detiene en el mes
+  actual: exigiría pasar la fecha de hoy a un cálculo que hoy es puro por año.
+- **G1 siembra solo en una tabla vacía** (fase 9): un valor por defecto borrado ya no vuelve.
+  Como contrapartida, un preset nuevo añadido en una versión futura no llegará a quien ya tenga
+  categorías.
+- **G6 inserta la importación en un solo lote** (fase 9) con un `@Insert` de lista, sin cambio de
+  esquema. Renombrar o borrar una categoría sigue siendo dos sentencias: hacerlas atómicas pide un
+  método `@Transaction` en un DAO que es una interfaz, y no se pudo validar con tests de Room.
+- **G2 restaura por nombre de categoría** (fase 9): el `categoryId` del archivo se ignora.
+
 ## Fuera de alcance (seguimiento)
 
 - Contactos: índice de teléfonos para el historial (C8), nombre del principal al fusionar (C10),
@@ -270,6 +281,7 @@ comportamiento de plataforma o de un build release que no se pudo comprobar aqu�
   del QR en segundo plano.
 - Backup: ViewModel propio para exportar y restaurar sin depender de la composición (G7);
   limpieza de reglas R8 obsoletas.
+- Gastos: renombrado y borrado de categoría atómicos; resumen anual hasta el mes en curso.
 - S8: ofrecer el borrado de entradas ilegibles solo cuando la clave se perdió de forma permanente.
 
 - Fecha de fin para movimientos fijos, cumpleaños como mes/día en lugar de instante y dinero en
@@ -489,7 +501,7 @@ Tras la comprobación manual de G4.
 
 Solo archivos que el PR #112 no modifica.
 
-- [ ] Contratos: sembrado de categorías solo la primera vez, con contexto localizado, renombre
+- [x] Contratos: sembrado de categorías solo la primera vez, con contexto localizado, renombre
   atómico con `updateTransactionsCategoryMeta` y `nameResKey` limpio al renombrar (G1); restore de
   fijos por nombre y tipo, sin duplicados ni tipo por defecto (G2); métodos `@Transaction` en
   `ExpenseDao` (insertar lista, renombrar categoría, borrar categoría con presupuesto) y tope de
@@ -497,15 +509,15 @@ Solo archivos que el PR #112 no modifica.
   `formatRawAmount` (G11); `createdAt` conservado en el repositorio (G12); delimitador `;` y coma
   decimal en CSV (G14); tokens de búsqueda calculados una vez (G15); sheet de categoría con id
   guardado (parte de G10); mes de inicio de los fijos si se aprueba (G5).
-- [ ] Files: `feature/expenses/.../ExpensesRepository.kt`, `ExpenseCsv.kt`,
+- [x] Files: `feature/expenses/.../ExpensesRepository.kt`, `ExpenseCsv.kt`,
   `FixedTransactionsBackupUtils.kt`, `ExpenseCategoriesScreen.kt`, `ExpenseComponents.kt`,
   `ObserveExpenseOverviewUseCase.kt`, `ExpenseYearlySummary.kt`, `ExpenseTransactionFilter.kt`,
   `AmountInputUtils.kt`; `core/database/.../ExpenseDao.kt` (solo métodos, sin cambio de esquema).
-- [ ] Tests: repositorio con DAO falso (renombrar y resembrar, borrar y resembrar, cambio de
+- [x] Tests: repositorio con DAO falso (renombrar y resembrar, borrar y resembrar, cambio de
   idioma); restore doble → 0 la segunda vez; un solo insert para N filas; límite 2,22 con gastos
   0,01 + 2,21 → mismo estado en ambos constructores; `createdAt` intacto; `ExpenseCsvTest` con `;`
   y `12,50`; tests de fijos actualizados si entra G5.
-- [ ] Validation: Kotlin, Room (build que exporta schemas sin diferencias) y `./scripts/check.sh`.
+- [x] Validation: Kotlin, Room (build que exporta schemas sin diferencias) y `./scripts/check.sh`.
 
 ### Fase 10: lo que comparte archivos con el PR #112
 

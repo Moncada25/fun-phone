@@ -36,14 +36,21 @@ data class ExpenseTransactionFilter(
     }
 
     private fun matchesDate(transaction: ExpenseTransaction): Boolean {
-        if (transaction.isFixed) return recursWithin(dateFrom, dateTo)
+        if (transaction.isFixed) {
+            val firstMonth = transaction.date.withDayOfMonth(1)
+            if (dateTo != null && dateTo.isBefore(firstMonth)) return false
+            return recursWithin(dateFrom?.let { if (it.isBefore(firstMonth)) firstMonth else it }, dateTo)
+        }
         if (dateFrom != null && transaction.date.isBefore(dateFrom)) return false
         if (dateTo != null && transaction.date.isAfter(dateTo)) return false
         return true
     }
 
+    private val tokens: List<String> by lazy {
+        normalizeForSearch(query).split(' ').filter { it.isNotEmpty() }
+    }
+
     private fun matchesQuery(transaction: ExpenseTransaction): Boolean {
-        val tokens = normalizeForSearch(query).split(' ').filter { it.isNotEmpty() }
         if (tokens.isEmpty()) return true
         val haystack = normalizeForSearch(transaction.categoryName + " " + transaction.note.orEmpty())
         return tokens.all { haystack.contains(it) }

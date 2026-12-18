@@ -4,6 +4,8 @@ import com.bookverse.contacts.data.expenses.ExpenseBudget
 import com.bookverse.contacts.data.expenses.ExpenseCategory
 import com.bookverse.contacts.data.expenses.ExpenseTransaction
 import com.bookverse.contacts.data.expenses.ExpenseType
+import java.math.BigDecimal
+import java.math.RoundingMode
 import java.time.YearMonth
 
 internal fun calculateMonthlyTotals(transactions: List<ExpenseTransaction>): MonthlyTotals {
@@ -50,12 +52,7 @@ internal fun buildBudgetStatuses(
             .sumOf { it.amount }
         val progress =
             if (budget.limit <= 0.0) 1f else (spent / budget.limit).toFloat().coerceAtMost(1.5f)
-        val state = when {
-            budget.limit <= 0.0 -> BudgetState.EXCEEDED
-            progress >= 1f -> BudgetState.EXCEEDED
-            progress >= 0.75f -> BudgetState.WARNING
-            else -> BudgetState.OK
-        }
+        val state = budgetStateFor(spent, budget.limit)
         BudgetStatus(
             budget = budget,
             category = category,
@@ -66,12 +63,28 @@ internal fun buildBudgetStatuses(
     }.sortedBy { it.category?.name ?: "" }
 }
 
+fun budgetStateFor(spent: Double, limit: Double): BudgetState {
+    if (limit <= 0.0) return BudgetState.EXCEEDED
+    val spentCents = BigDecimal.valueOf(spent).setScale(2, RoundingMode.HALF_UP)
+    val limitCents = BigDecimal.valueOf(limit).setScale(2, RoundingMode.HALF_UP)
+    return when {
+        spentCents >= limitCents -> BudgetState.EXCEEDED
+        spentCents >= limitCents.multiply(BUDGET_WARNING_SHARE) -> BudgetState.WARNING
+        else -> BudgetState.OK
+    }
+}
+
+private val BUDGET_WARNING_SHARE = BigDecimal("0.75")
+
+fun recursIn(transaction: ExpenseTransaction, month: YearMonth): Boolean =
+    transaction.isFixed && !YearMonth.from(transaction.date).isAfter(month)
+
 fun transactionsForMonth(
     transactions: List<ExpenseTransaction>,
     month: YearMonth,
 ): List<ExpenseTransaction> {
     val regular = transactions.filter { !it.isFixed && YearMonth.from(it.date) == month }
-    val fixedCopies = transactions.filter { it.isFixed }.map { it.copy(date = month.atDay(1)) }
+    val fixedCopies = transactions.filter { recursIn(it, month) }.map { it.copy(date = month.atDay(1)) }
     return (regular + fixedCopies).sortedWith(
         compareBy<ExpenseTransaction> { it.date }.thenBy { it.createdAt },
     )
@@ -85,12 +98,7 @@ data class MonthBudgetSummary(
     val hasBudget: Boolean get() = budgetLimit > 0.0
     val progress: Float get() = if (hasBudget) (budgetSpent / budgetLimit).toFloat().coerceIn(0f, 1f) else 0f
     val state: BudgetState
-        get() = when {
-            !hasBudget -> BudgetState.OK
-            budgetSpent >= budgetLimit -> BudgetState.EXCEEDED
-            budgetSpent >= budgetLimit * 0.75 -> BudgetState.WARNING
-            else -> BudgetState.OK
-        }
+        get() = if (hasBudget) budgetStateFor(budgetSpent, budgetLimit) else BudgetState.OK
 }
 
 fun buildMonthBudgetSummary(

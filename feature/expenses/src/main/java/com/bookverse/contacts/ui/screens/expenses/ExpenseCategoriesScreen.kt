@@ -82,7 +82,8 @@ fun ExpenseCategoriesScreen(
     onDeleteTransaction: (ExpenseTransaction) -> Unit,) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf<ExpenseCategory?>(null) }
-    var editingCategory by remember { mutableStateOf<ExpenseCategory?>(null) }
+    var editingCategoryId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val editingCategory = categories.firstOrNull { it.id == editingCategoryId }
     var transactionToDelete by remember { mutableStateOf<ExpenseTransaction?>(null) }
     val linkedCategory = categories.firstOrNull { it.id == linkedCategoryId }
     val linkedTransactions = remember(transactions, linkedCategoryId) {
@@ -122,7 +123,7 @@ fun ExpenseCategoriesScreen(
                 expenseCount = categories.count { it.type == ExpenseType.EXPENSE },
                 incomeColor = accentColor,
                 onCreate = {
-                    editingCategory = null
+                    editingCategoryId = null
                     showDialog = true
                 }
             )
@@ -146,7 +147,7 @@ fun ExpenseCategoriesScreen(
                         CategoryCard(
                             category = category,
                             onEdit = {
-                                editingCategory = category
+                                editingCategoryId = category.id
                                 showDialog = true
                             },
                             onDelete = {
@@ -485,7 +486,14 @@ private fun CategoryDialog(
                     isDefault = false,
                     type = selectedType,
                 )
-                onSave(base.copy(name = trimmedName, colorHex = colorHex, type = selectedType))
+                onSave(
+                    base.copy(
+                        name = trimmedName,
+                        colorHex = colorHex,
+                        type = selectedType,
+                        nameResKey = base.nameResKey.takeIf { trimmedName == initialName.trim() },
+                    ),
+                )
             }
         },
         confirmEnabled = name.isNotBlank() && !nameTaken,
