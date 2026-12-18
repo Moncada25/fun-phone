@@ -10,6 +10,7 @@ import android.graphics.Paint
 import android.graphics.Shader
 import android.net.Uri
 import androidx.core.graphics.createBitmap
+import com.bookverse.contacts.domain.contacts.ContactBirthdayPolicy
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
 import com.bookverse.contacts.settings.LocaleController
@@ -44,12 +45,10 @@ object ContactUtils {
 
     fun eventDateToLong(eventDate: EventDate?): Long? {
         if (eventDate == null) return null
-        val year = eventDate.year ?: LocalDate.now().year
-        val localDate = LocalDate.of(year, eventDate.month + 1, eventDate.dayOfMonth)
-        return localDate
-            .atStartOfDay(ZoneId.systemDefault())
-            .toInstant()
-            .toEpochMilli()
+        return ContactBirthdayPolicy.localDate(eventDate.year, eventDate.month, eventDate.dayOfMonth, LocalDate.now().year)
+            ?.atStartOfDay(ZoneId.systemDefault())
+            ?.toInstant()
+            ?.toEpochMilli()
     }
 
     fun getLanguageCode(context: Context): String {

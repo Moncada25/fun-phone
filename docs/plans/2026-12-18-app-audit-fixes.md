@@ -189,8 +189,22 @@ comportamiento de plataforma o de un build release que no se pudo comprobar aqu�
 - **La matriz Telecom no cambia de estado** (fase 2): TEL-M03, M04, M05, M07 y M10 siguen
   pendientes de prueba manual.
 
+- **Fase 3, lo que no entró**: el índice de teléfonos del historial (C8), la fusión con los raw
+  contacts del principal (C10), la consulta acotada del widget de favoritos (C11), el estado
+  «contacto no encontrado» y la acción «quitar cumpleaños». Los tres primeros reescriben consultas
+  al proveedor de contactos y no se pueden validar sin dispositivo; los otros dos añaden UI. C7 no
+  quita la doble ordenación con búsqueda vacía por la misma razón. Quedan como seguimiento.
+- **C2 decide con el snapshot previo** (fase 3): teléfonos, correo y cumpleaños solo se escriben si
+  cambiaron respecto al contacto que abrió el formulario, así un renombre no toca el cumpleaños sin
+  año ni las etiquetas de teléfono.
+- **C5 añade `reloadContactTags()`** (fase 3) y conserva `loadTagsForContacts` para las pantallas
+  que cargan un solo contacto.
+
 ## Fuera de alcance (seguimiento)
 
+- Contactos: índice de teléfonos para el historial (C8), nombre del principal al fusionar (C10),
+  consulta acotada del widget de favoritos (C11), estado «contacto no encontrado» y acción para
+  quitar un cumpleaños.
 - S8: ofrecer el borrado de entradas ilegibles solo cuando la clave se perdió de forma permanente.
 
 - Fecha de fin para movimientos fijos, cumpleaños como mes/día en lugar de instante y dinero en
@@ -277,7 +291,7 @@ Con la skill `telecom-change`.
 
 ### Fase 3: editar, importar y buscar contactos no pierde ni inventa datos
 
-- [ ] Contratos: extraer de `ContactsViewModel` el índice de teléfonos y la importación JSON para
+- [x] Contratos: extraer de `ContactsViewModel` el índice de teléfonos y la importación JSON para
   bajar del techo (Q10); `eventDateToLong` seguro con `YearMonth` y guarda por contacto en
   `getContacts` (C1); política pura de edición de eventos: apunta al evento BIRTHDAY, no escribe si
   no cambió, lo elimina si es nulo, no toca el tipo del correo (C2) y acción «quitar cumpleaños»
@@ -289,19 +303,19 @@ Con la skill `telecom-change`.
   (C7); `ContactPhoneIndex` para el historial (C8); borrado en trozos de 500 (C9); fusión con los
   raw contacts del principal (C10); `getFavoriteContacts()` y miniatura en el widget (C11);
   compartir en IO sin `!!`, `Uri.fromParts("tel", …)` en el widget, estado «no encontrado» (C12).
-- [ ] Files: `feature/contacts/.../utils/ContactUtils.kt`, `ContactEntityEditor.kt`, `JsonUtils.kt`,
+- [x] Files: `feature/contacts/.../utils/ContactUtils.kt`, `ContactEntityEditor.kt`, `JsonUtils.kt`,
   `DuplicateDetector.kt`; `.../data/repository/ContactRepository.kt`;
   `.../domain/contacts/ContactSearchPolicy.kt`; `.../ui/viewmodel/ContactsViewModel.kt`,
   `ContactTagViewModel.kt`; `.../ui/screens/contacts/ContactListScreen.kt`, `ContactFormScreen.kt`;
   `core/database/.../RecentOperationDao.kt` y su repositorio; `app/.../AndroidContactMergeGateway.kt`,
   `ContactDetailActivity.kt`; `feature/widgets/.../FavoritesWidgetDataSource.kt`,
   `RecentCallsWidget.kt`; strings de `feature/contacts` en 5 idiomas.
-- [ ] Tests: `eventDateToLong(EventDate(null, 1, 29))` en año no bisiesto; política de eventos
+- [x] Tests: `eventDateToLong(EventDate(null, 1, 29))` en año no bisiesto; política de eventos
   (aniversario primero, sin año con edición ajena, cumpleaños borrado); planner de importación
   JSON; coincidencia de bloqueados local vs E.164; `ContactTagViewModelTest` con contador de
   lecturas; `DuplicateDetectorTest` nuevo; `ContactSearchPolicyTest` («jose» → «José»,
   «5551234» → «(555) 123-4567»); `ContactPhoneIndex`; repositorio con trozos ≤ 500.
-- [ ] Validation: Kotlin + UI (`./scripts/check.sh`, `./gradlew assembleCommunityDebug`),
+- [x] Validation: Kotlin + UI (`./scripts/check.sh`, `./gradlew assembleCommunityDebug`),
   `verify-localization.sh`.
 
 ### Fase 4: un recordatorio o una llamada no borran lo que se estaba escribiendo

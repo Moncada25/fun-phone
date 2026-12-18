@@ -3,6 +3,7 @@ package com.bookverse.contacts.utils
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.model.DuplicateGroup
 import com.bookverse.contacts.data.model.MatchType
+import com.bookverse.contacts.domain.contacts.BlockedNumberMatchPolicy
 import java.text.Normalizer
 
 class DuplicateDetector {
@@ -25,19 +26,7 @@ class DuplicateDetector {
         contacts: List<Contact>,
         processedPairs: MutableSet<Set<String>>,
     ): List<DuplicateGroup> {
-        val phoneMap = mutableMapOf<String, MutableList<Contact>>()
-
-        contacts.forEach { contact ->
-            contact.phones.forEach { phone ->
-                val normalized = normalizePhoneNumber(phone.number)
-                if (normalized.isNotEmpty()) {
-                    phoneMap.getOrPut(normalized) { mutableListOf() }.add(contact)
-                }
-            }
-        }
-
-        return phoneMap.values
-            .filter { it.size > 1 }
+        return samePhoneClusters(contacts)
             .mapNotNull { groupContacts ->
                 val uniqueContacts = groupContacts.distinctBy { it.id }
                 if (uniqueContacts.size > 1) {
@@ -124,24 +113,19 @@ class DuplicateDetector {
         processedPairs: MutableSet<Set<String>>,
     ): List<DuplicateGroup> {
         val groups = mutableListOf<DuplicateGroup>()
-        val nameContacts = contacts.filter { it.name.isNotBlank() }
+        val nameContacts = contacts
+            .map { it to normalizeName(it.name) }
+            .filter { (_, name) -> name.isNotBlank() }
 
-        val firstLetterGroups = nameContacts.groupBy { contact ->
-            normalizeName(contact.name).firstOrNull()?.lowercaseChar() ?: ' '
-        }
+        val firstLetterGroups = nameContacts.groupBy { (_, name) -> name.first() }
 
         firstLetterGroups.values.forEach { group ->
             if (group.size < 2) return@forEach
 
             for (i in group.indices) {
                 for (j in i + 1 until group.size) {
-                    val contact1 = group[i]
-                    val contact2 = group[j]
-
-                    val name1 = normalizeName(contact1.name)
-                    val name2 = normalizeName(contact2.name)
-
-                    if (name1.isBlank() || name2.isBlank()) continue
+                    val (contact1, name1) = group[i]
+                    val (contact2, name2) = group[j]
 
                     val maxDistance = if (name1.length <= 4 || name2.length <= 4) 1 else 2
                     val distance = levenshteinDistance(name1, name2)
@@ -175,12 +159,40 @@ class DuplicateDetector {
             }
         }
 
-        internal fun normalizeName(name: String): String {
-            val normalized = Normalizer.normalize(name.trim(), Normalizer.Form.NFD)
-                .replace("\\p{InCombiningDiacriticalMarks}+".toRegex(), "")
-            return normalized
-                .replace("\\s+".toRegex(), " ")
+        private val combiningMarks = "\\p{InCombiningDiacriticalMarks}+".toRegex()
+        private val whitespaceRuns = "\\s+".toRegex()
+        private const val PHONE_BUCKET_DIGITS = 7
+
+        internal fun normalizeName(name: String): String =
+            Normalizer.normalize(name.trim(), Normalizer.Form.NFD)
+                .replace(combiningMarks, "")
+                .replace(whitespaceRuns, " ")
                 .lowercase()
+
+        internal fun samePhoneClusters(contacts: List<Contact>): List<List<Contact>> {
+            val buckets = mutableMapOf<String, MutableList<Pair<String, Contact>>>()
+            contacts.forEach { contact ->
+                contact.phones.forEach { phone ->
+                    val digits = phone.number.filter(Char::isDigit)
+                    if (digits.isNotEmpty()) {
+                        buckets.getOrPut(digits.takeLast(PHONE_BUCKET_DIGITS)) { mutableListOf() }
+                            .add(digits to contact)
+                    }
+                }
+            }
+            return buckets.values.flatMap { entries ->
+                val clusters = mutableListOf<MutableList<Pair<String, Contact>>>()
+                entries.forEach { entry ->
+                    val cluster = clusters.firstOrNull { members ->
+                        members.any { (digits, _) ->
+                            digits == entry.first ||
+                                BlockedNumberMatchPolicy.isSameSubscriber(digits, entry.first)
+                        }
+                    }
+                    if (cluster == null) clusters += mutableListOf(entry) else cluster += entry
+                }
+                clusters.map { members -> members.map { it.second } }.filter { it.size > 1 }
+            }
         }
     }
 

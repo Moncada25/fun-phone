@@ -132,22 +132,23 @@ class ContactRepository(private val context: Context) {
                 .find()
         }
         val blockedNumbers = contactsApi.queryBlockedNumbersIfSupported()
-            .mapNotNull { sanitizeNumberForMatching(it.normalizedNumber ?: it.number) }
-            .toSet()
+            .mapNotNull { (it.normalizedNumber ?: it.number)?.takeIf(String::isNotBlank) }
 
         DiagnosticLog.debug(DiagnosticEvent.CONTACTS_LOADED)
         DiagnosticLog.debug(DiagnosticEvent.CONTACT_BLOCKED_NUMBERS_LOADED)
 
         val mappedContacts = allContactsRaw.mapNotNull { rawContact ->
-            rawContact.toAppContact(
-                unknownName = context.getString(CoreUiR.string.unknown),
-                resolvedPhotoUri = contactPhotoStore.resolveContactPhoto(
-                    lookupKey = rawContact.lookupKey,
-                    providerUri = rawContact.photoUri,
-                ),
-            ).let { contact ->
-                contact.copy(isBlocked = isContactBlocked(contact, blockedNumbers))
-            }
+            runCatching {
+                rawContact.toAppContact(
+                    unknownName = context.getString(CoreUiR.string.unknown),
+                    resolvedPhotoUri = contactPhotoStore.resolveContactPhoto(
+                        lookupKey = rawContact.lookupKey,
+                        providerUri = rawContact.photoUri,
+                    ),
+                ).let { contact ->
+                    contact.copy(isBlocked = isContactBlocked(contact, blockedNumbers))
+                }
+            }.getOrNull()
         }.filter { it.phones.isNotEmpty() && it.phones.any { phone -> phone.number.isNotEmpty() } }
         mappedContacts
     }
@@ -825,22 +826,9 @@ class ContactRepository(private val context: Context) {
             val blockedEntries = contactsApi.queryBlockedNumbersIfSupported()
             if (blockedEntries.isEmpty()) return@withContext false
 
-            val comparisonKeys = buildComparisonKeys(number)
-            if (comparisonKeys.isEmpty()) return@withContext false
-
             val toRemove = blockedEntries.filter { entry ->
-                val entryKeys = buildSet {
-                    entry.number?.takeIf { it.isNotBlank() }?.let { add(it) }
-                    entry.normalizedNumber?.takeIf { it.isNotBlank() }?.let { add(it) }
-                    normalizeForComparison(entry.normalizedNumber ?: entry.number)?.let { add(it) }
-                    val digits = digitsOnly(entry.normalizedNumber) ?: digitsOnly(entry.number)
-                    digits?.let { add(it) }
-                    digits?.let {
-                        if (it.length > 10) add(it.takeLast(10))
-                        if (it.length > 7) add(it.takeLast(7))
-                    }
-                }
-                entryKeys.any { it in comparisonKeys }
+                entry.number == number ||
+                    BlockedNumberMatchPolicy.isSameSubscriber(number, entry.normalizedNumber ?: entry.number)
             }
 
             if (toRemove.isEmpty()) return@withContext false
@@ -966,11 +954,10 @@ private fun getPhonesFiltered(phones: List<Phone>): List<ContactPhone> {
     }
 }
 
-private fun isContactBlocked(contact: Contact, numbers: Set<String>): Boolean {
-    if (numbers.isEmpty()) return false
-    val contactPhones = contact.phones.mapNotNull { normalizeForComparison(it.number) }
-    return contactPhones.any { numbers.contains(it) }
-}
+private fun isContactBlocked(contact: Contact, blockedNumbers: List<String>): Boolean =
+    contact.phones.any { phone ->
+        blockedNumbers.any { blocked -> BlockedNumberMatchPolicy.isSameSubscriber(phone.number, blocked) }
+    }
 
 private data class BlockCandidate(
     val original: String,
@@ -1000,7 +987,6 @@ private fun normalizeForComparison(number: String?): String? {
     return PhoneNumberUtils.normalizeNumber(number)?.takeIf { it.isNotBlank() }
 }
 
-private fun sanitizeNumberForMatching(number: String?): String? = normalizeForComparison(number)
 
 private fun digitsOnly(value: String?): String? {
     if (value.isNullOrBlank()) return null

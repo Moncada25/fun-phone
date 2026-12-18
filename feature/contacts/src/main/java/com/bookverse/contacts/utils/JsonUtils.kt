@@ -9,12 +9,13 @@ import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.model.ContactAccount
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
-import com.bookverse.contacts.domain.contacts.ContactImportPolicy
+import com.bookverse.contacts.data.repository.ContactRepository
+import com.bookverse.contacts.domain.contacts.ContactJsonImportPlanner
 import com.bookverse.contacts.feature.contacts.R
-import com.bookverse.contacts.ui.viewmodel.ContactsViewModel
 import com.google.gson.GsonBuilder
-import com.google.gson.reflect.TypeToken
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.FileOutputStream
 import java.util.UUID
@@ -74,28 +75,30 @@ object JsonUtils {
     suspend fun importContactsFromJson(
         jsonUri: Uri,
         context: Context,
-        contactsViewModel: ContactsViewModel,
-        account: ContactAccount
+        existing: List<Contact>,
+        account: ContactAccount,
+        contactRepository: ContactRepository,
     ): Int? = withContext(Dispatchers.IO) {
         try {
             val jsonString =
-                context.contentResolver.openInputStream(jsonUri)?.bufferedReader()?.readText()
+                context.contentResolver.openInputStream(jsonUri)?.bufferedReader()?.use { it.readText() }
             if (jsonString.isNullOrBlank()) return@withContext 0
-            val contactListType = object : TypeToken<List<Contact>>() {}.type
-            val contactsToImport: List<Contact> = gson.fromJson(jsonString, contactListType)
+            val plan = ContactJsonImportPlanner.plan(jsonString, existing, account)
             var contactsImported = 0
-            for (contact in contactsToImport) {
-                val importableContact = ContactImportPolicy.prepare(contact, account) ?: continue
-                // Legacy remote-photo fields are intentionally ignored. Imports never fetch URLs.
-                val newContact = importableContact.copy(photoUri = null, remotePhotoUri = null)
-                contactsViewModel.createContact(
-                    contact = newContact,
-                    account = account,
-                    favorite = newContact.isFavorite
-                )
-                contactsImported++
+            for (contact in plan.toImport) {
+                ensureActive()
+                val inserted = try {
+                    contactRepository.insertContact(contact, account, contact.isFavorite)
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    false
+                }
+                if (inserted) contactsImported++
             }
             contactsImported
+        } catch (error: CancellationException) {
+            throw error
         } catch (_: Exception) {
             DiagnosticLog.error(DiagnosticEvent.CONTACT_JSON_IMPORT_FAILED)
             null

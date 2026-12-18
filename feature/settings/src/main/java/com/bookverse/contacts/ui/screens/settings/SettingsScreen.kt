@@ -330,7 +330,7 @@ fun SettingsScreen(
     val restoreJsonLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) {
-                contactsViewModel.importContacts(uri, contactsViewModel, defaultAccount)
+                contactsViewModel.importContacts(uri, defaultAccount)
             }
         }
     val vCardResult by contactsViewModel.vCard.result.collectAsStateWithLifecycle()

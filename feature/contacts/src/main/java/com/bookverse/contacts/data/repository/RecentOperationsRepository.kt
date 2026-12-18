@@ -16,11 +16,15 @@ class RecentOperationsRepository(context: Context) {
         recentOperationDao.insertOperation(operation)
 
     suspend fun deleteRecentOperations(contactIds: List<Long>) =
-        recentOperationDao.deleteOperationsForContact(contactIds)
+        contactIds.chunked(QUERY_CHUNK_SIZE).forEach { recentOperationDao.deleteOperationsForContact(it) }
 
     suspend fun deleteRecentOperationsByIds(operationIds: List<Long>) =
-        recentOperationDao.deleteOperationsByIds(operationIds)
+        operationIds.chunked(QUERY_CHUNK_SIZE).forEach { recentOperationDao.deleteOperationsByIds(it) }
 
     suspend fun updateRecentOperation(operation: RecentOperation) =
         recentOperationDao.updateOperation(operation)
+
+    private companion object {
+        const val QUERY_CHUNK_SIZE = 500
+    }
 }
