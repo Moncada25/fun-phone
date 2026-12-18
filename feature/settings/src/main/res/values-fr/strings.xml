@@ -426,6 +426,7 @@
     <string name="full_backup_restore_done_title">Sauvegarde restaurée</string>
     <string name="full_backup_summary">Mots de passe : %1$d · Notes et listes : %2$d · Rappels et enregistrements : %3$d · Opérations : %4$d · Codes QR : %5$d</string>
     <string name="full_backup_without_vault">Le coffre de mots de passe n’a pas été inclus car il est désactivé.</string>
+    <string name="full_backup_vault_skipped">Cette sauvegarde contient des mots de passe. Activez le coffre de mots de passe et restaurez à nouveau pour les importer.</string>
     <string name="full_backup_wrong_passphrase">Phrase secrète incorrecte ou fichier de sauvegarde endommagé</string>
     <string name="full_backup_not_a_backup">Ce fichier n’est pas une sauvegarde complète Fun Phone</string>
     <string name="full_backup_export_failed">Impossible de créer la sauvegarde</string>

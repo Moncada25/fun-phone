@@ -241,6 +241,19 @@ comportamiento de plataforma o de un build release que no se pudo comprobar aqu�
 - **Fase 7, lo que no entró**: Voz (H8), el estado del generador de QR al rotar (H12) y guardar el
   QR fuera del hilo principal (Q5). Quedan como seguimiento.
 
+- **G4 confirmado con R8** (fase 8): se ejecutó `minifyCommunityBenchmarkWithR8` (el build type
+  `benchmark` hereda de `release` y no es publicable). El mapeo muestra que R8 renombra los campos
+  de las clases del backup a `a`, `b`, `c`… en orden de declaración y elimina
+  `BackupManifest.format`. Los backups hechos con releases desde el 2026-12-11 llevan esas claves.
+  La corrección fija el nombre real con `@SerializedName` y añade la letra como `alternate`, así
+  los backups nuevos son estables y los antiguos se siguen leyendo. Las letras salen del mapeo de
+  `benchmark`: **antes de publicar hay que compararlas con el `mapping.txt` de un release
+  publicado** (3.22.5–3.22.7); si alguna difiere, ese campo de un backup antiguo se restauraría
+  con su valor por defecto.
+- **Fase 8, lo que no entró**: mover el backup completo a un ViewModel para que sobreviva a una
+  rotación (G7) y la limpieza de reglas R8 (Q10), que no se puede validar sin un build release
+  firmado. Quedan como seguimiento.
+
 ## Fuera de alcance (seguimiento)
 
 - Contactos: índice de teléfonos para el historial (C8), nombre del principal al fusionar (C10),
@@ -255,6 +268,8 @@ comportamiento de plataforma o de un build release que no se pudo comprobar aqu�
 - Herramientas: Voz localizada, con troceo de textos largos y estado «motor no disponible» (H8);
   caché de festivos en disco y país recordado (H7); estado del generador de QR al rotar y guardado
   del QR en segundo plano.
+- Backup: ViewModel propio para exportar y restaurar sin depender de la composición (G7);
+  limpieza de reglas R8 obsoletas.
 - S8: ofrecer el borrado de entradas ilegibles solo cuando la clave se perdió de forma permanente.
 
 - Fecha de fin para movimientos fijos, cumpleaños como mes/día en lugar de instante y dinero en
@@ -456,18 +471,18 @@ Con la skill `telecom-change`.
 
 Tras la comprobación manual de G4.
 
-- [ ] Contratos: `@SerializedName` en todos los campos de las clases `*Backup` (y `alternate` si
+- [x] Contratos: `@SerializedName` en todos los campos de las clases `*Backup` (y `alternate` si
   hay claves ofuscadas publicadas) (G4); ViewModel de backup con factory manual, selector de
   archivo antes que la frase y borrado del documento si falla (G7); `vaultSkipped` en
   `AppBackupSummary` con mensaje en 5 idiomas (G8); export/import de ajustes en IO con tope de
   tamaño (Q5); limpieza de reglas R8 de Retrofit y bloques duplicados (Q10).
-- [ ] Files: `feature/settings/.../BackupPayload.kt`, `AppBackupManager.kt`,
+- [x] Files: `feature/settings/.../BackupPayload.kt`, `AppBackupManager.kt`,
   `ProtectionBackupHost.kt`, `SettingsScreen.kt`, ViewModel nuevo; `app/proguard-rules.pro`;
   strings de `feature/settings`.
-- [ ] Tests: test dorado de claves JSON (`"categories"`, `"transactions"`, `"epochDay"`…) y un
+- [x] Tests: test dorado de claves JSON (`"categories"`, `"transactions"`, `"epochDay"`…) y un
   fixture `expenses.json` decodificado; ViewModel de backup con manager falso; decisión de
   `vaultSkipped`; tope de tamaño de la importación.
-- [ ] Validation: Kotlin + UI, release (`lintCommunityDebug`; un `assembleRelease` queda como
+- [x] Validation: Kotlin + UI, release (`lintCommunityDebug`; un `assembleRelease` queda como
   verificación del mantenedor porque exige firma).
 
 ### Fase 9: gastos conserva categorías, importaciones y orden

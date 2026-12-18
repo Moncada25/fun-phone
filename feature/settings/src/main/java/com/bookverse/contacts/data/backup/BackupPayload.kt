@@ -6,105 +6,112 @@ import com.bookverse.contacts.domain.passwords.Totp
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import com.google.gson.annotations.SerializedName
 
 data class BackupManifest(
-    val format: Int = BackupPayload.FORMAT,
-    val createdAt: Long = 0L,
-    val appVersion: String = "",
-    val sections: List<String> = emptyList(),
+    @SerializedName("format") val format: Int = BackupPayload.FORMAT,
+    @SerializedName("createdAt", alternate = ["a"]) val createdAt: Long = 0L,
+    @SerializedName("appVersion", alternate = ["b"]) val appVersion: String = "",
+    @SerializedName("sections", alternate = ["c"]) val sections: List<String> = emptyList(),
 )
 
 data class ExpenseCategoryBackup(
-    val id: Long = 0,
-    val name: String = "",
-    val colorHex: String = "",
-    val isDefault: Boolean = false,
-    val createdAt: Long = 0,
-    val type: String = "EXPENSE",
-    val nameResKey: String? = null,
+    @SerializedName("id", alternate = ["a"]) val id: Long = 0,
+    @SerializedName("name", alternate = ["b"]) val name: String = "",
+    @SerializedName("colorHex", alternate = ["c"]) val colorHex: String = "",
+    @SerializedName("isDefault", alternate = ["d"]) val isDefault: Boolean = false,
+    @SerializedName("createdAt", alternate = ["e"]) val createdAt: Long = 0,
+    @SerializedName("type", alternate = ["f"]) val type: String = "EXPENSE",
+    @SerializedName("nameResKey", alternate = ["g"]) val nameResKey: String? = null,
 )
 
 data class ExpenseTransactionBackup(
-    val type: String = "EXPENSE",
-    val amount: Double = 0.0,
-    val categoryId: Long? = null,
-    val categoryName: String = "",
-    val categoryColor: String = "",
-    val epochDay: Long = 0,
-    val note: String? = null,
-    val createdAt: Long = 0,
-    val updatedAt: Long = 0,
-    val isFixed: Boolean = false,
+    @SerializedName("type", alternate = ["a"]) val type: String = "EXPENSE",
+    @SerializedName("amount", alternate = ["b"]) val amount: Double = 0.0,
+    @SerializedName("categoryId", alternate = ["c"]) val categoryId: Long? = null,
+    @SerializedName("categoryName", alternate = ["d"]) val categoryName: String = "",
+    @SerializedName("categoryColor", alternate = ["e"]) val categoryColor: String = "",
+    @SerializedName("epochDay", alternate = ["f"]) val epochDay: Long = 0,
+    @SerializedName("note", alternate = ["g"]) val note: String? = null,
+    @SerializedName("createdAt", alternate = ["h"]) val createdAt: Long = 0,
+    @SerializedName("updatedAt", alternate = ["i"]) val updatedAt: Long = 0,
+    @SerializedName("isFixed", alternate = ["j"]) val isFixed: Boolean = false,
 )
 
 data class ExpenseBudgetBackup(
-    val categoryId: Long = 0,
-    val limit: Double = 0.0,
-    val createdAt: Long = 0,
-    val updatedAt: Long = 0,
+    @SerializedName("categoryId", alternate = ["a"]) val categoryId: Long = 0,
+    @SerializedName("limit", alternate = ["b"]) val limit: Double = 0.0,
+    @SerializedName("createdAt", alternate = ["c"]) val createdAt: Long = 0,
+    @SerializedName("updatedAt", alternate = ["d"]) val updatedAt: Long = 0,
 )
 
 data class ExpensesBackup(
-    val categories: List<ExpenseCategoryBackup> = emptyList(),
-    val transactions: List<ExpenseTransactionBackup> = emptyList(),
-    val budgets: List<ExpenseBudgetBackup> = emptyList(),
+    @SerializedName("categories", alternate = ["a"]) val categories: List<ExpenseCategoryBackup> = emptyList(),
+    @SerializedName("transactions", alternate = ["b"]) val transactions: List<ExpenseTransactionBackup> = emptyList(),
+    @SerializedName("budgets", alternate = ["c"]) val budgets: List<ExpenseBudgetBackup> = emptyList(),
 )
 
 data class QrHistoryItemBackup(
-    val content: String = "",
-    val isUrl: Boolean = false,
-    val type: String = "GENERATED",
-    val timestamp: Long = 0,
+    @SerializedName("content", alternate = ["a"]) val content: String = "",
+    @SerializedName("isUrl", alternate = ["b"]) val isUrl: Boolean = false,
+    @SerializedName("type", alternate = ["c"]) val type: String = "GENERATED",
+    @SerializedName("timestamp", alternate = ["d"]) val timestamp: Long = 0,
 )
 
-data class QrHistoryBackup(val items: List<QrHistoryItemBackup> = emptyList())
+data class QrHistoryBackup(
+    @SerializedName("items", alternate = ["a"]) val items: List<QrHistoryItemBackup> = emptyList(),
+)
 
 data class GameStatsBackup(
-    val ints: Map<String, Int> = emptyMap(),
-    val longs: Map<String, Long> = emptyMap(),
+    @SerializedName("ints", alternate = ["a"]) val ints: Map<String, Int> = emptyMap(),
+    @SerializedName("longs", alternate = ["b"]) val longs: Map<String, Long> = emptyMap(),
 )
 
 data class MenstrualBackup(
-    val startDate: String? = null,
-    val cycleLength: Int? = null,
-    val lutealLength: Int? = null,
+    @SerializedName("startDate", alternate = ["a"]) val startDate: String? = null,
+    @SerializedName("cycleLength", alternate = ["b"]) val cycleLength: Int? = null,
+    @SerializedName("lutealLength", alternate = ["c"]) val lutealLength: Int? = null,
 )
 
 data class ReminderBackup(
-    val title: String = "",
-    val content: String = "",
-    val timestamp: Long = 0,
-    val isPinned: Boolean = false,
-    val createdAt: Long = 0,
-    val updatedAt: Long = 0,
-    val date: Long = 0,
-    val interval: Int = 0,
-    val message: String = "",
-    val creationDate: Long = 0,
-    val type: String = "PERIODIC",
-    val advanceNotificationMinutes: Int = 0,
-    val repeatMode: String = "NONE",
-    val isLocked: Boolean = false,
+    @SerializedName("title", alternate = ["a"]) val title: String = "",
+    @SerializedName("content", alternate = ["b"]) val content: String = "",
+    @SerializedName("timestamp", alternate = ["c"]) val timestamp: Long = 0,
+    @SerializedName("isPinned", alternate = ["d"]) val isPinned: Boolean = false,
+    @SerializedName("createdAt", alternate = ["e"]) val createdAt: Long = 0,
+    @SerializedName("updatedAt", alternate = ["f"]) val updatedAt: Long = 0,
+    @SerializedName("date", alternate = ["g"]) val date: Long = 0,
+    @SerializedName("interval", alternate = ["h"]) val interval: Int = 0,
+    @SerializedName("message", alternate = ["i"]) val message: String = "",
+    @SerializedName("creationDate", alternate = ["j"]) val creationDate: Long = 0,
+    @SerializedName("type", alternate = ["k"]) val type: String = "PERIODIC",
+    @SerializedName("advanceNotificationMinutes", alternate = ["l"]) val advanceNotificationMinutes: Int = 0,
+    @SerializedName("repeatMode", alternate = ["m"]) val repeatMode: String = "NONE",
+    @SerializedName("isLocked") val isLocked: Boolean = false,
 )
 
-data class RemindersBackup(val items: List<ReminderBackup> = emptyList())
+data class RemindersBackup(
+    @SerializedName("items", alternate = ["a"]) val items: List<ReminderBackup> = emptyList(),
+)
 
 data class RecordingBackup(
-    val title: String = "",
-    val content: String = "",
-    val timestamp: Long = 0,
-    val isPinned: Boolean = false,
-    val noteCreatedAt: Long = 0,
-    val noteUpdatedAt: Long = 0,
-    val audioEntry: String? = null,
-    val duration: Long = 0,
-    val createdAt: Long = 0,
-    val transcription: String = "",
-    val isTranscribed: Boolean = false,
-    val isLocked: Boolean = false,
+    @SerializedName("title", alternate = ["a"]) val title: String = "",
+    @SerializedName("content", alternate = ["b"]) val content: String = "",
+    @SerializedName("timestamp", alternate = ["c"]) val timestamp: Long = 0,
+    @SerializedName("isPinned", alternate = ["d"]) val isPinned: Boolean = false,
+    @SerializedName("noteCreatedAt", alternate = ["e"]) val noteCreatedAt: Long = 0,
+    @SerializedName("noteUpdatedAt", alternate = ["f"]) val noteUpdatedAt: Long = 0,
+    @SerializedName("audioEntry", alternate = ["g"]) val audioEntry: String? = null,
+    @SerializedName("duration", alternate = ["h"]) val duration: Long = 0,
+    @SerializedName("createdAt", alternate = ["i"]) val createdAt: Long = 0,
+    @SerializedName("transcription", alternate = ["j"]) val transcription: String = "",
+    @SerializedName("isTranscribed", alternate = ["k"]) val isTranscribed: Boolean = false,
+    @SerializedName("isLocked") val isLocked: Boolean = false,
 )
 
-data class RecordingsBackup(val items: List<RecordingBackup> = emptyList())
+data class RecordingsBackup(
+    @SerializedName("items", alternate = ["a"]) val items: List<RecordingBackup> = emptyList(),
+)
 
 data class VaultBackup(
     val folders: List<PasswordFolder>,

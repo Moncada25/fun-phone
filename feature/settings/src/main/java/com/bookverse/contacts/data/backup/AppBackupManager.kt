@@ -47,8 +47,13 @@ data class AppBackupSummary(
     val transactions: Int = 0,
     val qrCodes: Int = 0,
     val includesVault: Boolean = false,
+    val vaultSkipped: Boolean = false,
 ) {
     val total: Int get() = passwords + notes + reminders + recordings + transactions + qrCodes
+
+    companion object {
+        fun vaultSkipped(archiveHasVault: Boolean, restoreVault: Boolean): Boolean = archiveHasVault && !restoreVault
+    }
 }
 
 class AppBackupManager(
@@ -240,6 +245,7 @@ class AppBackupManager(
                     transactions = transactions,
                     qrCodes = qrCodes,
                     includesVault = vaultBytes != null,
+                    vaultSkipped = AppBackupSummary.vaultSkipped(vaultBytes != null, restoreVault),
                 )
             } finally {
                 staging.deleteRecursively()
