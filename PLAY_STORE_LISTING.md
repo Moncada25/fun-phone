@@ -1,7 +1,7 @@
 # Google Play listing source
 
 **Listing copy:** 3.21.1/270 behavior; saved in Play Console on 2026-11-19
-**Release notes candidate below:** 3.22.6 (286)
+**Release notes candidate below:** 3.22.7 (287)
 **Graphics candidate:** current 3.19.6/259 UI; not a Play publication claim
 **Primary markets:** English global and Spanish LATAM
 **Available app languages:** English, Spanish, Portuguese, French and German
@@ -232,32 +232,37 @@ Privado por natureza: contatos, chamadas, notas e senhas são processados no apa
 
 Para começar, abra Status do dispositivo após instalar, conceda as permissões e escolha o Fun Phone como app de telefone padrão. Alguns recursos dependem do aparelho e da versão do Android.
 
-## What's new — 3.22.6
+## What's new — 3.22.7
 
 ### English
 
-• Holidays Calendar: a new Sync calendars button asks Android to sync your accounts now, and the agenda refreshes on its own.
-• Circle answer style: answers or declines only when the phone icon reaches the centre of the circle.
+• Calls: the caller's name shows from the start, and calls started from other apps open the full call screen.
+• Circle is the default answer style; Slider and Swipe up pulse while a call comes in.
+• Simpler settings: one Call options sheet, one Contacts backup sheet, and Animations and Vibration moved to Personalization and Calls.
 
 ### Español
 
-• Calendario de Festivos: el nuevo botón Sincronizar calendarios pide a Android sincronizar tus cuentas ya, y la agenda se actualiza sola.
-• Estilo Círculo: contesta o rechaza solo cuando el icono del teléfono llega al centro del círculo.
+• Llamadas: el nombre de quien llama aparece desde el inicio, y las llamadas iniciadas desde otras apps abren la pantalla completa.
+• Círculo es el estilo de respuesta por defecto; Deslizador y Deslizar arriba laten mientras entra una llamada.
+• Ajustes más simples: una hoja de Opciones de llamada, una de Copia de contactos, y Animaciones y Vibración pasan a Personalización y Llamadas.
 
 ### Deutsch
 
-• Feiertagskalender: Die neue Schaltfläche Kalender synchronisieren lässt Android deine Konten sofort abgleichen, die Agenda aktualisiert sich selbst.
-• Antwortstil Kreis: nimmt an oder lehnt ab, erst wenn das Telefonsymbol die Kreismitte erreicht.
+• Anrufe: Der Name des Anrufers erscheint sofort, und Anrufe aus anderen Apps öffnen den vollen Anrufbildschirm.
+• Kreis ist der Standard-Antwortstil; Schieberegler und Nach oben wischen pulsieren bei eingehenden Anrufen.
+• Einfachere Einstellungen: ein Blatt Anrufoptionen, ein Blatt Kontaktsicherung; Animationen und Vibration liegen jetzt unter Personalisierung und Anrufe.
 
 ### Français
 
-• Calendrier des jours fériés : le nouveau bouton Synchroniser les calendriers demande à Android de synchroniser vos comptes, et l’agenda se met à jour seul.
-• Style Cercle : répond ou refuse seulement quand l’icône du téléphone atteint le centre du cercle.
+• Appels : le nom de l’appelant s’affiche dès le début, et les appels lancés depuis d’autres apps ouvrent l’écran d’appel complet.
+• Cercle devient le style de réponse par défaut ; Curseur et Glisser vers le haut pulsent pendant un appel entrant.
+• Réglages simplifiés : une feuille Options d’appel, une Sauvegarde des contacts, et Animations et Vibration passent dans Personnalisation et Appels.
 
 ### Português
 
-• Calendário de feriados: o novo botão Sincronizar calendários pede ao Android para sincronizar suas contas agora, e a agenda se atualiza sozinha.
-• Estilo Círculo: atende ou recusa só quando o ícone do telefone chega ao centro do círculo.
+• Chamadas: o nome de quem liga aparece desde o início, e chamadas iniciadas em outros apps abrem a tela de chamada completa.
+• Círculo é o estilo de resposta padrão; Deslizante e Deslizar para cima pulsam enquanto uma chamada chega.
+• Ajustes mais simples: uma folha de Opções de chamada, uma de Backup de contatos, e Animações e Vibração vão para Personalização e Chamadas.
 
 ## Screenshot order
 

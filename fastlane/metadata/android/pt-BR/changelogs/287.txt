@@ -1,0 +1,3 @@
+• Chamadas: o nome de quem liga aparece desde o início, e chamadas iniciadas em outros apps abrem a tela de chamada completa.
+• Círculo é o estilo de resposta padrão; Deslizante e Deslizar para cima pulsam enquanto uma chamada chega.
+• Ajustes mais simples: uma folha de Opções de chamada, uma de Backup de contatos, e Animações e Vibração vão para Personalização e Chamadas.
