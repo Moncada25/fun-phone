@@ -14,7 +14,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -56,6 +61,7 @@ internal fun ModernNavigationDock(
             .padding(horizontal = AppChrome.dockMargin),
     ) {
         val selectedIndex = progress.roundToInt().coerceIn(0, tabs.lastIndex)
+        val itemMinHeight = if (labelMode == NavigationLabelMode.NEVER) DockIconOnlyItemMinHeight else DockItemMinHeight
         Row(
             Modifier.fillMaxWidth().padding(6.dp).selectableGroup().drawBehind {
                 val cell = size.width / tabs.size
@@ -77,14 +83,14 @@ internal fun ModernNavigationDock(
                     modifier = Modifier.weight(1f)
                         .clip(CircleShape)
                         .selectable(selected = selected, role = Role.Tab, onClick = { onTabSelected(tab) })
-                        .heightIn(min = 64.dp).padding(horizontal = 4.dp, vertical = 8.dp),
+                        .heightIn(min = itemMinHeight).padding(horizontal = 4.dp, vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+                    verticalArrangement = Arrangement.Center,
                 ) {
                     val title = stringResource(tab.titleResId)
                     val labelVisible = labelMode.showsLabel(selected)
                     val iconSize by animateDpAsState(
-                        targetValue = if (labelVisible) DockIconSize else DockIconOnlySize,
+                        targetValue = dockIconSize(labelMode),
                         label = "dockIconSize",
                     )
                     Icon(
@@ -93,13 +99,19 @@ internal fun ModernNavigationDock(
                         tint = color,
                         modifier = Modifier.size(iconSize),
                     )
-                    if (labelVisible) {
+                    AnimatedVisibility(
+                        visible = labelVisible,
+                        enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
+                        exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top),
+                        label = "dockLabel",
+                    ) {
                         Text(
                             title,
                             color = color,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                             textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(top = 4.dp),
                         )
                     }
                 }
@@ -108,5 +120,10 @@ internal fun ModernNavigationDock(
     }
 }
 
+internal fun dockIconSize(labelMode: NavigationLabelMode) =
+    if (labelMode == NavigationLabelMode.NEVER) DockIconOnlySize else DockIconSize
+
 internal val DockIconSize = 22.dp
 internal val DockIconOnlySize = 28.dp
+internal val DockItemMinHeight = 64.dp
+internal val DockIconOnlyItemMinHeight = 52.dp
