@@ -5,7 +5,6 @@
     <string name="qr_flash_off">Désactiver le flash</string>
     <string name="qr_link_preview_icon">Icône du site</string>
     <string name="qr_generator_title">Générateur QR</string>
-    <string name="qr_generator_instructions">Saisissez le texte pour générer un code QR</string>
     <string name="qr_generator_hint">Saisir du texte ou une URL</string>
     <string name="qr_generator_button">Créer le code QR</string>
     <string name="qr_empty_state_message">Votre code apparaîtra ici</string>

@@ -103,7 +103,6 @@ fun QRGeneratorScreen(
     val resources = LocalResources.current
     val accentColor = MaterialTheme.colorScheme.primary
     val backgroundColor = MaterialTheme.colorScheme.background
-    val textColor = MaterialTheme.colorScheme.onBackground
     val outlineColor = MaterialTheme.colorScheme.outline
 
     var inputText by remember { mutableStateOf("") }
@@ -182,16 +181,6 @@ fun QRGeneratorScreen(
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                text = stringResource(R.string.qr_generator_instructions),
-                color = textColor,
-                fontSize = 18.sp,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
             QrTemplateSelector(
                 selected = templateState.template,
                 onSelect = {
