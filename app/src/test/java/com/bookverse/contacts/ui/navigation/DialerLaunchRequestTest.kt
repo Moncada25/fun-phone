@@ -30,6 +30,13 @@ class DialerLaunchRequestTest {
     }
 
     @Test
+    fun pauseWaitAndExtensionPartsAreNotDialedAsPartOfTheNumber() {
+        assertEquals(DialerLaunchRequest("+18005551234"), resolveDialerLaunchRequest(Intent.ACTION_VIEW, "tel", "+18005551234,,123456#"))
+        assertEquals(DialerLaunchRequest("+18005551234"), resolveDialerLaunchRequest(Intent.ACTION_DIAL, "tel", "+1-800-555-1234;ext=123"))
+        assertEquals(DialerLaunchRequest("5551234"), resolveDialerLaunchRequest(Intent.ACTION_DIAL, "tel", "5551234w99"))
+    }
+
+    @Test
     fun unrelatedActionsCannotPrefillTheDialer() {
         assertNull(resolveDialerLaunchRequest(Intent.ACTION_SEND, "tel", "+15550123456"))
         assertNull(resolveDialerLaunchRequest(null, "tel", "+15550123456"))

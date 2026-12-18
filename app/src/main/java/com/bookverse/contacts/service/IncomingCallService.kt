@@ -16,6 +16,7 @@ import androidx.core.app.Person
 import androidx.core.app.ServiceCompat
 import androidx.core.graphics.drawable.IconCompat
 import com.bookverse.contacts.core.ui.R
+import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.data.repository.ContactRepository
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
@@ -113,7 +114,7 @@ class IncomingCallService : Service() {
         val notification = createIncomingCallNotification(
             callId = callId,
             number = number,
-            displayName = prefilledName ?: number,
+            displayName = incomingCallDisplayName(prefilledName, null, number, unknownCaller()),
             avatarBitmap = prefilledAvatar,
         )
         if (!promoteToForeground(callId, notification)) {
@@ -137,7 +138,7 @@ class IncomingCallService : Service() {
                     val updated = createIncomingCallNotification(
                         callId = callId,
                         number = number,
-                        displayName = prefilledName ?: contact?.name ?: number,
+                        displayName = incomingCallDisplayName(prefilledName, contact?.name, number, unknownCaller()),
                         avatarBitmap = avatarBitmap,
                     )
                     updateForegroundNotification(callId, updated)
@@ -164,6 +165,9 @@ class IncomingCallService : Service() {
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    private fun unknownCaller(): String =
+        LocaleController.localizedContext(this).getString(R.string.unknown)
 
     private fun promoteToForeground(callId: String, notification: Notification): Boolean =
         synchronized(foregroundLock) {
@@ -259,7 +263,9 @@ class IncomingCallService : Service() {
             .setColorized(true)
             .setColor(gradientColors.first())
             .setContentTitle(displayName)
-            .setContentText(getString(R.string.recent_type_call_received))
+            .setContentText(
+                LocaleController.localizedContext(this).getString(R.string.recent_type_call_received),
+            )
             .setStyle(
                 NotificationCompat.CallStyle.forIncomingCall(
                     person,
@@ -270,3 +276,11 @@ class IncomingCallService : Service() {
             .build()
     }
 }
+
+internal fun incomingCallDisplayName(
+    prefilledName: String?,
+    contactName: String?,
+    number: String,
+    unknownLabel: String,
+): String =
+    listOf(prefilledName, contactName, number).firstOrNull { !it.isNullOrBlank() } ?: unknownLabel

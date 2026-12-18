@@ -63,6 +63,7 @@ class ContactDetailActivity : LocalizedAppCompatActivity() {
     @OptIn(ExperimentalAnimationApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        PhoneActions.setupCallPermissionLauncher(this)
         enableEdgeToEdge()
         val extras = intent?.extras ?: bundleOf()
         val contactId = extras.getString(EXTRA_CONTACT_ID)

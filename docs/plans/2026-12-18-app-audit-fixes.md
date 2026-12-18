@@ -179,6 +179,16 @@ comportamiento de plataforma o de un build release que no se pudo comprobar aqu�
   real y el módulo no tiene Robolectric. El caso está en `PasswordAuthDialogsTest`; compila, pero
   no se ejecutó por falta de emulador.
 
+- **T1 no envuelve la creación de la notificación** (fase 2): tras `startForegroundService` el
+  servicio debe llamar a `startForeground`, así que capturar el fallo solo cambiaría una excepción
+  por otra. La corrección es garantizar un nombre no vacío.
+- **T7 refresca el historial en `ON_RESUME`** (fase 2) en lugar de un observer del registro: cubre
+  el caso de volver a la app tras una llamada y no añade líneas a `ContactsViewModel`, que está en
+  su techo.
+- **T6 queda fuera** (fase 2): sin comprobación en dispositivo no se toca el timbre.
+- **La matriz Telecom no cambia de estado** (fase 2): TEL-M03, M04, M05, M07 y M10 siguen
+  pendientes de prueba manual.
+
 ## Fuera de alcance (seguimiento)
 
 - S8: ofrecer el borrado de entradas ilegibles solo cuando la clave se perdió de forma permanente.
@@ -242,7 +252,7 @@ Después de implementar (no automatizable):
 
 Con la skill `telecom-change`.
 
-- [ ] Contratos: `incomingCallDisplayName(prefilledName, number, unknownLabel)` y creación de la
+- [x] Contratos: `incomingCallDisplayName(prefilledName, number, unknownLabel)` y creación de la
   notificación protegida (T1, T9); `foregroundCall` por prioridad ACTIVE/DIALING > RINGING >
   ON_HOLD y `controlTargetId = foreground?.id ?: screenCallId` (T2); corte de `tel:` en `,`, `;`,
   `p`, `w` (T3); identidad única por intent de llamada perdida (T4); wake lock de proximidad sin
@@ -252,17 +262,17 @@ Con la skill `telecom-change`.
   `LocaleController.localizedContext` (T11); acciones distintas para los `PendingIntent` de llamada
   en curso (parte de N2); limpieza de T12; launchers de `PhoneActions` por Activity y `launch`
   protegido (Q1). T6 solo si se confirma.
-- [ ] Files: `app/.../service/IncomingCallService.kt`, `OngoingCallService.kt`,
+- [x] Files: `app/.../service/IncomingCallService.kt`, `OngoingCallService.kt`,
   `CallNotificationManager.kt`, `FunPhoneInCallService.kt`, `CallController.kt`,
   `TelecomCallActions.kt`, `CallRinger.kt`; `app/.../utils/ProximitySensorManager.kt`,
   `PhoneActions.kt`; `app/.../ui/navigation/DialerLaunchRequest.kt`;
   `app/.../ui/activities/IncomingCallActivity.kt`; `core/ui/.../domain/call/CallConferencePolicy.kt`;
   `feature/dialer/.../DTMFTonePlayer.kt`, `HistoryScreen.kt`; `TELECOM_REGRESSION_MATRIX.md`.
-- [ ] Tests: `CallConferencePolicyTest` (actualizar el caso que fija el orden de inserción;
+- [x] Tests: `CallConferencePolicyTest` (actualizar el caso que fija el orden de inserción;
   `[held, dialing]`, `[held, active]`, `[active, ringing]`); `InCallViewModelTest` (colgar con
   espera + activa corta la activa); `DialerLaunchRequestTest`; `MissedCallDisplayNameTest` con
   número vacío; identidad de intents de llamada perdida; `resolveCallRoute`.
-- [ ] Validation: Telecom (`./scripts/verify-telecom-contract.sh`, unit tests, matriz) y
+- [x] Validation: Telecom (`./scripts/verify-telecom-contract.sh`, unit tests, matriz) y
   `./gradlew assembleCommunityDebug`.
 
 ### Fase 3: editar, importar y buscar contactos no pierde ni inventa datos

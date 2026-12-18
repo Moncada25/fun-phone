@@ -63,6 +63,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -174,13 +176,13 @@ fun HistoryScreen(
         }
 
     LaunchedEffect(hasCallLogPermissions) {
-        if (!hasCallLogPermissions) {
-            if (!isLimitedMode) {
-                permissionLauncher.launch(callLogPermissions)
-            }
-        } else {
-            callHistory.fetchAllRecentOperations()
+        if (!hasCallLogPermissions && !isLimitedMode) {
+            permissionLauncher.launch(callLogPermissions)
         }
+    }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (hasCallLogPermissions) callHistory.fetchAllRecentOperations()
     }
 
     LaunchedEffect(listState, hasMoreCallLogs, isLoadingMoreCallLogs, hasCallLogPermissions) {

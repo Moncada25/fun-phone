@@ -146,10 +146,11 @@ internal fun swapTelecomCalls(
     calls: List<UiCall>,
     actionsForId: (String) -> TelecomCallActions?,
 ) {
-    if (calls.size < 2) return
-    calls.filter { it.state == CallState.ACTIVE }
+    val topLevel = CallConferencePolicy.topLevelCalls(calls)
+    if (topLevel.size < 2) return
+    topLevel.filter { it.state == CallState.ACTIVE }
         .forEach { call -> actionsForId(call.id)?.hold() }
-    calls.filter { it.state == CallState.ON_HOLD }
+    topLevel.filter { it.state == CallState.ON_HOLD }
         .forEach { call -> actionsForId(call.id)?.unhold() }
 }
 

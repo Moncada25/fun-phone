@@ -56,7 +56,6 @@ class FunPhoneInCallService : InCallService() {
     private val incomingCallIds = mutableSetOf<String>()
     private val handledIncomingCallIds = mutableSetOf<String>()
     private val startedOutgoingCallIds = mutableSetOf<String>()
-    private val answeredFromNotification = mutableSetOf<String>()
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     @Volatile
@@ -103,7 +102,6 @@ class FunPhoneInCallService : InCallService() {
 
                 Call.STATE_CONNECTING, Call.STATE_DIALING, Call.STATE_ACTIVE, Call.STATE_HOLDING -> {
                     incomingCallIds.remove(id)
-                    answeredFromNotification.remove(id)
                     endRinging(id)
                     val outgoingCallStarting = ui.state == CallState.DIALING && startedOutgoingCallIds.add(id)
                     if (outgoingCallStarting) resolveOutgoingCaller(call, id, number)
@@ -158,7 +156,6 @@ class FunPhoneInCallService : InCallService() {
                     updateOngoingNotificationAfterCallEnded(this@FunPhoneInCallService, id)
                     endRinging(id)
                     incomingCallIds.remove(id)
-                    answeredFromNotification.remove(id)
                     handledIncomingCallIds.remove(id)
                 }
 
@@ -284,7 +281,6 @@ class FunPhoneInCallService : InCallService() {
         DefaultCallRepository.remove(id)
         previousStates.remove(id)
         incomingCallIds.remove(id)
-        answeredFromNotification.remove(id)
         handledIncomingCallIds.remove(id)
         startedOutgoingCallIds.remove(id)
         endRinging(id)
@@ -395,6 +391,12 @@ class FunPhoneInCallService : InCallService() {
                 val selectedHandle = selectedId?.let { accountId ->
                     handles.firstOrNull { PhoneAccountDirectory.accountId(it) == accountId }
                 }
+                val stateNow = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    call.details.state
+                } else {
+                    @Suppress("DEPRECATION") call.state
+                }
+                if (stateNow != Call.STATE_SELECT_PHONE_ACCOUNT) return@withContext
                 if (selectedHandle != null) {
                     call.phoneAccountSelected(selectedHandle, false)
                 } else {
@@ -635,10 +637,6 @@ class FunPhoneInCallService : InCallService() {
         )
     }
 
-    fun markCallAnsweredFromNotification(callId: String) {
-        answeredFromNotification.add(callId)
-        DiagnosticLog.debug(DiagnosticEvent.CALL_ANSWERED_FROM_NOTIFICATION)
-    }
 
     private companion object {
         const val BLOCKED_LOOKUP_TIMEOUT_MILLIS = 1_000L

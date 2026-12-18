@@ -95,8 +95,12 @@ class InCallViewModel(
         val isTargetCall = currentCall != null &&
             currentCall.state != CallState.DISCONNECTED &&
             (callId == null || currentCall.id == callId)
+        val anotherCallIsLive = callId != null &&
+            currentCall != null &&
+            currentCall.id != callId &&
+            currentCall.state != CallState.DISCONNECTED
         val ended = when {
-            !callPresentInRepo && hadCallBefore -> true
+            !callPresentInRepo && hadCallBefore -> !anotherCallIsLive
             currentCall?.state == CallState.DISCONNECTED &&
                 (callId == null || currentCall.id == callId) -> true
             else -> false

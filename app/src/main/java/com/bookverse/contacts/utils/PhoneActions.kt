@@ -14,6 +14,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
@@ -36,8 +38,18 @@ object PhoneActions : PhoneActionLauncher {
         data object Voicemail : PendingCallRequest
     }
 
-    private var callPermissionLauncher: ActivityResultLauncher<String>? = null
-    private var defaultDialerLauncher: ActivityResultLauncher<Intent>? = null
+    private class LauncherRegistration(
+        val owner: ComponentActivity,
+        val callPermission: ActivityResultLauncher<String>,
+        val defaultDialer: ActivityResultLauncher<Intent>,
+    )
+
+    private val launcherRegistrations = mutableListOf<LauncherRegistration>()
+
+    private fun defaultDialerLauncherFor(context: Context): ActivityResultLauncher<Intent>? =
+        (launcherRegistrations.lastOrNull { it.owner === context } ?: launcherRegistrations.lastOrNull())
+            ?.defaultDialer
+
     private var pendingCallRequest: PendingCallRequest? = null
     private val callScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -65,7 +77,7 @@ object PhoneActions : PhoneActionLauncher {
     }
 
     fun setupCallPermissionLauncher(activity: ComponentActivity) {
-        callPermissionLauncher = activity.registerForActivityResult(
+        val callPermissionLauncher = activity.registerForActivityResult(
             ActivityResultContracts.RequestPermission()
         ) { isGranted ->
             if (isGranted && pendingCallRequest != null) {
@@ -80,7 +92,7 @@ object PhoneActions : PhoneActionLauncher {
             }
         }
 
-        defaultDialerLauncher = activity.registerForActivityResult(
+        val defaultDialerLauncher = activity.registerForActivityResult(
             ActivityResultContracts.StartActivityForResult()
         ) { result ->
             PermissionUtils.handleDefaultDialerResult(
@@ -93,6 +105,36 @@ object PhoneActions : PhoneActionLauncher {
                     pendingCallRequest = null
                 }
             )
+        }
+        launcherRegistrations += LauncherRegistration(activity, callPermissionLauncher, defaultDialerLauncher)
+        activity.lifecycle.addObserver(
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_DESTROY) {
+                    launcherRegistrations.removeAll { it.owner === activity }
+                }
+            },
+        )
+    }
+
+    private fun requestDefaultDialer(
+        context: Context,
+        launcher: ActivityResultLauncher<Intent>,
+        onFailure: () -> Unit,
+    ) {
+        try {
+            PermissionUtils.requestSetAsDefaultDialer(context = context, launcher = launcher, onFailure = onFailure)
+        } catch (_: IllegalStateException) {
+            onFailure()
+        }
+    }
+
+    private fun handOffToSystemDialer(context: Context, phoneNumber: String) {
+        val intent = Intent(Intent.ACTION_DIAL, buildDialUri(phoneNumber))
+        addNewTaskIfNeeded(context, intent)
+        try {
+            context.startActivity(intent)
+        } catch (_: android.content.ActivityNotFoundException) {
+            Toast.makeText(context, context.getString(R.string.call_failed), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -107,13 +149,19 @@ object PhoneActions : PhoneActionLauncher {
 
     override fun callPhoneNumber(context: Context, phoneNumber: String) {
         DiagnosticLog.debug(DiagnosticEvent.CALL_PHONE_REQUESTED)
-        if (PermissionUtils.isDefaultDialer(context)) {
+        val route = resolveCallRoute(
+            isDefaultDialer = PermissionUtils.isDefaultDialer(context),
+            isEmergency = PhoneAccountDirectory.isEmergencyNumber(context, phoneNumber),
+        )
+        if (route == CallRoute.PLACE) {
             executeCall(context, phoneNumber)
+        } else if (route == CallRoute.HAND_OFF_TO_SYSTEM) {
+            handOffToSystemDialer(context, phoneNumber)
         } else {
             DiagnosticLog.debug(DiagnosticEvent.CALL_DEFAULT_DIALER_REQUIRED)
             pendingCallRequest = PendingCallRequest.Number(phoneNumber)
-            defaultDialerLauncher?.let { launcher ->
-                PermissionUtils.requestSetAsDefaultDialer(
+            defaultDialerLauncherFor(context)?.let { launcher ->
+                requestDefaultDialer(
                     context = context,
                     launcher = launcher,
                     onFailure = {
@@ -145,8 +193,8 @@ object PhoneActions : PhoneActionLauncher {
         } else {
             DiagnosticLog.debug(DiagnosticEvent.CALL_DEFAULT_DIALER_REQUIRED)
             pendingCallRequest = PendingCallRequest.Voicemail
-            defaultDialerLauncher?.let { launcher ->
-                PermissionUtils.requestSetAsDefaultDialer(
+            defaultDialerLauncherFor(context)?.let { launcher ->
+                requestDefaultDialer(
                     context = context,
                     launcher = launcher,
                     onFailure = {
@@ -389,4 +437,12 @@ object PhoneActions : PhoneActionLauncher {
         val intent = Intent(Intent.ACTION_SENDTO, uri)
         context.startActivity(intent)
     }
+}
+
+internal enum class CallRoute { PLACE, REQUEST_ROLE, HAND_OFF_TO_SYSTEM }
+
+internal fun resolveCallRoute(isDefaultDialer: Boolean, isEmergency: Boolean): CallRoute = when {
+    isDefaultDialer -> CallRoute.PLACE
+    isEmergency -> CallRoute.HAND_OFF_TO_SYSTEM
+    else -> CallRoute.REQUEST_ROLE
 }
