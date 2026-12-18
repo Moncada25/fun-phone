@@ -6,6 +6,8 @@ interface HolidaySource {
     fun hasInternetConnection(): Boolean
 
     suspend fun getHolidays(year: Int, countryCode: String): Result<List<PublicHoliday>>
+
+    fun cachedHolidays(year: Int, countryCode: String): List<PublicHoliday>? = null
 }
 
 sealed class HolidaySourceException(

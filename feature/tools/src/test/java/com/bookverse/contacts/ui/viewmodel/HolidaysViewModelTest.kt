@@ -57,6 +57,30 @@ class HolidaysViewModelTest {
     }
 
     @Test
+    fun shouldShowCachedHolidaysWithoutAnErrorWhenOffline() = runTest(dispatcher) {
+        val source = FakeHolidaySource(isOnline = false, hasCache = true)
+        val viewModel = viewModel(source = source)
+
+        viewModel.performInitialLoad()
+        advanceUntilIdle()
+
+        assertEquals(listOf(source.holiday), viewModel.uiState.value.holidays)
+        assertEquals(null, viewModel.uiState.value.holidaysError)
+        assertEquals(null, source.requestedYear)
+    }
+
+    @Test
+    fun shouldDropThePreviousCountryHolidaysWhenTheCountryChanges() = runTest(dispatcher) {
+        val viewModel = viewModel(source = FakeHolidaySource(isOnline = true))
+        viewModel.performInitialLoad()
+        advanceUntilIdle()
+
+        viewModel.selectCountry(null)
+
+        assertEquals(emptyList<PublicHoliday>(), viewModel.uiState.value.holidays)
+    }
+
+    @Test
     fun shouldStartOnProvidedCurrentMonth() {
         val currentMonth = YearMonth.of(2026, 8)
 
@@ -212,7 +236,11 @@ class HolidaysViewModelTest {
 
     private class FakeHolidaySource(
         private val isOnline: Boolean,
+        private val hasCache: Boolean = false,
     ) : HolidaySource {
+        override fun cachedHolidays(year: Int, countryCode: String): List<PublicHoliday>? =
+            listOf(holiday).takeIf { hasCache }
+
         val holiday = PublicHoliday(
             date = "2026-07-20",
             localName = "Día de la Independencia",

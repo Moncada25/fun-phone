@@ -3,6 +3,8 @@ package com.bookverse.contacts.ui.screens.qr
 import androidx.compose.material.icons.filled.CameraAlt
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.pm.PackageManager
+import android.app.Activity
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
@@ -16,6 +18,9 @@ import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
+import com.bookverse.contacts.domain.qr.SharedContactParser
+import com.bookverse.contacts.utils.PermissionUtils
+import com.bookverse.contacts.ui.components.ConfirmDialog
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
 import com.bookverse.contacts.feature.qr.R
@@ -63,11 +68,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
-import androidx.core.net.toUri
+import androidx.core.app.ActivityCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.Lifecycle
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.model.ContactAccount
-import com.bookverse.contacts.data.model.ContactPhone
 import com.bookverse.contacts.ui.components.AppActionRow
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.AppButton
@@ -89,9 +95,6 @@ import com.bookverse.contacts.utils.UrlUtils
 import com.bookverse.contacts.utils.ContactShareFormat
 import com.bookverse.contacts.utils.QRContentClassifier
 import com.bookverse.contacts.utils.QRContentType
-import com.google.gson.GsonBuilder
-import com.google.gson.JsonParser
-import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.util.concurrent.Executors
@@ -119,17 +122,55 @@ fun QRScannerScreen(
     val textColor = MaterialTheme.colorScheme.onBackground
     val accountToSaveContact by appSettingsViewModel.defaultContactAccount.collectAsStateWithLifecycle()
     val successMessage = stringResource(CoreUiR.string.add_contact_success)
-    var hasCameraPermission by remember { mutableStateOf(false) }
+    var hasCameraPermission by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED,
+        )
+    }
+    var cameraPermanentlyDenied by remember { mutableStateOf(false) }
     var showPermissionDialog by remember { mutableStateOf(false) }
     var scannedContent by remember { mutableStateOf<String?>(null) }
     var scannedContentType by remember { mutableStateOf<QRContentType?>(null) }
     var contactAdded by remember { mutableStateOf<Contact?>(null) }
     var isLoadingContact by remember { mutableStateOf(false) }
+    var pendingContact by remember { mutableStateOf<Contact?>(null) }
     var scanningEnabled by remember { mutableStateOf(true) }
     var isTorchEnabled by remember { mutableStateOf(false) }
     var historySaved by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
     val snackbar = rememberAppSnackbarState()
+
+    pendingContact?.let { scanned ->
+        ConfirmDialog(
+            onDismiss = {
+                pendingContact = null
+                scanningEnabled = true
+            },
+            onConfirm = {
+                pendingContact = null
+                val contactToSave = scanned.copy(accounts = listOf(accountToSaveContact))
+                coroutineScope.launch {
+                    isLoadingContact = true
+                    try {
+                        onCreateContact(contactToSave, successMessage, accountToSaveContact)
+                        contactAdded = contactToSave
+                        onContactSaved?.invoke(contactToSave)
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (_: Exception) {
+                        scanningEnabled = true
+                        snackbar.show(resources.getString(R.string.contact_qr_error), SnackbarType.Error)
+                    } finally {
+                        isLoadingContact = false
+                    }
+                }
+            },
+            title = stringResource(R.string.contact_qr_confirm_title),
+            message = SharedContactParser.summary(scanned),
+            confirmButtonLabel = stringResource(CoreUiR.string.save),
+            isDestructive = false,
+        )
+    }
     val imagePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri ->
@@ -162,67 +203,13 @@ fun QRScannerScreen(
                                 val isContactContent =
                                     rawValue.startsWith(ContactShareFormat.CONTACT_OBJECT)
                                 if (isContactContent && onContactSaved != null) {
-                                    try {
-                                        val contactJson =
-                                            rawValue.substring(ContactShareFormat.CONTACT_OBJECT.length)
-                                        val jsonObject =
-                                            JsonParser.parseString(contactJson).asJsonObject
-                                        val gson = GsonBuilder().create()
-                                        val phones: List<ContactPhone> =
-                                            if (jsonObject.has("phones") && jsonObject.get("phones").isJsonArray) {
-                                                val type = object :
-                                                    TypeToken<List<ContactPhone>>() {}.type
-                                                gson.fromJson(jsonObject.get("phones"), type)
-                                            } else emptyList()
-                                        val social: List<String> =
-                                            if (jsonObject.has("socialMedia") && jsonObject.get("socialMedia").isJsonArray) {
-                                                val type =
-                                                    object : TypeToken<List<String>>() {}.type
-                                                gson.fromJson(jsonObject.get("socialMedia"), type)
-                                            } else emptyList()
-                                        val remotePhotoUriStr = jsonObject.get("remotePhotoUri")
-                                            ?.takeIf { !it.isJsonNull }?.asString
-                                        val remotePhotoUri = remotePhotoUriStr?.let {
-                                            runCatching { it.toUri() }.getOrNull()
-                                        }
-                                        val contact = Contact(
-                                            id = "",
-                                            name = jsonObject.get("name")?.asString ?: "",
-                                            phones = phones,
-                                            birthday = jsonObject.get("birthday")
-                                                ?.takeIf { !it.isJsonNull }?.asLong,
-                                            email = jsonObject.get("email")
-                                                ?.takeIf { !it.isJsonNull }?.asString,
-                                            company = jsonObject.get("company")
-                                                ?.takeIf { !it.isJsonNull }?.asString,
-                                            isFavorite = jsonObject.get("isFavorite")
-                                                ?.takeIf { !it.isJsonNull }?.asBoolean ?: false,
-                                            socialMedia = social,
-                                            photoUri = null,
-                                            remotePhotoUri = remotePhotoUri
-                                        )
-                                        coroutineScope.launch {
-                                            isLoadingContact = true
-                                            try {
-                                                val contactToSave = contact.copy(
-                                                    photoUri = null,
-                                                    remotePhotoUri = null,
-                                                    accounts = listOf(accountToSaveContact)
-                                                )
-                                                onCreateContact(
-                                                    contactToSave,
-                                                    successMessage,
-                                                    accountToSaveContact,
-                                                )
-                                                contactAdded = contactToSave
-                                                onContactSaved(contactToSave)
-                                            } finally {
-                                                isLoadingContact = false
-                                            }
-                                        }
-                                    } catch (_: Exception) {
+                                    val contact = SharedContactParser.parse(rawValue)
+                                    if (contact == null) {
                                         scanningEnabled = true
                                         snackbar.show(resources.getString(R.string.contact_qr_error), SnackbarType.Error)
+                                    } else {
+                                        scanningEnabled = false
+                                        pendingContact = contact
                                     }
                                 } else {
                                     scannedContent = rawValue
@@ -256,12 +243,26 @@ fun QRScannerScreen(
     ) { isGranted ->
         hasCameraPermission = isGranted
         if (!isGranted) {
+            cameraPermanentlyDenied = (context as? Activity)?.let { activity ->
+                !ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA)
+            } ?: true
             showPermissionDialog = true
+        }
+    }
+    val requestCameraAccess: () -> Unit = {
+        if (cameraPermanentlyDenied) {
+            PermissionUtils.openAppSettings(context)
+        } else {
+            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
         }
     }
     LaunchedEffect(Unit) {
         isTorchEnabled = false
-        cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+        if (!hasCameraPermission) cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        hasCameraPermission =
+            ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
     }
     Scaffold(
         topBar = {
@@ -301,67 +302,13 @@ fun QRScannerScreen(
                             if (!scanningEnabled) return@QRCodeScanner
                             val isContactContent = content.startsWith(ContactShareFormat.CONTACT_OBJECT)
                             if (isContactContent && onContactSaved != null) {
-                                scanningEnabled = false
-                                try {
-                                    val contactJson =
-                                        content.substring(ContactShareFormat.CONTACT_OBJECT.length)
-                                    val jsonObject =
-                                        JsonParser.parseString(contactJson).asJsonObject
-                                    val gson = GsonBuilder().create()
-                                    val phones: List<ContactPhone> =
-                                        if (jsonObject.has("phones") && jsonObject.get("phones").isJsonArray) {
-                                            val type = object :
-                                                TypeToken<List<ContactPhone>>() {}.type
-                                            gson.fromJson(jsonObject.get("phones"), type)
-                                        } else emptyList()
-                                    val social: List<String> =
-                                        if (jsonObject.has("socialMedia") && jsonObject.get("socialMedia").isJsonArray) {
-                                            val type = object : TypeToken<List<String>>() {}.type
-                                            gson.fromJson(jsonObject.get("socialMedia"), type)
-                                        } else emptyList()
-                                    val remotePhotoUriStr = jsonObject.get("remotePhotoUri")
-                                        ?.takeIf { !it.isJsonNull }?.asString
-                                    val remotePhotoUri =
-                                        remotePhotoUriStr?.let { runCatching { it.toUri() }.getOrNull() }
-                                    val contact = Contact(
-                                        id = "",
-                                        name = jsonObject.get("name")?.asString ?: "",
-                                        phones = phones,
-                                        birthday = jsonObject.get("birthday")
-                                            ?.takeIf { !it.isJsonNull }?.asLong,
-                                        email = jsonObject.get("email")
-                                            ?.takeIf { !it.isJsonNull }?.asString,
-                                        company = jsonObject.get("company")
-                                            ?.takeIf { !it.isJsonNull }?.asString,
-                                        isFavorite = jsonObject.get("isFavorite")
-                                            ?.takeIf { !it.isJsonNull }?.asBoolean ?: false,
-                                        socialMedia = social,
-                                        photoUri = null,
-                                        remotePhotoUri = remotePhotoUri
-                                    )
-                                    coroutineScope.launch {
-                                        isLoadingContact = true
-                                        try {
-                                            val contactToSave = contact.copy(
-                                                photoUri = null,
-                                                remotePhotoUri = null,
-                                                accounts = listOf(accountToSaveContact)
-                                            )
-                                            onCreateContact(
-                                                contactToSave,
-                                                successMessage,
-                                                accountToSaveContact,
-                                            )
-                                            contactAdded = contactToSave
-                                            onContactSaved(contactToSave)
-                                        } finally {
-                                            isLoadingContact = false
-                                        }
-                                    }
-                                } catch (_: Exception) {
-                                    scanningEnabled = true
+                                val contact = SharedContactParser.parse(content)
+                                if (contact == null) {
                                     DiagnosticLog.error(DiagnosticEvent.QR_CONTACT_PARSE_FAILED)
                                     snackbar.show(resources.getString(R.string.contact_qr_error), SnackbarType.Error)
+                                } else {
+                                    scanningEnabled = false
+                                    pendingContact = contact
                                 }
                             } else {
                                 scanningEnabled = false
@@ -393,7 +340,7 @@ fun QRScannerScreen(
                         Spacer(modifier = Modifier.height(16.dp))
                         AppButton(
                             text = stringResource(CoreUiR.string.grant_permission),
-                            onClick = { cameraPermissionLauncher.launch(Manifest.permission.CAMERA) },
+                            onClick = requestCameraAccess,
                         )
                     }
                 }
@@ -404,7 +351,7 @@ fun QRScannerScreen(
                     icon = Icons.Default.CameraAlt,
                     onGrant = {
                         showPermissionDialog = false
-                        cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                        requestCameraAccess()
                     },
                     onDismiss = { showPermissionDialog = false },
                 )

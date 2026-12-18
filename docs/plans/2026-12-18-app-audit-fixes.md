@@ -233,6 +233,14 @@ comportamiento de plataforma o de un build release que no se pudo comprobar aqu�
 - **Fase 6, lo que no entró**: savers de rotación para Puzzle y Buscaminas (H12) y los arreglos de
   tres en raya, Buscaminas y Sudoku (H13). Quedan como seguimiento.
 
+- **H7 sirve la caché en memoria sin conexión** (fase 7) y limpia los festivos al cambiar de país
+  o de año. La caché en disco y el país persistido no entran: añaden almacenamiento nuevo que
+  habría que reflejar en `PRIVACY_DATA_FLOW.md` y probar en dispositivo.
+- **H5 usa una lista corta de esquemas opacos** (fase 7): `tel`, `mailto`, `sms`, `geo`, `market`,
+  `sip`, `bitcoin`, `ethereum`, `spotify` y `magnet`; cualquier `esquema://` sigue siendo enlace.
+- **Fase 7, lo que no entró**: Voz (H8), el estado del generador de QR al rotar (H12) y guardar el
+  QR fuera del hilo principal (Q5). Quedan como seguimiento.
+
 ## Fuera de alcance (seguimiento)
 
 - Contactos: índice de teléfonos para el historial (C8), nombre del principal al fusionar (C10),
@@ -244,6 +252,9 @@ comportamiento de plataforma o de un build release que no se pudo comprobar aqu�
 - Q3: idioma por app de Android 13+ como fuente de verdad y arranque sin lectura bloqueante.
 - Juegos: estado de Puzzle y Buscaminas al rotar (H12); IA de tres en raya, primera casilla de
   Buscaminas y reloj de Sudoku (H13); récord de 2048 al salir de la pantalla.
+- Herramientas: Voz localizada, con troceo de textos largos y estado «motor no disponible» (H8);
+  caché de festivos en disco y país recordado (H7); estado del generador de QR al rotar y guardado
+  del QR en segundo plano.
 - S8: ofrecer el borrado de entradas ilegibles solo cuando la clave se perdió de forma permanente.
 
 - Fecha de fin para movimientos fijos, cumpleaños como mes/día en lugar de instante y dinero en
@@ -422,7 +433,7 @@ Con la skill `telecom-change`.
 
 ### Fase 7: el escáner QR, Festivos y Voz manejan bien lo inesperado
 
-- [ ] Contratos: `parseSharedContact(raw): Contact?` único para cámara y galería, sin nulos, con
+- [x] Contratos: `parseSharedContact(raw): Contact?` único para cámara y galería, sin nulos, con
   topes y sin `isFavorite`, más sheet de confirmación (H4); clasificador con `scheme://` o lista
   corta de esquemas opacos, vCard/MECARD como texto (H5); permiso de cámara inicializado con
   `checkSelfPermission` y salida a Ajustes (H10); `rememberSaveable` en el generador con `Saver`
@@ -431,15 +442,15 @@ Con la skill `telecom-change`.
   país o año, país persistido (H7); voz: etiquetas con `getDisplayName` y strings, idioma por
   defecto del dispositivo, troceo a `getMaxSpeechInputLength()`, estado «motor no disponible»,
   `onStop` reanuda (H8).
-- [ ] Files: `feature/qr/.../QRScannerScreen.kt`, `QRGeneratorScreen.kt`, `QRTemplateForms.kt`;
+- [x] Files: `feature/qr/.../QRScannerScreen.kt`, `QRGeneratorScreen.kt`, `QRTemplateForms.kt`;
   `core/common/.../QRContentClassifier.kt`; `feature/tools/.../HolidaysViewModel.kt`,
   `SpeechUtils.kt`, `VoiceScreen.kt`; `app/.../HolidaysRepository.kt`; strings de `feature/qr` y
   `feature/tools` en 5 idiomas; `PRIVACY_DATA_FLOW.md` (caché local de festivos).
-- [ ] Tests: parser (`phones:[{}]`, `[null]`, sin nombre, nombre de 10.000 caracteres, válido);
+- [x] Tests: parser (`phones:[{}]`, `[null]`, sin nombre, nombre de 10.000 caracteres, válido);
   `QRContentClassifierTest` ampliado; `HolidaysViewModelTest` (cambio de país con fallo → lista
   vacía; sin conexión con caché → festivos); caché persistida; `chunkForSpeech(text, max)` y
   política de etiquetas de voz.
-- [ ] Validation: Kotlin + UI, privacidad (`verify-zero-collection.sh`), `verify-localization.sh`.
+- [x] Validation: Kotlin + UI, privacidad (`verify-zero-collection.sh`), `verify-localization.sh`.
 
 ### Fase 8: el backup completo es estable entre versiones y sobrevive a una rotación
 

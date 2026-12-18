@@ -23,6 +23,7 @@
     <string name="qr_share_title">Share QR code</string>
     <string name="qr_pick_image">Pick image from gallery</string>
     <string name="contact_qr_error">Error reading contact from QR code</string>
+    <string name="contact_qr_confirm_title">Save this contact?</string>
     <string name="qr_history_load_error">Could not load QR history.</string>
     <string name="qr_history_operation_error">Could not update QR history.</string>
     <string name="qr_history_title">QR History</string>
