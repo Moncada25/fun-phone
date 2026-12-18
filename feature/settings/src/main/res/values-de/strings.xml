@@ -35,7 +35,7 @@
     <string name="search_setting">Einstellungen suchen</string>
     <string name="perm_privacy_note">Deine Kontakte und Anrufe werden auf diesem Gerät verwaltet. Ohne Werbung oder Analysen.</string>
     <string name="appearance">Personalisierung</string>
-    <string name="appearance_description">Themen, Farben, Schriftarten, Animationen und Vibration</string>
+    <string name="appearance_description">Themen, Farben, Schriftarten und Animationen</string>
     <string name="accent_usage_title">Themenstil</string>
     <string name="accent_usage_description">Definiert den Stil der TopBars, Systembars und einiger Oberflächenelemente.</string>
     <string name="accent_usage_minimal">Minimalistisch</string>
@@ -251,8 +251,6 @@
     <string name="settings_import_error">Fehler beim Importieren der Einstellungen</string>
     <string name="tag_manager_description">Verwalte Schlagwörter, um deine Kontakte zu organisieren</string>
     <string name="duplicate_contacts_description">Doppelte Kontakte finden und zusammenführen</string>
-    <string name="animations_vibration_section">Animationen und Vibration</string>
-    <string name="animations_vibration_section_description">Geschwindigkeit, Übergangsstile und haptische Rückmeldung</string>
     <string name="calls_section">Anrufe</string>
     <string name="calls_section_description">Antwortstil, Kurzwahl und Anrufoptionen</string>
     <string name="contacts_accounts_section">Kontakte und Konten</string>

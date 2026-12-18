@@ -183,13 +183,6 @@ internal fun buildSettingsSections(
             SettingsItemModel("font", Icons.Default.FontDownload, stringResource(R.string.font_type), stringResource(R.string.font_type_description), actions.onFont, state.fontValue),
             SettingsItemModel("font_scale", Lucide.AArrowUp, stringResource(R.string.font_scale), stringResource(R.string.font_scale_description), actions.onFontScale, state.fontScaleValue),
             SettingsItemModel("list_density", Lucide.AlignJustify, stringResource(R.string.list_density), stringResource(R.string.list_density_description), actions.onListDensity, state.listDensityValue),
-        ),
-    ),
-    SettingsSectionModel(
-        key = "motion",
-        title = stringResource(R.string.animations_vibration_section),
-        description = stringResource(R.string.animations_vibration_section_description),
-        items = listOf(
             SettingsItemModel(
                 key = "animations",
                 icon = Icons.Default.Transform,
@@ -198,15 +191,6 @@ internal fun buildSettingsSections(
                 onClick = actions.onAnimations,
                 currentValue = state.animationsValue,
                 searchTerms = listOf(stringResource(R.string.transition_speed), stringResource(R.string.transition_type)),
-            ),
-            SettingsItemModel(
-                key = "vibration",
-                icon = Icons.Default.Vibration,
-                title = stringResource(R.string.vibration_settings_title),
-                description = stringResource(R.string.vibration_settings_description),
-                onClick = actions.onVibration,
-                currentValue = state.vibrationValue,
-                searchTerms = listOf(stringResource(R.string.vibration_pattern), stringResource(R.string.vibration_duration)),
             ),
         ),
     ),
@@ -255,6 +239,17 @@ internal fun buildSettingsSections(
             add(SettingsItemModel("speed_dial", Lucide.PhoneForwarded, stringResource(R.string.speed_dial_title), stringResource(R.string.speed_dial_description), actions.onSpeedDial, state.speedDialValue))
             add(SettingsItemModel("quick_replies", Lucide.MessageSquareReply, stringResource(R.string.quick_replies_title), stringResource(R.string.quick_replies_description), actions.onQuickReplies, state.quickRepliesValue))
             add(SettingsItemModel("phone_status", Icons.Default.SecurityUpdateGood, stringResource(R.string.status_resume), stringResource(R.string.phone_status_description), actions.onPhoneStatus))
+            add(
+                SettingsItemModel(
+                    key = "vibration",
+                    icon = Icons.Default.Vibration,
+                    title = stringResource(R.string.vibration_settings_title),
+                    description = stringResource(R.string.vibration_settings_description),
+                    onClick = actions.onVibration,
+                    currentValue = state.vibrationValue,
+                    searchTerms = listOf(stringResource(R.string.vibration_pattern), stringResource(R.string.vibration_duration)),
+                ),
+            )
             add(callOptionsItem(state, actions))
         },
     ),

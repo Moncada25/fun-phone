@@ -68,13 +68,11 @@
     <string name="phone_state">Estado del teléfono</string>
     <string name="calls">Llamadas</string>
     <string name="appearance">Personalización</string>
-    <string name="appearance_description">Temas, colores, fuentes y densidad de listas</string>
+    <string name="appearance_description">Temas, colores, fuentes y animaciones</string>
     <string name="accent_usage_title">Estilo de tema</string>
     <string name="accent_usage_description">Define el estilo de las TopBars, barras del sistema y algunos elementos de la interfaz.</string>
     <string name="accent_usage_minimal">Minimalista</string>
     <string name="accent_usage_retro">Retro</string>
-    <string name="animations_vibration_section">Animaciones y vibración</string>
-    <string name="animations_vibration_section_description">Velocidad, estilo de transiciones y respuesta háptica</string>
     <string name="contacts_accounts_section">Contactos y cuentas</string>
     <string name="contacts_accounts_section_description">Perfil, cuentas, etiquetas y números bloqueados</string>
     <string name="calls_section">Llamadas</string>

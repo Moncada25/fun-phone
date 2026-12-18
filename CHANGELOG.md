@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Immersive incoming call, answer and decline with volume, and dial tones move into one Call
   options sheet, which shows how many are on.
 - Save, share and restore contacts as JSON move into one Contacts backup sheet.
+- The Animations & vibration settings section is gone: Animations moves to Personalization and
+  Vibration to Calls.
 
 ## [3.22.6] - 2026-12-17
 

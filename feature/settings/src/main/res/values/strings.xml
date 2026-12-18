@@ -36,13 +36,11 @@
     <string name="search_setting">Search settings</string>
     <string name="perm_privacy_note">Your contacts and calls are managed on this device. No ads or analytics.</string>
     <string name="appearance">Personalization</string>
-    <string name="appearance_description">Themes, colors, fonts, and list density</string>
+    <string name="appearance_description">Themes, colors, fonts, and animations</string>
     <string name="accent_usage_title">Theme style</string>
     <string name="accent_usage_description">Defines the style of the TopBars, system bars, and some interface elements.</string>
     <string name="accent_usage_minimal">Minimalist</string>
     <string name="accent_usage_retro">Retro</string>
-    <string name="animations_vibration_section">Animations &amp; vibration</string>
-    <string name="animations_vibration_section_description">Speed, transition styles, and haptic feedback</string>
     <string name="contacts_accounts_section">Contacts &amp; accounts</string>
     <string name="contacts_accounts_section_description">Profile, accounts, tags, and blocked numbers</string>
     <string name="calls_section">Calls</string>

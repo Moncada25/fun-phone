@@ -36,7 +36,7 @@
     <string name="search_setting">Pesquisar configurações</string>
     <string name="perm_privacy_note">Seus contatos e chamadas são gerenciados neste dispositivo. Sem anúncios nem análise de uso.</string>
     <string name="appearance">Personalização</string>
-    <string name="appearance_description">Temas, cores, fontes, animações e vibração</string>
+    <string name="appearance_description">Temas, cores, fontes e animações</string>
     <string name="accent_usage_title">Estilo do tema</string>
     <string name="accent_usage_description">Define o estilo das TopBars, barras do sistema e alguns elementos da interface.</string>
     <string name="accent_usage_minimal">Minimalista</string>
@@ -252,8 +252,6 @@
     <string name="settings_import_error">Erro ao importar configurações</string>
     <string name="tag_manager_description">Gerencie etiquetas para organizar seus contatos</string>
     <string name="duplicate_contacts_description">Encontre e una contatos duplicados</string>
-    <string name="animations_vibration_section">Animações e vibração</string>
-    <string name="animations_vibration_section_description">Velocidade, estilos de transição e resposta háptica</string>
     <string name="calls_section">Chamadas</string>
     <string name="calls_section_description">Estilo de atendimento, discagem rápida e opções de chamada</string>
     <string name="contacts_accounts_section">Contatos e contas</string>
