@@ -21,7 +21,7 @@ class LocaleResourceSelectionTest {
                 LocaleController().apply(AppLanguage.ENGLISH)
             }
             val englishContext = LocaleController.localizedContext(targetContext)
-            val englishSection = englishContext.getString(SettingsR.string.animations_vibration_section)
+            val englishSection = englishContext.getString(SettingsR.string.backup_section)
 
             listOf(
                 AppLanguage.SPANISH,
@@ -36,7 +36,7 @@ class LocaleResourceSelectionTest {
                 assertNotEquals(
                     "${language.name} must not fall back to English",
                     englishSection,
-                    localizedContext.getString(SettingsR.string.animations_vibration_section),
+                    localizedContext.getString(SettingsR.string.backup_section),
                 )
             }
         } finally {

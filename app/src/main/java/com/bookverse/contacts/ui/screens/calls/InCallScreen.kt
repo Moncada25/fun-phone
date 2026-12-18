@@ -145,7 +145,7 @@ fun InCallScreen(
     val displayName = when {
         isConference -> stringResource(R.string.conference_call)
         contactSnapshot != null -> contactSnapshot.name
-        else -> resolvedNumber.ifBlank { unknownName }
+        else -> active?.displayName?.takeIf { it.isNotBlank() } ?: resolvedNumber.ifBlank { unknownName }
     }
     val numberLabel = if (!isConference && contactSnapshot != null && resolvedNumber.isNotBlank()) {
         CallPresentationPolicy.matchingPhone(contactSnapshot.phones, resolvedNumber)
