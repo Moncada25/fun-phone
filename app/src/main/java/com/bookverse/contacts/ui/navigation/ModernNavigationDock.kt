@@ -56,6 +56,7 @@ internal fun ModernNavigationDock(
             .padding(horizontal = AppChrome.dockMargin),
     ) {
         val selectedIndex = progress.roundToInt().coerceIn(0, tabs.lastIndex)
+        val itemMinHeight = if (labelMode == NavigationLabelMode.NEVER) DockIconOnlyItemMinHeight else DockItemMinHeight
         Row(
             Modifier.fillMaxWidth().padding(6.dp).selectableGroup().drawBehind {
                 val cell = size.width / tabs.size
@@ -77,7 +78,7 @@ internal fun ModernNavigationDock(
                     modifier = Modifier.weight(1f)
                         .clip(CircleShape)
                         .selectable(selected = selected, role = Role.Tab, onClick = { onTabSelected(tab) })
-                        .heightIn(min = 64.dp).padding(horizontal = 4.dp, vertical = 8.dp),
+                        .heightIn(min = itemMinHeight).padding(horizontal = 4.dp, vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
                 ) {
@@ -110,3 +111,5 @@ internal fun ModernNavigationDock(
 
 internal val DockIconSize = 22.dp
 internal val DockIconOnlySize = 28.dp
+internal val DockItemMinHeight = 64.dp
+internal val DockIconOnlyItemMinHeight = 52.dp

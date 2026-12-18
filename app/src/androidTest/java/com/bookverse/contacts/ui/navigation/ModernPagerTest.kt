@@ -258,6 +258,22 @@ class ModernPagerTest {
     }
 
     @Test
+    fun iconOnlyDockUsesShorterTabs() {
+        showDock(NavigationLabelMode.NEVER) {}
+
+        val tab = compose.onNodeWithContentDescription(text(R.string.tab_contacts)).fetchSemanticsNode()
+        assertEquals(DockIconOnlyItemMinHeight.value, tab.boundsInRoot.height / density(), 0.5f)
+    }
+
+    @Test
+    fun labeledDockKeepsFullHeightTabs() {
+        showDock(NavigationLabelMode.ALWAYS) {}
+
+        val tab = compose.onNodeWithText(text(R.string.tab_contacts)).fetchSemanticsNode()
+        assertEquals(DockItemMinHeight.value, tab.boundsInRoot.height / density(), 0.5f)
+    }
+
+    @Test
     fun selectedOnlyDockLabelsTheActiveTabAndEnlargesTheRest() {
         showDock(NavigationLabelMode.SELECTED) {}
 
