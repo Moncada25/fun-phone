@@ -265,6 +265,11 @@ comportamiento de plataforma o de un build release que no se pudo comprobar aqu�
   método `@Transaction` en un DAO que es una interfaz, y no se pudo validar con tests de Room.
 - **G2 restaura por nombre de categoría** (fase 9): el `categoryId` del archivo se ignora.
 
+- **Fase 11 se queda en lo comprobable** (fase 11): la accesibilidad de reordenar, los objetivos
+  táctiles y el splash cambian lo que se ve o lo que anuncia TalkBack; sin dispositivo no hay forma
+  de validarlos, así que pasan a seguimiento.
+- **La fase 10 sigue abierta**: el PR #112 no se había mergeado al terminar las demás fases.
+
 ## Fuera de alcance (seguimiento)
 
 - Contactos: índice de teléfonos para el historial (C8), nombre del principal al fusionar (C10),
@@ -282,6 +287,8 @@ comportamiento de plataforma o de un build release que no se pudo comprobar aqu�
 - Backup: ViewModel propio para exportar y restaurar sin depender de la composición (G7);
   limpieza de reglas R8 obsoletas.
 - Gastos: renombrado y borrado de categoría atómicos; resumen anual hasta el mes en curso.
+- Accesibilidad y aspecto: reordenar con acciones personalizadas (Q2), objetivos de 48 dp (Q6),
+  `Theme.SplashScreen` con fondo nocturno (Q8).
 - S8: ofrecer el borrado de entradas ilegibles solo cuando la clave se perdió de forma permanente.
 
 - Fecha de fin para movimientos fijos, cumpleaños como mes/día en lugar de instante y dinero en
@@ -540,17 +547,12 @@ Después del merge de #112 y de rebasar.
 
 ### Fase 11: accesibilidad y cierre
 
-- [ ] Contratos: acciones personalizadas «subir/bajar» en las cuatro pantallas de reordenar, con
-  las strings movidas a `core/ui` (Q2); objetivos de 48 dp con `AppChrome.touchTarget` y
-  `heightIn(min = …)` (Q6); `Theme.SplashScreen` con fondo nocturno (Q8); setters públicos en
-  `DialerEditText` (Q9); recorte de bitmaps y avatar fuera del hilo principal (Q5); techos de
-  líneas bajados al tamaño actual y código muerto retirado (Q10); AGENTS §3 y §4 corregidos (Q11).
-- [ ] Files: las cuatro pantallas de reordenar; `TagChip.kt`, `NoteImagesStrip.kt`,
-  `DialerNumberEditor.kt`, `PeriodNavigator.kt`, `TopBarSearchField.kt`, `WidgetChrome.kt`;
-  `app/src/main/res/values*/themes.xml`, `colors.xml`; `DialerEditText.kt`; `PuzzleScreen.kt`,
-  `PhotoSelector.kt`; `scripts/verify-quality-contract.sh`; `AGENTS.md`, `CHANGELOG.md`,
-  `QUALITY_RELEASE_GATES.md` si cambia algún contrato.
-- [ ] Tests: Compose test de acciones personalizadas (y que «bajar» intercambia el orden);
-  `assertTouchHeightIsEqualTo(48.dp)` en los nodos corregidos.
-- [ ] Validation: `./scripts/check.sh --full`, `./gradlew ktlintCheck :ktlint-rules:test`,
-  `lintCommunityDebug`, `scripts/run-adaptive-ui-matrix.sh` al 200 % como verificación manual.
+- [x] Contracts: setters públicos en `DialerEditText` (Q9); techos de líneas bajados al tamaño
+  actual (Q10); AGENTS §3 y §4 corregidos (Q11); `CHANGELOG.md` con todo lo que nota un usuario.
+- [x] Files: `DialerEditText.kt`; `scripts/verify-quality-contract.sh`; `AGENTS.md`,
+  `.agents/skills/telecom-change/SKILL.md`, `CHANGELOG.md`.
+- [x] Validation: `./scripts/check.sh` sobre todos los módulos cambiados.
+- [ ] Pendiente como seguimiento: acciones «subir/bajar» en las cuatro pantallas de reordenar
+  (Q2), objetivos táctiles de 48 dp y alturas mínimas (Q6), tema de splash (Q8) y los recortes de
+  imagen fuera del hilo principal (Q5). Son cambios visuales o de TalkBack que no se pueden
+  comprobar sin dispositivo.

@@ -7,6 +7,50 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- A configured PIN can no longer be replaced without entering it: turning Passwords off asks for
+  the PIN or biometric, and locking a note no longer restarts the setup.
+- The app lock locks again after opening another app from Fun Phone.
+- The full backup asks for the PIN or biometric whenever one is configured, and locked reminders
+  and recordings stay locked after a restore.
+- With the app lock on, Android 10–12 no longer show the app's content in Recents.
+- A contact QR code shows the name and numbers and asks before saving, and a malformed one no
+  longer closes the app.
+
+### Fixed
+- With two calls at once, the screen shows the call you are talking on and Hang up ends that call.
+- A call from a private number shows "Unknown" instead of an empty name.
+- The screen stays off against your ear on calls longer than ten minutes.
+- Missed call actions always call or message the right number.
+- Phone links with pauses or extensions dial only the number.
+- An emergency number dialed while Fun Phone is not the default dialer opens the system dialer.
+- The date picker saves the day you picked in every time zone.
+- Editing a contact no longer changes its other events, email type or phone labels, and a
+  birthday without a year keeps it.
+- Contacts load even when one has a 29 February birthday without a year.
+- Importing contacts from JSON skips the ones you already have and reports how many were added.
+- Contact search ignores accents and number formatting, and also looks at email and company.
+- A blocked contact stays marked as blocked when its number is saved without country code.
+- A reminder that goes off no longer restarts the app or discards what you were writing, and
+  opens its own note.
+- Notes and checklists keep unsaved edits when the screen rotates.
+- A reminder can be saved after notifications were denied: the dialog now leads to Settings.
+- Pomodoro ends its session, plays its sound and stops ticking when you are on another screen, and
+  Resume continues the right phase.
+- The sliding puzzle can always be solved.
+- 2048, Snake and Breakout keep your score when you restart.
+- Text such as a vCard or "Total: 25 EUR" in a QR code is shown as text, not as a broken link.
+- Holidays shows cached holidays when offline and no longer shows the previous country's.
+- Default expense categories stay deleted or renamed, and follow the app language.
+- Restoring recurring transactions keeps their categories and no longer duplicates them.
+- Recurring transactions count from the month they start in, not in earlier months.
+- CSV files saved by a spreadsheet with semicolons and decimal commas can be imported.
+- Restoring a backup with passwords while the vault is off now says the passwords were skipped.
+
+### Changed
+- Full backups use stable field names, so they keep restoring across app versions. Backups made
+  by earlier versions are still read.
+
 ## [3.22.7] - 2026-12-17
 
 ### Fixed
