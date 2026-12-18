@@ -245,8 +245,8 @@ class HolidaysViewModelTest {
             title = "Calendar event",
             description = null,
             location = null,
-            startDate = 20L,
-            endDate = 30L,
+            startDate = JANUARY_15_2026_UTC,
+            endDate = JANUARY_15_2026_UTC + DAY_MILLIS,
             calendarId = "calendar-1",
             calendarName = "Personal",
             accountName = "ada@example.com",
@@ -314,3 +314,6 @@ class HolidaysViewModelTest {
         }
     }
 }
+
+private const val JANUARY_15_2026_UTC = 1_768_435_200_000L
+private const val DAY_MILLIS = 86_400_000L

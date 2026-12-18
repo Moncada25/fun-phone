@@ -1,5 +1,7 @@
 package com.bookverse.contacts.ui.screens.notes
 
+import com.bookverse.contacts.ui.components.localizedDateFormat
+import com.bookverse.contacts.ui.components.DATE_SKELETON_WEEKDAY_DATE
 import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
@@ -159,7 +161,7 @@ fun ReminderScreen(
     )
 
     val pickerLocale = LocaleController.effectiveLocale(LocalContext.current)
-    val dayFormatter = remember(pickerLocale) { SimpleDateFormat("EEE, d MMM yyyy", pickerLocale) }
+    val dayFormatter = remember(pickerLocale) { localizedDateFormat(pickerLocale, DATE_SKELETON_WEEKDAY_DATE) }
     val timeFormatter = remember(pickerLocale) { DateFormat.getTimeInstance(DateFormat.SHORT, pickerLocale) }
 
     var reminderType by rememberReminderDraftState(draftSaveable) {

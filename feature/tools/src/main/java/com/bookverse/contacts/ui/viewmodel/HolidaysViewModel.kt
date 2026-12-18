@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.viewmodel
 
+import com.bookverse.contacts.ui.screens.tools.HolidayAgendaPolicy
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bookverse.contacts.data.model.CalendarEvent
@@ -274,7 +275,9 @@ class HolidaysViewModel(
                 val events = calendarEventSource.getCalendarEvents(selectedIds, startDate, endDate)
                 _uiState.update {
                     it.copy(
-                        calendarEvents = events.sortedBy(CalendarEvent::startDate),
+                        calendarEvents = events
+                            .filter { event -> HolidayAgendaPolicy.occursInMonth(event, state.selectedMonth) }
+                            .sortedBy(CalendarEvent::startDate),
                         isLoadingCalendarEvents = false,
                     )
                 }

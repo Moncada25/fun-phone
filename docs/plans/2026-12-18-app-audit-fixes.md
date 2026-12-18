@@ -212,6 +212,15 @@ comportamiento de plataforma o de un build release que no se pudo comprobar aqu�
   como entregado solo lo publicado, debounce de `persistDraft` y retirar `ReminderDeliveryWorker`
   (N8). Quedan como seguimiento.
 
+- **Q3 queda fuera** (fase 5): leer el idioma de `LocaleManager` en Android 13+ cambia cómo
+  arranca la app en cada proceso (llamadas, widgets, boot) y no se puede comprobar sin dispositivo.
+  Sí entra mover `cleanupAppCheckStateOnUpdate` al hilo de fondo.
+- **Q7 cambia cuatro fechas visibles** (fase 5): cumpleaños en detalle y perfil, historial de QR y
+  el día del recordatorio. `ShortDateLabel` es JVM puro (no puede usar `getBestDateTimePattern`) y
+  `ContactDisplay.toRelativeDate` no formatea: analiza un texto guardado con ese patrón.
+- **H9 filtra por solapamiento** (fase 5): un evento de todo el día se muestra si alguno de sus
+  días UTC cae en el mes, para no perder los de varios días.
+
 ## Fuera de alcance (seguimiento)
 
 - Contactos: índice de teléfonos para el historial (C8), nombre del principal al fusionar (C10),
@@ -220,6 +229,7 @@ comportamiento de plataforma o de un build release que no se pudo comprobar aqu�
 - Notas: importación atómica y sin duplicados (N7), reconciliación solo de lo publicado, debounce
   del borrador del Lienzo y retirada de `ReminderDeliveryWorker` (N8); apilar las superficies de
   llamada sobre el editor abierto.
+- Q3: idioma por app de Android 13+ como fuente de verdad y arranque sin lectura bloqueante.
 - S8: ofrecer el borrado de entradas ilegibles solo cuando la clave se perdió de forma permanente.
 
 - Fecha de fin para movimientos fijos, cumpleaños como mes/día en lugar de instante y dinero en
@@ -362,21 +372,21 @@ Con la skill `telecom-change`.
 
 ### Fase 5: las fechas se guardan y se muestran bien en cualquier zona e idioma
 
-- [ ] Contratos: dos conversores puros local ↔ UTC dentro de `DatePickerDialog`, sin cambios en
+- [x] Contratos: dos conversores puros local ↔ UTC dentro de `DatePickerDialog`, sin cambios en
   quienes lo llaman, también para `maxSelectableDate` (G3); skeletons con
   `getBestDateTimePattern` en las seis fechas que no son del PR #112 (Q7); eventos de todo el día
   filtrados por mes en `HolidayAgendaPolicy` (H9); en API 33+ el idioma sale de
   `LocaleManager.applicationLocales` sin `runBlocking`, DataStore sigue en API 29–32 (Q3);
   `cleanupAppCheckStateOnUpdate` al hilo de fondo.
-- [ ] Files: `core/ui/.../components/DatePickerDialog.kt`, `.../settings/LocaleController.kt`,
+- [x] Files: `core/ui/.../components/DatePickerDialog.kt`, `.../settings/LocaleController.kt`,
   `.../utils/ContactDisplay.kt`; `core/common/.../ShortDateLabel.kt`;
   `feature/contacts/.../ContactDetailsScreen.kt`, `ProfileScreen.kt`;
   `feature/qr/.../QRHistoryDialog.kt`; `feature/notes/.../ReminderScreen.kt`;
   `feature/tools/.../HolidaysViewModel.kt`, `HolidayAgendaPolicy.kt`; `app/.../App.kt`.
-- [ ] Tests: conversores en `Europe/Madrid`, `Pacific/Auckland`, `America/Bogota` y un día de
+- [x] Tests: conversores en `Europe/Madrid`, `Pacific/Auckland`, `America/Bogota` y un día de
   cambio de hora; `HolidayAgendaPolicyTest` (evento `2027-01-01T00:00Z` fuera de diciembre);
   `resolveStartupLanguage(sdk, systemTags, stored)`.
-- [ ] Validation: Kotlin + UI.
+- [x] Validation: Kotlin + UI.
 
 ### Fase 6: Pomodoro termina solo, el puzzle siempre se puede resolver y los récords se guardan
 
