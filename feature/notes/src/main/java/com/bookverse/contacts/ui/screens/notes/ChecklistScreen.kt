@@ -51,6 +51,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -118,9 +120,18 @@ fun ChecklistScreen(
     val originalTitle = remember(note?.id) { note?.title ?: "" }
     val originalChecklist = remember(note?.id) { checklist.map { it.copy() } }
 
-    val checklistState =
+    val checklistState = if (note?.isLocked == true) {
         remember { mutableStateListOf<ChecklistItem>().apply { addAll(checklist) } }
-    var title by remember { mutableStateOf(note?.title ?: "") }
+    } else {
+        rememberSaveable(note?.id, saver = ChecklistDraftSaver) {
+            mutableStateListOf<ChecklistItem>().apply { addAll(checklist) }
+        }
+    }
+    var title by if (note?.isLocked == true) {
+        remember { mutableStateOf(note.title) }
+    } else {
+        rememberSaveable(note?.id) { mutableStateOf(note?.title ?: "") }
+    }
     var newChecklistText by remember { mutableStateOf("") }
     val protectedDraft = if (note?.isLocked == true) com.bookverse.contacts.ui.auth.encryptedDraft("checklist-draft-${note.id}", appSettingsViewModel) else null
     val snackbar = rememberAppSnackbarState()
@@ -703,3 +714,16 @@ fun ChecklistScreen(
         }
     }
 }
+
+internal fun encodeChecklistDraft(items: List<ChecklistItem>): List<String> =
+    items.flatMap { listOf(it.id.toString(), it.noteId.toString(), it.isChecked.toString(), it.text) }
+
+internal fun decodeChecklistDraft(saved: List<String>): List<ChecklistItem> =
+    saved.chunked(4).filter { it.size == 4 }.map { (id, noteId, checked, text) ->
+        ChecklistItem(id = id.toLong(), noteId = noteId.toLong(), text = text, isChecked = checked.toBoolean())
+    }
+
+private val ChecklistDraftSaver = listSaver<SnapshotStateList<ChecklistItem>, String>(
+    save = { encodeChecklistDraft(it) },
+    restore = { saved -> mutableStateListOf<ChecklistItem>().apply { addAll(decodeChecklistDraft(saved)) } },
+)

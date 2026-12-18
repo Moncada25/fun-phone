@@ -35,6 +35,7 @@ class PomodoroService : Service() {
         const val CHANNEL_ID = "pomodoro_timer_channel"
         const val NOTIFICATION_ID = 4000
 
+        const val ACTION_OPEN_POMODORO = "com.bookverse.contacts.action.OPEN_POMODORO"
         const val ACTION_START_WORK = "ACTION_START_WORK"
         const val ACTION_START_BREAK = "ACTION_START_BREAK"
         const val ACTION_PAUSE = "ACTION_PAUSE"
@@ -195,6 +196,7 @@ class PomodoroService : Service() {
         val timeText = String.format(Locale.ROOT, "%02d:%02d", minutes, seconds)
 
         val intent = AppEntryPoints.mainActivityIntent(this).apply {
+            action = ACTION_OPEN_POMODORO
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra("OPEN_POMODORO", true)
         }

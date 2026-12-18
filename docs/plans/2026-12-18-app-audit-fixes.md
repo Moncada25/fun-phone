@@ -200,11 +200,26 @@ comportamiento de plataforma o de un build release que no se pudo comprobar aqu�
 - **C5 añade `reloadContactTags()`** (fase 3) y conserva `loadTagsForContacts` para las pantallas
   que cargan un solo contacto.
 
+- **N3 guarda la sesión abandonada al abrir otra nota** (fase 4) en lugar de `flush()` en
+  `ON_STOP`: la sesión de un Lienzo ya sobrevive en el ViewModel y su borrador en el saved state,
+  así que la pérdida real era abrir otra nota sin cerrar. Guardar al parar cambiaría el contrato
+  de «descartar cambios» y chocaría con el borrador cifrado de las notas bloqueadas. La pila de
+  navegación de las superficies de llamada no cambia: es parte del contrato Telecom y no se puede
+  probar sin dispositivo.
+- **El recordatorio abre su nota** (fase 4) con `open_note`, la misma ruta que el widget, que ya
+  pide autenticación en las notas bloqueadas.
+- **Fase 4, lo que no entró**: importación de notas atómica y con deduplicación (N7), marcar
+  como entregado solo lo publicado, debounce de `persistDraft` y retirar `ReminderDeliveryWorker`
+  (N8). Quedan como seguimiento.
+
 ## Fuera de alcance (seguimiento)
 
 - Contactos: índice de teléfonos para el historial (C8), nombre del principal al fusionar (C10),
   consulta acotada del widget de favoritos (C11), estado «contacto no encontrado» y acción para
   quitar un cumpleaños.
+- Notas: importación atómica y sin duplicados (N7), reconciliación solo de lo publicado, debounce
+  del borrador del Lienzo y retirada de `ReminderDeliveryWorker` (N8); apilar las superficies de
+  llamada sobre el editor abierto.
 - S8: ofrecer el borrado de entradas ilegibles solo cuando la clave se perdió de forma permanente.
 
 - Fecha de fin para movimientos fijos, cumpleaños como mes/día en lugar de instante y dinero en
@@ -320,7 +335,7 @@ Con la skill `telecom-change`.
 
 ### Fase 4: un recordatorio o una llamada no borran lo que se estaba escribiendo
 
-- [ ] Contratos: notificación de recordatorio sin full-screen intent, con
+- [x] Contratos: notificación de recordatorio sin full-screen intent, con
   `NEW_TASK | CLEAR_TOP | SINGLE_TOP`, que abre la nota (`open_note` + `note_id`) y acción propia por
   nota (N1, N2); acción propia para Pomodoro (N2); `WorkspaceViewModel.flush()` en `ON_STOP` y
   antes de abrir otra nota; `NavigationViewModel.open` apila superficies de llamada y
@@ -330,19 +345,19 @@ Con la skill `telecom-change`.
   aviso previo tardío → `IGNORE` (N6); importación de notas en una transacción con deduplicación y
   línea «N elementos no incluidos» en la exportación (N7); plurales para minutos y segundos,
   reconciliar solo lo publicado, `persistDraft` con debounce, retirar `ReminderDeliveryWorker` (N8).
-- [ ] Files: `feature/notes/.../service/ReminderDeliveryCoordinator.kt`, `NotificationService.kt`,
+- [x] Files: `feature/notes/.../service/ReminderDeliveryCoordinator.kt`, `NotificationService.kt`,
   `ReminderDeliveryWorker.kt`; `.../ui/viewmodel/WorkspaceViewModel.kt`;
   `.../workspace/WorkspaceScreen.kt`, `WorkspaceReminderSheet.kt`; `.../notes/NoteScreen.kt`,
   `ChecklistScreen.kt`, `ReminderScreen.kt`, `ReminderPermissionAction.kt`, `RecycleBinScreen.kt`,
   `NoteListScreen.kt`; `.../utils/NotesBackupUtils.kt`; `app/.../NavigationViewModel.kt`;
   `feature/tools/.../PomodoroService.kt`; `feature/widgets/.../NotesWidget.kt`; strings de
   `feature/notes` en 5 idiomas.
-- [ ] Tests: flags del intent de recordatorio sin `CLEAR_TASK`; `WorkspaceViewModel` (`flush()`
+- [x] Tests: flags del intent de recordatorio sin `CLEAR_TASK`; `WorkspaceViewModel` (`flush()`
   persiste y mantiene la sesión; `open(otra)` persiste antes); `NavigationViewModel`
   (`[NOTES, WORKSPACE]` + `IN_CALL` + cerrar → pila intacta); `ReminderPermissionActionTest`;
   `ReminderDeliveryActionTest` (aviso tardío → `IGNORE`); `StateRestorationTester` en nota y
   checklist; importación instrumentada doble junto a `WorkspaceBackupRoundTripTest`.
-- [ ] Validation: Kotlin + UI, `verify-localization.sh`; tests instrumentados de notas quedan como
+- [x] Validation: Kotlin + UI, `verify-localization.sh`; tests instrumentados de notas quedan como
   verificación manual si no hay emulador.
 
 ### Fase 5: las fechas se guardan y se muestran bien en cualquier zona e idioma

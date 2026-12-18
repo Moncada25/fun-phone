@@ -24,3 +24,10 @@ fun resolveReminderPermissionAction(
 
     else -> ReminderPermissionAction.SAVE
 }
+
+fun resolveNotificationDenialAction(canAskAgain: Boolean): ReminderPermissionAction =
+    if (canAskAgain) {
+        ReminderPermissionAction.REQUEST_NOTIFICATION_PERMISSION
+    } else {
+        ReminderPermissionAction.OPEN_NOTIFICATION_SETTINGS
+    }

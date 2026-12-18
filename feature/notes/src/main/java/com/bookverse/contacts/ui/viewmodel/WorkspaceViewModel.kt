@@ -86,6 +86,7 @@ class WorkspaceViewModel(
     fun open(noteId: Long?, folderId: Long?) {
         val id = noteId?.takeIf { it > 0 } ?: 0L
         if (sessionActive && sessionNoteId == id) return
+        val abandoned = abandonedSession()
         sessionActive = true
         sessionNoteId = id
         closing = false
@@ -95,6 +96,7 @@ class WorkspaceViewModel(
         _uiState.value = WorkspaceUiState.Loading
         val generation = ++sessionGeneration
         viewModelScope.launch {
+            abandoned?.let { saveSession(it) }
             val note = if (id > 0) repository.findById(id) else null
             val blocksOnDisk = if (note != null) repository.getWorkspaceBlocks(id) else emptyList()
             val reminderOnDisk = if (note?.isReminder == true) repository.getReminderDataForNote(id) else null
@@ -113,6 +115,11 @@ class WorkspaceViewModel(
                 publish(blocks, originalReminder, originalFolderId, blocks.lastOrNull()?.key.takeIf { note == null })
             }
         }
+    }
+
+    private fun abandonedSession(): PendingSession? {
+        val state = content()?.takeIf { sessionActive && !closing && it.hasChanges } ?: return null
+        return PendingSession(state, originalNote, originalBlocks, sessionImages, sessionAudio)
     }
 
     private fun content(): WorkspaceUiState.Content? = _uiState.value as? WorkspaceUiState.Content
@@ -311,31 +318,38 @@ class WorkspaceViewModel(
             return
         }
         closing = true
+        val session = PendingSession(state, originalNote, originalBlocks, sessionImages, sessionAudio)
         viewModelScope.launch {
-            val current = originalNote?.let { repository.findById(it.id) }
-            val plan = if (state.hasChanges && (originalNote == null || current != null)) {
-                buildWorkspaceSavePlan(
-                    original = current,
-                    originalBlocks = originalBlocks,
-                    blocks = state.blocks,
-                    reminder = state.reminder,
-                    folderId = state.folderId,
-                    now = System.currentTimeMillis(),
-                )
-            } else {
-                null
-            }
-            val savedId = if (plan != null) persist(plan) else null
-            val keptImages = plan?.imageFileNames.orEmpty().toSet()
-            val keptAudio = plan?.blocks.orEmpty()
-                .filter { it.type == WorkspaceBlockType.AUDIO }
-                .map { it.fileName }
-                .toSet()
-            repository.discardUnsavedNoteImages((sessionImages - keptImages).toList())
-            repository.deleteWorkspaceAudio((sessionAudio - keptAudio).toList())
+            val savedId = saveSession(session)
             endSession()
             onClosed(savedId)
         }
+    }
+
+    private suspend fun saveSession(session: PendingSession): Long? {
+        val state = session.state
+        val current = session.original?.let { repository.findById(it.id) }
+        val plan = if (state.hasChanges && (session.original == null || current != null)) {
+            buildWorkspaceSavePlan(
+                original = current,
+                originalBlocks = session.originalBlocks,
+                blocks = state.blocks,
+                reminder = state.reminder,
+                folderId = state.folderId,
+                now = System.currentTimeMillis(),
+            )
+        } else {
+            null
+        }
+        val savedId = if (plan != null) persist(plan) else null
+        val keptImages = plan?.imageFileNames.orEmpty().toSet()
+        val keptAudio = plan?.blocks.orEmpty()
+            .filter { it.type == WorkspaceBlockType.AUDIO }
+            .map { it.fileName }
+            .toSet()
+        repository.discardUnsavedNoteImages((session.images - keptImages).toList())
+        repository.deleteWorkspaceAudio((session.audio - keptAudio).toList())
+        return savedId
     }
 
     fun discard(onClosed: () -> Unit) {
@@ -374,6 +388,14 @@ class WorkspaceViewModel(
         clearDraft()
         _uiState.value = WorkspaceUiState.Loading
     }
+
+    private class PendingSession(
+        val state: WorkspaceUiState.Content,
+        val original: Note?,
+        val originalBlocks: List<WorkspaceBlock>,
+        val images: Set<String>,
+        val audio: Set<String>,
+    )
 
     private data class RemovedBlock(
         val block: WorkspaceBlockUi,

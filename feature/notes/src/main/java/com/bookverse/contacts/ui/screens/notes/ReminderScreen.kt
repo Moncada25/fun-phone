@@ -1,6 +1,7 @@
 package com.bookverse.contacts.ui.screens.notes
 
 import android.Manifest
+import android.app.Activity
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.BackHandler
@@ -61,6 +62,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -177,13 +179,8 @@ fun ReminderScreen(
     }
 
     val intervalOptions = listOf(60, 600, 1800, 3600, -1)
-    val intervalLabels = listOf(
-        "1 min",
-        "10 min",
-        "30 min",
-        "60 min",
+    val intervalLabels = listOf(60, 600, 1800, 3600).map { reminderIntervalLabel(it) } +
         stringResource(R.string.custom_interval_seconds)
-    )
     var selectedIntervalIndex by rememberReminderDraftState(draftSaveable) {
         if (reminderData != null) {
             val index = intervalOptions.indexOf(reminderData.interval)
@@ -410,6 +407,14 @@ fun ReminderScreen(
             applyPermissionAction(
                 currentPermissionAction(notificationPermissionGranted = true)
             )
+        } else {
+            val canAskAgain = (context as? Activity)?.let { activity ->
+                ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.POST_NOTIFICATIONS)
+            } ?: false
+            if (resolveNotificationDenialAction(canAskAgain) == ReminderPermissionAction.OPEN_NOTIFICATION_SETTINGS) {
+                showNotificationPermissionDialog = false
+                showNotificationSettingsDialog = true
+            }
         }
     }
 
@@ -544,13 +549,7 @@ fun ReminderScreen(
                 val dateDescription = dateFormatter.format(Date(selectedDate))
                 val intervalText =
                     if (stableReminderData != null && stableReminderData!!.type == ReminderType.PERIODIC) {
-                        when (stableReminderData!!.interval) {
-                            60 -> "1 min"
-                            600 -> "10 min"
-                            1800 -> "30 min"
-                            3600 -> "60 min"
-                            else -> "${stableReminderData!!.interval} sec"
-                        }
+                        reminderIntervalLabel(stableReminderData!!.interval)
                     } else null
                 val advanceText =
                     if (stableReminderData != null && stableReminderData!!.type == ReminderType.SINGLE_EVENT) {
