@@ -188,7 +188,7 @@ class ContactDetailActivity : LocalizedAppCompatActivity() {
 
     @Suppress("OVERRIDE_DEPRECATION")
     override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
-        AppLockSession.onOwnActivityLaunchedForResult()
+        AppLockSession.onOwnActivityLaunchedForResult(requestCode, SystemClock.elapsedRealtime())
         super.startActivityForResult(intent, requestCode, options)
     }
 

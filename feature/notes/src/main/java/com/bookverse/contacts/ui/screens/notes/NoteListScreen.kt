@@ -353,14 +353,14 @@ fun NoteListScreen(
             )
         }
     ) {
-        if (!passwordManagerEnabled) {
+        if (passwordAuthMethod == null) {
             onRequireSetup?.invoke()
             passwordAuthState.startSetupFlow(onConfigured = onSuccess)
             return
         }
 
         passwordAuthState.handleProtectedAction(
-            passwordManagerEnabled = passwordManagerEnabled,
+            passwordManagerEnabled = true,
             authMethod = passwordAuthMethod,
             onSuccess = onSuccess
         )

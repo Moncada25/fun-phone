@@ -69,7 +69,7 @@ internal fun ProtectionBackupHost(
     )
 
     fun withVaultAccess(action: () -> Unit) {
-        if (vaultEnabled && vaultAuthMethod != null) {
+        if (vaultAuthMethod != null) {
             passwordAuthState.handleProtectedAction(true, vaultAuthMethod, action)
         } else {
             action()

@@ -84,6 +84,7 @@ data class ReminderBackup(
     val type: String = "PERIODIC",
     val advanceNotificationMinutes: Int = 0,
     val repeatMode: String = "NONE",
+    val isLocked: Boolean = false,
 )
 
 data class RemindersBackup(val items: List<ReminderBackup> = emptyList())
@@ -100,6 +101,7 @@ data class RecordingBackup(
     val createdAt: Long = 0,
     val transcription: String = "",
     val isTranscribed: Boolean = false,
+    val isLocked: Boolean = false,
 )
 
 data class RecordingsBackup(val items: List<RecordingBackup> = emptyList())

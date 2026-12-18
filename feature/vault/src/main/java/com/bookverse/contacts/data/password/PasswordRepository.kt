@@ -144,6 +144,17 @@ class PasswordRepository(
     }
 
     override suspend fun upsert(credential: PasswordCredential) {
+        val now = System.currentTimeMillis()
+        write(credential, createdAt = if (credential.id == 0L) now else credential.createdAt, updatedAt = now)
+    }
+
+    override suspend fun importCredential(credential: PasswordCredential) {
+        val now = System.currentTimeMillis()
+        val createdAt = credential.createdAt.takeIf { it > 0L } ?: now
+        write(credential, createdAt = createdAt, updatedAt = credential.updatedAt.takeIf { it > 0L } ?: createdAt)
+    }
+
+    private suspend fun write(credential: PasswordCredential, createdAt: Long, updatedAt: Long) {
         withContext(Dispatchers.IO) {
             val entity = PasswordEntity(
                 id = credential.id,
@@ -151,12 +162,8 @@ class PasswordRepository(
                 usernameEnc = cipher.encrypt(credential.username.toByteArray()),
                 passwordEnc = cipher.encrypt(credential.password.toByteArray()),
                 notesEnc = cipher.encrypt(credential.note?.toByteArray()),
-                updatedAt = System.currentTimeMillis(),
-                createdAt = if (credential.id == 0L) {
-                    System.currentTimeMillis()
-                } else {
-                    credential.createdAt
-                },
+                updatedAt = updatedAt,
+                createdAt = createdAt,
                 folderId = credential.folderId,
                 isDeleted = credential.isDeleted,
                 urlEnc = cipher.encrypt(

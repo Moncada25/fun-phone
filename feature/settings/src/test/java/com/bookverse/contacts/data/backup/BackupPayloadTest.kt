@@ -87,6 +87,19 @@ class BackupPayloadTest {
     }
 
     @Test
+    fun lockedRemindersAndRecordingsStayLockedAndOlderBackupsReadAsUnlocked() {
+        val reminders = RemindersBackup(listOf(ReminderBackup(title = "Rent", isLocked = true)))
+        val recordings = RecordingsBackup(listOf(RecordingBackup(title = "Memo", isLocked = true)))
+
+        assertEquals(reminders, BackupPayload.decode(BackupPayload.encode(reminders), RemindersBackup::class.java))
+        assertEquals(recordings, BackupPayload.decode(BackupPayload.encode(recordings), RecordingsBackup::class.java))
+
+        val older = """{"items":[{"title":"Rent"}]}""".toByteArray()
+        assertEquals(false, BackupPayload.decode(older, RemindersBackup::class.java).items.single().isLocked)
+        assertEquals(false, BackupPayload.decode(older, RecordingsBackup::class.java).items.single().isLocked)
+    }
+
+    @Test
     fun restoreSkipsTransactionsAndQrItemsThatAlreadyExist() {
         val coffee = ExpenseTransactionBackup("EXPENSE", 3.5, 1, "Food", "#fff", 100, "coffee")
         val existing = listOf(coffee.copy(categoryId = 8, categoryName = " food ", createdAt = 77))

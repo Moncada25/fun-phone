@@ -29,6 +29,20 @@ class PasswordRepositoryTest {
     }
 
     @Test
+    fun importedCredentialsKeepTheirTimestampsAndNewOnesAreStampedNow() = runTest {
+        repository.importCredential(credential("Imported").copy(createdAt = 1_000, updatedAt = 2_000))
+        repository.importCredential(credential("Undated").copy(createdAt = 0, updatedAt = 0))
+        repository.upsert(credential("Typed"))
+
+        val rows = dao.rows.value.associateBy { it.name }
+        assertEquals(1_000L, rows.getValue("Imported").createdAt)
+        assertEquals(2_000L, rows.getValue("Imported").updatedAt)
+        assertTrue(rows.getValue("Undated").createdAt > 2_000L)
+        assertEquals(rows.getValue("Undated").createdAt, rows.getValue("Undated").updatedAt)
+        assertTrue(rows.getValue("Typed").createdAt > 2_000L)
+    }
+
+    @Test
     fun aCorruptRowIsCountedWithoutHidingTheReadableOnes() = runTest {
         repository.upsert(credential("Bank"))
         repository.upsert(credential("Mail"))

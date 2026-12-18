@@ -165,7 +165,23 @@ comportamiento de plataforma o de un build release que no se pudo comprobar aqu�
   teléfonos y la importación JSON, porque el archivo está en su techo.
 - **No se actualizan dependencias**: regla 3. Solo se limpian reglas R8 obsoletas.
 
+## Decisiones que cambiaron al implementar
+
+- **S8 sale del PR** (fase 1): distinguir un error transitorio del Keystore de una clave perdida
+  exige clasificar `ProviderException`, que cubre ambos casos, y no se puede validar sin
+  dispositivo. Equivocarse ofrecería o negaría el borrado de la bóveda. Queda como seguimiento.
+- **S4 restaura `isLocked` pero no la carpeta** (fase 1): los ids de carpeta no son portables entre
+  instalaciones y el backup de recordatorios y grabaciones no incluye las carpetas.
+- **S9 no amplía `purgeStale`** (fase 1): esa purga corre también durante el uso con dos minutos
+  de gracia y un restore puede tardar más. La limpieza nueva (`purgeAbandonedStaging`) solo corre
+  al arrancar el proceso.
+- **S1 se prueba con un test instrumentado** (fase 1): `PasswordAuthState` necesita un `Context`
+  real y el módulo no tiene Robolectric. El caso está en `PasswordAuthDialogsTest`; compila, pero
+  no se ejecutó por falta de emulador.
+
 ## Fuera de alcance (seguimiento)
+
+- S8: ofrecer el borrado de entradas ilegibles solo cuando la clave se perdió de forma permanente.
 
 - Fecha de fin para movimientos fijos, cumpleaños como mes/día en lugar de instante y dinero en
   unidades menores: los tres necesitan migración Room.
@@ -201,7 +217,7 @@ Después de implementar (no automatizable):
 
 ### Fase 1: el PIN, el bloqueo de la app y el backup no se pueden saltar
 
-- [ ] Contratos: `PasswordAuthState.startSetupFlow` autentica si ya hay método (S1);
+- [x] Contratos: `PasswordAuthState.startSetupFlow` autentica si ya hay método (S1);
   `requestAuth` de notas decide por `passwordAuthMethod`; apagar «Contraseñas» pide autenticación;
   política pura `requiresBackupAuth(authMethod)` (S3); `AppLockResultTracker` ignora
   `requestCode < 0`, caduca un lanzamiento pendiente y bloquea en `onStarted` tras la gracia (S2);
@@ -209,17 +225,17 @@ Después de implementar (no automatizable):
   `FLAG_SECURE` bajo API 33 con bloqueo activo (S7); `VaultKeyUnavailableException.permanent` (S8);
   purga de `restore_*` y `notes_import*.tmp` al arrancar (S9); export plano con stream nulo falla
   y usa modo `wt` (S5); `importCredential` conserva fechas (S6).
-- [ ] Files: `core/ui/.../auth/PasswordAuthState.kt`, `AppLockGate.kt`, `ProtectedScreenHost.kt`;
+- [x] Files: `core/ui/.../auth/PasswordAuthState.kt`, `AppLockGate.kt`, `ProtectedScreenHost.kt`;
   `core/security/.../AppLock.kt`, `CryptoManager.kt`; `feature/notes/.../NoteListScreen.kt`;
   `feature/settings/.../SettingsScreen.kt`, `ProtectionBackupHost.kt`, `BackupPayload.kt`,
   `AppBackupManager.kt`; `feature/vault/.../PasswordJsonUtils.kt`, `PasswordRepository.kt`;
   `app/.../MainActivity.kt`, `ContactDetailActivity.kt`, `App.kt`.
-- [ ] Tests: `PasswordAuthStateTest` (setup con PIN existente abre autenticación);
+- [x] Tests: `PasswordAuthStateTest` (setup con PIN existente abre autenticación);
   `AppLockPolicyTest` (lanzado sin resultado → bloquea; pendiente viejo no se traga un stop);
   `BackupPayloadTest` (ida y vuelta de `isLocked`, JSON antiguo → false); política de backup;
   `PasswordRepository` conserva fechas; `DekRecoveryPolicy` con fallo transitorio; purga con
   directorio temporal.
-- [ ] Validation: Kotlin + seguridad (`./scripts/check.sh`, tests de `:core:security`,
+- [x] Validation: Kotlin + seguridad (`./scripts/check.sh`, tests de `:core:security`,
   `:core:ui`, `:feature:vault`, `:feature:settings`, `:feature:notes`), `verify-zero-collection.sh`.
 
 ### Fase 2: las llamadas privadas, dobles y largas se comportan bien

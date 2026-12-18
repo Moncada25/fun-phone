@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performScrollTo
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.PasswordAuthMethod
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -34,6 +35,19 @@ class PasswordAuthDialogsTest {
 
         composeRule.waitUntil(timeoutMillis = 5_000) { actionCompleted.get() }
         assertTrue(actionCompleted.get())
+    }
+
+    @Test
+    fun setupWithAPinAlreadyConfiguredAsksForItInsteadOfReplacingIt() {
+        val settings = AppSettingsViewModel()
+        runBlocking { settings.configurePasswordPin(composeRule.activity, "1234") }
+        val state = PasswordAuthState(context = composeRule.activity, appSettingsViewModel = settings)
+
+        composeRule.runOnUiThread { state.startSetupFlow() }
+
+        assertTrue(state.showPinAuthDialog)
+        assertFalse(state.showPinSetupDialog)
+        assertFalse(state.showAuthMethodDialog)
     }
 
     @Test

@@ -45,7 +45,10 @@ class App : Application() {
             )
         }
         cleanupAppCheckStateOnUpdate()
-        Thread { SharedCredentialFiles.purgeStale(cacheDir, System.currentTimeMillis()) }.start()
+        Thread {
+            SharedCredentialFiles.purgeStale(cacheDir, System.currentTimeMillis())
+            ShareCacheFiles.purgeAbandonedStaging(cacheDir)
+        }.start()
         ShareCacheFiles.schedulePurge(this)
         ReminderBootWorker.enqueueReschedule(this)
         WidgetSync.start(this)

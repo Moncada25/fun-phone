@@ -661,7 +661,13 @@ fun SettingsScreen(
             }
         },
         onPasswordManagerChanged = { enabled ->
-            appSettingsViewModel.setPasswordManagerEnabled(context, enabled)
+            if (enabled || passwordAuthMethod == null) {
+                appSettingsViewModel.setPasswordManagerEnabled(context, enabled)
+            } else {
+                passwordAuthState.handleProtectedAction(true, passwordAuthMethod) {
+                    appSettingsViewModel.setPasswordManagerEnabled(context, false)
+                }
+            }
         },
         onAppLockChanged = appLockToggle.onChange,
         onAppLockTimeout = { activeSheet = SettingsSheet.APP_LOCK_TIMEOUT },
