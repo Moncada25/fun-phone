@@ -150,9 +150,13 @@ fun WorkspaceReminderSheet(
             gateDialog = null
             apply(permissionAction(notificationGranted = true))
         } else {
-            val canAskAgain = (context as? Activity)?.let { activity ->
-                ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.POST_NOTIFICATIONS)
-            } ?: false
+            val canAskAgain = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                (context as? Activity)?.let { activity ->
+                    ActivityCompat.shouldShowRequestPermissionRationale(
+                        activity,
+                        Manifest.permission.POST_NOTIFICATIONS,
+                    )
+                } == true
             if (resolveNotificationDenialAction(canAskAgain) == ReminderPermissionAction.OPEN_NOTIFICATION_SETTINGS) {
                 gateDialog = ReminderGateDialog.NOTIFICATION_SETTINGS
             }
