@@ -48,6 +48,9 @@ interface ExpenseDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertTransaction(transaction: ExpenseTransactionEntity): Long
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertTransactions(transactions: List<ExpenseTransactionEntity>)
+
     @Update
     suspend fun updateTransaction(transaction: ExpenseTransactionEntity)
 

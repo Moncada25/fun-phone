@@ -162,9 +162,6 @@ ktlint_funphone_no-code-comments = disabled
 [feature/contacts/src/main/java/com/bookverse/contacts/service/birthday/BirthdayReminderScheduler.kt]
 ktlint_funphone_no-code-comments = disabled
 
-[feature/contacts/src/main/java/com/bookverse/contacts/utils/JsonUtils.kt]
-ktlint_funphone_no-code-comments = disabled
-
 [feature/dialer/src/main/java/com/bookverse/contacts/ui/components/DialerFloatingActionButton.kt]
 ktlint_funphone_no-code-comments = disabled
 
@@ -172,9 +169,6 @@ ktlint_funphone_no-code-comments = disabled
 ktlint_funphone_accent-hierarchy = disabled
 
 [feature/games/src/main/java/com/bookverse/contacts/ui/screens/games/BreakoutScreen.kt]
-ktlint_funphone_no-code-comments = disabled
-
-[feature/games/src/main/java/com/bookverse/contacts/ui/screens/games/FunBirdScreen.kt]
 ktlint_funphone_no-code-comments = disabled
 
 [feature/games/src/main/java/com/bookverse/contacts/ui/screens/games/SnakeScreen.kt]

@@ -107,6 +107,8 @@
     <string name="select_expiration_time">Ablaufzeit wählen</string>
     <string name="interval">Intervall</string>
     <string name="custom_interval_seconds">Eigenes Intervall (Sekunden)</string>
+    <string name="reminder_interval_minutes">%1$d Min.</string>
+    <string name="reminder_interval_seconds">%1$d Sek.</string>
     <string name="message">Nachricht</string>
     <string name="notification_message">Benachrichtigungstext (optional)</string>
     <string name="minimum_value">Mindestwert: 60 Sekunden (1 Minute)</string>

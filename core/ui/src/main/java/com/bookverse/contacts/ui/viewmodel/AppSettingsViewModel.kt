@@ -13,6 +13,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bookverse.contacts.core.ui.R
+import com.bookverse.contacts.data.model.AppSettingsBackup
 import com.bookverse.contacts.data.model.PasswordsSortOrder
 import com.bookverse.contacts.data.model.PasswordsViewMode
 import com.bookverse.contacts.data.model.ContactAccount
@@ -114,8 +115,10 @@ class AppSettingsViewModel(
         const val FAVORITES_SORT_KEY_NAME = "favorites_sort"
         const val FAVORITES_CUSTOM_ORDER_KEY_NAME = "favorites_custom_order"
         const val IMMERSIVE_INCOMING_CALLS_KEY_NAME = "immersive_incoming_calls"
+        const val BUDGET_ALERTS_ENABLED_KEY_NAME = "budget_alerts_enabled"
 
         private val immersiveIncomingCallsKey = booleanPreferencesKey(IMMERSIVE_INCOMING_CALLS_KEY_NAME)
+        private val budgetAlertsEnabledKey = booleanPreferencesKey(BUDGET_ALERTS_ENABLED_KEY_NAME)
         private val answerWithVolumeUpKey = booleanPreferencesKey("answer_with_volume_up")
         private val declineWithVolumeDownKey = booleanPreferencesKey("decline_with_volume_down")
 
@@ -282,6 +285,8 @@ class AppSettingsViewModel(
 
     private val _immersiveIncomingCalls = MutableStateFlow(false)
     val immersiveIncomingCalls: StateFlow<Boolean> = _immersiveIncomingCalls.asStateFlow()
+    private val _budgetAlertsEnabled = MutableStateFlow(true)
+    val budgetAlertsEnabled: StateFlow<Boolean> = _budgetAlertsEnabled.asStateFlow()
 
     private val _answerWithVolumeUpEnabled = MutableStateFlow(false)
     val answerWithVolumeUpEnabled: StateFlow<Boolean> = _answerWithVolumeUpEnabled.asStateFlow()
@@ -304,7 +309,7 @@ class AppSettingsViewModel(
     private val _glassEffects = MutableStateFlow(GlassEffects.AUTO)
     val glassEffects: StateFlow<GlassEffects> = _glassEffects.asStateFlow()
 
-    private val _navigationLabelMode = MutableStateFlow(NavigationLabelMode.ALWAYS)
+    private val _navigationLabelMode = MutableStateFlow(NavigationLabelMode.DEFAULT)
     val navigationLabelMode: StateFlow<NavigationLabelMode> = _navigationLabelMode.asStateFlow()
 
     private val _birthdayReminderPromptShown = MutableStateFlow(false)
@@ -706,6 +711,15 @@ class AppSettingsViewModel(
         }
     }
 
+    fun setBudgetAlertsEnabled(context: Context, enabled: Boolean) {
+        _budgetAlertsEnabled.value = enabled
+        viewModelScope.launch {
+            settingsStore.dataStore(context).edit { prefs ->
+                prefs[budgetAlertsEnabledKey] = enabled
+            }
+        }
+    }
+
     fun setImmersiveIncomingCalls(context: Context, enabled: Boolean) {
         _immersiveIncomingCalls.value = enabled
         viewModelScope.launch {
@@ -867,7 +881,7 @@ class AppSettingsViewModel(
                 ?: emptyList()
 
             _startupScreen.value = prefs[startupScreenKey] ?: "contacts"
-            _fontScale.value = prefs[fontScaleKey]?.toFloatOrNull() ?: 1.0f
+            _fontScale.value = AppSettingsBackup.clampFontScale(prefs[fontScaleKey]?.toFloatOrNull() ?: 1.0f)
             _listDensity.value = ListDensity.fromName(prefs[listDensityKey])
             _glassEffects.value = GlassEffects.fromName(prefs[glassEffectsKey])
             _navigationLabelMode.value = NavigationLabelMode.fromName(prefs[navigationLabelModeKey])
@@ -877,6 +891,7 @@ class AppSettingsViewModel(
             _callAnswerStyle.value = prefs[callAnswerStyleKey] ?: CALL_ANSWER_STYLE_DEFAULT
             _dtmfTonesEnabled.value = prefs[dtmfTonesEnabledKey] ?: "disabled"
             _immersiveIncomingCalls.value = prefs[immersiveIncomingCallsKey] ?: false
+            _budgetAlertsEnabled.value = prefs[budgetAlertsEnabledKey] ?: true
             _answerWithVolumeUpEnabled.value = prefs[answerWithVolumeUpKey] ?: false
             _declineWithVolumeDownEnabled.value = prefs[declineWithVolumeDownKey] ?: false
             _showProfileInFavorites.value = prefs[showProfileInFavoritesKey] ?: false
@@ -912,6 +927,7 @@ class AppSettingsViewModel(
             passwordManagerEnabled = _passwordManagerEnabled.value,
             sensitiveSectionsLockEnabled = _sensitiveSectionsLockEnabled.value,
             defaultContactAccount = _defaultContactAccount.value.name,
+            defaultContactAccountType = _defaultContactAccount.value.type,
             favoritesColumns = _favoritesColumns.value,
             favoritesCardShape = _favoritesCardShape.value.name,
             favoritesSortOrder = _favoritesSortOrder.value.name,
@@ -924,6 +940,7 @@ class AppSettingsViewModel(
             callAnswerStyle = _callAnswerStyle.value,
             dtmfTonesEnabled = _dtmfTonesEnabled.value,
             immersiveIncomingCalls = _immersiveIncomingCalls.value,
+            budgetAlertsEnabled = _budgetAlertsEnabled.value,
             answerWithVolumeUp = _answerWithVolumeUpEnabled.value,
             declineWithVolumeDown = _declineWithVolumeDownEnabled.value,
             fontScale = _fontScale.value,
@@ -974,8 +991,10 @@ class AppSettingsViewModel(
                     prefs[defaultDialerConsentKey] = backup.defaultDialerConsent
                     prefs[passwordManagerEnabledKey] = importedPasswordManagerEnabled
                     prefs[sensitiveSectionsLockKey] = importedSensitiveLock
-                    prefs[defaultAccountNameKey] = backup.defaultContactAccount
-                    prefs[defaultAccountTypeKey] = backup.defaultContactAccount
+                    backup.defaultContactAccountType?.let { accountType ->
+                        prefs[defaultAccountNameKey] = backup.defaultContactAccount
+                        prefs[defaultAccountTypeKey] = accountType
+                    }
                     prefs[favoritesColumnsKey] = backup.favoritesColumns
                     prefs[favoritesCardShapeKey] = importedFavoritesCardShape.name
                     prefs[favoritesSortKey] = backup.favoritesSortOrder
@@ -988,6 +1007,7 @@ class AppSettingsViewModel(
                     prefs[callAnswerStyleKey] = backup.callAnswerStyle
                     prefs[dtmfTonesEnabledKey] = backup.dtmfTonesEnabled
                     prefs[immersiveIncomingCallsKey] = backup.immersiveIncomingCalls
+                    prefs[budgetAlertsEnabledKey] = backup.budgetAlertsEnabled ?: true
                     prefs[answerWithVolumeUpKey] = backup.answerWithVolumeUp
                     prefs[declineWithVolumeDownKey] = backup.declineWithVolumeDown
                     prefs[accentColorNameKey] = _accentColorName.value
@@ -1013,11 +1033,13 @@ class AppSettingsViewModel(
                 _passwordManagerEnabled.value = importedPasswordManagerEnabled
                 if (!importedPasswordManagerEnabled) lockProtectedSession()
                 _sensitiveSectionsLockEnabled.value = importedSensitiveLock
-                _defaultContactAccount.value = ContactAccount(
-                    name = backup.defaultContactAccount,
-                    type = backup.defaultContactAccount,
-                    displayName = backup.defaultContactAccount
-                )
+                backup.defaultContactAccountType?.let { accountType ->
+                    _defaultContactAccount.value = ContactAccount(
+                        name = backup.defaultContactAccount,
+                        type = accountType,
+                        displayName = backup.defaultContactAccount,
+                    )
+                }
                 _favoritesColumns.value = backup.favoritesColumns
                 _favoritesCardShape.value = importedFavoritesCardShape
                 try {
@@ -1040,6 +1062,7 @@ class AppSettingsViewModel(
                 _callAnswerStyle.value = backup.callAnswerStyle
                 _dtmfTonesEnabled.value = backup.dtmfTonesEnabled
                 _immersiveIncomingCalls.value = backup.immersiveIncomingCalls
+                _budgetAlertsEnabled.value = backup.budgetAlertsEnabled ?: true
                 _answerWithVolumeUpEnabled.value = backup.answerWithVolumeUp
                 _declineWithVolumeDownEnabled.value = backup.declineWithVolumeDown
                 _fontScale.value = backup.fontScale

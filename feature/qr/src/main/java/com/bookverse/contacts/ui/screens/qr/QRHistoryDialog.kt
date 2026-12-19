@@ -1,5 +1,8 @@
 package com.bookverse.contacts.ui.screens.qr
 
+import com.bookverse.contacts.ui.components.rememberLocalizedTimeFormat
+import com.bookverse.contacts.ui.components.localizedDateFormat
+import com.bookverse.contacts.ui.components.DATE_SKELETON_NUMERIC_DATE
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -80,7 +83,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
-import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.EnumMap
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -197,9 +199,11 @@ private fun QRHistoryItem(
     onDelete: (QRHistoryEntity) -> Unit,
 ) {
     val locale = LocaleController.effectiveLocale(LocalContext.current)
-    val dateFormat = remember(locale) { SimpleDateFormat("dd/MM/yyyy HH:mm", locale) }
-    val formattedDate = remember(qrHistoryEntity.timestamp, dateFormat) {
-        dateFormat.format(Date(qrHistoryEntity.timestamp))
+    val dateFormat = remember(locale) { localizedDateFormat(locale, DATE_SKELETON_NUMERIC_DATE) }
+    val timeFormat = rememberLocalizedTimeFormat()
+    val formattedDate = remember(qrHistoryEntity.timestamp, dateFormat, timeFormat) {
+        val moment = Date(qrHistoryEntity.timestamp)
+        "${dateFormat.format(moment)} ${timeFormat.format(moment)}"
     }
     val generated = qrHistoryEntity.type == QRType.GENERATED
     val typeLabel = stringResource(if (generated) R.string.qr_history_generated else R.string.qr_history_scanned)

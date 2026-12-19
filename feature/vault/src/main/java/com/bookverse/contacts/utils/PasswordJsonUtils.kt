@@ -121,7 +121,9 @@ object PasswordJsonUtils {
         withContext(Dispatchers.IO) {
             try {
                 val json = buildPasswordsBackupJson(credentials, folders)
-                context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) }
+                val output = context.contentResolver.openOutputStream(uri, "wt")
+                    ?: throw IllegalStateException("No output stream")
+                output.use { it.write(json.toByteArray()) }
                 true
             } catch (error: CancellationException) {
                 throw error

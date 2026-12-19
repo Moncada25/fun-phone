@@ -18,6 +18,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -74,6 +75,7 @@ class SnakeViewModel(
 
     private fun startGame(boundaryMode: SnakeBoundaryMode) {
         stopLoop()
+        recordUnfinishedScore()
         val sessionId = sessionIdFactory()
         activeSessionId = sessionId
         _uiState.value = engine.start(boundaryMode, _uiState.value.highScore)
@@ -99,8 +101,7 @@ class SnakeViewModel(
             while (isActive && _uiState.value.phase == SnakePhase.RUNNING) {
                 delay(_uiState.value.speedMs.toLong())
                 val previousPhase = _uiState.value.phase
-                val updated = engine.tick(_uiState.value)
-                _uiState.value = updated
+                val updated = _uiState.updateAndGet { engine.tick(it) }
                 if (
                     previousPhase == SnakePhase.RUNNING &&
                     updated.phase in setOf(SnakePhase.GAME_OVER, SnakePhase.WON)
@@ -123,8 +124,15 @@ class SnakeViewModel(
         }
     }
 
+    private fun recordUnfinishedScore() {
+        val sessionId = activeSessionId ?: return
+        val score = _uiState.value.score
+        if (score > 0) completeSession(sessionId, score)
+    }
+
     private fun returnToSetup() {
         stopLoop()
+        recordUnfinishedScore()
         activeSessionId = null
         _uiState.value = engine.ready(
             boundaryMode = _uiState.value.boundaryMode,

@@ -12,6 +12,7 @@ import androidx.core.app.Person
 import androidx.core.graphics.drawable.IconCompat
 import com.bookverse.contacts.MainActivity
 import com.bookverse.contacts.core.ui.R
+import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.data.repository.ContactRepository
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
@@ -162,9 +163,10 @@ class OngoingCallService : Service() {
         requestedDisplayName: String = number,
         avatarBitmap: Bitmap? = null
     ): Notification {
+        val localized = LocaleController.localizedContext(this)
         val displayName = requestedDisplayName.ifBlank {
             DefaultCallRepository.calls.value.firstOrNull { it.id == callId }?.displayName
-                ?: getString(R.string.unknown)
+                ?: localized.getString(R.string.unknown)
         }
         val contentIntent = ongoingCallContentIntent(this, callId, number)
         val contentPending = PendingIntent.getActivity(
@@ -234,13 +236,13 @@ class OngoingCallService : Service() {
         } else {
             android.R.drawable.stat_notify_call_mute
         }
-        val muteText = if (isMuted) getString(R.string.mic_on) else getString(R.string.mic_off)
-        val speakerText = getString(if (isSpeakerOn) R.string.earpiece else R.string.speaker)
+        val muteText = if (isMuted) localized.getString(R.string.mic_on) else localized.getString(R.string.mic_off)
+        val speakerText = localized.getString(if (isSpeakerOn) R.string.earpiece else R.string.speaker)
 
         return NotificationCompat.Builder(this, CallNotificationChannels.ONGOING_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_widget_call)
             .setContentTitle(displayName)
-            .setContentText(getString(R.string.call_in_progress))
+            .setContentText(localized.getString(R.string.call_in_progress))
             .setCategory(Notification.CATEGORY_CALL)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -305,12 +307,15 @@ internal fun shouldUpdateOngoingCallNotification(
     updateCallId: String,
 ): Boolean = foregroundCallId != null && foregroundCallId == updateCallId
 
+internal const val ACTION_OPEN_ONGOING_CALL = "com.bookverse.contacts.action.OPEN_ONGOING_CALL"
+
 internal fun ongoingCallContentIntent(
     context: Context,
     callId: String,
     number: String,
 ): Intent = Intent(context, MainActivity::class.java).apply {
     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+    action = ACTION_OPEN_ONGOING_CALL
     putExtra("open_incall", true)
     putExtra("incall_call_id", callId)
     putExtra("incall_number", number)

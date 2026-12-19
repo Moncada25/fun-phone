@@ -23,6 +23,27 @@ class QRContentClassifierTest {
     }
 
     @Test
+    fun shouldTreatLabelledTextAndContactCardsAsText() {
+        val texts = listOf(
+            "BEGIN:VCARD\nVERSION:3.0\nFN:Ada\nEND:VCARD",
+            "MECARD:N:Ada;TEL:123;;",
+            "Note: hi",
+            "Total: 25 EUR",
+            "Meeting:5pm",
+        )
+        for (text in texts) {
+            assertEquals(text, QRContentType.TEXT, QRContentClassifier.classify(text))
+        }
+    }
+
+    @Test
+    fun shouldKeepWellKnownOpaqueSchemesOpenable() {
+        for (link in listOf("tel:+123", "mailto:a@b.c", "geo:4.6,-74.0", "myapp://x", "otpauth://totp/a?secret=b")) {
+            assertEquals(link, QRContentType.APP_DEEP_LINK, QRContentClassifier.classify(link))
+        }
+    }
+
+    @Test
     fun shouldClassifyIntentUriAsIntentUri() {
         assertEquals(
             QRContentType.INTENT_URI,

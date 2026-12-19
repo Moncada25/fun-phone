@@ -279,6 +279,21 @@
             android:targetActivity=".MainActivity" />
 
         <activity
+            android:name=".ui.activities.AddExpenseShareActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="@string/share_add_expense"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <activity
             android:name=".widget.ContactDetailActivity"
             android:exported="false"
             android:theme="@style/Theme.AppCompat.DayNight.NoActionBar" />

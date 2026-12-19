@@ -57,6 +57,14 @@ compatibility but are never fetched.
 - Password and protected-note editor drafts put ciphertext, not clear text, in saved state.
   Protected windows prevent capture/recents exposure. Password copies are marked sensitive;
   cleanup after 30s is best effort while the process is alive and Android permits clipboard access.
+- Expense quick capture can dictate one line through the system speech activity
+  (`RecognizerIntent`, offline preferred). It falls under SYSTEM-001: Fun Phone keeps only the
+  returned text, which fills the form and is never logged; the app requests no microphone access
+  for it.
+- Text shared to "Add expense" from another app is held in memory only, cut to 4000 characters,
+  parsed on device to prefill the transaction form and dropped once consumed or after two
+  minutes. It is never logged or written to saved state, and the form opens behind the sensitive
+  sections lock.
 - Modern Notes, Password list and Expenses chrome renders a transient, local GPU backdrop of
   visible content. Authenticated content stays inside `ProtectedScreenHost` and its secure window;
   locking removes that content and its optical layer. Backgrounding drops the backdrop state.

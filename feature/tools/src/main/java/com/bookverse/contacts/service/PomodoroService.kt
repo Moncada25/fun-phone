@@ -34,11 +34,14 @@ class PomodoroService : Service() {
     companion object {
         const val CHANNEL_ID = "pomodoro_timer_channel"
         const val NOTIFICATION_ID = 4000
+        private const val MAX_SESSION_WAKE_MILLIS = 100 * 60 * 1000L
 
+        const val ACTION_OPEN_POMODORO = "com.bookverse.contacts.action.OPEN_POMODORO"
         const val ACTION_START_WORK = "ACTION_START_WORK"
         const val ACTION_START_BREAK = "ACTION_START_BREAK"
         const val ACTION_PAUSE = "ACTION_PAUSE"
         const val ACTION_STOP = "ACTION_STOP"
+        const val ACTION_COMPLETE = "ACTION_COMPLETE"
 
         const val EXTRA_TIME_LEFT = "EXTRA_TIME_LEFT"
         const val EXTRA_TOTAL_TIME = "EXTRA_TOTAL_TIME"
@@ -61,9 +64,17 @@ class PomodoroService : Service() {
             context.startForegroundService(intent)
         }
 
-        fun pauseTimer(context: Context) {
+        fun pauseTimer(context: Context, timeLeft: Int) {
             val intent = Intent(context, PomodoroService::class.java).apply {
                 action = ACTION_PAUSE
+                putExtra(EXTRA_TIME_LEFT, timeLeft)
+            }
+            context.startService(intent)
+        }
+
+        fun completeTimer(context: Context) {
+            val intent = Intent(context, PomodoroService::class.java).apply {
+                action = ACTION_COMPLETE
             }
             context.startService(intent)
         }
@@ -96,12 +107,20 @@ class PomodoroService : Service() {
                 val timeLeft = intent.getIntExtra(EXTRA_TIME_LEFT, 0)
                 isWorkSession = false
                 startForeground(NOTIFICATION_ID, createNotification(timeLeft, false))
-                playCompleteSound()
                 stopTickingSound()
             }
 
             ACTION_PAUSE -> {
                 stopTickingSound()
+                val timeLeft = intent.getIntExtra(EXTRA_TIME_LEFT, 0)
+                getSystemService(NotificationManager::class.java)
+                    .notify(NOTIFICATION_ID, createNotification(timeLeft, isWorkSession, running = false))
+            }
+
+            ACTION_COMPLETE -> {
+                stopTickingSound()
+                playCompleteSound()
+                stopSelf()
             }
 
             ACTION_STOP -> {
@@ -162,7 +181,7 @@ class PomodoroService : Service() {
             PowerManager.PARTIAL_WAKE_LOCK,
             "FunPhone:PomodoroWakeLock"
         )
-        wakeLock?.acquire(60 * 60 * 1000L)
+        wakeLock?.acquire(MAX_SESSION_WAKE_MILLIS)
     }
 
     private fun releaseWakeLock() {
@@ -189,12 +208,13 @@ class PomodoroService : Service() {
         notificationManager.createNotificationChannel(channel)
     }
 
-    private fun createNotification(timeLeft: Int, isWork: Boolean): Notification {
+    private fun createNotification(timeLeft: Int, isWork: Boolean, running: Boolean = true): Notification {
         val minutes = timeLeft / 60
         val seconds = timeLeft % 60
         val timeText = String.format(Locale.ROOT, "%02d:%02d", minutes, seconds)
 
         val intent = AppEntryPoints.mainActivityIntent(this).apply {
+            action = ACTION_OPEN_POMODORO
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra("OPEN_POMODORO", true)
         }
@@ -213,7 +233,16 @@ class PomodoroService : Service() {
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(title)
-            .setContentText(timeText)
+            .apply {
+                if (running) {
+                    setShowWhen(true)
+                    setWhen(System.currentTimeMillis() + timeLeft * 1000L)
+                    setUsesChronometer(true)
+                    setChronometerCountDown(true)
+                } else {
+                    setContentText(timeText)
+                }
+            }
             .setSmallIcon(CoreUiR.drawable.ic_launcher_foreground)
             .setContentIntent(pendingIntent)
             .setOngoing(true)
@@ -225,6 +254,11 @@ class PomodoroService : Service() {
         super.onDestroy()
         stopTickingSound()
         releaseWakeLock()
+    }
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        stopSelf()
+        super.onTaskRemoved(rootIntent)
     }
 
     override fun onBind(intent: Intent?): IBinder? = null

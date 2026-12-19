@@ -400,6 +400,7 @@
     <string name="autofill_save_done">Acceso guardado en la bóveda</string>
     <string name="autofill_save_failed">No se pudo guardar el acceso</string>
     <string name="autofill_save_unavailable">Configura la bóveda de Fun Phone antes de guardar accesos</string>
+    <string name="share_add_expense">Añadir gasto</string>
     <string name="shortcut_new_note">Nueva nota</string>
     <string name="app_lock_prompt_title">Desbloquear Fun Phone</string>
     <string name="app_lock_prompt_subtitle">Usa tu huella, tu rostro o el bloqueo de pantalla</string>

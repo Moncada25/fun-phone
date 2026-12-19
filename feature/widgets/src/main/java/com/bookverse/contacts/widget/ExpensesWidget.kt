@@ -117,7 +117,13 @@ class ExpensesWidget : GlanceAppWidget() {
 private fun ExpensesContent(context: Context, strings: Context, state: ExpensesWidgetState) {
     val openExpenses = actionStartActivity(DynamicShortcuts.launchIntent(context, HomeShortcutDestination.EXPENSES))
     WidgetSurface(modifier = GlanceModifier.clickable(openExpenses)) {
-        WidgetHeader(title = strings.getString(CoreUiR.string.expenses_widget_title), onTitleClick = openExpenses)
+        WidgetHeader(
+            title = strings.getString(CoreUiR.string.expenses_widget_title),
+            onTitleClick = openExpenses,
+            actionIcon = CoreUiR.drawable.ic_widget_add,
+            actionLabel = strings.getString(R.string.expenses_widget_new_expense),
+            onAction = actionStartActivity(DynamicShortcuts.launchIntent(context, HomeShortcutDestination.NEW_EXPENSE)),
+        )
         when (state) {
             ExpensesWidgetState.Locked -> WidgetMessage(
                 strings.getString(R.string.expenses_widget_locked),

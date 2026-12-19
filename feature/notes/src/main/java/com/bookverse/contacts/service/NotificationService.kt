@@ -51,7 +51,7 @@ internal fun resolveReminderDeliveryAction(
         "alarm" -> ReminderDeliveryAction.SHOW_ALARM
         "advance" -> {
             if (currentTime >= expirationDate) {
-                ReminderDeliveryAction.CANCEL
+                ReminderDeliveryAction.IGNORE
             } else {
                 ReminderDeliveryAction.SHOW_ADVANCE
             }

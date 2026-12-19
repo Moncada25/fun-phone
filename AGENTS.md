@@ -78,8 +78,7 @@ Módulos Gradle:
 
 - `:app`: navegación, la composition root `AppContainer`, las pantallas en llamada, los servicios
   Telecom (`FunPhoneInCallService`, `IncomingCallService`, `OngoingCallService`,
-  `NotificationService`, `CallNotificationManager`), las activities de detalle de contacto y
-  autofill, y el manifest.
+  `CallNotificationManager`), las activities de detalle de contacto y autofill, y el manifest.
 - `:core:designsystem`: tema (`ContactsAppTheme`, `ThemeMode`, `DarkModeStyle`, `AccentBarStyle`,
   tokens semánticos como `CallAcceptColor`, `CallRejectColor`, `BadgeColor`, `BudgetOkColor`) y
   componentes Compose genéricos sin strings.
@@ -89,6 +88,7 @@ Módulos Gradle:
 - `:core:ui`: strings, drawables, avatares y fuentes compartidos, `AppSettingsViewModel`,
   componentes compartidos y la UI de autenticación de acciones protegidas.
 - `:core:common`: diagnósticos, `SecondaryScreen`, `AppEntryPoints` y utilidades genéricas.
+- `:feature:notes` incluye los recordatorios y su `NotificationService`.
 - `:feature:contacts`, `:feature:dialer` (teclado e historial de llamadas), `:feature:settings`,
   `:feature:widgets`, `:feature:games`, `:feature:expenses`, `:feature:notes`, `:feature:qr`,
   `:feature:vault` y `:feature:tools`: pantallas, ViewModels, dominio y datos de cada feature;
@@ -131,9 +131,10 @@ Estructura y estado:
   `:core:ui`; los de una sola feature se quedan en ella.
 - La navegación secundaria usa el enum `SecondaryScreen` y `SecondaryScreenContent`;
   `NavigationViewModel` expone `NavigationUiState`.
-- Los ViewModels extienden `AndroidViewModel`, exponen `StateFlow` con `MutableStateFlow` +
-  `.asStateFlow()` y se crean con factories manuales (`provideFactory()` en el companion o las
-  factories de `AppContainer`).
+- Los ViewModels reciben sus dependencias por constructor y extienden `ViewModel`; solo usan
+  `AndroidViewModel` los que necesitan el `Application`. Exponen `StateFlow` con
+  `MutableStateFlow` + `.asStateFlow()` y se crean con factories manuales (`provideFactory()` en
+  el companion o las factories de `AppContainer`).
 - Una ruta con datos asíncronos expone un `*UiState` inmutable. Los modelos y data classes que
   recibe Compose llevan `@Immutable`.
 - Recoger flujos en Compose con `collectAsStateWithLifecycle()`.

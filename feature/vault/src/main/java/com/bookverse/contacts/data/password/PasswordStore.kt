@@ -24,6 +24,7 @@ interface PasswordStore {
     suspend fun getAllForBackup(): List<PasswordCredential>
     suspend fun getFoldersForBackup(): List<PasswordFolder>
     suspend fun upsert(credential: PasswordCredential)
+    suspend fun importCredential(credential: PasswordCredential) = upsert(credential)
     suspend fun markAsDeleted(id: Long)
     /** Keeps the pre-folders contract while routing deletion through the recycle bin. */
     suspend fun delete(id: Long) = markAsDeleted(id)

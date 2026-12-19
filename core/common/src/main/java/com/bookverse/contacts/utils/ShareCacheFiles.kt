@@ -13,6 +13,9 @@ object ShareCacheFiles {
     private val legacyRootPattern =
         Regex("(contacts_[0-9a-fA-F-]{36}\\.json|[0-9a-fA-F-]{36}_.+)")
 
+    private val restoreStagingPattern = Regex("restore_[0-9a-fA-F-]{36}")
+    private val notesImportPattern = Regex("notes_import.*\\.tmp")
+
     private val executor: ScheduledExecutorService by lazy {
         Executors.newSingleThreadScheduledExecutor { runnable ->
             Thread(runnable, "share-cache-purge").apply { isDaemon = true }
@@ -32,6 +35,15 @@ object ShareCacheFiles {
             .filter { nowMillis - it.lastModified() >= graceMillis }
             .count { runCatching { it.delete() }.getOrDefault(false) }
     }
+
+    fun isAbandonedStaging(file: File): Boolean =
+        (file.isDirectory && restoreStagingPattern.matches(file.name)) ||
+            (file.isFile && notesImportPattern.matches(file.name))
+
+    fun purgeAbandonedStaging(cacheDir: File): Int =
+        cacheDir.listFiles().orEmpty()
+            .filter(::isAbandonedStaging)
+            .count { runCatching { it.deleteRecursively() }.getOrDefault(false) }
 
     fun schedulePurge(context: Context) {
         val cacheDir = context.applicationContext.cacheDir

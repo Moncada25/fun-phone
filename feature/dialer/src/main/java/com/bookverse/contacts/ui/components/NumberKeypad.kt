@@ -24,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -123,6 +124,10 @@ fun NumberKeypad(
         listOf("7", "8", "9"),
         listOf("*", "0", "#")
     )
+
+    DisposableEffect(Unit) {
+        onDispose { com.bookverse.contacts.utils.DTMFTonePlayer.release() }
+    }
 
     Column(
         modifier = modifier.fillMaxWidth(),

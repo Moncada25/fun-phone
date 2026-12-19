@@ -1,5 +1,7 @@
 package com.bookverse.contacts.ui.screens.contacts
 
+import com.bookverse.contacts.ui.components.localizedDateFormat
+import com.bookverse.contacts.ui.components.DATE_SKELETON_MONTH_DAY
 import com.bookverse.contacts.utils.ContactDisplay
 import com.bookverse.contacts.feature.contacts.R
 import com.bookverse.contacts.utils.PhoneActionLauncher
@@ -78,7 +80,6 @@ import com.bookverse.contacts.utils.avatarLabel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.text.SimpleDateFormat
 import java.util.Date
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -394,7 +395,7 @@ fun ProfileScreen(
                                 DetailRow(
                                     icon = birthdayIcon,
                                     headline = ContactDisplay.capitalizeFirstLetter(
-                                        SimpleDateFormat("MMMM dd", locale).format(Date(contactBirthday)),
+                                        localizedDateFormat(locale, DATE_SKELETON_MONTH_DAY).format(Date(contactBirthday)),
                                     ),
                                     supporting = stringResource(R.string.edit_birthday),
                                 )

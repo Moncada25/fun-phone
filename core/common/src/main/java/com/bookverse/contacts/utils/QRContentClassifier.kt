@@ -11,7 +11,12 @@ enum class QRContentType {
 }
 
 object QRContentClassifier {
-    private val schemePattern = Regex("^[A-Za-z][A-Za-z0-9+.-]*:")
+    private val anySchemePattern = Regex("^[A-Za-z][A-Za-z0-9+.-]*:")
+    private val hierarchicalSchemePattern = Regex("^[A-Za-z][A-Za-z0-9+.-]*://\\S+$")
+    private val opaqueSchemePattern = Regex("^([A-Za-z][A-Za-z0-9+.-]*):\\S.*$")
+    private val opaqueSchemes = setOf(
+        "tel", "mailto", "sms", "smsto", "mms", "mmsto", "geo", "market", "sip", "bitcoin", "ethereum", "spotify", "magnet",
+    )
     private val webUrlPattern = Regex(
         pattern = "^(?:https?://)?(?:www\\.)?(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}(?::\\d{1,5})?(?:[/?#][^\\s]*)?$",
         option = RegexOption.IGNORE_CASE,
@@ -33,7 +38,8 @@ object QRContentClassifier {
             return QRContentType.WEB_URL
         }
 
-        return if (schemePattern.containsMatchIn(value)) {
+        val opaqueScheme = opaqueSchemePattern.find(value)?.groupValues?.get(1)?.lowercase()
+        return if (hierarchicalSchemePattern.matches(value) || opaqueScheme in opaqueSchemes) {
             QRContentType.APP_DEEP_LINK
         } else {
             QRContentType.TEXT
@@ -49,7 +55,7 @@ object QRContentClassifier {
 
         return when (classify(value, detectedAsUrl)) {
             QRContentType.WEB_URL -> {
-                if (schemePattern.containsMatchIn(value)) value else "https://$value"
+                if (anySchemePattern.containsMatchIn(value)) value else "https://$value"
             }
 
             QRContentType.APP_DEEP_LINK,

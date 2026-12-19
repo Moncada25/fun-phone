@@ -11,6 +11,7 @@
     <string name="expenses_widget_income">Einnahmen</string>
     <string name="expenses_widget_budget">%1$s von %2$s Budget</string>
     <string name="expenses_widget_no_budget">Kein Budget festgelegt</string>
+    <string name="expenses_widget_new_expense">Neue Ausgabe</string>
     <string name="expenses_widget_locked">Ausgaben sind gesperrt. Zum Öffnen tippen.</string>
     <string name="notes_widget_locked_title">Geschützte Notiz 🔐</string>
     <string name="recent_calls_widget_no_missed">Keine verpassten Anrufe</string>

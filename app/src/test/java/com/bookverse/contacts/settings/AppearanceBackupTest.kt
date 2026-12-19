@@ -50,6 +50,52 @@ class AppearanceBackupTest {
         assertEquals(NavigationLabelMode.ALWAYS.name, imported?.navigationLabelMode)
     }
 
+    @Test
+    fun aBackupWithoutOptionalFieldsImportsTheirDefaults() {
+        val json = JsonParser.parseString(backup().toJson()).asJsonObject
+        listOf("fontScale", "listDensity", "callAnswerStyle", "defaultContactAccountType").forEach(json::remove)
+
+        val imported = AppSettingsBackup.fromJson(json.toString())
+
+        assertEquals(1f, imported?.fontScale)
+        assertEquals("NORMAL", imported?.listDensity)
+        assertEquals(backup().callAnswerStyle, imported?.callAnswerStyle)
+        assertEquals(null, imported?.defaultContactAccountType)
+    }
+
+    @Test
+    fun outOfRangeValuesAreBroughtBackIntoRange() {
+        val json = JsonParser.parseString(backup().toJson()).asJsonObject
+        json.addProperty("fontScale", 0)
+        json.addProperty("favoritesColumns", 9)
+        json.addProperty("vibrationDuration", -5)
+
+        val imported = AppSettingsBackup.fromJson(json.toString())
+
+        assertEquals(1f, imported?.fontScale)
+        assertEquals(3, imported?.favoritesColumns)
+        assertEquals(0, imported?.vibrationDuration)
+        assertEquals(1.5f, AppSettingsBackup.clampFontScale(4f))
+        assertEquals(0.8f, AppSettingsBackup.clampFontScale(0.2f))
+    }
+
+    @Test
+    fun aBackupMissingARequiredFieldIsRejected() {
+        for (key in listOf("toolsOrder", "favoritesCustomOrder", "expenseCurrency")) {
+            val json = JsonParser.parseString(backup().toJson()).asJsonObject
+            json.remove(key)
+
+            assertEquals(key, null, AppSettingsBackup.fromJson(json.toString()))
+        }
+    }
+
+    @Test
+    fun theDefaultContactAccountKeepsItsType() {
+        val original = backup().copy(defaultContactAccount = "ada@example.com", defaultContactAccountType = "com.google")
+
+        assertEquals("com.google", AppSettingsBackup.fromJson(original.toJson())?.defaultContactAccountType)
+    }
+
     private fun backup() = AppSettingsBackup(
         accentColorName = "sage", fontType = "manrope", animationSpeed = "NORMAL",
         vibrationDuration = 50, vibrationPattern = "simple", themeMode = "LIGHT",

@@ -84,8 +84,8 @@ object AppLockSession {
         _locked.value = false
     }
 
-    fun onOwnActivityLaunchedForResult() {
-        ownResult.onLaunched()
+    fun onOwnActivityLaunchedForResult(requestCode: Int, nowMillis: Long) {
+        if (requestCode >= 0) ownResult.onLaunched(nowMillis)
     }
 
     fun onStopped(nowMillis: Long) {
@@ -93,7 +93,9 @@ object AppLockSession {
     }
 
     fun onStarted(nowMillis: Long) {
-        if (backgroundTimer.shouldLockOnStart(nowMillis, timeout)) lock()
+        val resultOverdue = ownResult.shouldLockOnStart(nowMillis)
+        val backgroundElapsed = backgroundTimer.shouldLockOnStart(nowMillis, timeout)
+        if (resultOverdue || backgroundElapsed) lock()
     }
 
     fun onOwnActivityResult(nowMillis: Long) {
@@ -101,17 +103,21 @@ object AppLockSession {
     }
 }
 
-class AppLockResultTracker(private val graceMillis: Long = DEFAULT_GRACE_MILLIS) {
-    private var launchPending = false
+class AppLockResultTracker(
+    private val graceMillis: Long = DEFAULT_GRACE_MILLIS,
+    private val launchWindowMillis: Long = DEFAULT_LAUNCH_WINDOW_MILLIS,
+) {
+    private var launchedAt: Long? = null
     private var awaitingSince: Long? = null
 
-    fun onLaunched() {
-        launchPending = true
+    fun onLaunched(nowMillis: Long) {
+        launchedAt = nowMillis
     }
 
     fun shouldLockOnStop(nowMillis: Long): Boolean {
-        if (launchPending) {
-            launchPending = false
+        val launched = launchedAt
+        launchedAt = null
+        if (launched != null && nowMillis - launched <= launchWindowMillis) {
             awaitingSince = nowMillis
             return false
         }
@@ -119,15 +125,23 @@ class AppLockResultTracker(private val graceMillis: Long = DEFAULT_GRACE_MILLIS)
         return true
     }
 
+    fun shouldLockOnStart(nowMillis: Long): Boolean {
+        val since = awaitingSince ?: return false
+        if (nowMillis - since <= graceMillis) return false
+        awaitingSince = null
+        return true
+    }
+
     fun shouldLockOnResult(nowMillis: Long): Boolean {
         val since = awaitingSince
-        launchPending = false
+        launchedAt = null
         awaitingSince = null
         return since != null && nowMillis - since > graceMillis
     }
 
     companion object {
         const val DEFAULT_GRACE_MILLIS = 3 * 60 * 1000L
+        const val DEFAULT_LAUNCH_WINDOW_MILLIS = 10 * 1000L
     }
 }
 
@@ -138,6 +152,9 @@ object AppLockPolicy {
         !canAuthenticate && !deviceSecure
 
     fun recentsScreenshotEnabled(lockEnabled: Boolean?): Boolean = lockEnabled == false
+
+    fun secureWindowRequired(lockEnabled: Boolean?, platformHidesRecents: Boolean): Boolean =
+        !platformHidesRecents && !recentsScreenshotEnabled(lockEnabled)
 
     fun surface(
         enabled: Boolean?,

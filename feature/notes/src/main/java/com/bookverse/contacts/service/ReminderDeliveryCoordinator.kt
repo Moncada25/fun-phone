@@ -1,6 +1,5 @@
 package com.bookverse.contacts.service
 
-import android.annotation.SuppressLint
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
@@ -197,7 +196,7 @@ class ReminderDeliveryCoordinator(
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setContentIntent(createContentIntent())
+            .setContentIntent(createContentIntent(noteId))
             .setAutoCancel(true)
             .setVibrate(longArrayOf(0, 250, 250, 250))
             .redactWhenLocked(isLocked, NotificationService.PERIODIC_CHANNEL_ID)
@@ -211,14 +210,12 @@ class ReminderDeliveryCoordinator(
         )
     }
 
-    @SuppressLint("FullScreenIntentPolicy")
     private fun showAlarmNotification(
         noteId: Long,
         title: String,
         message: String,
         isLocked: Boolean,
     ) {
-        val contentIntent = createContentIntent()
         val notification = NotificationCompat.Builder(
             context,
             NotificationService.ALARM_CHANNEL_ID,
@@ -228,12 +225,11 @@ class ReminderDeliveryCoordinator(
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setContentIntent(contentIntent)
+            .setContentIntent(createContentIntent(noteId))
             .setAutoCancel(true)
             .setVibrate(longArrayOf(0, 500, 250, 500, 250, 500))
             .setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM))
             .setCategory(NotificationCompat.CATEGORY_ALARM)
-            .setFullScreenIntent(contentIntent, true)
             .redactWhenLocked(isLocked, NotificationService.ALARM_CHANNEL_ID)
             .build()
 
@@ -260,7 +256,7 @@ class ReminderDeliveryCoordinator(
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setContentIntent(createContentIntent())
+            .setContentIntent(createContentIntent(noteId))
             .setAutoCancel(true)
             .setVibrate(longArrayOf(0, 150, 150, 150))
             .redactWhenLocked(isLocked, NotificationService.ADVANCE_CHANNEL_ID)
@@ -291,10 +287,12 @@ class ReminderDeliveryCoordinator(
         )
     }
 
-    private fun createContentIntent(): PendingIntent {
+    private fun createContentIntent(noteId: Long): PendingIntent {
         val intent = AppEntryPoints.mainActivityIntent(context).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            putExtra("open_notes_list", true)
+            action = reminderContentAction(noteId)
+            flags = REMINDER_CONTENT_INTENT_FLAGS
+            putExtra("open_note", true)
+            putExtra("note_id", noteId)
         }
         return PendingIntent.getActivity(
             context,
@@ -312,3 +310,8 @@ class ReminderDeliveryCoordinator(
         internal const val KEY_NOTIFICATION_TYPE = "notificationType"
     }
 }
+
+internal const val REMINDER_CONTENT_INTENT_FLAGS =
+    Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+
+internal fun reminderContentAction(noteId: Long): String = "com.bookverse.contacts.action.OPEN_REMINDER_$noteId"

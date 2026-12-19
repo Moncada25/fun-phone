@@ -53,9 +53,9 @@ class ReminderDeliveryActionTest {
     }
 
     @Test
-    fun shouldCancelAdvanceReminder_whenEventHasExpired() {
+    fun shouldIgnoreLateAdvanceReminder_soTheMainAlarmStillFires() {
         assertEquals(
-            ReminderDeliveryAction.CANCEL,
+            ReminderDeliveryAction.IGNORE,
             resolveReminderDeliveryAction(
                 notificationType = "advance",
                 currentTime = 1_000L,

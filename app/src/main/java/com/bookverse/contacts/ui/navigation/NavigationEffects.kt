@@ -126,34 +126,28 @@ fun NavigationEffects(
         val destination = homeShortcutDestination ?: return@LaunchedEffect
 
         if (destination.requiresPasswordAuth && passwordAuthState != null) {
+            onHomeShortcutConsumed()
             passwordAuthState.handleProtectedAction(
                 passwordManagerEnabled = passwordManagerEnabled,
                 authMethod = authMethod,
-                onSuccess = {
-                    navigationViewModel.openSecondary(destination.secondaryScreen)
-                    onHomeShortcutConsumed()
-                }
+                onSuccess = { navigationViewModel.openSecondary(destination.secondaryScreen) }
             )
         } else if (destination.requiresSensitiveSectionAuth && passwordAuthState != null) {
+            onHomeShortcutConsumed()
             if (!sensitiveSectionsLockEnabled) {
                 navigationViewModel.openSecondary(destination.secondaryScreen)
-                onHomeShortcutConsumed()
                 return@LaunchedEffect
             }
             if (authMethod == null) {
                 passwordAuthState.startSetupFlow(onConfigured = {
                     navigationViewModel.openSecondary(destination.secondaryScreen)
-                    onHomeShortcutConsumed()
                 })
                 return@LaunchedEffect
             }
             passwordAuthState.handleProtectedAction(
                 passwordManagerEnabled = sensitiveSectionsLockEnabled,
                 authMethod = authMethod,
-                onSuccess = {
-                    navigationViewModel.openSecondary(destination.secondaryScreen)
-                    onHomeShortcutConsumed()
-                }
+                onSuccess = { navigationViewModel.openSecondary(destination.secondaryScreen) }
             )
         } else {
             navigationViewModel.openSecondary(destination.secondaryScreen)

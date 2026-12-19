@@ -16,6 +16,9 @@ class RepositoryHolidaySource(
 ) : HolidaySource {
     override fun hasInternetConnection(): Boolean = connectivityChecker.hasInternetConnection()
 
+    override fun cachedHolidays(year: Int, countryCode: String): List<PublicHoliday>? =
+        repository.cachedHolidays(year, countryCode)
+
     override suspend fun getHolidays(
         year: Int,
         countryCode: String,

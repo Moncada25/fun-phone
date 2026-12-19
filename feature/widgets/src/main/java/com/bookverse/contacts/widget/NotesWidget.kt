@@ -60,7 +60,7 @@ class NotesWidget : GlanceAppWidget() {
 internal fun notesListIntent(context: Context): Intent =
     AppEntryPoints.mainActivityIntent(context)
         .putExtra("open_notes_list", true)
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        .addFlags(WIDGET_ACTIVITY_FLAGS)
 
 private fun noteIntent(context: Context, note: Note): Intent =
     AppEntryPoints.mainActivityIntent(context)
@@ -68,7 +68,7 @@ private fun noteIntent(context: Context, note: Note): Intent =
         .putExtra("open_note", true)
         .putExtra("note_id", note.id)
         .putExtra("is_note_locked", note.isLocked)
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        .addFlags(WIDGET_ACTIVITY_FLAGS)
 
 @Composable
 private fun NotesContent(context: Context, strings: Context, notes: List<Note>) {
@@ -135,3 +135,6 @@ private fun String.stripHtml(): String =
         .replace("&nbsp;", " ")
         .trim()
         .replace(Regex("\\s+"), " ")
+
+private const val WIDGET_ACTIVITY_FLAGS =
+    Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP

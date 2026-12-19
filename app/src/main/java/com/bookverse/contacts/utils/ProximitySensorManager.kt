@@ -1,5 +1,6 @@
 package com.bookverse.contacts.utils
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -24,6 +25,7 @@ class ProximitySensorManager(
     private var isNear = false
     private var isEnabled = false
 
+    @SuppressLint("WakelockTimeout")
     fun enable() {
         if (proximitySensor == null) {
             DiagnosticLog.warning(DiagnosticEvent.PROXIMITY_SENSOR_UNAVAILABLE)
@@ -46,6 +48,11 @@ class ProximitySensorManager(
                 proximitySensor,
                 SensorManager.SENSOR_DELAY_UI
             )
+            wakeLock?.let { lock ->
+                lock.setReferenceCounted(false)
+                lock.acquire()
+                DiagnosticLog.debug(DiagnosticEvent.PROXIMITY_WAKE_LOCK_ACQUIRED)
+            }
             isEnabled = true
             DiagnosticLog.debug(DiagnosticEvent.PROXIMITY_SENSOR_ENABLED)
         } catch (_: Exception) {
@@ -118,21 +125,6 @@ class ProximitySensorManager(
 
         if (wasNear != isNear) {
             DiagnosticLog.debug(DiagnosticEvent.PROXIMITY_EVENT_RECEIVED)
-
-            wakeLock?.let { lock ->
-                try {
-                    if (isNear && !lock.isHeld) {
-                        lock.acquire(10 * 60 * 1000L)
-                        DiagnosticLog.debug(DiagnosticEvent.PROXIMITY_WAKE_LOCK_ACQUIRED)
-                    } else if (!isNear && lock.isHeld) {
-                        lock.release()
-                        DiagnosticLog.debug(DiagnosticEvent.PROXIMITY_WAKE_LOCK_RELEASED)
-                    }
-                } catch (_: Exception) {
-                    DiagnosticLog.error(DiagnosticEvent.PROXIMITY_WAKE_LOCK_FAILED)
-                }
-            }
-
             onProximityChanged(isNear)
         }
     }

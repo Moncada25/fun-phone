@@ -75,21 +75,29 @@ class CallConferencePolicyTest {
     }
 
     @Test
-    fun foregroundCallKeepsInsertionOrderForOrdinaryCalls() {
+    fun foregroundCallIsTheOneTheUserIsTalkingOn() {
         val held = call("held", CallState.ON_HOLD)
         val active = call("active", CallState.ACTIVE)
+        val dialing = call("dialing", CallState.DIALING)
+        val ringing = call("ringing", CallState.RINGING)
 
-        assertEquals(held, CallConferencePolicy.foregroundCall(listOf(held, active)))
+        assertEquals(active, CallConferencePolicy.foregroundCall(listOf(held, active)))
+        assertEquals(dialing, CallConferencePolicy.foregroundCall(listOf(held, dialing)))
+        assertEquals(active, CallConferencePolicy.foregroundCall(listOf(ringing, active)))
+        assertEquals(ringing, CallConferencePolicy.foregroundCall(listOf(held, ringing)))
+        assertEquals(held, CallConferencePolicy.foregroundCall(listOf(held)))
         assertNull(CallConferencePolicy.foregroundCall(listOf(call("ended", CallState.DISCONNECTED))))
     }
 
     @Test
-    fun controlsTargetTheConferenceInsteadOfASingleParticipant() {
+    fun controlsTargetTheCallOnScreenAndFallBackToTheOneTheScreenWasOpenedFor() {
         val conference = call("conference", CallState.ACTIVE, isConference = true)
         val ordinary = call("ordinary", CallState.ACTIVE)
 
         assertEquals("conference", CallConferencePolicy.controlTargetId("first", conference))
-        assertEquals("first", CallConferencePolicy.controlTargetId("first", ordinary))
+        assertEquals("ordinary", CallConferencePolicy.controlTargetId("first", ordinary))
+        assertEquals("first", CallConferencePolicy.controlTargetId("first", call("ended", CallState.DISCONNECTED)))
+        assertEquals("first", CallConferencePolicy.controlTargetId("first", null))
         assertNull(CallConferencePolicy.controlTargetId(null, null))
     }
 }

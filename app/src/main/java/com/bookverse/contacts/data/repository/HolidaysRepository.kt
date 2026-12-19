@@ -32,6 +32,9 @@ class HolidaysRepository private constructor(
 
     private val cache = ConcurrentHashMap<String, CacheEntry>()
 
+    fun cachedHolidays(year: Int, countryCode: String): List<PublicHoliday>? =
+        cache["${countryCode.uppercase(Locale.ROOT)}_$year"]?.data
+
     suspend fun getHolidays(year: Int, countryCode: String): Result<List<PublicHoliday>> {
         val normalizedCountry = countryCode.uppercase(Locale.ROOT)
         if (!COUNTRY_CODE.matches(normalizedCountry)) {
@@ -43,7 +46,6 @@ class HolidaysRepository private constructor(
             if (nowMillis() - entry.timestamp < cacheTtl(year)) {
                 return Result.success(entry.data)
             }
-            cache.remove(cacheKey)
         }
 
         return try {

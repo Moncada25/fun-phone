@@ -26,7 +26,7 @@ class CallActionReceiver : BroadcastReceiver() {
         when (action) {
             ACTION_ANSWER -> {
                 DiagnosticLog.debug(DiagnosticEvent.CALL_ANSWER_REQUESTED)
-                callId?.let { CallController.markAnsweredFromNotification(it) }
+                DiagnosticLog.debug(DiagnosticEvent.CALL_ANSWERED_FROM_NOTIFICATION)
                 CallController.answer(callId)
             }
             ACTION_REJECT -> {

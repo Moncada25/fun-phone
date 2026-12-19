@@ -1,6 +1,7 @@
 package com.bookverse.contacts.ui.screens.notes.workspace
 
 import android.Manifest
+import android.app.Activity
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -36,6 +37,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.data.notes.ReminderData
@@ -54,6 +56,7 @@ import com.bookverse.contacts.ui.components.TextField
 import com.bookverse.contacts.ui.components.TimePickerDialog
 import com.bookverse.contacts.ui.screens.notes.ReminderPermissionAction
 import com.bookverse.contacts.ui.screens.notes.reminderRepeatLabel
+import com.bookverse.contacts.ui.screens.notes.resolveNotificationDenialAction
 import com.bookverse.contacts.ui.screens.notes.resolveReminderPermissionAction
 import java.time.Instant
 import java.time.ZoneId
@@ -146,6 +149,17 @@ fun WorkspaceReminderSheet(
         if (granted) {
             gateDialog = null
             apply(permissionAction(notificationGranted = true))
+        } else {
+            val canAskAgain = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                (context as? Activity)?.let { activity ->
+                    ActivityCompat.shouldShowRequestPermissionRationale(
+                        activity,
+                        Manifest.permission.POST_NOTIFICATIONS,
+                    )
+                } == true
+            if (resolveNotificationDenialAction(canAskAgain) == ReminderPermissionAction.OPEN_NOTIFICATION_SETTINGS) {
+                gateDialog = ReminderGateDialog.NOTIFICATION_SETTINGS
+            }
         }
     }
     LaunchedEffect(settingsResult) {

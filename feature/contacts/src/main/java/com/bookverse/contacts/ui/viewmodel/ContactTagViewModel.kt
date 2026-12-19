@@ -95,6 +95,12 @@ class ContactTagViewModel(
         }
     }
 
+    fun reloadContactTags() {
+        viewModelScope.launch {
+            _contactTags.value = store.getAllTagsByContact()
+        }
+    }
+
     fun toggleFilterTag(tagId: Long) {
         _selectedFilterTags.update { current ->
             if (tagId in current) {

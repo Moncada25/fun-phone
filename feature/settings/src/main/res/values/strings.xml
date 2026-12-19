@@ -423,6 +423,7 @@
     <string name="full_backup_restore_done_title">Backup restored</string>
     <string name="full_backup_summary">Passwords: %1$d · Notes and lists: %2$d · Reminders and recordings: %3$d · Transactions: %4$d · QR codes: %5$d</string>
     <string name="full_backup_without_vault">The password vault was not included because it is turned off.</string>
+    <string name="full_backup_vault_skipped">This backup contains passwords. Turn on the password vault and restore again to import them.</string>
     <string name="full_backup_wrong_passphrase">Wrong passphrase or damaged backup file</string>
     <string name="full_backup_not_a_backup">This file is not a Fun Phone full backup</string>
     <string name="full_backup_export_failed">The backup could not be created</string>

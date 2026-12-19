@@ -111,6 +111,11 @@ class PasswordAuthState internal constructor(
     }
 
     fun startSetupFlow(onConfigured: (() -> Unit)? = null) {
+        val configuredMethod = appSettingsViewModel.passwordAuthMethod.value
+        if (configuredMethod != null) {
+            handleProtectedAction(true, configuredMethod, onConfigured ?: {})
+            return
+        }
         cancelAuthentication()
         pendingAction = onConfigured
         pendingRemovalAction = null

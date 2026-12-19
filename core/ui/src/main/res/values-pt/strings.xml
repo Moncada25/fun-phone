@@ -351,6 +351,7 @@
     <string name="autofill_save_done">Login salvo no cofre</string>
     <string name="autofill_save_failed">Não foi possível salvar o login</string>
     <string name="autofill_save_unavailable">Configure o cofre do Fun Phone antes de salvar logins</string>
+    <string name="share_add_expense">Adicionar despesa</string>
     <string name="shortcut_new_note">Nova nota</string>
     <string name="app_lock_prompt_title">Desbloquear o Fun Phone</string>
     <string name="app_lock_prompt_subtitle">Use sua digital, seu rosto ou o bloqueio de tela</string>

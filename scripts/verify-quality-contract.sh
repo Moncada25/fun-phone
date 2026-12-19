@@ -33,13 +33,13 @@ check_line_ceiling() {
   fi
 }
 
-check_line_ceiling "feature/settings/src/main/java/com/bookverse/contacts/ui/screens/settings/SettingsScreen.kt" 2080
-check_line_ceiling "feature/contacts/src/main/java/com/bookverse/contacts/ui/viewmodel/ContactsViewModel.kt" 1714
-check_line_ceiling "feature/contacts/src/main/java/com/bookverse/contacts/ui/screens/contacts/ContactDetailsScreen.kt" 1604
-check_line_ceiling "feature/notes/src/main/java/com/bookverse/contacts/ui/screens/notes/NoteListScreen.kt" 1372
-check_line_ceiling "feature/dialer/src/main/java/com/bookverse/contacts/ui/screens/dialer/DialerScreen.kt" 1127
-check_line_ceiling "feature/dialer/src/main/java/com/bookverse/contacts/ui/screens/history/HistoryScreen.kt" 1109
-check_line_ceiling "feature/tools/src/main/java/com/bookverse/contacts/ui/screens/tools/HolidaysScreen.kt" 1352
+check_line_ceiling "feature/settings/src/main/java/com/bookverse/contacts/ui/screens/settings/SettingsScreen.kt" 1210
+check_line_ceiling "feature/contacts/src/main/java/com/bookverse/contacts/ui/viewmodel/ContactsViewModel.kt" 1702
+check_line_ceiling "feature/contacts/src/main/java/com/bookverse/contacts/ui/screens/contacts/ContactDetailsScreen.kt" 1011
+check_line_ceiling "feature/notes/src/main/java/com/bookverse/contacts/ui/screens/notes/NoteListScreen.kt" 1301
+check_line_ceiling "feature/dialer/src/main/java/com/bookverse/contacts/ui/screens/dialer/DialerScreen.kt" 594
+check_line_ceiling "feature/dialer/src/main/java/com/bookverse/contacts/ui/screens/history/HistoryScreen.kt" 942
+check_line_ceiling "feature/tools/src/main/java/com/bookverse/contacts/ui/screens/tools/HolidaysScreen.kt" 1049
 
 speed_dial_sheet="$repo_root/feature/settings/src/main/java/com/bookverse/contacts/ui/screens/settings/SpeedDialSettingsDialog.kt"
 for forbidden_view_model in AppSettingsViewModel ContactsViewModel; do
