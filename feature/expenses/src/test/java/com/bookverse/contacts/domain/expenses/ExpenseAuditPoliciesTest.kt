@@ -117,4 +117,36 @@ class ExpenseAuditPoliciesTest {
         assertEquals(listOf("Comida", "Sueldo; extra"), rows.map { it.category })
         assertEquals(',', ExpenseCsv.detectDelimiter("2026-12-05,EXPENSE,\"1;2\",EUR,Food,,false"))
     }
+
+    @Test
+    fun spreadsheetAmountsKeepTheirMagnitudeWhateverTheSeparators() {
+        val cases = mapOf(
+            "1500" to "1500",
+            "12.5" to "12.5",
+            "12,5" to "12.5",
+            "12,50" to "12.50",
+            "1,500" to "1500",
+            "1,234,567" to "1234567",
+            "1.234.567" to "1234567",
+            "1,234.56" to "1234.56",
+            "1.234,56" to "1234.56",
+            "1.234.567,8" to "1234567.8",
+        )
+
+        cases.forEach { (raw, expected) -> assertEquals(raw, expected, ExpenseCsv.normalizeDecimal(raw)) }
+    }
+
+    @Test
+    fun ambiguousOrMalformedSpreadsheetAmountsAreRejected() {
+        listOf("1,5000", "12,34,5", "1.2.3", "12,345.6,7", "1,23.4").forEach { raw ->
+            assertEquals(raw, null, ExpenseCsv.normalizeDecimal(raw))
+        }
+    }
+
+    @Test
+    fun groupedUsAmountIsImportedAtFullValue() {
+        val rows = ExpenseCsv.read("2026-12-01,EXPENSE,\"1,500\",USD,Rent,,false\r\n")
+
+        assertEquals(1500.0, rows.single().amount, 0.0)
+    }
 }

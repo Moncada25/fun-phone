@@ -159,7 +159,7 @@ object ExpenseCsv {
         val date = runCatching { LocalDate.parse(fields[0].trim()) }.getOrNull() ?: return null
         val type = ExpenseType.entries.firstOrNull { it.name.equals(fields[1].trim(), ignoreCase = true) }
             ?: return null
-        val amount = normalizeDecimal(fields[2].trim()).toBigDecimalOrNull()?.toDouble() ?: return null
+        val amount = normalizeDecimal(fields[2].trim())?.toBigDecimalOrNull()?.toDouble() ?: return null
         if (amount <= 0.0 || amount.isInfinite()) return null
         val category = restoreFormula(fields[4]).trim()
         if (category.isEmpty()) return null
@@ -184,8 +184,27 @@ object ExpenseCsv {
         return if (semicolons > commas) SEMICOLON else DELIMITER
     }
 
-    private fun normalizeDecimal(amount: String): String =
-        if ('.' !in amount && amount.count { it == ',' } == 1) amount.replace(',', '.') else amount
+    internal fun normalizeDecimal(amount: String): String? {
+        val lastComma = amount.lastIndexOf(',')
+        val lastDot = amount.lastIndexOf('.')
+        val (grouping, decimal) = when {
+            lastComma < 0 && lastDot < 0 -> return amount
+            lastComma >= 0 && lastDot >= 0 -> if (lastComma > lastDot) '.' to ',' else ',' to '.'
+            lastComma >= 0 -> if (isDecimalComma(amount, lastComma)) null to ',' else ',' to null
+            else -> if (amount.count { it == '.' } == 1) null to '.' else '.' to null
+        }
+        val decimalIndex = decimal?.let(amount::lastIndexOf) ?: amount.length
+        val integerPart = amount.substring(0, decimalIndex)
+        if (grouping != null && grouping in integerPart && !isGroupedInteger(integerPart, grouping)) return null
+        val digits = if (grouping != null) integerPart.replace(grouping.toString(), "") else integerPart
+        return if (decimal != null) "$digits.${amount.substring(decimalIndex + 1)}" else digits
+    }
+
+    private fun isDecimalComma(amount: String, commaIndex: Int): Boolean =
+        amount.count { it == ',' } == 1 && amount.length - commaIndex - 1 in 1..2
+
+    private fun isGroupedInteger(integerPart: String, separator: Char): Boolean =
+        Regex("""\d{1,3}(\Q$separator\E\d{3})+""").matches(integerPart)
 
     fun read(text: String): List<ExpenseCsvRow> {
         val records = parseRecords(text, detectDelimiter(text))
