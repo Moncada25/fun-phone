@@ -91,6 +91,8 @@ private const val PICKUP_PULSE_SPEED = 6f
 
 private data class FunBirdBanner(val id: Int, val message: String)
 
+private fun FunBirdState.hasUnrecordedScore(): Boolean = score > 0 && phase != FunBirdPhase.GAME_OVER
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FunBirdScreen(
@@ -152,7 +154,15 @@ fun FunBirdScreen(
     val engine = remember(layoutSize, density) {
         funBirdConfig(layoutSize, density)?.let { FunBirdEngine(it) }
     }
-    var state by remember(engine) { mutableStateOf(engine?.ready()) }
+    val stateHolder = remember(engine) { mutableStateOf(engine?.ready()) }
+    var state by stateHolder
+    var previousStateHolder by remember { mutableStateOf(stateHolder) }
+    LaunchedEffect(stateHolder) {
+        previousStateHolder.value?.takeIf { it.hasUnrecordedScore() }?.let {
+            gameSession.complete(GameCompletion(score = it.score))
+        }
+        previousStateHolder = stateHolder
+    }
     var banner by remember { mutableStateOf<FunBirdBanner?>(null) }
     var bannerCount by remember { mutableIntStateOf(0) }
     var beatBest by remember { mutableStateOf(false) }
@@ -225,7 +235,7 @@ fun FunBirdScreen(
     fun resetGame() {
         val current = state
         val activeEngine = engine ?: return
-        if (current != null && current.score > 0 && current.phase != FunBirdPhase.GAME_OVER) {
+        if (current != null && current.hasUnrecordedScore()) {
             gameSession.complete(GameCompletion(score = current.score))
         }
         banner = null
