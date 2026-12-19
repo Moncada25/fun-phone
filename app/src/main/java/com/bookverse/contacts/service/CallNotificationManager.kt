@@ -197,23 +197,22 @@ object CallNotificationManager {
         )
         nm.createNotificationChannel(ch)
         val tag = number?.let(::missedTag) ?: MISSED_SUMMARY_TAG
-        val requestSeed = tag.hashCode()
-        val contentIntent = missedCallActivityIntent(context, number = null, action = null)
+        val contentIntent = missedCallActivityIntent(context, tag, number = null, action = null)
         val pending = PendingIntent.getActivity(
             context,
-            requestSeed,
+            0,
             contentIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val deleteIntent = PendingIntent.getBroadcast(
             context,
-            requestSeed,
+            0,
             Intent(context, MissedCallsNotificationReceiver::class.java)
                 .setAction(MissedCallsNotificationReceiver.ACTION_MISSED_NOTIFICATION_DISMISSED),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val title = localizedContext.getString(R.string.recent_type_call_missed)
-        val text = contactName
+        val text = contactName?.takeIf { it.isNotBlank() }
             ?: localizedContext.resources.getQuantityString(R.plurals.missed_calls_count, count, count)
         val builder = NotificationCompat.Builder(context, MISSED_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_missed_call)
@@ -233,8 +232,8 @@ object CallNotificationManager {
                 localizedContext.getString(R.string.missed_call_action_call_back),
                 PendingIntent.getActivity(
                     context,
-                    requestSeed + 1,
-                    missedCallActivityIntent(context, number, MISSED_ACTION_CALL),
+                    0,
+                    missedCallActivityIntent(context, tag, number, MISSED_ACTION_CALL),
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
                 ),
             )
@@ -243,8 +242,8 @@ object CallNotificationManager {
                 localizedContext.getString(R.string.missed_call_action_message),
                 PendingIntent.getActivity(
                     context,
-                    requestSeed + 2,
-                    missedCallActivityIntent(context, number, MISSED_ACTION_MESSAGE),
+                    0,
+                    missedCallActivityIntent(context, tag, number, MISSED_ACTION_MESSAGE),
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
                 ),
             )
@@ -257,9 +256,15 @@ object CallNotificationManager {
         nm.notify(tag, MISSED_NOTIFICATION_ID, builder.build())
     }
 
-    private fun missedCallActivityIntent(context: Context, number: String?, action: String?): Intent =
+    private fun missedCallActivityIntent(
+        context: Context,
+        tag: String,
+        number: String?,
+        action: String?,
+    ): Intent =
         Intent().apply {
             component = ComponentName(context, INTERNAL_NOTIFICATION_ENTRY_CLASS_NAME)
+            identifier = missedCallIntentIdentity(tag, action)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra("open_recents", action == null)
             putExtra(EXTRA_CLEAR_MISSED_CALLS, true)
@@ -300,3 +305,5 @@ internal fun resolveMissedCallsUpdate(
     count == 1 && !callLogNumber.isNullOrBlank() -> MissedCallsUpdate.ShowNumber(callLogNumber)
     else -> MissedCallsUpdate.ShowCount(count)
 }
+
+internal fun missedCallIntentIdentity(tag: String, action: String?): String = "$tag/${action ?: "open"}"

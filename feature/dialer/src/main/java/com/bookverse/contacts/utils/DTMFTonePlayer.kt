@@ -17,6 +17,14 @@ object DTMFTonePlayer {
         }
     }
 
+    fun release() {
+        try {
+            toneGenerator?.release()
+        } catch (_: Exception) {
+        }
+        toneGenerator = null
+    }
+
     fun playTone(digit: String) {
         try {
             init()

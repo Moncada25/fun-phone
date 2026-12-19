@@ -5,6 +5,7 @@ import com.bookverse.contacts.navigation.AppEntryPoints
 import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.content.pm.PackageManager
 import android.provider.CallLog
 import android.icu.text.DisplayContext
@@ -16,7 +17,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import androidx.core.net.toUri
 import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
@@ -166,11 +166,11 @@ private fun recentsIntent(context: Context): Intent =
 private fun dialIntent(context: Context, number: String): Intent =
     AppEntryPoints.mainActivityIntent(context)
         .setAction(Intent.ACTION_DIAL)
-        .setData("tel:${number}".toUri())
+        .setData(Uri.fromParts("tel", number, null))
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
 
 private fun callIntent(number: String): Intent =
-    Intent(Intent.ACTION_CALL, "tel:${number}".toUri())
+    Intent(Intent.ACTION_CALL, Uri.fromParts("tel", number, null))
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
 @Composable

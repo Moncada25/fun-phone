@@ -26,6 +26,21 @@ class ShareCacheFilesTest {
     }
 
     @Test
+    fun purgesAbandonedRestoreStagingAndLeavesOtherCacheEntries() {
+        val staging = File(folder.root, "restore_123e4567-e89b-12d3-a456-426614174000").apply { mkdirs() }
+        file(staging, "notes.zip", now)
+        val notesImport = file(folder.root, "notes_import4821.tmp", now)
+        val unrelatedDirectory = File(folder.root, "restore_notes").apply { mkdirs() }
+        val unrelatedFile = file(folder.root, "image_cache.tmp", now)
+
+        assertEquals(2, ShareCacheFiles.purgeAbandonedStaging(folder.root))
+        assertFalse(staging.exists())
+        assertFalse(notesImport.exists())
+        assertTrue(unrelatedDirectory.exists())
+        assertTrue(unrelatedFile.exists())
+    }
+
+    @Test
     fun purgesEverySharedFileOlderThanTheGrace() {
         val shared = ShareCacheFiles.directory(folder.root)
         val stale = file(shared, "contacts_a.json", now - ShareCacheFiles.GRACE_MILLIS)

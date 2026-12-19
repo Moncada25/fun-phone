@@ -4,8 +4,15 @@ import android.content.Context
 import android.database.sqlite.SQLiteConstraintException
 import android.net.Uri
 import androidx.annotation.StringRes
+import com.bookverse.contacts.domain.expenses.DefaultCategoryPreset
+import com.bookverse.contacts.domain.expenses.DefaultCategorySeedAction
+import com.bookverse.contacts.domain.expenses.DefaultCategorySeedPolicy
 import com.bookverse.contacts.domain.expenses.ExpenseCategoryNamePolicy
+import com.bookverse.contacts.domain.expenses.ExpenseImportPlanner
+import com.bookverse.contacts.domain.expenses.SeededCategory
 import com.bookverse.contacts.feature.expenses.R
+import com.bookverse.contacts.settings.LocaleController
+import com.bookverse.contacts.utils.BoundedText
 import com.bookverse.contacts.utils.FixedTransactionsBackupUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -48,38 +55,37 @@ class ExpensesRepository(
         }
 
     override suspend fun seedDefaultCategoriesIfNeeded() = withContext(Dispatchers.IO) {
+        val localized = LocaleController.localizedContext(context)
         val existing = dao.getCategories()
-        val existingByResKey = existing.filter { it.nameResKey != null }.associateBy { it.nameResKey }
-        val takenNames = existing.map { ExpenseCategoryNamePolicy.key(it.name) }.toMutableSet()
-        defaultCategories.forEach { preset ->
-            val localizedName = context.getString(preset.nameRes).trim()
-            val nameKey = ExpenseCategoryNamePolicy.key(localizedName)
-            val match = existingByResKey[preset.resKey]
+        val actions = DefaultCategorySeedPolicy.plan(
+            existing = existing.map { SeededCategory(it.id, it.name, it.nameResKey) },
+            presets = defaultCategories.map { preset ->
+                DefaultCategoryPreset(preset.resKey, localized.getString(preset.nameRes).trim())
+            },
+        )
+        val presetsByKey = defaultCategories.associateBy { it.resKey }
+        val existingById = existing.associateBy { it.id }
+        actions.forEach { action ->
             try {
-                when {
-                    match != null -> {
-                        val renames = match.name != localizedName
-                        val keepsOwnKey = ExpenseCategoryNamePolicy.key(match.name) == nameKey
-                        if (renames && (keepsOwnKey || nameKey !in takenNames)) {
-                            dao.updateCategory(match.copy(name = localizedName))
-                            takenNames += nameKey
-                        }
+                when (action) {
+                    is DefaultCategorySeedAction.Rename -> existingById[action.id]?.let { stored ->
+                        dao.updateCategory(stored.copy(name = action.name))
+                        dao.updateTransactionsCategoryMeta(stored.id, action.name, stored.colorHex)
                     }
-                    nameKey !in takenNames -> {
+                    is DefaultCategorySeedAction.Insert -> presetsByKey[action.preset.resKey]?.let { preset ->
                         dao.insertCategory(
                             ExpenseCategoryEntity(
-                                name = localizedName,
+                                name = action.preset.localizedName,
                                 colorHex = preset.color,
                                 isDefault = true,
                                 type = preset.type,
-                                nameResKey = preset.resKey
-                            )
+                                nameResKey = preset.resKey,
+                            ),
                         )
-                        takenNames += nameKey
                     }
                 }
             } catch (_: SQLiteConstraintException) {
-                takenNames += nameKey
+                Unit
             }
         }
     }
@@ -89,7 +95,11 @@ class ExpensesRepository(
             val sanitized = transaction.copy(
                 amount = transaction.amount.coerceAtLeast(0.0),
                 date = transaction.date,
-                createdAt = if (transaction.id == 0L) System.currentTimeMillis() else transaction.createdAt,
+                createdAt = if (transaction.id == 0L) {
+                    System.currentTimeMillis()
+                } else {
+                    dao.getTransactionById(transaction.id)?.createdAt ?: transaction.createdAt
+                },
                 updatedAt = System.currentTimeMillis()
             )
             val entity = sanitized.toEntity()
@@ -152,7 +162,11 @@ class ExpensesRepository(
     override suspend fun upsertBudget(budget: ExpenseBudget): Long = withContext(Dispatchers.IO) {
         val sanitized = budget.copy(
             limit = budget.limit.coerceAtLeast(0.0),
-            createdAt = if (budget.id == 0L) System.currentTimeMillis() else budget.createdAt,
+            createdAt = if (budget.id == 0L) {
+                System.currentTimeMillis()
+            } else {
+                dao.getBudgetById(budget.id)?.createdAt ?: budget.createdAt
+            },
             updatedAt = System.currentTimeMillis()
         )
         val entity = sanitized.toEntity()
@@ -190,13 +204,9 @@ class ExpensesRepository(
         return ExpenseExportSummary(summary.count)
     }
 
-    override suspend fun importFixedTransactions(uri: Uri): ExpenseImportSummary {
-        val summary = FixedTransactionsBackupUtils.importFixedTransactions(
-            context = context,
-            store = this,
-            uri = uri,
-        )
-        return ExpenseImportSummary(summary.count)
+    override suspend fun importFixedTransactions(uri: Uri): ExpenseImportSummary = withContext(Dispatchers.IO) {
+        val rows = FixedTransactionsBackupUtils.readFixedTransactions(readImportText(uri))
+        ExpenseImportSummary(importRows(rows).imported)
     }
 
     override suspend fun exportTransactionsCsv(
@@ -221,42 +231,41 @@ class ExpensesRepository(
     }
 
     override suspend fun importTransactionsCsv(uri: Uri): ExpenseCsvImportSummary = withContext(Dispatchers.IO) {
-        val text = context.contentResolver.openInputStream(uri)?.use { stream ->
-            stream.readBytes().toString(Charsets.UTF_8)
-        } ?: throw IOException("Unable to open input stream")
-        val rows = ExpenseCsv.read(text)
+        importRows(ExpenseCsv.read(readImportText(uri)))
+    }
+
+    private fun readImportText(uri: Uri): String {
+        val stream = context.contentResolver.openInputStream(uri) ?: throw IOException("Unable to open input stream")
+        return stream.use { BoundedText.readUtf8(it, MAX_IMPORT_BYTES) }
+            ?: throw IllegalArgumentException("Import file is too large")
+    }
+
+    private suspend fun importRows(rows: List<ExpenseCsvRow>): ExpenseCsvImportSummary {
         val categories = dao.getCategories().map { it.toDomain() }.toMutableList()
-        val existing = dao.getTransactionsForExport()
-            .groupingBy { ExpenseCsv.duplicateKey(it.toDomain()) }
-            .eachCount()
-            .toMutableMap()
-        var imported = 0
-        var duplicates = 0
-        rows.forEach { row ->
-            val key = ExpenseCsv.duplicateKey(row)
-            val remaining = existing[key] ?: 0
-            if (remaining > 0) {
-                existing[key] = remaining - 1
-                duplicates++
-                return@forEach
+        val plan = ExpenseImportPlanner.plan(rows, dao.getTransactionsForExport().map { it.toDomain() })
+        val now = System.currentTimeMillis()
+        val entities = plan.toImport.map { row ->
+            val category = if (row.category.isBlank()) {
+                null
+            } else {
+                ExpenseCategoryNamePolicy.resolveForImport(row.category, row.type, categories)
+                    ?: createImportedCategory(row).also(categories::add)
             }
-            val category = ExpenseCategoryNamePolicy.resolveForImport(row.category, row.type, categories)
-                ?: createImportedCategory(row).also(categories::add)
-            upsertTransaction(
-                ExpenseTransaction(
-                    type = row.type,
-                    amount = row.amount,
-                    categoryId = category.id,
-                    categoryName = category.name,
-                    categoryColor = category.colorHex,
-                    date = row.date,
-                    note = row.note,
-                    isFixed = row.isFixed,
-                )
-            )
-            imported++
+            ExpenseTransaction(
+                type = row.type,
+                amount = row.amount,
+                categoryId = category?.id,
+                categoryName = category?.name.orEmpty(),
+                categoryColor = category?.colorHex ?: IMPORTED_CATEGORY_COLOR,
+                date = row.date,
+                note = row.note,
+                isFixed = row.isFixed,
+                createdAt = now,
+                updatedAt = now,
+            ).toEntity()
         }
-        ExpenseCsvImportSummary(imported = imported, duplicates = duplicates)
+        if (entities.isNotEmpty()) dao.insertTransactions(entities)
+        return ExpenseCsvImportSummary(imported = entities.size, duplicates = plan.duplicates)
     }
 
     private suspend fun createImportedCategory(row: ExpenseCsvRow): ExpenseCategory {
@@ -278,6 +287,7 @@ class ExpensesRepository(
 
     private companion object {
         const val IMPORTED_CATEGORY_COLOR = "#607D8B"
+        const val MAX_IMPORT_BYTES = 5 * 1024 * 1024
     }
 }
 

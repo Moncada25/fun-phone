@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.bookverse.contacts.data.db.AppDatabase
+import com.bookverse.contacts.data.expenses.BudgetAlertNotifier
 import com.bookverse.contacts.data.expenses.ExpensesRepository
 import com.bookverse.contacts.ui.viewmodel.ExpensesViewModel
 
@@ -20,6 +21,7 @@ class ExpensesViewModelFactory(context: Context) : ViewModelProvider.Factory {
                 dao = AppDatabase.getInstance(appContext).expenseDao(),
                 context = appContext,
             ),
+            budgetAlertSink = BudgetAlertNotifier(appContext),
         ) as T
     }
 }

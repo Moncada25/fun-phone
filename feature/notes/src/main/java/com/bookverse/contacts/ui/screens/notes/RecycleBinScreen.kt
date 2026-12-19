@@ -175,13 +175,7 @@ fun RecycleBinScreen(
                             note.isReminder && reminderData != null -> {
                                 val data = reminderData!!
                                 if (data.type == ReminderType.PERIODIC) {
-                                    val intervalText = when (data.interval) {
-                                        60 -> "1 min"
-                                        600 -> "10 min"
-                                        1800 -> "30 min"
-                                        3600 -> "60 min"
-                                        else -> "${data.interval} sec"
-                                    }
+                                    val intervalText = reminderIntervalLabel(data.interval)
                                     stringResource(R.string.interval_list, intervalText)
                                 } else {
                                     when (val minutes = data.advanceNotificationMinutes) {

@@ -109,7 +109,8 @@ class ExpenseTransactionFilterTest {
     @Test
     fun recurringTransactionsMatchRangesContainingAFirstOfMonth() {
         assertTrue(ExpenseTransactionFilter(dateFrom = LocalDate.of(2026, 3, 1)).matches(rent))
-        assertTrue(ExpenseTransactionFilter(dateTo = LocalDate.of(2020, 1, 1)).matches(rent))
+        assertFalse(ExpenseTransactionFilter(dateTo = LocalDate.of(2020, 1, 1)).matches(rent))
+        assertTrue(ExpenseTransactionFilter(dateTo = LocalDate.of(2030, 1, 1)).matches(rent))
         assertTrue(
             ExpenseTransactionFilter(
                 dateFrom = LocalDate.of(2026, 3, 1),

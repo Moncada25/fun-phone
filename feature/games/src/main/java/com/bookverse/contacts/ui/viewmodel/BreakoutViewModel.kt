@@ -17,6 +17,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -79,6 +80,7 @@ class BreakoutViewModel(
 
     private fun startGame() {
         stopLoop()
+        recordUnfinishedScore()
         val sessionId = sessionIdFactory()
         activeSessionId = sessionId
         _uiState.value = engine.start(_uiState.value.highScore)
@@ -103,8 +105,7 @@ class BreakoutViewModel(
         loopJob = viewModelScope.launch(tickDispatcher) {
             while (isActive && _uiState.value.phase == BreakoutPhase.RUNNING) {
                 delay(FRAME_DELAY_MS)
-                val updated = engine.tick(_uiState.value, FRAME_DELTA_SECONDS)
-                _uiState.value = updated
+                val updated = _uiState.updateAndGet { engine.tick(it, FRAME_DELTA_SECONDS) }
                 if (updated.phase == BreakoutPhase.GAME_OVER) {
                     completeSession(sessionId, updated.score)
                 }
@@ -124,8 +125,15 @@ class BreakoutViewModel(
         }
     }
 
+    private fun recordUnfinishedScore() {
+        val sessionId = activeSessionId ?: return
+        val score = _uiState.value.score
+        if (score > 0) completeSession(sessionId, score)
+    }
+
     private fun exitScreen() {
         stopLoop()
+        recordUnfinishedScore()
         activeSessionId = null
         _uiState.value = engine.ready(_uiState.value.highScore)
     }

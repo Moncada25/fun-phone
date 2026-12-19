@@ -50,7 +50,7 @@ internal fun ModernNavigationDock(
     tabs: List<NavigationItem>,
     progress: Float,
     onTabSelected: (NavigationItem) -> Unit,
-    labelMode: NavigationLabelMode = NavigationLabelMode.ALWAYS,
+    labelMode: NavigationLabelMode = NavigationLabelMode.DEFAULT,
 ) {
     val scheme = MaterialTheme.colorScheme
     val dark = scheme.surface.luminance() < 0.5f

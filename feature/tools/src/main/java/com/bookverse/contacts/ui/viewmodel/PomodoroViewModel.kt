@@ -1,11 +1,15 @@
 package com.bookverse.contacts.ui.viewmodel
 
 import android.app.Application
+import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.bookverse.contacts.diagnostics.DiagnosticEvent
+import com.bookverse.contacts.diagnostics.DiagnosticLog
+import com.bookverse.contacts.domain.pomodoro.PomodoroServiceController
+import com.bookverse.contacts.domain.pomodoro.PomodoroSession
+import com.bookverse.contacts.service.PomodoroService
 import com.bookverse.contacts.settings.AppDataStore
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -32,19 +36,17 @@ class PomodoroViewModel(application: Application) : AndroidViewModel(application
     private val _settings = MutableStateFlow(PomodoroSettings())
     val settings: StateFlow<PomodoroSettings> = _settings.asStateFlow()
 
-    private val _timerState = MutableStateFlow(PomodoroTimerState.IDLE)
-    val timerState: StateFlow<PomodoroTimerState> = _timerState.asStateFlow()
+    private val session = PomodoroSession(
+        scope = viewModelScope,
+        elapsedMillis = SystemClock::elapsedRealtime,
+        service = AndroidPomodoroServiceController(application),
+        settings = { _settings.value },
+    )
 
-    private val _timeLeftSeconds = MutableStateFlow(0)
-    val timeLeftSeconds: StateFlow<Int> = _timeLeftSeconds.asStateFlow()
-
-    private val _totalSeconds = MutableStateFlow(0)
-    val totalSeconds: StateFlow<Int> = _totalSeconds.asStateFlow()
-
-    private val _completedSessions = MutableStateFlow(0)
-    val completedSessions: StateFlow<Int> = _completedSessions.asStateFlow()
-
-    private var timerJob: Job? = null
+    val timerState: StateFlow<PomodoroTimerState> = session.timerState
+    val timeLeftSeconds: StateFlow<Int> = session.timeLeftSeconds
+    val totalSeconds: StateFlow<Int> = session.totalSeconds
+    val completedSessions: StateFlow<Int> = session.completedSessions
 
     init {
         viewModelScope.launch {
@@ -61,96 +63,47 @@ class PomodoroViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             runCatching { settingsStore.save(newSettings) }
         }
-        if (_timerState.value == PomodoroTimerState.IDLE) {
-            _timeLeftSeconds.value = newSettings.workMinutes * 60
-            _totalSeconds.value = newSettings.workMinutes * 60
-        }
+        session.showIdleDuration(newSettings.workMinutes)
     }
 
-    fun startWorkSession() {
-        _timerState.value = PomodoroTimerState.WORK
-        _totalSeconds.value = _settings.value.workMinutes * 60
-        _timeLeftSeconds.value = _totalSeconds.value
-        startTimer()
-    }
+    fun startWorkSession() = session.startWork()
 
-    fun startBreakSession() {
-        val isLongBreak = (_completedSessions.value % _settings.value.sessionsUntilLongBreak) == 0
-            && _completedSessions.value > 0
+    fun startBreakSession() = session.startBreak()
 
-        _timerState.value = PomodoroTimerState.BREAK
-        _totalSeconds.value = if (isLongBreak) {
-            _settings.value.longBreakMinutes * 60
-        } else {
-            _settings.value.breakMinutes * 60
-        }
-        _timeLeftSeconds.value = _totalSeconds.value
-        startTimer()
-    }
+    fun pauseTimer() = session.pause()
 
-    fun pauseTimer() {
-        _timerState.value = PomodoroTimerState.PAUSED
-        timerJob?.cancel()
-    }
+    fun resumeTimer() = session.resume()
 
-    fun resumeTimer() {
-        val previousState = if (_completedSessions.value == 0) {
-            PomodoroTimerState.WORK
-        } else {
-            PomodoroTimerState.BREAK
-        }
-        _timerState.value = previousState
-        startTimer()
-    }
+    fun resetTimer() = session.reset()
 
-    fun resetTimer() {
-        timerJob?.cancel()
-        _timerState.value = PomodoroTimerState.IDLE
-        _timeLeftSeconds.value = _settings.value.workMinutes * 60
-        _totalSeconds.value = _settings.value.workMinutes * 60
-        _completedSessions.value = 0
-    }
-
-    fun skipSession() {
-        timerJob?.cancel()
-        when (_timerState.value) {
-            PomodoroTimerState.WORK -> {
-                _completedSessions.value += 1
-                startBreakSession()
-            }
-            PomodoroTimerState.BREAK -> {
-                startWorkSession()
-            }
-            else -> {}
-        }
-    }
-
-    private fun startTimer() {
-        timerJob?.cancel()
-        timerJob = viewModelScope.launch {
-            while (_timeLeftSeconds.value > 0) {
-                delay(1000)
-                _timeLeftSeconds.value -= 1
-            }
-            onTimerComplete()
-        }
-    }
-
-    private fun onTimerComplete() {
-        when (_timerState.value) {
-            PomodoroTimerState.WORK -> {
-                _completedSessions.value += 1
-                _timerState.value = PomodoroTimerState.IDLE
-            }
-            PomodoroTimerState.BREAK -> {
-                _timerState.value = PomodoroTimerState.IDLE
-            }
-            else -> {}
-        }
-    }
+    fun skipSession() = session.skip()
 
     override fun onCleared() {
         super.onCleared()
-        timerJob?.cancel()
+        session.close()
+    }
+}
+
+private class AndroidPomodoroServiceController(private val application: Application) : PomodoroServiceController {
+    override fun startWork(timeLeftSeconds: Int, totalSeconds: Int) = send {
+        PomodoroService.startWorkSession(application, timeLeftSeconds, totalSeconds)
+    }
+
+    override fun startBreak(timeLeftSeconds: Int, totalSeconds: Int) = send {
+        PomodoroService.startBreakSession(application, timeLeftSeconds, totalSeconds)
+    }
+
+    override fun pause(timeLeftSeconds: Int) = send { PomodoroService.pauseTimer(application, timeLeftSeconds) }
+
+    override fun complete() = send { PomodoroService.completeTimer(application) }
+
+    override fun stop() = send { PomodoroService.stopTimer(application) }
+
+    private fun send(command: () -> Unit) {
+        try {
+            command()
+        } catch (_: IllegalStateException) {
+            DiagnosticLog.error(DiagnosticEvent.POMODORO_TIMER_START_FAILED)
+        }
     }
 }

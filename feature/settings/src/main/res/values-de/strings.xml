@@ -420,6 +420,7 @@
     <string name="full_backup_restore_done_title">Sicherung wiederhergestellt</string>
     <string name="full_backup_summary">Passwörter: %1$d · Notizen und Listen: %2$d · Erinnerungen und Aufnahmen: %3$d · Buchungen: %4$d · QR-Codes: %5$d</string>
     <string name="full_backup_without_vault">Der Passwort-Tresor wurde nicht einbezogen, weil er deaktiviert ist.</string>
+    <string name="full_backup_vault_skipped">Diese Sicherung enthält Passwörter. Aktiviere den Passwort-Tresor und stelle sie erneut wieder her, um sie zu importieren.</string>
     <string name="full_backup_wrong_passphrase">Falsche Passphrase oder beschädigte Sicherungsdatei</string>
     <string name="full_backup_not_a_backup">Diese Datei ist keine Fun Phone Komplettsicherung</string>
     <string name="full_backup_export_failed">Die Sicherung konnte nicht erstellt werden</string>

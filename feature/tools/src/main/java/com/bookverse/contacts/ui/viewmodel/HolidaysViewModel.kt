@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.viewmodel
 
+import com.bookverse.contacts.ui.screens.tools.HolidayAgendaPolicy
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bookverse.contacts.data.model.CalendarEvent
@@ -79,15 +80,18 @@ class HolidaysViewModel(
 
     fun selectCountry(country: Country?) {
         if (_uiState.value.selectedCountry?.countryCode == country?.countryCode) return
-        _uiState.update { it.copy(selectedCountry = country) }
+        _uiState.update { it.copy(selectedCountry = country, holidays = emptyList()) }
         loadHolidays()
     }
 
     fun selectMonth(month: YearMonth) {
         val previous = _uiState.value.selectedMonth
         if (previous == month) return
-        _uiState.update { it.copy(selectedMonth = month) }
-        if (previous.year != month.year) loadHolidays()
+        val yearChanged = previous.year != month.year
+        _uiState.update {
+            it.copy(selectedMonth = month, holidays = if (yearChanged) emptyList() else it.holidays)
+        }
+        if (yearChanged) loadHolidays()
         loadCalendarEvents()
     }
 
@@ -209,8 +213,13 @@ class HolidaysViewModel(
         holidayLoadJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoadingHolidays = true, holidaysError = null) }
             if (!holidaySource.hasInternetConnection()) {
+                val cached = holidaySource.cachedHolidays(year, country.countryCode)
                 _uiState.update {
-                    it.copy(isLoadingHolidays = false, holidaysError = HolidaysUiError.NoInternet)
+                    it.copy(
+                        holidays = cached?.sortedBy(PublicHoliday::date) ?: it.holidays,
+                        isLoadingHolidays = false,
+                        holidaysError = HolidaysUiError.NoInternet.takeIf { cached == null },
+                    )
                 }
                 return@launch
             }
@@ -274,7 +283,9 @@ class HolidaysViewModel(
                 val events = calendarEventSource.getCalendarEvents(selectedIds, startDate, endDate)
                 _uiState.update {
                     it.copy(
-                        calendarEvents = events.sortedBy(CalendarEvent::startDate),
+                        calendarEvents = events
+                            .filter { event -> HolidayAgendaPolicy.occursInMonth(event, state.selectedMonth) }
+                            .sortedBy(CalendarEvent::startDate),
                         isLoadingCalendarEvents = false,
                     )
                 }

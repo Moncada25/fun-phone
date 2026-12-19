@@ -1,6 +1,7 @@
 package com.bookverse.contacts.domain.contacts
 
 import com.bookverse.contacts.data.model.Contact
+import com.bookverse.contacts.utils.DuplicateDetector
 import com.bookverse.contacts.utils.initialInfo
 
 object ContactSearchPolicy {
@@ -23,17 +24,26 @@ object ContactSearchPolicy {
         val matchingContacts = if (normalizedQuery.isEmpty()) {
             contacts.sortedWith(alphabeticalComparator)
         } else {
+            val foldedQuery = DuplicateDetector.normalizeName(normalizedQuery)
+            val queryDigits = normalizedQuery.filter(Char::isDigit)
+                .takeIf { normalizedQuery.all { char -> char.isDigit() || char in PHONE_PUNCTUATION } }
+                .orEmpty()
             contacts
-                .filter { contact ->
-                    contact.name.contains(normalizedQuery, ignoreCase = true) ||
-                        contact.phones.any {
-                            it.number.contains(normalizedQuery, ignoreCase = true)
-                        }
+                .map { contact -> contact to DuplicateDetector.normalizeName(contact.name) }
+                .filter { (contact, foldedName) ->
+                    foldedName.contains(foldedQuery) ||
+                        contact.phones.any { phone ->
+                            phone.number.contains(normalizedQuery, ignoreCase = true) ||
+                                (queryDigits.isNotEmpty() && phone.number.filter(Char::isDigit).contains(queryDigits))
+                        } ||
+                        contact.email?.contains(normalizedQuery, ignoreCase = true) == true ||
+                        contact.company?.let(DuplicateDetector::normalizeName)?.contains(foldedQuery) == true
                 }
                 .sortedWith(
-                    compareBy<Contact> { searchRank(it, normalizedQuery) }
-                        .then(alphabeticalComparator),
+                    compareBy<Pair<Contact, String>> { (_, foldedName) -> searchRank(foldedName, foldedQuery) }
+                        .thenComparing { first, second -> alphabeticalComparator.compare(first.first, second.first) },
                 )
+                .map { it.first }
         }
 
         return allowedContactIds?.let { ids ->
@@ -41,10 +51,12 @@ object ContactSearchPolicy {
         } ?: matchingContacts
     }
 
-    private fun searchRank(contact: Contact, query: String): Int = when {
-        contact.name.equals(query, ignoreCase = true) -> 0
-        contact.name.startsWith(query, ignoreCase = true) -> 1
-        contact.name.split(" ").any { it.contains(query, ignoreCase = true) } -> 2
+    private fun searchRank(foldedName: String, foldedQuery: String): Int = when {
+        foldedName == foldedQuery -> 0
+        foldedName.startsWith(foldedQuery) -> 1
+        foldedName.contains(foldedQuery) -> 2
         else -> 3
     }
+
+    private const val PHONE_PUNCTUATION = " +-()."
 }

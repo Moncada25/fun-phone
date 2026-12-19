@@ -10,8 +10,8 @@ A regression here breaks phone calls for people who use Fun Phone as their defau
 ## Steps
 
 1. Read `TELECOM_REGRESSION_MATRIX.md` and the services in `:app`: `FunPhoneInCallService`,
-   `IncomingCallService`, `OngoingCallService`, `NotificationService` and
-   `CallNotificationManager`, plus `CallController` and `DefaultCallRepository`.
+   `IncomingCallService`, `OngoingCallService` and `CallNotificationManager`, plus
+   `CallController` and `DefaultCallRepository`.
 2. Keep the contract: services, receivers, intent filters, permissions and notification channels
    in `app/src/main/AndroidManifest.xml`. Never rename classes Android stores by name.
 3. Put the decision logic in pure policies and cover it with JVM tests before touching services.

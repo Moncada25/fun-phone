@@ -69,7 +69,7 @@ internal fun ProtectionBackupHost(
     )
 
     fun withVaultAccess(action: () -> Unit) {
-        if (vaultEnabled && vaultAuthMethod != null) {
+        if (vaultAuthMethod != null) {
             passwordAuthState.handleProtectedAction(true, vaultAuthMethod, action)
         } else {
             action()
@@ -202,7 +202,11 @@ internal fun ProtectionBackupHost(
                     summary.transactions,
                     summary.qrCodes,
                 ),
-                if (!summary.includesVault) stringResource(R.string.full_backup_without_vault) else null,
+                when {
+                    summary.vaultSkipped -> stringResource(R.string.full_backup_vault_skipped)
+                    !summary.includesVault -> stringResource(R.string.full_backup_without_vault)
+                    else -> null
+                },
             ).joinToString(separator = "\n\n"),
             onButtonClick = { resultSummary = null },
             onDismiss = { resultSummary = null },

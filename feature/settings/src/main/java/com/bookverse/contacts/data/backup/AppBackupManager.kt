@@ -47,8 +47,13 @@ data class AppBackupSummary(
     val transactions: Int = 0,
     val qrCodes: Int = 0,
     val includesVault: Boolean = false,
+    val vaultSkipped: Boolean = false,
 ) {
     val total: Int get() = passwords + notes + reminders + recordings + transactions + qrCodes
+
+    companion object {
+        fun vaultSkipped(archiveHasVault: Boolean, restoreVault: Boolean): Boolean = archiveHasVault && !restoreVault
+    }
 }
 
 class AppBackupManager(
@@ -240,6 +245,7 @@ class AppBackupManager(
                     transactions = transactions,
                     qrCodes = qrCodes,
                     includesVault = vaultBytes != null,
+                    vaultSkipped = AppBackupSummary.vaultSkipped(vaultBytes != null, restoreVault),
                 )
             } finally {
                 staging.deleteRecursively()
@@ -283,7 +289,7 @@ class AppBackupManager(
         }
         val candidates = vault.credentials.map { it.copy(id = 0, folderId = it.folderId?.let(folderIds::get)) }
         val plan = PasswordImportPolicy.plan(passwordStore.getAllForBackup(), candidates)
-        plan.toImport.forEach { passwordStore.upsert(it) }
+        plan.toImport.forEach { passwordStore.importCredential(it) }
         return plan.toImport.size
     }
 
@@ -385,6 +391,7 @@ class AppBackupManager(
                 timestamp = item.timestamp,
                 isReminder = true,
                 isPinned = item.isPinned,
+                isLocked = item.isLocked,
                 createdAt = item.createdAt,
                 updatedAt = item.updatedAt,
             )
@@ -433,6 +440,7 @@ class AppBackupManager(
                     timestamp = item.timestamp,
                     isRecording = true,
                     isPinned = item.isPinned,
+                    isLocked = item.isLocked,
                     createdAt = item.noteCreatedAt,
                     updatedAt = item.noteUpdatedAt,
                 ),
@@ -484,6 +492,7 @@ class AppBackupManager(
         type = data.type.name,
         advanceNotificationMinutes = data.advanceNotificationMinutes,
         repeatMode = data.repeatMode.name,
+        isLocked = note.isLocked,
     )
 
     private fun recordingBackup(note: Note, data: RecordingData, entry: String?) = RecordingBackup(
@@ -498,6 +507,7 @@ class AppBackupManager(
         createdAt = data.createdAt,
         transcription = data.transcription,
         isTranscribed = data.isTranscribed,
+        isLocked = note.isLocked,
     )
 
     private companion object {

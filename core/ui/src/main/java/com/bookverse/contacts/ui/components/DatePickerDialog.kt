@@ -19,7 +19,10 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.core.ui.R
-import java.util.Calendar
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -28,28 +31,30 @@ fun DatePickerDialog(
     onDateSelected: (Long) -> Unit,
     onDismiss: () -> Unit,
     title: String = stringResource(R.string.select_date),
-    maxSelectableDate: Long? = null,
+    maxSelectableDate: LocalDate? = null,
 ) {
     val accentColor = MaterialTheme.colorScheme.primary
     val backgroundColor = MaterialTheme.colorScheme.surface
     val textColor = MaterialTheme.colorScheme.onSurface
 
-    val selectableDates = remember(maxSelectableDate) {
+    val zone = remember { ZoneId.systemDefault() }
+    val maxSelectableDay = remember(maxSelectableDate) {
+        maxSelectableDate?.let(::localDateToPickerMillis)
+    }
+    val selectableDates = remember(maxSelectableDay) {
         object : SelectableDates {
             override fun isSelectableDate(utcTimeMillis: Long): Boolean {
-                return maxSelectableDate == null || utcTimeMillis <= maxSelectableDate
+                return maxSelectableDay == null || utcTimeMillis <= maxSelectableDay
             }
 
             override fun isSelectableYear(year: Int): Boolean {
-                return maxSelectableDate == null || year <= Calendar.getInstance().apply {
-                    timeInMillis = maxSelectableDate
-                }.get(Calendar.YEAR)
+                return maxSelectableDay == null || year <= pickerMillisToLocalDate(maxSelectableDay).year
             }
         }
     }
 
     val datePickerState = rememberDatePickerState(
-        initialSelectedDateMillis = selectedDate,
+        initialSelectedDateMillis = localMillisToPickerMillis(selectedDate, zone),
         selectableDates = selectableDates,
     )
 
@@ -67,21 +72,8 @@ fun DatePickerDialog(
             AppButton(
                 text = stringResource(R.string.confirm),
                 onClick = {
-                    datePickerState.selectedDateMillis?.let { newDateMillis ->
-                        val calendar = Calendar.getInstance().apply {
-                            timeInMillis = selectedDate
-                            val newCalendar = Calendar.getInstance().apply {
-                                timeInMillis = newDateMillis
-                                add(Calendar.HOUR_OF_DAY, 12)
-                            }
-                            set(Calendar.YEAR, newCalendar.get(Calendar.YEAR))
-                            set(Calendar.MONTH, newCalendar.get(Calendar.MONTH))
-                            set(
-                                Calendar.DAY_OF_MONTH,
-                                newCalendar.get(Calendar.DAY_OF_MONTH)
-                            )
-                        }
-                        onDateSelected(calendar.timeInMillis)
+                    datePickerState.selectedDateMillis?.let { pickedMillis ->
+                        onDateSelected(applyPickedDate(selectedDate, pickedMillis, zone))
                     }
                     onDismiss()
                 },
@@ -139,3 +131,17 @@ private fun FullWidthDatePickerContent(content: @Composable () -> Unit) {
 
 private val DatePickerHorizontalPadding = 24.dp
 private const val DAYS_IN_WEEK = 7
+
+internal fun pickerMillisToLocalDate(pickerMillis: Long): LocalDate =
+    Instant.ofEpochMilli(pickerMillis).atZone(ZoneOffset.UTC).toLocalDate()
+
+internal fun localMillisToPickerMillis(localMillis: Long, zone: ZoneId): Long =
+    localDateToPickerMillis(Instant.ofEpochMilli(localMillis).atZone(zone).toLocalDate())
+
+internal fun localDateToPickerMillis(date: LocalDate): Long =
+    date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
+internal fun applyPickedDate(originalLocalMillis: Long, pickerMillis: Long, zone: ZoneId): Long {
+    val timeOfDay = Instant.ofEpochMilli(originalLocalMillis).atZone(zone).toLocalTime()
+    return pickerMillisToLocalDate(pickerMillis).atTime(timeOfDay).atZone(zone).toInstant().toEpochMilli()
+}

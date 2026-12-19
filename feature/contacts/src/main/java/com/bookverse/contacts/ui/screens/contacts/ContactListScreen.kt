@@ -51,6 +51,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -158,12 +159,12 @@ fun ContactListScreen(
     UiMessageEffect(contactsViewModel.messages, snackbar)
 
     LaunchedEffect(contacts) {
-        contactTagViewModel.loadTagsForContacts(contacts.map { it.id })
+        contactTagViewModel.reloadContactTags()
     }
     val defaultAccount by appSettingsViewModel.defaultContactAccount.collectAsStateWithLifecycle()
 
     var showAccountsDialog by remember { mutableStateOf(false) }
-    var searchQuery by remember { mutableStateOf("") }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
     var isSearchActive by remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
@@ -183,7 +184,7 @@ fun ContactListScreen(
         onResult = { uri ->
             if (uri != null) {
                 contactsViewModel.vCard.importFile(uri, defaultAccount) {
-                    contactsViewModel.importContacts(uri, contactsViewModel, defaultAccount)
+                    contactsViewModel.importContacts(uri, defaultAccount)
                 }
             }
         }

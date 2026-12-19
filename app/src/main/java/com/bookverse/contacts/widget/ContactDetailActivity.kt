@@ -63,6 +63,7 @@ class ContactDetailActivity : LocalizedAppCompatActivity() {
     @OptIn(ExperimentalAnimationApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        PhoneActions.setupCallPermissionLauncher(this)
         enableEdgeToEdge()
         val extras = intent?.extras ?: bundleOf()
         val contactId = extras.getString(EXTRA_CONTACT_ID)
@@ -188,7 +189,7 @@ class ContactDetailActivity : LocalizedAppCompatActivity() {
 
     @Suppress("OVERRIDE_DEPRECATION")
     override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
-        AppLockSession.onOwnActivityLaunchedForResult()
+        AppLockSession.onOwnActivityLaunchedForResult(requestCode, SystemClock.elapsedRealtime())
         super.startActivityForResult(intent, requestCode, options)
     }
 

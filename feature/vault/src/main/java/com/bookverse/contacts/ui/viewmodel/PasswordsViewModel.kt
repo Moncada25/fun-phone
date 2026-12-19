@@ -196,6 +196,6 @@ class PasswordsViewModel(
 
     suspend fun importCredential(credential: PasswordCredential) {
         check(isUnlocked)
-        store.upsert(credential)
+        store.importCredential(credential)
     }
 }

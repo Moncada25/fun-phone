@@ -44,8 +44,11 @@ class App : Application() {
                     .build()
             )
         }
-        cleanupAppCheckStateOnUpdate()
-        Thread { SharedCredentialFiles.purgeStale(cacheDir, System.currentTimeMillis()) }.start()
+        Thread {
+            cleanupAppCheckStateOnUpdate()
+            SharedCredentialFiles.purgeStale(cacheDir, System.currentTimeMillis())
+            ShareCacheFiles.purgeAbandonedStaging(cacheDir)
+        }.start()
         ShareCacheFiles.schedulePurge(this)
         ReminderBootWorker.enqueueReschedule(this)
         WidgetSync.start(this)
@@ -74,7 +77,8 @@ class App : Application() {
 
         val tracker = getSharedPreferences("funphone_version_tracker", MODE_PRIVATE)
         val lastVersionCode = tracker.getLong("last_known_version_code", -1L)
-        if (lastVersionCode != currentVersionCode) {
+        if (lastVersionCode == currentVersionCode) return
+        run {
             val sharedPrefsDir = File(applicationInfo.dataDir, "shared_prefs")
             if (sharedPrefsDir.exists()) {
                 sharedPrefsDir.listFiles()?.forEach { file ->

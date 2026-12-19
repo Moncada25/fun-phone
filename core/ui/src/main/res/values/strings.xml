@@ -416,6 +416,7 @@
     <string name="autofill_save_done">Login saved in the vault</string>
     <string name="autofill_save_failed">The login could not be saved</string>
     <string name="autofill_save_unavailable">Set up the Fun Phone vault before saving logins</string>
+    <string name="share_add_expense">Add expense</string>
     <string name="shortcut_new_note">New note</string>
     <string name="app_lock_prompt_title">Unlock Fun Phone</string>
     <string name="app_lock_prompt_subtitle">Use your fingerprint, face or screen lock</string>

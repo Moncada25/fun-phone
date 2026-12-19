@@ -426,6 +426,7 @@
     <string name="full_backup_restore_done_title">Respaldo restaurado</string>
     <string name="full_backup_summary">Contraseñas: %1$d · Notas y listas: %2$d · Recordatorios y grabaciones: %3$d · Movimientos: %4$d · Códigos QR: %5$d</string>
     <string name="full_backup_without_vault">La bóveda de contraseñas no se incluyó porque está desactivada.</string>
+    <string name="full_backup_vault_skipped">Este respaldo contiene contraseñas. Activa la bóveda de contraseñas y restaura de nuevo para importarlas.</string>
     <string name="full_backup_wrong_passphrase">Frase incorrecta o archivo de respaldo dañado</string>
     <string name="full_backup_not_a_backup">Este archivo no es un respaldo completo de Fun Phone</string>
     <string name="full_backup_export_failed">No se pudo crear el respaldo</string>

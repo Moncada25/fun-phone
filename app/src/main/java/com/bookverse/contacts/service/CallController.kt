@@ -65,11 +65,6 @@ object CallController {
         answerTelecomCall(call?.let(::AndroidTelecomCallActions))
     }
 
-    fun markAnsweredFromNotification(callId: String) {
-        val svc = serviceRef?.get() as? FunPhoneInCallService
-        svc?.markCallAnsweredFromNotification(callId)
-        DiagnosticLog.debug(DiagnosticEvent.CALL_ANSWERED_FROM_NOTIFICATION)
-    }
 
     fun reject(callId: String? = null) {
         val call = getCallById(callId)

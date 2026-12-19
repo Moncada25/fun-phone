@@ -14,8 +14,10 @@ import com.bookverse.contacts.feature.tools.R
 import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.state.HolidaysUiError
+import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 
 internal const val MONTH_PAGER_CENTER = Int.MAX_VALUE / 2
@@ -79,6 +81,14 @@ internal data class HolidayAgendaSections(
 )
 
 internal object HolidayAgendaPolicy {
+    fun occursInMonth(event: CalendarEvent, month: YearMonth): Boolean {
+        if (!event.allDay) return true
+        val firstDay = Instant.ofEpochMilli(event.startDate).atZone(ZoneOffset.UTC).toLocalDate()
+        val lastInstant = maxOf(event.startDate, event.endDate - 1)
+        val lastDay = Instant.ofEpochMilli(lastInstant).atZone(ZoneOffset.UTC).toLocalDate()
+        return !firstDay.isAfter(month.atEndOfMonth()) && !lastDay.isBefore(month.atDay(1))
+    }
+
     fun sections(
         items: List<HolidayAgendaItem>,
         today: LocalDate,

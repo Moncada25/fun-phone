@@ -99,6 +99,7 @@ fun NoteScreen(
     val protectedDraft = if (note?.isLocked == true) com.bookverse.contacts.ui.auth.encryptedDraft("note-draft-${note.id}", appSettingsViewModel) else null
     val draftFields = protectedDraft?.fields?.collectAsStateWithLifecycle()?.value
     var restoredDraft by remember { mutableStateOf(false) }
+    var editorLoaded by rememberSaveable(note?.id) { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -252,7 +253,8 @@ fun NoteScreen(
     LaunchedEffect(note?.id, draftFields != null) {
         if (protectedDraft != null && draftFields == null) return@LaunchedEffect
         val html = draftFields?.get("html") ?: note?.content.orEmpty()
-        editorState.setHtml(html)
+        if (protectedDraft != null || !editorLoaded) editorState.setHtml(html)
+        editorLoaded = true
         baselineHtmlState.value = normalizeHtml(note?.content.orEmpty())
         protectedDraft?.initialize(mapOf("html" to html))
         restoredDraft = true

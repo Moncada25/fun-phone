@@ -12,6 +12,7 @@
     <string name="expenses_widget_income">Income</string>
     <string name="expenses_widget_budget">%1$s of %2$s budget</string>
     <string name="expenses_widget_no_budget">No budget set</string>
+    <string name="expenses_widget_new_expense">New expense</string>
     <string name="expenses_widget_locked">Expenses are locked. Tap to open.</string>
     <string name="recent_calls_widget_no_missed">No missed calls</string>
     <string name="widget_config_title">Widget settings</string>

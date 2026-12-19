@@ -45,7 +45,7 @@ class AppLockPolicyTest {
     @Test
     fun returningFromAnActivityTheAppLaunchedDoesNotLock() {
         val tracker = AppLockResultTracker(graceMillis = 1_000)
-        tracker.onLaunched()
+        tracker.onLaunched(nowMillis = 0)
         assertEquals(false, tracker.shouldLockOnStop(nowMillis = 100))
         assertEquals(false, tracker.shouldLockOnResult(nowMillis = 900))
         assertEquals(true, tracker.shouldLockOnStop(nowMillis = 2_000))
@@ -55,10 +55,45 @@ class AppLockPolicyTest {
     fun aLateResultOrAnUnrelatedStopStillLocks() {
         val tracker = AppLockResultTracker(graceMillis = 1_000)
         assertEquals(true, tracker.shouldLockOnStop(nowMillis = 0))
-        tracker.onLaunched()
+        tracker.onLaunched(nowMillis = 0)
         assertEquals(false, tracker.shouldLockOnStop(nowMillis = 100))
         assertEquals(true, tracker.shouldLockOnResult(nowMillis = 5_000))
         assertEquals(false, tracker.shouldLockOnResult(nowMillis = 5_100))
+    }
+
+    @Test
+    fun aLaunchThatNeverReturnsAResultLocksWhenTheAppComesBackAfterTheGrace() {
+        val tracker = AppLockResultTracker(graceMillis = 1_000)
+        tracker.onLaunched(nowMillis = 0)
+        assertFalse(tracker.shouldLockOnStop(nowMillis = 100))
+        assertFalse(tracker.shouldLockOnStart(nowMillis = 900))
+        assertTrue(tracker.shouldLockOnStart(nowMillis = 5_000))
+        assertFalse(tracker.shouldLockOnStart(nowMillis = 5_100))
+    }
+
+    @Test
+    fun aLaunchThatNeverStoppedTheAppDoesNotSwallowALaterStop() {
+        val tracker = AppLockResultTracker(graceMillis = 1_000, launchWindowMillis = 500)
+        tracker.onLaunched(nowMillis = 0)
+        assertTrue(tracker.shouldLockOnStop(nowMillis = 60_000))
+        assertFalse(tracker.shouldLockOnStart(nowMillis = 120_000))
+    }
+
+    @Test
+    fun aPlainActivityStartIsNotALaunchForResult() {
+        AppLockSession.unlock()
+        AppLockSession.timeout = AppLockTimeout.IMMEDIATE
+        AppLockSession.onOwnActivityLaunchedForResult(requestCode = -1, nowMillis = 0)
+        AppLockSession.onStopped(nowMillis = 100)
+        assertTrue(AppLockSession.locked.value)
+    }
+
+    @Test
+    fun olderAndroidVersionsNeedASecureWindowWhileTheLockIsOnOrUnknown() {
+        assertTrue(AppLockPolicy.secureWindowRequired(lockEnabled = true, platformHidesRecents = false))
+        assertTrue(AppLockPolicy.secureWindowRequired(lockEnabled = null, platformHidesRecents = false))
+        assertFalse(AppLockPolicy.secureWindowRequired(lockEnabled = false, platformHidesRecents = false))
+        assertFalse(AppLockPolicy.secureWindowRequired(lockEnabled = true, platformHidesRecents = true))
     }
 
     @Test

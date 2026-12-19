@@ -28,7 +28,7 @@ internal fun buildYearlySummary(
         .groupBy { it.date.monthValue }
     val monthlyTransactions = (1..12).map { monthValue ->
         val month = YearMonth.of(year, monthValue)
-        val recurringCopies = recurring.map { it.copy(date = month.atDay(1)) }
+        val recurringCopies = recurring.filter { recursIn(it, month) }.map { it.copy(date = month.atDay(1)) }
         month to (regularByMonth[monthValue].orEmpty() + recurringCopies)
     }
     val yearTransactions = monthlyTransactions.flatMap { it.second }

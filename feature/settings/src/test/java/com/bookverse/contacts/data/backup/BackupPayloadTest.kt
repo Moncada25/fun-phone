@@ -87,6 +87,92 @@ class BackupPayloadTest {
     }
 
     @Test
+    fun lockedRemindersAndRecordingsStayLockedAndOlderBackupsReadAsUnlocked() {
+        val reminders = RemindersBackup(listOf(ReminderBackup(title = "Rent", isLocked = true)))
+        val recordings = RecordingsBackup(listOf(RecordingBackup(title = "Memo", isLocked = true)))
+
+        assertEquals(reminders, BackupPayload.decode(BackupPayload.encode(reminders), RemindersBackup::class.java))
+        assertEquals(recordings, BackupPayload.decode(BackupPayload.encode(recordings), RecordingsBackup::class.java))
+
+        val older = """{"items":[{"title":"Rent"}]}""".toByteArray()
+        assertEquals(false, BackupPayload.decode(older, RemindersBackup::class.java).items.single().isLocked)
+        assertEquals(false, BackupPayload.decode(older, RecordingsBackup::class.java).items.single().isLocked)
+    }
+
+    @Test
+    fun sectionsAreWrittenWithStableKeyNames() {
+        val expenses = String(
+            BackupPayload.encode(
+                ExpensesBackup(
+                    categories = listOf(ExpenseCategoryBackup(id = 1, name = "Food", colorHex = "#fff")),
+                    transactions = listOf(ExpenseTransactionBackup("EXPENSE", 3.5, 1, "Food", "#fff", 100, "coffee")),
+                    budgets = listOf(ExpenseBudgetBackup(categoryId = 1, limit = 50.0)),
+                ),
+            ),
+        )
+        for (key in listOf("categories", "transactions", "budgets", "colorHex", "epochDay", "categoryName", "limit", "isFixed")) {
+            assertEquals(key, true, expenses.contains("\"$key\":"))
+        }
+        val manifest = String(BackupPayload.encode(BackupManifest(createdAt = 1, appVersion = "3.22.7", sections = listOf("x"))))
+        assertEquals("""{"format":1,"createdAt":1,"appVersion":"3.22.7","sections":["x"]}""", manifest)
+    }
+
+    @Test
+    fun backupsWrittenByMinifiedReleasesAreStillReadable() {
+        val expenses = BackupPayload.decode(
+            """{"a":[{"a":4,"b":"Food","c":"#fff","d":true,"e":9,"f":"EXPENSE","g":"food"}],
+               "b":[{"a":"INCOME","b":12.5,"c":4,"d":"Food","e":"#fff","f":100,"g":"coffee","h":7,"i":8,"j":true}],
+               "c":[{"a":4,"b":50.0,"c":1,"d":2}]}""".toByteArray(),
+            ExpensesBackup::class.java,
+        )
+        assertEquals(ExpenseCategoryBackup(4, "Food", "#fff", true, 9, "EXPENSE", "food"), expenses.categories.single())
+        assertEquals(
+            ExpenseTransactionBackup("INCOME", 12.5, 4, "Food", "#fff", 100, "coffee", 7, 8, true),
+            expenses.transactions.single(),
+        )
+        assertEquals(ExpenseBudgetBackup(4, 50.0, 1, 2), expenses.budgets.single())
+
+        val manifest = BackupPayload.decode("""{"a":5,"b":"3.22.6","c":["expenses"]}""".toByteArray(), BackupManifest::class.java)
+        assertEquals(BackupManifest(BackupPayload.FORMAT, 5, "3.22.6", listOf("expenses")), manifest)
+
+        val reminders = BackupPayload.decode(
+            """{"a":[{"a":"Rent","b":"","c":1,"d":true,"e":2,"f":3,"g":4,"h":60,"i":"pay","j":5,"k":"SINGLE_EVENT","l":10,"m":"MONTHLY"}]}"""
+                .toByteArray(),
+            RemindersBackup::class.java,
+        )
+        assertEquals(
+            ReminderBackup("Rent", "", 1, true, 2, 3, 4, 60, "pay", 5, "SINGLE_EVENT", 10, "MONTHLY", false),
+            reminders.items.single(),
+        )
+
+        val recordings = BackupPayload.decode(
+            """{"a":[{"a":"Memo","b":"","c":1,"d":false,"e":2,"f":3,"g":"recordings/0.m4a","h":9,"i":4,"j":"hi","k":true}]}"""
+                .toByteArray(),
+            RecordingsBackup::class.java,
+        )
+        assertEquals(
+            RecordingBackup("Memo", "", 1, false, 2, 3, "recordings/0.m4a", 9, 4, "hi", true, false),
+            recordings.items.single(),
+        )
+
+        val qr = BackupPayload.decode("""{"a":[{"a":"https://a","b":true,"c":"SCANNED","d":1}]}""".toByteArray(), QrHistoryBackup::class.java)
+        assertEquals(QrHistoryItemBackup("https://a", true, "SCANNED", 1), qr.items.single())
+
+        val games = BackupPayload.decode("""{"a":{"x":1},"b":{"y":2}}""".toByteArray(), GameStatsBackup::class.java)
+        assertEquals(GameStatsBackup(mapOf("x" to 1), mapOf("y" to 2L)), games)
+
+        val cycle = BackupPayload.decode("""{"a":"2026-01-02","b":28,"c":14}""".toByteArray(), MenstrualBackup::class.java)
+        assertEquals(MenstrualBackup("2026-01-02", 28, 14), cycle)
+    }
+
+    @Test
+    fun aVaultSectionThatIsNotRestoredIsReportedAsSkipped() {
+        assertEquals(true, AppBackupSummary.vaultSkipped(archiveHasVault = true, restoreVault = false))
+        assertEquals(false, AppBackupSummary.vaultSkipped(archiveHasVault = true, restoreVault = true))
+        assertEquals(false, AppBackupSummary.vaultSkipped(archiveHasVault = false, restoreVault = false))
+    }
+
+    @Test
     fun restoreSkipsTransactionsAndQrItemsThatAlreadyExist() {
         val coffee = ExpenseTransactionBackup("EXPENSE", 3.5, 1, "Food", "#fff", 100, "coffee")
         val existing = listOf(coffee.copy(categoryId = 8, categoryName = " food ", createdAt = 77))

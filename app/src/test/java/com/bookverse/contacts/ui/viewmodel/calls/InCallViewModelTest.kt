@@ -235,6 +235,26 @@ class InCallViewModelTest {
         assertEquals(false, vm.uiState.value.callEnded)
     }
 
+    @Test
+    fun heldCallEndsWhileAnotherIsActive_keepsTheScreenOpen() = runBlocking {
+        val heldId = "test-call-held"
+        val activeId = "test-call-active"
+        val vm = InCallViewModel(heldId, DefaultCallRepository)
+
+        DefaultCallRepository.upsert(heldId, makeCall(heldId, CallState.ACTIVE))
+        awaitCollect()
+        DefaultCallRepository.upsert(heldId, makeCall(heldId, CallState.ON_HOLD))
+        DefaultCallRepository.upsert(activeId, makeCall(activeId, CallState.ACTIVE))
+        awaitCollect()
+        assertEquals(activeId, vm.activeCall.value?.id)
+
+        DefaultCallRepository.remove(heldId)
+        awaitCollect()
+
+        assertEquals(false, vm.uiState.value.callEnded)
+        assertEquals(activeId, vm.activeCall.value?.id)
+    }
+
     private fun makeCall(
         id: String,
         state: CallState,

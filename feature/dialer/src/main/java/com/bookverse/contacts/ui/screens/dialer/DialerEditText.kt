@@ -1,15 +1,11 @@
 package com.bookverse.contacts.ui.screens.dialer
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
-import android.os.Build
-import android.widget.TextView
 import androidx.annotation.ColorInt
-import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.widget.AppCompatEditText
 import kotlin.math.roundToInt
 
@@ -35,9 +31,8 @@ internal fun AppCompatEditText.applySelectionVisuals(
     tintSelectionHandles(cursorColor)
 }
 
-@SuppressLint("DiscouragedPrivateApi")
 private fun AppCompatEditText.tintCursorDrawable(@ColorInt color: Int) {
-    val cursorDrawable = resolveCursorDrawable()?.mutate()?.apply {
+    val cursorDrawable = textCursorDrawable?.mutate()?.apply {
         colorFilter = PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN)
     } ?: createCursorDrawable(color)
     textCursorDrawable = cursorDrawable
@@ -58,48 +53,9 @@ private fun AppCompatEditText.tintSelectionHandles(@ColorInt color: Int) {
         typedArray.recycle()
     }
 
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-        handles.getOrNull(0)?.let { setTextSelectHandle(it) }
-        handles.getOrNull(1)?.let { setTextSelectHandleLeft(it) }
-        handles.getOrNull(2)?.let { setTextSelectHandleRight(it) }
-    } else {
-        setLegacyHandleDrawable("mSelectHandleCenter", handles.getOrNull(0))
-        setLegacyHandleDrawable("mSelectHandleLeft", handles.getOrNull(1))
-        setLegacyHandleDrawable("mSelectHandleRight", handles.getOrNull(2))
-    }
-}
-
-@SuppressLint("DiscouragedPrivateApi")
-private fun AppCompatEditText.setLegacyHandleDrawable(
-    fieldName: String,
-    drawable: Drawable?
-) {
-    if (drawable == null) return
-    try {
-        val editorField = TextView::class.java.getDeclaredField("mEditor")
-        editorField.isAccessible = true
-        val editor = editorField.get(this) ?: return
-        val handleField = editor.javaClass.getDeclaredField(fieldName)
-        handleField.isAccessible = true
-        handleField.set(editor, drawable)
-    } catch (_: Throwable) {
-    }
-}
-
-@SuppressLint("SoonBlockedPrivateApi")
-private fun AppCompatEditText.resolveCursorDrawable(): Drawable? {
-    return try {
-        val cursorDrawableResField = TextView::class.java.getDeclaredField("mCursorDrawableRes")
-        cursorDrawableResField.isAccessible = true
-        val drawableResId = cursorDrawableResField.getInt(this)
-        if (drawableResId == 0) {
-            null
-        } else {
-            AppCompatResources.getDrawable(context, drawableResId)
-        }
-    } catch (_: Throwable) {
-        null
-    }
+    handles.getOrNull(0)?.let { setTextSelectHandle(it) }
+    handles.getOrNull(1)?.let { setTextSelectHandleLeft(it) }
+    handles.getOrNull(2)?.let { setTextSelectHandleRight(it) }
 }
 
 private fun AppCompatEditText.createCursorDrawable(@ColorInt color: Int): Drawable {

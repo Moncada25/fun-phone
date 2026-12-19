@@ -28,6 +28,7 @@ data class ExpenseCsvImportSummary(val imported: Int, val duplicates: Int)
 
 object ExpenseCsv {
     const val DELIMITER = ','
+    private const val SEMICOLON = ';'
     const val LINE_BREAK = "\r\n"
     const val BYTE_ORDER_MARK = "\uFEFF"
     const val MIME_TYPE = "text/csv"
@@ -101,7 +102,7 @@ object ExpenseCsv {
     fun restoreFormula(value: String): String =
         if (value.length > 1 && value[0] == FORMULA_GUARD && value[1] in formulaTriggers) value.substring(1) else value
 
-    fun parseRecords(text: String): List<List<String>> {
+    fun parseRecords(text: String, delimiter: Char = DELIMITER): List<List<String>> {
         val input = text.removePrefix(BYTE_ORDER_MARK)
         val records = mutableListOf<List<String>>()
         var fields = mutableListOf<String>()
@@ -135,7 +136,7 @@ object ExpenseCsv {
             } else {
                 when (char) {
                     QUOTE -> if (!fieldStarted && field.isEmpty()) inQuotes = true else field.append(char)
-                    DELIMITER -> endField()
+                    delimiter -> endField()
                     '\r' -> {
                         endRecord()
                         if (index + 1 < input.length && input[index + 1] == '\n') index++
@@ -158,7 +159,7 @@ object ExpenseCsv {
         val date = runCatching { LocalDate.parse(fields[0].trim()) }.getOrNull() ?: return null
         val type = ExpenseType.entries.firstOrNull { it.name.equals(fields[1].trim(), ignoreCase = true) }
             ?: return null
-        val amount = fields[2].trim().toBigDecimalOrNull()?.toDouble() ?: return null
+        val amount = normalizeDecimal(fields[2].trim())?.toBigDecimalOrNull()?.toDouble() ?: return null
         if (amount <= 0.0 || amount.isInfinite()) return null
         val category = restoreFormula(fields[4]).trim()
         if (category.isEmpty()) return null
@@ -167,8 +168,46 @@ object ExpenseCsv {
         return ExpenseCsvRow(date, type, amount, category, note, isFixed)
     }
 
+    fun detectDelimiter(text: String): Char {
+        val firstLine = text.removePrefix(BYTE_ORDER_MARK).lineSequence().firstOrNull().orEmpty()
+        var inQuotes = false
+        var commas = 0
+        var semicolons = 0
+        firstLine.forEach { char ->
+            when {
+                char == QUOTE -> inQuotes = !inQuotes
+                inQuotes -> Unit
+                char == DELIMITER -> commas++
+                char == SEMICOLON -> semicolons++
+            }
+        }
+        return if (semicolons > commas) SEMICOLON else DELIMITER
+    }
+
+    internal fun normalizeDecimal(amount: String): String? {
+        val lastComma = amount.lastIndexOf(',')
+        val lastDot = amount.lastIndexOf('.')
+        val (grouping, decimal) = when {
+            lastComma < 0 && lastDot < 0 -> return amount
+            lastComma >= 0 && lastDot >= 0 -> if (lastComma > lastDot) '.' to ',' else ',' to '.'
+            lastComma >= 0 -> if (isDecimalComma(amount, lastComma)) null to ',' else ',' to null
+            else -> if (amount.count { it == '.' } == 1) null to '.' else '.' to null
+        }
+        val decimalIndex = decimal?.let(amount::lastIndexOf) ?: amount.length
+        val integerPart = amount.substring(0, decimalIndex)
+        if (grouping != null && grouping in integerPart && !isGroupedInteger(integerPart, grouping)) return null
+        val digits = if (grouping != null) integerPart.replace(grouping.toString(), "") else integerPart
+        return if (decimal != null) "$digits.${amount.substring(decimalIndex + 1)}" else digits
+    }
+
+    private fun isDecimalComma(amount: String, commaIndex: Int): Boolean =
+        amount.count { it == ',' } == 1 && amount.length - commaIndex - 1 in 1..2
+
+    private fun isGroupedInteger(integerPart: String, separator: Char): Boolean =
+        Regex("""\d{1,3}(\Q$separator\E\d{3})+""").matches(integerPart)
+
     fun read(text: String): List<ExpenseCsvRow> {
-        val records = parseRecords(text)
+        val records = parseRecords(text, detectDelimiter(text))
         if (records.isEmpty()) throw IllegalArgumentException("Empty CSV file")
         val dataRecords = if (parseRow(records.first()) == null) records.drop(1) else records
         val rows = dataRecords.mapNotNull(::parseRow)

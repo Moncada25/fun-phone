@@ -113,6 +113,7 @@ import com.bookverse.contacts.ui.viewmodel.launcher.LauncherIconViewModel
 import com.bookverse.contacts.ui.screens.contacts.ContactVCardResultHost
 import com.bookverse.contacts.ui.screens.contacts.VCARD_MIME_TYPE
 import com.bookverse.contacts.ui.screens.contacts.VCARD_OPEN_MIME_TYPES
+import com.bookverse.contacts.utils.BoundedText
 import com.bookverse.contacts.utils.JsonUtils
 import com.bookverse.contacts.utils.PermissionUtils
 import com.bookverse.contacts.widget.FavoritesWidgetProvider
@@ -330,7 +331,7 @@ fun SettingsScreen(
     val restoreJsonLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) {
-                contactsViewModel.importContacts(uri, contactsViewModel, defaultAccount)
+                contactsViewModel.importContacts(uri, defaultAccount)
             }
         }
     val vCardResult by contactsViewModel.vCard.result.collectAsStateWithLifecycle()
@@ -348,9 +349,9 @@ fun SettingsScreen(
             if (uri != null) {
                 try {
                     val json = appSettingsViewModel.exportSettingsToJson()
-                    context.contentResolver.openOutputStream(uri)?.use { outputStream ->
-                        outputStream.write(json.toByteArray())
-                    }
+                    val output = context.contentResolver.openOutputStream(uri, "wt")
+                        ?: throw IllegalStateException("No output stream")
+                    output.use { outputStream -> outputStream.write(json.toByteArray()) }
                     snackbar.show(
                         message = resources.getString(R.string.settings_exported_successfully),
                         type = SnackbarType.Success
@@ -369,7 +370,8 @@ fun SettingsScreen(
             if (uri != null) {
                 try {
                     val json = context.contentResolver.openInputStream(uri)?.use { inputStream ->
-                        inputStream.readBytes().toString(Charsets.UTF_8)
+                        BoundedText.readUtf8(inputStream, BoundedText.SETTINGS_FILE_LIMIT_BYTES)
+                            ?: throw IllegalArgumentException("Settings file too large")
                     }
                     if (json != null) {
                         val success = appSettingsViewModel.importSettingsFromJson(context, json)
@@ -661,7 +663,13 @@ fun SettingsScreen(
             }
         },
         onPasswordManagerChanged = { enabled ->
-            appSettingsViewModel.setPasswordManagerEnabled(context, enabled)
+            if (enabled || passwordAuthMethod == null) {
+                appSettingsViewModel.setPasswordManagerEnabled(context, enabled)
+            } else {
+                passwordAuthState.handleProtectedAction(true, passwordAuthMethod) {
+                    appSettingsViewModel.setPasswordManagerEnabled(context, false)
+                }
+            }
         },
         onAppLockChanged = appLockToggle.onChange,
         onAppLockTimeout = { activeSheet = SettingsSheet.APP_LOCK_TIMEOUT },

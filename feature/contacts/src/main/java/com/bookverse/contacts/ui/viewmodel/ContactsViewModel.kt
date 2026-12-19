@@ -824,20 +824,13 @@ class ContactsViewModel(
         }
     }
 
-    fun importContacts(
-        jsonUri: Uri,
-        contactsViewModel: ContactsViewModel,
-        account: ContactAccount
-    ) {
+    fun importContacts(jsonUri: Uri, account: ContactAccount) {
         viewModelScope.launch {
             _isImporting.value = true
             _importResult.value = null
             try {
-                val importedCount = contactImportRepository.importContactsFromJson(
-                    jsonUri,
-                    contactsViewModel,
-                    account
-                )
+                val importedCount = contactImportRepository
+                    .importContactsFromJson(jsonUri, _contacts.value, account, contactRepository)
                 if (importedCount == null) {
                     uiMessages.send(R.string.json_import_error, SnackbarType.Error)
                 } else {
@@ -1313,16 +1306,9 @@ class ContactsViewModel(
 
     fun shareContactCard(contact: Contact, context: Context, includePhoto: Boolean = true) {
         viewModelScope.launch {
-            val contactsApi = Contacts(application)
-            val existingContact = contactsApi
-                .query()
-                .where { Contact.Id equalTo contact.id }
-                .find()
-                .firstOrNull()
-
-            if (existingContact == null) {
-                return@launch
-            }
+            val existingContact = withContext(Dispatchers.IO) {
+                Contacts(application).query().where { Contact.Id equalTo contact.id }.find().firstOrNull()
+            } ?: return@launch
 
             val shareIntent = existingContact.shareVCardIntent(includePhoto = includePhoto)
             if (shareIntent != null) {
@@ -1333,7 +1319,9 @@ class ContactsViewModel(
 
     fun shareProfileCard(context: Context, includePhoto: Boolean = true) {
         viewModelScope.launch {
-            val profileContact = Contacts(context).profile().query().find().contact!!
+            val profileContact = withContext(Dispatchers.IO) {
+                Contacts(context).profile().query().find().contact
+            } ?: return@launch
 
             val shareIntent = profileContact.shareVCardIntent(includePhoto = includePhoto)
             if (shareIntent != null) {
@@ -1550,7 +1538,7 @@ class ContactsViewModel(
         }
 
         val updated = existing.mutableCopy {
-            applyEditableFields(req.desired)
+            applyEditableFields(req.desired, req.previousSnapshot)
 
             if (req.desired.notes.isNullOrBlank()) {
                 setNote {
@@ -1641,7 +1629,7 @@ class ContactsViewModel(
         }
 
         val updated = profileEntity.mutableCopy {
-            applyEditableFields(req.desired)
+            applyEditableFields(req.desired, req.previousSnapshot)
 
         }
 

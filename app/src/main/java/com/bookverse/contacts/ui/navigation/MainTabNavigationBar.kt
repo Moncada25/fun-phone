@@ -23,7 +23,7 @@ internal fun MainTabNavigationBar(
     indicatorProgress: Float,
     backgroundColor: Color,
     onTabSelected: (NavigationItem) -> Unit,
-    labelMode: NavigationLabelMode = NavigationLabelMode.ALWAYS,
+    labelMode: NavigationLabelMode = NavigationLabelMode.DEFAULT,
 ) {
     if (LocalAppChromeStyle.current.chromePolicy.floatingDock) {
         ModernNavigationDock(tabs, indicatorProgress, onTabSelected, labelMode)

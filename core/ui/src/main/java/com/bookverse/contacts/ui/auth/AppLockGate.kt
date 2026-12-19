@@ -138,6 +138,14 @@ fun AppLockGate(
             activity.setRecentsScreenshotEnabled(AppLockPolicy.recentsScreenshotEnabled(enabled))
         }
     }
+    DisposableEffect(enabled, activity) {
+        val secure = AppLockPolicy.secureWindowRequired(
+            lockEnabled = enabled,
+            platformHidesRecents = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
+        )
+        if (secure) SecureWindows.acquire(activity.window)
+        onDispose { if (secure) SecureWindows.release(activity.window) }
+    }
     LaunchedEffect(callActive, onCallScreen) {
         callGraceElapsed = false
         if (callActive && !onCallScreen) {

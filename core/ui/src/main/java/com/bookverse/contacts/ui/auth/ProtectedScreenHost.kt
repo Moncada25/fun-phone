@@ -97,7 +97,7 @@ fun ProtectedScreenHost(
 }
 
 // AnimatedContent may keep two protected destinations alive during a transition.
-private object SecureWindows {
+internal object SecureWindows {
     private data class Lease(var count: Int, val alreadySecure: Boolean)
     private val leases = WeakHashMap<Window, Lease>()
     fun acquire(window: Window) {

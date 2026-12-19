@@ -103,7 +103,9 @@ class IncomingCallActivity : LocalizedAppCompatActivity() {
                     val callContactLookup = remember(contactsViewModel) {
                         appContainer.callContactLookupFactory.create(contactsViewModel)
                     }
-                    contactsViewModel.loadContacts()
+                    androidx.compose.runtime.LaunchedEffect(contactsViewModel) {
+                        contactsViewModel.loadContacts()
+                    }
 
                     IncomingCallScreen(
                         callId = callId,

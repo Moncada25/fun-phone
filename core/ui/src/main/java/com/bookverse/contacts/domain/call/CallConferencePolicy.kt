@@ -1,17 +1,20 @@
 package com.bookverse.contacts.domain.call
 
 object CallConferencePolicy {
-    private val liveStates = setOf(
-        CallState.ACTIVE,
-        CallState.DIALING,
-        CallState.RINGING,
-        CallState.ON_HOLD,
+    private val foregroundPriority = listOf(
+        setOf(CallState.ACTIVE, CallState.DIALING),
+        setOf(CallState.RINGING),
+        setOf(CallState.ON_HOLD),
     )
 
     fun topLevelCalls(calls: List<UiCall>): List<UiCall> = calls.filter { it.parentId == null }
 
-    fun foregroundCall(calls: List<UiCall>): UiCall? =
-        topLevelCalls(calls).firstOrNull { it.state in liveStates }
+    fun foregroundCall(calls: List<UiCall>): UiCall? {
+        val topLevel = topLevelCalls(calls)
+        return foregroundPriority.firstNotNullOfOrNull { tier ->
+            topLevel.firstOrNull { it.state in tier }
+        }
+    }
 
     fun canMerge(calls: List<UiCall>): Boolean {
         val topLevel = topLevelCalls(calls)
@@ -33,5 +36,5 @@ object CallConferencePolicy {
         calls.filter { it.parentId == conference.id && it.state != CallState.DISCONNECTED }
 
     fun controlTargetId(screenCallId: String?, foreground: UiCall?): String? =
-        if (foreground?.isConference == true) foreground.id else screenCallId
+        foreground?.takeIf { it.state != CallState.DISCONNECTED }?.id ?: screenCallId
 }
