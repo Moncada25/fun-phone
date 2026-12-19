@@ -5,7 +5,6 @@
     <string name="qr_flash_off">Blitz ausschalten</string>
     <string name="qr_link_preview_icon">Website-Symbol</string>
     <string name="qr_generator_title">QR-Generator</string>
-    <string name="qr_generator_instructions">Text eingeben, um einen QR-Code zu erzeugen</string>
     <string name="qr_generator_hint">Text oder URL eingeben</string>
     <string name="qr_generator_button">QR-Code erstellen</string>
     <string name="qr_empty_state_message">Dein Code erscheint hier</string>

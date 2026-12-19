@@ -258,14 +258,30 @@ class ModernPagerTest {
     }
 
     @Test
-    fun selectedOnlyDockLabelsTheActiveTabAndEnlargesTheRest() {
+    fun iconOnlyDockUsesShorterTabs() {
+        showDock(NavigationLabelMode.NEVER) {}
+
+        val tab = compose.onNodeWithContentDescription(text(R.string.tab_contacts)).fetchSemanticsNode()
+        assertEquals(DockIconOnlyItemMinHeight.value, tab.boundsInRoot.height / density(), 0.5f)
+    }
+
+    @Test
+    fun labeledDockKeepsFullHeightTabs() {
+        showDock(NavigationLabelMode.ALWAYS) {}
+
+        val tab = compose.onNodeWithText(text(R.string.tab_contacts)).fetchSemanticsNode()
+        assertEquals(DockItemMinHeight.value, tab.boundsInRoot.height / density(), 0.5f)
+    }
+
+    @Test
+    fun selectedOnlyDockLabelsTheActiveTabAndKeepsIconSizesSteady() {
         showDock(NavigationLabelMode.SELECTED) {}
 
         compose.onNodeWithText(text(R.string.tab_contacts)).assertIsSelected()
         compose.onAllNodesWithText(text(R.string.tab_history)).assertCountEquals(0)
         compose.onNodeWithContentDescription(text(R.string.tab_history)).assertIsNotSelected()
         val icon = compose.onNodeWithContentDescription(text(R.string.tab_history), useUnmergedTree = true).fetchSemanticsNode()
-        assertEquals(DockIconOnlySize.value, icon.boundsInRoot.width / density(), 0.5f)
+        assertEquals(DockIconSize.value, icon.boundsInRoot.width / density(), 0.5f)
     }
 
     private fun showDock(labelMode: NavigationLabelMode, onTabSelected: (NavigationItem) -> Unit) {
