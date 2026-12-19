@@ -351,6 +351,7 @@
     <string name="autofill_save_done">Identifiant enregistré dans le coffre</string>
     <string name="autofill_save_failed">Impossible d’enregistrer l’identifiant</string>
     <string name="autofill_save_unavailable">Configurez le coffre Fun Phone avant d’enregistrer des identifiants</string>
+    <string name="share_add_expense">Ajouter une dépense</string>
     <string name="shortcut_new_note">Nouvelle note</string>
     <string name="app_lock_prompt_title">Déverrouiller Fun Phone</string>
     <string name="app_lock_prompt_subtitle">Utilisez votre empreinte, votre visage ou le verrouillage de l’écran</string>

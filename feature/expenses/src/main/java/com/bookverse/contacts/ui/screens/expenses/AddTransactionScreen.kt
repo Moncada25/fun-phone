@@ -27,6 +27,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -34,6 +36,8 @@ import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.data.expenses.ExpenseCategory
 import com.bookverse.contacts.data.expenses.ExpenseTransaction
 import com.bookverse.contacts.data.expenses.ExpenseType
+import com.bookverse.contacts.domain.expenses.ExpenseCaptureParser
+import com.bookverse.contacts.domain.expenses.ExpenseCategorySuggester
 import com.bookverse.contacts.domain.expenses.ExpenseCurrency
 import com.bookverse.contacts.feature.expenses.R
 import com.bookverse.contacts.ui.components.AppActionRow
@@ -59,6 +63,8 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+const val AMOUNT_FIELD_TAG = "expense_amount_field"
+
 private const val NO_CATEGORY_ID = -1L
 
 private fun <T> draftStateSaver(
@@ -82,6 +88,9 @@ fun AddTransactionScreen(
     onCancel: () -> Unit,
     appSettingsViewModel: AppSettingsViewModel,
     snackbar: AppSnackbarState,
+    transactions: List<ExpenseTransaction> = emptyList(),
+    sharedText: String? = null,
+    onSharedTextConsumed: () -> Unit = {},
 ) {
     val sensitiveLock by appSettingsViewModel.sensitiveSectionsLockEnabled.collectAsStateWithLifecycle()
     val persistDraft = !sensitiveLock
@@ -104,12 +113,6 @@ fun AddTransactionScreen(
         saver = draftStateSaver<String>(persist = persistDraft, save = { it }, restore = { it as? String ?: "" }),
     ) {
         mutableStateOf(formatRawAmount(transaction?.amount, currency))
-    }
-    val amountVisualTransformation = remember(currency, decimalSymbols) {
-        AmountVisualTransformation(
-            groupingSeparator = decimalSymbols.groupingSeparator,
-            decimalSeparator = decimalSymbols.decimalSeparator
-        )
     }
     var selectedCategoryId by rememberSaveable(
         transaction,
@@ -134,6 +137,7 @@ fun AddTransactionScreen(
             restore = { saved -> runCatching { LocalDate.parse(saved as String) }.getOrElse { LocalDate.now() } },
         ),
     ) { mutableStateOf(transaction?.date ?: LocalDate.now()) }
+    var categoryChosen by rememberSaveable(transaction) { mutableStateOf(transaction != null) }
     val protectedDraft = if (sensitiveLock) com.bookverse.contacts.ui.auth.encryptedDraft("expense-draft-${transaction?.id}", appSettingsViewModel) else null
     com.bookverse.contacts.ui.auth.BindProtectedDraft(
         draft = protectedDraft,
@@ -145,9 +149,18 @@ fun AddTransactionScreen(
             note = fields["note"].orEmpty()
             date = runCatching { LocalDate.parse(fields["date"]) }.getOrDefault(date)
             selectedCategoryId = fields["category"]?.toLongOrNull()
+            categoryChosen = selectedCategoryId != null
         },
     )
+    val quickCaptureAvailable = transaction == null && !isFixedMode
+    var quickCapture by rememberSaveable(
+        transaction,
+        saver = draftStateSaver<String>(persist = persistDraft, save = { it }, restore = { it as? String ?: "" }),
+    ) { mutableStateOf("") }
+    var quickCaptureAmountMissing by remember { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
     var showCategoryDialog by remember { mutableStateOf(false) }
+    var showAmountCalculator by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     val filteredCategories = remember(categories, type) {
@@ -157,6 +170,19 @@ fun AddTransactionScreen(
         if (categories.isEmpty()) return@LaunchedEffect
         if (selectedCategory == null || selectedCategory.type != type) {
             selectedCategoryId = filteredCategories.firstOrNull()?.id
+        }
+    }
+    val suggestedCategoryId = remember(note, type, transactions, categories, quickCaptureAvailable) {
+        if (quickCaptureAvailable) ExpenseCategorySuggester.suggest(note, type, transactions, categories)?.id else null
+    }
+    LaunchedEffect(suggestedCategoryId, categoryChosen) {
+        if (!categoryChosen && suggestedCategoryId != null) selectedCategoryId = suggestedCategoryId
+    }
+    val frequentNotes = remember(type, transactions, categories, quickCaptureAvailable) {
+        if (quickCaptureAvailable) {
+            ExpenseCategorySuggester.frequentNotes(type, transactions, categories)
+        } else {
+            emptyList()
         }
     }
     val amountValue = remember(amountRaw, currency) { parseAmountInput(amountRaw, currency) }
@@ -177,6 +203,40 @@ fun AddTransactionScreen(
         val category = selectedCategory ?: return
         protectedDraft?.clear()
         onSave(type, amountDouble, category, date, note.takeIf { it.isNotBlank() }, isFixedMode)
+    }
+
+    fun applyQuickCapture() {
+        if (quickCapture.isBlank()) return
+        val draft = ExpenseCaptureParser.parse(quickCapture, locale, LocalDate.now(), currency.fractionDigits)
+        val capturedAmount = draft.amount
+        if (capturedAmount == null) {
+            quickCaptureAmountMissing = true
+            return
+        }
+        draft.type?.let { type = it }
+        amountRaw = formatRawAmount(capturedAmount, currency)
+        draft.date?.let { date = it }
+        draft.note?.let { note = it }
+        quickCapture = ""
+        quickCaptureAmountMissing = false
+        focusManager.clearFocus()
+    }
+
+    LaunchedEffect(sharedText) {
+        val text = sharedText ?: return@LaunchedEffect
+        if (quickCaptureAvailable) {
+            val draft = ExpenseCaptureParser.parseSharedText(text, locale, LocalDate.now(), currency.fractionDigits)
+            draft.amount?.let { amountRaw = formatRawAmount(it, currency) }
+            draft.date?.let { date = it }
+            draft.note?.let { note = it }
+        }
+        onSharedTextConsumed()
+    }
+
+    val startVoiceCapture = rememberExpenseVoiceCapture { spoken ->
+        quickCapture = spoken
+        quickCaptureAmountMissing = false
+        applyQuickCapture()
     }
 
     Box(
@@ -215,6 +275,19 @@ fun AddTransactionScreen(
                                 null
                             },
                         )
+                        if (quickCaptureAvailable) {
+                            QuickCaptureField(
+                                value = quickCapture,
+                                onValueChange = {
+                                    quickCapture = it
+                                    quickCaptureAmountMissing = false
+                                },
+                                onApply = ::applyQuickCapture,
+                                amountMissing = quickCaptureAmountMissing,
+                                modifier = Modifier.fillMaxWidth(),
+                                onVoice = startVoiceCapture,
+                            )
+                        }
                         if (isFixedMode) {
                             Surface(
                                 modifier = Modifier.fillMaxWidth(),
@@ -308,21 +381,13 @@ fun AddTransactionScreen(
                             }
                         }
 
-                        TextField(
-                            value = amountRaw,
-                            onValueChange = { input ->
-                                amountRaw = sanitizeAmountInput(
-                                    input = input,
-                                    fractionDigits = currency.fractionDigits,
-                                    groupingSeparator = decimalSymbols.groupingSeparator,
-                                    decimalSeparator = decimalSymbols.decimalSeparator,
-                                )
-                            },
+                        SelectionButton(
                             label = stringResource(R.string.expense_amount_label),
-                            keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
-                            imeAction = androidx.compose.ui.text.input.ImeAction.Next,
-                            modifier = Modifier.fillMaxWidth(),
-                            visualTransformation = amountVisualTransformation,
+                            value = formatAmountExpression(amountRaw, decimalSymbols).ifEmpty { null },
+                            onClick = { showAmountCalculator = true },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag(AMOUNT_FIELD_TAG),
                         )
 
                         TextField(
@@ -332,6 +397,18 @@ fun AddTransactionScreen(
                             singleLine = false,
                             modifier = Modifier.fillMaxWidth(),
                         )
+
+                        if (note.isBlank() && frequentNotes.isNotEmpty()) {
+                            FrequentNotesRow(
+                                suggestions = frequentNotes,
+                                onSelected = { suggestion ->
+                                    note = suggestion.note
+                                    selectedCategoryId = suggestion.categoryId
+                                    categoryChosen = true
+                                    if (amountRaw.isBlank()) amountRaw = formatRawAmount(suggestion.amount, currency)
+                                },
+                            )
+                        }
 
                         AppActionRow {
                             AppButton(
@@ -368,9 +445,25 @@ fun AddTransactionScreen(
             title = stringResource(R.string.expense_category_picker_title),
             options = filteredCategories,
             selectedOption = selectedCategory,
-            onSelected = { selectedCategoryId = it.id },
+            onSelected = {
+                selectedCategoryId = it.id
+                categoryChosen = true
+            },
             optionKey = { category -> category.id },
             optionLabel = { it.localizedName() },
+        )
+    }
+
+    if (showAmountCalculator) {
+        AmountCalculatorSheet(
+            initialAmount = amountRaw,
+            fractionDigits = currency.fractionDigits,
+            symbols = decimalSymbols,
+            onDismiss = { showAmountCalculator = false },
+            onConfirm = { result ->
+                amountRaw = result
+                showAmountCalculator = false
+            },
         )
     }
 

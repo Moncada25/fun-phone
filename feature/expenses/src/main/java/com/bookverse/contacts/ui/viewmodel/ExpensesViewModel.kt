@@ -22,14 +22,27 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import com.bookverse.contacts.domain.expenses.BudgetAlert
+import com.bookverse.contacts.domain.expenses.BudgetAlertSink
+import com.bookverse.contacts.domain.expenses.BudgetStatus
+import com.bookverse.contacts.domain.expenses.buildBudgetStatuses
+import com.bookverse.contacts.domain.expenses.transactionsForMonth
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth
 
+data class ExpenseLaunchRequest(val requestedAtMillis: Long, val sharedText: String? = null) {
+    companion object {
+        const val VALIDITY_MILLIS = 2 * 60 * 1000L
+    }
+}
+
 class ExpensesViewModel(
     private val store: ExpensesStore,
+    private val budgetAlertSink: BudgetAlertSink = BudgetAlertSink.None,
 ) : ViewModel() {
     private val transactionsUseCase = ManageExpenseTransactionsUseCase(store)
     private val categoriesUseCase = ManageExpenseCategoriesUseCase(store)
@@ -62,6 +75,12 @@ class ExpensesViewModel(
     private val _transactionFilter = MutableStateFlow(ExpenseTransactionFilter())
     val transactionFilter: StateFlow<ExpenseTransactionFilter> = _transactionFilter.asStateFlow()
 
+    private val _launchRequest = MutableStateFlow<ExpenseLaunchRequest?>(null)
+    val launchRequest: StateFlow<ExpenseLaunchRequest?> = _launchRequest.asStateFlow()
+
+    private val _budgetAlerts = MutableStateFlow<List<BudgetAlert>>(emptyList())
+    val budgetAlerts: StateFlow<List<BudgetAlert>> = _budgetAlerts.asStateFlow()
+
     private val _pendingCsvExport = MutableStateFlow<Uri?>(null)
     val pendingCsvExport: StateFlow<Uri?> = _pendingCsvExport.asStateFlow()
 
@@ -78,6 +97,16 @@ class ExpensesViewModel(
                 return@launch
             }
         }
+    }
+
+    fun requestNewTransaction(nowMillis: Long, sharedText: String? = null) {
+        _launchRequest.value = ExpenseLaunchRequest(requestedAtMillis = nowMillis, sharedText = sharedText)
+    }
+
+    fun consumeLaunchRequest(nowMillis: Long): ExpenseLaunchRequest? {
+        val request = _launchRequest.value ?: return null
+        _launchRequest.value = null
+        return request.takeIf { nowMillis - it.requestedAtMillis in 0..ExpenseLaunchRequest.VALIDITY_MILLIS }
     }
 
     fun incrementMonth(offset: Long) {
@@ -113,9 +142,33 @@ class ExpensesViewModel(
                 note = note,
                 isFixed = isFixed
             )
-            transactionsUseCase.save(transaction)
+            withBudgetAlerts { transactionsUseCase.save(transaction) }
         }
     }
+
+    fun consumeBudgetAlerts() {
+        _budgetAlerts.value = emptyList()
+    }
+
+    private suspend fun <T> withBudgetAlerts(change: suspend () -> T): T {
+        val month = YearMonth.now()
+        val before = budgetStatuses(month)
+        val result = change()
+        val alerts = try {
+            budgetAlertSink.deliver(month, before, budgetStatuses(month))
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            emptyList()
+        }
+        if (alerts.isNotEmpty()) _budgetAlerts.value = alerts
+        return result
+    }
+
+    private suspend fun budgetStatuses(month: YearMonth): List<BudgetStatus> = buildBudgetStatuses(
+        transactionsForMonth(store.transactions.first(), month),
+        store.budgetsWithCategories.first(),
+    )
 
     fun deleteTransaction(id: Long) {
         viewModelScope.launch {
@@ -198,7 +251,7 @@ class ExpensesViewModel(
     fun importTransactionsCsv(uri: Uri): kotlinx.coroutines.Deferred<Result<ExpenseCsvImportSummary>> {
         return viewModelScope.async {
             try {
-                Result.success(transactionsUseCase.importCsv(uri))
+                Result.success(withBudgetAlerts { transactionsUseCase.importCsv(uri) })
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {

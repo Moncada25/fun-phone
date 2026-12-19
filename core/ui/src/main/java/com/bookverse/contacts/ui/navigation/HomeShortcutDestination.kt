@@ -61,6 +61,11 @@ enum class HomeShortcutDestination(
     NEW_NOTE(
         id = "new_note",
         secondaryScreen = SecondaryScreen.NOTE
+    ),
+    NEW_EXPENSE(
+        id = "new_expense",
+        secondaryScreen = SecondaryScreen.EXPENSES,
+        requiresSensitiveSectionAuth = true
     );
 
     companion object {

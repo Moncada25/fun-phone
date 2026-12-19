@@ -1,7 +1,9 @@
 package com.bookverse.contacts.ui.screens.expenses
 
+import com.bookverse.contacts.data.expenses.budgetAlertMessage
 import com.bookverse.contacts.ui.components.IconSegmentedRow
 import com.bookverse.contacts.ui.components.IconSegment
+import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -147,6 +149,21 @@ fun ExpenseManagerScreen(
         }
     }
 
+    val budgetAlerts by expensesViewModel.budgetAlerts.collectAsStateWithLifecycle()
+    val budgetAlertsEnabled by appSettingsViewModel.budgetAlertsEnabled.collectAsStateWithLifecycle()
+    val alertContext = LocalContext.current
+    var pendingSharedText by remember { mutableStateOf<String?>(null) }
+    val launchRequest by expensesViewModel.launchRequest.collectAsStateWithLifecycle()
+    LaunchedEffect(launchRequest) {
+        if (launchRequest == null) return@LaunchedEffect
+        val request = expensesViewModel.consumeLaunchRequest(SystemClock.elapsedRealtime()) ?: return@LaunchedEffect
+        pendingSharedText = request.sharedText
+        editingTransactionId = null
+        isFixedMode = false
+        transactionReturnSection = ExpenseSection.HOME
+        currentSection = ExpenseSection.ADD
+    }
+
     BackHandler(onBack = handleBack)
 
     val fixedTransactions = remember(transactions) { transactions.filter { it.isFixed } }
@@ -249,6 +266,13 @@ fun ExpenseManagerScreen(
 
     val coroutineScope = rememberCoroutineScope()
     val snackbar = rememberAppSnackbarState()
+    LaunchedEffect(budgetAlerts) {
+        if (budgetAlerts.isEmpty()) return@LaunchedEffect
+        budgetAlerts.forEach { alert ->
+            snackbar.show(budgetAlertMessage(alertContext, alert), SnackbarType.Warning)
+        }
+        expensesViewModel.consumeBudgetAlerts()
+    }
     val exportDateFormatter = remember { SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT) }
 
     val exportLauncher = rememberLauncherForActivityResult(
@@ -548,6 +572,10 @@ fun ExpenseManagerScreen(
                                     )
                                 },
                                 onDeleteBudget = { expensesViewModel.deleteBudget(it.id) },
+                                alertsEnabled = budgetAlertsEnabled,
+                                onAlertsEnabledChange = { enabled ->
+                                    appSettingsViewModel.setBudgetAlertsEnabled(alertContext, enabled)
+                                },
                                 modifier = Modifier.padding(top = contentTopPadding)
                             )
 
@@ -557,6 +585,9 @@ fun ExpenseManagerScreen(
                 } else when (section) {
                         ExpenseSection.ADD -> AddTransactionScreen(
                             snackbar = snackbar,
+                            sharedText = pendingSharedText,
+                            onSharedTextConsumed = { pendingSharedText = null },
+                            transactions = transactions,
                             transaction = editingTransaction,
                             categories = categories,
                             currency = expenseCurrency,

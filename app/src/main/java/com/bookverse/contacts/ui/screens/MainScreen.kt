@@ -1,5 +1,7 @@
 package com.bookverse.contacts.ui.screens
 
+import android.os.SystemClock
+import com.bookverse.contacts.domain.expenses.PendingSharedExpense
 import android.app.Application
 import android.app.Activity
 import android.widget.Toast
@@ -404,6 +406,12 @@ fun MainScreen(
         if (homeShortcutDestination == HomeShortcutDestination.NEW_NOTE) {
             editorNoteId = null
             editNoteData = null to emptyList()
+        }
+        if (homeShortcutDestination == HomeShortcutDestination.NEW_EXPENSE) {
+            expensesViewModel.requestNewTransaction(
+                nowMillis = SystemClock.elapsedRealtime(),
+                sharedText = PendingSharedExpense.take(),
+            )
         }
     }
 

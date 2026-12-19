@@ -27,6 +27,7 @@ data class AppSettingsBackup(
     val callAnswerStyle: String = CALL_ANSWER_STYLE_DEFAULT,
     val dtmfTonesEnabled: String = "disabled",
     val immersiveIncomingCalls: Boolean = false,
+    val budgetAlertsEnabled: Boolean? = null,
     val answerWithVolumeUp: Boolean = false,
     val declineWithVolumeDown: Boolean = false,
     val fontScale: Float = 1.0f,

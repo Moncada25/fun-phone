@@ -11,6 +11,8 @@ import com.bookverse.contacts.data.expenses.ExpenseImportSummary
 import com.bookverse.contacts.data.expenses.ExpenseTransaction
 import com.bookverse.contacts.data.expenses.ExpenseType
 import com.bookverse.contacts.data.expenses.ExpensesStore
+import com.bookverse.contacts.domain.expenses.BudgetAlert
+import com.bookverse.contacts.domain.expenses.BudgetState
 import com.bookverse.contacts.domain.expenses.ExpenseTransactionFilter
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -41,6 +43,66 @@ class ExpensesViewModelTest {
     @After
     fun tearDown() {
         Dispatchers.resetMain()
+    }
+
+    @Test
+    fun savingATransactionReportsBudgetStatusesBeforeAndAfterAndExposesTheAlerts() = runTest(dispatcher) {
+        val food = ExpenseCategory(id = 1, name = "Food", colorHex = "#111111", type = ExpenseType.EXPENSE)
+        val store = FakeExpensesStore()
+        store.budgetsWithCategories.value = listOf(ExpenseBudget(id = 10, categoryId = 1, limit = 100.0) to food)
+        store.onUpsert = { saved -> store.transactions.value = store.transactions.value + saved }
+        val alert = BudgetAlert(10, "Food", BudgetState.EXCEEDED)
+        var delivered: Pair<List<BudgetState>, List<BudgetState>>? = null
+        val viewModel = ExpensesViewModel(store) { _, before, after ->
+            delivered = before.map { it.state } to after.map { it.state }
+            listOf(alert)
+        }
+
+        viewModel.saveTransaction(
+            type = ExpenseType.EXPENSE,
+            amount = 150.0,
+            category = food,
+            date = LocalDate.now(),
+            note = null,
+            isFixed = false,
+        )
+        advanceUntilIdle()
+
+        assertEquals(listOf(BudgetState.OK) to listOf(BudgetState.EXCEEDED), delivered)
+        assertEquals(listOf(alert), viewModel.budgetAlerts.value)
+        viewModel.consumeBudgetAlerts()
+        assertTrue(viewModel.budgetAlerts.value.isEmpty())
+    }
+
+    @Test
+    fun aNewTransactionRequestIsConsumedOnce() {
+        val viewModel = ExpensesViewModel(FakeExpensesStore())
+
+        viewModel.requestNewTransaction(nowMillis = 1_000)
+
+        assertEquals(ExpenseLaunchRequest(1_000), viewModel.consumeLaunchRequest(nowMillis = 5_000))
+        assertNull(viewModel.consumeLaunchRequest(nowMillis = 5_000))
+        assertNull(viewModel.launchRequest.value)
+    }
+
+    @Test
+    fun aSharedTextTravelsWithTheRequestAndIsGoneOnceConsumed() {
+        val viewModel = ExpensesViewModel(FakeExpensesStore())
+
+        viewModel.requestNewTransaction(nowMillis = 1_000, sharedText = "Compra por 20")
+
+        assertEquals("Compra por 20", viewModel.consumeLaunchRequest(nowMillis = 2_000)?.sharedText)
+        assertNull(viewModel.launchRequest.value)
+    }
+
+    @Test
+    fun aNewTransactionRequestExpiresWhenTheFormNeverOpened() {
+        val viewModel = ExpensesViewModel(FakeExpensesStore())
+
+        viewModel.requestNewTransaction(nowMillis = 1_000)
+
+        assertNull(viewModel.consumeLaunchRequest(nowMillis = 1_000 + ExpenseLaunchRequest.VALIDITY_MILLIS + 1))
+        assertNull(viewModel.launchRequest.value)
     }
 
     @Test
@@ -176,8 +238,11 @@ class ExpensesViewModelTest {
             defaultsSeeded = true
         }
 
+        var onUpsert: (ExpenseTransaction) -> Unit = {}
+
         override suspend fun upsertTransaction(transaction: ExpenseTransaction): Long {
             savedTransaction = transaction
+            onUpsert(transaction)
             return transaction.id
         }
 
