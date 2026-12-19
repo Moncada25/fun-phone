@@ -51,4 +51,14 @@ class DatePickerDateMathTest {
 
         assertEquals(LocalDate.of(2027, 3, 28), result.toLocalDate())
     }
+
+    @Test
+    fun theMaxSelectableDayIsTheSamePickerDayAsTodayInEveryZone() {
+        val today = LocalDate.of(2026, 12, 19)
+        for (zone in zones) {
+            val todayAtMidnight = millis(today.atStartOfDay(), zone)
+
+            assertEquals(zone.id, localMillisToPickerMillis(todayAtMidnight, zone), localDateToPickerMillis(today))
+        }
+    }
 }

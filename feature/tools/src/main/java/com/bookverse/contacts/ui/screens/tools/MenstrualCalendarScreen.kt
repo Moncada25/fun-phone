@@ -93,7 +93,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
-import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
@@ -148,7 +147,7 @@ fun MenstrualCalendarScreen(
             ?: today
         DatePickerDialog(
             selectedDate = selectedDateForPicker.toEpochMilli(),
-            maxSelectableDate = today.toUtcEpochMilli(),
+            maxSelectableDate = today,
             onDateSelected = { dateMillis ->
                 dateMillis.toLocalDate()?.let(viewModel::onStartDateSelected)
             },
@@ -1034,10 +1033,6 @@ private fun formatRange(start: LocalDate, end: LocalDate, locale: Locale): Strin
 
 private fun LocalDate.toEpochMilli(): Long {
     return atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-}
-
-private fun LocalDate.toUtcEpochMilli(): Long {
-    return atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
 }
 
 private fun Long.toLocalDate(): LocalDate? {

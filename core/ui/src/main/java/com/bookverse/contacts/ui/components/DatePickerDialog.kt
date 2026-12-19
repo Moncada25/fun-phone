@@ -31,15 +31,15 @@ fun DatePickerDialog(
     onDateSelected: (Long) -> Unit,
     onDismiss: () -> Unit,
     title: String = stringResource(R.string.select_date),
-    maxSelectableDate: Long? = null,
+    maxSelectableDate: LocalDate? = null,
 ) {
     val accentColor = MaterialTheme.colorScheme.primary
     val backgroundColor = MaterialTheme.colorScheme.surface
     val textColor = MaterialTheme.colorScheme.onSurface
 
     val zone = remember { ZoneId.systemDefault() }
-    val maxSelectableDay = remember(maxSelectableDate, zone) {
-        maxSelectableDate?.let { localMillisToPickerMillis(it, zone) }
+    val maxSelectableDay = remember(maxSelectableDate) {
+        maxSelectableDate?.let(::localDateToPickerMillis)
     }
     val selectableDates = remember(maxSelectableDay) {
         object : SelectableDates {
@@ -136,8 +136,10 @@ internal fun pickerMillisToLocalDate(pickerMillis: Long): LocalDate =
     Instant.ofEpochMilli(pickerMillis).atZone(ZoneOffset.UTC).toLocalDate()
 
 internal fun localMillisToPickerMillis(localMillis: Long, zone: ZoneId): Long =
-    Instant.ofEpochMilli(localMillis).atZone(zone).toLocalDate()
-        .atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    localDateToPickerMillis(Instant.ofEpochMilli(localMillis).atZone(zone).toLocalDate())
+
+internal fun localDateToPickerMillis(date: LocalDate): Long =
+    date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
 
 internal fun applyPickedDate(originalLocalMillis: Long, pickerMillis: Long, zone: ZoneId): Long {
     val timeOfDay = Instant.ofEpochMilli(originalLocalMillis).atZone(zone).toLocalTime()
