@@ -171,9 +171,6 @@ ktlint_funphone_accent-hierarchy = disabled
 [feature/games/src/main/java/com/bookverse/contacts/ui/screens/games/BreakoutScreen.kt]
 ktlint_funphone_no-code-comments = disabled
 
-[feature/games/src/main/java/com/bookverse/contacts/ui/screens/games/FunBirdScreen.kt]
-ktlint_funphone_no-code-comments = disabled
-
 [feature/games/src/main/java/com/bookverse/contacts/ui/screens/games/SnakeScreen.kt]
 ktlint_funphone_no-code-comments = disabled
 

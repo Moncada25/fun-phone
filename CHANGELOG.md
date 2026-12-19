@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Fun Bird is a new game: a level starts every six obstacles with its own scenery (eight in
+  total) and more speed, there are pillars to fly over, hanging pipes to fly under and gates that
+  move, and coins, gems, a shield that absorbs one hit and a star for double points to collect.
+  Flying through the middle of a gap is a perfect pass and scores more.
+
 ### Security
 - A configured PIN can no longer be replaced without entering it: turning Passwords off asks for
   the PIN or biometric, and locking a note no longer restarts the setup.
