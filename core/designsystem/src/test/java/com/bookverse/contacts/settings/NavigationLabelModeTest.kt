@@ -25,9 +25,10 @@ class NavigationLabelModeTest {
     }
 
     @Test
-    fun missingOrUnknownStoredValuesKeepLabelsVisible() {
-        assertEquals(NavigationLabelMode.ALWAYS, NavigationLabelMode.fromName(null))
-        assertEquals(NavigationLabelMode.ALWAYS, NavigationLabelMode.fromName("LEGACY"))
+    fun missingOrUnknownStoredValuesShowIconsOnly() {
+        assertEquals(NavigationLabelMode.NEVER, NavigationLabelMode.DEFAULT)
+        assertEquals(NavigationLabelMode.NEVER, NavigationLabelMode.fromName(null))
+        assertEquals(NavigationLabelMode.NEVER, NavigationLabelMode.fromName("LEGACY"))
         NavigationLabelMode.entries.forEach { assertEquals(it, NavigationLabelMode.fromName(it.name)) }
     }
 }

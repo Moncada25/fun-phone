@@ -54,6 +54,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Restoring a backup with passwords while the vault is off now says the passwords were skipped.
 
 ### Changed
+- The floating navigation of the Modern theme shows icons only by default. Anyone who already
+  picked a label style keeps it; the choice is still under Personalization.
 - Full backups use stable field names, so they keep restoring across app versions. Backups made
   by earlier versions are still read.
 

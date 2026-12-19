@@ -13,6 +13,8 @@ enum class NavigationLabelMode {
     }
 
     companion object {
-        fun fromName(name: String?): NavigationLabelMode = entries.firstOrNull { it.name == name } ?: ALWAYS
+        val DEFAULT: NavigationLabelMode = NEVER
+
+        fun fromName(name: String?): NavigationLabelMode = entries.firstOrNull { it.name == name } ?: DEFAULT
     }
 }

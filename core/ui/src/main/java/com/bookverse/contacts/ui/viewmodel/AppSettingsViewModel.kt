@@ -308,7 +308,7 @@ class AppSettingsViewModel(
     private val _glassEffects = MutableStateFlow(GlassEffects.AUTO)
     val glassEffects: StateFlow<GlassEffects> = _glassEffects.asStateFlow()
 
-    private val _navigationLabelMode = MutableStateFlow(NavigationLabelMode.ALWAYS)
+    private val _navigationLabelMode = MutableStateFlow(NavigationLabelMode.DEFAULT)
     val navigationLabelMode: StateFlow<NavigationLabelMode> = _navigationLabelMode.asStateFlow()
 
     private val _birthdayReminderPromptShown = MutableStateFlow(false)
