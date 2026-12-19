@@ -268,7 +268,13 @@ comportamiento de plataforma o de un build release que no se pudo comprobar aqu�
 - **Fase 11 se queda en lo comprobable** (fase 11): la accesibilidad de reordenar, los objetivos
   táctiles y el splash cambian lo que se ve o lo que anuncia TalkBack; sin dispositivo no hay forma
   de validarlos, así que pasan a seguimiento.
-- **La fase 10 sigue abierta**: el PR #112 no se había mergeado al terminar las demás fases.
+- **La fase 10 se hizo sobre la rama con #112 fusionado** (2026-12-19): el mantenedor pidió
+  unir #112 a esta rama, así que ya no hubo que esperar a su merge.
+- **G9 rechaza un backup de ajustes al que le falta un campo obligatorio** (fase 10) en lugar de
+  inventar valores, y acota los opcionales. La cuenta de contactos por defecto solo se importa si
+  el archivo trae su tipo; un backup antiguo deja la cuenta actual como está.
+- **Fase 10, lo que no entró**: el recuento de filas omitidas en la importación CSV, que añade un
+  plural nuevo a un resumen que hoy solo cuenta importadas y duplicadas.
 
 ## Fuera de alcance (seguimiento)
 
@@ -530,20 +536,20 @@ Solo archivos que el PR #112 no modifica.
 
 Después del merge de #112 y de rebasar.
 
-- [ ] Contratos: `AppSettingsBackup.sanitized()` con valores por defecto y rangos, tipo de cuenta
+- [x] Contratos: `AppSettingsBackup.sanitized()` con valores por defecto y rangos, tipo de cuenta
   exportado, resultado real de la importación y acotado al leer `fontScaleKey` (G9); petición de
   atajo y de nota bloqueada consumida al lanzar la autenticación (cancelar el PIN ya no la deja
   atascada); sheet de presupuesto con id guardado (G10); `onScreenEntered(now)` para el mes (G13);
   skeleton de fecha en `AddTransactionScreen` (Q7); `BudgetAlertPolicy` adopta `budgetStateFor`;
   filas omitidas en el resumen de importación CSV (plural en 5 idiomas).
-- [ ] Files: `core/ui/.../AppSettingsBackup.kt`, `AppSettingsViewModel.kt`;
+- [x] Files: `core/ui/.../AppSettingsBackup.kt`, `AppSettingsViewModel.kt`;
   `app/.../NavigationEffects.kt`, `MainActivity.kt`, `MainScreen.kt`;
   `feature/expenses/.../ExpenseBudgetsScreen.kt`, `ExpensesViewModel.kt`,
   `ExpenseManagerScreen.kt`, `AddTransactionScreen.kt`, `BudgetAlertPolicy.kt`.
-- [ ] Tests: `fromJson` con JSON mínimo antiguo → `fontScale == 1f` y listas no nulas; ida y vuelta
+- [x] Tests: `fromJson` con JSON mínimo antiguo → `fontScale == 1f` y listas no nulas; ida y vuelta
   de una cuenta Google con su tipo; reductor de petición de atajo; `StateRestorationTester` en
   editar presupuesto; ViewModel con «ahora» falso (2026-12 → 2027-01, sin salto tras navegar).
-- [ ] Validation: Kotlin + UI, `verify-localization.sh`.
+- [x] Validation: Kotlin + UI, `verify-localization.sh`.
 
 ### Fase 11: accesibilidad y cierre
 

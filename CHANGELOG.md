@@ -52,6 +52,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Recurring transactions count from the month they start in, not in earlier months.
 - CSV files saved by a spreadsheet with semicolons and decimal commas can be imported.
 - Restoring a backup with passwords while the vault is off now says the passwords were skipped.
+- Importing a settings file no longer shrinks the text to nothing or moves new contacts to the
+  device account, and a file with missing fields is rejected.
+- Cancelling the PIN from a home shortcut or a locked note in the widget no longer leaves it stuck.
+- Editing a budget keeps the budget you opened when the screen rotates.
+- Expenses opens on the current month after the month changes.
 
 ### Changed
 - The floating navigation of the Modern theme shows icons only by default. Anyone who already

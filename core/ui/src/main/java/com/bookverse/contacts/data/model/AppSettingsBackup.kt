@@ -1,5 +1,7 @@
 package com.bookverse.contacts.data.model
 
+import com.bookverse.contacts.settings.FONT_SCALE_MAX_PERCENT
+import com.bookverse.contacts.settings.FONT_SCALE_MIN_PERCENT
 import com.google.gson.Gson
 import com.bookverse.contacts.ui.screens.calls.CALL_ANSWER_STYLE_DEFAULT
 import com.google.gson.JsonParser
@@ -16,6 +18,7 @@ data class AppSettingsBackup(
     val passwordManagerEnabled: Boolean,
     val sensitiveSectionsLockEnabled: Boolean,
     val defaultContactAccount: String,
+    val defaultContactAccountType: String? = null,
     val favoritesColumns: Int,
     val favoritesSortOrder: String,
     val favoritesCustomOrder: List<String>,
@@ -43,9 +46,29 @@ data class AppSettingsBackup(
     val backupDate: Long = System.currentTimeMillis()
 ) {
     companion object {
+        private const val MIN_FAVORITES_COLUMNS = 2
+        private const val MAX_FAVORITES_COLUMNS = 3
+        private const val MAX_VIBRATION_MILLIS = 1_000
+        private val REQUIRED_KEYS = listOf(
+            "accentColorName", "fontType", "animationSpeed", "vibrationDuration", "vibrationPattern",
+            "themeMode", "transitionType", "defaultContactAccount", "favoritesColumns",
+            "favoritesSortOrder", "favoritesCustomOrder", "accentBarStyle", "appLanguage",
+            "expenseCurrency", "toolsOrder", "startupScreen",
+        )
+
+        fun clampFontScale(scale: Float): Float {
+            val lowest = FONT_SCALE_MIN_PERCENT / 100f
+            val highest = FONT_SCALE_MAX_PERCENT / 100f
+            return if (scale.isNaN() || scale <= 0f) 1f else scale.coerceIn(lowest, highest)
+        }
+
+        private fun com.google.gson.JsonObject.text(key: String): String? =
+            get(key)?.takeIf { it.isJsonPrimitive }?.asString
+
         fun fromJson(json: String): AppSettingsBackup? {
             return try {
                 val jsonObject = JsonParser.parseString(json).asJsonObject
+                if (REQUIRED_KEYS.any { key -> jsonObject.get(key)?.isJsonNull != false }) return null
                 val backup = Gson().fromJson(json, AppSettingsBackup::class.java)
 
                 val dtmfValue = if (jsonObject.has("dtmfTonesEnabled")) {
@@ -84,6 +107,11 @@ data class AppSettingsBackup(
                         ?.takeIf { it.isJsonPrimitive }
                         ?.asString
                         ?: "ALWAYS",
+                    callAnswerStyle = jsonObject.text("callAnswerStyle") ?: CALL_ANSWER_STYLE_DEFAULT,
+                    listDensity = jsonObject.text("listDensity") ?: "NORMAL",
+                    fontScale = clampFontScale(backup.fontScale),
+                    favoritesColumns = backup.favoritesColumns.coerceIn(MIN_FAVORITES_COLUMNS, MAX_FAVORITES_COLUMNS),
+                    vibrationDuration = backup.vibrationDuration.coerceIn(0, MAX_VIBRATION_MILLIS),
                 )
             } catch (_: Exception) {
                 null

@@ -50,6 +50,7 @@ class ExpensesViewModel(
 
     private val _selectedMonth = MutableStateFlow(YearMonth.now())
     val selectedMonth: StateFlow<YearMonth> = _selectedMonth.asStateFlow()
+    private var followsCurrentMonth = true
 
     val categories: StateFlow<List<ExpenseCategory>> =
         categoriesUseCase.categories.stateIn(
@@ -109,15 +110,22 @@ class ExpensesViewModel(
         return request.takeIf { nowMillis - it.requestedAtMillis in 0..ExpenseLaunchRequest.VALIDITY_MILLIS }
     }
 
+    fun onScreenEntered(currentMonth: YearMonth = YearMonth.now()) {
+        if (followsCurrentMonth) _selectedMonth.value = currentMonth
+    }
+
     fun incrementMonth(offset: Long) {
+        followsCurrentMonth = false
         _selectedMonth.value = _selectedMonth.value.plusMonths(offset)
     }
 
     fun selectMonth(month: YearMonth) {
+        followsCurrentMonth = false
         _selectedMonth.value = month
     }
 
     fun decrementMonth(offset: Long) {
+        followsCurrentMonth = false
         _selectedMonth.value = _selectedMonth.value.minusMonths(offset)
     }
 

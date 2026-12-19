@@ -50,9 +50,8 @@ fun ExpenseBudgetsScreen(
     onAlertsEnabledChange: (Boolean) -> Unit = {},
 ) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
-    var editingBudget by remember {
-        mutableStateOf<Pair<ExpenseBudget?, ExpenseCategory?>>(null to null)
-    }
+    var editingBudgetId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val editingBudget = budgets.firstOrNull { it.first.id == editingBudgetId } ?: (null to null)
     var budgetToDelete by remember { mutableStateOf<ExpenseBudget?>(null) }
     val statusMap = remember(statuses) { statuses.associateBy { it.budget.id } }
 
@@ -82,7 +81,7 @@ fun ExpenseBudgetsScreen(
                 else -> stringResourceSafe(R.string.expense_budgets_description)
             },
             onCreate = {
-                editingBudget = null to null
+                editingBudgetId = null
                 showDialog = true
             },
         )
@@ -117,7 +116,7 @@ fun ExpenseBudgetsScreen(
                         currency = currency,
                         modifier = Modifier.fillMaxWidth(),
                         onEdit = {
-                            editingBudget = budget to category
+                            editingBudgetId = budget.id
                             showDialog = true
                         },
                         onDelete = { budgetToDelete = budget },

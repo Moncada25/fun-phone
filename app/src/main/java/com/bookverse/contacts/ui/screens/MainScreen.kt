@@ -376,13 +376,11 @@ fun MainScreen(
 
     LaunchedEffect(pendingLockedNote) {
         val note = pendingLockedNote ?: return@LaunchedEffect
+        pendingLockedNote = null
         passwordAuthState.handleProtectedAction(
-            passwordManagerEnabled = passwordManagerEnabled,
+            passwordManagerEnabled = true,
             authMethod = passwordAuthMethod,
-            onSuccess = {
-                openNoteScreen(note)
-                pendingLockedNote = null
-            }
+            onSuccess = { openNoteScreen(note) }
         )
     }
 

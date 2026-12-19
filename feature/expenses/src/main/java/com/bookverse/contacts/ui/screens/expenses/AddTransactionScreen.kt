@@ -190,7 +190,7 @@ fun AddTransactionScreen(
         amountValue != null && amountValue > 0 && selectedCategory != null && filteredCategories.isNotEmpty()
     val backgroundColor = MaterialTheme.colorScheme.background
     val dateFormatter = remember(locale) {
-        DateTimeFormatter.ofPattern("MMM dd, yyyy", locale)
+        DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "yMMMd"), locale)
     }
     val formattedDate = remember(date, dateFormatter) {
         val raw = dateFormatter.format(date)

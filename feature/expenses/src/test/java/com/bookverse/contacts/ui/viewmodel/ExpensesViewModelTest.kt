@@ -14,6 +14,7 @@ import com.bookverse.contacts.data.expenses.ExpensesStore
 import com.bookverse.contacts.domain.expenses.BudgetAlert
 import com.bookverse.contacts.domain.expenses.BudgetState
 import com.bookverse.contacts.domain.expenses.ExpenseTransactionFilter
+import java.time.YearMonth
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -72,6 +73,18 @@ class ExpensesViewModelTest {
         assertEquals(listOf(alert), viewModel.budgetAlerts.value)
         viewModel.consumeBudgetAlerts()
         assertTrue(viewModel.budgetAlerts.value.isEmpty())
+    }
+
+    @Test
+    fun theScreenFollowsTheCurrentMonthUntilTheUserPicksOne() {
+        val viewModel = ExpensesViewModel(FakeExpensesStore())
+
+        viewModel.onScreenEntered(YearMonth.of(2027, 1))
+        assertEquals(YearMonth.of(2027, 1), viewModel.selectedMonth.value)
+
+        viewModel.decrementMonth(1)
+        viewModel.onScreenEntered(YearMonth.of(2027, 2))
+        assertEquals(YearMonth.of(2026, 12), viewModel.selectedMonth.value)
     }
 
     @Test

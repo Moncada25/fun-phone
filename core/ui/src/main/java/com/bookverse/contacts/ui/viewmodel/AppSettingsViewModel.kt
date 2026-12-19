@@ -13,6 +13,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bookverse.contacts.core.ui.R
+import com.bookverse.contacts.data.model.AppSettingsBackup
 import com.bookverse.contacts.data.model.PasswordsSortOrder
 import com.bookverse.contacts.data.model.PasswordsViewMode
 import com.bookverse.contacts.data.model.ContactAccount
@@ -880,7 +881,7 @@ class AppSettingsViewModel(
                 ?: emptyList()
 
             _startupScreen.value = prefs[startupScreenKey] ?: "contacts"
-            _fontScale.value = prefs[fontScaleKey]?.toFloatOrNull() ?: 1.0f
+            _fontScale.value = AppSettingsBackup.clampFontScale(prefs[fontScaleKey]?.toFloatOrNull() ?: 1.0f)
             _listDensity.value = ListDensity.fromName(prefs[listDensityKey])
             _glassEffects.value = GlassEffects.fromName(prefs[glassEffectsKey])
             _navigationLabelMode.value = NavigationLabelMode.fromName(prefs[navigationLabelModeKey])
@@ -926,6 +927,7 @@ class AppSettingsViewModel(
             passwordManagerEnabled = _passwordManagerEnabled.value,
             sensitiveSectionsLockEnabled = _sensitiveSectionsLockEnabled.value,
             defaultContactAccount = _defaultContactAccount.value.name,
+            defaultContactAccountType = _defaultContactAccount.value.type,
             favoritesColumns = _favoritesColumns.value,
             favoritesCardShape = _favoritesCardShape.value.name,
             favoritesSortOrder = _favoritesSortOrder.value.name,
@@ -989,8 +991,10 @@ class AppSettingsViewModel(
                     prefs[defaultDialerConsentKey] = backup.defaultDialerConsent
                     prefs[passwordManagerEnabledKey] = importedPasswordManagerEnabled
                     prefs[sensitiveSectionsLockKey] = importedSensitiveLock
-                    prefs[defaultAccountNameKey] = backup.defaultContactAccount
-                    prefs[defaultAccountTypeKey] = backup.defaultContactAccount
+                    backup.defaultContactAccountType?.let { accountType ->
+                        prefs[defaultAccountNameKey] = backup.defaultContactAccount
+                        prefs[defaultAccountTypeKey] = accountType
+                    }
                     prefs[favoritesColumnsKey] = backup.favoritesColumns
                     prefs[favoritesCardShapeKey] = importedFavoritesCardShape.name
                     prefs[favoritesSortKey] = backup.favoritesSortOrder
@@ -1029,11 +1033,13 @@ class AppSettingsViewModel(
                 _passwordManagerEnabled.value = importedPasswordManagerEnabled
                 if (!importedPasswordManagerEnabled) lockProtectedSession()
                 _sensitiveSectionsLockEnabled.value = importedSensitiveLock
-                _defaultContactAccount.value = ContactAccount(
-                    name = backup.defaultContactAccount,
-                    type = backup.defaultContactAccount,
-                    displayName = backup.defaultContactAccount
-                )
+                backup.defaultContactAccountType?.let { accountType ->
+                    _defaultContactAccount.value = ContactAccount(
+                        name = backup.defaultContactAccount,
+                        type = accountType,
+                        displayName = backup.defaultContactAccount,
+                    )
+                }
                 _favoritesColumns.value = backup.favoritesColumns
                 _favoritesCardShape.value = importedFavoritesCardShape
                 try {

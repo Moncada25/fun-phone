@@ -40,6 +40,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -154,6 +156,9 @@ fun ExpenseManagerScreen(
     val alertContext = LocalContext.current
     var pendingSharedText by remember { mutableStateOf<String?>(null) }
     val launchRequest by expensesViewModel.launchRequest.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        expensesViewModel.onScreenEntered()
+    }
     LaunchedEffect(launchRequest) {
         if (launchRequest == null) return@LaunchedEffect
         val request = expensesViewModel.consumeLaunchRequest(SystemClock.elapsedRealtime()) ?: return@LaunchedEffect
