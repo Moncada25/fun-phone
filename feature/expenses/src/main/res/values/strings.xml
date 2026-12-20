@@ -38,6 +38,9 @@
     <string name="expense_quick_capture_no_amount">Add an amount to fill in the form.</string>
     <string name="expense_quick_capture_apply">Fill in the form</string>
     <string name="expense_quick_capture_voice">Dictate the expense</string>
+    <string name="expense_quick_capture_listening">Listening…</string>
+    <string name="expense_quick_capture_voice_stop">Stop dictation</string>
+    <string name="expense_quick_capture_voice_unavailable">Voice dictation is not available on this device</string>
     <string name="expense_calculator_result">Result: %1$s</string>
     <string name="expense_calculator_invalid">This operation has no valid result</string>
     <string name="expense_calculator_add">Add</string>

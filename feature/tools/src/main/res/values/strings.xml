@@ -92,6 +92,8 @@
     <string name="holidays_select_country">Select country</string>
     <string name="holidays_sync_calendars">Sync calendars</string>
     <string name="holidays_syncing_calendars">Syncing calendars…</string>
+    <string name="holidays_sync_hint_title">Calendar still out of date?</string>
+    <string name="holidays_sync_hint_message">Your calendar app has not sent changes yet. Events you declined or that were cancelled are hidden here, as in Google Calendar. If other events are still missing or outdated, check in Android settings that Calendar sync is on for your account.</string>
     <string name="holidays_agenda_title">Agenda</string>
     <string name="holidays_loading">Loading public holidays…</string>
     <string name="holidays_loading_events">Loading calendar events…</string>

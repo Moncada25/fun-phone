@@ -132,6 +132,31 @@ class BirthdayReminderPolicyTest {
         assertEquals(0, reminders.single().daysUntilBirthday)
     }
 
+    @Test
+    fun daysUntilReminder_isZeroOneOrTwoInsideTheWindowAndNullOutside() {
+        val zone = ZoneId.of("America/Bogota")
+        val today = LocalDate.of(2026, 12, 20)
+        fun days(birthday: LocalDate) = BirthdayReminderPolicy.daysUntilReminder(
+            birthday.atStartOfDay(zone).toInstant().toEpochMilli(),
+            today,
+            zone,
+        )
+
+        assertEquals(0, days(LocalDate.of(1990, 12, 20)))
+        assertEquals(1, days(LocalDate.of(1990, 12, 21)))
+        assertEquals(2, days(LocalDate.of(1990, 12, 22)))
+        assertEquals(null, days(LocalDate.of(1990, 12, 23)))
+        assertEquals(null, days(LocalDate.of(1990, 12, 19)))
+    }
+
+    @Test
+    fun daysUntilReminder_crossesTheYearEnd() {
+        val zone = ZoneId.of("America/Bogota")
+        val birthday = LocalDate.of(1990, 1, 1).atStartOfDay(zone).toInstant().toEpochMilli()
+
+        assertEquals(2, BirthdayReminderPolicy.daysUntilReminder(birthday, LocalDate.of(2026, 12, 30), zone))
+    }
+
     private fun contact(
         id: String,
         name: String,

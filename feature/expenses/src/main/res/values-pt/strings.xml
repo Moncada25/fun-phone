@@ -38,6 +38,9 @@
     <string name="expense_quick_capture_no_amount">Adicione um valor para preencher o formulário.</string>
     <string name="expense_quick_capture_apply">Preencher o formulário</string>
     <string name="expense_quick_capture_voice">Ditar a despesa</string>
+    <string name="expense_quick_capture_listening">Ouvindo…</string>
+    <string name="expense_quick_capture_voice_stop">Parar o ditado</string>
+    <string name="expense_quick_capture_voice_unavailable">O ditado por voz não está disponível neste dispositivo</string>
     <string name="expense_calculator_result">Resultado: %1$s</string>
     <string name="expense_calculator_invalid">Esta operação não tem um resultado válido</string>
     <string name="expense_calculator_add">Somar</string>

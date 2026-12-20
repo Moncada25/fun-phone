@@ -36,6 +36,14 @@ object BirthdayReminderPolicy {
             .toList()
     }
 
+    fun daysUntilReminder(birthdayMillis: Long, today: LocalDate, zoneId: ZoneId): Int? {
+        val birthDate = Instant.ofEpochMilli(birthdayMillis).atZone(zoneId).toLocalDate()
+        return reminderOffsets.sorted().firstOrNull { daysUntil ->
+            val targetDate = today.plusDays(daysUntil.toLong())
+            anniversaryInYear(birthDate, targetDate.year) == targetDate
+        }
+    }
+
     fun nextNineAm(
         now: Instant,
         zoneId: ZoneId,

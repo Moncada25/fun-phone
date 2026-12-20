@@ -27,6 +27,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -51,6 +52,7 @@ import com.bookverse.contacts.ui.components.DatePickerDialog
 import com.bookverse.contacts.ui.components.IconSegment
 import com.bookverse.contacts.ui.components.IconSegmentedRow
 import com.bookverse.contacts.ui.components.SelectionButton
+import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.TextField
 import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
@@ -233,11 +235,21 @@ fun AddTransactionScreen(
         onSharedTextConsumed()
     }
 
-    val startVoiceCapture = rememberExpenseVoiceCapture { spoken ->
-        quickCapture = spoken
-        quickCaptureAmountMissing = false
-        applyQuickCapture()
-    }
+    val resources = LocalContext.current.resources
+    val voiceCapture = rememberExpenseVoiceCapture(
+        onResult = { spoken ->
+            quickCapture = spoken
+            quickCaptureAmountMissing = false
+            applyQuickCapture()
+        },
+        onError = { error ->
+            val message = when (error) {
+                ExpenseVoiceCaptureError.PERMISSION -> CoreUiR.string.microphone_permission_message
+                ExpenseVoiceCaptureError.UNAVAILABLE -> R.string.expense_quick_capture_voice_unavailable
+            }
+            snackbar.show(resources.getString(message), SnackbarType.Error)
+        },
+    )
 
     Box(
         modifier = Modifier
@@ -285,7 +297,9 @@ fun AddTransactionScreen(
                                 onApply = { applyQuickCapture() },
                                 amountMissing = quickCaptureAmountMissing,
                                 modifier = Modifier.fillMaxWidth(),
-                                onVoice = startVoiceCapture,
+                                onVoice = voiceCapture?.let { capture -> { capture.toggle() } },
+                                listening = voiceCapture?.listening == true,
+                                partial = voiceCapture?.partial.orEmpty(),
                             )
                         }
                         if (isFixedMode) {

@@ -1,45 +1,104 @@
 package com.bookverse.contacts.ui.screens.expenses
 
-import android.app.Activity
-import android.content.Intent
-import android.speech.RecognizerIntent
+import android.Manifest
+import android.speech.SpeechRecognizer
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import com.bookverse.contacts.feature.expenses.R
 import com.bookverse.contacts.settings.LocaleController
+import com.bookverse.contacts.speech.SpeechLanguageCatalog
+import com.bookverse.contacts.speech.TranscriptionError
+import com.bookverse.contacts.speech.TranscriptionProfile
+import com.bookverse.contacts.speech.TranscriptionSession
+import com.bookverse.contacts.utils.PermissionUtils
+
+@Stable
+internal class ExpenseVoiceCaptureState {
+    var listening by mutableStateOf(false)
+        internal set
+    var partial by mutableStateOf("")
+        internal set
+    internal var onToggle: () -> Unit = {}
+
+    fun toggle() = onToggle()
+}
+
+internal enum class ExpenseVoiceCaptureError { PERMISSION, UNAVAILABLE }
 
 @Composable
-internal fun rememberExpenseVoiceCapture(onResult: (String) -> Unit): (() -> Unit)? {
+internal fun rememberExpenseVoiceCapture(
+    onResult: (String) -> Unit,
+    onError: (ExpenseVoiceCaptureError) -> Unit,
+): ExpenseVoiceCaptureState? {
     val context = LocalContext.current
-    val prompt = stringResource(R.string.expense_quick_capture_placeholder)
     val currentOnResult by rememberUpdatedState(onResult)
-    val intent = remember(context, prompt) {
-        Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, LocaleController.effectiveLocale(context).toLanguageTag())
-            putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
-            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-            putExtra(RecognizerIntent.EXTRA_PROMPT, prompt)
+    val currentOnError by rememberUpdatedState(onError)
+    val available = remember(context) {
+        runCatching { SpeechRecognizer.isRecognitionAvailable(context) }.getOrDefault(false)
+    }
+    val state = remember { ExpenseVoiceCaptureState() }
+    val session = remember { arrayOfNulls<TranscriptionSession>(1) }
+
+    fun startSession() {
+        session[0]?.cancel()
+        val heard = StringBuilder()
+        val started = TranscriptionSession(
+            context = context,
+            profile = TranscriptionProfile.DICTATION,
+            languageCode = SpeechLanguageCatalog.codeFor(LocaleController.effectiveLocale(context)),
+            onResult = { text ->
+                if (heard.isNotEmpty()) heard.append(' ')
+                heard.append(text.trim())
+            },
+            onPartial = { state.partial = it },
+            onEnd = {
+                session[0] = null
+                state.listening = false
+                state.partial = ""
+                heard.toString().takeIf { it.isNotBlank() }?.let(currentOnResult)
+            },
+            onError = { error ->
+                currentOnError(
+                    if (error == TranscriptionError.PERMISSION) {
+                        ExpenseVoiceCaptureError.PERMISSION
+                    } else {
+                        ExpenseVoiceCaptureError.UNAVAILABLE
+                    },
+                )
+            },
+        )
+        session[0] = started
+        state.listening = true
+        state.partial = ""
+        started.start()
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) startSession() else currentOnError(ExpenseVoiceCaptureError.PERMISSION)
+    }
+    state.onToggle = {
+        val active = session[0]
+        when {
+            active != null -> active.stop()
+            PermissionUtils.hasPermission(context, Manifest.permission.RECORD_AUDIO) -> startSession()
+            else -> permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
         }
     }
-    val available = remember(context, intent) { intent.resolveActivity(context.packageManager) != null }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.resultCode == Activity.RESULT_OK) {
-            result.data
-                ?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
-                ?.firstOrNull()
-                ?.takeIf { it.isNotBlank() }
-                ?.let(currentOnResult)
+
+    DisposableEffect(Unit) {
+        onDispose {
+            session[0]?.cancel()
+            session[0] = null
         }
     }
-    if (!available) return null
-    return remember(launcher, intent) {
-        { runCatching { launcher.launch(intent) } }
-    }
+
+    return state.takeIf { available }
 }

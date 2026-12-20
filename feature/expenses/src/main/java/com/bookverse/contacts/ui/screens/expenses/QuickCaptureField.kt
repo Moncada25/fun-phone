@@ -18,6 +18,7 @@ import com.bookverse.contacts.ui.utils.rememberHapticClick
 import com.composables.icons.lucide.ArrowRight
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Mic
+import com.composables.icons.lucide.Square
 
 const val QUICK_CAPTURE_FIELD_TAG = "expense_quick_capture_field"
 const val QUICK_CAPTURE_APPLY_TAG = "expense_quick_capture_apply"
@@ -31,12 +32,16 @@ internal fun QuickCaptureField(
     amountMissing: Boolean,
     modifier: Modifier = Modifier,
     onVoice: (() -> Unit)? = null,
+    listening: Boolean = false,
+    partial: String = "",
 ) {
     TextField(
-        value = value,
+        value = if (listening && partial.isNotBlank()) partial else value,
         onValueChange = onValueChange,
         label = stringResource(R.string.expense_quick_capture_label),
-        placeholder = stringResource(R.string.expense_quick_capture_placeholder),
+        placeholder = stringResource(
+            if (listening) R.string.expense_quick_capture_listening else R.string.expense_quick_capture_placeholder,
+        ),
         supportingText = stringResource(
             if (amountMissing) {
                 R.string.expense_quick_capture_no_amount
@@ -59,15 +64,17 @@ internal fun QuickCaptureField(
                             .testTag(QUICK_CAPTURE_VOICE_TAG),
                     ) {
                         Icon(
-                            imageVector = Lucide.Mic,
-                            contentDescription = stringResource(R.string.expense_quick_capture_voice),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            imageVector = if (listening) Lucide.Square else Lucide.Mic,
+                            contentDescription = stringResource(
+                                if (listening) R.string.expense_quick_capture_voice_stop else R.string.expense_quick_capture_voice,
+                            ),
+                            tint = if (listening) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
                 IconButton(
                     onClick = rememberHapticClick(onApply),
-                    enabled = value.isNotBlank(),
+                    enabled = value.isNotBlank() && !listening,
                     modifier = Modifier
                         .size(48.dp)
                         .testTag(QUICK_CAPTURE_APPLY_TAG),

@@ -76,6 +76,8 @@
     <string name="holidays_select_country">Selecionar país</string>
     <string name="holidays_sync_calendars">Sincronizar calendários</string>
     <string name="holidays_syncing_calendars">Sincronizando calendários…</string>
+    <string name="holidays_sync_hint_title">O calendário continua desatualizado?</string>
+    <string name="holidays_sync_hint_message">Seu app de calendário ainda não enviou alterações. Os eventos que você recusou ou que foram cancelados ficam ocultos aqui, como no Google Agenda. Se outros eventos estiverem faltando ou desatualizados, verifique nas configurações do Android se a sincronização da Agenda está ativada para sua conta.</string>
     <string name="holidays_agenda_title">Agenda do mês</string>
     <string name="holidays_loading">Carregando feriados públicos…</string>
     <string name="holidays_loading_events">Carregando eventos do calendário…</string>
