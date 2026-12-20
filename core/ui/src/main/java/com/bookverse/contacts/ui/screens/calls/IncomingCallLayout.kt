@@ -827,7 +827,7 @@ private fun IncomingRingSlider(
     } else {
         lerp(restingRingColor, CallRejectColor, colorProgress)
     }
-    val dropletColor = if (goldRing) CallRingGoldColor else palette.content
+    val dropletColor = palette.content
     val dropletAlpha by animateFloatAsState(
         targetValue = if (isDragging || abs(ringOffset) > 1f) 0f else 1f,
         animationSpec = tween(durationMillis = 160),
