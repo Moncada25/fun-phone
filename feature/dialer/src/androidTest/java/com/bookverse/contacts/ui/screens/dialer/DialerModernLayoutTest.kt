@@ -48,7 +48,7 @@ class DialerModernLayoutTest {
 
         val minimumPixels = with(composeRule.density) { 48.dp.toPx() }
         val actions = composeRule.onAllNodes(hasClickAction()).fetchSemanticsNodes()
-        assertEquals(4, actions.size)
+        assertEquals(SHEET_ACTION_COUNT + KEYPAD_KEY_COUNT, actions.size)
         actions.forEach { node ->
             assertTrue(
                 "Dialer action is narrower than 48dp: ${node.boundsInRoot}",
@@ -191,7 +191,10 @@ class DialerModernLayoutTest {
                     "Maria Fernanda",
                 ),
             )
-        assertEquals(4, composeRule.onAllNodes(hasClickAction()).fetchSemanticsNodes().size)
+        assertEquals(
+            SHEET_ACTION_COUNT + KEYPAD_KEY_COUNT,
+            composeRule.onAllNodes(hasClickAction()).fetchSemanticsNodes().size,
+        )
     }
 
     @Test
@@ -314,5 +317,10 @@ class DialerModernLayoutTest {
             }
         }
         composeRule.waitForIdle()
+    }
+
+    private companion object {
+        const val SHEET_ACTION_COUNT = 4
+        const val KEYPAD_KEY_COUNT = 12
     }
 }

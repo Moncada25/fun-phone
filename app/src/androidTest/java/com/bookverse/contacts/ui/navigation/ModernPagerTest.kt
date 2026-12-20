@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.platform.app.InstrumentationRegistry
 import com.bookverse.contacts.core.ui.R
+import com.bookverse.contacts.settings.GlassEffects
 import com.bookverse.contacts.settings.NavigationLabelMode
 import com.bookverse.contacts.ui.components.AppScreenScaffold
 import com.bookverse.contacts.ui.theme.contrastRatio
@@ -55,7 +56,7 @@ class ModernPagerTest {
     @Test
     fun selectedLabelKeepsContrastOnUniformGlass() {
         compose.setContent {
-            ContactsAppTheme(themeMode = ThemeMode.LIGHT, accentBarStyle = AccentBarStyle.MODERN) {
+            ContactsAppTheme(themeMode = ThemeMode.LIGHT, accentBarStyle = AccentBarStyle.MODERN, glassEffects = GlassEffects.ON) {
                 AppScreenScaffold(bottomBar = {
                     Box(Modifier.testTag("glass-dock")) {
                         MainTabNavigationBar(
@@ -78,7 +79,8 @@ class ModernPagerTest {
         val foreground = pixels.maxBy { it.blue - it.red }
         val background = pixels.filter { maxOf(it.red, it.green, it.blue) - minOf(it.red, it.green, it.blue) <= 4f / 255f }
             .minBy { it.luminance() }
-        assertTrue("Selected text must keep 4.5:1 contrast on the shaded glass", contrastRatio(foreground, background) >= 4.5f)
+        val contrast = contrastRatio(foreground, background)
+        assertTrue("Selected text must keep 4.5:1 contrast on the shaded glass (contrast=$contrast)", contrast >= 4.5f)
     }
 
     @Test

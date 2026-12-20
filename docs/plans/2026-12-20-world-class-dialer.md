@@ -283,8 +283,18 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
   - `ContactCrudFlowTest` (1): comprobaba el callback de guardado sin esperarlo.
   - `PasswordAuthDialogsTest` (1): 5 segundos no alcanzan para derivar el PIN (PBKDF2 con 600.000
     iteraciones) en un emulador de CI; la espera sube a 30.
-  - `ModernChromeTest` (1, háptica al abrir la búsqueda): causa sin determinar; el test ahora dice
-    en qué estilo de barra falla.
+  - `ModernChromeTest` (1, háptica al abrir la búsqueda): el test reutilizaba el estado de scroll
+    de la barra Modern, que nace colapsada, al cambiar a Minimal, y la barra quedaba oculta. En la
+    app cada estilo tiene su estado (`AppBarStateRegistry`); el test usa `key(style)`.
+- **La segunda ejecución dejó 5 fallos y el smoke en verde** (fase 2). Los tres nuevos salieron al
+  correr por primera vez los módulos `feature`:
+  - `DialerModernLayoutTest` (2): esperaba 4 nodos clicables y hay 16, porque las 12 teclas del
+    teclado exponen ahora la acción de clic para accesibilidad.
+  - `ChecklistItemEditSheetTest` (1): el toque en «Copiar» llega mientras el teclado mueve el
+    sheet; el test invoca la acción de clic por semántica. Hipótesis sin confirmar en dispositivo.
+  - `ModernPagerTest.selectedLabelKeepsContrastOnUniformGlass` (1): al fijar las etiquetas el test
+    mide el contraste sin cristal; ahora fija `GlassEffects.ON` y el mensaje incluye el valor
+    medido. Hipótesis sin confirmar.
 - **Cada ejecución deja evidencia** (fase 2, pedido por el mantenedor): un resumen en la página de
   la ejecución (`scripts/summarize-instrumented-results.py`: tests por módulo, tests fallidos,
   build del emulador y resultado del smoke) y el artefacto `instrumented-evidence` con los informes,
