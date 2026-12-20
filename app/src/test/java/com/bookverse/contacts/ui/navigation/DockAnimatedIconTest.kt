@@ -25,17 +25,8 @@ class DockAnimatedIconTest {
     }
 
     @Test
-    fun selectedLabelModeShrinksOnlyTheSelectedIcon() {
-        assertEquals(DockIconOnlySize, dockIconSize(NavigationLabelMode.SELECTED, emphasis = 0f))
-        assertEquals(DockIconSize, dockIconSize(NavigationLabelMode.SELECTED, emphasis = 1f))
-        assertEquals(DockIconSize, dockIconSize(NavigationLabelMode.ALWAYS, emphasis = 0f))
-        assertEquals(DockIconOnlySize, dockIconSize(NavigationLabelMode.NEVER, emphasis = 1f))
-    }
-
-    @Test
-    fun labelShowsWithTheSelectionOnlyInSelectedMode() {
-        assertEquals(1f, dockLabelPresence(NavigationLabelMode.ALWAYS, emphasis = 0f), 0f)
-        assertEquals(0.25f, dockLabelPresence(NavigationLabelMode.SELECTED, emphasis = 0.25f), 0f)
-        assertEquals(0f, dockLabelPresence(NavigationLabelMode.NEVER, emphasis = 1f), 0f)
+    fun iconsAreLargerWithoutLabels() {
+        assertEquals(DockIconSize, dockIconSize(NavigationLabelMode.ALWAYS))
+        assertEquals(DockIconOnlySize, dockIconSize(NavigationLabelMode.NEVER))
     }
 }

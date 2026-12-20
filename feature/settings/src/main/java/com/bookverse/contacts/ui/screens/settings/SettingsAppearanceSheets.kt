@@ -223,25 +223,23 @@ internal fun SettingsThemeStyleSheet(
             }
             AnimatedVisibility(visible = policy.floatingDock) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SettingsSheetSectionTitle(
-                        text = stringResource(R.string.navigation_labels),
+                    DockOptionSwitch(
+                        title = stringResource(R.string.navigation_labels),
                         description = stringResource(R.string.navigation_labels_description),
-                        modifier = Modifier.padding(top = 8.dp),
+                        checked = navigationLabelMode.showsLabels,
+                        onCheckedChange = { shown ->
+                            onNavigationLabelModeSelected(
+                                if (shown) NavigationLabelMode.ALWAYS else NavigationLabelMode.NEVER,
+                            )
+                        },
+                        modifier = Modifier.padding(top = 8.dp).testTag(NAVIGATION_LABELS_TAG),
                     )
-                    NavigationLabelMode.entries.forEach { mode ->
-                        SettingsChoiceRow(
-                            label = stringResource(navigationLabelModeLabelRes(mode)),
-                            selected = mode == navigationLabelMode,
-                            onClick = { onNavigationLabelModeSelected(mode) },
-                            modifier = Modifier.testTag(navigationLabelModeOptionTag(mode)),
-                        )
-                    }
                     DockOptionSwitch(
                         title = stringResource(R.string.dock_icon_animations),
                         description = stringResource(R.string.dock_icon_animations_description),
                         checked = dockIconAnimations,
                         onCheckedChange = onDockIconAnimationsChange,
-                        modifier = Modifier.padding(top = 8.dp).testTag(DOCK_ICON_ANIMATIONS_TAG),
+                        modifier = Modifier.testTag(DOCK_ICON_ANIMATIONS_TAG),
                     )
                     DockOptionSwitch(
                         title = stringResource(R.string.dock_tap_feedback),
@@ -300,7 +298,7 @@ internal fun themeStyleOptionTag(style: AccentBarStyle): String = "theme_style_$
 
 internal fun glassEffectsOptionTag(effects: GlassEffects): String = "glass_effects_${effects.name}"
 
-internal fun navigationLabelModeOptionTag(mode: NavigationLabelMode): String = "navigation_labels_${mode.name}"
+internal const val NAVIGATION_LABELS_TAG = "navigation_labels"
 
 @Composable
 internal fun SettingsThemeSheet(

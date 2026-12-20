@@ -29,20 +29,16 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.lerp
 import com.bookverse.contacts.settings.NavigationLabelMode
 import com.bookverse.contacts.ui.components.LiquidGlassSurface
 import com.bookverse.contacts.ui.components.drawLiquidGlassLens
@@ -72,15 +68,16 @@ internal fun ModernNavigationDock(
             .padding(horizontal = AppChrome.dockMargin),
     ) {
         val selectedIndex = progress.roundToInt().coerceIn(0, tabs.lastIndex)
-        val labeled = labelMode != NavigationLabelMode.NEVER
+        val labeled = labelMode.showsLabels
         val itemMinHeight = if (labeled) DockItemMinHeight else DockIconOnlyItemMinHeight
         Row(
             Modifier.fillMaxWidth().padding(6.dp).selectableGroup().drawBehind {
                 val cell = size.width / tabs.size
                 val position = progress.coerceIn(0f, tabs.lastIndex.toFloat())
-                val stretch = cell * 0.12f * sin((position - floor(position)) * PI).toFloat()
-                val width = cell + stretch
-                val left = (cell * position - stretch / 2f).coerceIn(0f, size.width - width)
+                val rest = if (labeled) minOf(cell, DockLensWidth.toPx()) else cell
+                val stretch = rest * 0.12f * sin((position - floor(position)) * PI).toFloat()
+                val width = rest + stretch
+                val left = (cell * position + (cell - width) / 2f).coerceIn(0f, size.width - width)
                 val height = if (labeled) DockLensHeight.toPx() else size.height
                 drawLiquidGlassLens(
                     topLeft = Offset(left, 0f), size = Size(width, height),
@@ -92,8 +89,6 @@ internal fun ModernNavigationDock(
                 val selected = index == selectedIndex
                 val emphasis = (1f - abs(progress - index)).coerceIn(0f, 1f)
                 val color = lerp(scheme.onSurfaceVariant, selectedContent, emphasis)
-                val labelPresence = dockLabelPresence(labelMode, emphasis)
-                var labelHeight by remember(tab) { mutableIntStateOf(0) }
                 var plays by remember(tab) { mutableIntStateOf(0) }
                 var settled by remember(tab) { mutableStateOf(false) }
                 LaunchedEffect(selected) {
@@ -118,16 +113,9 @@ internal fun ModernNavigationDock(
                     verticalArrangement = if (labeled) Arrangement.Top else Arrangement.Center,
                 ) {
                     val title = stringResource(tab.titleResId)
-                    val labelVisible = labelMode.showsLabel(selected)
-                    val iconSize = dockIconSize(labelMode, emphasis)
+                    val iconSize = dockIconSize(labelMode)
                     Box(
-                        modifier = if (labeled) {
-                            Modifier.height(DockLensHeight).graphicsLayer {
-                                translationY = (1f - labelPresence) * labelHeight / 2f
-                            }
-                        } else {
-                            Modifier
-                        },
+                        modifier = if (labeled) Modifier.height(DockLensHeight) else Modifier,
                         contentAlignment = Alignment.Center,
                     ) {
                         if (iconAnimations) {
@@ -136,13 +124,13 @@ internal fun ModernNavigationDock(
                                 emphasis = emphasis,
                                 plays = plays,
                                 tint = color,
-                                contentDescription = if (labelVisible) null else title,
+                                contentDescription = if (labeled) null else title,
                                 modifier = Modifier.size(iconSize),
                             )
                         } else {
                             Icon(
                                 tab.icon,
-                                contentDescription = if (labelVisible) null else title,
+                                contentDescription = if (labeled) null else title,
                                 tint = color,
                                 modifier = Modifier.size(iconSize),
                             )
@@ -156,11 +144,7 @@ internal fun ModernNavigationDock(
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                             textAlign = TextAlign.Center,
                             maxLines = 1,
-                            modifier = Modifier
-                                .onSizeChanged { labelHeight = it.height }
-                                .padding(top = 2.dp, bottom = 4.dp)
-                                .graphicsLayer { alpha = labelPresence }
-                                .then(if (labelVisible) Modifier else Modifier.clearAndSetSemantics {}),
+                            modifier = Modifier.padding(top = 2.dp, bottom = 4.dp),
                         )
                     }
                 }
@@ -169,18 +153,10 @@ internal fun ModernNavigationDock(
     }
 }
 
-internal fun dockLabelPresence(labelMode: NavigationLabelMode, emphasis: Float): Float = when (labelMode) {
-    NavigationLabelMode.ALWAYS -> 1f
-    NavigationLabelMode.SELECTED -> emphasis.coerceIn(0f, 1f)
-    NavigationLabelMode.NEVER -> 0f
-}
+internal fun dockIconSize(labelMode: NavigationLabelMode): Dp =
+    if (labelMode.showsLabels) DockIconSize else DockIconOnlySize
 
-internal fun dockIconSize(labelMode: NavigationLabelMode, emphasis: Float): Dp = when (labelMode) {
-    NavigationLabelMode.NEVER -> DockIconOnlySize
-    NavigationLabelMode.ALWAYS -> DockIconSize
-    NavigationLabelMode.SELECTED -> lerp(DockIconOnlySize, DockIconSize, emphasis.coerceIn(0f, 1f))
-}
-
+internal val DockLensWidth = 64.dp
 internal val DockLensHeight = 38.dp
 internal val DockIconSize = 22.dp
 internal val DockIconOnlySize = 28.dp

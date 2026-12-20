@@ -213,9 +213,6 @@
     <string name="vibration_settings_description">Muster und Dauer der Vibration auf der Wähltastatur</string>
     <string name="navigation_labels">Navigationsbeschriftungen</string>
     <string name="navigation_labels_description">Text unter den Symbolen der schwebenden Navigation.</string>
-    <string name="navigation_labels_always">Immer</string>
-    <string name="navigation_labels_selected">Nur aktiver Tab</string>
-    <string name="navigation_labels_never">Nur Symbole</string>
     <string name="dock_icon_animations">Symbolanimationen</string>
     <string name="dock_icon_animations_description">Jedes Navigationssymbol spielt seine eigene Animation ab, wenn du seinen Tab auswählst.</string>
     <string name="dock_tap_feedback">Tipp-Feedback</string>

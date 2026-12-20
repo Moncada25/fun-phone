@@ -242,13 +242,6 @@ internal fun glassEffectsLabelRes(effects: GlassEffects): Int = when (effects) {
 }
 
 @StringRes
-internal fun navigationLabelModeLabelRes(mode: NavigationLabelMode): Int = when (mode) {
-    NavigationLabelMode.ALWAYS -> R.string.navigation_labels_always
-    NavigationLabelMode.SELECTED -> R.string.navigation_labels_selected
-    NavigationLabelMode.NEVER -> R.string.navigation_labels_never
-}
-
-@StringRes
 internal fun vibrationPatternLabelRes(pattern: String): Int = when (pattern) {
     "off" -> R.string.off
     "simple" -> R.string.vibration_pattern_simple

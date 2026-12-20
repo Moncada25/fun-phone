@@ -176,18 +176,18 @@ class PersonalizationSheetsTest {
         }
 
         composeRule.onNodeWithTag(glassEffectsOptionTag(GlassEffects.OFF)).assertDoesNotExist()
-        composeRule.onNodeWithTag(navigationLabelModeOptionTag(NavigationLabelMode.NEVER)).assertDoesNotExist()
+        composeRule.onNodeWithTag(NAVIGATION_LABELS_TAG).assertDoesNotExist()
 
         composeRule.onNodeWithTag(themeStyleOptionTag(AccentBarStyle.MODERN)).performClick()
         composeRule.onNodeWithTag(glassEffectsOptionTag(GlassEffects.OFF)).performScrollTo().performClick()
-        composeRule.onNodeWithTag(navigationLabelModeOptionTag(NavigationLabelMode.NEVER)).performScrollTo().performClick()
+        composeRule.onNodeWithTag(NAVIGATION_LABELS_TAG).performScrollTo().performClick()
 
         assertEquals(AccentBarStyle.MODERN, style)
         assertEquals(GlassEffects.OFF, glass.get())
         assertEquals(NavigationLabelMode.NEVER, labels.get())
 
         composeRule.onNodeWithTag(themeStyleOptionTag(AccentBarStyle.RETRO)).performScrollTo().performClick()
-        composeRule.onNodeWithTag(navigationLabelModeOptionTag(NavigationLabelMode.NEVER)).assertDoesNotExist()
+        composeRule.onNodeWithTag(NAVIGATION_LABELS_TAG).assertDoesNotExist()
     }
 
     @Test

@@ -197,9 +197,6 @@
     <string name="vibration_settings_description">Patrón y duración de la vibración en el marcador</string>
     <string name="navigation_labels">Etiquetas de navegación</string>
     <string name="navigation_labels_description">Texto bajo los iconos de la navegación flotante.</string>
-    <string name="navigation_labels_always">Siempre</string>
-    <string name="navigation_labels_selected">Solo la pestaña activa</string>
-    <string name="navigation_labels_never">Solo iconos</string>
     <string name="dock_icon_animations">Animaciones de iconos</string>
     <string name="dock_icon_animations_description">Cada icono de la navegación reproduce su propia animación al seleccionar su pestaña.</string>
     <string name="dock_tap_feedback">Respuesta al tocar</string>
