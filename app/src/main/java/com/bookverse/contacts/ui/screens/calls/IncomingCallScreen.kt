@@ -133,7 +133,7 @@ fun IncomingCallScreen(
         ?: contactSnapshot?.name
         ?: number.ifBlank { unknown }
     val phoneLabel = when {
-        number.isBlank() || number == displayName -> null
+        CallPresentationPolicy.numberBelowName(displayName, number) == null -> null
         contactSnapshot != null -> CallPresentationPolicy.matchingPhone(contactSnapshot.phones, number)
             ?.let { phone -> "${stringResource(callPhoneTypeLabel(phone.type))} · ${phone.number}" }
             ?: number

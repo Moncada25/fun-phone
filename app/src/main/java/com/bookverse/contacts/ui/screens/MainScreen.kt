@@ -486,11 +486,12 @@ fun MainScreen(
                             .padding(paddingValues)
                     ) {
                         val transitionDirection = if (navState.direction == com.bookverse.contacts.ui.viewmodel.NavigationDirection.FORWARD) 1 else -1
+                        val transitionDuration = if (navState.animateTransition) duration else 0
                         AnimatedContent(
                             targetState = secondaryScreen,
-                            transitionSpec = { screenContentTransform(transitionType, duration, transitionDirection) },
+                            transitionSpec = { screenContentTransform(transitionType, transitionDuration, transitionDirection) },
                             modifier = Modifier.fillMaxSize()
-                        ) { screen -> ScreenTransitionLayer(this, transitionType, duration, transitionDirection) {
+                        ) { screen -> ScreenTransitionLayer(this, transitionType, transitionDuration, transitionDirection) {
                             when (screen) {
                                 null -> routeStateHolder.SaveableStateProvider("main") { MainTabsScaffold(
                                     isMainTab = isMainTab,
@@ -603,8 +604,8 @@ fun MainScreen(
                                     editRecordingData = editRecordingData,
                                     onEditRecordingDataChange = { editRecordingData = it; editorNoteId = it?.first?.id?.takeIf { id -> id > 0 } },
                                     pendingIncomingId = pendingIncomingId,
-                                    pendingInCallId = pendingInCallId,
-                                    pendingInCallNumber = pendingInCallNumber,
+                                    pendingInCallId = if (openInCall) inCallCallId ?: pendingInCallId else pendingInCallId,
+                                    pendingInCallNumber = if (openInCall) inCallNumber ?: pendingInCallNumber else pendingInCallNumber,
                                     selectedPasswordId = selectedPasswordId,
                                     onSelectedPasswordIdChange = { selectedPasswordId = it },
                                     onFontChange = onFontChange,

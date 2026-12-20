@@ -5,7 +5,9 @@ import com.bookverse.contacts.ui.navigation.NavigationItem
 import com.bookverse.contacts.ui.navigation.DialerLaunchRequest
 import com.bookverse.contacts.utils.SecondaryScreen
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NavigationViewModelTest {
@@ -139,6 +141,37 @@ class NavigationViewModelTest {
         viewModel.navigateBack()
         assertNull(viewModel.uiState.value.secondaryScreen)
         assertEquals(emptyList<SecondaryScreen>(), viewModel.uiState.value.secondaryBackStack)
+    }
+
+    @Test
+    fun returningDuringACallShowsTheCallWithoutATransitionFromTheTabs() {
+        val viewModel = NavigationViewModel(SavedStateHandle())
+        viewModel.setInitialRoute(NavigationItem.Recents.route)
+        viewModel.showCallSurface(SecondaryScreen.IN_CALL)
+        val state = viewModel.uiState.value
+        assertEquals(SecondaryScreen.IN_CALL, state.secondaryScreen)
+        assertEquals(listOf(SecondaryScreen.IN_CALL), state.secondaryBackStack)
+        assertFalse(state.animateTransition)
+    }
+
+    @Test
+    fun navigationAfterTheRestoredCallAnimatesAgain() {
+        val viewModel = NavigationViewModel(SavedStateHandle())
+        viewModel.showCallSurface(SecondaryScreen.IN_CALL)
+        viewModel.openSecondary(SecondaryScreen.DIALER)
+        assertTrue(viewModel.uiState.value.animateTransition)
+        viewModel.showCallSurface(SecondaryScreen.IN_CALL)
+        viewModel.navigateBack()
+        assertNull(viewModel.uiState.value.secondaryScreen)
+        assertTrue(viewModel.uiState.value.animateTransition)
+    }
+
+    @Test
+    fun onlyCallSurfacesCanSkipTheTransition() {
+        val viewModel = NavigationViewModel(SavedStateHandle())
+        viewModel.showCallSurface(SecondaryScreen.SETTINGS)
+        assertNull(viewModel.uiState.value.secondaryScreen)
+        assertTrue(viewModel.uiState.value.animateTransition)
     }
 
     @Test

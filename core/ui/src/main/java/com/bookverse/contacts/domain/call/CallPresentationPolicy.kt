@@ -38,6 +38,12 @@ object CallPresentationPolicy {
         }
     }
 
+    fun numberBelowName(displayName: String, number: String): String? {
+        if (number.isBlank() || number == displayName) return null
+        val digits = number.filter(Char::isDigit)
+        return number.takeUnless { digits.isNotEmpty() && digits == displayName.filter(Char::isDigit) }
+    }
+
     fun matchingPhone(phones: List<CallPhonePresentation>, number: String): CallPhonePresentation? {
         val incoming = number.filter(Char::isDigit)
         if (incoming.isEmpty()) return null

@@ -24,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   longer closes the app.
 
 ### Fixed
+- Opening Fun Phone during a call shows the call screen right away instead of the call log first.
+- The call screen shows the number under the contact name from the first moment, without waiting
+  for the contact lookup.
 - With two calls at once, the screen shows the call you are talking on and Hang up ends that call.
 - A call from a private number shows "Unknown" instead of an empty name.
 - The screen stays off against your ear on calls longer than ten minutes.

@@ -22,6 +22,7 @@ data class NavigationUiState(
     val secondaryBackStack: List<SecondaryScreen> = emptyList(),
     val direction: NavigationDirection = NavigationDirection.FORWARD,
     val dialerNumber: String = "",
+    val animateTransition: Boolean = true,
 )
 
 class NavigationViewModel(
@@ -72,6 +73,14 @@ class NavigationViewModel(
 
     fun openSecondary(screen: SecondaryScreen) {
         updateState { it.open(screen) }
+    }
+
+    fun showCallSurface(screen: SecondaryScreen) {
+        if (!screen.isCallSurface()) return
+        updateState { state ->
+            if (state.secondaryScreen == screen) state
+            else state.withStack(listOf(screen), NavigationDirection.FORWARD, animate = false)
+        }
     }
 
     fun handleInitialDialerLaunch(request: DialerLaunchRequest?) {
@@ -132,11 +141,13 @@ class NavigationViewModel(
     private fun NavigationUiState.withStack(
         stack: List<SecondaryScreen>,
         direction: NavigationDirection,
+        animate: Boolean = true,
     ) = copy(
         secondaryScreen = stack.lastOrNull(),
         secondaryBackStack = stack,
         direction = direction,
         voiceTextToSpeak = null,
+        animateTransition = animate,
     )
 
     private fun SecondaryScreen.isCallSurface() =

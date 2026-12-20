@@ -147,12 +147,13 @@ fun InCallScreen(
         contactSnapshot != null -> contactSnapshot.name
         else -> active?.displayName?.takeIf { it.isNotBlank() } ?: resolvedNumber.ifBlank { unknownName }
     }
-    val numberLabel = if (!isConference && contactSnapshot != null && resolvedNumber.isNotBlank()) {
-        CallPresentationPolicy.matchingPhone(contactSnapshot.phones, resolvedNumber)
+    val numberBelowName = CallPresentationPolicy.numberBelowName(displayName, resolvedNumber)
+    val numberLabel = when {
+        isConference || numberBelowName == null -> null
+        contactSnapshot != null -> CallPresentationPolicy.matchingPhone(contactSnapshot.phones, resolvedNumber)
             ?.let { phone -> "${stringResource(callPhoneTypeLabel(phone.type))} · ${phone.number}" }
-            ?: resolvedNumber
-    } else {
-        null
+            ?: numberBelowName
+        else -> numberBelowName
     }
 
     val muted = active?.isMuted == true
