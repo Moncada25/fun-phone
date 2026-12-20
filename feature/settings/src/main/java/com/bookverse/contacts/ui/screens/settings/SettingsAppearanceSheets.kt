@@ -5,12 +5,15 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -47,12 +50,6 @@ import com.bookverse.contacts.ui.theme.DimBackgroundColor
 import com.bookverse.contacts.ui.theme.createAccentPalette
 import com.bookverse.contacts.ui.theme.DarkModeStyle
 import com.bookverse.contacts.ui.theme.LocalThemeRevealState
-import com.bookverse.contacts.ui.components.GroupedCard
-import com.bookverse.contacts.ui.components.ListRow
-import com.bookverse.contacts.ui.components.ListRowValue
-import com.bookverse.contacts.ui.components.RadioListRow
-import com.bookverse.contacts.ui.components.SectionHeader
-import com.bookverse.contacts.ui.components.SectionHeaderStyle
 import com.bookverse.contacts.ui.components.TimePickerDialog
 import com.bookverse.contacts.ui.theme.ThemeMode
 import com.bookverse.contacts.ui.theme.ThemeSchedule
@@ -186,65 +183,47 @@ internal fun SettingsThemeStyleSheet(
                 .fillMaxWidth()
                 .weight(1f, fill = false)
                 .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            RadioOptionGroup(
-                THEME_STYLE_SHEET_ORDER.map { style ->
-                    {
-                        RadioListRow(
-                            title = stringResource(accentStyleLabelRes(style)),
-                            supportingText = stringResource(accentStyleDescriptionRes(style)),
-                            selected = style == selectedStyle,
-                            onClick = { onStyleSelected(style) },
-                            modifier = Modifier.testTag(themeStyleOptionTag(style)),
-                        )
-                    }
-                },
-            )
-            AnimatedVisibility(visible = policy.backdrop || policy.floatingDock) {
-                Column {
-                    SectionHeader(
-                        text = stringResource(
-                            R.string.theme_style_options_title,
-                            stringResource(accentStyleLabelRes(selectedStyle)),
-                        ),
-                        style = SectionHeaderStyle.Title,
-                        description = stringResource(R.string.theme_style_options_description),
-                        modifier = Modifier.testTag(THEME_STYLE_OPTIONS_TAG),
+            THEME_STYLE_SHEET_ORDER.forEach { style ->
+                SettingsChoiceRow(
+                    label = stringResource(accentStyleLabelRes(style)),
+                    supportingText = stringResource(accentStyleDescriptionRes(style)),
+                    selected = style == selectedStyle,
+                    onClick = { onStyleSelected(style) },
+                    modifier = Modifier.testTag(themeStyleOptionTag(style)),
+                )
+            }
+            AnimatedVisibility(visible = policy.backdrop) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SettingsSheetSectionTitle(
+                        text = stringResource(R.string.glass_effects),
+                        description = stringResource(R.string.glass_effects_description),
+                        modifier = Modifier.padding(top = 8.dp),
                     )
-                    if (policy.backdrop) {
-                        SectionHeader(
-                            text = stringResource(R.string.glass_effects),
-                            description = stringResource(R.string.glass_effects_description),
-                        )
-                        RadioOptionGroup(
-                            GlassEffects.entries.map { effects ->
-                                {
-                                    RadioListRow(
-                                        title = stringResource(glassEffectsLabelRes(effects)),
-                                        selected = effects == glassEffects,
-                                        onClick = { onGlassEffectsSelected(effects) },
-                                        modifier = Modifier.testTag(glassEffectsOptionTag(effects)),
-                                    )
-                                }
-                            },
+                    GlassEffects.entries.forEach { effects ->
+                        SettingsChoiceRow(
+                            label = stringResource(glassEffectsLabelRes(effects)),
+                            selected = effects == glassEffects,
+                            onClick = { onGlassEffectsSelected(effects) },
+                            modifier = Modifier.testTag(glassEffectsOptionTag(effects)),
                         )
                     }
-                    if (policy.floatingDock) {
-                        SectionHeader(
-                            text = stringResource(R.string.navigation_labels),
-                            description = stringResource(R.string.navigation_labels_description),
-                        )
-                        RadioOptionGroup(
-                            NavigationLabelMode.entries.map { mode ->
-                                {
-                                    RadioListRow(
-                                        title = stringResource(navigationLabelModeLabelRes(mode)),
-                                        selected = mode == navigationLabelMode,
-                                        onClick = { onNavigationLabelModeSelected(mode) },
-                                        modifier = Modifier.testTag(navigationLabelModeOptionTag(mode)),
-                                    )
-                                }
-                            },
+                }
+            }
+            AnimatedVisibility(visible = policy.floatingDock) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SettingsSheetSectionTitle(
+                        text = stringResource(R.string.navigation_labels),
+                        description = stringResource(R.string.navigation_labels_description),
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                    NavigationLabelMode.entries.forEach { mode ->
+                        SettingsChoiceRow(
+                            label = stringResource(navigationLabelModeLabelRes(mode)),
+                            selected = mode == navigationLabelMode,
+                            onClick = { onNavigationLabelModeSelected(mode) },
+                            modifier = Modifier.testTag(navigationLabelModeOptionTag(mode)),
                         )
                     }
                 }
@@ -252,17 +231,6 @@ internal fun SettingsThemeStyleSheet(
         }
     }
 }
-
-@Composable
-private fun RadioOptionGroup(rows: List<@Composable () -> Unit>) {
-    GroupedCard(
-        items = rows,
-        modifier = Modifier.selectableGroup(),
-        dividerInset = 16.dp,
-    )
-}
-
-internal const val THEME_STYLE_OPTIONS_TAG = "theme_style_options"
 
 internal val THEME_STYLE_SHEET_ORDER = listOf(AccentBarStyle.MINIMAL, AccentBarStyle.RETRO, AccentBarStyle.MODERN)
 
@@ -316,63 +284,54 @@ internal fun SettingsThemeSheet(
                 .fillMaxWidth()
                 .themeRevealOrigin(LocalThemeRevealState.current)
                 .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            SectionHeader(text = stringResource(R.string.theme_mode_label))
-            RadioOptionGroup(
-                themeModes.map { mode ->
-                    {
-                        RadioListRow(
-                            title = stringResource(themeModeLabelRes(mode)),
-                            selected = mode == selectedMode,
-                            onClick = { onThemeModeSelected(mode) },
-                            leading = { ThemeModeSwatch(mode) },
-                        )
-                    }
-                },
-            )
+            SettingsSheetSectionTitle(stringResource(R.string.theme_mode_label))
+            themeModes.forEach { mode ->
+                SettingsChoiceRow(
+                    label = stringResource(themeModeLabelRes(mode)),
+                    selected = mode == selectedMode,
+                    onClick = { onThemeModeSelected(mode) },
+                    leadingContent = { ThemeModeSwatch(mode) },
+                )
+            }
 
             if (selectedMode == ThemeMode.SCHEDULED) {
-                SectionHeader(text = stringResource(R.string.theme_schedule_label))
-                GroupedCard(
-                    items = listOf(
-                        {
-                            ListRow(
-                                title = stringResource(R.string.theme_schedule_start),
-                                trailing = { ListRowValue(formatMinuteOfDay(themeSchedule.darkStartMinutes)) },
-                                onClick = { editingScheduleStart = true },
-                                modifier = Modifier.testTag(THEME_SCHEDULE_START_TAG),
-                            )
-                        },
-                        {
-                            ListRow(
-                                title = stringResource(R.string.theme_schedule_end),
-                                trailing = { ListRowValue(formatMinuteOfDay(themeSchedule.darkEndMinutes)) },
-                                onClick = { editingScheduleStart = false },
-                                modifier = Modifier.testTag(THEME_SCHEDULE_END_TAG),
-                            )
-                        },
-                    ),
-                    dividerInset = 16.dp,
+                Spacer(modifier = Modifier.height(8.dp))
+                SettingsSheetSectionTitle(stringResource(R.string.theme_schedule_label))
+                SettingsChoiceRow(
+                    label = stringResource(R.string.theme_schedule_start),
+                    supportingText = formatMinuteOfDay(themeSchedule.darkStartMinutes),
+                    selected = false,
+                    onClick = { editingScheduleStart = true },
+                    modifier = Modifier.testTag(THEME_SCHEDULE_START_TAG),
+                )
+                SettingsChoiceRow(
+                    label = stringResource(R.string.theme_schedule_end),
+                    supportingText = formatMinuteOfDay(themeSchedule.darkEndMinutes),
+                    selected = false,
+                    onClick = { editingScheduleStart = false },
+                    modifier = Modifier.testTag(THEME_SCHEDULE_END_TAG),
                 )
             }
 
             val darkStylesEnabled = selectedMode != ThemeMode.LIGHT
-            Column(modifier = Modifier.alpha(if (darkStylesEnabled) 1f else DISABLED_SECTION_ALPHA)) {
-                SectionHeader(text = stringResource(R.string.dark_mode_style_label))
-                RadioOptionGroup(
-                    darkModeStyles.map { style ->
-                        {
-                            RadioListRow(
-                                title = stringResource(darkModeStyleLabelRes(style)),
-                                supportingText = stringResource(darkModeStyleDescriptionRes(style)),
-                                selected = style == selectedDarkStyle,
-                                onClick = { onDarkModeStyleSelected(style) },
-                                enabled = darkStylesEnabled,
-                                leading = { DarkStyleSwatch(style) },
-                            )
-                        }
-                    },
-                )
+            Spacer(modifier = Modifier.height(8.dp))
+            Column(
+                modifier = Modifier.alpha(if (darkStylesEnabled) 1f else DISABLED_SECTION_ALPHA),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                SettingsSheetSectionTitle(stringResource(R.string.dark_mode_style_label))
+                darkModeStyles.forEach { style ->
+                    SettingsChoiceRow(
+                        label = stringResource(darkModeStyleLabelRes(style)),
+                        supportingText = stringResource(darkModeStyleDescriptionRes(style)),
+                        selected = style == selectedDarkStyle,
+                        onClick = { onDarkModeStyleSelected(style) },
+                        enabled = darkStylesEnabled,
+                        leadingContent = { DarkStyleSwatch(style) },
+                    )
+                }
             }
         }
     }

@@ -330,8 +330,6 @@
     <string name="onboarding_retry">Erneut versuchen</string>
     <string name="accent_usage_modern">Modernes Design</string>
     <string name="accent_usage_modern_description">Flexible Titel, dezente Unschärfe und schwebende Navigation.</string>
-    <string name="theme_style_options_title">Optionen für den Stil %1$s</string>
-    <string name="theme_style_options_description">Gelten nur, solange dieser Design-Stil aktiv ist.</string>
     <string name="accent_usage_minimal_description">Kleine Titel, neutrale Leisten und feste Navigation.</string>
     <string name="accent_usage_retro_description">Leisten in deiner Akzentfarbe, farbige Schaltflächen und feste Navigation.</string>
     <string name="font_category_recommended">Empfohlen</string>
