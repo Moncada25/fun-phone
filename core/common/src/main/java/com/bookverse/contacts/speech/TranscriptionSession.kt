@@ -12,7 +12,7 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import java.io.IOException
 
-enum class TranscriptionError { UNAVAILABLE, PERMISSION, UNSUPPORTED, UNREADABLE_AUDIO }
+enum class TranscriptionError { UNAVAILABLE, PERMISSION }
 
 class TranscriptionSession(
     private val context: Context,
@@ -22,8 +22,6 @@ class TranscriptionSession(
     private val onPartial: (String) -> Unit,
     private val onEnd: () -> Unit,
     private val onError: (TranscriptionError) -> Unit,
-    private val audioFilePath: String? = null,
-    private val onProgress: (Float) -> Unit = {},
 ) {
     private val handler = Handler(Looper.getMainLooper())
     private var recognizer: SpeechRecognizer? = null
@@ -35,25 +33,16 @@ class TranscriptionSession(
     private var partial = ""
     private var stopping = false
     private var finished = false
-    private var watchedDelivery = -1L
-    private var stalledChecks = 0
-    private var onDevice = false
 
     fun start() {
         val piped = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && openPipedSource()
-        if (profile == TranscriptionProfile.FILE && !piped) {
-            fail(TranscriptionError.UNSUPPORTED)
-            return
-        }
         state = TranscriptionSessionState(
             profile = profile,
             path = if (piped) CapturePath.PIPED else CapturePath.MICROPHONE,
             startedAtMillis = SystemClock.elapsedRealtime(),
-            heardText = piped && profile != TranscriptionProfile.FILE && pipedCaptureProven,
+            heardText = piped && pipedCaptureProven,
         )
-        if (!createRecognizer()) return
-        requestPhrase()
-        if (profile == TranscriptionProfile.FILE) handler.postDelayed(::watchDelivery, WATCH_INTERVAL_MILLIS)
+        if (createRecognizer()) requestPhrase()
     }
 
     fun stop() {
@@ -65,7 +54,6 @@ class TranscriptionSession(
         }
         if (feed != null) {
             source?.stop()
-            if (profile == TranscriptionProfile.FILE) feed?.endOfInput()
             handler.postDelayed({ stopRecognizer() }, DRAIN_MILLIS)
         } else {
             stopRecognizer()
@@ -83,16 +71,8 @@ class TranscriptionSession(
     }
 
     private fun openPipedSource(): Boolean {
-        val path = audioFilePath
-        if (profile == TranscriptionProfile.FILE) {
-            if (path == null) return false
-            val fileFeed = PcmPipeFeed(lossy = false)
-            feed = fileFeed
-            source = FilePcmSource.start(path, fileFeed) { progress -> handler.post { if (!finished) onProgress(progress) } }
-            return true
-        }
         if (!pipedCaptureUsable) return false
-        val microphoneFeed = PcmPipeFeed(lossy = true)
+        val microphoneFeed = PcmPipeFeed()
         val microphone = MicrophonePcmSource.start(context, microphoneFeed) ?: return false
         feed = microphoneFeed
         source = microphone
@@ -118,11 +98,7 @@ class TranscriptionSession(
         recognizer?.destroy()
         recognizer = null
         return try {
-            val created = if (onDevice && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
-            } else {
-                SpeechRecognizer.createSpeechRecognizer(context)
-            }
+            val created = SpeechRecognizer.createSpeechRecognizer(context)
             created.setRecognitionListener(Listener(created))
             recognizer = created
             true
@@ -137,12 +113,7 @@ class TranscriptionSession(
         if (finished || active == null) return
         partial = ""
         phraseHadText = false
-        if (profile == TranscriptionProfile.FILE) {
-            if (feed?.isExhausted != false) {
-                finishFile()
-                return
-            }
-        } else if (feed?.isProducing == false) {
+        if (feed?.isProducing == false) {
             releaseFeed()
             state = state.copy(path = CapturePath.MICROPHONE)
         }
@@ -215,7 +186,7 @@ class TranscriptionSession(
     }
 
     private fun markHeard() {
-        if (state.path == CapturePath.PIPED && profile != TranscriptionProfile.FILE) pipedCaptureProven = true
+        if (state.path == CapturePath.PIPED) pipedCaptureProven = true
         state = state.copy(heardText = true)
     }
 
@@ -231,11 +202,9 @@ class TranscriptionSession(
 
     private fun advance(outcome: PhraseOutcome) {
         if (finished) return
-        val fileSource = profile == TranscriptionProfile.FILE
         val context = PhraseContext(
             nowMillis = SystemClock.elapsedRealtime(),
             stopping = stopping,
-            sourceExhausted = fileSource && feed?.isExhausted != false,
             heardLoudAudio = feed?.heardLoudAudio == true,
         )
         val (next, step) = TranscriptionSessionPolicy.next(state, outcome, context)
@@ -252,53 +221,8 @@ class TranscriptionSession(
                     handler.postDelayed({ requestPhrase() }, TranscriptionSessionPolicy.RETRY_DELAY_MILLIS)
                 }
             }
-            TranscriptionStep.Finish -> if (fileSource) finishFile() else finish()
-            TranscriptionStep.Fail -> if (!fileSource) {
-                fail(TranscriptionError.UNAVAILABLE)
-            } else if (!switchToOnDeviceRecognizer()) {
-                fail(TranscriptionError.UNSUPPORTED)
-            }
-        }
-    }
-
-    private fun watchDelivery() {
-        if (finished) return
-        val delivered = feed?.deliveredChunks ?: return
-        stalledChecks = if (delivered == watchedDelivery) stalledChecks + 1 else 0
-        watchedDelivery = delivered
-        if (stalledChecks >= MAX_STALLED_CHECKS && !stopping) {
-            if (feed?.isExhausted == true) {
-                if (phraseActive) phraseEnded(partial) else finishFile()
-                return
-            }
-            if (!switchToOnDeviceRecognizer()) {
-                fail(TranscriptionError.UNSUPPORTED)
-                return
-            }
-        }
-        handler.postDelayed(::watchDelivery, WATCH_INTERVAL_MILLIS)
-    }
-
-    private fun switchToOnDeviceRecognizer(): Boolean {
-        val available = !onDevice && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            SpeechRecognizer.isOnDeviceRecognitionAvailable(context)
-        if (!available) return false
-        onDevice = true
-        phraseActive = false
-        feed?.endStream()
-        state = state.copy(heardText = false, consecutiveFailures = 0)
-        stalledChecks = 0
-        watchedDelivery = -1L
-        if (!createRecognizer()) return true
-        handler.postDelayed({ requestPhrase() }, TranscriptionSessionPolicy.RETRY_DELAY_MILLIS)
-        return true
-    }
-
-    private fun finishFile() {
-        if ((source as? FilePcmSource)?.failed == true && !stopping) {
-            fail(TranscriptionError.UNREADABLE_AUDIO)
-        } else {
-            finish()
+            TranscriptionStep.Finish -> finish()
+            TranscriptionStep.Fail -> fail(TranscriptionError.UNAVAILABLE)
         }
     }
 
@@ -359,7 +283,7 @@ class TranscriptionSession(
             } else if (error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
                 fail(TranscriptionError.PERMISSION)
             } else if (error in LANGUAGE_ERRORS) {
-                fail(if (onDevice) TranscriptionError.UNSUPPORTED else TranscriptionError.UNAVAILABLE)
+                fail(TranscriptionError.UNAVAILABLE)
             } else if (error in BUSY_ERRORS) {
                 closePhrase(partial, PhraseOutcome.BUSY)
             } else {
@@ -377,15 +301,10 @@ class TranscriptionSession(
         private const val CONTINUOUS_MINIMUM_MILLIS = 20_000L
         private const val DRAIN_MILLIS = 1_200L
         private const val STOP_TIMEOUT_MILLIS = 3_500L
-        private const val WATCH_INTERVAL_MILLIS = 2_000L
-        private const val MAX_STALLED_CHECKS = 6
         private val SILENT_ERRORS = setOf(SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT)
         private val BUSY_ERRORS = setOf(SpeechRecognizer.ERROR_RECOGNIZER_BUSY, 10)
         private val LANGUAGE_ERRORS = setOf(12, 13)
         private var pipedCaptureUsable = true
         private var pipedCaptureProven = false
-
-        fun canTranscribeFiles(context: Context): Boolean =
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && SpeechRecognizer.isRecognitionAvailable(context)
     }
 }

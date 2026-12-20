@@ -136,7 +136,6 @@ repository/data boundaries across feature and core Gradle modules.
 - **VA-001**: Provide speech-to-text through the user's configured Android speech provider with partial results, auto-stop timers, and permission rationale flows.
 - **VA-002**: Surface text-to-speech controls (voice picker, speed, pitch, clipboard, share intents) with error handling for unavailable engines.
 - **VA-003**: Generate shareable transcripts, save snippets back into notes, and respect microphone permission state.
-- **VA-004**: Transcribe a recording note on demand (Android 13+) through the same speech engine, with a language picker, progress, and the text saved with the note and searchable.
 
 ### 3.5 QR & Sharing Tools (QR)
 - **QR-001**: CameraX-powered scanner (ML Kit in `play`, ZXing in `community`) with pinch-to-zoom, tap-to-focus, torch toggle, and overlay instructions.

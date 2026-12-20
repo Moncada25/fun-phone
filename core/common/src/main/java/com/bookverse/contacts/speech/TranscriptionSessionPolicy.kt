@@ -1,6 +1,6 @@
 package com.bookverse.contacts.speech
 
-enum class TranscriptionProfile { DICTATION, CONTINUOUS, FILE }
+enum class TranscriptionProfile { DICTATION, CONTINUOUS }
 
 internal enum class CapturePath { PIPED, MICROPHONE }
 
@@ -17,7 +17,6 @@ internal data class TranscriptionSessionState(
 internal data class PhraseContext(
     val nowMillis: Long,
     val stopping: Boolean = false,
-    val sourceExhausted: Boolean = false,
     val heardLoudAudio: Boolean = false,
 )
 
@@ -46,9 +45,7 @@ internal object TranscriptionSessionPolicy {
     ): Pair<TranscriptionSessionState, TranscriptionStep> {
         val elapsed = context.nowMillis - state.startedAtMillis
         val continuousLimit = state.profile == TranscriptionProfile.CONTINUOUS && elapsed >= MAX_CONTINUOUS_MILLIS
-        if (context.stopping || continuousLimit || context.sourceExhausted) {
-            return state to TranscriptionStep.Finish
-        }
+        if (context.stopping || continuousLimit) return state to TranscriptionStep.Finish
         val unprovenPipe = state.path == CapturePath.PIPED && !state.heardText
         return when (outcome) {
             PhraseOutcome.TEXT -> {
@@ -66,8 +63,6 @@ internal object TranscriptionSessionPolicy {
                     } else {
                         state.copy(consecutiveFailures = 0) to restart
                     }
-
-                TranscriptionProfile.FILE -> state.copy(consecutiveFailures = 0) to restart
             }
 
             PhraseOutcome.BUSY, PhraseOutcome.FAILURE -> {
@@ -82,10 +77,6 @@ internal object TranscriptionSessionPolicy {
     }
 
     private fun fallBack(state: TranscriptionSessionState) =
-        if (state.profile == TranscriptionProfile.FILE) {
-            state to TranscriptionStep.Fail
-        } else {
-            state.copy(path = CapturePath.MICROPHONE, heardText = false, consecutiveFailures = 0) to
-                TranscriptionStep.FallBackToMicrophone
-        }
+        state.copy(path = CapturePath.MICROPHONE, heardText = false, consecutiveFailures = 0) to
+            TranscriptionStep.FallBackToMicrophone
 }

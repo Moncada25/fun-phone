@@ -12,7 +12,7 @@ import kotlin.concurrent.thread
 import kotlin.concurrent.withLock
 import kotlin.math.sqrt
 
-internal class PcmPipeFeed(private val lossy: Boolean) {
+internal class PcmPipeFeed {
     private val lock = ReentrantLock()
     private val changed = lock.newCondition()
     private val pending = ArrayDeque<ByteArray>()
@@ -21,14 +21,9 @@ internal class PcmPipeFeed(private val lossy: Boolean) {
     private var inFlight: ByteArray? = null
     private var producing = true
     private var released = false
-    private var delivered = 0L
     private var loudChunks = 0
 
     val isProducing: Boolean get() = lock.withLock { producing }
-
-    val isExhausted: Boolean get() = lock.withLock { !producing && pending.isEmpty() && inFlight == null }
-
-    val deliveredChunks: Long get() = lock.withLock { delivered }
 
     val heardLoudAudio: Boolean get() = lock.withLock { loudChunks >= LOUD_CHUNKS_FOR_SPEECH }
 
@@ -43,9 +38,6 @@ internal class PcmPipeFeed(private val lossy: Boolean) {
             bytes[index * 2 + 1] = (value shr 8).toByte()
         }
         return lock.withLock {
-            while (!lossy && !released && producing && pending.size >= MAX_PENDING_CHUNKS) {
-                changed.await(WAIT_MILLIS, TimeUnit.MILLISECONDS)
-            }
             if (released || !producing) return@withLock false
             pending.addLast(bytes)
             if (pending.size > MAX_PENDING_CHUNKS) pending.removeFirst()
@@ -95,8 +87,6 @@ internal class PcmPipeFeed(private val lossy: Boolean) {
             val current = lock.withLock {
                 if (output === stream) {
                     inFlight = null
-                    delivered++
-                    changed.signalAll()
                     true
                 } else {
                     false

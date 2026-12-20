@@ -39,7 +39,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,11 +66,6 @@ import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
 import com.bookverse.contacts.feature.notes.R
 import com.bookverse.contacts.integration.NotesViewModelFactory
-import com.bookverse.contacts.settings.LocaleController
-import com.bookverse.contacts.speech.SpeechLanguageCatalog
-import com.bookverse.contacts.speech.TranscriptionError
-import com.bookverse.contacts.speech.TranscriptionProfile
-import com.bookverse.contacts.speech.TranscriptionSession
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.ConfirmDialog
@@ -84,7 +78,6 @@ import com.bookverse.contacts.ui.screens.settings.SettingsSelectionSheet
 import com.bookverse.contacts.ui.theme.AppChrome
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.NotesViewModel
-import com.bookverse.contacts.utils.ClipboardUtils
 import com.bookverse.contacts.utils.isUnsavedRecordingClip
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Mic
@@ -134,18 +127,6 @@ fun RecordingScreen(
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showDiscardDialog by remember { mutableStateOf(false) }
 
-    val canTranscribe = remember { TranscriptionSession.canTranscribeFiles(context) }
-    var transcriptionSession by remember { mutableStateOf<TranscriptionSession?>(null) }
-    var isTranscribing by remember { mutableStateOf(false) }
-    var partialTranscription by remember { mutableStateOf("") }
-    var transcriptionProgress by remember { mutableFloatStateOf(0f) }
-    var showLanguageSheet by remember { mutableStateOf(false) }
-    var transcriptionLanguageCode by rememberSaveable {
-        mutableStateOf(SpeechLanguageCatalog.languageFor(LocaleController.effectiveLocale(context)).code)
-    }
-    val transcriptionLanguage = SpeechLanguageCatalog.languages.firstOrNull { it.code == transcriptionLanguageCode }
-        ?: SpeechLanguageCatalog.languages.first()
-
     val recordingTimer = remember { mutableLongStateOf(0L) }
     var currentDuration by remember { mutableLongStateOf(0L) }
 
@@ -190,7 +171,6 @@ fun RecordingScreen(
         if (note == null) return title.trim().isNotEmpty() || currentRecordingData != null
         if (title.trim() != originalTitle) return true
         if (currentRecordingData?.filePath != originalRecordingData?.filePath) return true
-        if (currentRecordingData?.transcription != originalRecordingData?.transcription) return true
         return false
     }
 
@@ -209,68 +189,6 @@ fun RecordingScreen(
         return File(recordingsDir, "recording_${System.currentTimeMillis()}.m4a")
     }
 
-    fun cancelTranscription() {
-        transcriptionSession?.cancel()
-        transcriptionSession = null
-        isTranscribing = false
-        partialTranscription = ""
-    }
-
-    fun startTranscription() {
-        val recording = currentRecordingData ?: return
-        if (!hasAudioPermission()) {
-            showPermissionDialog = true
-            return
-        }
-        cancelTranscription()
-        val filePath = recording.filePath
-        var collected = ""
-        var failed = false
-        transcriptionProgress = 0f
-        isTranscribing = true
-        val session = TranscriptionSession(
-            context = context,
-            profile = TranscriptionProfile.FILE,
-            languageCode = transcriptionLanguage.code,
-            audioFilePath = filePath,
-            onResult = { segment ->
-                collected = listOf(collected, segment.trim()).filter(String::isNotBlank).joinToString(" ")
-                currentRecordingData?.takeIf { it.filePath == filePath }?.let { current ->
-                    currentRecordingData = current.copy(transcription = collected, isTranscribed = true)
-                }
-            },
-            onPartial = { partialTranscription = it },
-            onProgress = { transcriptionProgress = it },
-            onEnd = {
-                transcriptionSession = null
-                isTranscribing = false
-                partialTranscription = ""
-                if (!failed && collected.isBlank()) {
-                    validationMessage = resources.getString(R.string.recording_transcription_empty)
-                    showValidationDialog = true
-                }
-            },
-            onError = { error ->
-                failed = true
-                if (error == TranscriptionError.PERMISSION) {
-                    showPermissionDialog = true
-                } else {
-                    validationMessage = resources.getString(
-                        when (error) {
-                            TranscriptionError.UNREADABLE_AUDIO -> R.string.recording_transcription_unreadable
-                            TranscriptionError.UNSUPPORTED -> R.string.recording_transcription_unsupported
-                            else -> R.string.recording_transcription_unavailable
-                        },
-                    )
-                    showValidationDialog = true
-                }
-            },
-        )
-        currentRecordingData = recording.copy(transcription = "", isTranscribed = false)
-        transcriptionSession = session
-        session.start()
-    }
-
     fun stopPlayingLogic() {
         mediaPlayer?.apply {
             if (isPlaying) {
@@ -286,7 +204,6 @@ fun RecordingScreen(
     fun startRecordingLogic(): Boolean {
         return try {
             stopPlayingLogic()
-            cancelTranscription()
 
             audioFile = createAudioFile()
             mediaRecorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -374,7 +291,6 @@ fun RecordingScreen(
 
     fun deleteRecordingLogic() {
         stopPlayingLogic()
-        cancelTranscription()
         currentRecordingData?.filePath?.let { filePath ->
             if (isUnsavedRecordingClip(filePath, originalRecordingData?.filePath)) {
                 File(filePath).delete()
@@ -438,7 +354,6 @@ fun RecordingScreen(
             updatedAt = now
         )
 
-        cancelTranscription()
         protectedDraft?.clear()
         onSave(updatedNote, currentRecordingData)
     }
@@ -469,7 +384,6 @@ fun RecordingScreen(
     DisposableEffect(Unit) {
         onDispose {
             if (isRecording) stopRecordingLogic()
-            transcriptionSession?.cancel()
             protectedDraft?.sealFinalSnapshot(recordingSnapshot())
             mediaRecorder?.release()
             mediaPlayer?.release()
@@ -671,36 +585,7 @@ fun RecordingScreen(
                     }
                 }
             }
-
-            val recording = currentRecordingData
-            if (recording != null && !isRecording && (canTranscribe || recording.transcription.isNotBlank())) {
-                RecordingTranscriptionCard(
-                    transcription = recording.transcription,
-                    partial = partialTranscription,
-                    isTranscribing = isTranscribing,
-                    progress = transcriptionProgress,
-                    languageName = transcriptionLanguage.displayName,
-                    canTranscribe = canTranscribe,
-                    onSelectLanguage = { showLanguageSheet = true },
-                    onTranscribe = { startTranscription() },
-                    onStop = { transcriptionSession?.stop() },
-                    onCopy = { ClipboardUtils.copyToClipboard(context = context, text = recording.transcription) },
-                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 24.dp),
-                )
-            }
         }
-    }
-
-    if (showLanguageSheet) {
-        SettingsSelectionSheet(
-            onDismiss = { showLanguageSheet = false },
-            title = stringResource(R.string.recording_transcription_language),
-            options = SpeechLanguageCatalog.languages,
-            selectedOption = transcriptionLanguage,
-            onSelected = { transcriptionLanguageCode = it.code },
-            optionKey = { it.code },
-            optionLabel = { it.displayName },
-        )
     }
 
     if (showFolderDialog && noteFolders.isNotEmpty()) {

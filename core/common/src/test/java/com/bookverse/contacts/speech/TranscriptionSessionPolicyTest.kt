@@ -122,24 +122,4 @@ class TranscriptionSessionPolicyTest {
 
         assertEquals(TranscriptionStep.Fail, step(current, PhraseOutcome.FAILURE).second)
     }
-
-    @Test
-    fun fileKeepsGoingThroughSilenceUntilTheAudioIsExhausted() {
-        val file = state(TranscriptionProfile.FILE)
-
-        assertEquals(restart, step(file, PhraseOutcome.SILENCE, PhraseContext(nowMillis = 90_000)).second)
-        assertEquals(restart, step(file, PhraseOutcome.TEXT).second)
-        assertEquals(
-            TranscriptionStep.Finish,
-            step(file, PhraseOutcome.TEXT, PhraseContext(nowMillis = 1_000, sourceExhausted = true)).second,
-        )
-    }
-
-    @Test
-    fun fileFailsInsteadOfFallingBackToTheMicrophone() {
-        val (afterFirst, first) = step(state(TranscriptionProfile.FILE), PhraseOutcome.FAILURE)
-
-        assertEquals(retry, first)
-        assertEquals(TranscriptionStep.Fail, step(afterFirst, PhraseOutcome.FAILURE).second)
-    }
 }
