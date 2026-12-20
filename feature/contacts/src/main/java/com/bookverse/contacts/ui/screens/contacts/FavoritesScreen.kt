@@ -463,7 +463,7 @@ fun FavoriteContactItem(
         }
 
         FavoriteNameOverlay(
-            name = contact.name,
+            name = rememberBirthdayDisplayName(contact),
             cardShapeMode = cardShapeMode,
         )
     }

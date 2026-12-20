@@ -639,6 +639,7 @@ fun ContactItem(
     tags: List<ContactTag> = emptyList(),
 ) {
     val isNumericSearch = searchQuery.isNotEmpty() && searchQuery.all { it.isDigit() }
+    val displayName = rememberBirthdayDisplayName(contact)
     val photoUri = contact.photoUri
     val bitmap by produceState<Bitmap?>(initialValue = null, key1 = photoUri) {
         value = photoUri?.let { contactsViewModel.loadContactPhoto(it) }
@@ -713,7 +714,7 @@ fun ContactItem(
         ) {
             if (searchQuery.isEmpty()) {
                 Text(
-                    text = contact.name,
+                    text = displayName,
                     fontWeight = FontWeight.Normal,
                     color = textColor,
                     maxLines = 1,
@@ -735,7 +736,7 @@ fun ContactItem(
                 )
             } else {
                 Text(
-                    text = ContactDisplay.highlightText(contact.name, searchQuery, accentColor),
+                    text = ContactDisplay.highlightText(displayName, searchQuery, accentColor),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Normal,
                     maxLines = 1,
