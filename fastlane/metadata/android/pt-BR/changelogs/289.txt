@@ -1,0 +1,3 @@
+• Gastos: a captura rápida por voz agora funciona em todos os idiomas e mostra suas palavras enquanto você fala.
+• Feriados: eventos recusados ou cancelados não aparecem mais na agenda.
+• Contatos: o cartão de aniversário fica em destaque dois dias antes e no próprio dia.

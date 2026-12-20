@@ -1,0 +1,3 @@
+• Ausgaben: Die Schnellerfassung per Sprache funktioniert jetzt in jeder Sprache und zeigt deine Worte beim Sprechen.
+• Feiertage: Abgelehnte und abgesagte Kalendertermine erscheinen nicht mehr in der Agenda.
+• Kontakte: Die Geburtstagskarte wird zwei Tage vorher und am Tag selbst hervorgehoben.
