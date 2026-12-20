@@ -333,6 +333,8 @@
     <string name="onboarding_retry">Reintentar</string>
     <string name="accent_usage_modern">Moderno</string>
     <string name="accent_usage_modern_description">Títulos adaptables, desenfoque suave y navegación flotante.</string>
+    <string name="theme_style_options_title">Opciones del estilo %1$s</string>
+    <string name="theme_style_options_description">Solo se aplican mientras este estilo de tema esté activo.</string>
     <string name="accent_usage_minimal_description">Títulos pequeños, barras neutras y navegación fija.</string>
     <string name="accent_usage_retro_description">Barras con tu color de acento, botones de color y navegación fija.</string>
     <string name="font_category_recommended">Recomendadas</string>
