@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
@@ -27,6 +28,7 @@ class TranscriptionSession(
     private var recognizer: SpeechRecognizer? = null
     private var feed: PcmPipeFeed? = null
     private var source: PcmSource? = null
+    private var phraseStream: ParcelFileDescriptor? = null
     private var state = TranscriptionSessionState(profile, CapturePath.MICROPHONE, SystemClock.elapsedRealtime())
     private var phraseActive = false
     private var phraseHadText = false
@@ -80,6 +82,7 @@ class TranscriptionSession(
     }
 
     private fun releaseFeed() {
+        closePhraseStream()
         source?.stop()
         source = null
         feed?.release()
@@ -117,6 +120,7 @@ class TranscriptionSession(
             releaseFeed()
             state = state.copy(path = CapturePath.MICROPHONE)
         }
+        closePhraseStream()
         val intent = phraseIntent()
         val stream = try {
             feed?.openStream()
@@ -124,6 +128,7 @@ class TranscriptionSession(
             advance(PhraseOutcome.FAILURE)
             return
         }
+        phraseStream = stream
         try {
             if (stream != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 intent.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, stream)
@@ -135,14 +140,18 @@ class TranscriptionSession(
             active.startListening(intent)
         } catch (_: RuntimeException) {
             phraseActive = false
+            closePhraseStream()
             feed?.endStream()
             advance(PhraseOutcome.FAILURE)
-        } finally {
-            try {
-                stream?.close()
-            } catch (_: IOException) {
-            }
         }
+    }
+
+    private fun closePhraseStream() {
+        try {
+            phraseStream?.close()
+        } catch (_: IOException) {
+        }
+        phraseStream = null
     }
 
     private fun phraseIntent(): Intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
@@ -196,6 +205,7 @@ class TranscriptionSession(
         if (!phraseActive) return
         phraseActive = false
         feed?.endStream()
+        closePhraseStream()
         commit(text)
         advance(if (phraseHadText) PhraseOutcome.TEXT else emptyOutcome)
     }

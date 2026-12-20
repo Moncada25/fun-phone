@@ -249,7 +249,7 @@ fun PasswordEditScreen(
                                         onPasswordChange = { passwordTouched = true; password = it },
                                         showPassword = showPassword,
                                         onToggleShow = { showPassword = !showPassword },
-                                        onCopy = ::copyPassword,
+                                        onCopy = { copyPassword() },
                                         onGenerate = {
                                             passwordTouched = true
                                             password = PasswordGenerator.generate(PasswordPolicy())
@@ -289,7 +289,7 @@ fun PasswordEditScreen(
                                 onPasswordChange = { passwordTouched = true; password = it },
                                 showPassword = showPassword,
                                 onToggleShow = { showPassword = !showPassword },
-                                onCopy = ::copyPassword,
+                                onCopy = { copyPassword() },
                                 onGenerate = {
                                     passwordTouched = true
                                     password = PasswordGenerator.generate(PasswordPolicy())

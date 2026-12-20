@@ -516,7 +516,7 @@ fun DialerScreen(
                     onMatchedContactClick = onMatchedContactClick,
                     onValueChange = onDialerValueChange,
                     registerEditText = { dialerEditTextRef.value = it },
-                    onAddContact = ::requestAddContact,
+                    onAddContact = { requestAddContact() },
                     onCall = { handleDialerAction(::placeCall) },
                     onWhatsApp = { handleDialerAction(::openWhatsApp) },
                     onDelete = { deleteSymbol() },
@@ -542,7 +542,7 @@ fun DialerScreen(
                 unknownTitle = unknownTitle,
                 loadContactPhoto = directory::loadContactPhoto,
                 onContactCall = onContactCall,
-                onAddContact = ::requestAddContact,
+                onAddContact = { requestAddContact() },
             )
         } else {
             DialerScreenLayout(
@@ -567,7 +567,7 @@ fun DialerScreen(
                 onValueChange = onDialerValueChange,
                 registerEditText = { dialerEditTextRef.value = it },
                 onContactCall = onContactCall,
-                onAddContact = ::requestAddContact,
+                onAddContact = { requestAddContact() },
                 onCall = { handleDialerAction(::placeCall) },
                 onWhatsApp = { handleDialerAction(::openWhatsApp) },
                 onDelete = { deleteSymbol() },

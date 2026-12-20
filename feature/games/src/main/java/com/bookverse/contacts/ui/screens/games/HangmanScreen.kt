@@ -335,7 +335,7 @@ fun HangmanScreen(
                             isHardMode = isHardMode,
                             selectedLocale = selectedLocale,
                             animationSpeed = animationSpeed,
-                            onLetterClick = ::submitLetter,
+                            onLetterClick = { letter -> submitLetter(letter) },
                         )
                         HangmanGuessFeedback(
                             feedback = guessFeedback,
@@ -383,7 +383,7 @@ fun HangmanScreen(
                         isHardMode = isHardMode,
                         selectedLocale = selectedLocale,
                         animationSpeed = animationSpeed,
-                        onLetterClick = ::submitLetter,
+                        onLetterClick = { letter -> submitLetter(letter) },
                     )
                     HangmanGuessFeedback(
                         feedback = guessFeedback,

@@ -60,6 +60,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Cancelling the PIN from a home shortcut or a locked note in the widget no longer leaves it stuck.
 - Editing a budget keeps the budget you opened when the screen rotates.
 - Expenses opens on the current month after the month changes.
+- Save on a new transaction saves it again, also after quick capture, the amount keypad or a
+  shared text.
+- "Add expense" in the share sheet works with apps that send formatted text or a charset.
+- Voice transcription no longer drops the first words after opening the app on Android 13 and
+  later.
+- Adding a blocked number, adding a contact from the keypad and copying an edited password use
+  what is on screen.
 
 ### Changed
 - The floating navigation of the Modern theme shows icons only by default. Anyone who already
