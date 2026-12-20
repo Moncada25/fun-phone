@@ -40,6 +40,7 @@ data class HolidaysUiState(
     val holidaysError: HolidaysUiError? = null,
     val calendarError: Boolean = false,
     val isSyncingCalendars: Boolean = false,
+    val showSyncSettingsHint: Boolean = false,
 )
 
 class HolidaysViewModel(
@@ -65,6 +66,7 @@ class HolidaysViewModel(
     private var syncIndicatorJob: Job? = null
     private var calendarChangesJob: Job? = null
     private var hasInitialLoad = false
+    private var syncHintShown = false
 
     fun performInitialLoad() {
         if (hasInitialLoad || !_uiState.value.isNetworkDisclosureAccepted) return
@@ -163,12 +165,17 @@ class HolidaysViewModel(
             false
         }
         if (!requested) return
-        _uiState.update { it.copy(isSyncingCalendars = true) }
+        _uiState.update { it.copy(isSyncingCalendars = true, showSyncSettingsHint = false) }
         syncIndicatorJob?.cancel()
         syncIndicatorJob = viewModelScope.launch {
             delay(SYNC_INDICATOR_TIMEOUT_MS)
-            _uiState.update { it.copy(isSyncingCalendars = false) }
+            _uiState.update { it.copy(isSyncingCalendars = false, showSyncSettingsHint = !syncHintShown) }
+            syncHintShown = true
         }
+    }
+
+    fun dismissSyncSettingsHint() {
+        _uiState.update { it.copy(showSyncSettingsHint = false) }
     }
 
     @OptIn(FlowPreview::class)

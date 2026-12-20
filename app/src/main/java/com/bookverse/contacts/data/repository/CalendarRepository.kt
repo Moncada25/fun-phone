@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat
 import com.bookverse.contacts.data.model.CalendarAttendee
 import com.bookverse.contacts.data.model.CalendarEvent
 import com.bookverse.contacts.domain.holidays.CalendarAccount
+import com.bookverse.contacts.domain.holidays.CalendarEventSelection
 import com.bookverse.contacts.domain.holidays.CalendarEventSource
 import com.bookverse.contacts.domain.holidays.CalendarSource
 import com.bookverse.contacts.settings.LocaleController
@@ -50,11 +51,7 @@ class CalendarRepository(private val context: Context) : CalendarEventSource {
             CalendarContract.Events.RRULE,
             CalendarContract.Events.DURATION,
         )
-        val selection = buildString {
-            append("${CalendarContract.Events.CALENDAR_ID} IN (")
-            append(calendarIds.joinToString(",") { "?" })
-            append(") AND ${CalendarContract.Events.DELETED} = 0")
-        }
+        val selection = CalendarEventSelection.forCalendars(calendarIds.size)
         val uriBuilder = CalendarContract.Instances.CONTENT_URI.buildUpon()
         ContentUris.appendId(uriBuilder, startDate)
         ContentUris.appendId(uriBuilder, endDate)

@@ -76,6 +76,8 @@
     <string name="holidays_select_country">Sélectionner un pays</string>
     <string name="holidays_sync_calendars">Synchroniser les calendriers</string>
     <string name="holidays_syncing_calendars">Synchronisation des calendriers…</string>
+    <string name="holidays_sync_hint_title">Calendrier toujours pas à jour ?</string>
+    <string name="holidays_sync_hint_message">Votre application d\'agenda n\'a pas encore envoyé de modifications. Les événements que vous avez refusés ou qui ont été annulés sont masqués ici, comme dans Google Agenda. Si d\'autres événements manquent ou sont obsolètes, vérifiez dans les paramètres Android que la synchronisation de l\'agenda est activée pour votre compte.</string>
     <string name="holidays_agenda_title">Programme du mois</string>
     <string name="holidays_loading">Chargement des jours fériés…</string>
     <string name="holidays_loading_events">Chargement des événements…</string>

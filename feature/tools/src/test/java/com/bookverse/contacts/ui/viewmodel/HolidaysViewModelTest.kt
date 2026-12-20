@@ -181,6 +181,7 @@ class HolidaysViewModelTest {
 
         assertFalse(viewModel.uiState.value.isSyncingCalendars)
         assertTrue(calendarSource.eventLoads > loadsBefore)
+        assertFalse(viewModel.uiState.value.showSyncSettingsHint)
     }
 
     @Test
@@ -197,6 +198,11 @@ class HolidaysViewModelTest {
         advanceTimeBy(15_001)
 
         assertFalse(viewModel.uiState.value.isSyncingCalendars)
+        assertTrue(viewModel.uiState.value.showSyncSettingsHint)
+
+        viewModel.dismissSyncSettingsHint()
+
+        assertFalse(viewModel.uiState.value.showSyncSettingsHint)
     }
 
     @Test

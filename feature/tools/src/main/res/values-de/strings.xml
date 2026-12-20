@@ -76,6 +76,8 @@
     <string name="holidays_select_country">Land auswählen</string>
     <string name="holidays_sync_calendars">Kalender synchronisieren</string>
     <string name="holidays_syncing_calendars">Kalender werden synchronisiert…</string>
+    <string name="holidays_sync_hint_title">Kalender noch nicht aktuell?</string>
+    <string name="holidays_sync_hint_message">Deine Kalender-App hat noch keine Änderungen gesendet. Termine, die du abgelehnt hast oder die abgesagt wurden, werden hier wie in Google Kalender ausgeblendet. Wenn andere Termine fehlen oder veraltet sind, prüfe in den Android-Einstellungen, ob die Kalendersynchronisierung für dein Konto aktiviert ist.</string>
     <string name="holidays_agenda_title">Monatsübersicht</string>
     <string name="holidays_loading">Feiertage werden geladen…</string>
     <string name="holidays_loading_events">Kalendertermine werden geladen…</string>
