@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.22.9] - 2026-12-20
+
+### Added
+- Contacts: the birthday card in contact details is highlighted two days before the birthday
+  and on the day.
+
+### Fixed
+- Expenses: dictating a quick capture now uses the same speech engine as the voice tools, so it
+  works on device languages such as en-CO that the system dialog rejected; the field shows the
+  words as you speak and the mic turns into a stop button.
+- Holidays: declined and cancelled calendar events no longer appear in the agenda, and when a
+  manual sync brings no change the screen offers to open Android's account sync settings.
+
 ## [3.22.8] - 2026-12-20
 
 ### Added

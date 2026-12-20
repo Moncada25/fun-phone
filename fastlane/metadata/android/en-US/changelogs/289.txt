@@ -1,0 +1,3 @@
+• Expenses: voice quick capture now works in every language and shows your words as you speak.
+• Holidays: declined and cancelled calendar events no longer show up in the agenda.
+• Contacts: the birthday card stands out two days before and on the day.

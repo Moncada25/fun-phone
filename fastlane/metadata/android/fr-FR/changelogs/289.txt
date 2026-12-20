@@ -1,0 +1,3 @@
+• Dépenses : la saisie rapide à la voix fonctionne dans toutes les langues et affiche vos mots pendant que vous parlez.
+• Jours fériés : les événements refusés ou annulés n’apparaissent plus dans l’agenda.
+• Contacts : la carte d’anniversaire est mise en avant deux jours avant et le jour même.

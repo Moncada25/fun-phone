@@ -1,7 +1,7 @@
 # Google Play listing source
 
 **Listing copy:** 3.21.1/270 behavior; saved in Play Console on 2026-11-19
-**Release notes candidate below:** 3.22.8 (288)
+**Release notes candidate below:** 3.22.9 (289)
 **Graphics candidate:** current 3.19.6/259 UI; not a Play publication claim
 **Primary markets:** English global and Spanish LATAM
 **Available app languages:** English, Spanish, Portuguese, French and German
@@ -232,37 +232,37 @@ Privado por natureza: contatos, chamadas, notas e senhas são processados no apa
 
 Para começar, abra Status do dispositivo após instalar, conceda as permissões e escolha o Fun Phone como app de telefone padrão. Alguns recursos dependem do aparelho e da versão do Android.
 
-## What's new — 3.22.8
+## What's new — 3.22.9
 
 ### English
 
-• Expenses: add one from a single line, by voice, from the widget or from text shared by another app, with a calculator for the amount and budget alerts.
-• Fun Bird is rebuilt with levels, new obstacles and rewards.
-• Calls open straight to the call screen and show the number at once, plus security, backup and reliability fixes across the app.
+• Expenses: voice quick capture now works in every language and shows your words as you speak.
+• Holidays: declined and cancelled calendar events no longer show up in the agenda.
+• Contacts: the birthday card stands out two days before and on the day.
 
 ### Español
 
-• Gastos: agrega uno con una sola línea, por voz, desde el widget o con texto compartido desde otra app, con calculadora para el monto y alertas de presupuesto.
-• Fun Bird renovado con niveles, nuevos obstáculos y premios.
-• Las llamadas abren directo en la pantalla de llamada y muestran el número al instante, más arreglos de seguridad, copias y estabilidad.
+• Gastos: la captura rápida por voz ahora funciona en todos los idiomas y muestra tus palabras mientras hablas.
+• Festivos: los eventos rechazados o cancelados ya no aparecen en la agenda.
+• Contactos: la tarjeta de cumpleaños se destaca dos días antes y el mismo día.
 
 ### Deutsch
 
-• Ausgaben: per Zeile, Sprache, Widget oder geteiltem Text erfassen, mit Rechner für den Betrag und Budget-Warnungen.
-• Fun Bird neu gebaut mit Levels, neuen Hindernissen und Belohnungen.
-• Anrufe öffnen direkt den Anrufbildschirm und zeigen sofort die Nummer, dazu Fixes für Sicherheit, Backups und Stabilität.
+• Ausgaben: Die Schnellerfassung per Sprache funktioniert jetzt in jeder Sprache und zeigt deine Worte beim Sprechen.
+• Feiertage: Abgelehnte und abgesagte Kalendertermine erscheinen nicht mehr in der Agenda.
+• Kontakte: Die Geburtstagskarte wird zwei Tage vorher und am Tag selbst hervorgehoben.
 
 ### Français
 
-• Dépenses : ajoutez-en une en une ligne, à la voix, depuis le widget ou un texte partagé, avec une calculatrice et des alertes de budget.
-• Fun Bird refait avec des niveaux, de nouveaux obstacles et des bonus.
-• Les appels s’ouvrent sur l’écran d’appel et affichent le numéro tout de suite, plus des correctifs de sécurité, sauvegarde et fiabilité.
+• Dépenses : la saisie rapide à la voix fonctionne dans toutes les langues et affiche vos mots pendant que vous parlez.
+• Jours fériés : les événements refusés ou annulés n’apparaissent plus dans l’agenda.
+• Contacts : la carte d’anniversaire est mise en avant deux jours avant et le jour même.
 
 ### Português
 
-• Gastos: adicione um com uma linha, por voz, pelo widget ou com texto compartilhado de outro app, com calculadora e alertas de orçamento.
-• Fun Bird refeito com níveis, novos obstáculos e prêmios.
-• As chamadas abrem direto na tela de chamada e mostram o número na hora, além de correções de segurança, backup e estabilidade.
+• Gastos: a captura rápida por voz agora funciona em todos os idiomas e mostra suas palavras enquanto você fala.
+• Feriados: eventos recusados ou cancelados não aparecem mais na agenda.
+• Contatos: o cartão de aniversário fica em destaque dois dias antes e no próprio dia.
 
 ## Screenshot order
 
