@@ -25,9 +25,10 @@ internal fun MainTabNavigationBar(
     onTabSelected: (NavigationItem) -> Unit,
     labelMode: NavigationLabelMode = NavigationLabelMode.DEFAULT,
     iconAnimations: Boolean = false,
+    tapFeedback: Boolean = false,
 ) {
     if (LocalAppChromeStyle.current.chromePolicy.floatingDock) {
-        ModernNavigationDock(tabs, indicatorProgress, onTabSelected, labelMode, iconAnimations)
+        ModernNavigationDock(tabs, indicatorProgress, onTabSelected, labelMode, iconAnimations, tapFeedback)
         return
     }
     val textColor = MaterialTheme.colorScheme.onBackground

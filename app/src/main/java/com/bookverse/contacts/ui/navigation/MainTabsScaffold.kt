@@ -53,6 +53,7 @@ fun MainTabsScaffold(
     val tabStateHolder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     val navigationLabelMode by appSettingsViewModel.navigationLabelMode.collectAsStateWithLifecycle()
     val dockIconAnimations by appSettingsViewModel.dockIconAnimations.collectAsStateWithLifecycle()
+    val dockTapFeedback by appSettingsViewModel.dockTapFeedback.collectAsStateWithLifecycle()
     val indicatorProgress by remember {
         derivedStateOf {
             pagerState.currentPage + pagerState.currentPageOffsetFraction
@@ -69,6 +70,7 @@ fun MainTabsScaffold(
                     onTabSelected = { navigationViewModel.navigateTo(it.route) },
                     labelMode = navigationLabelMode,
                     iconAnimations = dockIconAnimations,
+                    tapFeedback = dockTapFeedback,
                 )
             }
         },

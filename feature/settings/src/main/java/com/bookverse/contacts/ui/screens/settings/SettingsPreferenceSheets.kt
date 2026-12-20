@@ -68,6 +68,7 @@ internal data class SettingsPreferenceSheetState(
     val glassEffects: GlassEffects,
     val navigationLabelMode: NavigationLabelMode,
     val dockIconAnimations: Boolean,
+    val dockTapFeedback: Boolean,
     val languageOptions: List<AppLanguage>,
     val availableColors: Map<String, Color>,
     val vibrationDurations: List<Int>,
@@ -94,6 +95,7 @@ internal fun SettingsPreferenceSheets(
     onGlassEffectsSelected: (GlassEffects) -> Unit,
     onNavigationLabelModeSelected: (NavigationLabelMode) -> Unit,
     onDockIconAnimationsChange: (Boolean) -> Unit,
+    onDockTapFeedbackChange: (Boolean) -> Unit,
     onStartupScreenSelected: (String) -> Unit,
     onThemeModeSelected: (ThemeMode) -> Unit,
     onDarkModeStyleSelected: (DarkModeStyle) -> Unit,
@@ -135,6 +137,8 @@ internal fun SettingsPreferenceSheets(
             onNavigationLabelModeSelected = onNavigationLabelModeSelected,
             dockIconAnimations = state.dockIconAnimations,
             onDockIconAnimationsChange = onDockIconAnimationsChange,
+            dockTapFeedback = state.dockTapFeedback,
+            onDockTapFeedbackChange = onDockTapFeedbackChange,
             onDismiss = onDismiss,
         )
 

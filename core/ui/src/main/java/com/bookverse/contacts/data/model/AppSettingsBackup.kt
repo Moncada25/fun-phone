@@ -38,6 +38,7 @@ data class AppSettingsBackup(
     val favoritesCardShape: String = "SQUARE",
     val navigationLabelMode: String = "ALWAYS",
     val dockIconAnimations: Boolean = false,
+    val dockTapFeedback: Boolean = false,
     val darkModeStyle: String = "AMOLED",
     val customAccentColor: String? = null,
     val dynamicColor: Boolean = false,

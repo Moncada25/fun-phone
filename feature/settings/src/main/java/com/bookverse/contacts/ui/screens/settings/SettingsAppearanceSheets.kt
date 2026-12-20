@@ -179,6 +179,8 @@ internal fun SettingsThemeStyleSheet(
     onDismiss: () -> Unit,
     dockIconAnimations: Boolean = false,
     onDockIconAnimationsChange: (Boolean) -> Unit = {},
+    dockTapFeedback: Boolean = false,
+    onDockTapFeedbackChange: (Boolean) -> Unit = {},
 ) {
     val policy = selectedStyle.chromePolicy
     SettingsSheetScaffold(
@@ -234,44 +236,63 @@ internal fun SettingsThemeStyleSheet(
                             modifier = Modifier.testTag(navigationLabelModeOptionTag(mode)),
                         )
                     }
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 8.dp)
-                            .heightIn(min = 48.dp)
-                            .toggleable(
-                                value = dockIconAnimations,
-                                role = Role.Switch,
-                                onValueChange = onDockIconAnimationsChange,
-                            )
-                            .testTag(DOCK_ICON_ANIMATIONS_TAG),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Column(
-                            modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.dock_icon_animations),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            Text(
-                                text = stringResource(R.string.dock_icon_animations_description),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        SettingSwitch(checked = dockIconAnimations, onCheckedChange = null)
-                    }
+                    DockOptionSwitch(
+                        title = stringResource(R.string.dock_icon_animations),
+                        description = stringResource(R.string.dock_icon_animations_description),
+                        checked = dockIconAnimations,
+                        onCheckedChange = onDockIconAnimationsChange,
+                        modifier = Modifier.padding(top = 8.dp).testTag(DOCK_ICON_ANIMATIONS_TAG),
+                    )
+                    DockOptionSwitch(
+                        title = stringResource(R.string.dock_tap_feedback),
+                        description = stringResource(R.string.dock_tap_feedback_description),
+                        checked = dockTapFeedback,
+                        onCheckedChange = onDockTapFeedbackChange,
+                        modifier = Modifier.testTag(DOCK_TAP_FEEDBACK_TAG),
+                    )
                 }
             }
         }
     }
 }
 
+@Composable
+private fun DockOptionSwitch(
+    title: String,
+    description: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(
+            modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        SettingSwitch(checked = checked, onCheckedChange = null)
+    }
+}
+
 internal const val DOCK_ICON_ANIMATIONS_TAG = "dock_icon_animations"
+internal const val DOCK_TAP_FEEDBACK_TAG = "dock_tap_feedback"
 
 internal val THEME_STYLE_SHEET_ORDER = listOf(AccentBarStyle.MINIMAL, AccentBarStyle.RETRO, AccentBarStyle.MODERN)
 

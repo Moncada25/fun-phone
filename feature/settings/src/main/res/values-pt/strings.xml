@@ -219,6 +219,8 @@
     <string name="navigation_labels_never">Só ícones</string>
     <string name="dock_icon_animations">Animações dos ícones</string>
     <string name="dock_icon_animations_description">Cada ícone da navegação reproduz sua própria animação ao selecionar a aba.</string>
+    <string name="dock_tap_feedback">Resposta ao toque</string>
+    <string name="dock_tap_feedback_description">Vibra levemente ao tocar em um item da navegação.</string>
     <string name="contacts_backup_title">Backup de contatos</string>
     <string name="contacts_backup_description">Salve, compartilhe ou restaure todos os seus contatos em um arquivo JSON</string>
     <string name="save_contacts_description">Crie um backup em JSON com todos os seus contatos.</string>

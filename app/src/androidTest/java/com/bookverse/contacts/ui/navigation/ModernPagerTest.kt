@@ -274,14 +274,14 @@ class ModernPagerTest {
     }
 
     @Test
-    fun selectedOnlyDockLabelsTheActiveTabAndKeepsIconSizesSteady() {
+    fun selectedOnlyDockLabelsTheActiveTabAndEnlargesTheOtherIcons() {
         showDock(NavigationLabelMode.SELECTED) {}
 
         compose.onNodeWithText(text(R.string.tab_contacts)).assertIsSelected()
         compose.onAllNodesWithText(text(R.string.tab_history)).assertCountEquals(0)
         compose.onNodeWithContentDescription(text(R.string.tab_history)).assertIsNotSelected()
         val icon = compose.onNodeWithContentDescription(text(R.string.tab_history), useUnmergedTree = true).fetchSemanticsNode()
-        assertEquals(DockIconSize.value, icon.boundsInRoot.width / density(), 0.5f)
+        assertEquals(DockIconOnlySize.value, icon.boundsInRoot.width / density(), 0.5f)
     }
 
     private fun showDock(labelMode: NavigationLabelMode, onTabSelected: (NavigationItem) -> Unit) {
