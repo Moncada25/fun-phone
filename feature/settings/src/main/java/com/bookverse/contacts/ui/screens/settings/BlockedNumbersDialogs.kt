@@ -211,7 +211,7 @@ private fun BlockedNumberAddForm(
         )
         AppButton(
             text = stringResource(R.string.blocked_numbers_add_confirm),
-            onClick = ::submit,
+            onClick = { submit() },
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag(BLOCKED_NUMBER_CONFIRM_TAG),

@@ -279,7 +279,7 @@ fun MemoryGameScreen(
                         animationSpeed = animationSpeed,
                         boardSizeLabel = selectedBoardSizeLabel,
                         wideLayout = true,
-                        onCardClick = ::onCardClick,
+                        onCardClick = { card -> onCardClick(card) },
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight(),
@@ -324,7 +324,7 @@ fun MemoryGameScreen(
                         animationSpeed = animationSpeed,
                         boardSizeLabel = selectedBoardSizeLabel,
                         wideLayout = false,
-                        onCardClick = ::onCardClick,
+                        onCardClick = { card -> onCardClick(card) },
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Spacer(modifier = Modifier.size(4.dp))

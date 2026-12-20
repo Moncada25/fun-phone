@@ -11,7 +11,7 @@ import com.bookverse.contacts.ui.navigation.resolveSharedExpenseText
 class AddExpenseShareActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val text = resolveSharedExpenseText(intent?.action, intent?.type, intent?.getStringExtra(Intent.EXTRA_TEXT))
+        val text = resolveSharedExpenseText(intent?.action, intent?.type, intent?.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString())
         if (text != null) {
             PendingSharedExpense.offer(text)
             startActivity(DynamicShortcuts.launchIntent(this, HomeShortcutDestination.NEW_EXPENSE))

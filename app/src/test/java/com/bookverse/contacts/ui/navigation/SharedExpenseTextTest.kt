@@ -12,6 +12,12 @@ class SharedExpenseTextTest {
     }
 
     @Test
+    fun acceptsPlainTextWithCharsetParameter() {
+        assertEquals("Taxi 25000", resolveSharedExpenseText(Intent.ACTION_SEND, "text/plain; charset=UTF-8", "Taxi 25000"))
+        assertEquals("Taxi 25000", resolveSharedExpenseText(Intent.ACTION_SEND, "Text/Plain", "Taxi 25000"))
+    }
+
+    @Test
     fun ignoresOtherActionsTypesAndEmptyText() {
         assertNull(resolveSharedExpenseText(Intent.ACTION_VIEW, "text/plain", "Compra por 20"))
         assertNull(resolveSharedExpenseText(Intent.ACTION_SEND, "image/png", "Compra por 20"))

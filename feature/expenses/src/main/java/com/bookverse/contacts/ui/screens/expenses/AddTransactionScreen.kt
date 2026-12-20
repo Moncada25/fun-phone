@@ -282,7 +282,7 @@ fun AddTransactionScreen(
                                     quickCapture = it
                                     quickCaptureAmountMissing = false
                                 },
-                                onApply = ::applyQuickCapture,
+                                onApply = { applyQuickCapture() },
                                 amountMissing = quickCaptureAmountMissing,
                                 modifier = Modifier.fillMaxWidth(),
                                 onVoice = startVoiceCapture,
@@ -419,7 +419,7 @@ fun AddTransactionScreen(
                             )
                             AppButton(
                                 text = stringResource(CoreUiR.string.save),
-                                onClick = ::handleSave,
+                                onClick = { handleSave() },
                                 enabled = canSave,
                                 modifier = Modifier.weight(1f),
                             )
