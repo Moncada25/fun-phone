@@ -37,6 +37,7 @@ class TranscriptionSession(
     private var finished = false
     private var watchedDelivery = -1L
     private var stalledChecks = 0
+    private var onDevice = false
 
     fun start() {
         val piped = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && openPipedSource()
@@ -117,7 +118,11 @@ class TranscriptionSession(
         recognizer?.destroy()
         recognizer = null
         return try {
-            val created = SpeechRecognizer.createSpeechRecognizer(context)
+            val created = if (onDevice && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
+            } else {
+                SpeechRecognizer.createSpeechRecognizer(context)
+            }
             created.setRecognitionListener(Listener(created))
             recognizer = created
             true
@@ -248,7 +253,11 @@ class TranscriptionSession(
                 }
             }
             TranscriptionStep.Finish -> if (fileSource) finishFile() else finish()
-            TranscriptionStep.Fail -> fail(if (fileSource) TranscriptionError.UNSUPPORTED else TranscriptionError.UNAVAILABLE)
+            TranscriptionStep.Fail -> if (!fileSource) {
+                fail(TranscriptionError.UNAVAILABLE)
+            } else if (!switchToOnDeviceRecognizer()) {
+                fail(TranscriptionError.UNSUPPORTED)
+            }
         }
     }
 
@@ -260,12 +269,29 @@ class TranscriptionSession(
         if (stalledChecks >= MAX_STALLED_CHECKS && !stopping) {
             if (feed?.isExhausted == true) {
                 if (phraseActive) phraseEnded(partial) else finishFile()
-            } else {
-                fail(TranscriptionError.UNSUPPORTED)
+                return
             }
-            return
+            if (!switchToOnDeviceRecognizer()) {
+                fail(TranscriptionError.UNSUPPORTED)
+                return
+            }
         }
         handler.postDelayed(::watchDelivery, WATCH_INTERVAL_MILLIS)
+    }
+
+    private fun switchToOnDeviceRecognizer(): Boolean {
+        val available = !onDevice && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            SpeechRecognizer.isOnDeviceRecognitionAvailable(context)
+        if (!available) return false
+        onDevice = true
+        phraseActive = false
+        feed?.endStream()
+        state = state.copy(heardText = false, consecutiveFailures = 0)
+        stalledChecks = 0
+        watchedDelivery = -1L
+        if (!createRecognizer()) return true
+        handler.postDelayed({ requestPhrase() }, TranscriptionSessionPolicy.RETRY_DELAY_MILLIS)
+        return true
     }
 
     private fun finishFile() {
@@ -333,7 +359,7 @@ class TranscriptionSession(
             } else if (error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
                 fail(TranscriptionError.PERMISSION)
             } else if (error in LANGUAGE_ERRORS) {
-                fail(TranscriptionError.UNAVAILABLE)
+                fail(if (onDevice) TranscriptionError.UNSUPPORTED else TranscriptionError.UNAVAILABLE)
             } else if (error in BUSY_ERRORS) {
                 closePhrase(partial, PhraseOutcome.BUSY)
             } else {
