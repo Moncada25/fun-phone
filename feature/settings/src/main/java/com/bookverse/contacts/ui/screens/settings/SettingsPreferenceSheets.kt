@@ -272,10 +272,10 @@ internal fun startupScreenLabelRes(screen: String): Int = when (screen) {
     else -> CoreUiR.string.tab_contacts
 }
 
-@StringRes
 internal fun isRingAnswerStyle(style: String): Boolean =
     style !in setOf(CALL_ANSWER_STYLE_BUTTONS, CALL_ANSWER_STYLE_VERTICAL, CALL_ANSWER_STYLE_SWIPE)
 
+@StringRes
 internal fun callAnswerStyleLabelRes(style: String): Int = when (style) {
     CALL_ANSWER_STYLE_BUTTONS -> R.string.call_answer_style_buttons
     CALL_ANSWER_STYLE_VERTICAL -> R.string.call_answer_style_vertical
