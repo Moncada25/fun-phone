@@ -2,7 +2,6 @@ package com.bookverse.contacts.utils
 
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -26,6 +25,7 @@ class SpeechUtils(private val context: Context) {
     private var speechRecognizer: SpeechRecognizer? = null
     private val handler = Handler(Looper.getMainLooper())
     private var finishCapture: (() -> Unit)? = null
+    private var songSession: SongTranscriptionSession? = null
     private var isInitialized = false
 
     suspend fun initializeTextToSpeech(): Boolean = suspendCancellableCoroutine { cont ->
@@ -173,14 +173,16 @@ class SpeechUtils(private val context: Context) {
         languageCode: String?,
     ) {
         cancelListening()
+        if (songMode) {
+            startSongSession(onResult, onError, onEnd, onPartial, languageCode)
+            return
+        }
         try {
             val recognizer = SpeechRecognizer.createSpeechRecognizer(context)
             speechRecognizer = recognizer
-            val intent = createSpeechIntent(languageCode, songMode)
+            val intent = createSpeechIntent(languageCode)
             var stopping = false
             var betweenPhrases = false
-            var silentPhrases = 0
-            var receivedSegment = false
             var partial = ""
 
             fun finish() {
@@ -192,7 +194,6 @@ class SpeechUtils(private val context: Context) {
             fun requestPhrase() {
                 if (speechRecognizer !== recognizer) return
                 betweenPhrases = false
-                receivedSegment = false
                 try {
                     recognizer.startListening(intent)
                 } catch (_: RuntimeException) {
@@ -202,37 +203,25 @@ class SpeechUtils(private val context: Context) {
             }
 
             fun commitSegment(text: String) {
-                if (text.isNotBlank()) {
-                    onResult(text)
-                    receivedSegment = true
-                }
+                if (text.isNotBlank()) onResult(text)
                 partial = ""
                 onPartial("")
             }
 
             fun phraseEnded(text: String) {
                 if (speechRecognizer !== recognizer || betweenPhrases) return
+                betweenPhrases = true
                 commitSegment(text)
-                silentPhrases = if (receivedSegment) 0 else silentPhrases + 1
-                if (songMode && !stopping && silentPhrases < 3) {
-                    betweenPhrases = true
-                    handler.postDelayed({ requestPhrase() }, 250)
-                } else {
-                    finish()
-                }
+                finish()
             }
 
             finishCapture = {
                 stopping = true
-                if (betweenPhrases) {
-                    finish()
-                } else {
-                    handler.postDelayed({ phraseEnded(partial) }, 3000)
-                    try {
-                        recognizer.stopListening()
-                    } catch (_: RuntimeException) {
-                        phraseEnded(partial)
-                    }
+                handler.postDelayed({ phraseEnded(partial) }, 3000)
+                try {
+                    recognizer.stopListening()
+                } catch (_: RuntimeException) {
+                    phraseEnded(partial)
                 }
             }
             recognizer.setRecognitionListener(object : RecognitionListener {
@@ -286,23 +275,49 @@ class SpeechUtils(private val context: Context) {
         }
     }
 
-    private fun createSpeechIntent(languageCode: String?, songMode: Boolean): Intent {
+    private fun startSongSession(
+        onResult: (String) -> Unit,
+        onError: (String) -> Unit,
+        onEnd: () -> Unit,
+        onPartial: (String) -> Unit,
+        languageCode: String?,
+    ) {
+        val session = SongTranscriptionSession(
+            context = context,
+            languageCode = languageCode ?: getCurrentLanguage(),
+            onResult = onResult,
+            onPartial = onPartial,
+            onEnd = {
+                songSession = null
+                onEnd()
+            },
+            onError = { error ->
+                val message = when (error) {
+                    SongSessionError.PERMISSION -> CoreUiR.string.microphone_permission_message
+                    SongSessionError.UNAVAILABLE -> R.string.speech_recognition_unavailable
+                }
+                onError(localizedContext.getString(message))
+            },
+        )
+        songSession = session
+        session.start()
+    }
+
+    private fun createSpeechIntent(languageCode: String?): Intent {
         return Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, languageCode ?: getCurrentLanguage())
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, if (songMode) 4500L else 2000L)
-            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, if (songMode) 3000L else 1500L)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L)
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 300L)
-            if (songMode && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS)
-            }
             putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName)
         }
     }
 
     fun stopListening() {
+        songSession?.stop()
         finishCapture?.invoke()
         finishCapture = null
     }
@@ -310,6 +325,8 @@ class SpeechUtils(private val context: Context) {
     fun cancelListening() {
         handler.removeCallbacksAndMessages(null)
         finishCapture = null
+        songSession?.cancel()
+        songSession = null
         val recognizer = speechRecognizer
         speechRecognizer = null
         recognizer?.destroy()
