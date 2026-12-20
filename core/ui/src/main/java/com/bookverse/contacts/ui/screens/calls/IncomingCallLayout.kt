@@ -98,6 +98,7 @@ import androidx.core.view.WindowCompat
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.ui.theme.CallAcceptColor
 import com.bookverse.contacts.ui.theme.CallRejectColor
+import com.bookverse.contacts.ui.theme.CallRingGoldColor
 import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -121,6 +122,7 @@ fun IncomingCallLayout(
     modifier: Modifier = Modifier,
     photoUri: Uri? = null,
     backgroundPreset: CallBackgroundPreset? = null,
+    appearance: IncomingCallAppearance = IncomingCallAppearance(),
 ) {
     var backgroundLoadFailed by remember(backgroundUri) { mutableStateOf(false) }
     val hasBackgroundImage = backgroundUri != null && !backgroundLoadFailed
@@ -197,6 +199,7 @@ fun IncomingCallLayout(
                 maxAvatarSize = maxAvatar,
                 compactHeight = compactHeight,
                 palette = palette,
+                nameAtTop = appearance.nameAtTop,
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
@@ -269,6 +272,7 @@ fun IncomingCallLayout(
                 else -> IncomingRingSlider(
                     displayName = displayName,
                     palette = palette,
+                    goldRing = appearance.goldRing,
                     dragOffset = dragOffset,
                     isDragging = isDragging,
                     onDragOffsetChange = onDragOffsetChange,
@@ -294,11 +298,12 @@ private fun IncomingIdentity(
     maxAvatarSize: Dp,
     compactHeight: Boolean,
     palette: CallPalette,
+    nameAtTop: Boolean,
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(
         modifier = modifier,
-        contentAlignment = Alignment.Center,
+        contentAlignment = if (nameAtTop) Alignment.TopCenter else Alignment.Center,
     ) {
         val avatarSize = minOf(maxWidth * 0.45f, maxHeight * 0.45f, maxAvatarSize * CALL_AVATAR_FOOTPRINT) / CALL_AVATAR_FOOTPRINT
         Column(
@@ -785,6 +790,7 @@ private fun IncomingVerticalSlider(
 private fun IncomingRingSlider(
     displayName: String,
     palette: CallPalette,
+    goldRing: Boolean,
     dragOffset: Float,
     isDragging: Boolean,
     onDragOffsetChange: (Float) -> Unit,
@@ -815,12 +821,13 @@ private fun IncomingRingSlider(
     val answerProgress = if (maxDrag > 0f) (ringOffset / maxDrag).coerceIn(0f, 1f) else 0f
     val rejectProgress = if (maxDrag > 0f) (-ringOffset / maxDrag).coerceIn(0f, 1f) else 0f
     val colorProgress = if (maxDrag > 0f) (abs(ringOffset) / (maxDrag * 0.55f)).coerceIn(0f, 1f) else 0f
+    val restingRingColor = if (goldRing) CallRingGoldColor else palette.content.copy(alpha = 0.72f)
     val ringColor = if (ringOffset >= 0f) {
-        lerp(palette.content.copy(alpha = 0.72f), CallAcceptColor, colorProgress)
+        lerp(restingRingColor, CallAcceptColor, colorProgress)
     } else {
-        lerp(palette.content.copy(alpha = 0.72f), CallRejectColor, colorProgress)
+        lerp(restingRingColor, CallRejectColor, colorProgress)
     }
-    val dropletColor = palette.content
+    val dropletColor = if (goldRing) CallRingGoldColor else palette.content
     val dropletAlpha by animateFloatAsState(
         targetValue = if (isDragging || abs(ringOffset) > 1f) 0f else 1f,
         animationSpec = tween(durationMillis = 160),
@@ -965,8 +972,8 @@ private fun RingTarget(
 }
 
 private const val RING_DROPLETS = 2
-private val RING_STROKE = 1.5.dp
-private val RING_CENTER_DOT_RADIUS = 2.dp
+private val RING_STROKE = 2.5.dp
+private val RING_CENTER_DOT_RADIUS = 3.dp
 private val RING_DROPLET_GAP = 6.dp
 private val RING_DROPLET_MAX_RADIUS = 4.dp
 

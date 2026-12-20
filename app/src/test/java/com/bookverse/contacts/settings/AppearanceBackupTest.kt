@@ -55,6 +55,19 @@ class AppearanceBackupTest {
     }
 
     @Test
+    fun incomingCallAppearanceSurvivesExportAndStaysOffInOldBackups() {
+        val original = backup().copy(incomingGoldRing = true, incomingNameAtTop = true)
+        assertEquals(original, AppSettingsBackup.fromJson(original.toJson()))
+
+        val json = JsonParser.parseString(original.toJson()).asJsonObject
+        json.remove("incomingGoldRing")
+        json.remove("incomingNameAtTop")
+        val imported = AppSettingsBackup.fromJson(json.toString())
+        assertEquals(false, imported?.incomingGoldRing)
+        assertEquals(false, imported?.incomingNameAtTop)
+    }
+
+    @Test
     fun navigationLabelModeSurvivesExportAndImport() {
         NavigationLabelMode.entries.forEach { mode ->
             val original = backup().copy(navigationLabelMode = mode.name)

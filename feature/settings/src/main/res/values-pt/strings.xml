@@ -166,6 +166,10 @@
     <string name="call_answer_style_buttons">Botões</string>
     <string name="incoming_call_immersive_title">Chamada recebida imersiva</string>
     <string name="incoming_call_immersive_description">Sempre abre a tela de chamada recebida em tela cheia, sem notificações.</string>
+    <string name="incoming_name_at_top_title">Nome no topo</string>
+    <string name="incoming_name_at_top_description">Mostra o nome de quem liga no topo da tela de chamada recebida, em vez do centro.</string>
+    <string name="incoming_gold_ring_title">Círculo dourado</string>
+    <string name="incoming_gold_ring_description">Desenha o círculo para atender em dourado em vez de branco.</string>
     <string name="answer_with_volume_title">Atender com volume</string>
     <string name="answer_with_volume_description">Permite atender a chamada com a tecla de aumentar volume.</string>
     <string name="decline_with_volume_title">Recusar com volume</string>

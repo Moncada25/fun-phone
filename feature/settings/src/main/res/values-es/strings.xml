@@ -239,6 +239,10 @@
     <string name="call_answer_style_buttons">Botones</string>
     <string name="incoming_call_immersive_title">Llamada entrante inmersiva</string>
     <string name="incoming_call_immersive_description">Muestra siempre la pantalla de llamada a pantalla completa, sin notificaciones.</string>
+    <string name="incoming_name_at_top_title">Nombre arriba</string>
+    <string name="incoming_name_at_top_description">Muestra el nombre de quien llama en la parte superior de la llamada entrante, no en el centro.</string>
+    <string name="incoming_gold_ring_title">Círculo dorado</string>
+    <string name="incoming_gold_ring_description">Dibuja el círculo para responder en dorado en vez de blanco.</string>
     <string name="answer_with_volume_title">Responder con volumen</string>
     <string name="answer_with_volume_description">Permite contestar la llamada con la tecla de subir volumen.</string>
     <string name="decline_with_volume_title">Rechazar con volumen</string>

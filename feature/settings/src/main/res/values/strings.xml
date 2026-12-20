@@ -187,6 +187,10 @@
     <string name="call_answer_style_buttons">Buttons</string>
     <string name="incoming_call_immersive_title">Immersive incoming call</string>
     <string name="incoming_call_immersive_description">Always open the Incoming Call screen full-screen without notifications.</string>
+    <string name="incoming_name_at_top_title">Caller name at the top</string>
+    <string name="incoming_name_at_top_description">Show the caller\'s name at the top of the Incoming Call screen instead of the middle.</string>
+    <string name="incoming_gold_ring_title">Gold circle</string>
+    <string name="incoming_gold_ring_description">Draw the answer circle in gold instead of white.</string>
     <string name="answer_with_volume_title">Answer with volume</string>
     <string name="answer_with_volume_description">Allows answering the call with the volume up key.</string>
     <string name="decline_with_volume_title">Decline with volume</string>

@@ -2,6 +2,7 @@ package com.bookverse.contacts.ui.viewmodel
 
 import com.bookverse.contacts.settings.AccentColorCatalog
 import com.bookverse.contacts.ui.screens.calls.CALL_ANSWER_STYLE_DEFAULT
+import com.bookverse.contacts.ui.screens.calls.IncomingCallAppearance
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
@@ -41,6 +42,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import com.bookverse.contacts.security.PinAuthenticator
 import com.bookverse.contacts.security.PinResult
@@ -169,6 +171,8 @@ class AppSettingsViewModel(
     private val passwordsSortOrderKey = stringPreferencesKey("passwords_sort_order")
     private val startupScreenKey = stringPreferencesKey("startup_screen")
     private val callAnswerStyleKey = stringPreferencesKey("call_answer_style")
+    private val incomingGoldRingKey = booleanPreferencesKey("incoming_gold_ring")
+    private val incomingNameAtTopKey = booleanPreferencesKey("incoming_name_at_top")
     private val dtmfTonesEnabledKey = stringPreferencesKey("dtmf_tones_enabled")
     private val showProfileInFavoritesKey = booleanPreferencesKey("show_profile_in_favorites")
     private val speedDialKey = stringPreferencesKey("speed_dial_contacts")
@@ -281,6 +285,9 @@ class AppSettingsViewModel(
 
     private val _callAnswerStyle = MutableStateFlow(CALL_ANSWER_STYLE_DEFAULT)
     val callAnswerStyle: StateFlow<String> = _callAnswerStyle.asStateFlow()
+
+    private val _incomingCallAppearance = MutableStateFlow(IncomingCallAppearance())
+    val incomingCallAppearance: StateFlow<IncomingCallAppearance> = _incomingCallAppearance.asStateFlow()
 
     private val _dtmfTonesEnabled = MutableStateFlow("disabled")
     val dtmfTonesEnabled: StateFlow<String> = _dtmfTonesEnabled.asStateFlow()
@@ -737,6 +744,24 @@ class AppSettingsViewModel(
         }
     }
 
+    fun setIncomingGoldRing(context: Context, enabled: Boolean) {
+        _incomingCallAppearance.update { it.copy(goldRing = enabled) }
+        viewModelScope.launch {
+            settingsStore.dataStore(context).edit { prefs ->
+                prefs[incomingGoldRingKey] = enabled
+            }
+        }
+    }
+
+    fun setIncomingNameAtTop(context: Context, enabled: Boolean) {
+        _incomingCallAppearance.update { it.copy(nameAtTop = enabled) }
+        viewModelScope.launch {
+            settingsStore.dataStore(context).edit { prefs ->
+                prefs[incomingNameAtTopKey] = enabled
+            }
+        }
+    }
+
     fun setBudgetAlertsEnabled(context: Context, enabled: Boolean) {
         _budgetAlertsEnabled.value = enabled
         viewModelScope.launch {
@@ -917,6 +942,10 @@ class AppSettingsViewModel(
             _themeSchedule.value = ThemeSchedule.of(prefs[themeScheduleStartKey], prefs[themeScheduleEndKey])
             _contactSortOrder.value = ContactSortOrder.fromName(prefs[contactSortOrderKey])
             _callAnswerStyle.value = prefs[callAnswerStyleKey] ?: CALL_ANSWER_STYLE_DEFAULT
+            _incomingCallAppearance.value = IncomingCallAppearance(
+                goldRing = prefs[incomingGoldRingKey] ?: false,
+                nameAtTop = prefs[incomingNameAtTopKey] ?: false,
+            )
             _dtmfTonesEnabled.value = prefs[dtmfTonesEnabledKey] ?: "disabled"
             _immersiveIncomingCalls.value = prefs[immersiveIncomingCallsKey] ?: false
             _budgetAlertsEnabled.value = prefs[budgetAlertsEnabledKey] ?: true
@@ -966,6 +995,8 @@ class AppSettingsViewModel(
             toolsOrder = _toolsOrder.value,
             startupScreen = _startupScreen.value,
             callAnswerStyle = _callAnswerStyle.value,
+            incomingGoldRing = _incomingCallAppearance.value.goldRing,
+            incomingNameAtTop = _incomingCallAppearance.value.nameAtTop,
             dtmfTonesEnabled = _dtmfTonesEnabled.value,
             immersiveIncomingCalls = _immersiveIncomingCalls.value,
             budgetAlertsEnabled = _budgetAlertsEnabled.value,
@@ -1035,6 +1066,8 @@ class AppSettingsViewModel(
                     prefs[toolsOrderKey] = backup.toolsOrder.toJson()
                     prefs[startupScreenKey] = backup.startupScreen
                     prefs[callAnswerStyleKey] = backup.callAnswerStyle
+                    prefs[incomingGoldRingKey] = backup.incomingGoldRing
+                    prefs[incomingNameAtTopKey] = backup.incomingNameAtTop
                     prefs[dtmfTonesEnabledKey] = backup.dtmfTonesEnabled
                     prefs[immersiveIncomingCallsKey] = backup.immersiveIncomingCalls
                     prefs[budgetAlertsEnabledKey] = backup.budgetAlertsEnabled ?: true
@@ -1092,6 +1125,10 @@ class AppSettingsViewModel(
                 _toolsOrder.value = backup.toolsOrder
                 _startupScreen.value = backup.startupScreen
                 _callAnswerStyle.value = backup.callAnswerStyle
+                _incomingCallAppearance.value = IncomingCallAppearance(
+                    goldRing = backup.incomingGoldRing,
+                    nameAtTop = backup.incomingNameAtTop,
+                )
                 _dtmfTonesEnabled.value = backup.dtmfTonesEnabled
                 _immersiveIncomingCalls.value = backup.immersiveIncomingCalls
                 _budgetAlertsEnabled.value = backup.budgetAlertsEnabled ?: true
