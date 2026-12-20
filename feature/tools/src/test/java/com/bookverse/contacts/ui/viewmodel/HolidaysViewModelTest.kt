@@ -148,6 +148,40 @@ class HolidaysViewModelTest {
     }
 
     @Test
+    fun aSavedStaleCalendarMovesToItsLiveDuplicate() = runTest(dispatcher) {
+        val preferences = FakeHolidayPreferences(savedCalendarIds = setOf(5L))
+        val calendarSource = FakeCalendarEventSource(
+            extraCalendars = listOf(CalendarSource(5L, "Personal", "ada@example.com", "com.google")),
+        )
+        val viewModel = viewModel(calendarEventSource = calendarSource, preferences = preferences)
+
+        viewModel.refreshCalendarSources()
+        advanceUntilIdle()
+
+        assertEquals(setOf(11L), viewModel.uiState.value.selectedCalendarIds)
+        assertEquals(setOf(11L), preferences.savedCalendarIds)
+        assertEquals(setOf(11L), calendarSource.requestedCalendarIds)
+        assertEquals(listOf(11L, 12L, 13L), viewModel.uiState.value.calendarSources.map(CalendarSource::id))
+    }
+
+    @Test
+    fun aCalendarExcludedFromSyncIsNotOffered() = runTest(dispatcher) {
+        val preferences = FakeHolidayPreferences(savedCalendarIds = setOf(20L))
+        val calendarSource = FakeCalendarEventSource(
+            extraCalendars = listOf(
+                CalendarSource(20L, "Old", "ada@example.com", "com.google", isSynced = false),
+            ),
+        )
+        val viewModel = viewModel(calendarEventSource = calendarSource, preferences = preferences)
+
+        viewModel.refreshCalendarSources()
+        advanceUntilIdle()
+
+        assertTrue(viewModel.uiState.value.selectedCalendarIds.isEmpty())
+        assertTrue(viewModel.uiState.value.calendarSources.none { it.id == 20L })
+    }
+
+    @Test
     fun syncRequestsTheAccountsOfTheSelectedCalendarsAndShowsProgress() = runTest(dispatcher) {
         val calendarSource = FakeCalendarEventSource()
         val viewModel = viewModel(
@@ -273,7 +307,9 @@ class HolidaysViewModelTest {
         }
     }
 
-    private class FakeCalendarEventSource : CalendarEventSource {
+    private class FakeCalendarEventSource(
+        private val extraCalendars: List<CalendarSource> = emptyList(),
+    ) : CalendarEventSource {
         val event = CalendarEvent(
             id = "event-1",
             title = "Calendar event",
@@ -312,7 +348,7 @@ class HolidaysViewModelTest {
             return listOf(event)
         }
 
-        override suspend fun getCalendars(): List<CalendarSource> = calendars
+        override suspend fun getCalendars(): List<CalendarSource> = calendars + extraCalendars
 
         override fun requestSync(accounts: Set<CalendarAccount>): Boolean {
             syncedAccounts = accounts

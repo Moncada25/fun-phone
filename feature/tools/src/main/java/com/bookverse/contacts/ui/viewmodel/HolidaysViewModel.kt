@@ -7,6 +7,7 @@ import com.bookverse.contacts.data.model.CalendarEvent
 import com.bookverse.contacts.data.model.PublicHoliday
 import com.bookverse.contacts.domain.holidays.CalendarEventSource
 import com.bookverse.contacts.domain.holidays.CalendarSource
+import com.bookverse.contacts.domain.holidays.CalendarSourcePolicy
 import com.bookverse.contacts.domain.holidays.CalendarSyncPolicy
 import com.bookverse.contacts.domain.holidays.HolidayPreferences
 import com.bookverse.contacts.domain.holidays.HolidaySource
@@ -63,6 +64,7 @@ class HolidaysViewModel(
 
     private var holidayLoadJob: Job? = null
     private var calendarLoadJob: Job? = null
+    private var calendarSourcesJob: Job? = null
     private var syncIndicatorJob: Job? = null
     private var calendarChangesJob: Job? = null
     private var hasInitialLoad = false
@@ -113,17 +115,19 @@ class HolidaysViewModel(
         _uiState.update { it.copy(holidaysError = null) }
     }
 
-    fun refreshCalendarSources() {
-        _uiState.update { it.copy(isLoadingCalendarSources = true, calendarError = false) }
-        viewModelScope.launch {
+    fun refreshCalendarSources() = loadCalendarSources(showLoading = true)
+
+    private fun loadCalendarSources(showLoading: Boolean) {
+        if (showLoading) {
+            _uiState.update { it.copy(isLoadingCalendarSources = true, calendarError = false) }
+        }
+        calendarSourcesJob?.cancel()
+        calendarSourcesJob = viewModelScope.launch {
             try {
-                val sources = calendarEventSource.getCalendars().distinctBy {
-                    Triple(it.name.trim(), it.accountName.trim(), it.accountType.trim())
-                }
-                val migratedIds = migrateLegacyAccounts(sources)
-                val availableIds = sources.mapTo(mutableSetOf(), CalendarSource::id)
-                val selectedIds = (migratedIds ?: _uiState.value.selectedCalendarIds)
-                    .intersect(availableIds)
+                val calendars = calendarEventSource.getCalendars()
+                val sources = CalendarSourcePolicy.canonical(calendars)
+                val savedIds = migrateLegacyAccounts(sources) ?: _uiState.value.selectedCalendarIds
+                val selectedIds = CalendarSourcePolicy.resolveSelection(calendars, sources, savedIds)
                 if (selectedIds != _uiState.value.selectedCalendarIds) {
                     holidayPreferences.saveSelectedCalendarIds(selectedIds)
                 }
@@ -140,7 +144,7 @@ class HolidaysViewModel(
                 throw error
             } catch (_: Exception) {
                 _uiState.update {
-                    it.copy(isLoadingCalendarSources = false, calendarError = true)
+                    it.copy(isLoadingCalendarSources = false, calendarError = showLoading || it.calendarError)
                 }
             }
         }
@@ -156,7 +160,7 @@ class HolidaysViewModel(
 
     fun syncCalendars() {
         val state = _uiState.value
-        loadCalendarEvents()
+        loadCalendarSources(showLoading = false)
         val accounts = CalendarSyncPolicy.accountsToSync(state.calendarSources, state.selectedCalendarIds)
         if (accounts.isEmpty()) return
         val requested = try {
@@ -169,6 +173,7 @@ class HolidaysViewModel(
         syncIndicatorJob?.cancel()
         syncIndicatorJob = viewModelScope.launch {
             delay(SYNC_INDICATOR_TIMEOUT_MS)
+            loadCalendarSources(showLoading = false)
             _uiState.update { it.copy(isSyncingCalendars = false, showSyncSettingsHint = !syncHintShown) }
             syncHintShown = true
         }
@@ -188,7 +193,7 @@ class HolidaysViewModel(
                     .collect {
                         syncIndicatorJob?.cancel()
                         _uiState.update { it.copy(isSyncingCalendars = false) }
-                        loadCalendarEvents()
+                        loadCalendarSources(showLoading = false)
                     }
             } catch (error: CancellationException) {
                 throw error
