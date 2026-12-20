@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsDisplayed
@@ -73,8 +74,8 @@ class AboutScreenTest {
             composeRule.onNodeWithContentDescription(string(featureRes)).assertIsDisplayed()
         }
 
-        scrollTo(SettingsR.string.about_support_title)
-        composeRule.onNodeWithText(string(SettingsR.string.about_support_title)).assertIsDisplayed()
+        scrollTo(supportSectionTitle())
+        composeRule.onNode(supportSectionTitle()).assertIsDisplayed()
         scrollTo(SettingsR.string.about_footer_message)
         composeRule.onNodeWithText(string(SettingsR.string.about_footer_message)).assertIsDisplayed()
     }
@@ -119,9 +120,9 @@ class AboutScreenTest {
     @Test
     fun supportButtonSitsBelowGooglePlayRating() {
         showAboutScreen()
-        scrollTo(SettingsR.string.about_support_project)
+        scrollTo(supportProjectButton())
         val rating = composeRule.onNodeWithText(string(SettingsR.string.about_rate_play))
-        val support = composeRule.onNodeWithText(string(SettingsR.string.about_support_project))
+        val support = composeRule.onNode(supportProjectButton())
         rating.assertIsDisplayed()
         support.assertIsDisplayed()
         assertTrue(support.fetchSemanticsNode().boundsInRoot.top >= rating.fetchSemanticsNode().boundsInRoot.bottom)
@@ -130,8 +131,8 @@ class AboutScreenTest {
     @Test
     fun showsBreBInBothEditionsAndSponsorsOnlyInCommunity() {
         showAboutScreen()
-        scrollTo(SettingsR.string.about_support_project)
-        composeRule.onNodeWithText(string(SettingsR.string.about_support_project)).performClick()
+        scrollTo(supportProjectButton())
+        composeRule.onNode(supportProjectButton()).performClick()
 
         val internationalHeading = composeRule.onNodeWithText(string(SettingsR.string.about_international_contribution))
         val sponsorsButton = composeRule.onNodeWithText(string(SettingsR.string.about_github_sponsors))
@@ -149,8 +150,8 @@ class AboutScreenTest {
     @Test
     fun copiesDisplayedBreBKey() {
         showAboutScreen()
-        scrollTo(SettingsR.string.about_support_project)
-        composeRule.onNodeWithText(string(SettingsR.string.about_support_project)).performClick()
+        scrollTo(supportProjectButton())
+        composeRule.onNode(supportProjectButton()).performClick()
         composeRule.onNodeWithContentDescription(
             string(SettingsR.string.about_donation_qr, string(SettingsR.string.about_breb_label)),
         ).performScrollTo().assertIsDisplayed()
@@ -224,12 +225,12 @@ class AboutScreenTest {
         composeRule.waitForIdle()
 
         listOf(
-            SettingsR.string.about_star_repository,
-            SettingsR.string.about_support_title,
-            SettingsR.string.about_footer_message,
-        ).forEach { targetRes ->
-            scrollTo(targetRes)
-            composeRule.onNodeWithText(string(targetRes)).assertIsDisplayed()
+            hasText(string(SettingsR.string.about_star_repository)),
+            supportSectionTitle(),
+            hasText(string(SettingsR.string.about_footer_message)),
+        ).forEach { target ->
+            scrollTo(target)
+            composeRule.onNode(target).assertIsDisplayed()
         }
     }
 
@@ -256,8 +257,8 @@ class AboutScreenTest {
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText(string(R.string.app_name)).assertIsDisplayed()
-        scrollTo(SettingsR.string.about_support_title)
-        composeRule.onNodeWithText(string(SettingsR.string.about_support_title)).assertIsDisplayed()
+        scrollTo(supportSectionTitle())
+        composeRule.onNode(supportSectionTitle()).assertIsDisplayed()
         scrollTo(SettingsR.string.about_footer_message)
         composeRule.onNodeWithText(string(SettingsR.string.about_footer_message)).assertIsDisplayed()
     }
@@ -278,10 +279,20 @@ class AboutScreenTest {
     }
 
     private fun scrollTo(stringRes: Int) {
+        scrollTo(hasText(string(stringRes)))
+    }
+
+    private fun scrollTo(target: SemanticsMatcher) {
         composeRule
             .onNode(hasScrollAction())
-            .performScrollToNode(hasText(string(stringRes)))
+            .performScrollToNode(target)
     }
+
+    private fun supportSectionTitle(): SemanticsMatcher =
+        hasText(string(SettingsR.string.about_support_title)) and !hasClickAction()
+
+    private fun supportProjectButton(): SemanticsMatcher =
+        hasText(string(SettingsR.string.about_support_project)) and hasClickAction()
 
     private fun string(stringRes: Int, vararg formatArgs: Any): String {
         return composeRule.activity.getString(stringRes, *formatArgs)

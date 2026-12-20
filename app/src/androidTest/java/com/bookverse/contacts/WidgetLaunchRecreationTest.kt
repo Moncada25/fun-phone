@@ -2,12 +2,14 @@ package com.bookverse.contacts
 
 import android.content.Context
 import android.content.Intent
+import android.os.SystemClock
 import androidx.core.content.edit
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.feature.expenses.R as ExpensesR
@@ -84,13 +86,28 @@ class WidgetLaunchRecreationTest {
     }
 
     private fun selectContacts() {
-        awaitObject(By.text(context.getString(R.string.tab_contacts))).click()
+        val label = context.getString(R.string.tab_contacts)
+        val tab = awaitAny(By.desc(label), By.text(label))
+        checkNotNull(tab) { "Expected a tab named $label" }.click()
     }
 
     private fun awaitTab(resourceId: Int) {
         val label = context.getString(resourceId)
-        val selectedTab = By.selected(true).hasDescendant(By.text(label))
-        check(device.wait(Until.hasObject(selectedTab), UI_TIMEOUT_MS)) { "Expected selected tab: $label" }
+        val selectedTab = awaitAny(
+            By.selected(true).desc(label),
+            By.selected(true).hasDescendant(By.desc(label)),
+            By.selected(true).hasDescendant(By.text(label)),
+        )
+        checkNotNull(selectedTab) { "Expected selected tab: $label" }
+    }
+
+    private fun awaitAny(vararg selectors: BySelector): UiObject2? {
+        val deadline = SystemClock.uptimeMillis() + UI_TIMEOUT_MS
+        while (true) {
+            selectors.firstNotNullOfOrNull(device::findObject)?.let { return it }
+            if (SystemClock.uptimeMillis() >= deadline) return null
+            SystemClock.sleep(POLL_INTERVAL_MS)
+        }
     }
 
     @Test
@@ -133,5 +150,6 @@ class WidgetLaunchRecreationTest {
 
     private companion object {
         const val UI_TIMEOUT_MS = 30_000L
+        const val POLL_INTERVAL_MS = 250L
     }
 }

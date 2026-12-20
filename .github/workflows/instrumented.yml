@@ -8,6 +8,8 @@ on:
     paths:
       - ".github/workflows/instrumented.yml"
       - "scripts/smoke-emulator-incoming-call.sh"
+      - "scripts/run-instrumented-suite.sh"
+      - "**/src/androidTest/**"
       - "release.properties"
       - "app/src/main/AndroidManifest.xml"
       - "app/src/main/java/com/bookverse/contacts/service/**"
@@ -66,10 +68,7 @@ jobs:
         profile: pixel_7
         disable-animations: true
         emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-        script: |
-          ./gradlew connectedCommunityDebugAndroidTest connectedDebugAndroidTest --stacktrace
-          ./gradlew :app:installCommunityDebug
-          ./scripts/smoke-emulator-incoming-call.sh emulator-5554
+        script: ./scripts/run-instrumented-suite.sh emulator-5554
 
     - name: Upload instrumented test reports
       uses: actions/upload-artifact@v7

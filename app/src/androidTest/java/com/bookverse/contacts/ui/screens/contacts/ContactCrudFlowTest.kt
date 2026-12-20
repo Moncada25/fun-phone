@@ -131,6 +131,7 @@ class ContactCrudFlowTest {
                 findDisplayName(createdId) == updatedName
             }
             assertEquals(updatedName, findDisplayName(createdId))
+            composeRule.waitUntil(timeoutMillis = 15_000) { updatedContact.get() != null }
             assertEquals(updatedName, updatedContact.get()?.name)
 
             contactsViewModel.loadContacts()

@@ -237,8 +237,8 @@ class ModernChromeTest {
             }
             search.performClick()
             compose.runOnIdle {
-                assertEquals(listOf(HapticFeedbackType.LongPress), feedbackEvents)
-                assertEquals(1, openCount)
+                assertEquals("Search opened in $barStyle", 1, openCount)
+                assertEquals("Haptics in $barStyle", listOf(HapticFeedbackType.LongPress), feedbackEvents)
             }
         }
     }

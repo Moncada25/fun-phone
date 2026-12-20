@@ -20,6 +20,7 @@ import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.bookverse.contacts.core.ui.R
+import com.bookverse.contacts.settings.GlassEffects
 import com.bookverse.contacts.testing.ComposeTestContent
 import com.bookverse.contacts.testing.ComposeTestHostActivity
 import com.bookverse.contacts.ui.auth.ProtectedScreenHost
@@ -52,7 +53,7 @@ class BackdropLifecycleTest {
         compose.runOnUiThread {
             owner = TestOwner()
             ComposeTestContent.show {
-                ContactsAppTheme(themeMode = ThemeMode.SYSTEM, accentBarStyle = AccentBarStyle.MODERN) {
+                ContactsAppTheme(themeMode = ThemeMode.SYSTEM, accentBarStyle = AccentBarStyle.MODERN, glassEffects = GlassEffects.ON) {
                     CompositionLocalProvider(LocalLifecycleOwner provides owner) {
                         AppScreenScaffold {
                             val current = LocalAppBackdrop.current
@@ -83,7 +84,7 @@ class BackdropLifecycleTest {
             settings.setSensitiveSectionsLock(compose.activity, true)
             owner = TestOwner()
             ComposeTestContent.show {
-                ContactsAppTheme(themeMode = ThemeMode.SYSTEM, accentBarStyle = AccentBarStyle.MODERN) {
+                ContactsAppTheme(themeMode = ThemeMode.SYSTEM, accentBarStyle = AccentBarStyle.MODERN, glassEffects = GlassEffects.ON) {
                     CompositionLocalProvider(LocalLifecycleOwner provides owner, LocalBackdropAllowed provides route.allowsBackdrop()) {
                         ProtectedScreenHost(route, false, settings, rememberPasswordAuthState(settings), {}, { lockEvents++ }) {
                             AppScreenScaffold {

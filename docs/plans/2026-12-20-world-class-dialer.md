@@ -269,6 +269,22 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
   emulador de CI sin aceleración gráfica es más lento que uno local.
 - **La imagen es `google_apis`** (fase 2): trae el marcador de Google como titular previo del rol,
   que es el caso que el smoke restaura al terminar.
+- **Un script corre la suite completa** (fase 2): `scripts/run-instrumented-suite.sh` usa
+  `--continue` y ejecuta el smoke aunque fallen tests. En la primera ejecución Gradle se detuvo en
+  el primer módulo con fallos y ni los módulos `feature` ni el smoke llegaron a correr.
+- **La primera ejecución falló con 24 tests y se corrigieron los tests, no la app** (fase 2):
+  - `AboutScreenTest` (6): el título de la sección y el botón comparten el texto «Support the
+    project»; los tests los distinguen por si son clicables.
+  - `ModernPagerTest` (7) y `WidgetLaunchRecreationTest` (3): buscaban las pestañas por texto y el
+    dock Modern ya no muestra etiquetas por defecto (`NavigationLabelMode.DEFAULT = NEVER`).
+  - `BackdropLifecycleTest` (2) y `SecondaryGlassScreensTest` (3): con `GlassEffects.AUTO` el
+    cristal se apaga en dispositivos de menos de 5 GB de RAM, como el emulador de CI; los tests
+    fijan `GlassEffects.ON`.
+  - `ContactCrudFlowTest` (1): comprobaba el callback de guardado sin esperarlo.
+  - `PasswordAuthDialogsTest` (1): 5 segundos no alcanzan para derivar el PIN (PBKDF2 con 600.000
+    iteraciones) en un emulador de CI; la espera sube a 30.
+  - `ModernChromeTest` (1, háptica al abrir la búsqueda): causa sin determinar; el test ahora dice
+    en qué estilo de barra falla.
 
 ## Fuera de alcance (seguimiento)
 

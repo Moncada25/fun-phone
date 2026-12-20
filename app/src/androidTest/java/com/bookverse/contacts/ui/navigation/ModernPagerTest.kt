@@ -60,7 +60,7 @@ class ModernPagerTest {
                     Box(Modifier.testTag("glass-dock")) {
                         MainTabNavigationBar(
                             listOf(NavigationItem.Favorites, NavigationItem.Contacts, NavigationItem.Recents, NavigationItem.Extras),
-                            1f, MaterialTheme.colorScheme.background, {},
+                            1f, MaterialTheme.colorScheme.background, {}, NavigationLabelMode.ALWAYS,
                         )
                     }
                 }) { Box(Modifier.fillMaxSize()) }
@@ -89,7 +89,7 @@ class ModernPagerTest {
                 Column(Modifier.width(360.dp).testTag("glass-dock")) {
                     MainTabNavigationBar(
                         listOf(NavigationItem.Favorites, NavigationItem.Contacts, NavigationItem.Recents, NavigationItem.Extras),
-                        1f, MaterialTheme.colorScheme.background, {},
+                        1f, MaterialTheme.colorScheme.background, {}, NavigationLabelMode.ALWAYS,
                     )
                 }
             }
@@ -119,7 +119,7 @@ class ModernPagerTest {
                 Column(Modifier.width(360.dp)) {
                     MainTabNavigationBar(
                         listOf(NavigationItem.Favorites, NavigationItem.Contacts, NavigationItem.Recents),
-                        0f, MaterialTheme.colorScheme.background, {},
+                        0f, MaterialTheme.colorScheme.background, {}, NavigationLabelMode.ALWAYS,
                     )
                 }
             }
@@ -155,7 +155,7 @@ class ModernPagerTest {
         val tabs = listOf(NavigationItem.Favorites, NavigationItem.Contacts, NavigationItem.Recents, NavigationItem.Extras)
         compose.setContent {
             ContactsAppTheme(themeMode = theme, darkModeStyle = dark, accentBarStyle = style) {
-                MainTabNavigationBar(tabs, 1f, MaterialTheme.colorScheme.background, {})
+                MainTabNavigationBar(tabs, 1f, MaterialTheme.colorScheme.background, {}, NavigationLabelMode.ALWAYS)
             }
         }
         for (variant in AccentBarStyle.entries) {
@@ -212,7 +212,7 @@ class ModernPagerTest {
                     HorizontalPager(pager, Modifier.weight(1f).testTag("pages")) { Text("Page $it") }
                     MainTabNavigationBar(
                         tabs, progress,
-                        MaterialTheme.colorScheme.background, { navigation.navigateTo(it.route) },
+                        MaterialTheme.colorScheme.background, { navigation.navigateTo(it.route) }, NavigationLabelMode.ALWAYS,
                     )
                 }
             }
@@ -226,7 +226,7 @@ class ModernPagerTest {
                 Column(Modifier.width(320.dp)) {
                     MainTabNavigationBar(
                         listOf(NavigationItem.Favorites, NavigationItem.Contacts, NavigationItem.Recents),
-                        1f, MaterialTheme.colorScheme.background, {},
+                        1f, MaterialTheme.colorScheme.background, {}, NavigationLabelMode.ALWAYS,
                     )
                 }
             }

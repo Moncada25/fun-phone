@@ -33,7 +33,7 @@ class PasswordAuthDialogsTest {
             .onNodeWithText(composeRule.activity.getString(R.string.confirm))
             .performClick()
 
-        composeRule.waitUntil(timeoutMillis = 5_000) { actionCompleted.get() }
+        composeRule.waitUntil(timeoutMillis = PIN_DERIVATION_TIMEOUT_MS) { actionCompleted.get() }
         assertTrue(actionCompleted.get())
     }
 
@@ -60,7 +60,7 @@ class PasswordAuthDialogsTest {
             .performClick()
 
         val failedTitle = composeRule.activity.getString(R.string.auth_failed_title)
-        composeRule.waitUntil(timeoutMillis = 5_000) {
+        composeRule.waitUntil(timeoutMillis = PIN_DERIVATION_TIMEOUT_MS) {
             composeRule.onAllNodesWithText(failedTitle).fetchSemanticsNodes().isNotEmpty()
         }
         composeRule
@@ -165,5 +165,9 @@ class PasswordAuthDialogsTest {
         }
         assertTrue(state.showBiometricPrompt)
         return state
+    }
+
+    private companion object {
+        const val PIN_DERIVATION_TIMEOUT_MS = 30_000L
     }
 }
