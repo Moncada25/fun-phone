@@ -285,6 +285,12 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
     iteraciones) en un emulador de CI; la espera sube a 30.
   - `ModernChromeTest` (1, háptica al abrir la búsqueda): causa sin determinar; el test ahora dice
     en qué estilo de barra falla.
+- **Cada ejecución deja evidencia** (fase 2, pedido por el mantenedor): un resumen en la página de
+  la ejecución (`scripts/summarize-instrumented-results.py`: tests por módulo, tests fallidos,
+  build del emulador y resultado del smoke) y el artefacto `instrumented-evidence` con los informes,
+  siempre y con 7 días de retención. Si el smoke falla se añaden los volcados de Telecom,
+  notificaciones y logcat, que solo contienen la llamada sintética. Sustituye a «sube el informe
+  solo si falla».
 
 ## Fuera de alcance (seguimiento)
 

@@ -19,12 +19,28 @@ tests_status=0
 ANDROID_SERIAL="$serial" ./gradlew connectedCommunityDebugAndroidTest connectedDebugAndroidTest \
     --continue --stacktrace || tests_status=$?
 
+evidence_dir="$repo_root/build/instrumented-suite"
+rm -rf "$evidence_dir"
+mkdir -p "$evidence_dir"
+{
+    printf 'model=%s\n' "$(adb -s "$serial" shell getprop ro.product.model | tr -d '\r')"
+    printf 'release=%s\n' "$(adb -s "$serial" shell getprop ro.build.version.release | tr -d '\r')"
+    printf 'sdk=%s\n' "$(adb -s "$serial" shell getprop ro.build.version.sdk | tr -d '\r')"
+    printf 'fingerprint=%s\n' "$(adb -s "$serial" shell getprop ro.build.fingerprint | tr -d '\r')"
+} > "$evidence_dir/device.txt"
+
 smoke_status=0
 if ANDROID_SERIAL="$serial" ./gradlew :app:installCommunityDebug; then
-    ./scripts/smoke-emulator-incoming-call.sh "$serial" || smoke_status=$?
+    SMOKE_EVIDENCE_DIR="$evidence_dir/smoke" \
+        ./scripts/smoke-emulator-incoming-call.sh "$serial" 2>&1 |
+        tee "$evidence_dir/smoke-output.txt"
+    smoke_status=${PIPESTATUS[0]}
 else
     smoke_status=$?
+    printf 'The app could not be installed, so the smoke did not run.\n' \
+        > "$evidence_dir/smoke-output.txt"
 fi
+printf '%s\n' "$smoke_status" > "$evidence_dir/smoke-status.txt"
 
 if (( tests_status != 0 )); then
     printf 'FAIL instrumented tests (exit %s). Reports: */build/reports/androidTests/connected/\n' \

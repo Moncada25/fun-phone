@@ -7,6 +7,19 @@ app_id=${2:-com.bookverse.contacts.community.debug}
 call_number=5550101
 
 wait_seconds=${SMOKE_WAIT_SECONDS:-30}
+evidence_dir=${SMOKE_EVIDENCE_DIR:-}
+
+capture_evidence() {
+    if [ -z "$evidence_dir" ]; then
+        return
+    fi
+    mkdir -p "$evidence_dir"
+    adb -s "$serial" shell dumpsys telecom > "$evidence_dir/telecom.txt" 2>&1 || true
+    adb -s "$serial" shell dumpsys notification --noredact \
+        > "$evidence_dir/notifications.txt" 2>&1 || true
+    adb -s "$serial" logcat -d -t 4000 > "$evidence_dir/logcat.txt" 2>&1 || true
+    printf 'Smoke evidence saved to %s.\n' "$evidence_dir" >&2
+}
 
 wait_until() {
     local deadline=$((SECONDS + wait_seconds))
@@ -61,6 +74,7 @@ call_is_gone() {
 
 if ! wait_until notification_is_posted; then
     printf 'Incoming-call notification was not observed for %s.\n' "$app_id" >&2
+    capture_evidence
     exit 1
 fi
 
@@ -68,6 +82,7 @@ adb -s "$serial" emu gsm cancel "$call_number" >/dev/null
 
 if ! wait_until call_is_gone; then
     printf 'Synthetic call remained in Telecom after cancellation.\n' >&2
+    capture_evidence
     exit 1
 fi
 

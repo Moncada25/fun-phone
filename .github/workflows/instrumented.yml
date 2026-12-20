@@ -9,6 +9,7 @@ on:
       - ".github/workflows/instrumented.yml"
       - "scripts/smoke-emulator-incoming-call.sh"
       - "scripts/run-instrumented-suite.sh"
+      - "scripts/summarize-instrumented-results.py"
       - "**/src/androidTest/**"
       - "release.properties"
       - "app/src/main/AndroidManifest.xml"
@@ -70,12 +71,18 @@ jobs:
         emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
         script: ./scripts/run-instrumented-suite.sh emulator-5554
 
-    - name: Upload instrumented test reports
+    - name: Summarize the run
+      if: ${{ always() }}
+      run: ./scripts/summarize-instrumented-results.py --output "$GITHUB_STEP_SUMMARY"
+
+    - name: Upload instrumented test reports and smoke evidence
       uses: actions/upload-artifact@v7
-      if: ${{ failure() }}
+      if: ${{ always() }}
       with:
-        name: instrumented-test-reports-failure
+        name: instrumented-evidence
         path: |
           **/build/reports/androidTests/connected/
           **/build/outputs/androidTest-results/connected/
-        retention-days: 3
+          build/instrumented-suite/
+        if-no-files-found: warn
+        retention-days: 7
