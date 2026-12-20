@@ -1,0 +1,3 @@
+• Ausgaben: per Zeile, Sprache, Widget oder geteiltem Text erfassen, mit Rechner für den Betrag und Budget-Warnungen.
+• Fun Bird neu gebaut mit Levels, neuen Hindernissen und Belohnungen.
+• Anrufe öffnen direkt den Anrufbildschirm und zeigen sofort die Nummer, dazu Fixes für Sicherheit, Backups und Stabilität.

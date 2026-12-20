@@ -1,0 +1,3 @@
+• Expenses: add one from a single line, by voice, from the widget or from text shared by another app, with a calculator for the amount and budget alerts.
+• Fun Bird is rebuilt with levels, new obstacles and rewards.
+• Calls open straight to the call screen and show the number at once, plus security, backup and reliability fixes across the app.
