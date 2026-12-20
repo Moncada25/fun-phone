@@ -197,7 +197,6 @@ fun ContactDetailsScreen(
         }.distinct()
     }
 
-    val accentColor = MaterialTheme.colorScheme.primary
     val backgroundColor = MaterialTheme.colorScheme.background
     val textColor = MaterialTheme.colorScheme.onBackground
     val secondaryTextColor = textColor.copy(alpha = SecondaryTextAlpha)
@@ -585,12 +584,9 @@ fun ContactDetailsScreen(
                                     supporting = stringResource(R.string.edit_birthday),
                                 )
                                 BirthdayReminderBadge(
-                                    accentColor = accentColor,
-                                    modifier = Modifier.padding(
-                                        start = DetailContentInset,
-                                        end = DetailHorizontalPadding,
-                                        bottom = 8.dp,
-                                    ),
+                                    contactName = firstName,
+                                    birthdayMillis = contactBirthday,
+                                    modifier = Modifier.padding(start = DetailContentInset, end = DetailHorizontalPadding, bottom = 8.dp),
                                 )
                             }
                             if (contactNotes != null) {

@@ -8,6 +8,16 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.filled.Cake
+import androidx.compose.material.icons.outlined.Cake
+import androidx.compose.ui.platform.testTag
+import com.bookverse.contacts.domain.birthday.BirthdayReminderPolicy
+import java.time.LocalDate
+import java.time.ZoneId
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,7 +55,8 @@ import com.bookverse.contacts.utils.PermissionUtils
 
 @Composable
 fun BirthdayReminderBadge(
-    accentColor: Color,
+    contactName: String,
+    birthdayMillis: Long,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -87,10 +98,15 @@ fun BirthdayReminderBadge(
     }
 
     val ready = accessIssue == null
+    val daysUntil = remember(birthdayMillis) {
+        BirthdayReminderPolicy.daysUntilReminder(birthdayMillis, LocalDate.now(), ZoneId.systemDefault())
+    }
     BirthdayReminderBadgeContent(
         ready = ready,
-        accentColor = accentColor,
+        accentColor = MaterialTheme.colorScheme.primary,
         modifier = modifier,
+        contactName = contactName,
+        daysUntilBirthday = daysUntil,
         onClick = {
             when (accessIssue) {
                 BirthdayReminderAccessIssue.NOTIFICATION_PERMISSION -> {
@@ -122,7 +138,13 @@ internal fun BirthdayReminderBadgeContent(
     accentColor: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    contactName: String = "",
+    daysUntilBirthday: Int? = null,
 ) {
+    if (ready && daysUntilBirthday != null) {
+        UpcomingBirthdayCard(contactName, daysUntilBirthday, modifier)
+        return
+    }
     val containerColor = if (ready) {
         accentColor.copy(alpha = 0.18f)
     } else {
@@ -159,3 +181,81 @@ internal fun BirthdayReminderBadgeContent(
         }
     }
 }
+
+@Composable
+private fun UpcomingBirthdayCard(
+    contactName: String,
+    daysUntilBirthday: Int,
+    modifier: Modifier = Modifier,
+) {
+    val (titleId, textId) = when (daysUntilBirthday) {
+        0 -> R.string.birthday_notification_today_title to R.string.birthday_notification_today_text
+        1 -> R.string.birthday_notification_tomorrow_title to R.string.birthday_notification_tomorrow_text
+        else -> R.string.birthday_notification_in_two_days_title to R.string.birthday_notification_in_two_days_text
+    }
+    val isToday = daysUntilBirthday == 0
+    val containerColor = if (isToday) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+    val contentColor = if (isToday) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag(UPCOMING_BIRTHDAY_CARD_TAG),
+        color = containerColor,
+        contentColor = contentColor,
+        shape = RoundedCornerShape(16.dp),
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer,
+                contentColor = if (isToday) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer,
+            ) {
+                Icon(
+                    imageVector = if (isToday) Icons.Default.Cake else Icons.Outlined.Cake,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .padding(10.dp)
+                        .size(24.dp),
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = stringResource(titleId, contactName),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    text = stringResource(textId),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.NotificationsActive,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.birthday_reminders_active),
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                }
+            }
+        }
+    }
+}
+
+const val UPCOMING_BIRTHDAY_CARD_TAG = "upcoming_birthday_card"
