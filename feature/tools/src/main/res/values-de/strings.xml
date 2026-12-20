@@ -260,4 +260,5 @@
     <string name="holidays_no_upcoming_agenda">Diesen Monat stehen keine weiteren Termine an.</string>
     <string name="paint_size">Größe</string>
     <string name="song_capture">Liedtexte transkribieren</string>
+    <string name="song_capture_hint">Hört während der Musik und in Instrumentalpausen weiter zu, bis du auf Stopp tippst. Halte das Telefon nah an den Lautsprecher.</string>
 </resources>

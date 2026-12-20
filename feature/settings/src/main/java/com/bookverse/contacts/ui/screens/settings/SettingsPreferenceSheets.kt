@@ -67,6 +67,8 @@ internal data class SettingsPreferenceSheetState(
     val listDensity: ListDensity,
     val glassEffects: GlassEffects,
     val navigationLabelMode: NavigationLabelMode,
+    val dockIconAnimations: Boolean,
+    val dockTapFeedback: Boolean,
     val languageOptions: List<AppLanguage>,
     val availableColors: Map<String, Color>,
     val vibrationDurations: List<Int>,
@@ -92,6 +94,8 @@ internal fun SettingsPreferenceSheets(
     onListDensitySelected: (ListDensity) -> Unit,
     onGlassEffectsSelected: (GlassEffects) -> Unit,
     onNavigationLabelModeSelected: (NavigationLabelMode) -> Unit,
+    onDockIconAnimationsChange: (Boolean) -> Unit,
+    onDockTapFeedbackChange: (Boolean) -> Unit,
     onStartupScreenSelected: (String) -> Unit,
     onThemeModeSelected: (ThemeMode) -> Unit,
     onDarkModeStyleSelected: (DarkModeStyle) -> Unit,
@@ -131,6 +135,10 @@ internal fun SettingsPreferenceSheets(
             onStyleSelected = onAccentStyleSelected,
             onGlassEffectsSelected = onGlassEffectsSelected,
             onNavigationLabelModeSelected = onNavigationLabelModeSelected,
+            dockIconAnimations = state.dockIconAnimations,
+            onDockIconAnimationsChange = onDockIconAnimationsChange,
+            dockTapFeedback = state.dockTapFeedback,
+            onDockTapFeedbackChange = onDockTapFeedbackChange,
             onDismiss = onDismiss,
         )
 
@@ -231,13 +239,6 @@ internal fun glassEffectsLabelRes(effects: GlassEffects): Int = when (effects) {
     GlassEffects.AUTO -> R.string.glass_effects_auto
     GlassEffects.ON -> R.string.glass_effects_on
     GlassEffects.OFF -> R.string.glass_effects_off
-}
-
-@StringRes
-internal fun navigationLabelModeLabelRes(mode: NavigationLabelMode): Int = when (mode) {
-    NavigationLabelMode.ALWAYS -> R.string.navigation_labels_always
-    NavigationLabelMode.SELECTED -> R.string.navigation_labels_selected
-    NavigationLabelMode.NEVER -> R.string.navigation_labels_never
 }
 
 @StringRes

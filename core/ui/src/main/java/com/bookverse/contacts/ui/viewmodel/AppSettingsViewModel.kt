@@ -176,6 +176,8 @@ class AppSettingsViewModel(
     private val listDensityKey = stringPreferencesKey("list_density")
     private val glassEffectsKey = stringPreferencesKey("glass_effects")
     private val navigationLabelModeKey = stringPreferencesKey("navigation_label_mode")
+    private val dockIconAnimationsKey = booleanPreferencesKey("dock_icon_animations")
+    private val dockTapFeedbackKey = booleanPreferencesKey("dock_tap_feedback")
     private val dynamicColorKey = booleanPreferencesKey("dynamic_color")
     private val themeScheduleStartKey = intPreferencesKey("theme_schedule_start")
     private val themeScheduleEndKey = intPreferencesKey("theme_schedule_end")
@@ -312,6 +314,12 @@ class AppSettingsViewModel(
     private val _navigationLabelMode = MutableStateFlow(NavigationLabelMode.DEFAULT)
     val navigationLabelMode: StateFlow<NavigationLabelMode> = _navigationLabelMode.asStateFlow()
 
+    private val _dockIconAnimations = MutableStateFlow(false)
+    val dockIconAnimations: StateFlow<Boolean> = _dockIconAnimations.asStateFlow()
+
+    private val _dockTapFeedback = MutableStateFlow(false)
+    val dockTapFeedback: StateFlow<Boolean> = _dockTapFeedback.asStateFlow()
+
     private val _birthdayReminderPromptShown = MutableStateFlow(false)
     val birthdayReminderPromptShown: StateFlow<Boolean> =
         _birthdayReminderPromptShown.asStateFlow()
@@ -432,6 +440,24 @@ class AppSettingsViewModel(
                 prefs[listDensityKey] = density.name
             }
             _listDensity.value = density
+        }
+    }
+
+    fun setDockTapFeedback(context: Context, enabled: Boolean) {
+        viewModelScope.launch {
+            settingsStore.dataStore(context).edit { prefs ->
+                prefs[dockTapFeedbackKey] = enabled
+            }
+            _dockTapFeedback.value = enabled
+        }
+    }
+
+    fun setDockIconAnimations(context: Context, enabled: Boolean) {
+        viewModelScope.launch {
+            settingsStore.dataStore(context).edit { prefs ->
+                prefs[dockIconAnimationsKey] = enabled
+            }
+            _dockIconAnimations.value = enabled
         }
     }
 
@@ -885,6 +911,8 @@ class AppSettingsViewModel(
             _listDensity.value = ListDensity.fromName(prefs[listDensityKey])
             _glassEffects.value = GlassEffects.fromName(prefs[glassEffectsKey])
             _navigationLabelMode.value = NavigationLabelMode.fromName(prefs[navigationLabelModeKey])
+            _dockIconAnimations.value = prefs[dockIconAnimationsKey] ?: false
+            _dockTapFeedback.value = prefs[dockTapFeedbackKey] ?: false
             _dynamicColor.value = prefs[dynamicColorKey] ?: false
             _themeSchedule.value = ThemeSchedule.of(prefs[themeScheduleStartKey], prefs[themeScheduleEndKey])
             _contactSortOrder.value = ContactSortOrder.fromName(prefs[contactSortOrderKey])
@@ -946,6 +974,8 @@ class AppSettingsViewModel(
             fontScale = _fontScale.value,
             listDensity = _listDensity.value.name,
             navigationLabelMode = _navigationLabelMode.value.name,
+            dockIconAnimations = _dockIconAnimations.value,
+            dockTapFeedback = _dockTapFeedback.value,
             darkModeStyle = _darkModeStyle.value.name,
             customAccentColor = _accentColor.value.value.toString().takeIf { _accentColorName.value == "custom" },
             dynamicColor = _dynamicColor.value,
@@ -1016,6 +1046,8 @@ class AppSettingsViewModel(
                     prefs[fontScaleKey] = backup.fontScale.toString()
                     prefs[listDensityKey] = backup.listDensity
                     prefs[navigationLabelModeKey] = importedNavigationLabelMode.name
+                    prefs[dockIconAnimationsKey] = backup.dockIconAnimations
+                    prefs[dockTapFeedbackKey] = backup.dockTapFeedback
                     prefs[dynamicColorKey] = backup.dynamicColor
                 }
                 localeController.persist(context, importedLanguage)
@@ -1068,6 +1100,8 @@ class AppSettingsViewModel(
                 _fontScale.value = backup.fontScale
                 _listDensity.value = ListDensity.fromName(backup.listDensity)
                 _navigationLabelMode.value = importedNavigationLabelMode
+                _dockIconAnimations.value = backup.dockIconAnimations
+                _dockTapFeedback.value = backup.dockTapFeedback
                 _dynamicColor.value = backup.dynamicColor
             }
             true

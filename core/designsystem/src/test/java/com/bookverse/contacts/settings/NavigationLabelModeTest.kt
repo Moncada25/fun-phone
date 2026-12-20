@@ -7,21 +7,9 @@ import org.junit.Test
 
 class NavigationLabelModeTest {
     @Test
-    fun alwaysShowsEveryLabel() {
-        assertTrue(NavigationLabelMode.ALWAYS.showsLabel(selected = true))
-        assertTrue(NavigationLabelMode.ALWAYS.showsLabel(selected = false))
-    }
-
-    @Test
-    fun selectedShowsOnlyTheActiveTabLabel() {
-        assertTrue(NavigationLabelMode.SELECTED.showsLabel(selected = true))
-        assertFalse(NavigationLabelMode.SELECTED.showsLabel(selected = false))
-    }
-
-    @Test
-    fun neverHidesEveryLabel() {
-        assertFalse(NavigationLabelMode.NEVER.showsLabel(selected = true))
-        assertFalse(NavigationLabelMode.NEVER.showsLabel(selected = false))
+    fun onlyAlwaysShowsLabels() {
+        assertTrue(NavigationLabelMode.ALWAYS.showsLabels)
+        assertFalse(NavigationLabelMode.NEVER.showsLabels)
     }
 
     @Test
@@ -30,5 +18,10 @@ class NavigationLabelModeTest {
         assertEquals(NavigationLabelMode.NEVER, NavigationLabelMode.fromName(null))
         assertEquals(NavigationLabelMode.NEVER, NavigationLabelMode.fromName("LEGACY"))
         NavigationLabelMode.entries.forEach { assertEquals(it, NavigationLabelMode.fromName(it.name)) }
+    }
+
+    @Test
+    fun theRetiredSelectedOnlyModeKeepsItsLabels() {
+        assertEquals(NavigationLabelMode.ALWAYS, NavigationLabelMode.fromName("SELECTED"))
     }
 }

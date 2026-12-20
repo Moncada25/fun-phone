@@ -61,6 +61,10 @@ compatibility but are never fetched.
   (`RecognizerIntent`, offline preferred). It falls under SYSTEM-001: Fun Phone keeps only the
   returned text, which fills the form and is never logged; the app requests no microphone access
   for it.
+- Voice Tools transcribes through the system speech recognizer (`SpeechRecognizer`) and falls
+  under SYSTEM-001. On Android 13+ the app captures the microphone itself, conditions the audio in
+  memory and pipes it to that recognizer; nothing is written to disk and no other destination
+  receives it.
 - Text shared to "Add expense" from another app is held in memory only, cut to 4000 characters,
   parsed on device to prefill the transaction form and dropped once consumed or after two
   minutes. It is never logged or written to saved state, and the form opens behind the sensitive

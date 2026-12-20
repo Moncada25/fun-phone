@@ -541,6 +541,14 @@ internal fun SpeechToTextCard(
             Text(stringResource(R.string.song_capture), modifier = Modifier.weight(1f))
             SettingSwitch(checked = songMode, onCheckedChange = null, enabled = !isListening)
         }
+        if (songMode) {
+            Text(
+                text = stringResource(R.string.song_capture_hint),
+                modifier = Modifier.fillMaxWidth(),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
 
         FilledIconButton(
             onClick = onListen,

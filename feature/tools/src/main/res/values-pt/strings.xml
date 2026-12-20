@@ -263,4 +263,5 @@
     <string name="holidays_no_upcoming_agenda">Não há eventos futuros neste mês.</string>
     <string name="paint_size">Tamanho</string>
     <string name="song_capture">Transcrição de músicas</string>
+    <string name="song_capture_hint">Continua ouvindo durante a música e as pausas instrumentais até você tocar em parar. Aproxime o telefone do alto-falante.</string>
 </resources>

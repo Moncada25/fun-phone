@@ -20,7 +20,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.captureToImage
@@ -271,17 +270,6 @@ class ModernPagerTest {
 
         val tab = compose.onNodeWithText(text(R.string.tab_contacts)).fetchSemanticsNode()
         assertEquals(DockItemMinHeight.value, tab.boundsInRoot.height / density(), 0.5f)
-    }
-
-    @Test
-    fun selectedOnlyDockLabelsTheActiveTabAndKeepsIconSizesSteady() {
-        showDock(NavigationLabelMode.SELECTED) {}
-
-        compose.onNodeWithText(text(R.string.tab_contacts)).assertIsSelected()
-        compose.onAllNodesWithText(text(R.string.tab_history)).assertCountEquals(0)
-        compose.onNodeWithContentDescription(text(R.string.tab_history)).assertIsNotSelected()
-        val icon = compose.onNodeWithContentDescription(text(R.string.tab_history), useUnmergedTree = true).fetchSemanticsNode()
-        assertEquals(DockIconSize.value, icon.boundsInRoot.width / density(), 0.5f)
     }
 
     private fun showDock(labelMode: NavigationLabelMode, onTabSelected: (NavigationItem) -> Unit) {

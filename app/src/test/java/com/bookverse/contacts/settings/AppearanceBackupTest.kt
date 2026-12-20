@@ -35,6 +35,26 @@ class AppearanceBackupTest {
     }
 
     @Test
+    fun dockIconAnimationsSurviveExportAndStayOffInOldBackups() {
+        val original = backup().copy(dockIconAnimations = true)
+        assertEquals(original, AppSettingsBackup.fromJson(original.toJson()))
+
+        val json = JsonParser.parseString(backup().toJson()).asJsonObject
+        json.remove("dockIconAnimations")
+        assertEquals(false, AppSettingsBackup.fromJson(json.toString())?.dockIconAnimations)
+    }
+
+    @Test
+    fun dockTapFeedbackSurvivesExportAndStaysOffInOldBackups() {
+        val original = backup().copy(dockTapFeedback = true)
+        assertEquals(original, AppSettingsBackup.fromJson(original.toJson()))
+
+        val json = JsonParser.parseString(backup().toJson()).asJsonObject
+        json.remove("dockTapFeedback")
+        assertEquals(false, AppSettingsBackup.fromJson(json.toString())?.dockTapFeedback)
+    }
+
+    @Test
     fun navigationLabelModeSurvivesExportAndImport() {
         NavigationLabelMode.entries.forEach { mode ->
             val original = backup().copy(navigationLabelMode = mode.name)

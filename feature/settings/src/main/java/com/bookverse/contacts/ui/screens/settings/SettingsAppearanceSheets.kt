@@ -8,12 +8,15 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -21,6 +24,7 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +40,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.feature.settings.R
 import com.bookverse.contacts.settings.AccentColorCatalog
@@ -50,6 +55,7 @@ import com.bookverse.contacts.ui.theme.DimBackgroundColor
 import com.bookverse.contacts.ui.theme.createAccentPalette
 import com.bookverse.contacts.ui.theme.DarkModeStyle
 import com.bookverse.contacts.ui.theme.LocalThemeRevealState
+import com.bookverse.contacts.ui.components.SettingSwitch
 import com.bookverse.contacts.ui.components.TimePickerDialog
 import com.bookverse.contacts.ui.theme.ThemeMode
 import com.bookverse.contacts.ui.theme.ThemeSchedule
@@ -171,6 +177,10 @@ internal fun SettingsThemeStyleSheet(
     onGlassEffectsSelected: (GlassEffects) -> Unit,
     onNavigationLabelModeSelected: (NavigationLabelMode) -> Unit,
     onDismiss: () -> Unit,
+    dockIconAnimations: Boolean = false,
+    onDockIconAnimationsChange: (Boolean) -> Unit = {},
+    dockTapFeedback: Boolean = false,
+    onDockTapFeedbackChange: (Boolean) -> Unit = {},
 ) {
     val policy = selectedStyle.chromePolicy
     SettingsSheetScaffold(
@@ -213,24 +223,74 @@ internal fun SettingsThemeStyleSheet(
             }
             AnimatedVisibility(visible = policy.floatingDock) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SettingsSheetSectionTitle(
-                        text = stringResource(R.string.navigation_labels),
+                    DockOptionSwitch(
+                        title = stringResource(R.string.navigation_labels),
                         description = stringResource(R.string.navigation_labels_description),
-                        modifier = Modifier.padding(top = 8.dp),
+                        checked = navigationLabelMode.showsLabels,
+                        onCheckedChange = { shown ->
+                            onNavigationLabelModeSelected(
+                                if (shown) NavigationLabelMode.ALWAYS else NavigationLabelMode.NEVER,
+                            )
+                        },
+                        modifier = Modifier.padding(top = 8.dp).testTag(NAVIGATION_LABELS_TAG),
                     )
-                    NavigationLabelMode.entries.forEach { mode ->
-                        SettingsChoiceRow(
-                            label = stringResource(navigationLabelModeLabelRes(mode)),
-                            selected = mode == navigationLabelMode,
-                            onClick = { onNavigationLabelModeSelected(mode) },
-                            modifier = Modifier.testTag(navigationLabelModeOptionTag(mode)),
-                        )
-                    }
+                    DockOptionSwitch(
+                        title = stringResource(R.string.dock_icon_animations),
+                        description = stringResource(R.string.dock_icon_animations_description),
+                        checked = dockIconAnimations,
+                        onCheckedChange = onDockIconAnimationsChange,
+                        modifier = Modifier.testTag(DOCK_ICON_ANIMATIONS_TAG),
+                    )
+                    DockOptionSwitch(
+                        title = stringResource(R.string.dock_tap_feedback),
+                        description = stringResource(R.string.dock_tap_feedback_description),
+                        checked = dockTapFeedback,
+                        onCheckedChange = onDockTapFeedbackChange,
+                        modifier = Modifier.testTag(DOCK_TAP_FEEDBACK_TAG),
+                    )
                 }
             }
         }
     }
 }
+
+@Composable
+private fun DockOptionSwitch(
+    title: String,
+    description: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(
+            modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        SettingSwitch(checked = checked, onCheckedChange = null)
+    }
+}
+
+internal const val DOCK_ICON_ANIMATIONS_TAG = "dock_icon_animations"
+internal const val DOCK_TAP_FEEDBACK_TAG = "dock_tap_feedback"
 
 internal val THEME_STYLE_SHEET_ORDER = listOf(AccentBarStyle.MINIMAL, AccentBarStyle.RETRO, AccentBarStyle.MODERN)
 
@@ -238,7 +298,7 @@ internal fun themeStyleOptionTag(style: AccentBarStyle): String = "theme_style_$
 
 internal fun glassEffectsOptionTag(effects: GlassEffects): String = "glass_effects_${effects.name}"
 
-internal fun navigationLabelModeOptionTag(mode: NavigationLabelMode): String = "navigation_labels_${mode.name}"
+internal const val NAVIGATION_LABELS_TAG = "navigation_labels"
 
 @Composable
 internal fun SettingsThemeSheet(

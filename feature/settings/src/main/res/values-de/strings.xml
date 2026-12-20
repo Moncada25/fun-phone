@@ -213,9 +213,10 @@
     <string name="vibration_settings_description">Muster und Dauer der Vibration auf der Wähltastatur</string>
     <string name="navigation_labels">Navigationsbeschriftungen</string>
     <string name="navigation_labels_description">Text unter den Symbolen der schwebenden Navigation.</string>
-    <string name="navigation_labels_always">Immer</string>
-    <string name="navigation_labels_selected">Nur aktiver Tab</string>
-    <string name="navigation_labels_never">Nur Symbole</string>
+    <string name="dock_icon_animations">Symbolanimationen</string>
+    <string name="dock_icon_animations_description">Jedes Navigationssymbol spielt seine eigene Animation ab, wenn du seinen Tab auswählst.</string>
+    <string name="dock_tap_feedback">Tipp-Feedback</string>
+    <string name="dock_tap_feedback_description">Vibriert leicht, wenn du ein Navigationselement antippst.</string>
     <string name="contacts_backup_title">Kontaktsicherung</string>
     <string name="contacts_backup_description">Alle Kontakte als JSON-Datei sichern, teilen oder wiederherstellen</string>
     <string name="save_contacts_description">Erstelle eine JSON-Sicherung mit all deinen Kontakten.</string>
