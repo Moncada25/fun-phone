@@ -245,7 +245,6 @@ internal fun buildSettingsSections(
             add(SettingsItemModel("spam_filter", Lucide.ShieldBan, stringResource(R.string.spam_filter_title), stringResource(R.string.spam_filter_description), actions.onSpamFilter, state.spamFilterValue))
             add(SettingsItemModel("speed_dial", Lucide.PhoneForwarded, stringResource(R.string.speed_dial_title), stringResource(R.string.speed_dial_description), actions.onSpeedDial, state.speedDialValue))
             add(SettingsItemModel("quick_replies", Lucide.MessageSquareReply, stringResource(R.string.quick_replies_title), stringResource(R.string.quick_replies_description), actions.onQuickReplies, state.quickRepliesValue))
-            add(SettingsItemModel("phone_status", Icons.Default.SecurityUpdateGood, stringResource(R.string.status_resume), stringResource(R.string.phone_status_description), actions.onPhoneStatus))
             add(
                 SettingsItemModel(
                     key = "vibration",
@@ -304,6 +303,7 @@ internal fun buildSettingsSections(
         items = listOf(
             SettingsItemModel("startup", Icons.Default.Home, stringResource(R.string.startup_screen_title), stringResource(R.string.startup_screen_description), actions.onStartupScreen, state.startupScreenValue),
             SettingsItemModel("language", Lucide.Languages, stringResource(R.string.app_language_title), stringResource(R.string.app_language_description), actions.onLanguage, state.languageValue),
+            SettingsItemModel("phone_status", Icons.Default.SecurityUpdateGood, stringResource(R.string.status_resume), stringResource(R.string.phone_status_description), actions.onPhoneStatus),
             SettingsItemModel("about", Lucide.BadgeInfo, stringResource(R.string.about_title_item), stringResource(R.string.about_description), actions.onAbout),
         ),
     ),
