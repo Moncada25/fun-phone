@@ -1,0 +1,3 @@
+• Gastos: agrega uno con una sola línea, por voz, desde el widget o con texto compartido desde otra app, con calculadora para el monto y alertas de presupuesto.
+• Fun Bird renovado con niveles, nuevos obstáculos y premios.
+• Las llamadas abren directo en la pantalla de llamada y muestran el número al instante, más arreglos de seguridad, copias y estabilidad.

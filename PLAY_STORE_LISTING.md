@@ -1,7 +1,7 @@
 # Google Play listing source
 
 **Listing copy:** 3.21.1/270 behavior; saved in Play Console on 2026-11-19
-**Release notes candidate below:** 3.22.7 (287)
+**Release notes candidate below:** 3.22.8 (288)
 **Graphics candidate:** current 3.19.6/259 UI; not a Play publication claim
 **Primary markets:** English global and Spanish LATAM
 **Available app languages:** English, Spanish, Portuguese, French and German
@@ -232,37 +232,37 @@ Privado por natureza: contatos, chamadas, notas e senhas são processados no apa
 
 Para começar, abra Status do dispositivo após instalar, conceda as permissões e escolha o Fun Phone como app de telefone padrão. Alguns recursos dependem do aparelho e da versão do Android.
 
-## What's new — 3.22.7
+## What's new — 3.22.8
 
 ### English
 
-• Calls: the caller's name shows from the start, and calls started from other apps open the full call screen.
-• Circle is the default answer style; Slider and Swipe up pulse while a call comes in.
-• Simpler settings: one Call options sheet, one Contacts backup sheet, and Animations and Vibration moved to Personalization and Calls.
+• Expenses: add one from a single line, by voice, from the widget or from text shared by another app, with a calculator for the amount and budget alerts.
+• Fun Bird is rebuilt with levels, new obstacles and rewards.
+• Calls open straight to the call screen and show the number at once, plus security, backup and reliability fixes across the app.
 
 ### Español
 
-• Llamadas: el nombre de quien llama aparece desde el inicio, y las llamadas iniciadas desde otras apps abren la pantalla completa.
-• Círculo es el estilo de respuesta por defecto; Deslizador y Deslizar arriba laten mientras entra una llamada.
-• Ajustes más simples: una hoja de Opciones de llamada, una de Copia de contactos, y Animaciones y Vibración pasan a Personalización y Llamadas.
+• Gastos: agrega uno con una sola línea, por voz, desde el widget o con texto compartido desde otra app, con calculadora para el monto y alertas de presupuesto.
+• Fun Bird renovado con niveles, nuevos obstáculos y premios.
+• Las llamadas abren directo en la pantalla de llamada y muestran el número al instante, más arreglos de seguridad, copias y estabilidad.
 
 ### Deutsch
 
-• Anrufe: Der Name des Anrufers erscheint sofort, und Anrufe aus anderen Apps öffnen den vollen Anrufbildschirm.
-• Kreis ist der Standard-Antwortstil; Schieberegler und Nach oben wischen pulsieren bei eingehenden Anrufen.
-• Einfachere Einstellungen: ein Blatt Anrufoptionen, ein Blatt Kontaktsicherung; Animationen und Vibration liegen jetzt unter Personalisierung und Anrufe.
+• Ausgaben: per Zeile, Sprache, Widget oder geteiltem Text erfassen, mit Rechner für den Betrag und Budget-Warnungen.
+• Fun Bird neu gebaut mit Levels, neuen Hindernissen und Belohnungen.
+• Anrufe öffnen direkt den Anrufbildschirm und zeigen sofort die Nummer, dazu Fixes für Sicherheit, Backups und Stabilität.
 
 ### Français
 
-• Appels : le nom de l’appelant s’affiche dès le début, et les appels lancés depuis d’autres apps ouvrent l’écran d’appel complet.
-• Cercle devient le style de réponse par défaut ; Curseur et Glisser vers le haut pulsent pendant un appel entrant.
-• Réglages simplifiés : une feuille Options d’appel, une Sauvegarde des contacts, et Animations et Vibration passent dans Personnalisation et Appels.
+• Dépenses : ajoutez-en une en une ligne, à la voix, depuis le widget ou un texte partagé, avec une calculatrice et des alertes de budget.
+• Fun Bird refait avec des niveaux, de nouveaux obstacles et des bonus.
+• Les appels s’ouvrent sur l’écran d’appel et affichent le numéro tout de suite, plus des correctifs de sécurité, sauvegarde et fiabilité.
 
 ### Português
 
-• Chamadas: o nome de quem liga aparece desde o início, e chamadas iniciadas em outros apps abrem a tela de chamada completa.
-• Círculo é o estilo de resposta padrão; Deslizante e Deslizar para cima pulsam enquanto uma chamada chega.
-• Ajustes mais simples: uma folha de Opções de chamada, uma de Backup de contatos, e Animações e Vibração vão para Personalização e Chamadas.
+• Gastos: adicione um com uma linha, por voz, pelo widget ou com texto compartilhado de outro app, com calculadora e alertas de orçamento.
+• Fun Bird refeito com níveis, novos obstáculos e prêmios.
+• As chamadas abrem direto na tela de chamada e mostram o número na hora, além de correções de segurança, backup e estabilidade.
 
 ## Screenshot order
 

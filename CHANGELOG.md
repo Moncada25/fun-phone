@@ -7,7 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.22.8] - 2026-12-20
+
 ### Added
+- Expenses: quick capture fills a new transaction from one line such as "lunch 25000
+  yesterday", typed or dictated; the category is suggested from past transactions; the amount
+  has a calculator keypad; the expenses widget has a + to add one; "Add expense" in the share
+  sheet prefills it from shared text; and budgets can alert you when they reach their warning or
+  limit.
+- Modern theme: a Tap feedback switch for the navigation, and labels sit below the icons.
 - Fun Bird is rebuilt: a level starts every six obstacles with its own scenery (eight in
   total) and more speed, there are pillars to fly over, hanging pipes to fly under and gates that
   move, and coins, gems, a shield that absorbs one hit and a star for double points to collect.
@@ -60,7 +68,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Cancelling the PIN from a home shortcut or a locked note in the widget no longer leaves it stuck.
 - Editing a budget keeps the budget you opened when the screen rotates.
 - Expenses opens on the current month after the month changes.
-- Save on a new transaction saves it again, also after quick capture, the amount keypad or a
+- Save on a new transaction always saves it, also after quick capture, the amount keypad or a
   shared text.
 - "Add expense" in the share sheet works with apps that send formatted text or a charset.
 - Voice transcription no longer drops the first words after opening the app on Android 13 and
@@ -69,6 +77,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   what is on screen.
 
 ### Changed
+- Voice transcription uses one engine for dictation and songs: on Android 13 and later it
+  cleans up the microphone audio itself, and song mode keeps listening through instrumental
+  breaks until you stop it.
+- Navigation labels are a switch between labels on every tab and icons only; "selected tab
+  only" now shows labels.
+- The QR generator no longer shows an instructions line.
+- A reminder that fires shows its notification without taking over the screen, so it no longer
+  interrupts what you are editing; tapping it opens the reminder.
 - The floating navigation of the Modern theme shows icons only by default. Anyone who already
   picked a label style keeps it; the choice is still under Personalization.
 - Full backups use stable field names, so they keep restoring across app versions. Backups made
