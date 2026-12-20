@@ -83,7 +83,7 @@ modules share them.
 | `./gradlew assembleCommunityDebug` | Build the community debug APK. |
 | `./gradlew assemblePlayDebug` | Build the Play debug APK. |
 | `./gradlew testCommunityDebugUnitTest testDebugUnitTest` | Run the JVM unit tests of every module. |
-| `./gradlew connectedCommunityDebugAndroidTest` | Run instrumented tests on a connected device. |
+| `./gradlew connectedCommunityDebugAndroidTest connectedDebugAndroidTest` | Run the instrumented tests of every module on a connected device; `instrumented.yml` runs them on an emulator in CI. |
 | `./gradlew ktlintCheck` / `ktlintFormat` | Check or fix Kotlin style. |
 | `./gradlew lintCommunityDebug lintPlayRelease` | Android lint for both flavors. |
 | `./scripts/verify-lint-ratchet.sh communityDebug playRelease` | Zero lint errors and a warning ceiling. |

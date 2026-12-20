@@ -85,16 +85,18 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
 
 ### Fase 2: cada cambio en `main` pasa por un emulador
 
-- [ ] Contratos: workflow `instrumented.yml` con disparadores `push` a `main`, `pull_request` desde
-  `release/*` y `workflow_dispatch`; arranca un emulador API 35 con KVM, instala
-  `communityDebug`, corre `connectedCommunityDebugAndroidTest` y después
-  `scripts/smoke-emulator-incoming-call.sh`; sube el informe de tests solo si falla. La fila TEL-A01
-  y TEL-A08 de la matriz dejan de decir «CI workflow execution pending».
-- [ ] Files: `.github/workflows/instrumented.yml`, `TELECOM_REGRESSION_MATRIX.md`,
-  `QUALITY_RELEASE_GATES.md`, `CHEATSHEET.md`.
+- [x] Contratos: workflow `instrumented.yml` con disparadores `push` a `main`, `pull_request` por
+  rutas y `workflow_dispatch`; arranca un emulador API 35 con KVM, corre
+  `connectedCommunityDebugAndroidTest connectedDebugAndroidTest`, instala `communityDebug` y corre
+  `scripts/smoke-emulator-incoming-call.sh`; sube el informe de tests solo si falla. Las filas
+  TEL-A01 y TEL-A08 de la matriz nombran el workflow.
+- [x] Files: `.github/workflows/instrumented.yml`, `scripts/smoke-emulator-incoming-call.sh`,
+  `TELECOM_REGRESSION_MATRIX.md`, `QUALITY_RELEASE_GATES.md`, `CHEATSHEET.md`,
+  `docs/DEVELOPMENT.md`.
 - [ ] Tests: el propio job; un test instrumentado que hoy sea inestable se corrige, no se desactiva.
-- [ ] Validation: documentación y harness (`./scripts/check.sh --guards`); tres ejecuciones verdes
-  seguidas del workflow antes de darlo por terminado.
+  Pendiente: el workflow todavía no se ha ejecutado.
+- [x] Validation: documentación y harness (`./scripts/check.sh --guards`).
+- [ ] Validation: tres ejecuciones verdes seguidas del workflow antes de dar la fase por terminada.
 - [ ] Seguimiento dentro de la fase, cuando el job sea estable: segundo emulador API 29.
 
 ### Fase 3: los documentos dicen lo mismo que el código
@@ -252,6 +254,21 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
 - [ ] Tests: ninguno.
 - [ ] Validation: documentación (`./scripts/check.sh --guards`).
 - [ ] Manual (mantenedor): comprobar con la SIM propia si el operador entrega mensajes OMTP.
+
+## Decisiones que cambiaron al implementar
+
+- **El workflow corre dos tareas, no una** (fase 2): `connectedCommunityDebugAndroidTest` solo
+  existe en `:app` y `:feature:qr`, que tienen flavors; los 42 archivos de `androidTest` de los
+  demás módulos corren con `connectedDebugAndroidTest`.
+- **En pull requests se dispara por rutas, no por rama `release/*`** (fase 2): un filtro de rutas
+  cubre el propio workflow (así el PR que lo añade se valida solo), el smoke, el código de llamada,
+  el manifest, `core/database` y `release.properties`, que todo PR de release toca. Descartado:
+  filtrar por nombre de rama, que no deja probar el workflow antes de fusionarlo.
+- **El smoke espera con sondeo en lugar de `sleep` fijo** (fase 2): hasta 30 segundos
+  (`SMOKE_WAIT_SECONDS`) a que aparezca la notificación y a que Telecom limpie la llamada, porque un
+  emulador de CI sin aceleración gráfica es más lento que uno local.
+- **La imagen es `google_apis`** (fase 2): trae el marcador de Google como titular previo del rol,
+  que es el caso que el smoke restaura al terminar.
 
 ## Fuera de alcance (seguimiento)
 

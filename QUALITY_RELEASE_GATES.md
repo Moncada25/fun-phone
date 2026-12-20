@@ -103,8 +103,11 @@ not an open FP-201 acceptance criterion.
 | UI-07 | protected-section unlock | vault ViewModel tests; PIN success/invalid/cancel and biometric state success/cancel/lockout UI tests; biometric terminal-error policy JVM tests | real system biometric prompt success/cancel and lockout |
 | UI-08 | neutral-first accent hierarchy | palette contrast tests across every configured seed and four surface schemes; source guard prevents raw seed collection and prop drilling through shared UI | representative light/AMOLED/dark-gray/dim screenshots with light, yellow, orange, dark-purple and blue-gray accents |
 
-Run `connectedCommunityDebugAndroidTest` on the reference Android 15 device and Android 17 emulator
-before release. Record device model, build fingerprint, test report, and sanitized screenshots.
+`.github/workflows/instrumented.yml` runs `connectedCommunityDebugAndroidTest connectedDebugAndroidTest`
+and the incoming-call smoke on an Android 15 emulator for every push to `main`, for pull requests
+that touch the call code, the manifest, the database or `release.properties`, and on demand. It is
+not a required check. Before release, also run both tasks on the reference Android 15 device and the
+Android 17 emulator. Record device model, build fingerprint, test report, and sanitized screenshots.
 
 ## Accessibility matrix (FP-204)
 

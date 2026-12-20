@@ -6,6 +6,18 @@ serial=${1:-}
 app_id=${2:-com.bookverse.contacts.community.debug}
 call_number=5550101
 
+wait_seconds=${SMOKE_WAIT_SECONDS:-30}
+
+wait_until() {
+    local deadline=$((SECONDS + wait_seconds))
+    until "$@"; do
+        if (( SECONDS >= deadline )); then
+            return 1
+        fi
+        sleep 1
+    done
+}
+
 if [ -z "$serial" ]; then
     printf 'Usage: %s <emulator-serial> [application-id]\n' "$0" >&2
     exit 2
@@ -38,18 +50,23 @@ trap restore_state EXIT
 adb -s "$serial" shell cmd role add-role-holder \
     --user 0 android.app.role.DIALER "$app_id" >/dev/null
 adb -s "$serial" emu gsm call "$call_number" >/dev/null
-sleep 2
 
-if ! adb -s "$serial" shell dumpsys notification --noredact |
-    grep -q "pkg=$app_id"; then
+notification_is_posted() {
+    adb -s "$serial" shell dumpsys notification --noredact | grep -q "pkg=$app_id"
+}
+
+call_is_gone() {
+    ! adb -s "$serial" shell dumpsys telecom | grep -q "$call_number"
+}
+
+if ! wait_until notification_is_posted; then
     printf 'Incoming-call notification was not observed for %s.\n' "$app_id" >&2
     exit 1
 fi
 
 adb -s "$serial" emu gsm cancel "$call_number" >/dev/null
-sleep 1
 
-if adb -s "$serial" shell dumpsys telecom | grep -q "$call_number"; then
+if ! wait_until call_is_gone; then
     printf 'Synthetic call remained in Telecom after cancellation.\n' >&2
     exit 1
 fi
