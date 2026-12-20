@@ -1,10 +1,6 @@
 package com.bookverse.contacts.ui.navigation
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,6 +23,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -36,8 +33,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
@@ -89,10 +84,23 @@ internal fun ModernNavigationDock(
                 val selected = index == selectedIndex
                 val emphasis = (1f - abs(progress - index)).coerceIn(0f, 1f)
                 val color = lerp(scheme.onSurfaceVariant, selectedContent, emphasis)
+                var plays by remember(tab) { mutableIntStateOf(0) }
+                var settled by remember(tab) { mutableStateOf(false) }
+                LaunchedEffect(selected) {
+                    if (selected && settled) plays++
+                    settled = true
+                }
                 Column(
                     modifier = Modifier.weight(1f)
                         .clip(CircleShape)
-                        .selectable(selected = selected, role = Role.Tab, onClick = { onTabSelected(tab) })
+                        .selectable(
+                            selected = selected,
+                            role = Role.Tab,
+                            onClick = {
+                                if (selected) plays++
+                                onTabSelected(tab)
+                            },
+                        )
                         .heightIn(min = itemMinHeight).padding(horizontal = 4.dp, vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
@@ -104,10 +112,10 @@ internal fun ModernNavigationDock(
                         label = "dockIconSize",
                     )
                     if (labelMode == NavigationLabelMode.NEVER) {
-                        DockMorphingIcon(
+                        DockAnimatedIcon(
                             tab = tab,
                             emphasis = emphasis,
-                            selected = selected,
+                            plays = plays,
                             tint = color,
                             contentDescription = title,
                             modifier = Modifier.size(iconSize),
@@ -141,51 +149,9 @@ internal fun ModernNavigationDock(
     }
 }
 
-@Composable
-private fun DockMorphingIcon(
-    tab: NavigationItem,
-    emphasis: Float,
-    selected: Boolean,
-    tint: Color,
-    contentDescription: String,
-    modifier: Modifier = Modifier,
-) {
-    val pop = remember { Animatable(1f) }
-    var settled by remember { mutableStateOf(false) }
-    LaunchedEffect(selected) {
-        if (selected && settled) {
-            pop.snapTo(DockIconPopStart)
-            pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMediumLow))
-        }
-        settled = true
-    }
-    Box(
-        modifier = Modifier.graphicsLayer {
-            val scale = pop.value * (DockIconRestScale + (1f - DockIconRestScale) * emphasis)
-            scaleX = scale
-            scaleY = scale
-        },
-    ) {
-        Icon(
-            tab.outlinedIcon,
-            contentDescription = null,
-            tint = tint,
-            modifier = modifier.graphicsLayer { alpha = 1f - emphasis },
-        )
-        Icon(
-            tab.icon,
-            contentDescription = contentDescription,
-            tint = tint,
-            modifier = modifier.graphicsLayer { alpha = emphasis },
-        )
-    }
-}
-
 internal fun dockIconSize(labelMode: NavigationLabelMode) =
     if (labelMode == NavigationLabelMode.NEVER) DockIconOnlySize else DockIconSize
 
-private const val DockIconPopStart = 0.78f
-private const val DockIconRestScale = 0.9f
 internal val DockIconSize = 22.dp
 internal val DockIconOnlySize = 28.dp
 internal val DockItemMinHeight = 64.dp
