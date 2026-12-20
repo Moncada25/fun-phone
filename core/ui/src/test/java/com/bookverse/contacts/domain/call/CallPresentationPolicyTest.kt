@@ -48,6 +48,19 @@ class CallPresentationPolicyTest {
     }
 
     @Test
+    fun numberShowsBelowANameBeforeTheContactLookupFinishes() {
+        assertEquals("+1 310 555 0101", CallPresentationPolicy.numberBelowName("Ana", "+1 310 555 0101"))
+    }
+
+    @Test
+    fun numberIsNotRepeatedWhenItIsAlreadyTheTitle() {
+        assertNull(CallPresentationPolicy.numberBelowName("+13105550101", "+13105550101"))
+        assertNull(CallPresentationPolicy.numberBelowName("+1 310-555-0101", "+13105550101"))
+        assertNull(CallPresentationPolicy.numberBelowName("Unknown", ""))
+        assertEquals("*86", CallPresentationPolicy.numberBelowName("Voicemail", "*86"))
+    }
+
+    @Test
     fun matchingPhonePrefersAnExactDigitMatchOverASuffix() {
         val home = CallPhonePresentation("+57 310 555 0101", CallPhoneType.HOME)
         val mobile = CallPhonePresentation("310 555 0101", CallPhoneType.MOBILE)

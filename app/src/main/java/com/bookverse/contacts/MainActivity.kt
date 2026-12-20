@@ -157,6 +157,7 @@ class MainActivity : LocalizedAppCompatActivity() {
                     openInCall = true
                     inCallCallId = call.id
                     inCallNumber = call.number
+                    navigationViewModel.showCallSurface(SecondaryScreen.IN_CALL)
                 }
             }
             CallRestoreTarget.NONE -> Unit
