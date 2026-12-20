@@ -1,4 +1,4 @@
-package com.bookverse.contacts.domain.voice
+package com.bookverse.contacts.speech
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -8,7 +8,7 @@ import kotlin.math.abs
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-class SongAudioConditionerTest {
+class SpeechAudioConditionerTest {
     @Test
     fun vocalBandFilterRemovesBassAndKeepsTheVoiceBand() {
         val bass = filteredLevel(frequency = 60.0)
@@ -22,26 +22,26 @@ class SongAudioConditionerTest {
 
     @Test
     fun levelerLiftsQuietAudioTowardsTheTarget() {
-        val leveler = SongLeveler()
+        val leveler = SpeechLeveler()
         var level = 0.0
         repeat(80) { level = rms(tone(1000.0, amplitude = 0.02).also { leveler.process(it, it.size) }) }
 
-        assertEquals(SongLeveler.TARGET_LEVEL, level, 0.02)
+        assertEquals(SpeechLeveler.TARGET_LEVEL, level, 0.02)
     }
 
     @Test
     fun levelerPullsLoudMusicDownWithoutClipping() {
-        val leveler = SongLeveler()
+        val leveler = SpeechLeveler()
         var block = DoubleArray(0)
         repeat(80) { block = tone(1000.0, amplitude = 1.0).also { leveler.process(it, it.size) } }
 
-        assertTrue(block.all { abs(it) <= SongLeveler.CEILING })
-        assertEquals(SongLeveler.TARGET_LEVEL, rms(block), 0.02)
+        assertTrue(block.all { abs(it) <= SpeechLeveler.CEILING })
+        assertEquals(SpeechLeveler.TARGET_LEVEL, rms(block), 0.02)
     }
 
     @Test
     fun levelerDoesNotAmplifySilence() {
-        val leveler = SongLeveler()
+        val leveler = SpeechLeveler()
         repeat(80) { tone(1000.0, amplitude = 0.001).also { leveler.process(it, it.size) } }
 
         assertEquals(1.0, leveler.gain, 0.0)
@@ -49,7 +49,7 @@ class SongAudioConditionerTest {
 
     @Test
     fun conditionerTamesFullScaleMusicIntoAUsableLevel() {
-        val conditioner = SongAudioConditioner(SAMPLE_RATE)
+        val conditioner = SpeechAudioConditioner(SAMPLE_RATE)
         var block = ShortArray(0)
         repeat(60) { index ->
             block = ShortArray(BLOCK) {
@@ -59,11 +59,11 @@ class SongAudioConditionerTest {
         }
         val level = sqrt(block.sumOf { (it / 32768.0) * (it / 32768.0) } / BLOCK)
 
-        assertEquals(SongLeveler.TARGET_LEVEL, level, 0.02)
+        assertEquals(SpeechLeveler.TARGET_LEVEL, level, 0.02)
     }
 
     private fun filteredLevel(frequency: Double): Double {
-        val filter = SongVocalBandFilter(SAMPLE_RATE)
+        val filter = VocalBandFilter(SAMPLE_RATE)
         var level = 0.0
         repeat(10) { block ->
             val samples = tone(frequency, amplitude = 0.5, offset = block * BLOCK)

@@ -1,4 +1,4 @@
-package com.bookverse.contacts.domain.voice
+package com.bookverse.contacts.speech
 
 import kotlin.math.PI
 import kotlin.math.abs
@@ -7,9 +7,9 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.math.tanh
 
-class SongAudioConditioner(sampleRate: Int) {
-    private val filter = SongVocalBandFilter(sampleRate)
-    private val leveler = SongLeveler()
+internal class SpeechAudioConditioner(sampleRate: Int) {
+    private val filter = VocalBandFilter(sampleRate)
+    private val leveler = SpeechLeveler()
     private var scratch = DoubleArray(0)
 
     fun process(samples: ShortArray, count: Int) {
@@ -27,7 +27,7 @@ class SongAudioConditioner(sampleRate: Int) {
     }
 }
 
-class SongVocalBandFilter(sampleRate: Int) {
+internal class VocalBandFilter(sampleRate: Int) {
     private val stages = listOf(
         Biquad.highPass(sampleRate, LOW_CUT_HZ),
         Biquad.highPass(sampleRate, LOW_CUT_HZ),
@@ -48,7 +48,7 @@ class SongVocalBandFilter(sampleRate: Int) {
     }
 }
 
-class SongLeveler {
+internal class SpeechLeveler {
     var gain = 1.0
         private set
 
@@ -84,7 +84,7 @@ class SongLeveler {
     }
 }
 
-private class Biquad(
+internal class Biquad(
     private val b0: Double,
     private val b1: Double,
     private val b2: Double,
