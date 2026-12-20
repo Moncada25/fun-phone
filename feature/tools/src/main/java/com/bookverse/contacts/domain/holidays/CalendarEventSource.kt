@@ -10,6 +10,7 @@ data class CalendarSource(
     val accountName: String,
     val accountType: String,
     val isPrimary: Boolean = false,
+    val isSynced: Boolean = true,
 )
 
 data class CalendarAccount(

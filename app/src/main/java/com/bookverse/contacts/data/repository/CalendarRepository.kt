@@ -18,6 +18,7 @@ import com.bookverse.contacts.domain.holidays.CalendarAccount
 import com.bookverse.contacts.domain.holidays.CalendarEventSelection
 import com.bookverse.contacts.domain.holidays.CalendarEventSource
 import com.bookverse.contacts.domain.holidays.CalendarSource
+import com.bookverse.contacts.domain.holidays.CalendarSourcePolicy
 import com.bookverse.contacts.settings.LocaleController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
@@ -106,16 +107,13 @@ class CalendarRepository(private val context: Context) : CalendarEventSource {
         queryCalendars(
             selection = "${CalendarContract.Calendars.VISIBLE} = 1",
             selectionArgs = null,
-        ).distinctBy {
-            Triple(it.name.trim(), it.accountName.trim(), it.accountType.trim())
-        }
-            .sortedWith(
-                compareBy<CalendarSource> {
-                    it.accountName.lowercase(LocaleController.effectiveLocale(context))
-                }.thenBy {
-                    it.name.lowercase(LocaleController.effectiveLocale(context))
-                },
-            )
+        ).sortedWith(
+            compareBy<CalendarSource> {
+                it.accountName.lowercase(LocaleController.effectiveLocale(context))
+            }.thenBy {
+                it.name.lowercase(LocaleController.effectiveLocale(context))
+            },
+        )
     }
 
     override fun requestSync(accounts: Set<CalendarAccount>): Boolean {
@@ -179,6 +177,8 @@ class CalendarRepository(private val context: Context) : CalendarEventSource {
             CalendarContract.Calendars.ACCOUNT_NAME,
             CalendarContract.Calendars.ACCOUNT_TYPE,
             CalendarContract.Calendars.IS_PRIMARY,
+            CalendarContract.Calendars.SYNC_EVENTS,
+            CalendarContract.Calendars.DELETED,
         )
         return contentResolver.query(
             CalendarContract.Calendars.CONTENT_URI,
@@ -194,6 +194,8 @@ class CalendarRepository(private val context: Context) : CalendarEventSource {
             val accountIndex = cursor.getColumnIndexOrThrow(CalendarContract.Calendars.ACCOUNT_NAME)
             val typeIndex = cursor.getColumnIndexOrThrow(CalendarContract.Calendars.ACCOUNT_TYPE)
             val primaryIndex = cursor.getColumnIndexOrThrow(CalendarContract.Calendars.IS_PRIMARY)
+            val syncEventsIndex = cursor.getColumnIndexOrThrow(CalendarContract.Calendars.SYNC_EVENTS)
+            val deletedIndex = cursor.getColumnIndexOrThrow(CalendarContract.Calendars.DELETED)
             buildList {
                 while (cursor.moveToNext()) {
                     val accountType = cursor.getString(typeIndex).orEmpty()
@@ -204,6 +206,11 @@ class CalendarRepository(private val context: Context) : CalendarEventSource {
                             accountName = cursor.getString(accountIndex).orEmpty(),
                             accountType = accountType,
                             isPrimary = cursor.getInt(primaryIndex) == 1,
+                            isSynced = CalendarSourcePolicy.isSynced(
+                                accountType = accountType,
+                                syncEvents = cursor.getInt(syncEventsIndex) == 1,
+                                deleted = cursor.getInt(deletedIndex) == 1,
+                            ),
                         ),
                     )
                 }
