@@ -8,21 +8,23 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +40,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.feature.settings.R
 import com.bookverse.contacts.settings.AccentColorCatalog
@@ -52,7 +55,7 @@ import com.bookverse.contacts.ui.theme.DimBackgroundColor
 import com.bookverse.contacts.ui.theme.createAccentPalette
 import com.bookverse.contacts.ui.theme.DarkModeStyle
 import com.bookverse.contacts.ui.theme.LocalThemeRevealState
-import com.bookverse.contacts.ui.components.SwitchListRow
+import com.bookverse.contacts.ui.components.SettingSwitch
 import com.bookverse.contacts.ui.components.TimePickerDialog
 import com.bookverse.contacts.ui.theme.ThemeMode
 import com.bookverse.contacts.ui.theme.ThemeSchedule
@@ -231,20 +234,36 @@ internal fun SettingsThemeStyleSheet(
                             modifier = Modifier.testTag(navigationLabelModeOptionTag(mode)),
                         )
                     }
-                    AnimatedVisibility(visible = navigationLabelMode == NavigationLabelMode.NEVER) {
-                        Surface(
-                            shape = RoundedCornerShape(16.dp),
-                            color = MaterialTheme.colorScheme.surface,
-                            modifier = Modifier.padding(top = 8.dp),
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp)
+                            .heightIn(min = 48.dp)
+                            .toggleable(
+                                value = dockIconAnimations,
+                                role = Role.Switch,
+                                onValueChange = onDockIconAnimationsChange,
+                            )
+                            .testTag(DOCK_ICON_ANIMATIONS_TAG),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
-                            SwitchListRow(
-                                title = stringResource(R.string.dock_icon_animations),
-                                checked = dockIconAnimations,
-                                onCheckedChange = onDockIconAnimationsChange,
-                                supportingText = stringResource(R.string.dock_icon_animations_description),
-                                modifier = Modifier.testTag(DOCK_ICON_ANIMATIONS_TAG),
+                            Text(
+                                text = stringResource(R.string.dock_icon_animations),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text = stringResource(R.string.dock_icon_animations_description),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
+                        SettingSwitch(checked = dockIconAnimations, onCheckedChange = null)
                     }
                 }
             }

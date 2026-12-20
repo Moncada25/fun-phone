@@ -112,13 +112,13 @@ internal fun ModernNavigationDock(
                         targetValue = dockIconSize(labelMode),
                         label = "dockIconSize",
                     )
-                    if (iconAnimations && labelMode == NavigationLabelMode.NEVER) {
+                    if (iconAnimations) {
                         DockAnimatedIcon(
                             tab = tab,
                             emphasis = emphasis,
                             plays = plays,
                             tint = color,
-                            contentDescription = title,
+                            contentDescription = if (labelVisible) null else title,
                             modifier = Modifier.size(iconSize),
                         )
                     } else {
