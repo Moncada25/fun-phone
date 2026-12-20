@@ -67,6 +67,7 @@ internal data class SettingsPreferenceSheetState(
     val listDensity: ListDensity,
     val glassEffects: GlassEffects,
     val navigationLabelMode: NavigationLabelMode,
+    val dockIconAnimations: Boolean,
     val languageOptions: List<AppLanguage>,
     val availableColors: Map<String, Color>,
     val vibrationDurations: List<Int>,
@@ -92,6 +93,7 @@ internal fun SettingsPreferenceSheets(
     onListDensitySelected: (ListDensity) -> Unit,
     onGlassEffectsSelected: (GlassEffects) -> Unit,
     onNavigationLabelModeSelected: (NavigationLabelMode) -> Unit,
+    onDockIconAnimationsChange: (Boolean) -> Unit,
     onStartupScreenSelected: (String) -> Unit,
     onThemeModeSelected: (ThemeMode) -> Unit,
     onDarkModeStyleSelected: (DarkModeStyle) -> Unit,
@@ -131,6 +133,8 @@ internal fun SettingsPreferenceSheets(
             onStyleSelected = onAccentStyleSelected,
             onGlassEffectsSelected = onGlassEffectsSelected,
             onNavigationLabelModeSelected = onNavigationLabelModeSelected,
+            dockIconAnimations = state.dockIconAnimations,
+            onDockIconAnimationsChange = onDockIconAnimationsChange,
             onDismiss = onDismiss,
         )
 

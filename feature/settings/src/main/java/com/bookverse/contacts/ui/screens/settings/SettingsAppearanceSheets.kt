@@ -15,12 +15,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,6 +52,7 @@ import com.bookverse.contacts.ui.theme.DimBackgroundColor
 import com.bookverse.contacts.ui.theme.createAccentPalette
 import com.bookverse.contacts.ui.theme.DarkModeStyle
 import com.bookverse.contacts.ui.theme.LocalThemeRevealState
+import com.bookverse.contacts.ui.components.SwitchListRow
 import com.bookverse.contacts.ui.components.TimePickerDialog
 import com.bookverse.contacts.ui.theme.ThemeMode
 import com.bookverse.contacts.ui.theme.ThemeSchedule
@@ -171,6 +174,8 @@ internal fun SettingsThemeStyleSheet(
     onGlassEffectsSelected: (GlassEffects) -> Unit,
     onNavigationLabelModeSelected: (NavigationLabelMode) -> Unit,
     onDismiss: () -> Unit,
+    dockIconAnimations: Boolean = false,
+    onDockIconAnimationsChange: (Boolean) -> Unit = {},
 ) {
     val policy = selectedStyle.chromePolicy
     SettingsSheetScaffold(
@@ -226,11 +231,26 @@ internal fun SettingsThemeStyleSheet(
                             modifier = Modifier.testTag(navigationLabelModeOptionTag(mode)),
                         )
                     }
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        modifier = Modifier.padding(top = 8.dp),
+                    ) {
+                        SwitchListRow(
+                            title = stringResource(R.string.dock_icon_animations),
+                            checked = dockIconAnimations,
+                            onCheckedChange = onDockIconAnimationsChange,
+                            supportingText = stringResource(R.string.dock_icon_animations_description),
+                            modifier = Modifier.testTag(DOCK_ICON_ANIMATIONS_TAG),
+                        )
+                    }
                 }
             }
         }
     }
 }
+
+internal const val DOCK_ICON_ANIMATIONS_TAG = "dock_icon_animations"
 
 internal val THEME_STYLE_SHEET_ORDER = listOf(AccentBarStyle.MINIMAL, AccentBarStyle.RETRO, AccentBarStyle.MODERN)
 

@@ -216,6 +216,8 @@
     <string name="navigation_labels_always">Immer</string>
     <string name="navigation_labels_selected">Nur aktiver Tab</string>
     <string name="navigation_labels_never">Nur Symbole</string>
+    <string name="dock_icon_animations">Symbolanimationen</string>
+    <string name="dock_icon_animations_description">Jedes Navigationssymbol spielt seine eigene Animation ab, wenn du seinen Tab auswählst.</string>
     <string name="contacts_backup_title">Kontaktsicherung</string>
     <string name="contacts_backup_description">Alle Kontakte als JSON-Datei sichern, teilen oder wiederherstellen</string>
     <string name="save_contacts_description">Erstelle eine JSON-Sicherung mit all deinen Kontakten.</string>

@@ -176,6 +176,7 @@ fun SettingsScreen(
     val listDensity by appSettingsViewModel.listDensity.collectAsStateWithLifecycle()
     val glassEffects by appSettingsViewModel.glassEffects.collectAsStateWithLifecycle()
     val navigationLabelMode by appSettingsViewModel.navigationLabelMode.collectAsStateWithLifecycle()
+    val dockIconAnimations by appSettingsViewModel.dockIconAnimations.collectAsStateWithLifecycle()
     val dtmfTonesEnabled by appSettingsViewModel.dtmfTonesEnabled.collectAsStateWithLifecycle()
     val immersiveIncomingCallsEnabled by appSettingsViewModel.immersiveIncomingCalls.collectAsStateWithLifecycle()
     val answerWithVolumeUpEnabled by appSettingsViewModel.answerWithVolumeUpEnabled.collectAsStateWithLifecycle()
@@ -612,9 +613,7 @@ fun SettingsScreen(
         onListDensity = { activeSheet = SettingsSheet.LIST_DENSITY },
         onAnimations = { activeSheet = SettingsSheet.ANIMATIONS },
         onVibration = { activeSheet = SettingsSheet.VIBRATION },
-        onToolsMenuVisibleChanged = { visible ->
-            appSettingsViewModel.setToolsMenuHidden(context, !visible)
-        },
+        onToolsMenuVisibleChanged = { visible -> appSettingsViewModel.setToolsMenuHidden(context, !visible) },
         onCustomizeTools = onNavigateToToolsReorder,
         onProfile = onNavigateToProfile,
         onDefaultAccount = { activeSheet = SettingsSheet.DEFAULT_ACCOUNT },
@@ -629,9 +628,7 @@ fun SettingsScreen(
         onSpeedDial = { activeSheet = SettingsSheet.SPEED_DIAL },
         onQuickReplies = { activeSheet = SettingsSheet.QUICK_REPLIES },
         onPhoneStatus = onNavigateToPhoneStatus,
-        onImmersiveIncomingCallsChanged = { enabled ->
-            appSettingsViewModel.setImmersiveIncomingCalls(context, enabled)
-        },
+        onImmersiveIncomingCallsChanged = { enabled -> appSettingsViewModel.setImmersiveIncomingCalls(context, enabled) },
         onAnswerWithVolumeChanged = { enabled ->
             appSettingsViewModel.setAnswerWithVolumeUpEnabled(context, enabled)
         },
@@ -923,6 +920,7 @@ fun SettingsScreen(
             listDensity = listDensity,
             glassEffects = glassEffects,
             navigationLabelMode = navigationLabelMode,
+            dockIconAnimations = dockIconAnimations,
             languageOptions = appSettingsViewModel.appLanguageOptions,
             availableColors = appSettingsViewModel.availableColors,
             vibrationDurations = appSettingsViewModel.vibrationDurations,
@@ -965,6 +963,7 @@ fun SettingsScreen(
         },
         onGlassEffectsSelected = { effects -> appSettingsViewModel.setGlassEffects(context, effects) },
         onNavigationLabelModeSelected = { mode -> appSettingsViewModel.setNavigationLabelMode(context, mode) },
+        onDockIconAnimationsChange = { enabled -> appSettingsViewModel.setDockIconAnimations(context, enabled) },
         onStartupScreenSelected = { screen -> appSettingsViewModel.setStartupScreen(context, screen) },
         onThemeModeSelected = { mode ->
             appSettingsViewModel.setThemeMode(context, mode)

@@ -217,6 +217,8 @@
     <string name="navigation_labels_always">Toujours</string>
     <string name="navigation_labels_selected">Onglet actif uniquement</string>
     <string name="navigation_labels_never">Icônes uniquement</string>
+    <string name="dock_icon_animations">Animations des icônes</string>
+    <string name="dock_icon_animations_description">Chaque icône de navigation joue sa propre animation lorsque vous sélectionnez son onglet.</string>
     <string name="contacts_backup_title">Sauvegarde des contacts</string>
     <string name="contacts_backup_description">Enregistrez, partagez ou restaurez tous vos contacts dans un fichier JSON</string>
     <string name="save_contacts_description">Créez une sauvegarde JSON avec tous vos contacts.</string>

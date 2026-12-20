@@ -56,6 +56,7 @@ internal fun ModernNavigationDock(
     progress: Float,
     onTabSelected: (NavigationItem) -> Unit,
     labelMode: NavigationLabelMode = NavigationLabelMode.DEFAULT,
+    iconAnimations: Boolean = false,
 ) {
     val scheme = MaterialTheme.colorScheme
     val dark = scheme.surface.luminance() < 0.5f
@@ -111,13 +112,13 @@ internal fun ModernNavigationDock(
                         targetValue = dockIconSize(labelMode),
                         label = "dockIconSize",
                     )
-                    if (labelMode == NavigationLabelMode.NEVER) {
+                    if (iconAnimations) {
                         DockAnimatedIcon(
                             tab = tab,
                             emphasis = emphasis,
                             plays = plays,
                             tint = color,
-                            contentDescription = title,
+                            contentDescription = if (labelVisible) null else title,
                             modifier = Modifier.size(iconSize),
                         )
                     } else {

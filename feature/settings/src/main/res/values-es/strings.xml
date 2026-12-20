@@ -200,6 +200,8 @@
     <string name="navigation_labels_always">Siempre</string>
     <string name="navigation_labels_selected">Solo la pestaña activa</string>
     <string name="navigation_labels_never">Solo iconos</string>
+    <string name="dock_icon_animations">Animaciones de iconos</string>
+    <string name="dock_icon_animations_description">Cada icono de la navegación reproduce su propia animación al seleccionar su pestaña.</string>
     <string name="contacts_backup_title">Copia de contactos</string>
     <string name="contacts_backup_description">Guarda, comparte o restaura todos tus contactos en un archivo JSON</string>
     <string name="save_contacts_description">Genera un archivo JSON con todos tus contactos para guardar un respaldo.</string>

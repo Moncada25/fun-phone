@@ -247,6 +247,8 @@
     <string name="navigation_labels_always">Always</string>
     <string name="navigation_labels_selected">Selected tab only</string>
     <string name="navigation_labels_never">Icons only</string>
+    <string name="dock_icon_animations">Icon animations</string>
+    <string name="dock_icon_animations_description">Each navigation icon plays its own animation when you select its tab.</string>
     <string name="contacts_backup_title">Contacts backup</string>
     <string name="contacts_backup_description">Save, share or restore all your contacts as a JSON file</string>
     <string name="save_contacts_description">Create a JSON backup with all your contacts.</string>
