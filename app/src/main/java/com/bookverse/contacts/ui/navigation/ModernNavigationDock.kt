@@ -1,6 +1,10 @@
 package com.bookverse.contacts.ui.navigation
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,13 +25,19 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
@@ -93,12 +103,23 @@ internal fun ModernNavigationDock(
                         targetValue = dockIconSize(labelMode),
                         label = "dockIconSize",
                     )
-                    Icon(
-                        tab.icon,
-                        contentDescription = if (labelVisible) null else title,
-                        tint = color,
-                        modifier = Modifier.size(iconSize),
-                    )
+                    if (labelMode == NavigationLabelMode.NEVER) {
+                        DockMorphingIcon(
+                            tab = tab,
+                            emphasis = emphasis,
+                            selected = selected,
+                            tint = color,
+                            contentDescription = title,
+                            modifier = Modifier.size(iconSize),
+                        )
+                    } else {
+                        Icon(
+                            tab.icon,
+                            contentDescription = if (labelVisible) null else title,
+                            tint = color,
+                            modifier = Modifier.size(iconSize),
+                        )
+                    }
                     AnimatedVisibility(
                         visible = labelVisible,
                         enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
@@ -120,9 +141,51 @@ internal fun ModernNavigationDock(
     }
 }
 
+@Composable
+private fun DockMorphingIcon(
+    tab: NavigationItem,
+    emphasis: Float,
+    selected: Boolean,
+    tint: Color,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+) {
+    val pop = remember { Animatable(1f) }
+    var settled by remember { mutableStateOf(false) }
+    LaunchedEffect(selected) {
+        if (selected && settled) {
+            pop.snapTo(DockIconPopStart)
+            pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMediumLow))
+        }
+        settled = true
+    }
+    Box(
+        modifier = Modifier.graphicsLayer {
+            val scale = pop.value * (DockIconRestScale + (1f - DockIconRestScale) * emphasis)
+            scaleX = scale
+            scaleY = scale
+        },
+    ) {
+        Icon(
+            tab.outlinedIcon,
+            contentDescription = null,
+            tint = tint,
+            modifier = modifier.graphicsLayer { alpha = 1f - emphasis },
+        )
+        Icon(
+            tab.icon,
+            contentDescription = contentDescription,
+            tint = tint,
+            modifier = modifier.graphicsLayer { alpha = emphasis },
+        )
+    }
+}
+
 internal fun dockIconSize(labelMode: NavigationLabelMode) =
     if (labelMode == NavigationLabelMode.NEVER) DockIconOnlySize else DockIconSize
 
+private const val DockIconPopStart = 0.78f
+private const val DockIconRestScale = 0.9f
 internal val DockIconSize = 22.dp
 internal val DockIconOnlySize = 28.dp
 internal val DockItemMinHeight = 64.dp
