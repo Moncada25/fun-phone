@@ -172,6 +172,7 @@ fun SettingsScreen(
     val appLanguage by appSettingsViewModel.appLanguage.collectAsStateWithLifecycle()
     val startupScreen by appSettingsViewModel.startupScreen.collectAsStateWithLifecycle()
     val callAnswerStyle by appSettingsViewModel.callAnswerStyle.collectAsStateWithLifecycle()
+    val incomingCallAppearance by appSettingsViewModel.incomingCallAppearance.collectAsStateWithLifecycle()
     val fontScale by appSettingsViewModel.fontScale.collectAsStateWithLifecycle()
     val listDensity by appSettingsViewModel.listDensity.collectAsStateWithLifecycle()
     val glassEffects by appSettingsViewModel.glassEffects.collectAsStateWithLifecycle()
@@ -595,6 +596,9 @@ fun SettingsScreen(
         languageValue = stringResource(appLanguage.labelRes),
         toolsMenuVisible = !toolsOrder.toolsMenuHidden,
         immersiveIncomingCallsEnabled = immersiveIncomingCallsEnabled,
+        ringAnswerStyleSelected = isRingAnswerStyle(callAnswerStyle),
+        incomingGoldRingEnabled = incomingCallAppearance.goldRing,
+        incomingNameAtTopEnabled = incomingCallAppearance.nameAtTop,
         answerWithVolumeUpEnabled = answerWithVolumeUpEnabled,
         declineWithVolumeDownEnabled = declineWithVolumeDownEnabled,
         dtmfTonesEnabled = dtmfTonesEnabled == "enabled",
@@ -630,6 +634,8 @@ fun SettingsScreen(
         onQuickReplies = { activeSheet = SettingsSheet.QUICK_REPLIES },
         onPhoneStatus = onNavigateToPhoneStatus,
         onImmersiveIncomingCallsChanged = { enabled -> appSettingsViewModel.setImmersiveIncomingCalls(context, enabled) },
+        onIncomingGoldRingChanged = { enabled -> appSettingsViewModel.setIncomingGoldRing(context, enabled) },
+        onIncomingNameAtTopChanged = { enabled -> appSettingsViewModel.setIncomingNameAtTop(context, enabled) },
         onAnswerWithVolumeChanged = { enabled -> appSettingsViewModel.setAnswerWithVolumeUpEnabled(context, enabled) },
         onDeclineWithVolumeChanged = { on -> appSettingsViewModel.setDeclineWithVolumeDownEnabled(context, on) },
         onDtmfTonesChanged = { enabled ->
@@ -993,18 +999,9 @@ fun SettingsScreen(
         )
     }
     if (activeSheet == SettingsSheet.QUICK_REPLIES) {
-        val defaultQuickReplies = listOf(
-            stringResource(CoreUiR.string.reject_message_quick_busy),
-            stringResource(CoreUiR.string.reject_message_quick_call_back),
-            stringResource(CoreUiR.string.reject_message_quick_meeting),
-            stringResource(CoreUiR.string.reject_message_quick_driving),
-        )
-        QuickRepliesSheet(
-            replies = callSettings.quickReplies ?: defaultQuickReplies,
-            onSave = { replies ->
-                callSettingsViewModel.setQuickReplies(replies.takeIf { it != defaultQuickReplies })
-            },
-            onReset = { callSettingsViewModel.setQuickReplies(null) },
+        SavedQuickRepliesSheet(
+            savedReplies = callSettings.quickReplies,
+            onRepliesChanged = callSettingsViewModel::setQuickReplies,
             onDismiss = dismissSheet,
         )
     }
@@ -1013,6 +1010,7 @@ fun SettingsScreen(
             answerStyles = CALL_ANSWER_STYLE_OPTIONS,
             selectedAnswerStyle = callAnswerStyle,
             onAnswerStyleSelected = { style -> appSettingsViewModel.setCallAnswerStyle(context, style) },
+            appearance = incomingCallAppearance,
             onDismiss = dismissSheet,
         )
     }
@@ -1021,6 +1019,7 @@ fun SettingsScreen(
             background = callSettings.callBackground,
             customImage = callSettings.callBackgroundImage,
             answerStyle = callAnswerStyle,
+            appearance = incomingCallAppearance,
             onBackgroundSelected = callSettingsViewModel::setCallBackground,
             onPickImage = {
                 callBackgroundPicker.launch(

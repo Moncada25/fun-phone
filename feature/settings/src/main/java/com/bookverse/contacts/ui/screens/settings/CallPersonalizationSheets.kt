@@ -48,11 +48,32 @@ import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.TextField
 import com.bookverse.contacts.ui.screens.calls.CallBackdrop
+import com.bookverse.contacts.ui.screens.calls.IncomingCallAppearance
 import com.bookverse.contacts.ui.screens.calls.IncomingCallPreviewDialog
 import com.bookverse.contacts.ui.screens.calls.callBackgroundBrush
 import com.bookverse.contacts.ui.screens.calls.callPalette
 import com.bookverse.contacts.ui.screens.calls.rememberCallBackground
 import com.bookverse.contacts.core.ui.R as CoreUiR
+
+@Composable
+internal fun SavedQuickRepliesSheet(
+    savedReplies: List<String>?,
+    onRepliesChanged: (List<String>?) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val defaultQuickReplies = listOf(
+        stringResource(CoreUiR.string.reject_message_quick_busy),
+        stringResource(CoreUiR.string.reject_message_quick_call_back),
+        stringResource(CoreUiR.string.reject_message_quick_meeting),
+        stringResource(CoreUiR.string.reject_message_quick_driving),
+    )
+    QuickRepliesSheet(
+        replies = savedReplies ?: defaultQuickReplies,
+        onSave = { replies -> onRepliesChanged(replies.takeIf { it != defaultQuickReplies }) },
+        onReset = { onRepliesChanged(null) },
+        onDismiss = onDismiss,
+    )
+}
 
 @Composable
 internal fun QuickRepliesSheet(
@@ -145,6 +166,7 @@ internal fun CallAnswerStyleSheet(
     selectedAnswerStyle: String,
     onAnswerStyleSelected: (String) -> Unit,
     onDismiss: () -> Unit,
+    appearance: IncomingCallAppearance = IncomingCallAppearance(),
 ) {
     var showPreview by rememberSaveable { mutableStateOf(false) }
     SettingsSheetScaffold(
@@ -177,6 +199,7 @@ internal fun CallAnswerStyleSheet(
     if (showPreview) {
         SettingsIncomingCallPreview(
             answerStyle = selectedAnswerStyle,
+            appearance = appearance,
             onDismiss = { showPreview = false },
         )
     }
@@ -190,6 +213,7 @@ internal fun CallBackgroundSheet(
     onBackgroundSelected: (CallBackgroundChoice) -> Unit,
     onPickImage: () -> Unit,
     onDismiss: () -> Unit,
+    appearance: IncomingCallAppearance = IncomingCallAppearance(),
 ) {
     var showPreview by rememberSaveable { mutableStateOf(false) }
     SettingsSheetScaffold(
@@ -249,6 +273,7 @@ internal fun CallBackgroundSheet(
     if (showPreview) {
         SettingsIncomingCallPreview(
             answerStyle = answerStyle,
+            appearance = appearance,
             onDismiss = { showPreview = false },
         )
     }
@@ -273,6 +298,7 @@ private fun IncomingCallPreviewButton(
 @Composable
 private fun SettingsIncomingCallPreview(
     answerStyle: String,
+    appearance: IncomingCallAppearance,
     onDismiss: () -> Unit,
 ) {
     val callBackground = rememberCallBackground(contactImage = null)
@@ -284,6 +310,7 @@ private fun SettingsIncomingCallPreview(
         backgroundPreset = callBackground.preset,
         callAnswerStyle = answerStyle,
         canReplyWithMessage = true,
+        appearance = appearance,
         onDismiss = onDismiss,
     )
 }

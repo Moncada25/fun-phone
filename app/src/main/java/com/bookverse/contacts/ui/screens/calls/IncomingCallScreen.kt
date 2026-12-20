@@ -48,6 +48,7 @@ fun IncomingCallScreen(
     val presentedCall by vm.presentedCall.collectAsStateWithLifecycle()
     val number = presentedCall?.number.orEmpty()
     val callAnswerStyle by appSettingsViewModel.callAnswerStyle.collectAsStateWithLifecycle()
+    val incomingCallAppearance by appSettingsViewModel.incomingCallAppearance.collectAsStateWithLifecycle()
     var userAction by remember { mutableStateOf(false) }
     var hasNavigatedToInCall by remember { mutableStateOf(false) }
     var dragOffset by remember { mutableFloatStateOf(0f) }
@@ -157,6 +158,7 @@ fun IncomingCallScreen(
             isDragging = isDragging,
             onDragOffsetChange = { dragOffset = it },
             onDraggingChange = { isDragging = it },
+            appearance = incomingCallAppearance,
         )
 
         if (showReplySheet && canReplyWithMessage) {

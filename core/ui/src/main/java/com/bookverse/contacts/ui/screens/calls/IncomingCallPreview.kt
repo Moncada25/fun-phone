@@ -25,6 +25,7 @@ fun IncomingCallPreviewDialog(
     onDismiss: () -> Unit,
     backgroundPreset: CallBackgroundPreset? = null,
     canReplyWithMessage: Boolean = false,
+    appearance: IncomingCallAppearance = IncomingCallAppearance(),
 ) {
     Dialog(
         onDismissRequest = onDismiss,
@@ -47,6 +48,7 @@ fun IncomingCallPreviewDialog(
                 onDismiss = onDismiss,
                 backgroundPreset = backgroundPreset,
                 canReplyWithMessage = canReplyWithMessage,
+                appearance = appearance,
             )
         }
     }
@@ -63,6 +65,7 @@ fun IncomingCallPreview(
     onDismiss: () -> Unit = {},
     backgroundPreset: CallBackgroundPreset? = null,
     canReplyWithMessage: Boolean = false,
+    appearance: IncomingCallAppearance = IncomingCallAppearance(),
 ) {
     var dragOffset by remember { mutableFloatStateOf(0f) }
     var isDragging by remember { mutableStateOf(false) }
@@ -88,5 +91,6 @@ fun IncomingCallPreview(
             if (!dragging) dragOffset = 0f
         },
         modifier = modifier,
+        appearance = appearance,
     )
 }

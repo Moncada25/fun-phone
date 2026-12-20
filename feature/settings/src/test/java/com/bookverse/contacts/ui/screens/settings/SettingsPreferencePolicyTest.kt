@@ -31,6 +31,12 @@ class SettingsPreferencePolicyTest {
     }
 
     @Test
+    fun shouldOfferTheGoldRingOnlyForTheCircleStyle() {
+        assertEquals(listOf("ring"), CALL_ANSWER_STYLE_OPTIONS.filter(::isRingAnswerStyle))
+        assertEquals(true, isRingAnswerStyle("unknown"))
+    }
+
+    @Test
     fun shouldGiveEveryCallAnswerStyleADistinctLabel() {
         val labels = CALL_ANSWER_STYLE_OPTIONS.map(::callAnswerStyleLabelRes)
 

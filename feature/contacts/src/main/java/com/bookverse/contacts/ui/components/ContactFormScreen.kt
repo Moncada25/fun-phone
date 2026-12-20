@@ -137,6 +137,7 @@ fun ContactFormScreen(
     val backgroundColor = MaterialTheme.colorScheme.background
     val isEditMode = contactToEdit != null
     val callAnswerStyle by appSettingsViewModel.callAnswerStyle.collectAsStateWithLifecycle()
+    val incomingCallAppearance by appSettingsViewModel.incomingCallAppearance.collectAsStateWithLifecycle()
     val accounts by contactsViewModel.accounts.collectAsStateWithLifecycle()
 
     val formKey = rememberSaveable { "form_${contactToEdit?.id ?: "new"}_${System.currentTimeMillis()}" }
@@ -945,6 +946,7 @@ fun ContactFormScreen(
                     photoUri = photoUri,
                     backgroundUri = effectiveIncomingCallBackgroundUri,
                     callAnswerStyle = callAnswerStyle,
+                    appearance = incomingCallAppearance,
                     onDismiss = { showIncomingCallPreview = false },
                 )
             }

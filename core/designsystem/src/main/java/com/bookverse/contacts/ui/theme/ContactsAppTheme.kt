@@ -26,6 +26,7 @@ val DarkTextColor  = Color(0xE6FFFFFF)
 
 val CallAcceptColor = Color(0xFF4CAF50)
 val CallRejectColor = Color(0xFFF44336)
+val CallRingGoldColor = Color(0xFFD4AF37)
 val CallEndColor = Color(0xFFE53935)
 val BadgeColor = Color(0xFFF44336)
 val BadgeBackgroundColor = Color(0xFFFFEAEA)

@@ -28,6 +28,8 @@ data class AppSettingsBackup(
     val toolsOrder: ToolsOrderConfig,
     val startupScreen: String,
     val callAnswerStyle: String = CALL_ANSWER_STYLE_DEFAULT,
+    val incomingGoldRing: Boolean = false,
+    val incomingNameAtTop: Boolean = false,
     val dtmfTonesEnabled: String = "disabled",
     val immersiveIncomingCalls: Boolean = false,
     val budgetAlertsEnabled: Boolean? = null,
@@ -66,6 +68,9 @@ data class AppSettingsBackup(
 
         private fun com.google.gson.JsonObject.text(key: String): String? =
             get(key)?.takeIf { it.isJsonPrimitive }?.asString
+
+        private fun com.google.gson.JsonObject.flag(key: String): Boolean =
+            get(key)?.takeIf { it.isJsonPrimitive }?.let { runCatching { it.asBoolean }.getOrNull() } ?: false
 
         fun fromJson(json: String): AppSettingsBackup? {
             return try {
@@ -110,6 +115,8 @@ data class AppSettingsBackup(
                         ?.asString
                         ?: "ALWAYS",
                     callAnswerStyle = jsonObject.text("callAnswerStyle") ?: CALL_ANSWER_STYLE_DEFAULT,
+                    incomingGoldRing = jsonObject.flag("incomingGoldRing"),
+                    incomingNameAtTop = jsonObject.flag("incomingNameAtTop"),
                     listDensity = jsonObject.text("listDensity") ?: "NORMAL",
                     fontScale = clampFontScale(backup.fontScale),
                     favoritesColumns = backup.favoritesColumns.coerceIn(MIN_FAVORITES_COLUMNS, MAX_FAVORITES_COLUMNS),

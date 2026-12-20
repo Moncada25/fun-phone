@@ -165,6 +165,10 @@
     <string name="call_answer_style_buttons">Tasten</string>
     <string name="incoming_call_immersive_title">Eingehender Anruf im Vollbild</string>
     <string name="incoming_call_immersive_description">Den Anrufbildschirm immer als Vollbild öffnen, ohne Benachrichtigungen.</string>
+    <string name="incoming_name_at_top_title">Name oben</string>
+    <string name="incoming_name_at_top_description">Den Namen des Anrufers oben auf dem Bildschirm für eingehende Anrufe statt in der Mitte anzeigen.</string>
+    <string name="incoming_gold_ring_title">Goldener Kreis</string>
+    <string name="incoming_gold_ring_description">Den Kreis zum Annehmen in Gold statt in Weiß zeichnen.</string>
     <string name="answer_with_volume_title">Mit Lautstärketaste annehmen</string>
     <string name="answer_with_volume_description">Erlaubt das Annehmen mit der Lauter-Taste.</string>
     <string name="decline_with_volume_title">Mit Lautstärketaste ablehnen</string>
