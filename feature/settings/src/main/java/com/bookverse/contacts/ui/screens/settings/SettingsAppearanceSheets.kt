@@ -231,18 +231,20 @@ internal fun SettingsThemeStyleSheet(
                             modifier = Modifier.testTag(navigationLabelModeOptionTag(mode)),
                         )
                     }
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        modifier = Modifier.padding(top = 8.dp),
-                    ) {
-                        SwitchListRow(
-                            title = stringResource(R.string.dock_icon_animations),
-                            checked = dockIconAnimations,
-                            onCheckedChange = onDockIconAnimationsChange,
-                            supportingText = stringResource(R.string.dock_icon_animations_description),
-                            modifier = Modifier.testTag(DOCK_ICON_ANIMATIONS_TAG),
-                        )
+                    AnimatedVisibility(visible = navigationLabelMode == NavigationLabelMode.NEVER) {
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            modifier = Modifier.padding(top = 8.dp),
+                        ) {
+                            SwitchListRow(
+                                title = stringResource(R.string.dock_icon_animations),
+                                checked = dockIconAnimations,
+                                onCheckedChange = onDockIconAnimationsChange,
+                                supportingText = stringResource(R.string.dock_icon_animations_description),
+                                modifier = Modifier.testTag(DOCK_ICON_ANIMATIONS_TAG),
+                            )
+                        }
                     }
                 }
             }

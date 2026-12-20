@@ -35,7 +35,7 @@ internal fun DockAnimatedIcon(
     emphasis: Float,
     plays: Int,
     tint: Color,
-    contentDescription: String?,
+    contentDescription: String,
     modifier: Modifier = Modifier,
 ) {
     val motion = remember { Animatable(1f) }
@@ -46,13 +46,9 @@ internal fun DockAnimatedIcon(
         }
     }
     Box(
-        modifier = if (contentDescription == null) {
-            modifier
-        } else {
-            modifier.semantics {
-                this.contentDescription = contentDescription
-                role = Role.Image
-            }
+        modifier = modifier.semantics {
+            this.contentDescription = contentDescription
+            role = Role.Image
         },
     ) {
         when (tab) {
