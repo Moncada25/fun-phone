@@ -5,6 +5,7 @@ import com.bookverse.contacts.data.model.ContactPhone
 import com.bookverse.contacts.data.model.RecentOperation
 import com.bookverse.contacts.data.model.RecentOperationSource
 import com.bookverse.contacts.data.model.RecentType
+import com.bookverse.contacts.domain.call.CallNoteKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -166,7 +167,54 @@ class CallHistoryViewModelTest {
         local: FakeLocalHistory = FakeLocalHistory(emptyList()),
         names: FakeNames = FakeNames(emptyMap()),
         pageSize: Int = 2,
-    ) = CallHistoryViewModel(callLog, local, names, pageSize = pageSize, now = { NOW })
+        notes: FakeNotes = FakeNotes(),
+    ) = CallHistoryViewModel(callLog, local, names, notes, pageSize = pageSize, now = { NOW })
+
+    @Test
+    fun savedNotesShowOnTheirCallAndBlankTextDeletesThem() = runTest(dispatcher) {
+        val notes = FakeNotes()
+        val viewModel = viewModel(FakeCallLog(entry(1, "+57 300 555 0101", 300), entry(2, "5550102", 200)), notes = notes)
+        advanceUntilIdle()
+        val (first, second) = viewModel.uiState.value.callLogs
+
+        viewModel.saveNote(first, "  Call back Monday ")
+        advanceUntilIdle()
+        assertEquals("Call back Monday", viewModel.uiState.value.noteFor(first))
+        assertEquals(null, viewModel.uiState.value.noteFor(second))
+        assertEquals(NOW, notes.savedAt.single())
+
+        viewModel.saveNote(first, "   ")
+        advanceUntilIdle()
+        assertEquals(null, viewModel.uiState.value.noteFor(first))
+    }
+
+    @Test
+    fun localOperationsThatAreNotCallsCannotTakeANote() = runTest(dispatcher) {
+        val notes = FakeNotes()
+        val viewModel = viewModel(FakeCallLog(), local = FakeLocalHistory(listOf(local(1, 50))), notes = notes)
+        advanceUntilIdle()
+
+        viewModel.saveNote(viewModel.uiState.value.localOperations.single(), "ignored")
+        advanceUntilIdle()
+
+        assertTrue(notes.notes.value.isEmpty())
+    }
+
+    private class FakeNotes : CallNotesSource {
+        val notes = MutableStateFlow<Map<CallNoteKey, String>>(emptyMap())
+        val savedAt = mutableListOf<Long>()
+
+        override fun observe(): Flow<Map<CallNoteKey, String>> = notes
+
+        override suspend fun save(key: CallNoteKey, text: String, now: Long) {
+            savedAt += now
+            notes.value = notes.value + (key to text)
+        }
+
+        override suspend fun delete(key: CallNoteKey) {
+            notes.value = notes.value - key
+        }
+    }
 
     private class FakeCallLog(vararg initial: CallLogEntry) : CallLogSource {
         val entries = initial.toMutableList()

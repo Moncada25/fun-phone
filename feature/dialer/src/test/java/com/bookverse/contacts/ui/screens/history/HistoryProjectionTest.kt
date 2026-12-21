@@ -13,6 +13,23 @@ import org.junit.Test
 
 class HistoryProjectionTest {
     @Test
+    fun searchFindsCallsByTheirNoteText() {
+        val withNote = recent(id = 1, contactId = "a", date = 100, type = RecentType.CALL_RECEIVED)
+        val withoutNote = recent(id = 2, contactId = "b", date = 200, type = RecentType.CALL_RECEIVED)
+
+        val projection = buildHistoryProjection(
+            localOperations = emptyList(),
+            callLogs = listOf(withNote, withoutNote),
+            selectedFilter = null,
+            searchQuery = "invoice",
+            noteFor = { if (it.id == 1L) "Asked about the INVOICE" else null },
+            epochDayOf = { it / 100 },
+        )
+
+        assertEquals(listOf(withNote), projection.filteredRecents)
+    }
+
+    @Test
     fun combinesSortsAndFiltersRecentOperations() {
         val received = recent(id = 1, contactId = "a", date = 100, type = RecentType.CALL_RECEIVED)
         val missed = recent(id = 2, contactId = "b", date = 300, type = RecentType.CALL_MISSED)

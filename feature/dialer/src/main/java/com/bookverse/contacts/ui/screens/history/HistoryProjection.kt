@@ -16,6 +16,7 @@ internal fun buildHistoryProjection(
     callLogs: List<RecentOperation>,
     selectedFilter: RecentType?,
     searchQuery: String = "",
+    noteFor: (RecentOperation) -> String? = { null },
     epochDayOf: (Long) -> Long,
 ): HistoryProjection {
     val allRecents = (localOperations + callLogs).sortedByDescending { it.date }
@@ -26,7 +27,7 @@ internal fun buildHistoryProjection(
     val filteredRecents = if (query.isEmpty()) {
         typeFiltered
     } else {
-        typeFiltered.filter { it.matchesHistoryQuery(query) }
+        typeFiltered.filter { it.matchesHistoryQuery(query) || noteFor(it)?.contains(query, ignoreCase = true) == true }
     }
     val groupedOperations = filteredRecents
         .groupBy { operation -> epochDayOf(operation.date) }

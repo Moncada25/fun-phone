@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -15,11 +16,13 @@ import androidx.compose.material.icons.automirrored.filled.CallMade
 import androidx.compose.material.icons.automirrored.filled.CallMissed
 import androidx.compose.material.icons.automirrored.filled.CallMissedOutgoing
 import androidx.compose.material.icons.automirrored.filled.CallReceived
+import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.DeviceUnknown
 import androidx.compose.material.icons.filled.HideSource
 import androidx.compose.material.icons.filled.Whatsapp
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -29,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bookverse.contacts.core.ui.R
@@ -44,7 +48,9 @@ fun HistoryItem(
     operation: RecentOperation,
     textColor: Color,
     secondaryTextColor: Color,
-    onEditBeforeDial: ((String) -> Unit)? = null
+    onEditBeforeDial: ((String) -> Unit)? = null,
+    note: String? = null,
+    onEditNote: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val locale = LocaleController.effectiveLocale(context)
@@ -73,55 +79,88 @@ fun HistoryItem(
         RecentType.CALL_UNKNOWN -> Icons.Default.DeviceUnknown to stringResource(R.string.recent_type_call_unknown)
     }
 
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = label,
+                        color = textColor,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = label,
+                        tint = secondaryTextColor,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+
+                Text(
+                    text = operation.target,
+                    color = secondaryTextColor,
+                    fontSize = 14.sp,
+                    modifier = if (onEditBeforeDial != null) {
+                        Modifier.clickable { onEditBeforeDial(operation.target) }
+                    } else {
+                        Modifier
+                    }
+                )
+            }
+            Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = fullDate,
+                        color = textColor,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                val duration = operation.time?.toInt() ?: 0
+
+                Text(
+                    text = ContactDisplay.formatSeconds(context, duration),
+                    color = secondaryTextColor,
+                    fontSize = 14.sp
+                )
+            }
+        }
+        if (onEditNote != null) {
+            CallNoteRow(note = note, color = secondaryTextColor, onClick = onEditNote)
+        }
+    }
+}
+
+@Composable
+private fun CallNoteRow(note: String?, color: Color, onClick: () -> Unit) {
+    val label = stringResource(if (note == null) R.string.call_note_add else R.string.call_note_edit)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .heightIn(min = 48.dp)
+            .clickable(onClickLabel = label, onClick = onClick)
+            .padding(bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = label,
-                    color = textColor,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Icon(
-                    imageVector = icon,
-                    contentDescription = label,
-                    tint = secondaryTextColor,
-                    modifier = Modifier.size(16.dp)
-                )
-            }
-
-            Text(
-                text = operation.target,
-                color = secondaryTextColor,
-                fontSize = 14.sp,
-                modifier = if (onEditBeforeDial != null) {
-                    Modifier.clickable { onEditBeforeDial(operation.target) }
-                } else {
-                    Modifier
-                }
-            )
-        }
-        Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = fullDate,
-                    color = textColor,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            val duration = operation.time?.toInt() ?: 0
-
-            Text(
-                text = ContactDisplay.formatSeconds(context, duration),
-                color = secondaryTextColor,
-                fontSize = 14.sp
-            )
-        }
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.Notes,
+            contentDescription = null,
+            tint = color,
+            modifier = Modifier.size(16.dp),
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(
+            text = note ?: label,
+            color = color,
+            style = MaterialTheme.typography.bodySmall,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }

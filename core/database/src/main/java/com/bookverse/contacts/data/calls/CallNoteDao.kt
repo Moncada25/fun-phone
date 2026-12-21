@@ -15,7 +15,13 @@ interface CallNoteDao {
     fun observeForCall(normalizedNumber: String, callDate: Long): Flow<CallNote?>
 
     @Query("SELECT * FROM call_notes ORDER BY callDate DESC")
+    fun observeAll(): Flow<List<CallNote>>
+
+    @Query("SELECT * FROM call_notes ORDER BY callDate DESC")
     suspend fun getAll(): List<CallNote>
+
+    @Query("SELECT * FROM call_notes WHERE normalizedNumber = :normalizedNumber AND callDate = :callDate LIMIT 1")
+    suspend fun getForCall(normalizedNumber: String, callDate: Long): CallNote?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(note: CallNote): Long

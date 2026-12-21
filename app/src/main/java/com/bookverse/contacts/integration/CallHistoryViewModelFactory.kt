@@ -8,6 +8,8 @@ import com.bookverse.contacts.data.repository.ContactRepository
 import com.bookverse.contacts.data.repository.RecentOperationsRepository
 import com.bookverse.contacts.ui.screens.history.AndroidCallLogSource
 import com.bookverse.contacts.ui.screens.history.CallHistoryViewModel
+import com.bookverse.contacts.ui.screens.history.RoomCallNotesSource
+import com.bookverse.contacts.data.db.AppDatabase
 
 class CallHistoryViewModelFactory(
     private val application: Application,
@@ -26,6 +28,7 @@ class CallHistoryViewModelFactory(
                 contactRepository = contactRepository,
                 contactCacheRepository = ContactCacheRepository(application),
             ),
+            callNotes = RoomCallNotesSource(AppDatabase.getInstance(application).callNoteDao()),
         ) as T
     }
 }

@@ -223,17 +223,20 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
 
 ### Fase 10: se puede escribir y leer una nota de cada llamada
 
-- [ ] Contratos: `CallNotesRepository` y su interfaz de dominio; acción «Añadir nota» en el
-  elemento del historial y en el detalle del contacto; al terminar una llamada, la notificación de
-  llamada finalizada ofrece «Añadir nota» (ajuste para desactivarlo, apagado si el usuario no usa
-  notas); el historial marca las llamadas con nota y la búsqueda las encuentra; el texto no se
+- [x] Contratos: `CallNotesRepository` y su interfaz de dominio; acción «Añadir nota» en el
+  elemento del historial y en el detalle del contacto; el historial marca las llamadas con nota y la
+  búsqueda las encuentra; el texto no se
   registra en `DiagnosticLog`; strings en los cinco idiomas; sheet con `ButtonSheetScaffold`.
-- [ ] Files: `feature/dialer/.../history/`, `feature/calls/.../CallNotificationManager.kt`,
+- [ ] Contratos (pendiente): al terminar una llamada, una notificación de llamada finalizada ofrece
+  «Añadir nota», con un ajuste para desactivarla. No existe hoy ninguna notificación de llamada
+  finalizada: es un canal y una entrada nueva desde la notificación en el camino de Telecom, y se
+  valida con llamadas reales (TEL-M09).
+- [x] Files: `feature/dialer/.../history/`, `feature/calls/.../CallNotificationManager.kt`,
   `feature/contacts/.../ContactDetailsScreen.kt`, `feature/settings/.../SettingsSections.kt`,
   `core/ui/src/main/res/values*/strings.xml`, `PRD.md` (CD-011), `PRIVACY_DATA_FLOW.md`.
-- [ ] Tests: `CallHistoryViewModelTest` (nota visible y buscable); política pura de a qué llamada
+- [x] Tests: `CallHistoryViewModelTest` (nota visible y buscable); política pura de a qué llamada
   se asocia una nota; Compose test del sheet a 200 % de fuente.
-- [ ] Validation: UI (skill `localized-ui`, `verify-localization.sh`, `assembleCommunityDebug`),
+- [x] Validation: UI (skill `localized-ui`, `verify-localization.sh`, `assembleCommunityDebug`),
   privacidad (`verify-zero-collection.sh`), Telecom por el cambio en la notificación.
 - [ ] Manual (mantenedor): TEL-M09 y la nota tras una llamada real.
 
@@ -466,6 +469,19 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
   historial QR. `AppBackupSummary.callNotes` entra en el total; el resumen que ve el usuario no
   cambia de texto, porque mostrar el número aparte pide strings nuevas en cinco idiomas (fase 10).
   `DOM-07` ya cubre «cada migración hasta el schema actual» y no cambia.
+- **Las notas se guardan con los diez últimos dígitos y la fecha de la llamada** (fase 10):
+  `CallNotePolicy.keyFor` solo da clave a las llamadas (no a «abrir WhatsApp») y normaliza el número
+  a sus diez últimos dígitos, así «+57 300 555 0108» y «300 555 0108» comparten nota. El texto se
+  recorta y se limita a 2.000 caracteres; dejarlo vacío borra la nota. Nada lo registra en
+  `DiagnosticLog`.
+- **La nota se escribe desde la hoja de cada contacto en el historial y desde su detalle** (fase
+  10): `HistoryItem`, compartido por las dos pantallas, muestra la nota o «Añadir nota» con un área
+  táctil de 48 dp, y `CallNoteSheet` en `:core:ui` la edita. Para no subir techos, `HistoryDetailAction`
+  y la hoja de historial completo del contacto (`ContactHistorySheet`) pasan a archivos propios.
+- **La notificación de llamada finalizada queda fuera de esta entrega** (fase 10): la app no tiene
+  hoy esa notificación, y añadirla es un componente nuevo en el camino de Telecom que solo se puede
+  validar con llamadas reales. Queda como casilla abierta de la fase. Sin ella, el ajuste para
+  desactivarla tampoco hace falta todavía.
 
 ## Fuera de alcance (seguimiento)
 
