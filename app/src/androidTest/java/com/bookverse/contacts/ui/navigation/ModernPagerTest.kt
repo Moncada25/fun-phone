@@ -77,13 +77,15 @@ class ModernPagerTest {
                 for (x in (selection.left - origin.x).toInt() until (selection.right - origin.x).toInt()) add(image[x, y])
             }
         }
-        val foreground = pixels.maxBy { it.blue - it.red }
-        val background = pixels.filter { maxOf(it.red, it.green, it.blue) - minOf(it.red, it.green, it.blue) <= 4f / 255f }
-            .minBy { it.luminance() }
-        val contrast = contrastRatio(foreground, background)
-        val measured = "contrast=$contrast foreground=${foreground.hex()} background=${background.hex()} " +
-            "lightest=${pixels.maxBy { it.luminance() }.hex()} darkest=${pixels.minBy { it.luminance() }.hex()}"
-        assertTrue("Selected text must keep 4.5:1 contrast on the shaded glass ($measured)", contrast >= 4.5f)
+        val lens = image[
+            (selection.center.x - origin.x - LENS_SAMPLE_INSET_DP * density()).toInt(),
+            (selection.top - origin.y + DockLensHeight.value / 2f * density()).toInt(),
+        ]
+        val icon = pixels.maxBy { it.blue - it.red }
+        val label = pixels.minBy { it.luminance() }
+        val measured = "lens=${lens.hex()} icon=${icon.hex()} label=${label.hex()}"
+        assertTrue("Selected icon must keep 4.5:1 contrast on the shaded glass ($measured)", contrastRatio(icon, lens) >= 4.5f)
+        assertTrue("Selected label must keep 4.5:1 contrast on the shaded glass ($measured)", contrastRatio(label, lens) >= 4.5f)
     }
 
     @Test
@@ -286,6 +288,10 @@ class ModernPagerTest {
                 )
             }
         }
+    }
+
+    private companion object {
+        const val LENS_SAMPLE_INSET_DP = 20f
     }
 
     private fun Color.hex() = "#%08X".format(toArgb())

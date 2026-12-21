@@ -292,9 +292,12 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
     teclado exponen ahora la acción de clic para accesibilidad.
   - `ChecklistItemEditSheetTest` (1): el toque en «Copiar» llega mientras el teclado mueve el
     sheet; el test invoca la acción de clic por semántica. Hipótesis sin confirmar en dispositivo.
-  - `ModernPagerTest.selectedLabelKeepsContrastOnUniformGlass` (1): al fijar las etiquetas el test
-    mide el contraste sin cristal; ahora fija `GlassEffects.ON` y el mensaje incluye el valor
-    medido. Hipótesis sin confirmar.
+  - `ModernPagerTest.selectedLabelKeepsContrastOnUniformGlass` (1): el test suponía que la etiqueta
+    seleccionada lleva el acento y tomaba como fondo el píxel neutro más oscuro. Hoy la etiqueta
+    seleccionada es `onSurface` (#161618) y solo el icono lleva el acento, así que el «fondo» que
+    medía era la propia etiqueta (1,75:1). Los colores medidos en CI lo confirmaron: icono #224265,
+    etiqueta #161618, cristal claro. El test muestrea ahora el cristal de la lente y exige 4,5:1
+    tanto al icono como a la etiqueta. No hay problema de contraste en la app.
 - **Cada ejecución deja evidencia** (fase 2, pedido por el mantenedor): un resumen en la página de
   la ejecución (`scripts/summarize-instrumented-results.py`: tests por módulo, tests fallidos,
   build del emulador y resultado del smoke) y el artefacto `instrumented-evidence` con los informes,
