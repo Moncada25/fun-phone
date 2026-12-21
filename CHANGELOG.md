@@ -10,6 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Calls: placing a call from a contact's details or from another app opens the call screen
   directly again, without showing the call log first.
+- Contacts: returning from a contact opened from a search keeps the searched text in the search
+  bar, instead of showing an empty bar over a list that was still filtered.
+- Navigation: with labels on, pressing a tab in the Modern bar highlights only the icon capsule,
+  the same shape as the selected tab.
+
+### Changed
+- Expenses: Recurring transactions shows Export and Restore below Add instead of behind a second
+  menu, and its count opens a breakdown by category.
 
 ## [3.22.11] - 2026-12-21
 
