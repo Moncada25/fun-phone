@@ -228,7 +228,12 @@ repository/data boundaries across feature and core Gradle modules.
 - **PR-005**: WorkManager contact sync completes within 30 s and retries gracefully when offline; reminders fire within ±10 s of scheduled time.
 
 ### 4.5 Compatibility & Accessibility
-- Responsive Compose layouts for phones, tablets, foldables, and landscape orientation.
+- Responsive Compose layouts for phones, tablets, foldables, and landscape orientation, driven by
+  the window width class (compact < 600 dp, medium 600–839 dp, expanded ≥ 840 dp; see `DESIGN.md` §7):
+  phones keep the bottom dock; medium and expanded windows use a navigation rail with the dialer
+  button; expanded windows show Contacts and History next to the contact detail; the in-call screen
+  keeps its controls centered at a maximum width. Fold postures and hinge-aware layouts are not
+  supported.
 - Light/dark themes, three visual styles, and high-contrast accent palette.
 - WCAG 2.1 AA adherence: TalkBack labels, focus order, scalable fonts, haptic affordances.
 - RTL mirroring on supported locales; tests for bi-directional text in notes and QR surfaces.

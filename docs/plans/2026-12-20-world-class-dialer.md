@@ -109,8 +109,9 @@ implementar»). No hay Pixel: esa fila sigue `PLANNED`.
   versión de Room y remiten a `release.properties` y a `AppDatabase.kt`;
   `scripts/verify-doc-sources.py` falla si una línea de estado actual vuelve a fijar un valor o si
   los niveles de SDK del PRD difieren de `release.properties`.
-- [ ] Contratos: el PRD corrige «pantallas grandes» según lo que la fase 11 entregue (se hace en
-  esa fase).
+- [x] Contratos: el PRD corrige «pantallas grandes» según lo que la fase 11 entregue (se hace en
+  esa fase). Hecho el 2026-12-21: §4.5 nombra las tres clases de ancho, la barra lateral, los dos
+  paneles y el ancho máximo en llamada, y dice que no hay soporte de posturas ni de bisagra.
 - [x] Files: `PRD.md`, `FUN_PHONE_PROGRESSIVE_RELEASE_SPEC.md`, `QUALITY_RELEASE_GATES.md`,
   `scripts/verify-doc-sources.py`, `scripts/check.sh`, `.github/workflows/android.yml`,
   `docs/conventions/single-source-versions.md`, `docs/conventions/README.md`, AGENTS.md §2.
