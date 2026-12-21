@@ -1,0 +1,3 @@
+• Appels entrants : cercle de réponse doré et nom en haut, en option dans Paramètres › Appels.
+• Contacts : un gâteau apparaît à côté du nom le jour de l’anniversaire.
+• Jours fériés : l’agenda suit vos calendriers actuels au lieu des anciens enregistrés.
