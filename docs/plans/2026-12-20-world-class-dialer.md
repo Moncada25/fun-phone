@@ -101,14 +101,18 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
 
 ### Fase 3: los documentos dicen lo mismo que el código
 
-- [ ] Contratos: el PRD y `FUN_PHONE_PROGRESSIVE_RELEASE_SPEC.md` dejan de fijar versión, build y
-  versión de Room y remiten a `release.properties` y a `core/database/schemas/`;
-  `verify-release-metadata.sh` falla si un documento vuelve a fijar un `versionName` distinto del
-  de `release.properties`; el PRD corrige «pantallas grandes» según lo que la fase 11 entregue.
-- [ ] Files: `PRD.md`, `FUN_PHONE_PROGRESSIVE_RELEASE_SPEC.md`, `QUALITY_RELEASE_GATES.md`,
-  `scripts/verify-release-metadata.sh`.
-- [ ] Tests: el guard con un caso que falla y uno que pasa.
-- [ ] Validation: documentación (`./scripts/check.sh --guards`, revisión de enlaces y rutas).
+- [x] Contratos: el PRD y `FUN_PHONE_PROGRESSIVE_RELEASE_SPEC.md` dejan de fijar versión, build y
+  versión de Room y remiten a `release.properties` y a `AppDatabase.kt`;
+  `scripts/verify-doc-sources.py` falla si una línea de estado actual vuelve a fijar un valor o si
+  los niveles de SDK del PRD difieren de `release.properties`.
+- [ ] Contratos: el PRD corrige «pantallas grandes» según lo que la fase 11 entregue (se hace en
+  esa fase).
+- [x] Files: `PRD.md`, `FUN_PHONE_PROGRESSIVE_RELEASE_SPEC.md`, `QUALITY_RELEASE_GATES.md`,
+  `scripts/verify-doc-sources.py`, `scripts/check.sh`, `.github/workflows/android.yml`,
+  `docs/conventions/single-source-versions.md`, `docs/conventions/README.md`, AGENTS.md §2.
+- [x] Tests: el guard corre siete casos propios (rojos y verdes) antes de revisar el repositorio, y
+  falla con siete líneas sobre los documentos anteriores.
+- [x] Validation: documentación (`./scripts/check.sh --guards`, revisión de enlaces y rutas).
 
 ### Fase 4: el estado y las reglas de llamada viven en `:feature:calls`
 
@@ -308,6 +312,19 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
   12 módulos sin fallos y el smoke de llamada entrante en verde, en unos 26 minutos sobre un
   emulador Android 15. Es la quinta ejecución del workflow y la primera de las tres seguidas que
   cierran la fase. Las ejecuciones siguientes llegan solas con cada push que toque sus rutas.
+- **El guard es un script nuevo, no parte de `verify-release-metadata.sh`** (fase 3): ese script
+  necesita el manifest que genera Gradle y no corre en `check.sh --guards`.
+  `scripts/verify-doc-sources.py` corre en los guards y en `android.yml`.
+- **Los registros fechados conservan su número** (fase 3): las secciones de un release concreto,
+  las filas de evidencia y las auditorías con fecha describen lo que pasó ese día. El guard solo
+  mira las líneas que afirman el estado actual.
+- **El contrato congelado de Room en la especificación cambió de redacción** (fase 3): decía «Room
+  remains at version 31», que ya no era cierto (va en 33). Ahora remite a `AppDatabase.kt` y admite
+  un cambio cuando el paquete trae su migración y su test, que es lo que hace la fase 9.
+  *Pendiente de confirmar con el mantenedor.*
+- **Quedan fuera** (fase 3): `PRIVACY_DATA_FLOW.md` («Audited target … 3.19.6», «Room stays at 30»)
+  es una auditoría fechada y `play-listing/README.md` nombra las notas de 3.20.6. No están en la
+  lista de archivos de la fase.
 
 ## Fuera de alcance (seguimiento)
 

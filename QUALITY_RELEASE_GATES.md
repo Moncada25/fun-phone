@@ -86,7 +86,7 @@ not an open FP-201 acceptance criterion.
 | DOM-04 | contact search ranking and tag filtering | `ContactSearchPolicyTest` |
 | DOM-05 | contact import validation and normalization | `ContactImportPolicyTest` |
 | DOM-06 | blocked-number identity across formatted/country variants | `BlockedNumberMatchPolicyTest`; provider mutation remains device-covered |
-| DOM-07 | Room migrations | exported-schema 2→29 through 7→29 and representative 28→29 preservation in `AppDatabaseMigrationTest` |
+| DOM-07 | Room migrations | `AppDatabaseMigrationTest` preserves user data from every legacy schema and across each manual migration up to the current exported schema |
 | DOM-08 | durable reminder decisions and receiver enqueue | reminder JVM and instrumentation suites |
 | DOM-09 | vault state and authenticated-encryption boundary | `PasswordsViewModelTest`, device `CryptoManagerTest` |
 

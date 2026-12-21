@@ -2,11 +2,12 @@
 
 **Status:** Active source of truth
 
-**Current source metadata:** `3.20.2` / code `262` (`release.properties`), reviewed 2026-11-08.
+**Current source metadata:** read `release.properties`; this document does not repeat it. The
+candidates below are dated records of what was prepared at the time.
 **Publication evidence:** the historical completed Play baseline below remains `3.17.8` / `238`.
 Later source versions do not prove a Play-delivered install or completed smoke test.
 
-**Last updated:** 2026-11-08
+**Last updated:** 2026-12-21
 
 ## Local candidate 3.20.2 / 262
 
@@ -22,7 +23,7 @@ remaining physical/OEM requirements are recorded in `QUALITY_RELEASE_GATES.md`.
 User-approved app/web work covers social previews, transparent scroll-under status bars, neutral
 surface contrast, immediate protected-session locking, compatible PIN verifier migration, encrypted
 editor drafts, and the companion static site's privacy/accessibility/performance improvements.
-Room remains at **30**, matching the executable database and quality guard. This package does not
+Room did not change in this package. This package does not
 increment release metadata, change ciphertext/backup formats, introduce cloud/telemetry, or authorize
 publication. Historical Play validation checkboxes remain pending until owner evidence is supplied.
 Group the validated work only after reconciling that evidence; do not mark a candidate DONE from a
@@ -348,7 +349,8 @@ validated on `main`:
 
 ## Frozen contracts
 
-- [ ] Room remains at version 31 (current executable baseline; 31 adds the contacts recycle bin table).
+- [ ] Room remains at the version in `AppDatabase.kt` unless a work package carries its own migration
+  and migration test.
 - [ ] Do not change entities, DAOs, exported schemas, or migrations.
 - [ ] PIN and biometrics remain the only protected-section authentication methods.
 - [ ] Do not introduce passphrase authentication.

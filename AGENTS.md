@@ -45,7 +45,9 @@ aquí inventarios de producto ni versiones que ya tienen una fuente de verdad ej
 ## 2. Fuentes de verdad
 
 Cuando dos documentos difieran, usa la fuente más cercana al comportamiento ejecutable y corrige
-la inconsistencia si está dentro del alcance.
+la inconsistencia si está dentro del alcance. El PRD y la especificación de releases remiten a
+`release.properties` y a Room en lugar de repetir su valor actual.
+Enforced by: `scripts/verify-doc-sources.py`.
 
 | Tema | Fuente canónica |
 | --- | --- |
