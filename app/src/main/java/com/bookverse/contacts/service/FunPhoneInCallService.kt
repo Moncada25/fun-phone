@@ -50,7 +50,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import androidx.core.graphics.scale
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 
-class FunPhoneInCallService : InCallService() {
+class FunPhoneInCallService : InCallService(), CallEndpointSource {
     private var lastAudioState: CallAudioState? = null
     private val previousStates = mutableMapOf<String, Int>()
     private val incomingCallIds = mutableSetOf<String>()
@@ -65,7 +65,7 @@ class FunPhoneInCallService : InCallService() {
         availableEndpoints = endpoints
     }
 
-    fun getAvailableEndpointsSnapshot(): List<CallEndpoint> = availableEndpoints
+    override fun getAvailableEndpointsSnapshot(): List<CallEndpoint> = availableEndpoints
 
     private val callback = object : Call.Callback() {
         @RequiresApi(Build.VERSION_CODES.R)

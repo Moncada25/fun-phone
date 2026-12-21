@@ -196,10 +196,11 @@ object CallController {
             requestedRoute = targetRoute
             requestedEndpoint = null
         }
-        val svc = serviceRef?.get() as? FunPhoneInCallService ?: return
+        val svc = serviceRef?.get() ?: return
+        val endpointSource = svc as? CallEndpointSource ?: return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             val targetType = platformEndpointType(targetRoute)
-            val endpoint = svc.getAvailableEndpointsSnapshot().firstOrNull { it.endpointType == targetType }
+            val endpoint = endpointSource.getAvailableEndpointsSnapshot().firstOrNull { it.endpointType == targetType }
             if (endpoint != null) {
                 val executor = ContextCompat.getMainExecutor(svc)
                 svc.requestCallEndpointChange(
@@ -252,7 +253,9 @@ object CallController {
     }
 
     fun getAvailableAudioEndpoints(): List<AudioEndpoint> {
-        val svc = serviceRef?.get() as? FunPhoneInCallService ?: return listOf(AudioEndpoint(AudioRoute.EARPIECE), AudioEndpoint(AudioRoute.SPEAKER))
+        val fallback = listOf(AudioEndpoint(AudioRoute.EARPIECE), AudioEndpoint(AudioRoute.SPEAKER))
+        val svc = serviceRef?.get() ?: return fallback
+        val endpointSource = svc as? CallEndpointSource ?: return fallback
         val context = svc.applicationContext
         val endpoints = mutableListOf<AudioEndpoint>()
         endpoints.add(AudioEndpoint(AudioRoute.EARPIECE))
@@ -264,7 +267,7 @@ object CallController {
         }
         val wiredPresent = collectWiredPresent(context)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            val availableEndpoints = svc.getAvailableEndpointsSnapshot()
+            val availableEndpoints = endpointSource.getAvailableEndpointsSnapshot()
             availableEndpoints.forEach { e ->
                 when (e.endpointType) {
                     CallEndpoint.TYPE_BLUETOOTH -> {
@@ -321,10 +324,11 @@ object CallController {
             requestedRoute = endpoint.route
             requestedEndpoint = endpoint
         }
-        val svc = serviceRef?.get() as? FunPhoneInCallService ?: return
+        val svc = serviceRef?.get() ?: return
+        val endpointSource = svc as? CallEndpointSource ?: return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             val targetType = platformEndpointType(endpoint.route)
-            val available = svc.getAvailableEndpointsSnapshot()
+            val available = endpointSource.getAvailableEndpointsSnapshot()
             val target = if (endpoint.route == AudioRoute.BLUETOOTH && endpoint.identifier != null) {
                 available.firstOrNull { it.endpointType == targetType && it.endpointName.toString() == endpoint.identifier }
             } else available.firstOrNull { it.endpointType == targetType }

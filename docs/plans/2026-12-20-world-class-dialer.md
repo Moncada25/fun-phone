@@ -116,18 +116,20 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
 
 ### Fase 4: el estado y las reglas de llamada viven en `:feature:calls`
 
-- [ ] Contratos: módulo `:feature:calls` con `funphone.android.library.compose`, dependiente de
+- [x] Contratos: módulo `:feature:calls` con `funphone.android.library.compose`, dependiente de
   `:core:ui`; se mueven, con su package intacto, `CallRepository`/`DefaultCallRepository`,
-  `CallController`, `TelecomCallActions`, `AudioRouteRequestPolicy`, `OngoingCallNotificationPolicy`,
-  `TelecomCallerNamePolicy`, `CallerLookupDeadline`, `SilencedCalls`, `IncomingCallBlockCheck`,
-  `MissedCallContactLookup` y los 8 archivos de `domain.call` que quedan en `:app`; `AppContainer`
-  sigue creando las instancias.
-- [ ] Files: `settings.gradle.kts`, `feature/calls/build.gradle.kts`, `app/build.gradle.kts`,
-  `scripts/verify-feature-boundaries.sh`, `scripts/ci-affected-modules.py`, AGENTS.md §3.
-- [ ] Tests: los tests JVM existentes de esas clases se mueven con ellas (`TelecomCallActionsTest`,
-  `CallControllerMuteTest`, `AudioRouteRequestPolicyTest`, `UiCallEqualityTest`); un caso nuevo en
-  `verify-feature-boundaries.sh` que impide a `:feature:calls` importar `App`, `MainActivity` o
-  `ContactsViewModel`.
+  `CallController`, `TelecomCallActions`, `AudioRouteRequestPolicy`, `CallRinger`,
+  `MissedCallContactLookup` e `IncomingCallKeyPolicy`; `CallEndpointSource` es la interfaz por la
+  que `CallController` lee los endpoints de audio del servicio; `AppContainer` sigue creando las
+  instancias.
+- [x] Files: `settings.gradle.kts`, `feature/calls/build.gradle.kts`, `app/build.gradle.kts`,
+  `app/.../service/FunPhoneInCallService.kt`, `scripts/verify-feature-boundaries.sh`,
+  `scripts/verify-quality-contract.sh`, AGENTS.md §3. `scripts/ci-affected-modules.py` lee los
+  módulos de `settings.gradle.kts` y no cambia.
+- [x] Tests: `TelecomCallActionsTest`, `CallControllerMuteTest`, `AudioRouteRequestPolicyTest`,
+  `CallRingerTest` e `IncomingCallKeyPolicyTest` se mueven con sus clases; un caso nuevo en
+  `verify-feature-boundaries.sh` impide a `:feature:calls` importar `App`, `MainActivity`,
+  `integration`, `data.repository` o `ContactsViewModel`.
 - [ ] Validation: Kotlin (`./scripts/check.sh`), Telecom (`verify-telecom-contract.sh`), build
   `./gradlew assembleCommunityDebug`, y el workflow de la fase 2 en verde.
 
@@ -321,7 +323,7 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
 - **El contrato congelado de Room en la especificación cambió de redacción** (fase 3): decía «Room
   remains at version 31», que ya no era cierto (va en 33). Ahora remite a `AppDatabase.kt` y admite
   un cambio cuando el paquete trae su migración y su test, que es lo que hace la fase 9.
-  *Pendiente de confirmar con el mantenedor.*
+  Confirmado por el mantenedor el 2026-12-21.
 - **Quedan fuera** (fase 3): `PRIVACY_DATA_FLOW.md` («Audited target … 3.19.6», «Room stays at 30»)
   es una auditoría fechada y `play-listing/README.md` nombra las notas de 3.20.6. No están en la
   lista de archivos de la fase.
@@ -332,6 +334,17 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
   sheet estuviera visible; ahora lo espera, como ya hacía el otro test del archivo que pulsa Atrás.
   Hipótesis sin confirmar en dispositivo. La cuenta de tres ejecuciones verdes seguidas empieza de
   nuevo.
+- **La fase 4 mueve menos archivos de los previstos** (fase 4): `OngoingCallNotificationPolicy`,
+  `TelecomCallerNamePolicy`, `CallerLookupDeadline`, `IncomingCallBlockCheck` y `SilencedCalls` se
+  quedan en `:app` hasta la fase 5. Son `internal` y solo los usan los servicios que aún viven en
+  `:app`; moverlos antes obligaría a hacerlos públicos durante una fase. `SilencedCalls` además usa
+  `BlockedNumberMatchPolicy`, de `:feature:contacts`.
+- **`CallRinger` se mueve ya** (fase 4): `CallController` lo usa y no depende de nada de `:app`.
+- **`CallController` deja de conocer a `FunPhoneInCallService`** (fase 4): lee los endpoints por la
+  interfaz `CallEndpointSource`, que el servicio implementa. `audioRouteFromPlatform` pasa de
+  `internal` a público porque el servicio lo usa desde `:app`; vuelve a `internal` en la fase 5.
+- **`UiCallEqualityTest` y los demás tests de `domain.call` que están en `:app` no se mueven**
+  (fase 4): prueban clases de `:core:ui` y reubicarlos es otro cambio.
 
 ## Fuera de alcance (seguimiento)
 

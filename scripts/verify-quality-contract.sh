@@ -76,7 +76,7 @@ required_tests=(
   "feature/contacts/src/test/java/com/bookverse/contacts/domain/contacts/vcard/VCardCodecTest.kt"
   "core/database/src/test/java/com/bookverse/contacts/data/db/DeletedContactsMigrationSqlTest.kt"
   "app/src/test/java/com/bookverse/contacts/domain/telemetry/FunnelTelemetryTest.kt"
-  "app/src/test/java/com/bookverse/contacts/service/TelecomCallActionsTest.kt"
+  "feature/calls/src/test/java/com/bookverse/contacts/service/TelecomCallActionsTest.kt"
   "feature/notes/src/test/java/com/bookverse/contacts/service/ReminderDeliveryActionTest.kt"
   "feature/dialer/src/test/java/com/bookverse/contacts/ui/screens/history/RecentPhoneMatchTest.kt"
   "feature/contacts/src/test/java/com/bookverse/contacts/ui/screens/contacts/ContactDetailsPhoneTest.kt"

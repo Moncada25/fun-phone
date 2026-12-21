@@ -81,6 +81,8 @@ Módulos Gradle:
 - `:app`: navegación, la composition root `AppContainer`, las pantallas en llamada, los servicios
   Telecom (`FunPhoneInCallService`, `IncomingCallService`, `OngoingCallService`,
   `CallNotificationManager`), las activities de detalle de contacto y autofill, y el manifest.
+  Los servicios y las pantallas de llamada pasan a `:feature:calls` en la fase 5 de
+  `docs/plans/2026-12-20-world-class-dialer.md`.
 - `:core:designsystem`: tema (`ContactsAppTheme`, `ThemeMode`, `DarkModeStyle`, `AccentBarStyle`,
   tokens semánticos como `CallAcceptColor`, `CallRejectColor`, `BadgeColor`, `BudgetOkColor`) y
   componentes Compose genéricos sin strings.
@@ -90,6 +92,10 @@ Módulos Gradle:
 - `:core:ui`: strings, drawables, avatares y fuentes compartidos, `AppSettingsViewModel`,
   componentes compartidos y la UI de autenticación de acciones protegidas.
 - `:core:common`: diagnósticos, `SecondaryScreen`, `AppEntryPoints` y utilidades genéricas.
+- `:feature:calls`: el estado y las acciones de llamada (`CallRepository`, `CallController`,
+  `TelecomCallActions`, `CallRinger`). No importa `App`, `MainActivity` ni contactos: lo que
+  necesita de ellos entra por `AppEntryPoints` o por una interfaz de `domain.call`.
+  Enforced by: `scripts/verify-feature-boundaries.sh`.
 - `:feature:notes` incluye los recordatorios y su `NotificationService`.
 - `:feature:contacts`, `:feature:dialer` (teclado e historial de llamadas), `:feature:settings`,
   `:feature:widgets`, `:feature:games`, `:feature:expenses`, `:feature:notes`, `:feature:qr`,
