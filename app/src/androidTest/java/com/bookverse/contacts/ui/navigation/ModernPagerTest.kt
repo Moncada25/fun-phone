@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsSelected
@@ -80,7 +81,9 @@ class ModernPagerTest {
         val background = pixels.filter { maxOf(it.red, it.green, it.blue) - minOf(it.red, it.green, it.blue) <= 4f / 255f }
             .minBy { it.luminance() }
         val contrast = contrastRatio(foreground, background)
-        assertTrue("Selected text must keep 4.5:1 contrast on the shaded glass (contrast=$contrast)", contrast >= 4.5f)
+        val measured = "contrast=$contrast foreground=${foreground.hex()} background=${background.hex()} " +
+            "lightest=${pixels.maxBy { it.luminance() }.hex()} darkest=${pixels.minBy { it.luminance() }.hex()}"
+        assertTrue("Selected text must keep 4.5:1 contrast on the shaded glass ($measured)", contrast >= 4.5f)
     }
 
     @Test
@@ -284,6 +287,8 @@ class ModernPagerTest {
             }
         }
     }
+
+    private fun Color.hex() = "#%08X".format(toArgb())
 
     private fun density() = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.density
 
