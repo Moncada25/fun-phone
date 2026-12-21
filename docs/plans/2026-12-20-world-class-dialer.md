@@ -265,15 +265,23 @@ Descartada por el mantenedor el 2026-12-21 (ver «Decisiones que cambiaron al im
 
 ### Fase 12: se decide con datos si hay buzón de voz visual
 
-- [ ] Contratos: documento de investigación con lo que exige la plataforma
+- [x] Contratos: documento de investigación con lo que exige la plataforma
   (`VisualVoicemailService`, `VoicemailContract`, permisos, política de Play para el marcador
   predeterminado), qué operadores de los usuarios actuales soportan OMTP, el impacto en
   `PLAY_DATA_SAFETY.md` y `PRIVACY_DATA_FLOW.md`, y una recomendación de seguir o no. Sin código de
   producto ni permisos nuevos en esta fase.
-- [ ] Files: `docs/plans/<fecha>-visual-voicemail-research.md`.
-- [ ] Tests: ninguno.
-- [ ] Validation: documentación (`./scripts/check.sh --guards`).
+- [x] Files: `docs/plans/2026-12-21-visual-voicemail-research.md`.
+- [x] Tests: ninguno.
+- [x] Validation: documentación (`./scripts/check.sh --guards`).
 - [ ] Manual (mantenedor): comprobar con la SIM propia si el operador entrega mensajes OMTP.
+
+Resultado (2026-12-21): no seguir con un cliente de buzón visual. Ser cliente desplaza al del
+sistema y obliga a implementar OMTP entero, con `SEND_SMS` (restringido en Play) y una conexión IMAP
+en segundo plano que rompe la promesa local-first; no se puede validar en emulador, y ninguna
+fuente pública muestra buzón visual en operadores de Colombia. En el Moto del mantenedor,
+`dumpsys carrier_config` muestra `vvm_type_string` vacío y ningún paquete VVM del operador. Queda
+como seguimiento fuera del plan que el historial muestre las filas `VOICEMAIL_TYPE` del registro
+con un tipo propio en lugar de «desconocido»: es local, sin permisos nuevos y con test JVM.
 
 ## Decisiones que cambiaron al implementar
 
