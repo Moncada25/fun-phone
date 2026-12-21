@@ -1,0 +1,3 @@
+• Llamadas entrantes: círculo de respuesta dorado y nombre arriba, opcionales en Ajustes › Llamadas.
+• Contactos: aparece un pastel junto al nombre el día del cumpleaños.
+• Festivos: la agenda sigue tus calendarios actuales en lugar de los guardados antiguos.

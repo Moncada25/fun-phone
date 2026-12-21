@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.22.10] - 2026-12-20
+
+### Added
+- Incoming calls: Settings › Calls › Call options can draw the Circle answer style in gold and
+  show the caller's name at the top of the screen; both are off by default and included in
+  settings backups. The Circle ring is slightly thicker for everyone.
+- Contacts: on the contact's birthday a cake appears next to the name in the contact list and
+  the favorites grid.
+
+### Changed
+- Settings: permission status moved from Calls to General.
+
+### Fixed
+- Holidays: the agenda only offers calendars that still sync, keeps the newest of duplicate
+  calendars and moves a saved calendar to its live copy, so existing installs stop showing
+  stale events; syncing reloads the calendar list too.
+
 ## [3.22.9] - 2026-12-20
 
 ### Added

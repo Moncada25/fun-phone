@@ -1,7 +1,7 @@
 # Google Play listing source
 
 **Listing copy:** 3.21.1/270 behavior; saved in Play Console on 2026-11-19
-**Release notes candidate below:** 3.22.9 (289)
+**Release notes candidate below:** 3.22.10 (290)
 **Graphics candidate:** current 3.19.6/259 UI; not a Play publication claim
 **Primary markets:** English global and Spanish LATAM
 **Available app languages:** English, Spanish, Portuguese, French and German
@@ -232,37 +232,37 @@ Privado por natureza: contatos, chamadas, notas e senhas são processados no apa
 
 Para começar, abra Status do dispositivo após instalar, conceda as permissões e escolha o Fun Phone como app de telefone padrão. Alguns recursos dependem do aparelho e da versão do Android.
 
-## What's new — 3.22.9
+## What's new — 3.22.10
 
 ### English
 
-• Expenses: voice quick capture now works in every language and shows your words as you speak.
-• Holidays: declined and cancelled calendar events no longer show up in the agenda.
-• Contacts: the birthday card stands out two days before and on the day.
+• Incoming calls: optional gold answer circle and caller name at the top, in Settings › Calls.
+• Contacts: a cake appears next to the name on the contact's birthday.
+• Holidays: the agenda follows your live calendars instead of old saved ones.
 
 ### Español
 
-• Gastos: la captura rápida por voz ahora funciona en todos los idiomas y muestra tus palabras mientras hablas.
-• Festivos: los eventos rechazados o cancelados ya no aparecen en la agenda.
-• Contactos: la tarjeta de cumpleaños se destaca dos días antes y el mismo día.
+• Llamadas entrantes: círculo de respuesta dorado y nombre arriba, opcionales en Ajustes › Llamadas.
+• Contactos: aparece un pastel junto al nombre el día del cumpleaños.
+• Festivos: la agenda sigue tus calendarios actuales en lugar de los guardados antiguos.
 
 ### Deutsch
 
-• Ausgaben: Die Schnellerfassung per Sprache funktioniert jetzt in jeder Sprache und zeigt deine Worte beim Sprechen.
-• Feiertage: Abgelehnte und abgesagte Kalendertermine erscheinen nicht mehr in der Agenda.
-• Kontakte: Die Geburtstagskarte wird zwei Tage vorher und am Tag selbst hervorgehoben.
+• Eingehende Anrufe: optional goldener Annehmen-Kreis und Name oben, unter Einstellungen › Anrufe.
+• Kontakte: Am Geburtstag erscheint ein Kuchen neben dem Namen.
+• Feiertage: Die Agenda folgt deinen aktuellen Kalendern statt alter gespeicherter.
 
 ### Français
 
-• Dépenses : la saisie rapide à la voix fonctionne dans toutes les langues et affiche vos mots pendant que vous parlez.
-• Jours fériés : les événements refusés ou annulés n’apparaissent plus dans l’agenda.
-• Contacts : la carte d’anniversaire est mise en avant deux jours avant et le jour même.
+• Appels entrants : cercle de réponse doré et nom en haut, en option dans Paramètres › Appels.
+• Contacts : un gâteau apparaît à côté du nom le jour de l’anniversaire.
+• Jours fériés : l’agenda suit vos calendriers actuels au lieu des anciens enregistrés.
 
 ### Português
 
-• Gastos: a captura rápida por voz agora funciona em todos os idiomas e mostra suas palavras enquanto você fala.
-• Feriados: eventos recusados ou cancelados não aparecem mais na agenda.
-• Contatos: o cartão de aniversário fica em destaque dois dias antes e no próprio dia.
+• Chamadas recebidas: círculo de atender dourado e nome no topo, opcionais em Configurações › Chamadas.
+• Contatos: um bolo aparece ao lado do nome no dia do aniversário.
+• Feriados: a agenda segue seus calendários atuais em vez dos antigos salvos.
 
 ## Screenshot order
 
