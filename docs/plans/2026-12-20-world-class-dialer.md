@@ -1,4 +1,4 @@
-# Llevar el núcleo de teléfono de Fun Phone a nivel world class: evidencia real, CI con emulador, Telecom modular, escala y notas por llamada
+# Llevar el núcleo de teléfono de Fun Phone a nivel world class: evidencia real, CI con emulador, Telecom modular y escala
 
 Revisión del 2026-12-20 sobre `main` (3.22.9, build 289, Room 33), hecha por lectura del código,
 el manifest, los documentos y los workflows. Nada se ejecutó en dispositivo. El plan ordena las
@@ -207,36 +207,40 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
 - [x] Validation: Kotlin, UI, y la comparación antes/después del benchmark en el mismo emulador.
 - [ ] Manual (mantenedor): la lista, la búsqueda y el T9 en el teléfono propio.
 
-### Fase 9: las notas por llamada se guardan (Room 34)
+### Fase 9: las notas por llamada se guardan (Room 34) — descartada
 
-- [x] Contratos: entidad `CallNote` (id, número normalizado, fecha de la llamada, texto, creada,
+Descartada por el mantenedor el 2026-12-21 junto con la fase 10 (ver «Decisiones que cambiaron al
+implementar»). Room sigue en 33.
+
+
+- [ ] Contratos: entidad `CallNote` (id, número normalizado, fecha de la llamada, texto, creada,
   modificada) con índice por número; `CallNoteDao` (observar por número, por llamada, upsert,
   borrar); migración 33→34 que solo crea la tabla; schema `34.json` exportado; el backup completo
   incluye las notas con `@SerializedName` y un JSON antiguo sin ellas restaura bien.
-- [x] Files: `core/database/.../CallNote.kt`, `CallNoteDao.kt`, `AppDatabase.kt`,
+- [ ] Files: `core/database/.../CallNote.kt`, `CallNoteDao.kt`, `AppDatabase.kt`,
   `core/database/schemas/.../34.json`, `feature/settings/.../BackupPayload.kt`,
   `AppBackupManager.kt`, `QUALITY_RELEASE_GATES.md` (DOM-07).
-- [x] Tests: `AppDatabaseMigrationTest` 33→34 conservando filas de las demás tablas;
+- [ ] Tests: `AppDatabaseMigrationTest` 33→34 conservando filas de las demás tablas;
   `BackupPayloadTest` de ida y vuelta y con JSON antiguo.
-- [x] Validation: Room (build que exporta el schema y tests de migración instrumentados, que ya
+- [ ] Validation: Room (build que exporta el schema y tests de migración instrumentados, que ya
   corren en el workflow de la fase 2), skill `room-migration`.
 
-### Fase 10: se puede escribir y leer una nota de cada llamada
+### Fase 10: se puede escribir y leer una nota de cada llamada — descartada
 
-- [x] Contratos: `CallNotesRepository` y su interfaz de dominio; acción «Añadir nota» en el
-  elemento del historial y en el detalle del contacto; el historial marca las llamadas con nota y la
-  búsqueda las encuentra; el texto no se
+Descartada por el mantenedor el 2026-12-21 (ver «Decisiones que cambiaron al implementar»).
+
+
+- [ ] Contratos: `CallNotesRepository` y su interfaz de dominio; acción «Añadir nota» en el
+  elemento del historial y en el detalle del contacto; al terminar una llamada, la notificación de
+  llamada finalizada ofrece «Añadir nota» (ajuste para desactivarlo, apagado si el usuario no usa
+  notas); el historial marca las llamadas con nota y la búsqueda las encuentra; el texto no se
   registra en `DiagnosticLog`; strings en los cinco idiomas; sheet con `ButtonSheetScaffold`.
-- [ ] Contratos (pendiente): al terminar una llamada, una notificación de llamada finalizada ofrece
-  «Añadir nota», con un ajuste para desactivarla. No existe hoy ninguna notificación de llamada
-  finalizada: es un canal y una entrada nueva desde la notificación en el camino de Telecom, y se
-  valida con llamadas reales (TEL-M09).
-- [x] Files: `feature/dialer/.../history/`, `feature/calls/.../CallNotificationManager.kt`,
+- [ ] Files: `feature/dialer/.../history/`, `feature/calls/.../CallNotificationManager.kt`,
   `feature/contacts/.../ContactDetailsScreen.kt`, `feature/settings/.../SettingsSections.kt`,
   `core/ui/src/main/res/values*/strings.xml`, `PRD.md` (CD-011), `PRIVACY_DATA_FLOW.md`.
-- [x] Tests: `CallHistoryViewModelTest` (nota visible y buscable); política pura de a qué llamada
+- [ ] Tests: `CallHistoryViewModelTest` (nota visible y buscable); política pura de a qué llamada
   se asocia una nota; Compose test del sheet a 200 % de fuente.
-- [x] Validation: UI (skill `localized-ui`, `verify-localization.sh`, `assembleCommunityDebug`),
+- [ ] Validation: UI (skill `localized-ui`, `verify-localization.sh`, `assembleCommunityDebug`),
   privacidad (`verify-zero-collection.sh`), Telecom por el cambio en la notificación.
 - [ ] Manual (mantenedor): TEL-M09 y la nota tras una llamada real.
 
@@ -459,29 +463,13 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
 - **El widget de favoritos pide solo los destacados** (fase 8, seguimiento C11):
   `getFavoriteContacts()` usa la misma proyección con `where(Starred = true)` en vez de leer toda la
   agenda y filtrar.
-- **Room 34 con `AutoMigration(33, 34)`** (fase 9): la migración solo crea `call_notes`, así que no
-  hace falta una manual. La tabla tiene un índice por número y uno único por número y fecha de la
-  llamada: una nota por llamada. `CallNoteDao` añade a lo previsto `getAll` e `insertMissing` para la
-  copia de seguridad. El guard de `verify-quality-contract.sh` pasa a exigir la versión 34, su test
-  de migración y `34.json`.
-- **La copia guarda las notas en `call_notes.json`** (fase 9): al restaurar solo entran las de
-  llamadas que aún no tienen nota (`BackupMergePolicy.newCallNotes`), como ya se hace con el
-  historial QR. `AppBackupSummary.callNotes` entra en el total; el resumen que ve el usuario no
-  cambia de texto, porque mostrar el número aparte pide strings nuevas en cinco idiomas (fase 10).
-  `DOM-07` ya cubre «cada migración hasta el schema actual» y no cambia.
-- **Las notas se guardan con los diez últimos dígitos y la fecha de la llamada** (fase 10):
-  `CallNotePolicy.keyFor` solo da clave a las llamadas (no a «abrir WhatsApp») y normaliza el número
-  a sus diez últimos dígitos, así «+57 300 555 0108» y «300 555 0108» comparten nota. El texto se
-  recorta y se limita a 2.000 caracteres; dejarlo vacío borra la nota. Nada lo registra en
-  `DiagnosticLog`.
-- **La nota se escribe desde la hoja de cada contacto en el historial y desde su detalle** (fase
-  10): `HistoryItem`, compartido por las dos pantallas, muestra la nota o «Añadir nota» con un área
-  táctil de 48 dp, y `CallNoteSheet` en `:core:ui` la edita. Para no subir techos, `HistoryDetailAction`
-  y la hoja de historial completo del contacto (`ContactHistorySheet`) pasan a archivos propios.
-- **La notificación de llamada finalizada queda fuera de esta entrega** (fase 10): la app no tiene
-  hoy esa notificación, y añadirla es un componente nuevo en el camino de Telecom que solo se puede
-  validar con llamadas reales. Queda como casilla abierta de la fase. Sin ella, el ajuste para
-  desactivarla tampoco hace falta todavía.
+- **Las notas por llamada se descartan** (fases 9 y 10, 2026-12-21): el mantenedor las probó
+  sobre el papel y no les ve utilidad propia: lo que se anotaría de una llamada cabe en las notas
+  que la app ya tiene. Los commits `96e0eecb` (tabla `call_notes`, Room 34, backup) y `319f0af8`
+  (hoja, marca en el historial, búsqueda) se revirtieron en el PR #128 antes de cualquier release,
+  así que Room vuelve a 33 sin que ninguna instalación publicada haya tenido la versión 34. Una
+  instalación de prueba que abrió la base en 34 hay que desinstalarla o borrarle los datos. La
+  fase 12 sigue siendo independiente: el buzón de voz visual no dependía de las notas.
 
 ## Fuera de alcance (seguimiento)
 

@@ -1,8 +1,5 @@
 package com.bookverse.contacts.ui.screens.contacts
 
-import com.bookverse.contacts.data.model.RecentOperation
-import com.bookverse.contacts.domain.call.CallNotePolicy
-import com.bookverse.contacts.ui.components.CallNoteSheet
 import com.bookverse.contacts.ui.blocking.NumberBlocking
 import kotlinx.coroutines.flow.merge
 import com.bookverse.contacts.ui.components.localizedDateFormat
@@ -32,6 +29,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContactPage
 import androidx.compose.material.icons.filled.HideImage
@@ -82,8 +80,11 @@ import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.model.ContactAccount
 import com.bookverse.contacts.data.model.RecentType
 import com.bookverse.contacts.data.model.SocialMediaType
+import com.bookverse.contacts.data.model.historyKey
 import com.bookverse.contacts.domain.call.SipAddressPolicy
 import com.bookverse.contacts.settings.Countries
+import com.bookverse.contacts.ui.components.AppActionRow
+import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.AppSnackbarHost
@@ -228,7 +229,6 @@ fun ContactDetailsScreen(
         }.sortedByDescending { it.date }
     }
     var showAllRecent by remember { mutableStateOf(false) }
-    var noteTarget by remember { mutableStateOf<RecentOperation?>(null) }
     var showConfirmDeleteHistory by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -685,8 +685,6 @@ fun ContactDetailsScreen(
                                         operation = op,
                                         textColor = textColor,
                                         secondaryTextColor = secondaryTextColor,
-                                        note = historyState.noteFor(op),
-                                        onEditNote = { noteTarget = op }.takeIf { CallNotePolicy.keyFor(op) != null },
                                     )
                                 }
                             }
@@ -943,10 +941,45 @@ fun ContactDetailsScreen(
             }
 
             if (showAllRecent) {
-                ContactHistorySheet(contact.name, contactRecentOperations, textColor, secondaryTextColor, historyState, { noteTarget = it }, { showAllRecent = false }, { showConfirmDeleteHistory = true })
-            }
-            noteTarget?.let { op ->
-                CallNoteSheet(historyState.noteFor(op), op.target, { history.saveNote(op, it); noteTarget = null }, { noteTarget = null })
+                ButtonSheetScaffold(
+                    title = pluralStringResource(
+                        R.plurals.full_history,
+                        contactRecentOperations.size,
+                        contactRecentOperations.size,
+                        ContactDisplay.getFirstName(contact.name),
+                    ),
+                    onDismiss = { showAllRecent = false },
+                ) {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f, fill = false),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        items(contactRecentOperations, key = { it.historyKey }) { op ->
+                            HistoryItem(
+                                operation = op,
+                                textColor = textColor,
+                                secondaryTextColor = secondaryTextColor
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(20.dp))
+                    AppActionRow {
+                        AppButton(
+                            text = stringResource(CoreUiR.string.understood),
+                            onClick = { showAllRecent = false },
+                            modifier = Modifier.weight(1f),
+                            variant = AppButtonVariant.Text,
+                        )
+                        AppButton(
+                            text = stringResource(CoreUiR.string.delete),
+                            onClick = { showConfirmDeleteHistory = true },
+                            modifier = Modifier.weight(1f),
+                            variant = AppButtonVariant.Destructive,
+                        )
+                    }
+                }
             }
 
             if (showConfirmDeleteHistory) {

@@ -4,8 +4,6 @@ import androidx.compose.runtime.Immutable
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.model.RecentOperation
 import com.bookverse.contacts.data.model.RecentType
-import com.bookverse.contacts.domain.call.CallNoteKey
-import com.bookverse.contacts.domain.call.CallNotePolicy
 import kotlinx.coroutines.flow.StateFlow
 
 @Immutable
@@ -16,10 +14,7 @@ data class CallHistoryUiState(
     val isLoading: Boolean = false,
     val isLoadingMore: Boolean = false,
     val hasMore: Boolean = false,
-    val notes: Map<CallNoteKey, String> = emptyMap(),
-) {
-    fun noteFor(operation: RecentOperation): String? = CallNotePolicy.keyFor(operation)?.let(notes::get)
-}
+)
 
 interface CallHistoryStore {
     val uiState: StateFlow<CallHistoryUiState>
@@ -39,6 +34,4 @@ interface CallHistoryStore {
     fun clearSelection()
 
     fun selectAll(operations: List<RecentOperation>)
-
-    fun saveNote(operation: RecentOperation, text: String)
 }

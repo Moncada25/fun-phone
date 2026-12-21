@@ -8,8 +8,6 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-import com.bookverse.contacts.data.calls.CallNote
-import com.bookverse.contacts.data.calls.CallNoteDao
 import com.bookverse.contacts.data.expenses.ExpenseBudgetEntity
 import com.bookverse.contacts.data.expenses.ExpenseCategoryEntity
 import com.bookverse.contacts.data.expenses.ExpenseDao
@@ -59,9 +57,8 @@ import com.bookverse.contacts.data.qr.QRHistoryEntity
         NoteTagCrossRef::class,
         NoteImage::class,
         WorkspaceBlock::class,
-        CallNote::class,
     ],
-    version = 34,
+    version = 33,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 8, to = 9),
@@ -85,7 +82,6 @@ import com.bookverse.contacts.data.qr.QRHistoryEntity
         AutoMigration(from = 26, to = 27),
         AutoMigration(from = 27, to = 28),
         AutoMigration(from = 32, to = 33),
-        AutoMigration(from = 33, to = 34),
     ]
 )
 @TypeConverters(Converters::class)
@@ -100,7 +96,6 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun contactTagDao(): ContactTagDao
     abstract fun ignoredDuplicatePairDao(): IgnoredDuplicatePairDao
     abstract fun deletedContactDao(): DeletedContactDao
-    abstract fun callNoteDao(): CallNoteDao
 
     companion object {
 

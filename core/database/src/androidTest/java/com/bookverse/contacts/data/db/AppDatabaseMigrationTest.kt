@@ -263,64 +263,6 @@ class AppDatabaseMigrationTest {
     }
 
     @Test
-    fun migrate33To34PreservesUserDataAndCreatesCallNotes() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        context.deleteDatabase(CALL_NOTES_SCHEMA_DB)
-        migrationHelper.createDatabase(CALL_NOTES_SCHEMA_DB, 33).use { database ->
-            database.execSQL(
-                """
-                INSERT INTO notes
-                    (id, title, content, timestamp, isChecklist, isReminder, isRecording, folderId, isWorkspace)
-                VALUES
-                    (801, 'before call notes', 'keep-me', 1234, 0, 0, 0, NULL, 0)
-                """.trimIndent(),
-            )
-            database.execSQL(
-                """
-                INSERT INTO recent_operations
-                    (id, date, type, target, time, contact_id, contact_name, contact_phones,
-                     contact_isFavorite, contact_socialMedia, contact_isBlocked)
-                VALUES
-                    (802, 5000, 'WHATSAPP_OPEN', '5550108', NULL, 'c-802', 'Synthetic', '[]', 0, '[]', 0)
-                """.trimIndent(),
-            )
-            database.execSQL(
-                """
-                INSERT INTO passwords
-                    (id, name, usernameEnc, passwordEnc, notesEnc, updatedAt, createdAt, folderId, isDeleted, urlEnc, totpEnc)
-                VALUES
-                    (803, 'vault', 'u-enc', 'p-enc', NULL, 1, 1, NULL, 0, NULL, NULL)
-                """.trimIndent(),
-            )
-            database.execSQL("INSERT INTO qr_history (id, content, isUrl, type, timestamp) VALUES (804, 'qr', 0, 'GENERATED', 1)")
-        }
-
-        migrationHelper.runMigrationsAndValidate(CALL_NOTES_SCHEMA_DB, 34, true).use { database ->
-            assertRowExists(database, "notes", 801)
-            assertRowExists(database, "recent_operations", 802)
-            assertRowExists(database, "qr_history", 804)
-            database.query("SELECT passwordEnc FROM passwords WHERE id = 803").use { cursor ->
-                assertTrue(cursor.moveToFirst())
-                assertEquals("p-enc", cursor.getString(0))
-            }
-            database.query("SELECT COUNT(*) FROM call_notes").use { cursor ->
-                assertTrue(cursor.moveToFirst())
-                assertEquals(0, cursor.getInt(0))
-            }
-            database.execSQL(
-                "INSERT INTO call_notes (normalizedNumber, callDate, text, createdAt, updatedAt) VALUES ('+15550108', 9000, 'note', 1, 1)",
-            )
-            val duplicateRejected = runCatching {
-                database.execSQL(
-                    "INSERT INTO call_notes (normalizedNumber, callDate, text, createdAt, updatedAt) VALUES ('+15550108', 9000, 'again', 2, 2)",
-                )
-            }.isFailure
-            assertTrue(duplicateRejected)
-        }
-        context.deleteDatabase(CALL_NOTES_SCHEMA_DB)
-    }
-
-    @Test
     fun migrateEveryLegacySchema2Through7To29PreservesAvailableUserData() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         for (version in 2..7) {
@@ -608,7 +550,6 @@ class AppDatabaseMigrationTest {
         const val CONTACT_BIN_SCHEMA_DB = "contact-recycle-bin-migration"
         const val VAULT_NOTES_SCHEMA_DB = "vault-notes-migration"
         const val WORKSPACE_SCHEMA_DB = "workspace-migration"
-        const val CALL_NOTES_SCHEMA_DB = "call-notes-migration"
         const val LEGACY_NOTE_ID = 501L
         const val LEGACY_CHECKLIST_ID = 502L
         const val LEGACY_RECENT_ID = 503L

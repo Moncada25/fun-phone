@@ -195,28 +195,4 @@ class BackupPayloadTest {
             BackupMergePolicy.categoryNameKey(ExpenseCategoryBackup(name = "food ", type = "INCOME").name),
         )
     }
-
-    @Test
-    fun callNotesRoundTripAndOlderBackupsWithoutThemStillDecode() {
-        val notes = CallNotesBackup(listOf(CallNoteBackup("+15550108", 9000, "call \"back\" later", 1, 2)))
-        assertEquals(notes, BackupPayload.decode(BackupPayload.encode(notes), CallNotesBackup::class.java))
-        val encoded = String(BackupPayload.encode(notes))
-        for (key in listOf("items", "normalizedNumber", "callDate", "text", "createdAt", "updatedAt")) {
-            assertEquals(key, true, encoded.contains("\"$key\":"))
-        }
-        assertEquals(emptyList<CallNoteBackup>(), BackupPayload.decode("{}".toByteArray(), CallNotesBackup::class.java).items)
-    }
-
-    @Test
-    fun restoreAddsOnlyCallNotesForCallsWithoutANote() {
-        val existing = CallNoteBackup("+15550108", 9000, "kept", 1, 1)
-        val sameCall = existing.copy(text = "incoming duplicate", updatedAt = 5)
-        val otherCall = existing.copy(callDate = 9500, text = "new")
-        val blank = existing.copy(callDate = 9600, text = " ")
-
-        assertEquals(
-            listOf(otherCall),
-            BackupMergePolicy.newCallNotes(listOf(existing), listOf(sameCall, otherCall, otherCall, blank)),
-        )
-    }
 }

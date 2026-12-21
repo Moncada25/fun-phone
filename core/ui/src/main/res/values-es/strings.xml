@@ -443,8 +443,4 @@
     <string name="tag_name_exists">Ya existe una etiqueta con ese nombre</string>
     <string name="color_picker_swatch_description">Color predefinido %1$s</string>
     <string name="color_picker_spectrum_description">Selector de tono y saturación</string>
-    <string name="call_note_add">Añadir nota</string>
-    <string name="call_note_edit">Editar nota</string>
-    <string name="call_note_title">Nota de la llamada</string>
-    <string name="call_note_hint">¿De qué trató esta llamada?</string>
 </resources>

@@ -163,12 +163,12 @@ grep -Fq 'ALL_MANUAL_MIGRATIONS' \
 }
 
 room_database="$repo_root/core/database/src/main/java/com/bookverse/contacts/data/db/AppDatabase.kt"
-grep -Fq 'version = 34' "$room_database" || {
-  echo "Room database version must be 34; a new version needs its migration test and schema (docs/conventions/room-migrations.md)."
+grep -Fq 'version = 33' "$room_database" || {
+  echo "Room database version must remain frozen at 33."
   exit 1
 }
-if grep -Eq 'version[[:space:]]*=[[:space:]]*(3[5-9]|[4-9][0-9])' "$room_database"; then
-  echo "Room database version must not advance beyond 34 without updating this guard with its migration evidence."
+if grep -Eq 'version[[:space:]]*=[[:space:]]*(3[4-9]|[4-9][0-9])' "$room_database"; then
+  echo "Room database version must not advance beyond 33 in this release."
   exit 1
 fi
 grep -Fq 'migrateEveryLegacySchema2Through7To29PreservesAvailableUserData' \
@@ -206,15 +206,6 @@ grep -Fq 'migrate32To33PreservesNotesAndCreatesWorkspaceBlocks' \
 }
 [[ -f "$repo_root/core/database/schemas/com.bookverse.contacts.data.db.AppDatabase/33.json" ]] || {
   echo "Missing exported Room schema 33."
-  exit 1
-}
-grep -Fq 'migrate33To34PreservesUserDataAndCreatesCallNotes' \
-  "$repo_root/core/database/src/androidTest/java/com/bookverse/contacts/data/db/AppDatabaseMigrationTest.kt" || {
-  echo "Call notes migration evidence must preserve existing user data."
-  exit 1
-}
-[[ -f "$repo_root/core/database/schemas/com.bookverse.contacts.data.db.AppDatabase/34.json" ]] || {
-  echo "Missing exported Room schema 34."
   exit 1
 }
 

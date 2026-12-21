@@ -114,7 +114,6 @@ repository/data boundaries across feature and core Gradle modules.
 - **CD-008**: Operate offline through Room-based caches (populated by `ContactSyncWorker`) and degraded “limited mode” when contacts permission is missing.
 - **CD-009**: Surface Phone Status diagnostics including default dialer request, permission checks, and quick links to OS settings.
 - **CD-010**: Find duplicate contacts locally (with ignorable pairs) and keep deleted contacts in a recoverable recycle bin.
-- **CD-011**: Write one private note per call from the history sheet or the contact details; the history marks calls that have a note and its search finds them by note text. Notes stay on the device and travel only in the encrypted full backup.
 
 ### 3.2 Notes & Reminders (NR)
 - **NR-001**: Compose editor with rich text, headings, locked mode, checklist support, images, folders, tags, global search, and archived states.

@@ -62,18 +62,6 @@ data class QrHistoryBackup(
     @SerializedName("items", alternate = ["a"]) val items: List<QrHistoryItemBackup> = emptyList(),
 )
 
-data class CallNoteBackup(
-    @SerializedName("normalizedNumber") val normalizedNumber: String = "",
-    @SerializedName("callDate") val callDate: Long = 0,
-    @SerializedName("text") val text: String = "",
-    @SerializedName("createdAt") val createdAt: Long = 0,
-    @SerializedName("updatedAt") val updatedAt: Long = 0,
-)
-
-data class CallNotesBackup(
-    @SerializedName("items") val items: List<CallNoteBackup> = emptyList(),
-)
-
 data class GameStatsBackup(
     @SerializedName("ints", alternate = ["a"]) val ints: Map<String, Int> = emptyMap(),
     @SerializedName("longs", alternate = ["b"]) val longs: Map<String, Long> = emptyMap(),
@@ -136,7 +124,6 @@ object BackupPayload {
     const val PASSWORDS = "passwords.json"
     const val EXPENSES = "expenses.json"
     const val QR_HISTORY = "qr_history.json"
-    const val CALL_NOTES = "call_notes.json"
     const val GAME_STATS = "game_stats.json"
     const val MENSTRUAL = "menstrual.json"
     const val REMINDERS = "reminders.json"
@@ -236,14 +223,6 @@ object BackupMergePolicy {
     ): List<QrHistoryItemBackup> {
         val known = existing.toHashSet()
         return incoming.filter { it.content.isNotEmpty() && known.add(it) }
-    }
-
-    fun newCallNotes(
-        existing: List<CallNoteBackup>,
-        incoming: List<CallNoteBackup>,
-    ): List<CallNoteBackup> {
-        val known = existing.mapTo(HashSet()) { it.normalizedNumber to it.callDate }
-        return incoming.filter { it.normalizedNumber.isNotBlank() && it.text.isNotBlank() && known.add(it.normalizedNumber to it.callDate) }
     }
 
     fun categoryKey(category: ExpenseCategoryBackup): String =

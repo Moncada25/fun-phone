@@ -10,7 +10,6 @@ import com.bookverse.contacts.data.model.RecentType
 import com.bookverse.contacts.data.model.historyKey
 import com.bookverse.contacts.data.model.idsBySource
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
-import com.bookverse.contacts.domain.call.CallNotePolicy
 import com.bookverse.contacts.diagnostics.DiagnosticLog
 import contacts.core.entities.PhoneEntity
 import kotlinx.coroutines.CancellationException
@@ -28,7 +27,6 @@ class CallHistoryViewModel(
     private val callLogSource: CallLogSource,
     private val localHistory: LocalHistorySource,
     private val contactNames: HistoryContactNames,
-    private val callNotes: CallNotesSource,
     private val pageSize: Int = PAGE_SIZE,
     private val now: () -> Long = System::currentTimeMillis,
 ) : ViewModel(), CallHistoryStore {
@@ -48,9 +46,6 @@ class CallHistoryViewModel(
                 localHasMore = operations.size >= localLimit.value
                 _uiState.update { it.copy(localOperations = operations, hasMore = hasMore()) }
             }
-        }
-        viewModelScope.launch {
-            callNotes.observe().collect { notes -> _uiState.update { it.copy(notes = notes) } }
         }
         refresh()
     }
@@ -147,14 +142,6 @@ class CallHistoryViewModel(
 
     override fun selectAll(operations: List<RecentOperation>) {
         _uiState.update { it.copy(selectedKeys = operations.map { op -> op.historyKey }.toSet()) }
-    }
-
-    override fun saveNote(operation: RecentOperation, text: String) {
-        val key = CallNotePolicy.keyFor(operation) ?: return
-        val cleaned = CallNotePolicy.cleanText(text)
-        viewModelScope.launch {
-            if (cleaned.isEmpty()) callNotes.delete(key) else callNotes.save(key, cleaned, now())
-        }
     }
 
     private fun hasMore(): Boolean = callLogHasMore || localHasMore
