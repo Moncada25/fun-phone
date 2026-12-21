@@ -1,0 +1,1 @@
+• Calls: "Caller name at the top" now also applies to outgoing and ongoing calls.

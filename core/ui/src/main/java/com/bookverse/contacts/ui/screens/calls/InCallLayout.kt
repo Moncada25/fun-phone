@@ -98,6 +98,7 @@ fun InCallLayout(
     modifier: Modifier = Modifier,
     keypad: @Composable (palette: CallPalette, keySize: Dp) -> Unit = { _, _ -> },
     backgroundPreset: CallBackgroundPreset? = null,
+    nameAtTop: Boolean = false,
 ) {
     var backgroundLoadFailed by remember(backgroundUri) { mutableStateOf(false) }
     val hasBackground = backgroundUri != null && !backgroundLoadFailed
@@ -123,6 +124,7 @@ fun InCallLayout(
                 showAvatar = !keypadVisible && !hasBackground,
                 maxAvatarSize = maxAvatar,
                 palette = palette,
+                nameAtTop = nameAtTop,
                 modifier = identityModifier,
             )
         }
@@ -432,11 +434,12 @@ private fun InCallIdentity(
     showAvatar: Boolean,
     maxAvatarSize: Dp,
     palette: CallPalette,
+    nameAtTop: Boolean,
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(
         modifier = modifier,
-        contentAlignment = Alignment.Center,
+        contentAlignment = if (nameAtTop) Alignment.TopCenter else Alignment.Center,
     ) {
         val avatarSize = minOf(maxWidth * 0.42f, maxHeight * 0.45f, maxAvatarSize * CALL_AVATAR_FOOTPRINT) / CALL_AVATAR_FOOTPRINT
         val avatarFits = showAvatar && avatarSize >= 64.dp
