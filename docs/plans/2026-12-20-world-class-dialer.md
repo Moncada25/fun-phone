@@ -93,10 +93,9 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
 - [x] Files: `.github/workflows/instrumented.yml`, `scripts/smoke-emulator-incoming-call.sh`,
   `TELECOM_REGRESSION_MATRIX.md`, `QUALITY_RELEASE_GATES.md`, `CHEATSHEET.md`,
   `docs/DEVELOPMENT.md`.
-- [ ] Tests: el propio job; un test instrumentado que hoy sea inestable se corrige, no se desactiva.
-  Pendiente: el workflow todavía no se ha ejecutado.
+- [x] Tests: el propio job; un test instrumentado que hoy sea inestable se corrige, no se desactiva.
 - [x] Validation: documentación y harness (`./scripts/check.sh --guards`).
-- [ ] Validation: tres ejecuciones verdes seguidas del workflow antes de dar la fase por terminada.
+- [x] Validation: tres ejecuciones verdes seguidas del workflow antes de dar la fase por terminada.
 - [ ] Seguimiento dentro de la fase, cuando el job sea estable: segundo emulador API 29.
 
 ### Fase 3: los documentos dicen lo mismo que el código
@@ -307,7 +306,9 @@ Descartada por el mantenedor el 2026-12-21 (ver «Decisiones que cambiaron al im
   - `DialerModernLayoutTest` (2): esperaba 4 nodos clicables y hay 16, porque las 12 teclas del
     teclado exponen ahora la acción de clic para accesibilidad.
   - `ChecklistItemEditSheetTest` (1): el toque en «Copiar» llega mientras el teclado mueve el
-    sheet; el test invoca la acción de clic por semántica. Hipótesis sin confirmar en dispositivo.
+    sheet; el test invoca la acción de clic por semántica. Confirmado en el emulador Test_Automation
+    el 2026-12-21 con la suite local completa (313 tests, junto con los 7 de
+    `PasswordAuthDialogsTest` y su espera de 30 segundos para el PIN).
   - `ModernPagerTest.selectedLabelKeepsContrastOnUniformGlass` (1): el test suponía que la etiqueta
     seleccionada lleva el acento y tomaba como fondo el píxel neutro más oscuro. Hoy la etiqueta
     seleccionada es `onSurface` (#161618) y solo el icono lleva el acento, así que el «fondo» que
@@ -396,6 +397,16 @@ Descartada por el mantenedor el 2026-12-21 (ver «Decisiones que cambiaron al im
   y no la encuentra con el sheet modal abierto. Los dos tests del archivo que pulsan Atrás envían
   ahora la tecla con `Instrumentation.sendKeyDownUpSync`, que no pasa por el selector de raíz de
   Espresso. Por qué la raíz no se estabiliza sigue sin determinar.
+- **La fase 2 se cierra con tres ejecuciones verdes seguidas** (2026-12-21): desde el arreglo de
+  `--max-workers=1`, `instrumented.yml` pasó en `965ee509`, `2a0d561a` y `319f0af8` (las ejecuciones
+  canceladas por un push posterior no cuentan), y después en `main` con `ea611c46`. Entre medias
+  falló una vez en la rama `release/3.22.11` (`0008203c`):
+  `ExpenseQuickEntryTest.quickCaptureFillsTheFormAndSaves` con `saved` nulo, es decir, el clic en
+  Guardar no llegó. El formulario es un `LazyColumn` con `imePadding()`: tras escribir en la captura
+  rápida, el teclado se cierra con una animación que la sincronización de Compose no espera, y
+  mientras tanto Guardar queda fuera de la parte visible y el clic se pierde. Los dos tests del
+  archivo desplazan ahora hasta Guardar antes de pulsarlo (`performScrollTo`); la clase pasó 10 de
+  10 veces seguidas en el emulador. Queda abierto el segundo emulador API 29.
 - **El historial tiene tres pantallas, no una** (fase 6): además de `HistoryScreen`, el marcador
   (sugerencias) y el detalle del contacto (sus llamadas) leían `callLogs` y `localOperations` de
   `ContactsViewModel`, y el detalle vive en `:feature:contacts`, que no depende de
