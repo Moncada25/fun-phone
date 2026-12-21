@@ -309,7 +309,7 @@ internal fun shouldUpdateOngoingCallNotification(
 
 internal const val ACTION_OPEN_ONGOING_CALL = "com.bookverse.contacts.action.OPEN_ONGOING_CALL"
 
-internal fun ongoingCallContentIntent(
+fun ongoingCallContentIntent(
     context: Context,
     callId: String,
     number: String,
