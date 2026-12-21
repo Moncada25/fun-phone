@@ -1,0 +1,3 @@
+• Chamadas recebidas: círculo de atender dourado e nome no topo, opcionais em Configurações › Chamadas.
+• Contatos: um bolo aparece ao lado do nome no dia do aniversário.
+• Feriados: a agenda segue seus calendários atuais em vez dos antigos salvos.

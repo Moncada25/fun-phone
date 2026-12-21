@@ -1,0 +1,3 @@
+• Incoming calls: optional gold answer circle and caller name at the top, in Settings › Calls.
+• Contacts: a cake appears next to the name on the contact's birthday.
+• Holidays: the agenda follows your live calendars instead of old saved ones.
