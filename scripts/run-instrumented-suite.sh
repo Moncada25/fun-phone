@@ -17,7 +17,7 @@ cd "$repo_root"
 
 tests_status=0
 ANDROID_SERIAL="$serial" ./gradlew connectedCommunityDebugAndroidTest connectedDebugAndroidTest \
-    --continue --stacktrace || tests_status=$?
+    --continue --stacktrace --max-workers=1 || tests_status=$?
 
 evidence_dir="$repo_root/build/instrumented-suite"
 rm -rf "$evidence_dir"
