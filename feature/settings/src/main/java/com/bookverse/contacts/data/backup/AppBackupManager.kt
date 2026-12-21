@@ -19,6 +19,7 @@ import com.bookverse.contacts.data.notes.ReminderType
 import com.bookverse.contacts.data.password.PasswordFolder
 import com.bookverse.contacts.data.password.PasswordRepository
 import com.bookverse.contacts.data.qr.QRHistoryEntity
+import com.bookverse.contacts.data.calls.CallNote
 import com.bookverse.contacts.data.qr.QRType
 import com.bookverse.contacts.domain.backup.BackupArchive
 import com.bookverse.contacts.domain.backup.BackupContentException
@@ -46,10 +47,11 @@ data class AppBackupSummary(
     val recordings: Int = 0,
     val transactions: Int = 0,
     val qrCodes: Int = 0,
+    val callNotes: Int = 0,
     val includesVault: Boolean = false,
     val vaultSkipped: Boolean = false,
 ) {
-    val total: Int get() = passwords + notes + reminders + recordings + transactions + qrCodes
+    val total: Int get() = passwords + notes + reminders + recordings + transactions + qrCodes + callNotes
 
     companion object {
         fun vaultSkipped(archiveHasVault: Boolean, restoreVault: Boolean): Boolean = archiveHasVault && !restoreVault
@@ -83,6 +85,7 @@ class AppBackupManager(
             val transactions = expenseDao.getTransactionsForExport()
             val budgets = expenseDao.observeBudgets().first()
             val qrItems = database.qrHistoryDao().getAllQRHistory().first()
+            val callNotes = database.callNoteDao().getAll()
             val (statInts, statLongs) = gameStats.exportRaw()
             val preferences = AppDataStore.getDataStore(appContext).data.first()
             val allNotes = noteDao.getAllNotesSync()
@@ -103,7 +106,7 @@ class AppBackupManager(
             }
             val sections = buildList {
                 if (vaultJson != null) add("passwords")
-                addAll(listOf("notes", "reminders", "recordings", "expenses", "qr_history", "game_stats", "menstrual"))
+                addAll(listOf("notes", "reminders", "recordings", "expenses", "qr_history", "call_notes", "game_stats", "menstrual"))
             }
             var noteCount = 0
             val output = appContext.contentResolver.openOutputStream(uri, "wt")
@@ -122,6 +125,7 @@ class AppBackupManager(
                         ),
                     )
                     put(zip, BackupPayload.QR_HISTORY, QrHistoryBackup(qrItems.map { it.toBackup() }))
+                    put(zip, BackupPayload.CALL_NOTES, CallNotesBackup(callNotes.map { it.toBackup() }))
                     put(zip, BackupPayload.GAME_STATS, GameStatsBackup(statInts, statLongs))
                     put(
                         zip,
@@ -162,6 +166,7 @@ class AppBackupManager(
                 recordings = recordings.size,
                 transactions = transactions.size,
                 qrCodes = qrItems.size,
+                callNotes = callNotes.size,
                 includesVault = vaultJson != null,
             )
         }
@@ -214,6 +219,8 @@ class AppBackupManager(
                     ?.let { restoreExpenses(decode(it, ExpensesBackup::class.java)) } ?: 0
                 val qrCodes = sections[BackupPayload.QR_HISTORY]
                     ?.let { restoreQrHistory(decode(it, QrHistoryBackup::class.java)) } ?: 0
+                val callNotes = sections[BackupPayload.CALL_NOTES]
+                    ?.let { restoreCallNotes(decode(it, CallNotesBackup::class.java)) } ?: 0
                 sections[BackupPayload.GAME_STATS]?.let {
                     val stats = decode(it, GameStatsBackup::class.java)
                     if (stats.ints.isNotEmpty() || stats.longs.isNotEmpty()) {
@@ -244,6 +251,7 @@ class AppBackupManager(
                     recordings = recordings,
                     transactions = transactions,
                     qrCodes = qrCodes,
+                    callNotes = callNotes,
                     includesVault = vaultBytes != null,
                     vaultSkipped = AppBackupSummary.vaultSkipped(vaultBytes != null, restoreVault),
                 )
@@ -367,6 +375,12 @@ class AppBackupManager(
         return fresh.size
     }
 
+    private suspend fun restoreCallNotes(backup: CallNotesBackup): Int {
+        val dao = database.callNoteDao()
+        val fresh = BackupMergePolicy.newCallNotes(dao.getAll().map { it.toBackup() }, backup.items)
+        return dao.insertMissing(fresh.map { it.toEntity() }).count { it != -1L }
+    }
+
     private suspend fun restoreMenstrual(backup: MenstrualBackup) {
         val startDate = backup.startDate?.takeIf { runCatching { LocalDate.parse(it) }.isSuccess }
         if (startDate == null && backup.cycleLength == null && backup.lutealLength == null) return
@@ -478,6 +492,16 @@ class AppBackupManager(
 
     private fun QRHistoryEntity.toBackup() = QrHistoryItemBackup(content, isUrl, type.name, timestamp)
 
+    private fun CallNote.toBackup() = CallNoteBackup(normalizedNumber, callDate, text, createdAt, updatedAt)
+
+    private fun CallNoteBackup.toEntity() = CallNote(
+        normalizedNumber = normalizedNumber,
+        callDate = callDate,
+        text = text,
+        createdAt = createdAt,
+        updatedAt = updatedAt,
+    )
+
     private fun reminderBackup(note: Note, data: ReminderData) = ReminderBackup(
         title = note.title,
         content = note.content,
@@ -518,6 +542,7 @@ class AppBackupManager(
             BackupPayload.PASSWORDS,
             BackupPayload.EXPENSES,
             BackupPayload.QR_HISTORY,
+            BackupPayload.CALL_NOTES,
             BackupPayload.GAME_STATS,
             BackupPayload.MENSTRUAL,
             BackupPayload.REMINDERS,

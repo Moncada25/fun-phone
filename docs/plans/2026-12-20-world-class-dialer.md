@@ -209,16 +209,16 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
 
 ### Fase 9: las notas por llamada se guardan (Room 34)
 
-- [ ] Contratos: entidad `CallNote` (id, número normalizado, fecha de la llamada, texto, creada,
+- [x] Contratos: entidad `CallNote` (id, número normalizado, fecha de la llamada, texto, creada,
   modificada) con índice por número; `CallNoteDao` (observar por número, por llamada, upsert,
   borrar); migración 33→34 que solo crea la tabla; schema `34.json` exportado; el backup completo
   incluye las notas con `@SerializedName` y un JSON antiguo sin ellas restaura bien.
-- [ ] Files: `core/database/.../CallNote.kt`, `CallNoteDao.kt`, `AppDatabase.kt`,
+- [x] Files: `core/database/.../CallNote.kt`, `CallNoteDao.kt`, `AppDatabase.kt`,
   `core/database/schemas/.../34.json`, `feature/settings/.../BackupPayload.kt`,
   `AppBackupManager.kt`, `QUALITY_RELEASE_GATES.md` (DOM-07).
-- [ ] Tests: `AppDatabaseMigrationTest` 33→34 conservando filas de las demás tablas;
+- [x] Tests: `AppDatabaseMigrationTest` 33→34 conservando filas de las demás tablas;
   `BackupPayloadTest` de ida y vuelta y con JSON antiguo.
-- [ ] Validation: Room (build que exporta el schema y tests de migración instrumentados, que ya
+- [x] Validation: Room (build que exporta el schema y tests de migración instrumentados, que ya
   corren en el workflow de la fase 2), skill `room-migration`.
 
 ### Fase 10: se puede escribir y leer una nota de cada llamada
@@ -456,6 +456,16 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
 - **El widget de favoritos pide solo los destacados** (fase 8, seguimiento C11):
   `getFavoriteContacts()` usa la misma proyección con `where(Starred = true)` en vez de leer toda la
   agenda y filtrar.
+- **Room 34 con `AutoMigration(33, 34)`** (fase 9): la migración solo crea `call_notes`, así que no
+  hace falta una manual. La tabla tiene un índice por número y uno único por número y fecha de la
+  llamada: una nota por llamada. `CallNoteDao` añade a lo previsto `getAll` e `insertMissing` para la
+  copia de seguridad. El guard de `verify-quality-contract.sh` pasa a exigir la versión 34, su test
+  de migración y `34.json`.
+- **La copia guarda las notas en `call_notes.json`** (fase 9): al restaurar solo entran las de
+  llamadas que aún no tienen nota (`BackupMergePolicy.newCallNotes`), como ya se hace con el
+  historial QR. `AppBackupSummary.callNotes` entra en el total; el resumen que ve el usuario no
+  cambia de texto, porque mostrar el número aparte pide strings nuevas en cinco idiomas (fase 10).
+  `DOM-07` ya cubre «cada migración hasta el schema actual» y no cambia.
 
 ## Fuera de alcance (seguimiento)
 
