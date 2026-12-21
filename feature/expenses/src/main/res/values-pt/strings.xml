@@ -102,6 +102,7 @@
     <string name="expense_budget_no_categories">Crie uma categoria de despesa para atribuir aos seus orçamentos.</string>
     <string name="expense_budget_all_categories_used">Todas as categorias de despesa já têm um orçamento.</string>
     <string name="expense_fixed_transactions_title">Transações recorrentes</string>
+    <string name="expense_fixed_breakdown_title">Transações recorrentes por categoria</string>
     <string name="expense_fixed_description">Estes valores são somados automaticamente a cada resumo mensal.</string>
     <string name="expense_fixed_hint">Esta transação será aplicada a cada mês automaticamente. Use para salários, assinaturas ou qualquer pagamento recorrente.</string>
     <string name="expense_fixed_empty">Nenhuma transação recorrente ainda.</string>

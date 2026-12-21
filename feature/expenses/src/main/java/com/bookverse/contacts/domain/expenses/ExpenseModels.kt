@@ -22,6 +22,13 @@ data class CategoryShare(
     val type: ExpenseType = ExpenseType.EXPENSE
 )
 
+data class CategoryCount(
+    val name: String,
+    val colorHex: String,
+    val type: ExpenseType,
+    val count: Int,
+)
+
 enum class BudgetState {
     OK,
     WARNING,

@@ -102,6 +102,7 @@
     <string name="expense_budget_no_categories">Create an expense category to assign it to your budgets.</string>
     <string name="expense_budget_all_categories_used">All expense categories already have a budget.</string>
     <string name="expense_fixed_transactions_title">Recurring transactions</string>
+    <string name="expense_fixed_breakdown_title">Recurring transactions by category</string>
     <string name="expense_fixed_description">These amounts are automatically added to every monthly summary.</string>
     <string name="expense_fixed_hint">This transaction will be applied to every month automatically. Use it for salaries, subscriptions, or any repeating payment.</string>
     <string name="expense_fixed_empty">No recurring transactions yet.</string>

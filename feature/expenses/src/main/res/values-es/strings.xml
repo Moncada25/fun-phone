@@ -102,6 +102,7 @@
     <string name="expense_budget_no_categories">Crea una categoría de gasto para poder asignarla a tus presupuestos.</string>
     <string name="expense_budget_all_categories_used">Todas las categorías de gasto ya tienen un presupuesto.</string>
     <string name="expense_fixed_transactions_title">Movimientos fijos</string>
+    <string name="expense_fixed_breakdown_title">Movimientos fijos por categoría</string>
     <string name="expense_fixed_description">Estos montos se agregan automáticamente a cada resumen mensual.</string>
     <string name="expense_fixed_hint">Este movimiento se aplicará de forma automática cada mes. Úsalo para salarios, suscripciones u otros gastos recurrentes.</string>
     <string name="expense_fixed_empty">Todavía no registras movimientos fijos.</string>

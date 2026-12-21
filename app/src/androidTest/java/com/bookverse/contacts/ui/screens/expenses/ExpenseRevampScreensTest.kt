@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -78,11 +79,54 @@ class ExpenseRevampScreensTest {
         }
 
         composeRule.onNodeWithText(text(ExpensesR.string.add)).performClick()
-        composeRule.onAllNodesWithContentDescription(text(R.string.more_options))[1].performClick()
+        composeRule.onAllNodesWithContentDescription(text(R.string.more_options))
+            .assertCountEquals(1)[0]
+            .performClick()
         composeRule.onNodeWithText(text(R.string.edit)).performClick()
 
         assertTrue(added.get())
         assertEquals(TRANSACTION.copy(isFixed = true), editedTransaction.get())
+    }
+
+    @Test
+    fun recurringHeaderExposesBackupActionsAndTheCategoryBreakdown() {
+        val exported = AtomicBoolean(false)
+        val imported = AtomicBoolean(false)
+        composeRule.setContent {
+            MaterialTheme {
+                FixedTransactionsScreen(
+                    transactions = listOf(
+                        TRANSACTION.copy(id = 1L, isFixed = true),
+                        TRANSACTION.copy(id = 2L, isFixed = true),
+                        TRANSACTION.copy(
+                            id = 3L,
+                            type = ExpenseType.INCOME,
+                            categoryId = 8L,
+                            categoryName = "Salary",
+                            isFixed = true,
+                        ),
+                    ),
+                    accentColor = ACCENT_COLOR,
+                    currency = CURRENCY,
+                    onAddTransaction = {},
+                    onEditTransaction = {},
+                    onDeleteTransaction = {},
+                    onExport = { exported.set(true) },
+                    onImport = { imported.set(true) },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText(text(R.string.action_export_short)).performClick()
+        composeRule.onNodeWithText(text(R.string.restore)).performClick()
+        assertTrue(exported.get())
+        assertTrue(imported.get())
+
+        composeRule.onNodeWithText("3").performClick()
+
+        composeRule.onNodeWithText(text(ExpensesR.string.expense_fixed_breakdown_title)).assertIsDisplayed()
+        composeRule.onNode(hasText("Food") and hasText("2")).assertIsDisplayed()
+        composeRule.onNode(hasText("Salary") and hasText("1")).assertIsDisplayed()
     }
 
     @Test

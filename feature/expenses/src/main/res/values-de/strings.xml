@@ -101,6 +101,7 @@
     <string name="expense_budget_no_categories">Erstelle eine Ausgabenkategorie, um sie deinen Budgets zuzuweisen.</string>
     <string name="expense_budget_all_categories_used">Für alle Ausgabenkategorien ist bereits ein Budget festgelegt.</string>
     <string name="expense_fixed_transactions_title">Wiederkehrende Transaktionen</string>
+    <string name="expense_fixed_breakdown_title">Wiederkehrende Transaktionen nach Kategorie</string>
     <string name="expense_fixed_description">Diese Beträge werden automatisch zu jeder monatlichen Zusammenfassung hinzugefügt.</string>
     <string name="expense_fixed_hint">Diese Transaktion wird automatisch auf jeden Monat angewendet. Verwende sie für Gehälter, Abonnements oder wiederkehrende Zahlungen.</string>
     <string name="expense_fixed_empty">Noch keine wiederkehrenden Transaktionen.</string>

@@ -102,6 +102,7 @@
     <string name="expense_budget_no_categories">Créez une catégorie de dépense pour l\'affecter à vos budgets.</string>
     <string name="expense_budget_all_categories_used">Toutes les catégories de dépenses ont déjà un budget.</string>
     <string name="expense_fixed_transactions_title">Transactions récurrentes</string>
+    <string name="expense_fixed_breakdown_title">Transactions récurrentes par catégorie</string>
     <string name="expense_fixed_description">Ces montants sont ajoutés automatiquement à chaque résumé mensuel.</string>
     <string name="expense_fixed_hint">Cette transaction sera appliquée automatiquement chaque mois. Utilisez-la pour les salaires, abonnements ou paiements récurrents.</string>
     <string name="expense_fixed_empty">Aucune transaction récurrente pour l\'instant.</string>

@@ -36,11 +36,42 @@ class ExpenseDistributionTest {
         assertEquals(0.2f, shares.first { it.type == ExpenseType.EXPENSE }.percentage, 0.001f)
     }
 
+    @Test
+    fun categoryCountsGroupTransactionsAndPutTheLargestFirst() {
+        val counts = buildCategoryCounts(
+            listOf(
+                transaction(1L, ExpenseType.EXPENSE, 10.0, 20L, "Food"),
+                transaction(2L, ExpenseType.INCOME, 900.0, 10L, "Salary"),
+                transaction(3L, ExpenseType.EXPENSE, 15.0, 20L, "Food"),
+                transaction(4L, ExpenseType.EXPENSE, 40.0, 30L, "Car"),
+            )
+        )
+
+        assertEquals(listOf("Food" to 2, "Car" to 1, "Salary" to 1), counts.map { it.name to it.count })
+        assertEquals(ExpenseType.INCOME, counts.last().type)
+    }
+
+    @Test
+    fun categoryCountsKeepIncomeAndExpenseApartWithoutACategoryId() {
+        val counts = buildCategoryCounts(
+            listOf(
+                transaction(1L, ExpenseType.EXPENSE, 10.0, null, "Other"),
+                transaction(2L, ExpenseType.INCOME, 20.0, null, "Other"),
+                transaction(3L, ExpenseType.EXPENSE, 30.0, null, "Other"),
+            )
+        )
+
+        assertEquals(
+            mapOf(ExpenseType.EXPENSE to 2, ExpenseType.INCOME to 1),
+            counts.associate { it.type to it.count },
+        )
+    }
+
     private fun transaction(
         id: Long,
         type: ExpenseType,
         amount: Double,
-        categoryId: Long,
+        categoryId: Long?,
         categoryName: String
     ) = ExpenseTransaction(
         id = id,
