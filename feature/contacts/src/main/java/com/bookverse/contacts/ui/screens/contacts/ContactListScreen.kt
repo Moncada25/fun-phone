@@ -165,7 +165,7 @@ fun ContactListScreen(
 
     var showAccountsDialog by remember { mutableStateOf(false) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
-    var isSearchActive by remember { mutableStateOf(false) }
+    var isSearchActive by rememberSaveable { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
 
@@ -272,7 +272,7 @@ fun ContactListScreen(
     }
 
     LaunchedEffect(isSearchActive) {
-        if (isSearchActive) {
+        if (isSearchActive && searchQuery.isEmpty()) {
             focusRequester.requestFocus()
         }
     }
