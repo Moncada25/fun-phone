@@ -394,4 +394,5 @@
     <string name="tag_name_exists">Une étiquette portant ce nom existe déjà</string>
     <string name="color_picker_swatch_description">Couleur prédéfinie %1$s</string>
     <string name="color_picker_spectrum_description">Sélecteur de teinte et de saturation</string>
+    <string name="detail_pane_placeholder">Choisissez un contact pour afficher ses détails ici.</string>
 </resources>

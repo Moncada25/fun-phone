@@ -250,16 +250,16 @@ Descartada por el mantenedor el 2026-12-21 (ver «Decisiones que cambiaron al im
 
 ### Fase 11: tablets y plegables muestran dos paneles
 
-- [ ] Contratos: política pura `WindowWidthClass.from(widthDp)`; con ancho medio o expandido
+- [x] Contratos: política pura `WindowWidthClass.from(widthDp)`; con ancho medio o expandido
   `MainTabsScaffold` usa una barra lateral en lugar del dock inferior; con ancho expandido
   Contactos e Historial muestran lista y detalle a la vez; la pantalla de llamada centra los
   controles con ancho máximo; `android:enableOnBackInvokedCallback` si los `BackHandler` existentes
   lo permiten sin cambios de comportamiento.
-- [ ] Files: `core/designsystem/.../WindowWidthClass.kt`, `app/.../navigation/MainTabsScaffold.kt`,
+- [x] Files: `core/designsystem/.../WindowWidthClass.kt`, `app/.../navigation/MainTabsScaffold.kt`,
   `MainScreen.kt`, `feature/contacts/.../ContactListScreen.kt`, `feature/dialer/.../HistoryScreen.kt`,
   `feature/calls/.../InCallScreen.kt`, `scripts/run-adaptive-ui-matrix.sh`, `DESIGN.md`.
-- [ ] Tests: test JVM de la política; Compose tests de `MainTabsScaffold` en los tres anchos.
-- [ ] Validation: UI, `./gradlew lintCommunityDebug`, `run-adaptive-ui-matrix.sh` en emulador de
+- [x] Tests: test JVM de la política; Compose tests de `MainTabsScaffold` en los tres anchos.
+- [x] Validation: UI, `./gradlew lintCommunityDebug`, `run-adaptive-ui-matrix.sh` en emulador de
   tablet y de plegable.
 - [ ] Manual (mantenedor): rotación y plegado en un dispositivo real si hay acceso.
 
@@ -501,6 +501,38 @@ con un tipo propio en lugar de «desconocido»: es local, sin permisos nuevos y 
   instalar para un test, una build anterior del PR se instaló también en el Moto sin desinstalar
   (Gradle instala en todos los dispositivos conectados); el rol de marcador siguió en Fun Phone,
   pero la UPG que cuenta es la de la build final.
+- **El marco adaptativo es un composable aparte** (fase 11): `MainTabsScaffold` necesita una
+  docena de ViewModels, así que el cambio de ancho vive en `AdaptiveTabsFrame` (barra lateral o
+  dock, FAB y contenido) y se prueba en los tres anchos con `AdaptiveTabsFrameTest`, con la barra
+  lateral y `ListDetailLayout` reales. `MainTabsScaffold` recibe `widthClass` y un `detailPane`.
+- **Dos paneles sin nuevo destino de navegación** (fase 11): en ancho expandido, tocar un contacto
+  en Contactos o Historial asigna `selectedContact` sin abrir `SecondaryScreen.DETAIL`, y
+  `ContactDetailPane` reutiliza `ContactDetailsScreen` con su propia ruta de barra
+  (`contact_detail_pane`) para no compartir el estado de scroll con la lista. Atrás cierra el
+  detalle antes que la pestaña. Editar sigue abriendo la pantalla completa. Favoritos y el detalle
+  abierto desde otras pantallas no cambian. El elemento elegido no se resalta en la lista: queda
+  como mejora.
+- **La barra lateral sigue las reglas de labels del dock** (fase 11): Minimal y Retro siempre
+  muestran labels; Moderno, según `NavigationLabelMode`. El FAB de marcar pasa a su cabecera.
+- **`enableOnBackInvokedCallback` se activa** (fase 11): ninguna activity sobrescribe
+  `onBackPressed` ni maneja `KEYCODE_BACK` (`IncomingCallKeyPolicy` solo reacciona a volumen), y
+  con `targetSdk` 37 ya es el comportamiento por defecto en Android 16. Solo cambia Android 13–15,
+  donde aparece la animación de Atrás predictivo.
+- **La pantalla de llamada ya limitaba sus controles** (fase 11): la cuadrícula tenía 420 dp y la
+  tarjeta en espera 480 dp; ahora todo el contenido se centra con 560 dp en vertical y 960 dp en
+  horizontal.
+- **Validación en emulador de tablet; el plegable, por tamaño** (fase 11, 2026-12-21): se creó el
+  AVD `FunPhone_Tablet` (Android 15, 2560×1600 a 320 dpi, 1280×800 dp). El AVD de plegable no
+  arrancó (quedaba `offline`), así que los anchos de un plegable abierto se probaron en la tablet
+  con `wm size` y `wm density`: 701 dp en vertical da barra lateral y una lista, 841 dp en
+  horizontal da dos paneles. No se simula la bisagra ni el cambio de postura. En la tablet, la lista
+  con el panel vacío, el detalle al tocar un contacto y Atrás que cierra el detalle se revisaron a
+  ojo. `run-adaptive-ui-matrix.sh` pasó los escenarios medio (alemán) y expandido (fuente al 200 %)
+  en la tablet; en una primera corrida el escenario medio falló una vez en los tests de `:app` y
+  pasó al repetirlo. El escenario horizontal compacto falla en `BlockedNumbersDialogsTest`
+  (`addingNumberReturnsItsSanitizedValue` y el de errores: el título y el error no quedan visibles
+  a 360 dp de alto con fuente al 130 %), también en Test_Automation, con la hoja y el test iguales
+  que en `main`: no lo trae este plan y queda como seguimiento.
 
 ## Fuera de alcance (seguimiento)
 

@@ -311,6 +311,25 @@ modificada debe cumplir:
 - soporte de anchos compactos, medios de 600–839 dp y expandidos de 840 dp o más;
 - ausencia de contenido atrapado bajo system bars o fuera del viewport.
 
+`WindowWidthClass` (`:core:designsystem`) clasifica el ancho de la ventana con esos umbrales a
+partir de `LocalWindowInfo`, sin dependencias adaptativas externas. Las pestañas principales lo
+aplican así:
+
+- **Compacto (< 600 dp):** dock inferior y FAB de marcar, como en un teléfono.
+- **Medio (600–839 dp):** `MainTabNavigationRail` en el borde inicial sustituye al dock, con el FAB
+  de marcar en su cabecera; el contenido ocupa el resto. La barra lateral sigue las reglas de
+  labels del dock: Minimal y Retro siempre los muestran, el estilo Moderno según
+  `NavigationLabelMode`, y sin label el título es el `contentDescription`. El destino activo usa
+  `primaryContainer` como indicador.
+- **Expandido (≥ 840 dp):** además, Contactos e Historial muestran lista y detalle a la vez con
+  `ListDetailLayout` (42 % y 58 %, separados por un divisor). Tocar un contacto abre su detalle en
+  el panel derecho en vez de a pantalla completa; mientras no hay ninguno elegido,
+  `DetailPanePlaceholder` invita a elegir uno. Atrás cierra primero el detalle. Favoritos,
+  Herramientas y las pantallas secundarias siguen a pantalla completa.
+
+La pantalla de llamada centra su contenido con un ancho máximo de 560 dp en vertical y 960 dp en
+horizontal, para que los controles no se separen en una tablet.
+
 Las capturas de `screenshots/` ilustran la aplicación publicada, pero no son especificaciones
 normativas. El código, este sistema de diseño y los gates de calidad prevalecen si una captura queda
 desactualizada.

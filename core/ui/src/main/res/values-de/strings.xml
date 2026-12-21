@@ -386,4 +386,5 @@
     <string name="tag_name_exists">Ein Tag mit diesem Namen existiert bereits</string>
     <string name="color_picker_swatch_description">Vordefinierte Farbe %1$s</string>
     <string name="color_picker_spectrum_description">Farbton- und Sättigungsauswahl</string>
+    <string name="detail_pane_placeholder">Wähle einen Kontakt, um seine Details hier zu sehen.</string>
 </resources>

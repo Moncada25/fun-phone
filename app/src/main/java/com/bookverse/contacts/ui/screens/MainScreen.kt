@@ -63,7 +63,10 @@ import com.bookverse.contacts.ui.auth.PasswordAuthDialogs
 import com.bookverse.contacts.ui.auth.rememberPasswordAuthState
 import com.bookverse.contacts.ui.components.CallStateBanner
 import com.bookverse.contacts.ui.components.StatusBarProtection
+import com.bookverse.contacts.ui.layout.currentWindowWidthClass
+import com.bookverse.contacts.ui.navigation.ContactDetailPane
 import com.bookverse.contacts.ui.navigation.HomeShortcutDestination
+import com.bookverse.contacts.ui.navigation.TWO_PANE_TAB_PAGES
 import com.bookverse.contacts.ui.navigation.MainTabsScaffold
 import com.bookverse.contacts.ui.navigation.NavigationEffects
 import com.bookverse.contacts.ui.navigation.NavigationItem
@@ -176,6 +179,7 @@ fun MainScreen(
     }
     val mainTabRoutes = mainTabs.map { it.route }
     val isMainTab = mainTabRoutes.contains(currentScreen)
+    val widthClass = currentWindowWidthClass()
 
     LaunchedEffect(toolsOrder.toolsMenuHidden) {
         if (toolsOrder.toolsMenuHidden && currentScreen == NavigationItem.Extras.route) {
@@ -520,7 +524,26 @@ fun MainScreen(
                                     onSelectContact = {
                                         selectedContact = it
                                         selectedContactId = it.id
-                                        navigationViewModel.openSecondary(SecondaryScreen.DETAIL)
+                                        if (!widthClass.showsTwoPanes || pagerState.currentPage !in TWO_PANE_TAB_PAGES) {
+                                            navigationViewModel.openSecondary(SecondaryScreen.DETAIL)
+                                        }
+                                    },
+                                    widthClass = widthClass,
+                                    detailPane = {
+                                        ContactDetailPane(
+                                            contact = selectedContact,
+                                            onClose = { selectedContact = null; selectedContactId = null },
+                                            onEditContact = {
+                                                navigationViewModel.openSecondary(SecondaryScreen.UPDATE_CONTACT)
+                                                contactBeingEdited = it
+                                                editedContactId = it.id
+                                            },
+                                            appSettingsViewModel = appSettingsViewModel,
+                                            contactsViewModel = contactsViewModel,
+                                            historyStore = historyStore,
+                                            blockedNumbersViewModel = blockedNumbersViewModel,
+                                            contactTagViewModel = contactTagViewModel,
+                                        )
                                     },
                                     onOpenFavoritesOrder = {
                                         navigationViewModel.openSecondary(SecondaryScreen.FAVORITES_ORDER)
