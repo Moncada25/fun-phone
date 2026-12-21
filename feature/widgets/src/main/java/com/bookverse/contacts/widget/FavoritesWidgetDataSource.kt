@@ -22,7 +22,7 @@ object FavoritesWidgetDataSource {
 
     suspend fun loadFavorites(context: Context): List<Contact> = withContext(Dispatchers.IO) {
         val repository = ContactRepository(context)
-        val favorites = runCatching { repository.getContacts() }
+        val favorites = runCatching { repository.getFavoriteContacts() }
             .getOrElse { emptyList() }
             .filter { it.isFavorite }
 

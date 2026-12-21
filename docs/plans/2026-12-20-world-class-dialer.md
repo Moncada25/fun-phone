@@ -191,20 +191,20 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
 
 ### Fase 8: la lista de contactos abre rápido con 10.000 contactos
 
-- [ ] Contratos: macrobenchmark de arranque y de scroll de la lista con una agenda sintética de
+- [x] Contratos: macrobenchmark de arranque y de scroll de la lista con una agenda sintética de
   10.000 contactos en el emulador, con la cifra de partida registrada antes de optimizar;
   `ContactRepository.getContactSummaries()` devuelve una proyección `ContactSummary` (`@Immutable`:
   id, lookup key, nombre, foto, teléfono principal, favorito, bloqueado); el detalle y la edición
   cargan el contacto completo por id; la búsqueda por campos secundarios (correo, nota, etiqueta)
   consulta el proveedor en lugar de la lista en memoria; el widget de favoritos usa la proyección
   (seguimiento C11 de la auditoría).
-- [ ] Files: `feature/contacts/.../ContactRepository.kt`, `ContactsViewModel.kt`,
+- [x] Files: `feature/contacts/.../ContactRepository.kt`, `ContactsViewModel.kt`,
   `ContactListScreen.kt`, `ContactSearchPolicy.kt`, `feature/widgets/.../FavoritesWidgetDataSource.kt`,
   `baselineprofile/.../CoreBenchmarks.kt`, `scripts/measure-core-performance.sh`,
   `QUALITY_RELEASE_GATES.md` (presupuesto nuevo).
-- [ ] Tests: `ContactSearchPolicyTest` ampliado (mismo ranking con la proyección);
+- [x] Tests: `ContactSearchPolicyTest` ampliado (mismo ranking con la proyección);
   test instrumentado del proveedor que crea y limpia contactos propios; el macrobenchmark.
-- [ ] Validation: Kotlin, UI, y la comparación antes/después del benchmark en el mismo emulador.
+- [x] Validation: Kotlin, UI, y la comparación antes/después del benchmark en el mismo emulador.
 - [ ] Manual (mantenedor): la lista, la búsqueda y el T9 en el teléfono propio.
 
 ### Fase 9: las notas por llamada se guardan (Room 34)
@@ -433,6 +433,29 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
   combinan con el de JSON. La lista de contactos existentes para deduplicar sale de la caché.
 - **`ContactsViewModel` baja de 1.393 a 1.233 líneas** (fase 7). Para no subir techos, la hoja de
   números bloqueados ligada al ViewModel pasa a `BlockedNumbersDialogs.kt`.
+
+- **La fase 8 mide la carga del proveedor, no un macrobenchmark** (fase 8): `CoreBenchmarks` siembra
+  la caché en modo limitado y nunca lee el proveedor de contactos, que es lo que la fase optimiza.
+  `ContactRepositoryProviderTest` crea sus propios contactos en el proveedor y los borra al
+  terminar. Siempre comprueba los campos de la lista con 20 contactos, y con
+  `-e contactScale 10000` mide `getContacts()` tres veces. En el emulador Test_Automation (Android
+  15, 10.014 contactos): mediana de 3.249 ms antes y 1.649 ms después (corridas 2.086, 1.649 y 1.413
+  ms). Queda como PERF-07 en `QUALITY_RELEASE_GATES.md`; falta la cifra en un teléfono.
+- **Sin `ContactSummary`: la consulta pide solo los campos que se leen** (fase 8): el plan pedía una
+  proyección con teléfono principal, pero el T9 y la búsqueda del nombre de quien llama
+  (`ContactsCallContactLookup`) usan todos los teléfonos, el pastel de cumpleaños de la lista usa la
+  fecha, y la búsqueda usa correo, notas y empresa. Quitar esos campos cambiaría lo que la app
+  encuentra. En su lugar, `getContacts()` pasa a la librería `include(CONTACT_LIST_FIELDS)`, los
+  quince campos que `toAppContact` ya leía, y deja de traer direcciones, mensajería, relaciones,
+  apodos, SIP, grupos y fotos. El `Contact` resultante es el mismo, así que el detalle, la edición y
+  la búsqueda no cambian y `ContactSearchPolicyTest` no necesita casos nuevos.
+- **Dos ahorros más, sin cambiar el resultado** (fase 8): el nombre del archivo de foto local se
+  calcula sin `String.format` (`toLowerHex`, con un test que lo compara con el formato anterior) y la
+  carpeta de fotos se lista una vez por carga en lugar de consultar dos archivos por contacto
+  (`contactPhotoResolver`).
+- **El widget de favoritos pide solo los destacados** (fase 8, seguimiento C11):
+  `getFavoriteContacts()` usa la misma proyección con `where(Starred = true)` en vez de leer toda la
+  agenda y filtrar.
 
 ## Fuera de alcance (seguimiento)
 

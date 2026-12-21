@@ -139,6 +139,7 @@ stabilization. Capture the median of five runs and the worst observed run.
 | PERF-04 | favorites widget refresh | ≤ 500 ms | Glance migration: `FavoritesWidgetRenderingPerformanceTest` measures avatar preparation for 12 synthetic favorites; launcher/provider trace pending |
 | PERF-05 | reminder scheduling call | ≤ 100 ms caller time | Android 15 p90 11.562 ms over 20 cleaned samples |
 | PERF-06 | idle app private dirty memory after core navigation | ≤ 180 MB | Benchmark 27,564 KB; stabilization pending |
+| PERF-07 | contact provider load with 10,000 synthetic contacts (`ContactRepository.getContacts()`) | median ≤ 2,000 ms on the Android 15 emulator; physical budget pending | 2026-12-21, Test_Automation emulator, `ContactRepositoryProviderTest` with `-e contactScale 10000`: 3,249 ms median before the field projection, 1,649 ms after; physical run pending |
 
 The budgets are release gates after the first approved physical-device baseline. Do not relax a
 budget to hide a regression; document the cause and owner decision. Run
