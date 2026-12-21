@@ -66,6 +66,7 @@ fun InCallScreen(
     val vibrationPattern by appSettingsViewModel.vibrationPattern.collectAsStateWithLifecycle()
     val fontType by appSettingsViewModel.fontType.collectAsStateWithLifecycle()
     val dtmfTonesEnabled by appSettingsViewModel.dtmfTonesEnabled.collectAsStateWithLifecycle()
+    val callAppearance by appSettingsViewModel.incomingCallAppearance.collectAsStateWithLifecycle()
     LaunchedEffect(vm, active?.id, active?.number, active?.state) {
         vm.resolveContact(active?.id, active?.number, number, callContactLookup)
     }
@@ -209,6 +210,7 @@ fun InCallScreen(
         actions = controlActions,
         backgroundUri = callBackground.image,
         backgroundPreset = callBackground.preset,
+        nameAtTop = callAppearance.nameAtTop,
         heldCallName = heldCallName,
         onSwap = { vm.swap() },
         keypadVisible = keypadVisible,

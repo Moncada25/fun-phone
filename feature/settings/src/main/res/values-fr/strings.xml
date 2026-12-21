@@ -167,7 +167,7 @@
     <string name="incoming_call_immersive_title">Appel entrant immersif</string>
     <string name="incoming_call_immersive_description">Toujours ouvrir l\'écran d\'appel entrant en plein écran, sans notification.</string>
     <string name="incoming_name_at_top_title">Nom en haut</string>
-    <string name="incoming_name_at_top_description">Afficher le nom de l\'appelant en haut de l\'écran d\'appel entrant plutôt qu\'au centre.</string>
+    <string name="incoming_name_at_top_description">Afficher le nom en haut des écrans d\'appel entrant et en cours plutôt qu\'au centre.</string>
     <string name="incoming_gold_ring_title">Cercle doré</string>
     <string name="incoming_gold_ring_description">Dessiner le cercle pour répondre en doré au lieu de blanc.</string>
     <string name="answer_with_volume_title">Répondre avec le volume</string>
