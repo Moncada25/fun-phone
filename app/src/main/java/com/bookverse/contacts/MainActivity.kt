@@ -537,6 +537,9 @@ class MainActivity : LocalizedAppCompatActivity() {
             inCallCallId = intent.getStringExtra("incall_call_id")
             inCallNumber = intent.getStringExtra("incall_number")
             if (isCallOpenedFromOutside(openInCall, visibleBeforeNewIntent)) leaveAfterCall = true
+            if (shouldShowCallSurfaceAtOnce(openInCall, visibleBeforeNewIntent)) {
+                navigationViewModel.showCallSurface(SecondaryScreen.IN_CALL)
+            }
         }
     }
 
@@ -730,6 +733,9 @@ internal fun shouldShowCallOverLockScreen(
 ): Boolean = pendingCallSurface || (callActive && !leftCallSurface)
 
 internal fun isCallOpenedFromOutside(openInCall: Boolean, appWasVisible: Boolean): Boolean =
+    openInCall && !appWasVisible
+
+internal fun shouldShowCallSurfaceAtOnce(openInCall: Boolean, appWasVisible: Boolean): Boolean =
     openInCall && !appWasVisible
 
 internal fun shouldLeaveAfterCallEnds(
