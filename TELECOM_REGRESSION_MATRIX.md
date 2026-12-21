@@ -29,14 +29,14 @@ app testing.
 
 | ID | Contract | Automated evidence | Current status |
 | --- | --- | --- | --- |
-| TEL-A01 | Dial/CALL/tel intent filters, Telecom service binding, ringing/UI metadata, locked incoming activity, phone-call FGS declarations | `scripts/verify-telecom-contract.sh`; packaged assertions in `TelecomManifestContractTest` | `DONE` locally on Android 15/17; CI workflow execution pending |
+| TEL-A01 | Dial/CALL/tel intent filters, Telecom service binding, ringing/UI metadata, locked incoming activity, phone-call FGS declarations | `scripts/verify-telecom-contract.sh`; packaged assertions in `TelecomManifestContractTest` | `DONE` locally on Android 15/17; `instrumented.yml` runs the packaged assertions on an Android 15 emulator, first green run pending |
 | TEL-A02 | Default-dialer role is the first activation requirement and permissions recover one at a time | `PhoneStatusRequirementTest` | `DONE` |
 | TEL-A03 | Call repository state reaches ringing/active/ended without losing mute, duration, or route state | `InCallViewModelTest`, `UiCallEqualityTest` | `DONE` |
 | TEL-A04 | System mute-state callbacks do not fight the preferred route | `CallControllerMuteTest` | `DONE` |
 | TEL-A05 | Missed-call notification is immediate, bounded, and caller-thread disk-safe | `MissedCallDisplayNameTest`, `RuntimeIoStrictModeTest` | `DONE` on Android 15/17 |
 | TEL-A06 | Answer/reject/end/hold/unhold/DTMF/swap invoke the intended platform `Call` operations | `TelecomCallActionsTest` exercises the production seam, including legacy reject fallback and ordered DTMF | `DONE` |
 | TEL-A07 | Android 14+ endpoint selection and legacy audio-route fallback preserve the selected route | `TelecomCallActionsTest` covers every legacy route and modern endpoint mapping; hardware behavior remains TEL-M07 | `DONE` |
-| TEL-A08 | Incoming notification appears and Telecom cleans up a cancelled synthetic call | `scripts/smoke-emulator-incoming-call.sh` refuses physical devices, temporarily assigns the role, simulates GSM, asserts notification/cleanup, and restores the previous dialer | `DONE` on Android 17 emulator; full-screen policy/actions remain device-only TEL-M08/M09 |
+| TEL-A08 | Incoming notification appears and Telecom cleans up a cancelled synthetic call | `scripts/smoke-emulator-incoming-call.sh` refuses physical devices, temporarily assigns the role, simulates GSM, asserts notification/cleanup, and restores the previous dialer | `DONE` on Android 17 emulator; `instrumented.yml` runs it on an Android 15 emulator, first green run pending; full-screen policy/actions remain device-only TEL-M08/M09 |
 | TEL-A09 | The app never forces a default route: system routing (car/Android Auto, Bluetooth, wired) wins, and an in-app pick is retried at most once until the system confirms it | `AudioRouteRequestPolicyTest` | `DONE` |
 
 ## Manual scenario matrix

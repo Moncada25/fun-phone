@@ -18,7 +18,9 @@ Quick reference for common development tasks.
 
 ```bash
 ./gradlew testDebugUnitTest
-./gradlew connectedDebugAndroidTest
+./gradlew connectedCommunityDebugAndroidTest connectedDebugAndroidTest
+./scripts/smoke-emulator-incoming-call.sh emulator-5554
+./scripts/run-instrumented-suite.sh emulator-5554
 
 ./gradlew testDebugUnitTest --tests "com.bookverse.contacts.ContactRepositoryTest"
 

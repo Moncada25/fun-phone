@@ -1,0 +1,322 @@
+# Llevar el núcleo de teléfono de Fun Phone a nivel world class: evidencia real, CI con emulador, Telecom modular, escala y notas por llamada
+
+Revisión del 2026-12-20 sobre `main` (3.22.9, build 289, Room 33), hecha por lectura del código,
+el manifest, los documentos y los workflows. Nada se ejecutó en dispositivo. El plan ordena las
+recomendaciones de esa revisión: primero probar lo que ya existe, después automatizar esa prueba,
+después reordenar el código para que cambie con menos riesgo, y solo al final añadir funciones.
+
+## Punto de partida
+
+| Tema | Hecho comprobado en el repositorio |
+| --- | --- |
+| Matriz Telecom | `TELECOM_REGRESSION_MATRIX.md` se revisó por última vez el 2026-07-24; TEL-M01–M10 están en `PLANNED` en todas las filas de dispositivo y Samsung está `BLOCKED` |
+| CI | `pr-checks.yml` y `android.yml` no arrancan un emulador: los 86 archivos de `androidTest` y `scripts/smoke-emulator-incoming-call.sh` solo corren en local |
+| Telecom | 19 archivos en `app/.../service/`, más `ui/screens/calls/`, `ui/viewmodel/calls/`, `IncomingCallActivity`, `PhoneActions`, `InCallNavigator` y `ProximitySensorManager`, todos en `:app`; `domain.call` está repartido entre `:core:ui` (21 archivos) y `:app` (8) |
+| `ContactsViewModel` | 1.702 líneas, exactamente en su techo; mezcla contactos, perfil, selección, importación, bloqueo, compartir y el historial de llamadas (20 usos de `CallLog.Calls`) |
+| Historial | El registro de llamadas ya se pagina de 150 en 150 (`CALL_LOG_PAGE_SIZE`). `RecentOperationDao.getLocalOperations()` no tiene límite |
+| Contactos | `ContactRepository.getContacts()` lee la agenda completa con todos los campos y resuelve la foto de cada contacto antes de mostrar la lista |
+| Pantallas grandes | No hay ninguna decisión de layout por ancho de ventana en `:app`; el PRD declara soporte de pantallas grandes |
+| Documentos | El PRD dice 3.21.1 / 270 y la especificación de releases 3.20.2 / 262 con Room 30 |
+
+## Decisiones
+
+- **Las fases 1 y 2 van antes que cualquier refactor**: mover Telecom de módulo sin una matriz
+  pasada ni tests instrumentados en CI no deja forma de saber si algo se rompió. Descartado:
+  empezar por la modularización, que es lo más cómodo de hacer sin dispositivo.
+- **La fase 1 la ejecuta el mantenedor**: exige llamadas reales con SIM, Bluetooth y pantalla
+  bloqueada. El agente prepara la hoja de registro y corrige lo que falle; no marca filas.
+- **El emulador en CI corre en `push` a `main`, en ramas `release/*` y a demanda, no en cada PR**:
+  son 15–25 minutos por ejecución y `main` exige el check `validate`, que debe seguir siendo
+  rápido. Descartado: añadirlo como check obligatorio de PR desde el primer día; se reconsidera
+  cuando lleve dos semanas estable.
+- **Un nivel de API al principio (35) y el 29 después**: Android 15 es el entorno de referencia de
+  `QUALITY_RELEASE_GATES.md`; el 29 cubre la ruta `CallAudioState` y se añade cuando el job sea
+  estable. Descartado: matriz completa de entrada, que multiplica los fallos intermitentes.
+- **Telecom pasa a `:feature:calls` sin cambiar ningún package ni nombre de clase**: Android guarda
+  por nombre `FunPhoneInCallService`, `IncomingCallService`, `OngoingCallService`,
+  `FunPhoneCallScreeningService`, `CallActionReceiver`, `MissedCallsNotificationReceiver` e
+  `IncomingCallActivity`. Solo cambia el módulo Gradle; el manifest sigue en `:app` con los mismos
+  nombres. Descartado: aprovechar para renombrar a `com.bookverse.contacts.feature.calls`.
+- **La extracción va en dos fases**: primero lo que no tiene UI ni componentes Android registrados
+  (repositorio, controlador, políticas, acciones), luego servicios, activity y pantallas. Cada una
+  compila y se valida sola.
+- **`:feature:calls` no depende de `:app` ni de `:feature:contacts`**: lo que hoy importa de `App`,
+  `MainActivity`, `ContactsViewModel` y `ContactRepository` entra por `AppEntryPoints` y por las
+  interfaces de `domain.call` que ya existen (`CallContactLookup`). Justificación: encapsulación,
+  tests JVM del módulo sin arrastrar `:app` y builds incrementales más cortos.
+- **El historial sale de `ContactsViewModel` a un `CallHistoryViewModel` en `:feature:dialer`**:
+  la pantalla ya vive allí y ese módulo no depende de `:feature:contacts`. El nombre del contacto
+  llega por una interfaz de dominio. Descartado: seguir extrayendo coordinadores dentro del mismo
+  ViewModel, que baja líneas pero no responsabilidades.
+- **Escala de contactos: medir, y después una proyección ligera, no Paging 3**: el índice
+  alfabético, la búsqueda y el T9 necesitan el conjunto completo en memoria; paginar el proveedor
+  los rompería y añade una dependencia. La lista carga solo id, nombre, foto, teléfono principal y
+  favorito; el detalle carga el contacto completo. Descartado: `androidx.paging`.
+- **Notas por llamada antes que buzón de voz visual**: las notas son locales, se prueban en JVM y
+  emulador y encajan con la promesa local-first. El buzón visual depende de que el operador soporte
+  OMTP, pide `READ_VOICEMAIL`/`ADD_VOICEMAIL` y revisión de la política de Play, y no se puede
+  validar sin SIM. Queda como investigación con decisión de seguir o no (fase 12).
+- **La nota se asocia al número normalizado y a la fecha de la llamada, no al id de `CallLog`**: los
+  ids del registro del sistema cambian al restaurar el teléfono y no existen para las operaciones
+  locales.
+- **Layouts adaptativos sin dependencia nueva**: una política pura clasifica el ancho en compacto,
+  medio y expandido a partir de `LocalWindowInfo`. Descartado: `material3-adaptive`, por la regla 3.
+- **Las versiones salen de los documentos que las duplican**: AGENTS.md pide no repetir lo que ya
+  tiene fuente ejecutable. El PRD y la especificación remiten a `release.properties`.
+- **Sin funciones nuevas hasta cerrar la fase 2**: es el ciclo de estabilización que recomienda la
+  revisión. Las correcciones de errores siguen entrando.
+
+## Fases
+
+### Fase 1: hay evidencia de llamadas reales en dos teléfonos
+
+- [ ] Contratos: hoja de ejecución de TEL-M01–M10 con el resultado esperado por fila, lista para
+  rellenar; fila nueva en «Evidence record» por dispositivo; estado de «Required OS/OEM release
+  rows» actualizado; el seguimiento T6 de la auditoría (timbre con No molestar y contactos
+  destacados) se añade como observación de TEL-M03.
+- [ ] Files: `TELECOM_REGRESSION_MATRIX.md`; correcciones en `app/.../service/` solo si una fila
+  falla, cada una con su test.
+- [ ] Tests: los de cada corrección que salga de un `FAIL`; ninguno si todo pasa.
+- [ ] Validation: Telecom (`./scripts/verify-telecom-contract.sh`, unit tests de `:app`) y
+  `./scripts/check.sh --guards`.
+- [ ] Manual (mantenedor): TEL-M01–M10 en el Moto g34 5G con Android 15 y en un Pixel o AOSP
+  actual, con SIM real, auriculares Bluetooth y pantalla bloqueada. Samsung sigue `BLOCKED` hasta
+  tener acceso. Sin números, nombres ni capturas con datos personales en el registro.
+
+### Fase 2: cada cambio en `main` pasa por un emulador
+
+- [x] Contratos: workflow `instrumented.yml` con disparadores `push` a `main`, `pull_request` por
+  rutas y `workflow_dispatch`; arranca un emulador API 35 con KVM, corre
+  `connectedCommunityDebugAndroidTest connectedDebugAndroidTest`, instala `communityDebug` y corre
+  `scripts/smoke-emulator-incoming-call.sh`; sube el informe de tests solo si falla. Las filas
+  TEL-A01 y TEL-A08 de la matriz nombran el workflow.
+- [x] Files: `.github/workflows/instrumented.yml`, `scripts/smoke-emulator-incoming-call.sh`,
+  `TELECOM_REGRESSION_MATRIX.md`, `QUALITY_RELEASE_GATES.md`, `CHEATSHEET.md`,
+  `docs/DEVELOPMENT.md`.
+- [ ] Tests: el propio job; un test instrumentado que hoy sea inestable se corrige, no se desactiva.
+  Pendiente: el workflow todavía no se ha ejecutado.
+- [x] Validation: documentación y harness (`./scripts/check.sh --guards`).
+- [ ] Validation: tres ejecuciones verdes seguidas del workflow antes de dar la fase por terminada.
+- [ ] Seguimiento dentro de la fase, cuando el job sea estable: segundo emulador API 29.
+
+### Fase 3: los documentos dicen lo mismo que el código
+
+- [ ] Contratos: el PRD y `FUN_PHONE_PROGRESSIVE_RELEASE_SPEC.md` dejan de fijar versión, build y
+  versión de Room y remiten a `release.properties` y a `core/database/schemas/`;
+  `verify-release-metadata.sh` falla si un documento vuelve a fijar un `versionName` distinto del
+  de `release.properties`; el PRD corrige «pantallas grandes» según lo que la fase 11 entregue.
+- [ ] Files: `PRD.md`, `FUN_PHONE_PROGRESSIVE_RELEASE_SPEC.md`, `QUALITY_RELEASE_GATES.md`,
+  `scripts/verify-release-metadata.sh`.
+- [ ] Tests: el guard con un caso que falla y uno que pasa.
+- [ ] Validation: documentación (`./scripts/check.sh --guards`, revisión de enlaces y rutas).
+
+### Fase 4: el estado y las reglas de llamada viven en `:feature:calls`
+
+- [ ] Contratos: módulo `:feature:calls` con `funphone.android.library.compose`, dependiente de
+  `:core:ui`; se mueven, con su package intacto, `CallRepository`/`DefaultCallRepository`,
+  `CallController`, `TelecomCallActions`, `AudioRouteRequestPolicy`, `OngoingCallNotificationPolicy`,
+  `TelecomCallerNamePolicy`, `CallerLookupDeadline`, `SilencedCalls`, `IncomingCallBlockCheck`,
+  `MissedCallContactLookup` y los 8 archivos de `domain.call` que quedan en `:app`; `AppContainer`
+  sigue creando las instancias.
+- [ ] Files: `settings.gradle.kts`, `feature/calls/build.gradle.kts`, `app/build.gradle.kts`,
+  `scripts/verify-feature-boundaries.sh`, `scripts/ci-affected-modules.py`, AGENTS.md §3.
+- [ ] Tests: los tests JVM existentes de esas clases se mueven con ellas (`TelecomCallActionsTest`,
+  `CallControllerMuteTest`, `AudioRouteRequestPolicyTest`, `UiCallEqualityTest`); un caso nuevo en
+  `verify-feature-boundaries.sh` que impide a `:feature:calls` importar `App`, `MainActivity` o
+  `ContactsViewModel`.
+- [ ] Validation: Kotlin (`./scripts/check.sh`), Telecom (`verify-telecom-contract.sh`), build
+  `./gradlew assembleCommunityDebug`, y el workflow de la fase 2 en verde.
+
+### Fase 5: los servicios y las pantallas de llamada viven en `:feature:calls`
+
+- [ ] Contratos: se mueven `FunPhoneInCallService`, `IncomingCallService`, `OngoingCallService`,
+  `FunPhoneCallScreeningService`, `CallActionReceiver`, `MissedCallsNotificationReceiver`,
+  `CallNotificationManager`, `CallRinger`, `IncomingCallActivity`, `ui/screens/calls/`,
+  `ui/viewmodel/calls/`, `InCallNavigator`, `ProximitySensorManager`, `WakeUpHelper` y
+  `CallDisplayNameHelper`, sin cambiar package ni nombre; el manifest de `:app` no cambia; el
+  retorno a `MainActivity` y el acceso al contenedor pasan por `AppEntryPoints`; las strings de
+  llamada que solo usa este módulo se quedan en `core/ui` (un nombre de string vive en un solo
+  módulo y moverlas no aporta).
+- [ ] Files: `feature/calls/src/main/...`, `core/common/.../AppEntryPoints.kt`,
+  `app/.../integration/AppContainer.kt`, `scripts/verify-telecom-contract.sh` (rutas de
+  `IncomingCallActivity.kt`), `baselineprofile` si referencia rutas, AGENTS.md §3 y §5.
+- [ ] Tests: `InCallViewModelTest`, `CallContactResolverTest`, `CallerNameCacheTest`,
+  `InCallControlGridTest` y `TelecomManifestContractTest` siguen pasando desde su módulo nuevo; el
+  manifest fusionado de `communityRelease` contiene los mismos nombres de componente que antes
+  (comparación en `verify-telecom-contract.sh`).
+- [ ] Validation: Telecom completo, `./gradlew lintCommunityDebug`, workflow de la fase 2.
+- [ ] Manual (mantenedor): TEL-M02, M03, M04, M08 y M09 en un dispositivo físico, y una
+  actualización sobre la versión publicada para confirmar que el marcador predeterminado y el
+  screening siguen activos sin volver a concederlos.
+
+### Fase 6: el historial tiene su propio ViewModel
+
+- [ ] Contratos: `CallHistoryViewModel` en `:feature:dialer` con `CallHistoryUiState` inmutable
+  (operaciones locales, registro paginado, selección, cargando, hay más) y efectos por
+  `SharedFlow`; `CallLogSource` como interfaz sobre `CallLog.Calls` y `HistoryContactNames` como
+  interfaz de dominio que `:app` implementa con `ContactRepository`; `RecentOperationDao` gana una
+  consulta con límite y desplazamiento; `ContactsViewModel` pierde `_callLogs`,
+  `_localOperations`, `_selectedRecentOperations`, la carga paginada y `deleteCallLogs`; su techo en
+  `verify-quality-contract.sh` baja al tamaño resultante.
+- [ ] Files: `feature/dialer/.../history/CallHistoryViewModel.kt`, `HistoryScreen.kt`,
+  `feature/contacts/.../ContactsViewModel.kt`, `core/database/.../RecentOperationDao.kt`,
+  `app/.../integration/AppContainer.kt`, `app/.../navigation/` donde se cablea la pantalla,
+  `feature/widgets/.../RecentCallsWidget.kt` si comparte la fuente, `scripts/verify-quality-contract.sh`.
+- [ ] Tests: `CallHistoryViewModelTest` (primera página, cargar más, fin de datos, borrar de las dos
+  fuentes, refresco en `ON_RESUME`) con fuentes falsas; los tests de `HistoryProjection` no cambian.
+- [ ] Validation: Kotlin (`./scripts/check.sh`), UI (`assembleCommunityDebug`, Compose tests de
+  historial), sin cambio de esquema Room (solo una consulta nueva).
+
+### Fase 7: bloqueo e importación salen de `ContactsViewModel`
+
+- [ ] Contratos: `BlockedNumbersViewModel` (lista, bloquear, desbloquear, deshacer) y
+  `ContactImportViewModel` (importación JSON y su resultado) en `:feature:contacts`, con sus
+  factories en `AppContainer`; `ContactsViewModel` queda con lista, perfil, selección, favoritos y
+  edición; techo nuevo en el guard.
+- [ ] Files: `feature/contacts/.../viewmodel/`, las pantallas de ajustes y contactos que consumen
+  esos flujos, `AppContainer.kt`, `scripts/verify-quality-contract.sh`,
+  `QUALITY_RELEASE_GATES.md` (tabla FP-201).
+- [ ] Tests: un test JVM por ViewModel nuevo; `BlockedNumberMatchPolicyTest` y
+  `ContactImportPolicyTest` no cambian.
+- [ ] Validation: Kotlin (`./scripts/check.sh`), `assembleCommunityDebug`.
+
+### Fase 8: la lista de contactos abre rápido con 10.000 contactos
+
+- [ ] Contratos: macrobenchmark de arranque y de scroll de la lista con una agenda sintética de
+  10.000 contactos en el emulador, con la cifra de partida registrada antes de optimizar;
+  `ContactRepository.getContactSummaries()` devuelve una proyección `ContactSummary` (`@Immutable`:
+  id, lookup key, nombre, foto, teléfono principal, favorito, bloqueado); el detalle y la edición
+  cargan el contacto completo por id; la búsqueda por campos secundarios (correo, nota, etiqueta)
+  consulta el proveedor en lugar de la lista en memoria; el widget de favoritos usa la proyección
+  (seguimiento C11 de la auditoría).
+- [ ] Files: `feature/contacts/.../ContactRepository.kt`, `ContactsViewModel.kt`,
+  `ContactListScreen.kt`, `ContactSearchPolicy.kt`, `feature/widgets/.../FavoritesWidgetDataSource.kt`,
+  `baselineprofile/.../CoreBenchmarks.kt`, `scripts/measure-core-performance.sh`,
+  `QUALITY_RELEASE_GATES.md` (presupuesto nuevo).
+- [ ] Tests: `ContactSearchPolicyTest` ampliado (mismo ranking con la proyección);
+  test instrumentado del proveedor que crea y limpia contactos propios; el macrobenchmark.
+- [ ] Validation: Kotlin, UI, y la comparación antes/después del benchmark en el mismo emulador.
+- [ ] Manual (mantenedor): la lista, la búsqueda y el T9 en el teléfono propio.
+
+### Fase 9: las notas por llamada se guardan (Room 34)
+
+- [ ] Contratos: entidad `CallNote` (id, número normalizado, fecha de la llamada, texto, creada,
+  modificada) con índice por número; `CallNoteDao` (observar por número, por llamada, upsert,
+  borrar); migración 33→34 que solo crea la tabla; schema `34.json` exportado; el backup completo
+  incluye las notas con `@SerializedName` y un JSON antiguo sin ellas restaura bien.
+- [ ] Files: `core/database/.../CallNote.kt`, `CallNoteDao.kt`, `AppDatabase.kt`,
+  `core/database/schemas/.../34.json`, `feature/settings/.../BackupPayload.kt`,
+  `AppBackupManager.kt`, `QUALITY_RELEASE_GATES.md` (DOM-07).
+- [ ] Tests: `AppDatabaseMigrationTest` 33→34 conservando filas de las demás tablas;
+  `BackupPayloadTest` de ida y vuelta y con JSON antiguo.
+- [ ] Validation: Room (build que exporta el schema y tests de migración instrumentados, que ya
+  corren en el workflow de la fase 2), skill `room-migration`.
+
+### Fase 10: se puede escribir y leer una nota de cada llamada
+
+- [ ] Contratos: `CallNotesRepository` y su interfaz de dominio; acción «Añadir nota» en el
+  elemento del historial y en el detalle del contacto; al terminar una llamada, la notificación de
+  llamada finalizada ofrece «Añadir nota» (ajuste para desactivarlo, apagado si el usuario no usa
+  notas); el historial marca las llamadas con nota y la búsqueda las encuentra; el texto no se
+  registra en `DiagnosticLog`; strings en los cinco idiomas; sheet con `ButtonSheetScaffold`.
+- [ ] Files: `feature/dialer/.../history/`, `feature/calls/.../CallNotificationManager.kt`,
+  `feature/contacts/.../ContactDetailsScreen.kt`, `feature/settings/.../SettingsSections.kt`,
+  `core/ui/src/main/res/values*/strings.xml`, `PRD.md` (CD-011), `PRIVACY_DATA_FLOW.md`.
+- [ ] Tests: `CallHistoryViewModelTest` (nota visible y buscable); política pura de a qué llamada
+  se asocia una nota; Compose test del sheet a 200 % de fuente.
+- [ ] Validation: UI (skill `localized-ui`, `verify-localization.sh`, `assembleCommunityDebug`),
+  privacidad (`verify-zero-collection.sh`), Telecom por el cambio en la notificación.
+- [ ] Manual (mantenedor): TEL-M09 y la nota tras una llamada real.
+
+### Fase 11: tablets y plegables muestran dos paneles
+
+- [ ] Contratos: política pura `WindowWidthClass.from(widthDp)`; con ancho medio o expandido
+  `MainTabsScaffold` usa una barra lateral en lugar del dock inferior; con ancho expandido
+  Contactos e Historial muestran lista y detalle a la vez; la pantalla de llamada centra los
+  controles con ancho máximo; `android:enableOnBackInvokedCallback` si los `BackHandler` existentes
+  lo permiten sin cambios de comportamiento.
+- [ ] Files: `core/designsystem/.../WindowWidthClass.kt`, `app/.../navigation/MainTabsScaffold.kt`,
+  `MainScreen.kt`, `feature/contacts/.../ContactListScreen.kt`, `feature/dialer/.../HistoryScreen.kt`,
+  `feature/calls/.../InCallScreen.kt`, `scripts/run-adaptive-ui-matrix.sh`, `DESIGN.md`.
+- [ ] Tests: test JVM de la política; Compose tests de `MainTabsScaffold` en los tres anchos.
+- [ ] Validation: UI, `./gradlew lintCommunityDebug`, `run-adaptive-ui-matrix.sh` en emulador de
+  tablet y de plegable.
+- [ ] Manual (mantenedor): rotación y plegado en un dispositivo real si hay acceso.
+
+### Fase 12: se decide con datos si hay buzón de voz visual
+
+- [ ] Contratos: documento de investigación con lo que exige la plataforma
+  (`VisualVoicemailService`, `VoicemailContract`, permisos, política de Play para el marcador
+  predeterminado), qué operadores de los usuarios actuales soportan OMTP, el impacto en
+  `PLAY_DATA_SAFETY.md` y `PRIVACY_DATA_FLOW.md`, y una recomendación de seguir o no. Sin código de
+  producto ni permisos nuevos en esta fase.
+- [ ] Files: `docs/plans/<fecha>-visual-voicemail-research.md`.
+- [ ] Tests: ninguno.
+- [ ] Validation: documentación (`./scripts/check.sh --guards`).
+- [ ] Manual (mantenedor): comprobar con la SIM propia si el operador entrega mensajes OMTP.
+
+## Decisiones que cambiaron al implementar
+
+- **El workflow corre dos tareas, no una** (fase 2): `connectedCommunityDebugAndroidTest` solo
+  existe en `:app` y `:feature:qr`, que tienen flavors; los 42 archivos de `androidTest` de los
+  demás módulos corren con `connectedDebugAndroidTest`.
+- **En pull requests se dispara por rutas, no por rama `release/*`** (fase 2): un filtro de rutas
+  cubre el propio workflow (así el PR que lo añade se valida solo), el smoke, el código de llamada,
+  el manifest, `core/database` y `release.properties`, que todo PR de release toca. Descartado:
+  filtrar por nombre de rama, que no deja probar el workflow antes de fusionarlo.
+- **El smoke espera con sondeo en lugar de `sleep` fijo** (fase 2): hasta 30 segundos
+  (`SMOKE_WAIT_SECONDS`) a que aparezca la notificación y a que Telecom limpie la llamada, porque un
+  emulador de CI sin aceleración gráfica es más lento que uno local.
+- **La imagen es `google_apis`** (fase 2): trae el marcador de Google como titular previo del rol,
+  que es el caso que el smoke restaura al terminar.
+- **Un script corre la suite completa** (fase 2): `scripts/run-instrumented-suite.sh` usa
+  `--continue` y ejecuta el smoke aunque fallen tests. En la primera ejecución Gradle se detuvo en
+  el primer módulo con fallos y ni los módulos `feature` ni el smoke llegaron a correr.
+- **La primera ejecución falló con 24 tests y se corrigieron los tests, no la app** (fase 2):
+  - `AboutScreenTest` (6): el título de la sección y el botón comparten el texto «Support the
+    project»; los tests los distinguen por si son clicables.
+  - `ModernPagerTest` (7) y `WidgetLaunchRecreationTest` (3): buscaban las pestañas por texto y el
+    dock Modern ya no muestra etiquetas por defecto (`NavigationLabelMode.DEFAULT = NEVER`).
+  - `BackdropLifecycleTest` (2) y `SecondaryGlassScreensTest` (3): con `GlassEffects.AUTO` el
+    cristal se apaga en dispositivos de menos de 5 GB de RAM, como el emulador de CI; los tests
+    fijan `GlassEffects.ON`.
+  - `ContactCrudFlowTest` (1): comprobaba el callback de guardado sin esperarlo.
+  - `PasswordAuthDialogsTest` (1): 5 segundos no alcanzan para derivar el PIN (PBKDF2 con 600.000
+    iteraciones) en un emulador de CI; la espera sube a 30.
+  - `ModernChromeTest` (1, háptica al abrir la búsqueda): el test reutilizaba el estado de scroll
+    de la barra Modern, que nace colapsada, al cambiar a Minimal, y la barra quedaba oculta. En la
+    app cada estilo tiene su estado (`AppBarStateRegistry`); el test usa `key(style)`.
+- **La segunda ejecución dejó 5 fallos y el smoke en verde** (fase 2). Los tres nuevos salieron al
+  correr por primera vez los módulos `feature`:
+  - `DialerModernLayoutTest` (2): esperaba 4 nodos clicables y hay 16, porque las 12 teclas del
+    teclado exponen ahora la acción de clic para accesibilidad.
+  - `ChecklistItemEditSheetTest` (1): el toque en «Copiar» llega mientras el teclado mueve el
+    sheet; el test invoca la acción de clic por semántica. Hipótesis sin confirmar en dispositivo.
+  - `ModernPagerTest.selectedLabelKeepsContrastOnUniformGlass` (1): el test suponía que la etiqueta
+    seleccionada lleva el acento y tomaba como fondo el píxel neutro más oscuro. Hoy la etiqueta
+    seleccionada es `onSurface` (#161618) y solo el icono lleva el acento, así que el «fondo» que
+    medía era la propia etiqueta (1,75:1). Los colores medidos en CI lo confirmaron: icono #224265,
+    etiqueta #161618, cristal claro. El test muestrea ahora el cristal de la lente y exige 4,5:1
+    tanto al icono como a la etiqueta. No hay problema de contraste en la app.
+- **Cada ejecución deja evidencia** (fase 2, pedido por el mantenedor): un resumen en la página de
+  la ejecución (`scripts/summarize-instrumented-results.py`: tests por módulo, tests fallidos,
+  build del emulador y resultado del smoke) y el artefacto `instrumented-evidence` con los informes,
+  siempre y con 7 días de retención. Si el smoke falla se añaden los volcados de Telecom,
+  notificaciones y logcat, que solo contienen la llamada sintética. Sustituye a «sube el informe
+  solo si falla».
+- **Primera ejecución verde** (fase 2, 2026-12-21, commit `fef1370`): 313 tests instrumentados en
+  12 módulos sin fallos y el smoke de llamada entrante en verde, en unos 26 minutos sobre un
+  emulador Android 15. Es la quinta ejecución del workflow y la primera de las tres seguidas que
+  cierran la fase. Las ejecuciones siguientes llegan solas con cada push que toque sus rutas.
+
+## Fuera de alcance (seguimiento)
+
+- Videollamada, RTT/TTY, indicadores HD y Wi-Fi, y códigos MMI/USSD dentro de la app: dependen del
+  operador y se priorizan con la evidencia de la fase 1.
+- Etiquetas de spam locales y ubicación del número sin conexión.
+- Actualización de dependencias (Lifecycle, WorkManager, DataStore, Coil, `biometric`): la regla 3
+  pide revisarlas a mano y por separado.
+- Informe de diagnóstico local que el usuario exporta: necesita revisión de privacidad propia.
+- Pasada con TalkBack de FP-204: es manual y la hace una persona usuaria de lector de pantalla.
+- Wear OS y Android Auto más allá de lo que ya cubre TEL-M07.
+- Seguimientos abiertos de la auditoría del 2026-12-18 que no aparecen arriba (S8, C8, C10, Q2).

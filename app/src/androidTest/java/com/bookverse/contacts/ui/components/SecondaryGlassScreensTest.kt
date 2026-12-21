@@ -21,6 +21,7 @@ import androidx.compose.ui.test.swipeUp
 import androidx.lifecycle.ViewModelStore
 import androidx.test.platform.app.InstrumentationRegistry
 import com.bookverse.contacts.core.ui.R
+import com.bookverse.contacts.settings.GlassEffects
 import com.bookverse.contacts.testing.ComposeTestContent
 import com.bookverse.contacts.testing.ComposeTestHostActivity
 import com.bookverse.contacts.ui.navigation.allowsBackdrop
@@ -63,7 +64,7 @@ class SecondaryGlassScreensTest {
             models.put("settings", settings); models.put("notes", notes); models.put("passwords", passwords); models.put("expenses", expenses)
             if (screen == SecondaryScreen.PASSWORD_LIST) passwords.unlock()
             ComposeTestContent.show {
-                ContactsAppTheme(themeMode = ThemeMode.SYSTEM, accentBarStyle = AccentBarStyle.MODERN) {
+                ContactsAppTheme(themeMode = ThemeMode.SYSTEM, accentBarStyle = AccentBarStyle.MODERN, glassEffects = GlassEffects.ON) {
                     CompositionLocalProvider(LocalBackdropAllowed provides screen.allowsBackdrop()) {
                         Box(Modifier.fillMaxSize().testTag("screen")) {
                             when (screen) {

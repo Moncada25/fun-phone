@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsSelected
@@ -35,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.platform.app.InstrumentationRegistry
 import com.bookverse.contacts.core.ui.R
+import com.bookverse.contacts.settings.GlassEffects
 import com.bookverse.contacts.settings.NavigationLabelMode
 import com.bookverse.contacts.ui.components.AppScreenScaffold
 import com.bookverse.contacts.ui.theme.contrastRatio
@@ -55,12 +57,12 @@ class ModernPagerTest {
     @Test
     fun selectedLabelKeepsContrastOnUniformGlass() {
         compose.setContent {
-            ContactsAppTheme(themeMode = ThemeMode.LIGHT, accentBarStyle = AccentBarStyle.MODERN) {
+            ContactsAppTheme(themeMode = ThemeMode.LIGHT, accentBarStyle = AccentBarStyle.MODERN, glassEffects = GlassEffects.ON) {
                 AppScreenScaffold(bottomBar = {
                     Box(Modifier.testTag("glass-dock")) {
                         MainTabNavigationBar(
                             listOf(NavigationItem.Favorites, NavigationItem.Contacts, NavigationItem.Recents, NavigationItem.Extras),
-                            1f, MaterialTheme.colorScheme.background, {},
+                            1f, MaterialTheme.colorScheme.background, {}, NavigationLabelMode.ALWAYS,
                         )
                     }
                 }) { Box(Modifier.fillMaxSize()) }
@@ -75,10 +77,15 @@ class ModernPagerTest {
                 for (x in (selection.left - origin.x).toInt() until (selection.right - origin.x).toInt()) add(image[x, y])
             }
         }
-        val foreground = pixels.maxBy { it.blue - it.red }
-        val background = pixels.filter { maxOf(it.red, it.green, it.blue) - minOf(it.red, it.green, it.blue) <= 4f / 255f }
-            .minBy { it.luminance() }
-        assertTrue("Selected text must keep 4.5:1 contrast on the shaded glass", contrastRatio(foreground, background) >= 4.5f)
+        val lens = image[
+            (selection.center.x - origin.x - LENS_SAMPLE_INSET_DP * density()).toInt(),
+            (selection.top - origin.y + DockLensHeight.value / 2f * density()).toInt(),
+        ]
+        val icon = pixels.maxBy { it.blue - it.red }
+        val label = pixels.minBy { it.luminance() }
+        val measured = "lens=${lens.hex()} icon=${icon.hex()} label=${label.hex()}"
+        assertTrue("Selected icon must keep 4.5:1 contrast on the shaded glass ($measured)", contrastRatio(icon, lens) >= 4.5f)
+        assertTrue("Selected label must keep 4.5:1 contrast on the shaded glass ($measured)", contrastRatio(label, lens) >= 4.5f)
     }
 
     @Test
@@ -89,7 +96,7 @@ class ModernPagerTest {
                 Column(Modifier.width(360.dp).testTag("glass-dock")) {
                     MainTabNavigationBar(
                         listOf(NavigationItem.Favorites, NavigationItem.Contacts, NavigationItem.Recents, NavigationItem.Extras),
-                        1f, MaterialTheme.colorScheme.background, {},
+                        1f, MaterialTheme.colorScheme.background, {}, NavigationLabelMode.ALWAYS,
                     )
                 }
             }
@@ -119,7 +126,7 @@ class ModernPagerTest {
                 Column(Modifier.width(360.dp)) {
                     MainTabNavigationBar(
                         listOf(NavigationItem.Favorites, NavigationItem.Contacts, NavigationItem.Recents),
-                        0f, MaterialTheme.colorScheme.background, {},
+                        0f, MaterialTheme.colorScheme.background, {}, NavigationLabelMode.ALWAYS,
                     )
                 }
             }
@@ -155,7 +162,7 @@ class ModernPagerTest {
         val tabs = listOf(NavigationItem.Favorites, NavigationItem.Contacts, NavigationItem.Recents, NavigationItem.Extras)
         compose.setContent {
             ContactsAppTheme(themeMode = theme, darkModeStyle = dark, accentBarStyle = style) {
-                MainTabNavigationBar(tabs, 1f, MaterialTheme.colorScheme.background, {})
+                MainTabNavigationBar(tabs, 1f, MaterialTheme.colorScheme.background, {}, NavigationLabelMode.ALWAYS)
             }
         }
         for (variant in AccentBarStyle.entries) {
@@ -212,7 +219,7 @@ class ModernPagerTest {
                     HorizontalPager(pager, Modifier.weight(1f).testTag("pages")) { Text("Page $it") }
                     MainTabNavigationBar(
                         tabs, progress,
-                        MaterialTheme.colorScheme.background, { navigation.navigateTo(it.route) },
+                        MaterialTheme.colorScheme.background, { navigation.navigateTo(it.route) }, NavigationLabelMode.ALWAYS,
                     )
                 }
             }
@@ -226,7 +233,7 @@ class ModernPagerTest {
                 Column(Modifier.width(320.dp)) {
                     MainTabNavigationBar(
                         listOf(NavigationItem.Favorites, NavigationItem.Contacts, NavigationItem.Recents),
-                        1f, MaterialTheme.colorScheme.background, {},
+                        1f, MaterialTheme.colorScheme.background, {}, NavigationLabelMode.ALWAYS,
                     )
                 }
             }
@@ -282,6 +289,12 @@ class ModernPagerTest {
             }
         }
     }
+
+    private companion object {
+        const val LENS_SAMPLE_INSET_DP = 20f
+    }
+
+    private fun Color.hex() = "#%08X".format(toArgb())
 
     private fun density() = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.density
 

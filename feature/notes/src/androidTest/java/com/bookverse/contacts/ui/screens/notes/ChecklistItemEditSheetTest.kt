@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasSetTextAction
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.platform.app.InstrumentationRegistry
 import com.bookverse.contacts.data.notes.ChecklistItem
@@ -70,9 +72,9 @@ class ChecklistItemEditSheetTest {
             .performTextReplacement("Updated checklist item")
         composeRule
             .onNodeWithText(text(R.string.checklist_copy_item))
-            .performClick()
+            .performSemanticsAction(SemanticsActions.OnClick)
 
-        assertEquals("Updated checklist item", copiedText.get())
+        composeRule.runOnIdle { assertEquals("Updated checklist item", copiedText.get()) }
     }
 
     @Test

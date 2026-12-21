@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -216,10 +217,12 @@ class ModernChromeTest {
         compose.setContent {
             ContactsAppTheme(themeMode = ThemeMode.LIGHT, accentBarStyle = style) {
                 CompositionLocalProvider(LocalHapticFeedback provides haptics) {
-                    MainTopBar(
-                        title = "Contacts",
-                        searchAction = AppBarSearchAction("Search contacts", { openCount++ }),
-                    )
+                    key(style) {
+                        MainTopBar(
+                            title = "Contacts",
+                            searchAction = AppBarSearchAction("Search contacts", { openCount++ }),
+                        )
+                    }
                 }
             }
         }
@@ -237,8 +240,8 @@ class ModernChromeTest {
             }
             search.performClick()
             compose.runOnIdle {
-                assertEquals(listOf(HapticFeedbackType.LongPress), feedbackEvents)
-                assertEquals(1, openCount)
+                assertEquals("Search opened in $barStyle", 1, openCount)
+                assertEquals("Haptics in $barStyle", listOf(HapticFeedbackType.LongPress), feedbackEvents)
             }
         }
     }
