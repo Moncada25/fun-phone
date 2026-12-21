@@ -155,6 +155,45 @@ class ModernPagerTest {
     }
 
     @Test
+    fun pressedLabeledTabFeedbackStaysOnTheIconCapsule() {
+        compose.setContent {
+            ContactsAppTheme(themeMode = ThemeMode.LIGHT, accentBarStyle = AccentBarStyle.MODERN) {
+                Column(Modifier.width(360.dp)) {
+                    MainTabNavigationBar(
+                        listOf(NavigationItem.Favorites, NavigationItem.Contacts, NavigationItem.Recents),
+                        0f, MaterialTheme.colorScheme.background, {}, NavigationLabelMode.ALWAYS,
+                    )
+                }
+            }
+        }
+        val tab = compose.onNodeWithText(text(R.string.tab_contacts))
+        val before = tab.captureToImage().toPixelMap()
+        val capsuleHeight = with(compose.density) { DockLensHeight.toPx() }
+        val capsuleWidth = with(compose.density) { DockLensWidth.toPx() }
+        val capsuleLeft = (before.width - capsuleWidth) / 2f
+        compose.mainClock.autoAdvance = false
+        try {
+            tab.performTouchInput { down(bottomCenter.copy(y = bottom - 4f)) }
+            compose.mainClock.advanceTimeBy(400)
+            val pressed = tab.captureToImage().toPixelMap()
+            var changedPixels = 0
+            for (y in 0 until before.height step 2) {
+                for (x in 0 until before.width step 2) {
+                    if (before[x, y] == pressed[x, y]) continue
+                    val inCapsule = y <= capsuleHeight + 1f &&
+                        x >= capsuleLeft - 1f && x <= capsuleLeft + capsuleWidth + 1f
+                    assertTrue("Press feedback leaked outside the icon capsule at $x,$y", inCapsule)
+                    changedPixels++
+                }
+            }
+            assertTrue("Press feedback must remain visible on the icon capsule", changedPixels > 10)
+        } finally {
+            tab.performTouchInput { up() }
+            compose.mainClock.autoAdvance = true
+        }
+    }
+
+    @Test
     fun allStylesAndThemesKeepTheSelectedTabAccessible() {
         var style by mutableStateOf(AccentBarStyle.MODERN)
         var theme by mutableStateOf(ThemeMode.LIGHT)

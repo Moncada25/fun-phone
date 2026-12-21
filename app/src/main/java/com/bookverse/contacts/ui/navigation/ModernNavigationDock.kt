@@ -1,5 +1,8 @@
 package com.bookverse.contacts.ui.navigation
 
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -95,11 +99,15 @@ internal fun ModernNavigationDock(
                     if (selected && settled) plays++
                     settled = true
                 }
+                val interactions = remember(tab) { MutableInteractionSource() }
+                val indication = LocalIndication.current
                 Column(
                     modifier = Modifier.weight(1f)
                         .clip(CircleShape)
                         .selectable(
                             selected = selected,
+                            interactionSource = interactions,
+                            indication = if (labeled) null else indication,
                             role = Role.Tab,
                             onClick = {
                                 if (tapFeedback) haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
@@ -108,14 +116,22 @@ internal fun ModernNavigationDock(
                             },
                         )
                         .heightIn(min = itemMinHeight)
-                        .padding(horizontal = 4.dp, vertical = if (labeled) 0.dp else 8.dp),
+                        .then(if (labeled) Modifier else Modifier.padding(horizontal = 4.dp, vertical = 8.dp)),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = if (labeled) Arrangement.Top else Arrangement.Center,
                 ) {
                     val title = stringResource(tab.titleResId)
                     val iconSize = dockIconSize(labelMode)
                     Box(
-                        modifier = if (labeled) Modifier.height(DockLensHeight) else Modifier,
+                        modifier = if (labeled) {
+                            Modifier
+                                .width(DockLensWidth)
+                                .height(DockLensHeight)
+                                .clip(CircleShape)
+                                .indication(interactions, indication)
+                        } else {
+                            Modifier
+                        },
                         contentAlignment = Alignment.Center,
                     ) {
                         if (iconAnimations) {
@@ -144,7 +160,7 @@ internal fun ModernNavigationDock(
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                             textAlign = TextAlign.Center,
                             maxLines = 1,
-                            modifier = Modifier.padding(top = 2.dp, bottom = 4.dp),
+                            modifier = Modifier.padding(start = 4.dp, top = 2.dp, end = 4.dp, bottom = 4.dp),
                         )
                     }
                 }
