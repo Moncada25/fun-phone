@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Calls: placing a call from a contact's details or from another app opens the call screen
+  directly again, without showing the call log first.
+
 ## [3.22.11] - 2026-12-21
 
 ### Fixed
