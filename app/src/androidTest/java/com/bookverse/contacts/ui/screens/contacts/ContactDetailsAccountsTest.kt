@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.screens.contacts
 
+import com.bookverse.contacts.ui.viewmodel.BlockedNumbersViewModel
 import com.bookverse.contacts.ui.screens.history.CallHistoryViewModel
 import com.bookverse.contacts.utils.PhoneActions
 import androidx.compose.runtime.CompositionLocalProvider
@@ -100,6 +101,7 @@ class ContactDetailsAccountsTest {
         // Initialization observes only the local cache; no provider refresh or writes are requested.
         val contacts = ViewModelProvider(compose.activity, app.container.contactsViewModelFactory)[ContactsViewModel::class.java]
         val history = ViewModelProvider(compose.activity, app.container.callHistoryViewModelFactory)[CallHistoryViewModel::class.java]
+        val blocking = ViewModelProvider(compose.activity, app.container.blockedNumbersViewModelFactory)[BlockedNumbersViewModel::class.java]
         val settings = AppSettingsViewModel()
         compose.runOnUiThread {
             ComposeTestContent.show {
@@ -111,6 +113,7 @@ class ContactDetailsAccountsTest {
                             onBackClick = {}, onEditContact = {},
                             appSettingsViewModel = settings, contactsViewModel = contacts,
                             history = history,
+                            blocking = blocking,
                         )
                     }
                 }

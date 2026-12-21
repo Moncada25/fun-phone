@@ -1,5 +1,7 @@
 package com.bookverse.contacts.ui.navigation
 
+import com.bookverse.contacts.ui.viewmodel.ContactImportViewModel
+import com.bookverse.contacts.ui.viewmodel.BlockedNumbersViewModel
 import com.bookverse.contacts.ui.screens.history.CallHistoryStore
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -41,6 +43,8 @@ fun MainTabsScaffold(
     extrasListState: LazyListState,
     contactsViewModel: ContactsViewModel,
     historyStore: CallHistoryStore,
+    blockedNumbersViewModel: BlockedNumbersViewModel,
+    contactImportViewModel: ContactImportViewModel,
     contactTagViewModel: com.bookverse.contacts.ui.viewmodel.ContactTagViewModel,
     appSettingsViewModel: AppSettingsViewModel,
     profileContact: Contact?,
@@ -109,6 +113,7 @@ fun MainTabsScaffold(
                 1 -> ContactListScreen(
                     contactsViewModel = contactsViewModel,
                     contactTagViewModel = contactTagViewModel,
+                    contactImportViewModel = contactImportViewModel,
                     onContactClick = { onSelectContact(it) },
                     appSettingsViewModel = appSettingsViewModel,
                     listState = contactsListState,
@@ -122,6 +127,7 @@ fun MainTabsScaffold(
                 2 -> HistoryScreen(
                     callHistory = contactsViewModel,
                     history = historyStore,
+                    blocking = blockedNumbersViewModel,
                     onOpenSecondary = { navigationViewModel.openSecondary(it) },
                     phoneActions = PhoneActions,
                     onDialerPhoneNumberChange = onDialerPhoneNumberChange,

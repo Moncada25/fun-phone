@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.screens.contacts
 
+import com.bookverse.contacts.ui.viewmodel.BlockedNumbersViewModel
 import com.bookverse.contacts.ui.screens.history.CallHistoryViewModel
 import com.bookverse.contacts.ui.screens.history.HistoryScreen
 import com.bookverse.contacts.utils.PhoneActions
@@ -53,6 +54,10 @@ class HistoryFlowTest {
             composeRule.activity,
             app.container.callHistoryViewModelFactory,
         )[CallHistoryViewModel::class.java]
+        val blockedNumbersViewModel = ViewModelProvider(
+            composeRule.activity,
+            app.container.blockedNumbersViewModelFactory,
+        )[BlockedNumbersViewModel::class.java]
         val settingsViewModel = AppSettingsViewModel()
         val navigationViewModel = NavigationViewModel(SavedStateHandle())
 
@@ -70,6 +75,7 @@ class HistoryFlowTest {
                         HistoryScreen(
                             callHistory = contactsViewModel,
                             history = historyViewModel,
+                            blocking = blockedNumbersViewModel,
                             onOpenSecondary = { navigationViewModel.openSecondary(it) },
                             phoneActions = PhoneActions,
                             onDialerPhoneNumberChange = {},

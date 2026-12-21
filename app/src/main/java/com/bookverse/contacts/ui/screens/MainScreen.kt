@@ -1,5 +1,7 @@
 package com.bookverse.contacts.ui.screens
 
+import com.bookverse.contacts.ui.viewmodel.ContactImportViewModel
+import com.bookverse.contacts.ui.viewmodel.BlockedNumbersViewModel
 import com.bookverse.contacts.ui.screens.history.CallHistoryStore
 import android.os.SystemClock
 import com.bookverse.contacts.domain.expenses.PendingSharedExpense
@@ -96,6 +98,8 @@ fun MainScreen(
     contactId: String? = null,
     contactsViewModel: ContactsViewModel,
     historyStore: CallHistoryStore,
+    blockedNumbersViewModel: BlockedNumbersViewModel,
+    contactImportViewModel: ContactImportViewModel,
     contactTagViewModel: com.bookverse.contacts.ui.viewmodel.ContactTagViewModel,
     qrHistoryViewModel: QRHistoryViewModel,
     pomodoroViewModel: com.bookverse.contacts.ui.viewmodel.PomodoroViewModel,
@@ -507,6 +511,8 @@ fun MainScreen(
                                     extrasListState = extrasListState,
                                     contactsViewModel = contactsViewModel,
                                     historyStore = historyStore,
+                                    blockedNumbersViewModel = blockedNumbersViewModel,
+                                    contactImportViewModel = contactImportViewModel,
                                     contactTagViewModel = contactTagViewModel,
                                     appSettingsViewModel = appSettingsViewModel,
                                     profileContact = profileContact,
@@ -570,6 +576,8 @@ fun MainScreen(
                                     appSettingsViewModel = appSettingsViewModel,
                                     contactsViewModel = contactsViewModel,
                                     historyStore = historyStore,
+                                    blockedNumbersViewModel = blockedNumbersViewModel,
+                                    contactImportViewModel = contactImportViewModel,
                                     callContactLookup = callContactLookup,
                                     holidaysViewModel = holidaysViewModel,
                                     qrHistoryViewModel = qrHistoryViewModel,

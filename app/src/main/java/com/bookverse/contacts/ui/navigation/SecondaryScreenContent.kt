@@ -1,5 +1,7 @@
 package com.bookverse.contacts.ui.navigation
 
+import com.bookverse.contacts.ui.viewmodel.ContactImportViewModel
+import com.bookverse.contacts.ui.viewmodel.BlockedNumbersViewModel
 import com.bookverse.contacts.ui.screens.history.CallHistoryStore
 import androidx.compose.runtime.remember
 import com.bookverse.contacts.data.backup.AppBackupManager
@@ -89,6 +91,8 @@ fun SecondaryScreenContent(
     appSettingsViewModel: AppSettingsViewModel,
     contactsViewModel: ContactsViewModel,
     historyStore: CallHistoryStore,
+    blockedNumbersViewModel: BlockedNumbersViewModel,
+    contactImportViewModel: ContactImportViewModel,
     callContactLookup: CallContactLookup,
     holidaysViewModel: HolidaysViewModel,
     qrHistoryViewModel: QRHistoryViewModel,
@@ -137,6 +141,8 @@ fun SecondaryScreenContent(
                 appBackupManager = appBackupManager,
                 onFontChange = onFontChange,
                 contactsViewModel = contactsViewModel,
+                blockedNumbersViewModel = blockedNumbersViewModel,
+                contactImportViewModel = contactImportViewModel,
                 notesViewModel = notesViewModel,
                 listState = settingsListState,
                 onNavigateToPhoneStatus = { navigationViewModel.openSecondary(SecondaryScreen.PHONE_STATUS) },
@@ -172,6 +178,7 @@ fun SecondaryScreenContent(
                 appSettingsViewModel = appSettingsViewModel,
                 contactsViewModel = contactsViewModel,
                 history = historyStore,
+                blocking = blockedNumbersViewModel,
                 contactTagViewModel = contactTagViewModel,
                 onEditContact = { contactToEdit ->
                     navigationViewModel.openSecondary(SecondaryScreen.UPDATE_CONTACT)

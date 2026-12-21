@@ -29,6 +29,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.repository.BlockedNumberInfo
+import com.bookverse.contacts.ui.blocking.NumberBlocking
 import com.bookverse.contacts.domain.contacts.BlockedNumberInputPolicy
 import com.bookverse.contacts.domain.contacts.BlockedNumberInputResult
 import com.bookverse.contacts.feature.settings.R
@@ -40,6 +41,19 @@ import com.bookverse.contacts.ui.components.ListRow
 import com.bookverse.contacts.ui.components.StateViewSize
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.TextField
+
+@Composable
+internal fun BlockedNumbersSheet(
+    blocking: NumberBlocking,
+    blockedNumbers: List<BlockedNumberInfo>,
+    onDismiss: () -> Unit,
+) = BlockedNumbersSheet(
+    blockedNumbers = blockedNumbers,
+    onDismiss = onDismiss,
+    onUnblockContact = blocking::unblockContact,
+    onUnblockNumber = blocking::unblockNumber,
+    onBlockNumber = blocking::blockNumber,
+)
 
 @Composable
 internal fun BlockedNumbersSheet(

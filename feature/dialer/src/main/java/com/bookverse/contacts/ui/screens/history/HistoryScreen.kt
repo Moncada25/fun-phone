@@ -1,5 +1,7 @@
 package com.bookverse.contacts.ui.screens.history
 
+import com.bookverse.contacts.ui.blocking.NumberBlocking
+import kotlinx.coroutines.flow.merge
 import com.bookverse.contacts.utils.ContactDisplay
 import com.bookverse.contacts.ui.theme.LocalAppChromeStyle
 import com.bookverse.contacts.feature.dialer.R
@@ -126,6 +128,7 @@ import com.bookverse.contacts.ui.components.EmptyState
 fun HistoryScreen(
     callHistory: CallHistoryDirectory,
     history: CallHistoryStore,
+    blocking: NumberBlocking,
     onOpenSecondary: (SecondaryScreen) -> Unit,
     phoneActions: PhoneActionLauncher,
     onDialerPhoneNumberChange: (String) -> Unit,
@@ -142,7 +145,7 @@ fun HistoryScreen(
     val historyState by history.uiState.collectAsStateWithLifecycle()
     val localOperations = historyState.localOperations
     val callLogs = historyState.callLogs
-    val blockedNumbers by callHistory.blockedNumbers.collectAsStateWithLifecycle()
+    val blockedNumbers by blocking.blockedNumbers.collectAsStateWithLifecycle()
     val contacts by callHistory.contacts.collectAsStateWithLifecycle()
     val selectedOperations = historyState.selectedKeys
     val accentColor = MaterialTheme.colorScheme.primary
@@ -297,12 +300,8 @@ fun HistoryScreen(
     val optimisticBlockStates = remember { mutableStateMapOf<String, Boolean>() }
 
     LaunchedEffect(Unit) {
-        callHistory.snackbarEvents.collect { event ->
-            snackbar.show(
-                message = event.message,
-                type = event.kind,
-                actionLabel = event.actionLabel
-            )
+        merge(callHistory.snackbarEvents, blocking.events).collect { event ->
+            snackbar.show(message = event.message, type = event.kind, actionLabel = event.actionLabel)
         }
     }
     UiMessageEffect(callHistory.messages, snackbar)
@@ -806,12 +805,12 @@ fun HistoryScreen(
                             if (contactIsBlocked) {
                                 blockKey?.let { optimisticBlockStates[it] = false }
                                 if (contact.id.isNotBlank()) {
-                                    callHistory.unblockContact(contact)
+                                    blocking.unblockContact(contact)
                                 } else {
                                     val normalized =
                                         normalizeRecentPhoneNumber(primaryNumber)
                                     if (normalized != null) {
-                                        callHistory.unblockNumber(normalized)
+                                        blocking.unblockNumber(normalized)
                                     } else {
                                         snackbar.show(
                                             message = resources.getString(CoreUiR.string.contact_block_no_numbers),
@@ -821,7 +820,7 @@ fun HistoryScreen(
                                 }
                             } else {
                                 blockKey?.let { optimisticBlockStates[it] = true }
-                                callHistory.blockContact(contact)
+                                blocking.blockContact(contact)
                             }
                             showBottomSheet = false
                         },

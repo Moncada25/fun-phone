@@ -69,7 +69,7 @@ not an open FP-201 acceptance criterion.
 | File | Ceiling | First extraction target |
 | --- | ---: | --- |
 | SettingsScreen | 2,080 | remaining settings sections |
-| ContactsViewModel | 1,714 | import/export, block policy, QR/share operations |
+| ContactsViewModel | 1,233 | QR/share operations (call history, blocking and JSON import moved out in the world-class dialer plan) |
 | ContactDetailsScreen | 1,604 | edit fields and action dialogs |
 | NoteListScreen | 1,372 | selection toolbar |
 | DialerScreen | 1,127 | input/editor and action dispatch |

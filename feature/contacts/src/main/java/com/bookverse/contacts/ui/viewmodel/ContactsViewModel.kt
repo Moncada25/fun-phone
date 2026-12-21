@@ -1,6 +1,5 @@
 package com.bookverse.contacts.ui.viewmodel
 
-import com.bookverse.contacts.utils.ContactDisplay
 import com.bookverse.contacts.feature.contacts.R
 import com.bookverse.contacts.ui.screens.history.CallHistoryDirectory
 import android.app.Application
@@ -16,9 +15,9 @@ import com.bookverse.contacts.data.contacts.ContactRecycleBin
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.model.ContactAccount
 import com.bookverse.contacts.data.model.ContactPhone
-import com.bookverse.contacts.data.repository.BlockedNumberInfo
 import com.bookverse.contacts.data.repository.ContactCacheRepository
-import com.bookverse.contacts.data.repository.ContactImportRepository
+import com.bookverse.contacts.data.repository.BlockedNumbersStore
+import com.bookverse.contacts.data.repository.ContactBlockState
 import com.bookverse.contacts.data.repository.ContactRepository
 import com.bookverse.contacts.data.repository.ContactVCardRepository
 import com.bookverse.contacts.data.repository.InCallBackgroundChange
@@ -91,7 +90,7 @@ class ContactsViewModel(
     private val profileRepository: ProfileRepository,
     private val contactCacheRepository: ContactCacheRepository,
     private val recentOperationsRepository: RecentOperationsRepository,
-    private val contactImportRepository: ContactImportRepository,
+    private val blockedNumbersStore: BlockedNumbersStore,
     private val contactRecycleBin: ContactRecycleBin,
     contactVCardRepository: ContactVCardRepository,
     private val contactUsageRepository: ContactUsageRepository,
@@ -125,14 +124,8 @@ class ContactsViewModel(
 
     private val _isImporting = MutableStateFlow(false)
     val isImporting: StateFlow<Boolean> = _isImporting.asStateFlow()
-    private val _importResult = MutableStateFlow<Int?>(null)
-    val importResult: StateFlow<Int?> = _importResult.asStateFlow()
-
     private val _accounts = MutableStateFlow<List<ContactAccount>>(emptyList())
     val accounts: StateFlow<List<ContactAccount>> = _accounts.asStateFlow()
-
-    private val _blockedNumbers = MutableStateFlow<List<BlockedNumberInfo>>(emptyList())
-    override val blockedNumbers: StateFlow<List<BlockedNumberInfo>> = _blockedNumbers.asStateFlow()
 
     private val _snackbarEvents = MutableSharedFlow<ContactSnackEvent>(extraBufferCapacity = 1)
     override val snackbarEvents: SharedFlow<ContactSnackEvent> = _snackbarEvents.asSharedFlow()
@@ -167,13 +160,16 @@ class ContactsViewModel(
     init {
         viewModelScope.launch {
             contactCacheRepository.observeCachedContacts().collect { cachedContacts ->
-                _contacts.value = cachedContacts
+                _contacts.value = cachedContacts.map(blockedNumbersStore.state.value::applyTo)
             }
         }
         viewModelScope.launch {
             contactCacheRepository.observeCachedProfile().collect { cachedProfile ->
-                _profile.value = cachedProfile
+                _profile.value = cachedProfile?.let(blockedNumbersStore.state.value::applyTo)
             }
+        }
+        viewModelScope.launch {
+            blockedNumbersStore.state.collect(::applyBlockState)
         }
         providerObserver.start(viewModelScope) { refreshContactsFromSource() }
     }
@@ -301,7 +297,7 @@ class ContactsViewModel(
     suspend fun loadAdditionalData() {
         try {
             _accounts.value = contactRepository.getAccounts()
-            loadBlockedNumbersInternal()
+            refreshBlockState()
             contactRecycleBin.purgeExpired(System.currentTimeMillis())
         } catch (_: Exception) {
             DiagnosticLog.error(DiagnosticEvent.CONTACT_ADDITIONAL_DATA_LOAD_FAILED)
@@ -315,7 +311,7 @@ class ContactsViewModel(
         contactCacheRepository.replaceCachedContacts(contacts, profile)
         _contacts.value = contacts
         _profile.value = profile
-        loadBlockedNumbersInternal()
+        refreshBlockState()
         return contacts
     }
 
@@ -674,31 +670,6 @@ class ContactsViewModel(
         }
     }
 
-    fun importContacts(jsonUri: Uri, account: ContactAccount) {
-        viewModelScope.launch {
-            _isImporting.value = true
-            _importResult.value = null
-            try {
-                val importedCount = contactImportRepository
-                    .importContactsFromJson(jsonUri, _contacts.value, account, contactRepository)
-                if (importedCount == null) {
-                    uiMessages.send(R.string.json_import_error, SnackbarType.Error)
-                } else {
-                    _importResult.value = importedCount
-                    loadContacts()
-                }
-            } catch (_: Exception) {
-                _importResult.value = 0
-            } finally {
-                _isImporting.value = false
-            }
-        }
-    }
-
-    fun clearImportResult() {
-        _importResult.value = null
-    }
-
     fun toggleFavorite(contactId: String, message: String) {
         val currentFavoriteStatus = _contacts.value
             .firstOrNull { it.id == contactId }
@@ -795,145 +766,14 @@ class ContactsViewModel(
         }
     }
 
-    override fun blockContact(contact: Contact) {
-        viewModelScope.launch {
-            val contactId = contact.id
-            val previousState = _contacts.value.find { it.id == contactId }?.isBlocked ?: contact.isBlocked
-            if (!previousState) {
-                updateBlockedState(contactId, true)
-            }
-
-            val firstName = ContactDisplay.getFirstName(contact.name)
-            val blockResult = runCatching { contactRepository.blockContact(contact) }
-            val success = blockResult.getOrDefault(false)
-
-            if (success) {
-                refreshBlockedNumbers()
-                _snackbarEvents.tryEmit(
-                    ContactSnackEvent(
-                        message = localizedContext().getString(R.string.contact_block_success, firstName),
-                        kind = SnackbarType.Success
-                    )
-                )
-            } else {
-                if (!previousState) {
-                    updateBlockedState(contactId, previousState)
-                }
-                _snackbarEvents.tryEmit(
-                    ContactSnackEvent(
-                        message = localizedContext().getString(R.string.contact_block_error),
-                        kind = SnackbarType.Error
-                    )
-                )
-            }
-        }
+    private suspend fun refreshBlockState() {
+        blockedNumbersStore.refresh()
+        applyBlockState(blockedNumbersStore.state.value)
     }
 
-    override fun unblockContact(contact: Contact) {
-        viewModelScope.launch {
-            val contactId = contact.id
-            val previousState = _contacts.value.find { it.id == contactId }?.isBlocked ?: contact.isBlocked
-            if (previousState) {
-                updateBlockedState(contactId, false)
-            }
-
-            val firstName = ContactDisplay.getFirstName(contact.name)
-            val unblockResult = runCatching { contactRepository.unblockContact(contact) }
-            val success = unblockResult.getOrDefault(false)
-
-            if (success) {
-                refreshBlockedNumbers()
-                _snackbarEvents.tryEmit(
-                    ContactSnackEvent(
-                        message = localizedContext().getString(R.string.contact_unblock_success, firstName),
-                        kind = SnackbarType.Success
-                    )
-                )
-            } else {
-                if (previousState) {
-                    updateBlockedState(contactId, previousState)
-                }
-                _snackbarEvents.tryEmit(
-                    ContactSnackEvent(
-                        message = localizedContext().getString(R.string.contact_unblock_error),
-                        kind = SnackbarType.Error
-                    )
-                )
-            }
-        }
-    }
-
-    fun blockNumber(number: String) {
-        viewModelScope.launch {
-            val success = runCatching { contactRepository.blockNumber(number) }.getOrDefault(false)
-            if (success) refreshBlockedNumbers()
-            _snackbarEvents.tryEmit(
-                ContactSnackEvent(
-                    message = localizedContext().getString(
-                        if (success) R.string.blocked_number_added else R.string.blocked_number_add_error,
-                    ),
-                    kind = if (success) SnackbarType.Success else SnackbarType.Error,
-                )
-            )
-        }
-    }
-
-    override fun unblockNumber(number: String) {
-        viewModelScope.launch {
-            val success = contactRepository.unblockNumber(number)
-            if (success) {
-                refreshBlockedNumbers()
-                _snackbarEvents.tryEmit(
-                    ContactSnackEvent(
-                        message = localizedContext().getString(R.string.blocked_number_unblocked),
-                        kind = SnackbarType.Success
-                    )
-                )
-            } else {
-                _snackbarEvents.tryEmit(
-                    ContactSnackEvent(
-                        message = localizedContext().getString(R.string.blocked_number_unblock_error),
-                        kind = SnackbarType.Error
-                    )
-                )
-            }
-        }
-    }
-
-    private fun updateBlockedState(contactId: String, isBlocked: Boolean) {
-        _contacts.value = _contacts.value.map { contact ->
-            if (contact.id == contactId) contact.copy(isBlocked = isBlocked) else contact
-        }
-        _profile.value = _profile.value?.let { profile ->
-            if (profile.id == contactId) profile.copy(isBlocked = isBlocked) else profile
-        }
-    }
-
-    private suspend fun loadBlockedNumbersInternal() {
-
-        val combinedContacts = buildList {
-            addAll(_contacts.value)
-            _profile.value?.let { add(it) }
-        }
-
-        val blockedInfos = contactRepository.getBlockedNumberInfos(combinedContacts)
-        _blockedNumbers.value = blockedInfos
-
-        val blockedIds = blockedInfos.mapNotNull { it.contact?.id }.toSet()
-        _contacts.value = _contacts.value.map { contact ->
-            val blocked = blockedIds.contains(contact.id)
-            if (contact.isBlocked == blocked) contact else contact.copy(isBlocked = blocked)
-        }
-        _profile.value = _profile.value?.let { profile ->
-            val blocked = blockedIds.contains(profile.id)
-            if (profile.isBlocked == blocked) profile else profile.copy(isBlocked = blocked)
-        }
-    }
-
-    private fun refreshBlockedNumbers() {
-        viewModelScope.launch {
-            loadBlockedNumbersInternal()
-        }
+    private fun applyBlockState(state: ContactBlockState) {
+        _contacts.value = _contacts.value.map(state::applyTo)
+        _profile.value = _profile.value?.let(state::applyTo)
     }
 
     fun toggleContactSelection(contactId: String) {

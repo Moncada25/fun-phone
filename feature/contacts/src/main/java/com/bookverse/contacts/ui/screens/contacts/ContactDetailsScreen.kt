@@ -1,5 +1,7 @@
 package com.bookverse.contacts.ui.screens.contacts
 
+import com.bookverse.contacts.ui.blocking.NumberBlocking
+import kotlinx.coroutines.flow.merge
 import com.bookverse.contacts.ui.components.localizedDateFormat
 import com.bookverse.contacts.ui.components.DATE_SKELETON_MONTH_DAY
 import com.bookverse.contacts.utils.ContactDisplay
@@ -126,12 +128,13 @@ fun ContactDetailsScreen(
     appSettingsViewModel: AppSettingsViewModel,
     contactsViewModel: ContactsViewModel,
     history: CallHistoryStore,
+    blocking: NumberBlocking,
     contactTagViewModel: com.bookverse.contacts.ui.viewmodel.ContactTagViewModel? = null
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val contactsState = contactsViewModel.contacts.collectAsStateWithLifecycle()
-    val blockedNumbers by contactsViewModel.blockedNumbers.collectAsStateWithLifecycle()
+    val blockedNumbers by blocking.blockedNumbers.collectAsStateWithLifecycle()
 
     val navigationContact = contact
     val navigationNumbers = remember(navigationContact.phones) {
@@ -248,11 +251,7 @@ fun ContactDetailsScreen(
         } else {
             targetContact
         }
-        if (shouldBlock) {
-            contactsViewModel.blockContact(resolvedContact)
-        } else {
-            contactsViewModel.unblockContact(resolvedContact)
-        }
+        if (shouldBlock) blocking.blockContact(resolvedContact) else blocking.unblockContact(resolvedContact)
     }
 
     fun triggerBlockToggle() {
@@ -272,7 +271,7 @@ fun ContactDetailsScreen(
     DiagnosticLog.debug(DiagnosticEvent.CONTACT_DETAILS_OPENED)
 
     LaunchedEffect(Unit) {
-        contactsViewModel.snackbarEvents.collect { ev ->
+        merge(contactsViewModel.snackbarEvents, blocking.events).collect { ev ->
             snackbar.show(
                 message = ev.message,
                 type = ev.kind,

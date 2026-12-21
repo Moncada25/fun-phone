@@ -178,16 +178,16 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
 
 ### Fase 7: bloqueo e importación salen de `ContactsViewModel`
 
-- [ ] Contratos: `BlockedNumbersViewModel` (lista, bloquear, desbloquear, deshacer) y
+- [x] Contratos: `BlockedNumbersViewModel` (lista, bloquear, desbloquear, deshacer) y
   `ContactImportViewModel` (importación JSON y su resultado) en `:feature:contacts`, con sus
   factories en `AppContainer`; `ContactsViewModel` queda con lista, perfil, selección, favoritos y
   edición; techo nuevo en el guard.
-- [ ] Files: `feature/contacts/.../viewmodel/`, las pantallas de ajustes y contactos que consumen
+- [x] Files: `feature/contacts/.../viewmodel/`, las pantallas de ajustes y contactos que consumen
   esos flujos, `AppContainer.kt`, `scripts/verify-quality-contract.sh`,
   `QUALITY_RELEASE_GATES.md` (tabla FP-201).
-- [ ] Tests: un test JVM por ViewModel nuevo; `BlockedNumberMatchPolicyTest` y
+- [x] Tests: un test JVM por ViewModel nuevo; `BlockedNumberMatchPolicyTest` y
   `ContactImportPolicyTest` no cambian.
-- [ ] Validation: Kotlin (`./scripts/check.sh`), `assembleCommunityDebug`.
+- [x] Validation: Kotlin (`./scripts/check.sh`), `assembleCommunityDebug`.
 
 ### Fase 8: la lista de contactos abre rápido con 10.000 contactos
 
@@ -415,6 +415,24 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
 - **`RecentCallsWidget` no cambia** (fase 6): hace su propia consulta al registro de llamadas.
 - **`ContactsViewModel` baja de 1.702 a 1.393 líneas** (fase 6) y el techo del guard con él. Al
   editar un contacto actualiza sus operaciones locales leyéndolas del repositorio.
+- **El bloqueo comparte estado con la lista de contactos** (fase 7): bloquear marca `isBlocked`
+  en los contactos en memoria, con cambio optimista y vuelta atrás si falla. Para no hacer que un
+  ViewModel dependa de otro, el estado vive en `BlockedNumbersStore`, una clase de datos única en
+  `AppContainer` con la lista del sistema y los cambios pendientes. `BlockedNumbersViewModel` hace
+  las acciones y sus avisos; `ContactsViewModel` solo escucha el store para marcar sus contactos.
+  Descartado: escribir el estado en la caché de contactos, que pisaría los cambios optimistas que
+  `ContactsViewModel` aún no ha guardado (favoritos, ediciones).
+- **Sin «deshacer»** (fase 7): la app no tiene hoy deshacer al bloquear, y la fase no añade funciones.
+- **Los avisos de bloqueo salen donde se hizo la acción** (fase 7): antes iban por el canal común de
+  `ContactsViewModel`, que Ajustes no escuchaba. Ahora Historial, Detalle y Ajustes escuchan
+  `BlockedNumbersViewModel.events`. Cambio visible: bloquear un número desde Ajustes muestra su aviso
+  en Ajustes.
+- **La importación JSON no recarga contactos a mano** (fase 7): `ContactImportViewModel` no conoce a
+  `ContactsViewModel`; la recarga llega por `ContactsProviderObserver`, que ya refresca la lista
+  cuando cambia el proveedor. `isImporting` de vCard sigue en `ContactsViewModel` y las pantallas lo
+  combinan con el de JSON. La lista de contactos existentes para deduplicar sale de la caché.
+- **`ContactsViewModel` baja de 1.393 a 1.233 líneas** (fase 7). Para no subir techos, la hoja de
+  números bloqueados ligada al ViewModel pasa a `BlockedNumbersDialogs.kt`.
 
 ## Fuera de alcance (seguimiento)
 

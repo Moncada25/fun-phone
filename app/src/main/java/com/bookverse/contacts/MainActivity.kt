@@ -1,5 +1,7 @@
 package com.bookverse.contacts
 
+import com.bookverse.contacts.ui.viewmodel.ContactImportViewModel
+import com.bookverse.contacts.ui.viewmodel.BlockedNumbersViewModel
 import com.bookverse.contacts.ui.screens.history.CallHistoryViewModel
 import com.bookverse.contacts.utils.PhoneActions
 import android.content.Intent
@@ -96,6 +98,12 @@ class MainActivity : LocalizedAppCompatActivity() {
     }
     private val callHistoryViewModel: CallHistoryViewModel by viewModels {
         appContainer.callHistoryViewModelFactory
+    }
+    private val blockedNumbersViewModel: BlockedNumbersViewModel by viewModels {
+        appContainer.blockedNumbersViewModelFactory
+    }
+    private val contactImportViewModel: ContactImportViewModel by viewModels {
+        appContainer.contactImportViewModelFactory
     }
     private val holidaysViewModel: HolidaysViewModel by viewModels {
         appContainer.holidaysViewModelFactory
@@ -371,6 +379,8 @@ class MainActivity : LocalizedAppCompatActivity() {
                                         contactId = contactId,
                                         contactsViewModel = contactsViewModel,
                                         historyStore = callHistoryViewModel,
+                                        blockedNumbersViewModel = blockedNumbersViewModel,
+                                        contactImportViewModel = contactImportViewModel,
                                         callContactLookup = callContactLookup,
                                         holidaysViewModel = holidaysViewModel,
                                         contactTagViewModel = contactTagViewModel,
