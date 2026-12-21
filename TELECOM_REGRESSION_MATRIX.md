@@ -69,6 +69,34 @@ signed off without the matching hardware/carrier setup.
 | Non-Pixel physical | Motorola Android 15 | Available OEM smoke and real carrier/audio hardware | TEL-M01–M10 | TEL-A01 packaged contract `PASS`; manual calls `PLANNED` |
 | Priority OEM | Samsung current supported Android | OEM lock screen, notifications, Telecom, Bluetooth | TEL-M01–M10 | `BLOCKED` until device access |
 
+## Execution sheet: world-class dialer plan, 2026-12-21
+
+Moto g34 5G, Android 15 (`V1UGS35H.75-14-6-2-6`, patch 2026-11-01), real SIM. App
+`com.bookverse.contacts.community.debug`. The maintainer runs the rows once, on the final PR #128
+build, when every phase of `docs/plans/2026-12-20-world-class-dialer.md` is implemented. Column A
+keeps the rows already run on `main` at `ece4950` (3.22.10, before the Telecom move) as the
+baseline. Use a saved test contact that is also starred; write results as `PASS`, `FAIL` (with
+what was seen), `BLOCKED` or `N/A`, never a number or a name.
+
+| ID | Steps | Expected | A `ece4950` | Final build |
+| --- | --- | --- | --- | --- |
+| UPG | Install the final build over the installed one without uninstalling; open it without granting anything | Default dialer and call screening are still Fun Phone; Phone Status shows both granted | — | |
+| TEL-M01 | Grant Fun Phone the phone and call-screening roles from its Phone Status; revoke by choosing another default phone app in system settings; return and check Phone Status; grant again; place one outgoing and receive one incoming call | Phone Status shows each change without restarting the app; both calls work after the re-grant | `PASS` | |
+| TEL-M02 | a) Call the test line from Fun Phone's keypad; let the other side hang up. b) With Fun Phone in the background, call from the system Contacts app. c) Tap a `tel:` link in the browser and call | Full-screen in-call UI in all three; contact name with no number-first flash; duration runs; one recents entry each; nothing left in the notification shade after hang-up | `PASS` | |
+| TEL-M03 | Receive calls with the screen unlocked and then locked. Repeat with each answer style in Settings (Slider, Circle, Swipe up, Buttons), and once with "Answer with volume" on, answering with volume up. T6: turn on Do Not Disturb set to allow starred contacts and receive a call from the starred test contact | One ringing UI or notification per call; answering reaches an active call with audio both ways. T6 is an observation: note whether the phone rings, vibrates or stays silent | — | |
+| TEL-M04 | a) Reject from the ringing screen. b) With "Decline with volume" on, reject with volume down; with it off, press volume down while ringing. c) Let a call ring out unanswered | Reject never answers; volume down rejects only when its setting is on and only while ringing; one missed-call notification and one recents entry, no duplicate system alert | — | |
+| TEL-M05 | During a call, put it on hold and resume; receive a second call, answer, swap between them | Hold/active states and controls match the carrier; swap changes the audible call | — | |
+| TEL-M06 | Call an IVR and press `0-9`, `*` and `#` when it asks | Every digit is received once and in order | — | |
+| TEL-M07 | During a call switch earpiece → speaker → earpiece; mute and unmute on each; connect Bluetooth headphones and pick them; turn them off mid-call; wired headset if available | The selected route is audible, survives mute changes, and falls back to the earpiece or speaker when Bluetooth disconnects | — | |
+| TEL-M08 | With "Immersive incoming call" off, receive a call while locked and while another app is in front; repeat with it on | Locked: full-screen incoming UI. Unlocked with another app: heads-up notification whose buttons work (immersive off) or full screen (immersive on) | — | |
+| TEL-M09 | Answer from the notification; on another call reject from it; during an active call end it from the ongoing notification | Each action acts only on its call; no stale call notification remains | — | |
+| TEL-M10 | Receive a call from the saved contact and one from an unsaved line; miss one; during an active call reopen Fun Phone from the launcher and from Recents; after hanging up, reopen it | Name on screen and notification from the first frame; unsaved shows the number; recents correct; reopening mid-call shows the in-call screen directly; no ghost call afterwards | — | |
+| APP | Outside a call: contact list, search and T9 with the phone's own contacts; call history (filters, load more, delete, select); block and unblock a number from history, contact details and Settings | The list opens without a visible wait; search and T9 find the same contacts as before; history and blocking behave as in 3.22; the blocking message shows on the screen where the action was taken | — | |
+
+An earlier PR build was already installed over A on 2026-12-21 without uninstalling; `cmd role`
+still listed Fun Phone as the dialer role holder afterwards. The UPG row is still run on the final
+build, and it is the one that counts.
+
 ## Evidence record
 
 For each run, append one row. Never include real phone numbers, contact names, screenshots containing

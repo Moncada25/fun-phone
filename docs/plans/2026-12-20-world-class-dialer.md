@@ -83,6 +83,11 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
   actual, con SIM real, auriculares Bluetooth y pantalla bloqueada. Samsung sigue `BLOCKED` hasta
   tener acceso. Sin números, nombres ni capturas con datos personales en el registro.
 
+Estado (2026-12-21): la hoja está en `TELECOM_REGRESSION_MATRIX.md`, con TEL-M01 y M02 en `PASS`
+sobre `main`. El resto de las filas, la fila de «Evidence record» y el estado de «Required OS/OEM
+release rows» se rellenan en la pasada manual final (ver «Decisiones que cambiaron al
+implementar»). No hay Pixel: esa fila sigue `PLANNED`.
+
 ### Fase 2: cada cambio en `main` pasa por un emulador
 
 - [x] Contratos: workflow `instrumented.yml` con disparadores `push` a `main`, `pull_request` por
@@ -481,6 +486,13 @@ Descartada por el mantenedor el 2026-12-21 (ver «Decisiones que cambiaron al im
   así que Room vuelve a 33 sin que ninguna instalación publicada haya tenido la versión 34. Una
   instalación de prueba que abrió la base en 34 hay que desinstalarla o borrarle los datos. La
   fase 12 sigue siendo independiente: el buzón de voz visual no dependía de las notas.
+- **Una sola pasada manual, sobre el plan terminado** (fase 1, 2026-12-21, pedido por el
+  mantenedor): en lugar de una columna para `main` y otra para cada fase, la hoja tiene una columna
+  para la build final del PR #128, más la prueba de actualización (UPG) y una fila APP para lo que
+  cambiaron las fases 6 a 8 fuera de la llamada. TEL-M01 y M02 quedan como base en `main`. Al
+  instalar para un test, una build anterior del PR se instaló también en el Moto sin desinstalar
+  (Gradle instala en todos los dispositivos conectados); el rol de marcador siguió en Fun Phone,
+  pero la UPG que cuenta es la de la build final.
 
 ## Fuera de alcance (seguimiento)
 
