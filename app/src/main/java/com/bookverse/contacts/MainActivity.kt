@@ -1,5 +1,6 @@
 package com.bookverse.contacts
 
+import com.bookverse.contacts.ui.screens.history.CallHistoryViewModel
 import com.bookverse.contacts.utils.PhoneActions
 import android.content.Intent
 import android.os.Bundle
@@ -92,6 +93,9 @@ class MainActivity : LocalizedAppCompatActivity() {
     }
     private val contactsViewModel: ContactsViewModel by viewModels {
         appContainer.contactsViewModelFactory
+    }
+    private val callHistoryViewModel: CallHistoryViewModel by viewModels {
+        appContainer.callHistoryViewModelFactory
     }
     private val holidaysViewModel: HolidaysViewModel by viewModels {
         appContainer.holidaysViewModelFactory
@@ -366,6 +370,7 @@ class MainActivity : LocalizedAppCompatActivity() {
                                         openContactDetails = openContactDetails,
                                         contactId = contactId,
                                         contactsViewModel = contactsViewModel,
+                                        historyStore = callHistoryViewModel,
                                         callContactLookup = callContactLookup,
                                         holidaysViewModel = holidaysViewModel,
                                         contactTagViewModel = contactTagViewModel,

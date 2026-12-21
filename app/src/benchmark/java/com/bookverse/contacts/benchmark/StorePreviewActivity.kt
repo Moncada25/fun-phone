@@ -1,5 +1,6 @@
 package com.bookverse.contacts.benchmark
 
+import com.bookverse.contacts.ui.screens.history.CallHistoryViewModel
 import com.bookverse.contacts.data.backup.AppBackupManager
 import com.bookverse.contacts.BuildConfig
 import com.bookverse.contacts.utils.PhoneActions
@@ -149,6 +150,7 @@ class StorePreviewActivity : FragmentActivity() {
     private val container get() = (application as App).container
     private val settings: AppSettingsViewModel by viewModels { container.appSettingsViewModelFactory }
     private val contacts: ContactsViewModel by viewModels { container.contactsViewModelFactory }
+    private val history: CallHistoryViewModel by viewModels { container.callHistoryViewModelFactory }
     private val tags: ContactTagViewModel by viewModels { container.contactTagViewModelFactory }
     private val notes: NotesViewModel by viewModels { NotesViewModelFactory(this) }
     private val expenses: ExpensesViewModel by viewModels { ExpensesViewModelFactory(this) }
@@ -278,7 +280,7 @@ class StorePreviewActivity : FragmentActivity() {
         when (scene) {
             "favorites" -> FavoritesScreen(contacts, {}, appSettingsViewModel = settings)
             "contacts" -> ContactListScreen(contacts, tags, {}, settings, onCreateContact = {})
-            "dialer" -> DialerScreen({}, settings, contacts, number, {}, phoneActions = PhoneActions, onCallPhoneNumber = { _, _ -> })
+            "dialer" -> DialerScreen({}, settings, contacts, history, number, {}, phoneActions = PhoneActions, onCallPhoneNumber = { _, _ -> })
             "call", "call-reply" -> {
                 IncomingCallScreen(FIXTURE_CALL_ID, {}, {}, {}, FixtureCallLookup, settings)
                 if (scene == "call-reply") RejectWithMessageSheet(onSend = {}, onDismiss = {})

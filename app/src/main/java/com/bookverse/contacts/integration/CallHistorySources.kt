@@ -1,0 +1,74 @@
+package com.bookverse.contacts.integration
+
+import android.content.Context
+import com.bookverse.contacts.core.ui.R as CoreUiR
+import com.bookverse.contacts.data.model.Contact
+import com.bookverse.contacts.data.model.RecentOperation
+import com.bookverse.contacts.data.repository.ContactCacheRepository
+import com.bookverse.contacts.data.repository.ContactRepository
+import com.bookverse.contacts.data.repository.RecentOperationsRepository
+import com.bookverse.contacts.domain.contacts.ContactInputPolicy
+import com.bookverse.contacts.settings.LocaleController
+import com.bookverse.contacts.ui.screens.history.HistoryContactNames
+import com.bookverse.contacts.ui.screens.history.LocalHistorySource
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+
+class RepositoryLocalHistorySource(
+    private val repository: RecentOperationsRepository,
+) : LocalHistorySource {
+    override fun observe(limit: Int): Flow<List<RecentOperation>> = repository.observeLatestOperations(limit)
+
+    override suspend fun add(operation: RecentOperation) = repository.addRecentOperation(operation)
+
+    override suspend fun delete(ids: List<Long>) = repository.deleteRecentOperationsByIds(ids)
+}
+
+class CachedHistoryContactNames(
+    context: Context,
+    private val contactRepository: ContactRepository,
+    private val contactCacheRepository: ContactCacheRepository,
+) : HistoryContactNames {
+    private val appContext = context.applicationContext
+
+    override suspend fun resolve(numbers: Collection<String>): Map<String, Contact> {
+        val snapshot = buildList {
+            contactCacheRepository.observeCachedProfile().first()?.let(::add)
+            addAll(contactCacheRepository.observeCachedContacts().first())
+        }
+        val cache = mutableMapOf<String, Contact?>()
+        return numbers.mapNotNull { number ->
+            lookup(snapshot, number, cache)?.let { number to it }
+        }.toMap()
+    }
+
+    override fun unknownName(): String =
+        LocaleController.localizedContext(appContext).getString(CoreUiR.string.unknown)
+
+    private suspend fun lookup(
+        snapshot: List<Contact>,
+        number: String,
+        cache: MutableMap<String, Contact?>,
+    ): Contact? {
+        val keys = lookupKeys(number)
+        keys.forEach { key -> if (cache.containsKey(key)) return cache[key] }
+        val found = contactRepository.findContactByPhoneNumber(snapshot, number)
+        keys.forEach { key -> cache[key] = found }
+        return found
+    }
+
+    private fun lookupKeys(number: String): Set<String> {
+        val keys = LinkedHashSet<String>()
+        val trimmed = number.trim()
+        if (trimmed.isNotEmpty()) keys.add(trimmed)
+        val normalized = ContactInputPolicy.normalizePhoneForLookup(trimmed)
+        normalized?.let { keys.add(it) }
+        val digitsOnly = normalized?.filter { it.isDigit() } ?: trimmed.filter { it.isDigit() }
+        if (digitsOnly.isNotEmpty()) {
+            keys.add(digitsOnly)
+            if (digitsOnly.length > 10) keys.add(digitsOnly.takeLast(10))
+            if (digitsOnly.length > 7) keys.add(digitsOnly.takeLast(7))
+        }
+        return keys
+    }
+}

@@ -1,5 +1,6 @@
 package com.bookverse.contacts.widget
 
+import com.bookverse.contacts.ui.screens.history.CallHistoryViewModel
 import com.bookverse.contacts.utils.PhoneActions
 import com.bookverse.contacts.navigation.AppEntryPoints
 import android.content.Intent
@@ -58,6 +59,9 @@ class ContactDetailActivity : LocalizedAppCompatActivity() {
     }
     private val contactsViewModel: ContactsViewModel by viewModels {
         appContainer.contactsViewModelFactory
+    }
+    private val callHistoryViewModel: CallHistoryViewModel by viewModels {
+        appContainer.callHistoryViewModelFactory
     }
 
     @OptIn(ExperimentalAnimationApi::class)
@@ -172,7 +176,8 @@ class ContactDetailActivity : LocalizedAppCompatActivity() {
                                         isEditing = true
                                     },
                                     appSettingsViewModel = appSettingsViewModel,
-                                    contactsViewModel = contactsViewModel
+                                    contactsViewModel = contactsViewModel,
+                                    history = callHistoryViewModel,
                                 )
                             }
                         }

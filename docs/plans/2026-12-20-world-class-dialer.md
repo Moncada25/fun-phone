@@ -160,20 +160,20 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
 
 ### Fase 6: el historial tiene su propio ViewModel
 
-- [ ] Contratos: `CallHistoryViewModel` en `:feature:dialer` con `CallHistoryUiState` inmutable
+- [x] Contratos: `CallHistoryViewModel` en `:feature:dialer` con `CallHistoryUiState` inmutable
   (operaciones locales, registro paginado, selección, cargando, hay más) y efectos por
   `SharedFlow`; `CallLogSource` como interfaz sobre `CallLog.Calls` y `HistoryContactNames` como
   interfaz de dominio que `:app` implementa con `ContactRepository`; `RecentOperationDao` gana una
   consulta con límite y desplazamiento; `ContactsViewModel` pierde `_callLogs`,
   `_localOperations`, `_selectedRecentOperations`, la carga paginada y `deleteCallLogs`; su techo en
   `verify-quality-contract.sh` baja al tamaño resultante.
-- [ ] Files: `feature/dialer/.../history/CallHistoryViewModel.kt`, `HistoryScreen.kt`,
+- [x] Files: `feature/dialer/.../history/CallHistoryViewModel.kt`, `HistoryScreen.kt`,
   `feature/contacts/.../ContactsViewModel.kt`, `core/database/.../RecentOperationDao.kt`,
   `app/.../integration/AppContainer.kt`, `app/.../navigation/` donde se cablea la pantalla,
   `feature/widgets/.../RecentCallsWidget.kt` si comparte la fuente, `scripts/verify-quality-contract.sh`.
-- [ ] Tests: `CallHistoryViewModelTest` (primera página, cargar más, fin de datos, borrar de las dos
+- [x] Tests: `CallHistoryViewModelTest` (primera página, cargar más, fin de datos, borrar de las dos
   fuentes, refresco en `ON_RESUME`) con fuentes falsas; los tests de `HistoryProjection` no cambian.
-- [ ] Validation: Kotlin (`./scripts/check.sh`), UI (`assembleCommunityDebug`, Compose tests de
+- [x] Validation: Kotlin (`./scripts/check.sh`), UI (`assembleCommunityDebug`, Compose tests de
   historial), sin cambio de esquema Room (solo una consulta nueva).
 
 ### Fase 7: bloqueo e importación salen de `ContactsViewModel`
@@ -389,6 +389,32 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
   y no la encuentra con el sheet modal abierto. Los dos tests del archivo que pulsan Atrás envían
   ahora la tecla con `Instrumentation.sendKeyDownUpSync`, que no pasa por el selector de raíz de
   Espresso. Por qué la raíz no se estabiliza sigue sin determinar.
+- **El historial tiene tres pantallas, no una** (fase 6): además de `HistoryScreen`, el marcador
+  (sugerencias) y el detalle del contacto (sus llamadas) leían `callLogs` y `localOperations` de
+  `ContactsViewModel`, y el detalle vive en `:feature:contacts`, que no depende de
+  `:feature:dialer`. El contrato `CallHistoryStore` y `CallHistoryUiState` viven en `:core:ui`;
+  `CallHistoryViewModel` en `:feature:dialer` lo implementa y `:app` pasa la misma instancia a las
+  tres pantallas y a la de perfil. `ContactDetailActivity` crea la suya. `DialerDirectory` y
+  `CallHistoryDirectory` pierden los miembros de historial.
+- **Tres fuentes, no dos** (fase 6): `CallLogSource` (con `AndroidCallLogSource` en
+  `:feature:dialer`, que solo usa `ContentResolver`), `LocalHistorySource` y `HistoryContactNames`.
+  Las dos últimas las implementa `:app` (`integration/CallHistorySources.kt`) porque
+  `RecentOperationsRepository`, `ContactRepository` y la caché de contactos están en
+  `:feature:contacts`. Los nombres se resuelven por lotes con la misma instantánea (perfil y
+  contactos en caché) y las mismas claves de número que antes.
+- **El historial local se pagina con un límite creciente, no con desplazamiento** (fase 6):
+  `RecentOperationDao.observeLatestOperations(limit)` es un `Flow` y «cargar más» suma una página
+  al límite, así una operación nueva aparece sin recargar. Con `LIMIT/OFFSET` cada página sería una
+  consulta suelta y habría que recombinarlas a mano. Sin cambio de esquema.
+- **Cambio de comportamiento acotado** (fase 6): las operaciones locales antes se cargaban todas; el
+  detalle del contacto ve ahora las de las páginas cargadas (150 la primera), como ya pasaba con el
+  registro de llamadas.
+- **Sin efectos por `SharedFlow`** (fase 6): ninguna acción del historial produce hoy un evento de
+  una sola vez; los avisos de borrado los muestra la pantalla al confirmar. Bloquear y desbloquear
+  siguen en `ContactsViewModel` (fase 7).
+- **`RecentCallsWidget` no cambia** (fase 6): hace su propia consulta al registro de llamadas.
+- **`ContactsViewModel` baja de 1.702 a 1.393 líneas** (fase 6) y el techo del guard con él. Al
+  editar un contacto actualiza sus operaciones locales leyéndolas del repositorio.
 
 ## Fuera de alcance (seguimiento)
 

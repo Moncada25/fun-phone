@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.screens.contacts
 
+import com.bookverse.contacts.ui.screens.history.CallHistoryViewModel
 import com.bookverse.contacts.utils.PhoneActions
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -98,6 +99,7 @@ class ContactDetailsAccountsTest {
         val app = compose.activity.application as App
         // Initialization observes only the local cache; no provider refresh or writes are requested.
         val contacts = ViewModelProvider(compose.activity, app.container.contactsViewModelFactory)[ContactsViewModel::class.java]
+        val history = ViewModelProvider(compose.activity, app.container.callHistoryViewModelFactory)[CallHistoryViewModel::class.java]
         val settings = AppSettingsViewModel()
         compose.runOnUiThread {
             ComposeTestContent.show {
@@ -108,6 +110,7 @@ class ContactDetailsAccountsTest {
                             contact = Contact("qa-account-regression", "QA synthetic contact", emptyList(), accounts = accounts),
                             onBackClick = {}, onEditContact = {},
                             appSettingsViewModel = settings, contactsViewModel = contacts,
+                            history = history,
                         )
                     }
                 }

@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.screens
 
+import com.bookverse.contacts.ui.screens.history.CallHistoryStore
 import android.os.SystemClock
 import com.bookverse.contacts.domain.expenses.PendingSharedExpense
 import android.app.Application
@@ -94,6 +95,7 @@ fun MainScreen(
     openContactDetails: Boolean = false,
     contactId: String? = null,
     contactsViewModel: ContactsViewModel,
+    historyStore: CallHistoryStore,
     contactTagViewModel: com.bookverse.contacts.ui.viewmodel.ContactTagViewModel,
     qrHistoryViewModel: QRHistoryViewModel,
     pomodoroViewModel: com.bookverse.contacts.ui.viewmodel.PomodoroViewModel,
@@ -504,6 +506,7 @@ fun MainScreen(
                                     historyListState = historyListState,
                                     extrasListState = extrasListState,
                                     contactsViewModel = contactsViewModel,
+                                    historyStore = historyStore,
                                     contactTagViewModel = contactTagViewModel,
                                     appSettingsViewModel = appSettingsViewModel,
                                     profileContact = profileContact,
@@ -566,6 +569,7 @@ fun MainScreen(
                                     navigationViewModel = navigationViewModel,
                                     appSettingsViewModel = appSettingsViewModel,
                                     contactsViewModel = contactsViewModel,
+                                    historyStore = historyStore,
                                     callContactLookup = callContactLookup,
                                     holidaysViewModel = holidaysViewModel,
                                     qrHistoryViewModel = qrHistoryViewModel,

@@ -67,6 +67,9 @@ class AppContainer(
     val contactsViewModelFactory by lazy {
         ContactsViewModelFactory(application, contactRepository, contactRecycleBin, funnelTelemetry)
     }
+    val callHistoryViewModelFactory by lazy {
+        CallHistoryViewModelFactory(application, contactRepository)
+    }
     val contactRecycleBinViewModelFactory by lazy {
         ContactRecycleBinViewModelFactory(contactRecycleBin)
     }

@@ -100,6 +100,7 @@ import com.bookverse.contacts.ui.components.rememberAppSnackbarState
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.ui.viewmodel.ContactsViewModel
+import com.bookverse.contacts.ui.screens.history.CallHistoryStore
 import com.bookverse.contacts.utils.ContactUtils
 import com.bookverse.contacts.utils.VibrationUtils
 import com.bookverse.contacts.utils.avatarLabel
@@ -124,6 +125,7 @@ fun ContactDetailsScreen(
     onEditContact: (Contact) -> Unit,
     appSettingsViewModel: AppSettingsViewModel,
     contactsViewModel: ContactsViewModel,
+    history: CallHistoryStore,
     contactTagViewModel: com.bookverse.contacts.ui.viewmodel.ContactTagViewModel? = null
 ) {
     val context = LocalContext.current
@@ -215,8 +217,9 @@ fun ContactDetailsScreen(
         value = if (contact.id.isNotBlank()) contactsViewModel.getSipAddresses(contact.id) else emptyList()
     }
 
-    val localOperations by contactsViewModel.localOperations.collectAsStateWithLifecycle()
-    val callLogs by contactsViewModel.callLogs.collectAsStateWithLifecycle()
+    val historyState by history.uiState.collectAsStateWithLifecycle()
+    val localOperations = historyState.localOperations
+    val callLogs = historyState.callLogs
     val contactRecentOperations = remember(localOperations, callLogs, contact) {
         (localOperations + callLogs).filter {
             it.contact.id == contact.id && contact.id.isNotEmpty()
@@ -289,7 +292,7 @@ fun ContactDetailsScreen(
     }
     LaunchedEffect(localOperations, callLogs) {
         if (localOperations.isEmpty() && callLogs.isEmpty()) {
-            contactsViewModel.fetchAllRecentOperations()
+            history.refresh()
         }
     }
 
@@ -362,7 +365,7 @@ fun ContactDetailsScreen(
 
             val openWhatsApp: (String) -> Unit = { phoneNumber ->
                 phoneActions.openWhatsApp(context, phoneNumber)
-                contactsViewModel.addRecentOperation(
+                history.addOperation(
                     contact = contact,
                     type = RecentType.WHATSAPP_OPEN,
                     target = phoneNumber,
@@ -985,7 +988,7 @@ fun ContactDetailsScreen(
                 ConfirmDialog(
                     onConfirm = {
                         coroutineScope.launch {
-                            contactsViewModel.deleteRecentOperations(contactRecentOperations)
+                            history.deleteOperations(contactRecentOperations)
                             showConfirmDeleteHistory = false
                             showAllRecent = false
                             snackbar.show(

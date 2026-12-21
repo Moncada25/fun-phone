@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.navigation
 
+import com.bookverse.contacts.ui.screens.history.CallHistoryStore
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,6 +40,7 @@ fun MainTabsScaffold(
     historyListState: LazyListState,
     extrasListState: LazyListState,
     contactsViewModel: ContactsViewModel,
+    historyStore: CallHistoryStore,
     contactTagViewModel: com.bookverse.contacts.ui.viewmodel.ContactTagViewModel,
     appSettingsViewModel: AppSettingsViewModel,
     profileContact: Contact?,
@@ -119,6 +121,7 @@ fun MainTabsScaffold(
 
                 2 -> HistoryScreen(
                     callHistory = contactsViewModel,
+                    history = historyStore,
                     onOpenSecondary = { navigationViewModel.openSecondary(it) },
                     phoneActions = PhoneActions,
                     onDialerPhoneNumberChange = onDialerPhoneNumberChange,

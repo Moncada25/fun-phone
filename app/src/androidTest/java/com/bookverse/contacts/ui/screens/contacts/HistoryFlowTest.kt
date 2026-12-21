@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.screens.contacts
 
+import com.bookverse.contacts.ui.screens.history.CallHistoryViewModel
 import com.bookverse.contacts.ui.screens.history.HistoryScreen
 import com.bookverse.contacts.utils.PhoneActions
 import android.os.Build
@@ -48,14 +49,18 @@ class HistoryFlowTest {
             composeRule.activity,
             app.container.contactsViewModelFactory,
         )[ContactsViewModel::class.java]
+        val historyViewModel = ViewModelProvider(
+            composeRule.activity,
+            app.container.callHistoryViewModelFactory,
+        )[CallHistoryViewModel::class.java]
         val settingsViewModel = AppSettingsViewModel()
         val navigationViewModel = NavigationViewModel(SavedStateHandle())
 
-        addHistory(contactsViewModel, selectedName, "5550101001")
-        addHistory(contactsViewModel, retainedName, "5550101002")
+        addHistory(historyViewModel, selectedName, "5550101001")
+        addHistory(historyViewModel, retainedName, "5550101002")
         composeRule.waitUntil(timeoutMillis = 10_000) {
-            contactsViewModel.localOperations.value.any { it.contact.name == selectedName } &&
-                contactsViewModel.localOperations.value.any { it.contact.name == retainedName }
+            historyViewModel.localNames().contains(selectedName) &&
+                historyViewModel.localNames().contains(retainedName)
         }
 
         try {
@@ -64,6 +69,7 @@ class HistoryFlowTest {
                     MaterialTheme {
                         HistoryScreen(
                             callHistory = contactsViewModel,
+                            history = historyViewModel,
                             onOpenSecondary = { navigationViewModel.openSecondary(it) },
                             phoneActions = PhoneActions,
                             onDialerPhoneNumberChange = {},
@@ -100,20 +106,20 @@ class HistoryFlowTest {
                 .performClick()
 
             composeRule.waitUntil(timeoutMillis = 10_000) {
-                contactsViewModel.localOperations.value.none { it.contact.name == selectedName }
+                !historyViewModel.localNames().contains(selectedName)
             }
             composeRule.onNodeWithText(selectedName).assertDoesNotExist()
         } finally {
-            cleanupHistory(contactsViewModel, suffix)
+            cleanupHistory(historyViewModel, suffix)
         }
     }
 
     private fun addHistory(
-        contactsViewModel: ContactsViewModel,
+        historyViewModel: CallHistoryViewModel,
         name: String,
         phone: String,
     ) {
-        contactsViewModel.addRecentOperation(
+        historyViewModel.addOperation(
             contact = Contact(
                 id = "synthetic-$phone",
                 name = name,
@@ -124,17 +130,20 @@ class HistoryFlowTest {
         )
     }
 
-    private fun cleanupHistory(contactsViewModel: ContactsViewModel, suffix: String) {
-        val operations = contactsViewModel.localOperations.value
+    private fun cleanupHistory(historyViewModel: CallHistoryViewModel, suffix: String) {
+        val operations = historyViewModel.uiState.value.localOperations
             .filter { it.contact.name.endsWith(suffix) }
         val ids = operations.map { it.id }
         if (operations.isNotEmpty()) {
-            contactsViewModel.deleteRecentOperations(operations)
+            historyViewModel.deleteOperations(operations)
             composeRule.waitUntil(timeoutMillis = 10_000) {
-                contactsViewModel.localOperations.value.none { it.id in ids }
+                historyViewModel.uiState.value.localOperations.none { it.id in ids }
             }
         }
     }
+
+    private fun CallHistoryViewModel.localNames(): Set<String> =
+        uiState.value.localOperations.map { it.contact.name }.toSet()
 
     private fun isEmulator(): Boolean {
         return Build.FINGERPRINT.startsWith("generic") ||
