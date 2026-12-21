@@ -1,7 +1,7 @@
 # Google Play listing source
 
 **Listing copy:** 3.21.1/270 behavior; saved in Play Console on 2026-11-19
-**Release notes candidate below:** 3.22.10 (290)
+**Release notes candidate below:** 3.22.11 (291)
 **Graphics candidate:** current 3.19.6/259 UI; not a Play publication claim
 **Primary markets:** English global and Spanish LATAM
 **Available app languages:** English, Spanish, Portuguese, French and German
@@ -232,37 +232,27 @@ Privado por natureza: contatos, chamadas, notas e senhas são processados no apa
 
 Para começar, abra Status do dispositivo após instalar, conceda as permissões e escolha o Fun Phone como app de telefone padrão. Alguns recursos dependem do aparelho e da versão do Android.
 
-## What's new — 3.22.10
+## What's new — 3.22.11
 
 ### English
 
-• Incoming calls: optional gold answer circle and caller name at the top, in Settings › Calls.
-• Contacts: a cake appears next to the name on the contact's birthday.
-• Holidays: the agenda follows your live calendars instead of old saved ones.
+• Calls: "Caller name at the top" now also applies to outgoing and ongoing calls.
 
 ### Español
 
-• Llamadas entrantes: círculo de respuesta dorado y nombre arriba, opcionales en Ajustes › Llamadas.
-• Contactos: aparece un pastel junto al nombre el día del cumpleaños.
-• Festivos: la agenda sigue tus calendarios actuales en lugar de los guardados antiguos.
+• Llamadas: «Nombre arriba» ahora también aplica a llamadas salientes y en curso.
 
 ### Deutsch
 
-• Eingehende Anrufe: optional goldener Annehmen-Kreis und Name oben, unter Einstellungen › Anrufe.
-• Kontakte: Am Geburtstag erscheint ein Kuchen neben dem Namen.
-• Feiertage: Die Agenda folgt deinen aktuellen Kalendern statt alter gespeicherter.
+• Anrufe: „Name oben“ gilt jetzt auch für ausgehende und laufende Anrufe.
 
 ### Français
 
-• Appels entrants : cercle de réponse doré et nom en haut, en option dans Paramètres › Appels.
-• Contacts : un gâteau apparaît à côté du nom le jour de l’anniversaire.
-• Jours fériés : l’agenda suit vos calendriers actuels au lieu des anciens enregistrés.
+• Appels : « Nom en haut » s’applique aussi aux appels sortants et en cours.
 
 ### Português
 
-• Chamadas recebidas: círculo de atender dourado e nome no topo, opcionais em Configurações › Chamadas.
-• Contatos: um bolo aparece ao lado do nome no dia do aniversário.
-• Feriados: a agenda segue seus calendários atuais em vez dos antigos salvos.
+• Chamadas: "Nome no topo" agora também vale para chamadas efetuadas e em andamento.
 
 ## Screenshot order
 
