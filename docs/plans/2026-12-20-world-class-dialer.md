@@ -304,6 +304,10 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
   siempre y con 7 días de retención. Si el smoke falla se añaden los volcados de Telecom,
   notificaciones y logcat, que solo contienen la llamada sintética. Sustituye a «sube el informe
   solo si falla».
+- **Primera ejecución verde** (fase 2, 2026-12-21, commit `fef1370`): 313 tests instrumentados en
+  12 módulos sin fallos y el smoke de llamada entrante en verde, en unos 26 minutos sobre un
+  emulador Android 15. Es la quinta ejecución del workflow y la primera de las tres seguidas que
+  cierran la fase. Las ejecuciones siguientes llegan solas con cada push que toque sus rutas.
 
 ## Fuera de alcance (seguimiento)
 
