@@ -77,7 +77,7 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
 - [ ] Files: `TELECOM_REGRESSION_MATRIX.md`; correcciones en `app/.../service/` solo si una fila
   falla, cada una con su test.
 - [ ] Tests: los de cada corrección que salga de un `FAIL`; ninguno si todo pasa.
-- [ ] Validation: Telecom (`./scripts/verify-telecom-contract.sh`, unit tests de `:app`) y
+- [x] Validation: Telecom (`./scripts/verify-telecom-contract.sh`, unit tests de `:app`) y
   `./scripts/check.sh --guards`.
 - [ ] Manual (mantenedor): TEL-M01–M10 en el Moto g34 5G con Android 15 y en un Pixel o AOSP
   actual, con SIM real, auriculares Bluetooth y pantalla bloqueada. Samsung sigue `BLOCKED` hasta
@@ -135,8 +135,9 @@ implementar»). No hay Pixel: esa fila sigue `PLANNED`.
   `CallRingerTest` e `IncomingCallKeyPolicyTest` se mueven con sus clases; un caso nuevo en
   `verify-feature-boundaries.sh` impide a `:feature:calls` importar `App`, `MainActivity`,
   `integration`, `data.repository` o `ContactsViewModel`.
-- [ ] Validation: Kotlin (`./scripts/check.sh`), Telecom (`verify-telecom-contract.sh`), build
-  `./gradlew assembleCommunityDebug`, y el workflow de la fase 2 en verde.
+- [x] Validation: Kotlin (`./scripts/check.sh`), Telecom (`verify-telecom-contract.sh`), build
+  `./gradlew assembleCommunityDebug`, y el workflow de la fase 2 en verde (2026-12-21, entre otras
+  en `4811748f`).
 
 ### Fase 5: los servicios y las pantallas de llamada viven en `:feature:calls`
 
@@ -158,7 +159,9 @@ implementar»). No hay Pixel: esa fila sigue `PLANNED`.
 - [x] Tests: 14 archivos de test JVM de llamadas pasan a `:feature:calls` (121 tests en el módulo);
   `CallSheetsTest` pasa a su `androidTest`; `InCallControlGridTest` y `TelecomManifestContractTest`
   siguen en `:app`.
-- [ ] Validation: Telecom completo, `./gradlew lintCommunityDebug`, workflow de la fase 2.
+- [x] Validation: Telecom completo, `./gradlew lintCommunityDebug`, workflow de la fase 2
+  (2026-12-21: guards de Telecom, lint dentro del ratchet y `instrumented.yml` con el smoke de
+  llamada entrante en verde en `4811748f`).
 - [ ] Manual (mantenedor): TEL-M02, M03, M04, M08 y M09 en un dispositivo físico, y una
   actualización sobre la versión publicada para confirmar que el marcador predeterminado y el
   screening siguen activos sin volver a concederlos.
