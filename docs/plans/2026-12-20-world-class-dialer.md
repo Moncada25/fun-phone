@@ -381,6 +381,14 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
   así que la activity de un módulo se ponía delante mientras el test de otro esperaba el foco de
   ventana. Es también la causa del fallo intermitente de `SettingsSheetsTest` en `main`, y no la
   espera que se le añadió entonces. `run-instrumented-suite.sh` pasa `--max-workers=1`.
+- **`SettingsSheetsTest` pulsa Atrás por instrumentación** (fase 2, 2026-12-21): con los módulos ya
+  en serie y la fase 5 dentro, la ejecución dio 312 de 313 y el smoke en verde;
+  `backRemainsAValidDismissAction` volvió a fallar con `RootViewWithoutFocusException`. Correr en
+  serie arregló los otros nueve fallos pero no este, así que tiene causa propia:
+  `Espresso.pressBack()` busca una ventana raíz con foco y sin layout pendiente durante 10 segundos
+  y no la encuentra con el sheet modal abierto. Los dos tests del archivo que pulsan Atrás envían
+  ahora la tecla con `Instrumentation.sendKeyDownUpSync`, que no pasa por el selector de raíz de
+  Espresso. Por qué la raíz no se estabiliza sigue sin determinar.
 
 ## Fuera de alcance (seguimiento)
 

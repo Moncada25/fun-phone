@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.screens.settings
 
+import android.view.KeyEvent
 import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.feature.settings.R
 import androidx.compose.material3.R as Material3R
@@ -27,7 +28,6 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
-import androidx.test.espresso.Espresso.pressBack
 import androidx.test.platform.app.InstrumentationRegistry
 import com.bookverse.contacts.ui.theme.DarkModeStyle
 import com.bookverse.contacts.ui.theme.ThemeMode
@@ -194,7 +194,7 @@ class SettingsSheetsTest {
         }
 
         composeRule.onNodeWithText("Back dismissal").assertIsDisplayed()
-        pressBack()
+        pressSystemBack()
         composeRule.waitUntil(timeoutMillis = 3_000) { dismissedByBack.get() }
     }
 
@@ -317,9 +317,14 @@ class SettingsSheetsTest {
         composeRule.onNodeWithText("0").performClick()
         composeRule.onNodeWithText(text(R.string.speed_dial_assign_contact)).assertIsDisplayed()
 
-        pressBack()
+        pressSystemBack()
 
         composeRule.onNodeWithText(text(R.string.speed_dial_configure)).assertIsDisplayed()
+    }
+
+    private fun pressSystemBack() {
+        composeRule.waitForIdle()
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
     }
 
     private fun text(resourceId: Int): String =
