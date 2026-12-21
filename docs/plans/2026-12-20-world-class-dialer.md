@@ -537,6 +537,15 @@ con un tipo propio en lugar de «desconocido»: es local, sin permisos nuevos y 
   (`addingNumberReturnsItsSanitizedValue` y el de errores: el título y el error no quedan visibles
   a 360 dp de alto con fuente al 130 %), también en Test_Automation, con la hoja y el test iguales
   que en `main`: no lo trae este plan y queda como seguimiento.
+- **La hoja de números bloqueados no cabía en horizontal compacto** (seguimiento de la fase 11,
+  2026-12-21): a 360 dp de alto con fuente al 130 %, el contenido de la hoja superaba su altura
+  máxima y la columna no se desplazaba, así que el botón «Añadir número» quedaba con 0 px de alto;
+  el toque caía en el fondo y cerraba la hoja. Era un fallo real: en un teléfono en horizontal no se
+  podía añadir un número. El estado vacío, el formulario y la confirmación viven ahora en una
+  columna desplazable (`BlockedNumberSheetBody`); la lista ya tenía su `LazyColumn`. El test se
+  desplaza hasta el botón antes de pulsarlo y cierra el teclado antes de comprobar cada error: con
+  el teclado abierto en horizontal la hoja deja unos 45 dp de contenido bajo la cabecera, como
+  cualquier hoja de la app. `run-adaptive-ui-matrix.sh` pasa sus cuatro escenarios en la tablet.
 
 ## Fuera de alcance (seguimiento)
 

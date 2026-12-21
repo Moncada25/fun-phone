@@ -1,7 +1,10 @@
 package com.bookverse.contacts.ui.screens.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -86,15 +89,63 @@ internal fun BlockedNumbersSheet(
             }
         },
     ) {
+        if (blockedNumbers.isNotEmpty() && !isAddingNumber && pending == null) {
+            BlockedNumberAddButton(onClick = { isAddingNumber = true })
+            Spacer(modifier = Modifier.height(12.dp))
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(blockedNumbers, key = { it.id }) { info ->
+                    BlockedNumberRow(
+                        info = info,
+                        onUnblock = { pendingBlockedNumber = info },
+                    )
+                }
+            }
+        } else {
+            BlockedNumberSheetBody(
+                blockedNumbers = blockedNumbers,
+                isAddingNumber = isAddingNumber,
+                pending = pending,
+                onStartAdding = { isAddingNumber = true },
+                onBlockNumber = { number ->
+                    onBlockNumber(number)
+                    isAddingNumber = false
+                },
+                onConfirmUnblock = { info ->
+                    info.contact?.let(onUnblockContact)
+                        ?: onUnblockNumber(info.normalizedNumber ?: info.displayNumber)
+                    pendingBlockedNumber = null
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.BlockedNumberSheetBody(
+    blockedNumbers: List<BlockedNumberInfo>,
+    isAddingNumber: Boolean,
+    pending: BlockedNumberInfo?,
+    onStartAdding: () -> Unit,
+    onBlockNumber: (String) -> Unit,
+    onConfirmUnblock: (BlockedNumberInfo) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .weight(1f, fill = false)
+            .verticalScroll(rememberScrollState()),
+    ) {
         if (isAddingNumber) {
             BlockedNumberAddForm(
                 existingNumbers = blockedNumbers.flatMap { info ->
                     listOf(info.displayNumber, info.normalizedNumber)
                 },
-                onBlockNumber = { number ->
-                    onBlockNumber(number)
-                    isAddingNumber = false
-                },
+                onBlockNumber = onBlockNumber,
             )
         } else if (pending != null) {
             Column(
@@ -111,41 +162,19 @@ internal fun BlockedNumbersSheet(
                 )
                 AppButton(
                     text = stringResource(CoreUiR.string.contact_unblock_action),
-                    onClick = {
-                        pending.contact?.let(onUnblockContact)
-                            ?: onUnblockNumber(
-                                pending.normalizedNumber ?: pending.displayNumber,
-                            )
-                        pendingBlockedNumber = null
-                    },
+                    onClick = { onConfirmUnblock(pending) },
                     modifier = Modifier.fillMaxWidth(),
                     icon = Icons.Default.LockOpen,
                 )
             }
-        } else if (blockedNumbers.isEmpty()) {
+        } else {
             EmptyState(
                 title = stringResource(R.string.blocked_numbers_empty_title),
                 icon = Icons.Default.Block,
                 description = stringResource(R.string.blocked_numbers_empty_subtitle),
                 size = StateViewSize.Compact,
             )
-            BlockedNumberAddButton(onClick = { isAddingNumber = true })
-        } else {
-            BlockedNumberAddButton(onClick = { isAddingNumber = true })
-            Spacer(modifier = Modifier.height(12.dp))
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f, fill = false),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                items(blockedNumbers, key = { it.id }) { info ->
-                    BlockedNumberRow(
-                        info = info,
-                        onUnblock = { pendingBlockedNumber = info },
-                    )
-                }
-            }
+            BlockedNumberAddButton(onClick = onStartAdding)
         }
     }
 }
