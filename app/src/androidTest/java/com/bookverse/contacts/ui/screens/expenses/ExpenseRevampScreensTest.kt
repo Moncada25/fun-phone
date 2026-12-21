@@ -29,7 +29,6 @@ import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.data.expenses.ExpenseBudget
 import com.bookverse.contacts.data.expenses.ExpenseCategory
 import com.bookverse.contacts.data.expenses.ExpenseCsvHeaders
-import com.bookverse.contacts.data.expenses.ExpenseCsvImportSummary
 import com.bookverse.contacts.data.expenses.ExpenseExportSummary
 import com.bookverse.contacts.data.expenses.ExpenseImportSummary
 import com.bookverse.contacts.data.expenses.ExpenseTransaction
@@ -72,8 +71,6 @@ class ExpenseRevampScreensTest {
                     onAddTransaction = { added.set(true) },
                     onEditTransaction = editedTransaction::set,
                     onDeleteTransaction = {},
-                    onExport = {},
-                    onImport = {},
                 )
             }
         }
@@ -89,9 +86,7 @@ class ExpenseRevampScreensTest {
     }
 
     @Test
-    fun recurringHeaderExposesBackupActionsAndTheCategoryBreakdown() {
-        val exported = AtomicBoolean(false)
-        val imported = AtomicBoolean(false)
+    fun recurringCountOpensTheCategoryBreakdown() {
         composeRule.setContent {
             MaterialTheme {
                 FixedTransactionsScreen(
@@ -111,16 +106,9 @@ class ExpenseRevampScreensTest {
                     onAddTransaction = {},
                     onEditTransaction = {},
                     onDeleteTransaction = {},
-                    onExport = { exported.set(true) },
-                    onImport = { imported.set(true) },
                 )
             }
         }
-
-        composeRule.onNodeWithText(text(R.string.action_export_short)).performClick()
-        composeRule.onNodeWithText(text(R.string.restore)).performClick()
-        assertTrue(exported.get())
-        assertTrue(imported.get())
 
         composeRule.onNodeWithText("3").performClick()
 
@@ -365,21 +353,13 @@ class ExpenseRevampScreensTest {
 
         override suspend fun getCategory(categoryId: Long): ExpenseCategory? = null
 
-        override suspend fun exportFixedTransactions(
-            transactions: List<ExpenseTransaction>,
-            uri: Uri,
-        ): ExpenseExportSummary = ExpenseExportSummary(transactions.size)
-
-        override suspend fun importFixedTransactions(uri: Uri): ExpenseImportSummary =
-            ExpenseImportSummary(0)
-
         override suspend fun exportTransactionsCsv(
             uri: Uri,
             headers: ExpenseCsvHeaders,
             currencyCode: String,
         ) = ExpenseExportSummary(0)
 
-        override suspend fun importTransactionsCsv(uri: Uri) = ExpenseCsvImportSummary(0, 0)
+        override suspend fun importTransactions(uri: Uri) = ExpenseImportSummary(0, 0)
     }
 
     private fun text(resourceId: Int, vararg args: Any): String =

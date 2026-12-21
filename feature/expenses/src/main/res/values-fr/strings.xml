@@ -106,20 +106,6 @@
     <string name="expense_fixed_description">Ces montants sont ajoutés automatiquement à chaque résumé mensuel.</string>
     <string name="expense_fixed_hint">Cette transaction sera appliquée automatiquement chaque mois. Utilisez-la pour les salaires, abonnements ou paiements récurrents.</string>
     <string name="expense_fixed_empty">Aucune transaction récurrente pour l\'instant.</string>
-    <plurals name="expense_fixed_export_success">
-        <item quantity="one">%1$d transaction récurrente exportée</item>
-        <item quantity="many">%1$d transactions récurrentes exportées</item>
-        <item quantity="other">%1$d transactions récurrentes exportées</item>
-    </plurals>
-    <string name="expense_fixed_export_error">Échec de l\'export des transactions récurrentes</string>
-    <string name="expense_fixed_export_empty">Aucune transaction récurrente à exporter</string>
-    <plurals name="expense_fixed_import_success">
-        <item quantity="one">%1$d transaction récurrente importée</item>
-        <item quantity="many">%1$d transactions récurrentes importées</item>
-        <item quantity="other">%1$d transactions récurrentes importées</item>
-    </plurals>
-    <string name="expense_fixed_import_error">Échec de l\'import des transactions récurrentes</string>
-    <string name="expense_fixed_import_error_invalid">Le fichier sélectionné n\'est pas une sauvegarde valide de transactions récurrentes</string>
     <string name="expense_currency_settings">Devise</string>
     <string name="expense_currency_dialog_title">Choisissez votre devise</string>
     <string name="expense_transaction_single">opération</string>
@@ -169,13 +155,13 @@
     </plurals>
     <string name="expense_csv_export_error">Échec de l\'export des transactions</string>
     <string name="expense_csv_export_empty">Aucune transaction à exporter</string>
-    <string name="expense_csv_import_action">Importer les transactions (CSV)</string>
-    <plurals name="expense_csv_import_success">
+    <string name="expense_import_action">Importer les transactions (CSV ou JSON)</string>
+    <plurals name="expense_import_success">
         <item quantity="one">%1$d transaction importée</item>
         <item quantity="many">%1$d transactions importées</item>
         <item quantity="other">%1$d transactions importées</item>
     </plurals>
-    <string name="expense_csv_import_nothing_new">Toutes les transactions de ce fichier sont déjà dans l\'app</string>
-    <string name="expense_csv_import_error">Impossible d\'importer les transactions</string>
-    <string name="expense_csv_import_error_invalid">Le fichier sélectionné n\'est pas un CSV de transactions valide</string>
+    <string name="expense_import_nothing_new">Toutes les transactions de ce fichier sont déjà dans l\'app</string>
+    <string name="expense_import_error">Impossible d\'importer les transactions</string>
+    <string name="expense_import_error_invalid">Le fichier sélectionné n\'est pas un fichier de transactions valide</string>
 </resources>

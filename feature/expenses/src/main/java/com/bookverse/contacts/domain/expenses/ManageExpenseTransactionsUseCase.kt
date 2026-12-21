@@ -2,8 +2,8 @@ package com.bookverse.contacts.domain.expenses
 
 import android.net.Uri
 import com.bookverse.contacts.data.expenses.ExpenseCsvHeaders
-import com.bookverse.contacts.data.expenses.ExpenseCsvImportSummary
 import com.bookverse.contacts.data.expenses.ExpenseExportSummary
+import com.bookverse.contacts.data.expenses.ExpenseImportSummary
 import com.bookverse.contacts.data.expenses.ExpenseTransaction
 import com.bookverse.contacts.data.expenses.ExpensesStore
 import kotlinx.coroutines.flow.Flow
@@ -25,5 +25,5 @@ class ManageExpenseTransactionsUseCase(
         currencyCode: String,
     ): ExpenseExportSummary = repository.exportTransactionsCsv(uri, headers, currencyCode)
 
-    suspend fun importCsv(uri: Uri): ExpenseCsvImportSummary = repository.importTransactionsCsv(uri)
+    suspend fun importTransactions(uri: Uri): ExpenseImportSummary = repository.importTransactions(uri)
 }

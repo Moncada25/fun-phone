@@ -105,18 +105,6 @@
     <string name="expense_fixed_description">Diese Beträge werden automatisch zu jeder monatlichen Zusammenfassung hinzugefügt.</string>
     <string name="expense_fixed_hint">Diese Transaktion wird automatisch auf jeden Monat angewendet. Verwende sie für Gehälter, Abonnements oder wiederkehrende Zahlungen.</string>
     <string name="expense_fixed_empty">Noch keine wiederkehrenden Transaktionen.</string>
-    <plurals name="expense_fixed_export_success">
-        <item quantity="one">%1$d wiederkehrende Transaktion exportiert</item>
-        <item quantity="other">%1$d wiederkehrende Transaktionen exportiert</item>
-    </plurals>
-    <string name="expense_fixed_export_error">Wiederkehrende Transaktionen konnten nicht exportiert werden</string>
-    <string name="expense_fixed_export_empty">Keine wiederkehrenden Transaktionen zum Exportieren</string>
-    <plurals name="expense_fixed_import_success">
-        <item quantity="one">%1$d wiederkehrende Transaktion importiert</item>
-        <item quantity="other">%1$d wiederkehrende Transaktionen importiert</item>
-    </plurals>
-    <string name="expense_fixed_import_error">Wiederkehrende Transaktionen konnten nicht importiert werden</string>
-    <string name="expense_fixed_import_error_invalid">Die ausgewählte Datei ist keine gültige Sicherung wiederkehrender Transaktionen</string>
     <string name="expense_currency_settings">Währung</string>
     <string name="expense_currency_dialog_title">Wähle deine Währung</string>
     <string name="expense_transaction_single">Transaktion</string>
@@ -164,12 +152,12 @@
     </plurals>
     <string name="expense_csv_export_error">Transaktionen konnten nicht exportiert werden</string>
     <string name="expense_csv_export_empty">Keine Transaktionen zum Exportieren</string>
-    <string name="expense_csv_import_action">Transaktionen importieren (CSV)</string>
-    <plurals name="expense_csv_import_success">
+    <string name="expense_import_action">Transaktionen importieren (CSV oder JSON)</string>
+    <plurals name="expense_import_success">
         <item quantity="one">%1$d Transaktion importiert</item>
         <item quantity="other">%1$d Transaktionen importiert</item>
     </plurals>
-    <string name="expense_csv_import_nothing_new">Alle Transaktionen in dieser Datei sind bereits in der App</string>
-    <string name="expense_csv_import_error">Transaktionen konnten nicht importiert werden</string>
-    <string name="expense_csv_import_error_invalid">Die ausgewählte Datei ist keine gültige Transaktions-CSV</string>
+    <string name="expense_import_nothing_new">Alle Transaktionen in dieser Datei sind bereits in der App</string>
+    <string name="expense_import_error">Transaktionen konnten nicht importiert werden</string>
+    <string name="expense_import_error_invalid">Die ausgewählte Datei ist keine gültige Transaktionsdatei</string>
 </resources>

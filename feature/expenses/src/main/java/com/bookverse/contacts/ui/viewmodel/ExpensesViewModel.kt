@@ -7,7 +7,6 @@ import com.bookverse.contacts.data.expenses.CategorySaveResult
 import com.bookverse.contacts.data.expenses.ExpenseBudget
 import com.bookverse.contacts.data.expenses.ExpenseCategory
 import com.bookverse.contacts.data.expenses.ExpenseCsvHeaders
-import com.bookverse.contacts.data.expenses.ExpenseCsvImportSummary
 import com.bookverse.contacts.data.expenses.ExpenseExportSummary
 import com.bookverse.contacts.data.expenses.ExpenseImportSummary
 import com.bookverse.contacts.data.expenses.ExpenseTransaction
@@ -239,27 +238,10 @@ class ExpensesViewModel(
         viewModelScope.launch { budgetsUseCase.delete(id) }
     }
 
-    fun exportFixedTransactions(uri: Uri): kotlinx.coroutines.Deferred<Result<ExpenseExportSummary>> {
-        return viewModelScope.async {
-            runCatching {
-                store.exportFixedTransactions(
-                    transactions = transactions.value,
-                    uri = uri,
-                )
-            }
-        }
-    }
-
-    fun importFixedTransactions(uri: Uri): kotlinx.coroutines.Deferred<Result<ExpenseImportSummary>> {
-        return viewModelScope.async {
-            runCatching { store.importFixedTransactions(uri) }
-        }
-    }
-
-    fun importTransactionsCsv(uri: Uri): kotlinx.coroutines.Deferred<Result<ExpenseCsvImportSummary>> {
+    fun importTransactions(uri: Uri): kotlinx.coroutines.Deferred<Result<ExpenseImportSummary>> {
         return viewModelScope.async {
             try {
-                Result.success(withBudgetAlerts { transactionsUseCase.importCsv(uri) })
+                Result.success(withBudgetAlerts { transactionsUseCase.importTransactions(uri) })
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {

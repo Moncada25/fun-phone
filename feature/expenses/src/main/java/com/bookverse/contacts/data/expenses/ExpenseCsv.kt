@@ -24,21 +24,12 @@ data class ExpenseCsvRow(
     val isFixed: Boolean,
 )
 
-data class ExpenseCsvImportSummary(val imported: Int, val duplicates: Int)
-
 object ExpenseCsv {
     const val DELIMITER = ','
     private const val SEMICOLON = ';'
     const val LINE_BREAK = "\r\n"
     const val BYTE_ORDER_MARK = "\uFEFF"
     const val MIME_TYPE = "text/csv"
-    val IMPORT_MIME_TYPES = arrayOf(
-        MIME_TYPE,
-        "text/comma-separated-values",
-        "application/csv",
-        "text/plain",
-        "application/octet-stream",
-    )
 
     private const val QUOTE = '"'
     private const val FORMULA_GUARD = '\''

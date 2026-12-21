@@ -61,6 +61,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.data.expenses.ExpenseCsv
 import com.bookverse.contacts.data.expenses.ExpenseCsvHeaders
+import com.bookverse.contacts.data.expenses.ExpenseImportReader
 import com.bookverse.contacts.data.expenses.ExpenseTransaction
 import com.bookverse.contacts.domain.expenses.ExpenseCurrencyProvider
 import com.bookverse.contacts.domain.expenses.ExpenseOverview
@@ -280,29 +281,6 @@ fun ExpenseManagerScreen(
     }
     val exportDateFormatter = remember { SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT) }
 
-    val exportLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/json")
-    ) { uri ->
-        if (uri != null) {
-            coroutineScope.launch {
-                val result = expensesViewModel.exportFixedTransactions(uri).await()
-                result.fold(onSuccess = { summary ->
-                    snackbar.show(
-                        message = resources.getQuantityString(
-                            R.plurals.expense_fixed_export_success,
-                            summary.count,
-                            summary.count,
-                        ),
-                        type = SnackbarType.Success,
-                    )
-                }, onFailure = {
-                    DiagnosticLog.error(DiagnosticEvent.EXPENSE_EXPORT_FAILED)
-                    snackbar.show(resources.getString(R.string.expense_fixed_export_error), SnackbarType.Error)
-                })
-            }
-        }
-    }
-
     val csvHeaders = ExpenseCsvHeaders(
         date = stringResource(R.string.expense_date_label),
         type = stringResource(R.string.expense_filter_type_label),
@@ -343,19 +321,19 @@ fun ExpenseManagerScreen(
         })
     }
 
-    val csvImportLauncher = rememberLauncherForActivityResult(
+    val importLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri != null) {
             coroutineScope.launch {
-                val result = expensesViewModel.importTransactionsCsv(uri).await()
+                val result = expensesViewModel.importTransactions(uri).await()
                 result.fold(onSuccess = { summary ->
                     val messageType = if (summary.imported == 0) SnackbarType.Info else SnackbarType.Success
                     val message = if (summary.imported == 0) {
-                        resources.getString(R.string.expense_csv_import_nothing_new)
+                        resources.getString(R.string.expense_import_nothing_new)
                     } else {
                         resources.getQuantityString(
-                            R.plurals.expense_csv_import_success,
+                            R.plurals.expense_import_success,
                             summary.imported,
                             summary.imported,
                         )
@@ -364,37 +342,9 @@ fun ExpenseManagerScreen(
                 }, onFailure = { error ->
                     DiagnosticLog.error(DiagnosticEvent.EXPENSE_IMPORT_FAILED)
                     val messageRes = if (error is IllegalArgumentException) {
-                        R.string.expense_csv_import_error_invalid
+                        R.string.expense_import_error_invalid
                     } else {
-                        R.string.expense_csv_import_error
-                    }
-                    snackbar.show(resources.getString(messageRes), SnackbarType.Error)
-                })
-            }
-        }
-    }
-
-    val importLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        if (uri != null) {
-            coroutineScope.launch {
-                val result = expensesViewModel.importFixedTransactions(uri).await()
-                result.fold(onSuccess = { summary ->
-                    snackbar.show(
-                        message = resources.getQuantityString(
-                            R.plurals.expense_fixed_import_success,
-                            summary.count,
-                            summary.count,
-                        ),
-                        type = SnackbarType.Success,
-                    )
-                }, onFailure = { error ->
-                    DiagnosticLog.error(DiagnosticEvent.EXPENSE_IMPORT_FAILED)
-                    val messageRes = if (error is IllegalArgumentException) {
-                        R.string.expense_fixed_import_error_invalid
-                    } else {
-                        R.string.expense_fixed_import_error
+                        R.string.expense_import_error
                     }
                     snackbar.show(resources.getString(messageRes), SnackbarType.Error)
                 })
@@ -674,20 +624,6 @@ fun ExpenseManagerScreen(
                                 currentSection = ExpenseSection.ADD
                             },
                             onDeleteTransaction = { expensesViewModel.deleteTransaction(it.id) },
-                            onExport = {
-                                if (fixedTransactions.isEmpty()) {
-                                    snackbar.show(resources.getString(R.string.expense_fixed_export_empty), SnackbarType.Info)
-                                } else {
-                                    val fileName =
-                                        "fixed_transactions_${exportDateFormatter.format(Date())}.json"
-                                    exportLauncher.launch(fileName)
-                                }
-                            },
-                            onImport = {
-                                importLauncher.launch(
-                                    arrayOf("application/json", "application/octet-stream")
-                                )
-                            },
                         )
 
                         ExpenseSection.YEARLY -> ExpenseYearlyScreen(
@@ -767,10 +703,10 @@ fun ExpenseManagerScreen(
                 }
             ),
             OptionsDialogItem(
-                label = stringResource(R.string.expense_csv_import_action),
+                label = stringResource(R.string.expense_import_action),
                 icon = Icons.Default.FileUpload,
                 onClick = {
-                    csvImportLauncher.launch(ExpenseCsv.IMPORT_MIME_TYPES)
+                    importLauncher.launch(ExpenseImportReader.MIME_TYPES)
                 }
             ),
             OptionsDialogItem(

@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.Flow
 
 data class ExpenseExportSummary(val count: Int)
 
-data class ExpenseImportSummary(val count: Int)
+data class ExpenseImportSummary(val imported: Int, val duplicates: Int)
 
 sealed interface CategorySaveResult {
     data class Saved(val id: Long) : CategorySaveResult
@@ -29,15 +29,10 @@ interface ExpensesStore {
     suspend fun deleteBudget(budgetId: Long)
     suspend fun getTransaction(id: Long): ExpenseTransaction?
     suspend fun getCategory(categoryId: Long): ExpenseCategory?
-    suspend fun exportFixedTransactions(
-        transactions: List<ExpenseTransaction>,
-        uri: Uri,
-    ): ExpenseExportSummary
-    suspend fun importFixedTransactions(uri: Uri): ExpenseImportSummary
     suspend fun exportTransactionsCsv(
         uri: Uri,
         headers: ExpenseCsvHeaders,
         currencyCode: String,
     ): ExpenseExportSummary
-    suspend fun importTransactionsCsv(uri: Uri): ExpenseCsvImportSummary
+    suspend fun importTransactions(uri: Uri): ExpenseImportSummary
 }

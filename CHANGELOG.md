@@ -16,8 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the same shape as the selected tab.
 
 ### Changed
-- Expenses: Recurring transactions shows Export and Restore below Add instead of behind a second
-  menu, and its count opens a breakdown by category.
+- Expenses: Recurring transactions no longer has its own menu; its count opens a breakdown by
+  category. Export and import live only in the Expenses menu: the CSV already includes recurring
+  transactions, and Import also reads the JSON backups made by earlier versions.
 
 ## [3.22.11] - 2026-12-21
 
