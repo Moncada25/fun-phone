@@ -325,6 +325,13 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
 - **Quedan fuera** (fase 3): `PRIVACY_DATA_FLOW.md` («Audited target … 3.19.6», «Room stays at 30»)
   es una auditoría fechada y `play-listing/README.md` nombra las notas de 3.20.6. No están en la
   lista de archivos de la fase.
+- **La ejecución en `main` tras fusionar la fase 2 falló por un test intermitente** (fase 2,
+  2026-12-21, commit `ece4950`): 312 de 313 tests y el smoke en verde;
+  `SettingsSheetsTest.backRemainsAValidDismissAction` falló con `RootViewWithoutFocusException`
+  después de pasar en las dos ejecuciones anteriores. El test pulsaba Atrás sin esperar a que el
+  sheet estuviera visible; ahora lo espera, como ya hacía el otro test del archivo que pulsa Atrás.
+  Hipótesis sin confirmar en dispositivo. La cuenta de tres ejecuciones verdes seguidas empieza de
+  nuevo.
 
 ## Fuera de alcance (seguimiento)
 
