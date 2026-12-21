@@ -161,7 +161,7 @@ internal fun platformAudioRoute(route: AudioRoute): Int = when (route) {
     AudioRoute.EARPIECE -> CallAudioState.ROUTE_EARPIECE
 }
 
-fun audioRouteFromPlatform(route: Int?): AudioRoute = when (route) {
+internal fun audioRouteFromPlatform(route: Int?): AudioRoute = when (route) {
     CallAudioState.ROUTE_SPEAKER -> AudioRoute.SPEAKER
     CallAudioState.ROUTE_BLUETOOTH -> AudioRoute.BLUETOOTH
     CallAudioState.ROUTE_WIRED_HEADSET -> AudioRoute.WIRED

@@ -1,9 +1,9 @@
 package com.bookverse.contacts.utils
 
+import com.bookverse.contacts.navigation.AppEntryPoints
 import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
-import com.bookverse.contacts.MainActivity
 import com.bookverse.contacts.ui.navigation.isCallSurfaceRequestFresh
 
 object InCallNavigator {
@@ -12,7 +12,7 @@ object InCallNavigator {
 
     fun open(context: Context, number: String) {
         requestedAtElapsedMs = SystemClock.elapsedRealtime()
-        val intent = Intent(context, MainActivity::class.java)
+        val intent = AppEntryPoints.mainActivityIntent(context)
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
         intent.putExtra("open_incall", true)

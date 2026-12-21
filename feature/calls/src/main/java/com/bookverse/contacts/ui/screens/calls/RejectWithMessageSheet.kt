@@ -34,7 +34,7 @@ internal val rejectQuickReplies = listOf(
 )
 
 @Composable
-internal fun RejectWithMessageSheet(
+fun RejectWithMessageSheet(
     onSend: (String) -> Unit,
     onDismiss: () -> Unit,
     replies: List<String>? = null,

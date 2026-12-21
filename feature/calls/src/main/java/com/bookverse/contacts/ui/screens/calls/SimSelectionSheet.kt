@@ -1,6 +1,6 @@
 package com.bookverse.contacts.ui.screens.calls
 
-import com.bookverse.contacts.utils.PhoneActions
+import com.bookverse.contacts.service.callDependencies
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -53,7 +53,7 @@ fun SimSelectionHost() {
             if (callId != null) {
                 if (!CallController.selectPhoneAccount(callId, account.id)) CallController.end(callId)
             } else {
-                PhoneActions.callPhoneNumberWithSim(context, current.number, account.id)
+                context.callDependencies.callPhoneNumberWithSim(context, current.number, account.id)
             }
         },
         onDismiss = {

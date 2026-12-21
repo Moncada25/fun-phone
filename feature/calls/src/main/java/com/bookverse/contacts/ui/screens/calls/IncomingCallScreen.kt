@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.screens.calls
 
+import com.bookverse.contacts.service.callDependencies
 import com.bookverse.contacts.settings.CallPreferences
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.layout.Box
@@ -17,7 +18,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.bookverse.contacts.App
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.domain.call.CallContactLookup
 import com.bookverse.contacts.domain.call.CallPresentationPolicy
@@ -36,7 +36,7 @@ fun IncomingCallScreen(
     appSettingsViewModel: AppSettingsViewModel,
 ) {
     val context = LocalContext.current
-    val callRepository = (context.applicationContext as App).container.callRepository
+    val callRepository = context.callDependencies.callRepository
     val vm: IncomingCallViewModel = viewModel(
         key = "incoming-call-${callId ?: "ringing"}",
         factory = IncomingCallViewModel.provideFactory(

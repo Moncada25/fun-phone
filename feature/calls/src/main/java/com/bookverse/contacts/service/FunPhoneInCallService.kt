@@ -1,5 +1,6 @@
 package com.bookverse.contacts.service
 
+import com.bookverse.contacts.navigation.AppEntryPoints
 import android.annotation.SuppressLint
 import android.app.KeyguardManager
 import android.content.Intent
@@ -30,7 +31,6 @@ import com.bookverse.contacts.domain.call.SimDecision
 import com.bookverse.contacts.domain.call.SimPreference
 import com.bookverse.contacts.domain.call.SimSelectionPolicy
 import com.bookverse.contacts.domain.call.UiCall
-import com.bookverse.contacts.domain.review.ReviewEligibilityStore
 import com.bookverse.contacts.settings.CallPreferences
 import com.bookverse.contacts.utils.AppVisibility
 import com.bookverse.contacts.utils.PermissionUtils
@@ -144,7 +144,7 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
                         disconnectCode = call.details.disconnectCause?.code ?: DisconnectCause.UNKNOWN,
                     )
                     if (call.details.connectTimeMillis > 0L) {
-                        ReviewEligibilityStore.recordConnectedCall(this@FunPhoneInCallService)
+                        callDependencies.recordConnectedCall(this@FunPhoneInCallService)
                     }
                     if (wasMissed && PermissionUtils.hasNotificationPermission(this@FunPhoneInCallService)) {
                         try {
@@ -317,7 +317,7 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
 
     private fun startInCallActivity(callId: String, number: String) {
         try {
-            val intent = Intent(this, com.bookverse.contacts.MainActivity::class.java).apply {
+            val intent = AppEntryPoints.mainActivityIntent(this).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 putExtra("open_incall", true)

@@ -1,5 +1,7 @@
 package com.bookverse.contacts.ui.activities
 
+import com.bookverse.contacts.service.callDependencies
+import com.bookverse.contacts.navigation.AppEntryPoints
 import android.content.Intent
 import android.os.Build
 import androidx.activity.enableEdgeToEdge
@@ -19,8 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.bookverse.contacts.App
-import com.bookverse.contacts.MainActivity
 import com.bookverse.contacts.domain.call.CallState
 import com.bookverse.contacts.domain.call.IncomingCallKeyAction
 import com.bookverse.contacts.domain.call.IncomingCallKeyPolicy
@@ -42,9 +42,9 @@ class IncomingCallActivity : LocalizedAppCompatActivity() {
         const val EXTRA_PHONE_NUMBER = "phone_number"
     }
 
-    private val appContainer by lazy { (application as App).container }
+    private val dependencies by lazy { callDependencies }
     private val appSettingsViewModel: AppSettingsViewModel by viewModels {
-        appContainer.appSettingsViewModelFactory
+        dependencies.appSettingsViewModelFactory
     }
     private var answerWithVolumeUpEnabled = false
     private var declineWithVolumeDownEnabled = false
@@ -98,10 +98,10 @@ class IncomingCallActivity : LocalizedAppCompatActivity() {
                     color = MaterialTheme.colorScheme.background
                 ) {
                     val contactsViewModel: ContactsViewModel = viewModel(
-                        factory = appContainer.contactsViewModelFactory,
+                        factory = dependencies.contactsViewModelFactory,
                     )
                     val callContactLookup = remember(contactsViewModel) {
-                        appContainer.callContactLookupFactory.create(contactsViewModel)
+                        dependencies.callContactLookup(contactsViewModel)
                     }
                     androidx.compose.runtime.LaunchedEffect(contactsViewModel) {
                         contactsViewModel.loadContacts()
@@ -110,7 +110,7 @@ class IncomingCallActivity : LocalizedAppCompatActivity() {
                     IncomingCallScreen(
                         callId = callId,
                         onAnswer = {
-                            val i = Intent(this, MainActivity::class.java).apply {
+                            val i = AppEntryPoints.mainActivityIntent(this).apply {
                                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                 addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
                                 putExtra("open_incall", true)

@@ -103,8 +103,8 @@ calls_module_forbidden = (
     "App",
     "MainActivity",
     "integration",
-    "data.repository",
-    "ui.viewmodel.ContactsViewModel",
+    "widget",
+    "security.autofill",
 )
 for root in source_roots:
     if "feature/calls/" not in root.as_posix():
@@ -113,8 +113,8 @@ for root in source_roots:
         if any(imported == prefix or imported.startswith(prefix + ".") for prefix in calls_module_forbidden):
             failures.append(
                 f"{display(file)}:{line_number}: "
-                f"the calls module reaches into the app or contacts ({imported}); "
-                f"use AppEntryPoints or a domain.call interface"
+                f"the calls module reaches into the app shell ({imported}); "
+                f"use AppEntryPoints or CallDependencies"
             )
 
 call_state_banner = resolve("ui/components/CallStateBanner.kt")

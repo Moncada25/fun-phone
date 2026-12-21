@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.screens.calls
 
+import com.bookverse.contacts.service.callDependencies
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -21,7 +22,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.bookverse.contacts.App
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
@@ -46,7 +46,7 @@ fun InCallScreen(
     appSettingsViewModel: AppSettingsViewModel,
 ) {
     val context = LocalContext.current
-    val callRepository = (context.applicationContext as App).container.callRepository
+    val callRepository = context.callDependencies.callRepository
     val vm: InCallViewModel = viewModel(
         key = "in-call-${callId ?: "active"}",
         factory = InCallViewModel.provideFactory(

@@ -4,15 +4,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.test.platform.app.InstrumentationRegistry
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.domain.call.SimAccount
-import com.bookverse.contacts.testing.ComposeTestContent
-import com.bookverse.contacts.testing.ComposeTestHostActivity
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -20,7 +19,7 @@ import java.util.concurrent.atomic.AtomicReference
 
 class CallSheetsTest {
     @get:Rule
-    val composeRule = createAndroidComposeRule<ComposeTestHostActivity>()
+    val composeRule = createComposeRule()
 
     private val simOne = SimAccount(id = "telephony#1", label = "Personal", detail = "+57 310 555 0101")
     private val simTwo = SimAccount(id = "telephony#2", label = "Work")
@@ -57,7 +56,7 @@ class CallSheetsTest {
         composeRule.onNodeWithTag(rejectQuickReplyTag(1)).assertIsDisplayed().performClick()
 
         assertEquals(
-            composeRule.activity.getString(R.string.reject_message_quick_call_back),
+            InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.reject_message_quick_call_back),
             sent.get(),
         )
     }
@@ -75,16 +74,14 @@ class CallSheetsTest {
     }
 
     private fun showSimSheet(onSelected: (SimAccount, Boolean) -> Unit) {
-        composeRule.runOnUiThread {
-            ComposeTestContent.show {
-                MaterialTheme {
-                    SimSelectionSheet(
-                        number = "3205550199",
-                        accounts = listOf(simOne, simTwo),
-                        onSelected = onSelected,
-                        onDismiss = {},
-                    )
-                }
+        composeRule.setContent {
+            MaterialTheme {
+                SimSelectionSheet(
+                    number = "3205550199",
+                    accounts = listOf(simOne, simTwo),
+                    onSelected = onSelected,
+                    onDismiss = {},
+                )
             }
         }
         composeRule.waitForIdle()
@@ -102,11 +99,9 @@ class CallSheetsTest {
     }
 
     private fun showRejectSheet(onSend: (String) -> Unit, replies: List<String>? = null) {
-        composeRule.runOnUiThread {
-            ComposeTestContent.show {
-                MaterialTheme {
-                    RejectWithMessageSheet(replies = replies, onSend = onSend, onDismiss = {})
-                }
+        composeRule.setContent {
+            MaterialTheme {
+                RejectWithMessageSheet(replies = replies, onSend = onSend, onDismiss = {})
             }
         }
         composeRule.waitForIdle()

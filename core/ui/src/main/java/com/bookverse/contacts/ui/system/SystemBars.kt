@@ -9,7 +9,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.WindowCompat
 import com.bookverse.contacts.ui.theme.highestContrastContent
 
-/** Activity-owned policy shared by main and widget entry points; the theme never mutates a window. */
 fun ComponentActivity.configureTransparentSystemBars(
     background: Color,
     statusBarBackground: Color = background,
@@ -28,7 +27,7 @@ fun ComponentActivity.configureTransparentSystemBars(
     }
 }
 
-internal fun ComponentActivity.updateStatusBarContrast(background: Color) {
+fun ComponentActivity.updateStatusBarContrast(background: Color) {
     WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars =
         highestContrastContent(background) == Color.Black
 }

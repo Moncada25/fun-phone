@@ -15,7 +15,6 @@ import android.telephony.PhoneNumberUtils
 import android.annotation.SuppressLint
 import androidx.annotation.RequiresPermission
 import androidx.core.app.NotificationCompat
-import com.bookverse.contacts.App
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
@@ -163,7 +162,7 @@ object CallNotificationManager {
         if (!PermissionUtils.hasNotificationPermission(context)) return
         postMissedNotification(context, number, number, count = 1, alert = alert)
         notificationScope.launch {
-            val lookup = (context as App).container.missedCallContactLookup
+            val lookup = context.callDependencies.missedCallContactLookup
             val contactName = resolveMissedCallDisplayName(
                 number = number,
                 timeoutMillis = CONTACT_LOOKUP_TIMEOUT_MS,

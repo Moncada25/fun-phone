@@ -1,5 +1,6 @@
 package com.bookverse.contacts.service
 
+import com.bookverse.contacts.navigation.AppEntryPoints
 import android.app.Notification
 import android.app.PendingIntent
 import android.app.Service
@@ -10,7 +11,6 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.Person
 import androidx.core.graphics.drawable.IconCompat
-import com.bookverse.contacts.MainActivity
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.data.repository.ContactRepository
@@ -313,7 +313,7 @@ internal fun ongoingCallContentIntent(
     context: Context,
     callId: String,
     number: String,
-): Intent = Intent(context, MainActivity::class.java).apply {
+): Intent = AppEntryPoints.mainActivityIntent(context).apply {
     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
     action = ACTION_OPEN_ONGOING_CALL
     putExtra("open_incall", true)

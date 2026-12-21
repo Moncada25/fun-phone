@@ -135,21 +135,24 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
 
 ### Fase 5: los servicios y las pantallas de llamada viven en `:feature:calls`
 
-- [ ] Contratos: se mueven `FunPhoneInCallService`, `IncomingCallService`, `OngoingCallService`,
+- [x] Contratos: se mueven `FunPhoneInCallService`, `IncomingCallService`, `OngoingCallService`,
   `FunPhoneCallScreeningService`, `CallActionReceiver`, `MissedCallsNotificationReceiver`,
-  `CallNotificationManager`, `CallRinger`, `IncomingCallActivity`, `ui/screens/calls/`,
-  `ui/viewmodel/calls/`, `InCallNavigator`, `ProximitySensorManager`, `WakeUpHelper` y
-  `CallDisplayNameHelper`, sin cambiar package ni nombre; el manifest de `:app` no cambia; el
-  retorno a `MainActivity` y el acceso al contenedor pasan por `AppEntryPoints`; las strings de
-  llamada que solo usa este módulo se quedan en `core/ui` (un nombre de string vive en un solo
-  módulo y moverlas no aporta).
-- [ ] Files: `feature/calls/src/main/...`, `core/common/.../AppEntryPoints.kt`,
-  `app/.../integration/AppContainer.kt`, `scripts/verify-telecom-contract.sh` (rutas de
-  `IncomingCallActivity.kt`), `baselineprofile` si referencia rutas, AGENTS.md §3 y §5.
-- [ ] Tests: `InCallViewModelTest`, `CallContactResolverTest`, `CallerNameCacheTest`,
-  `InCallControlGridTest` y `TelecomManifestContractTest` siguen pasando desde su módulo nuevo; el
-  manifest fusionado de `communityRelease` contiene los mismos nombres de componente que antes
-  (comparación en `verify-telecom-contract.sh`).
+  `CallNotificationManager`, `IncomingCallActivity`, `ui/screens/calls/`, `ui/viewmodel/calls/`,
+  `InCallNavigator`, `ProximitySensorManager`, `WakeUpHelper`, `CallDisplayNameHelper`,
+  `GradientUtils` y los cinco auxiliares `internal` que quedaron en la fase 4, sin cambiar package
+  ni nombre; el manifest de `:app` no cambia; el retorno a `MainActivity` pasa por `AppEntryPoints`
+  y lo que da el contenedor entra por `CallDependencies`, que `App` implementa; las strings de
+  llamada se quedan en `core/ui`.
+- [x] Files: `feature/calls/src/...`, `feature/calls/build.gradle.kts`,
+  `feature/calls/.../service/CallDependencies.kt`, `.../ui/navigation/CallEntryContract.kt`,
+  `app/.../App.kt`, `app/.../integration/AppCallDependencies.kt`,
+  `app/.../navigation/LaunchIntentTrustPolicy.kt`, `core/ui/.../ui/system/SystemBars.kt`,
+  `core/ui/.../ui/activities/LocalizedAppCompatActivity.kt`, `scripts/verify-telecom-contract.sh`,
+  `scripts/verify-accent-color-contract.sh`, `scripts/verify-feature-boundaries.sh`,
+  `.editorconfig` (rutas del baseline), `.github/workflows/instrumented.yml`, AGENTS.md §3.
+- [x] Tests: 14 archivos de test JVM de llamadas pasan a `:feature:calls` (121 tests en el módulo);
+  `CallSheetsTest` pasa a su `androidTest`; `InCallControlGridTest` y `TelecomManifestContractTest`
+  siguen en `:app`.
 - [ ] Validation: Telecom completo, `./gradlew lintCommunityDebug`, workflow de la fase 2.
 - [ ] Manual (mantenedor): TEL-M02, M03, M04, M08 y M09 en un dispositivo físico, y una
   actualización sobre la versión publicada para confirmar que el marcador predeterminado y el
@@ -345,6 +348,39 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
   `internal` a público porque el servicio lo usa desde `:app`; vuelve a `internal` en la fase 5.
 - **`UiCallEqualityTest` y los demás tests de `domain.call` que están en `:app` no se mueven**
   (fase 4): prueban clases de `:core:ui` y reubicarlos es otro cambio.
+- **`:feature:calls` depende de `:feature:contacts` y `:feature:dialer`** (fase 5): cambia la
+  decisión inicial de no depender de contactos. Los servicios usan `ContactRepository`,
+  `BlockedNumberLookup`, `RecentOperationsRepository` y `ContactUtils` en el camino de cada
+  llamada, y sustituirlos por interfaces cambiaría cómo se resuelve el nombre de quien llama, sin
+  poder probarlo en un dispositivo. Mover sin cambiar comportamiento es el paso seguro; el mismo
+  patrón ya existe en `:feature:widgets`. El guard de límites prohíbe ahora `App`, `MainActivity`,
+  `integration`, `widget` y `security.autofill`, y ya no `data.repository` ni `ContactsViewModel`.
+  Desacoplar contactos queda como seguimiento.
+- **`CallDependencies` en lugar de leer `App.container`** (fase 5): las pantallas, la activity y las
+  notificaciones obtenían el contenedor con un cast a `App`. Ahora piden una interfaz que `App`
+  implementa con `AppCallDependencies`: repositorio de llamadas, búsqueda de nombre para perdidas,
+  factories de ViewModel, llamada con SIM y registro de llamada conectada para la reseña.
+- **Tres piezas compartidas bajan a `:core:ui`** (fase 5): `LocalizedAppCompatActivity` y
+  `SystemBars.kt`, que usan también las activities de `:app`. Las constantes de entrada de
+  notificación y `isCallSurfaceRequestFresh` pasan a `:feature:calls`, y `:app` las sigue usando.
+- **El guard de Telecom fallaba en silencio con rutas viejas** (fase 5): la comprobación de
+  `requestDismissKeyguard` hacía `grep` sobre archivos que ya no existían y pasaba. Ahora falla si
+  falta alguno de los archivos que vigila.
+- **No se comparó el manifest fusionado de release** (fase 5): el manifest de `:app` no cambia ni
+  una línea y `:feature:calls` no declara componentes, así que los nombres son los mismos. Lint
+  (`MissingClass`) y `TelecomManifestContractTest` en el emulador cubren que las clases existan.
+- **El baseline de `no-code-comments` baja en dos entradas** (fase 5): `LocalizedAppCompatActivity`
+  y `SystemBars.kt` llevaban un comentario de una línea; al moverlos se quitó el comentario y su
+  entrada de `.editorconfig`, en lugar de trasladar la excepción.
+- **`RejectWithMessageSheet` y `updateStatusBarContrast` pasan a públicos** (fase 5): `:app` los usa
+  desde otro módulo (la activity de capturas de tienda y `MainActivity`).
+- **Los módulos de test instrumentado corren de uno en uno** (fase 2, 2026-12-21): la ejecución del
+  commit de la fase 4 falló diez tests de `:app` y `:feature:settings`, todos los que lanzan la
+  `MainActivity` real, pulsan Atrás con Espresso o leen el portapapeles. El log muestra a Gradle
+  ejecutando las tareas `connected…AndroidTest` de varios módulos a la vez sobre el único emulador,
+  así que la activity de un módulo se ponía delante mientras el test de otro esperaba el foco de
+  ventana. Es también la causa del fallo intermitente de `SettingsSheetsTest` en `main`, y no la
+  espera que se le añadió entonces. `run-instrumented-suite.sh` pasa `--max-workers=1`.
 
 ## Fuera de alcance (seguimiento)
 
@@ -357,3 +393,7 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
 - Pasada con TalkBack de FP-204: es manual y la hace una persona usuaria de lector de pantalla.
 - Wear OS y Android Auto más allá de lo que ya cubre TEL-M07.
 - Seguimientos abiertos de la auditoría del 2026-12-18 que no aparecen arriba (S8, C8, C10, Q2).
+- Desacoplar `:feature:calls` de `:feature:contacts` con interfaces de búsqueda de contacto, bloqueo
+  y registro de operaciones.
+- `verify-quality-contract.sh` hace `grep` sobre `core/ui/.../SelectBottomSheet.kt`, que no existe:
+  imprime un error y sigue. Es anterior a este plan.
