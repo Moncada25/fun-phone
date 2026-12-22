@@ -1,0 +1,4 @@
+• Llamadas: al llamar desde un contacto u otra app, la pantalla de llamada vuelve a abrirse directamente.
+• Contactos: tu búsqueda sigue en la barra al volver de un contacto.
+• Gastos: toca el número de movimientos fijos para verlos por categoría; importar ahora lee CSV y JSON.
+• Navegación: al pulsar una pestaña solo se resalta su icono.
