@@ -41,6 +41,20 @@ internal fun buildCategoryDistribution(
         .sortedByDescending { it.amount }
 }
 
+internal fun buildCategoryCounts(transactions: List<ExpenseTransaction>): List<CategoryCount> =
+    transactions
+        .groupBy { it.type to (it.categoryId ?: it.categoryName) }
+        .map { (_, group) ->
+            val sample = group.first()
+            CategoryCount(
+                name = sample.categoryName,
+                colorHex = sample.categoryColor,
+                type = sample.type,
+                count = group.size,
+            )
+        }
+        .sortedWith(compareByDescending<CategoryCount> { it.count }.thenBy { it.name.lowercase() })
+
 internal fun buildBudgetStatuses(
     transactions: List<ExpenseTransaction>,
     budgets: List<Pair<ExpenseBudget, ExpenseCategory?>>

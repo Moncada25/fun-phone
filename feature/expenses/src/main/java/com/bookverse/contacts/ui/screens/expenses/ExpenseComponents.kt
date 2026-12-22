@@ -404,11 +404,15 @@ internal fun ExpenseCardHeader(
 }
 
 @Composable
-internal fun ExpenseCountBadge(count: Int) {
+internal fun ExpenseCountBadge(
+    count: Int,
+    onClick: (() -> Unit)? = null,
+) {
     CountBadge(
         count = count,
         accent = MaterialTheme.colorScheme.surfaceContainerHighest,
         content = MaterialTheme.colorScheme.onSurfaceVariant,
+        onClick = onClick,
         isMinimal = true,
     )
 }

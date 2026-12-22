@@ -15,13 +15,45 @@ repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || {
 }
 cd "$repo_root"
 
+evidence_dir="$repo_root/build/instrumented-suite"
+rm -rf "$evidence_dir"
+mkdir -p "$evidence_dir"
+
+record_focus() {
+    printf '%s: %s\n' "$1" \
+        "$(adb -s "$serial" shell dumpsys window | grep -m1 mCurrentFocus | tr -d '\r')" \
+        >> "$evidence_dir/window-focus.txt"
+}
+
+previous_hide_dialogs=$(adb -s "$serial" shell settings get global hide_error_dialogs | tr -d '\r')
+
+restore_dialogs() {
+    kill "$process_errors_pid" 2>/dev/null || true
+    if [ "$previous_hide_dialogs" = "null" ] || [ -z "$previous_hide_dialogs" ]; then
+        adb -s "$serial" shell settings delete global hide_error_dialogs >/dev/null 2>&1 || true
+    else
+        adb -s "$serial" shell settings put global hide_error_dialogs "$previous_hide_dialogs" \
+            >/dev/null 2>&1 || true
+    fi
+}
+
+record_focus "on arrival"
+adb -s "$serial" exec-out screencap -p > "$evidence_dir/screen-on-arrival.png" || true
+adb -s "$serial" logcat -b events -v time -s am_anr am_crash \
+    > "$evidence_dir/process-errors.txt" 2>&1 &
+process_errors_pid=$!
+disown "$process_errors_pid"
+trap restore_dialogs EXIT
+adb -s "$serial" shell settings put global hide_error_dialogs 1
+adb -s "$serial" shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null
+sleep 2
+record_focus "before tests"
+
 tests_status=0
 ANDROID_SERIAL="$serial" ./gradlew connectedCommunityDebugAndroidTest connectedDebugAndroidTest \
     --continue --stacktrace || tests_status=$?
 
-evidence_dir="$repo_root/build/instrumented-suite"
-rm -rf "$evidence_dir"
-mkdir -p "$evidence_dir"
+record_focus "after tests"
 {
     printf 'model=%s\n' "$(adb -s "$serial" shell getprop ro.product.model | tr -d '\r')"
     printf 'release=%s\n' "$(adb -s "$serial" shell getprop ro.build.version.release | tr -d '\r')"

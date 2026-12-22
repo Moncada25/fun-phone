@@ -13,7 +13,6 @@ import com.bookverse.contacts.domain.expenses.SeededCategory
 import com.bookverse.contacts.feature.expenses.R
 import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.utils.BoundedText
-import com.bookverse.contacts.utils.FixedTransactionsBackupUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -192,23 +191,6 @@ class ExpensesRepository(
         dao.getCategoryById(categoryId)?.toDomain()
     }
 
-    override suspend fun exportFixedTransactions(
-        transactions: List<ExpenseTransaction>,
-        uri: Uri,
-    ): ExpenseExportSummary {
-        val summary = FixedTransactionsBackupUtils.exportFixedTransactions(
-            context = context,
-            transactions = transactions,
-            uri = uri,
-        )
-        return ExpenseExportSummary(summary.count)
-    }
-
-    override suspend fun importFixedTransactions(uri: Uri): ExpenseImportSummary = withContext(Dispatchers.IO) {
-        val rows = FixedTransactionsBackupUtils.readFixedTransactions(readImportText(uri))
-        ExpenseImportSummary(importRows(rows).imported)
-    }
-
     override suspend fun exportTransactionsCsv(
         uri: Uri,
         headers: ExpenseCsvHeaders,
@@ -230,8 +212,8 @@ class ExpensesRepository(
         ExpenseExportSummary(count)
     }
 
-    override suspend fun importTransactionsCsv(uri: Uri): ExpenseCsvImportSummary = withContext(Dispatchers.IO) {
-        importRows(ExpenseCsv.read(readImportText(uri)))
+    override suspend fun importTransactions(uri: Uri): ExpenseImportSummary = withContext(Dispatchers.IO) {
+        importRows(ExpenseImportReader.read(readImportText(uri)))
     }
 
     private fun readImportText(uri: Uri): String {
@@ -240,7 +222,7 @@ class ExpensesRepository(
             ?: throw IllegalArgumentException("Import file is too large")
     }
 
-    private suspend fun importRows(rows: List<ExpenseCsvRow>): ExpenseCsvImportSummary {
+    private suspend fun importRows(rows: List<ExpenseCsvRow>): ExpenseImportSummary {
         val categories = dao.getCategories().map { it.toDomain() }.toMutableList()
         val plan = ExpenseImportPlanner.plan(rows, dao.getTransactionsForExport().map { it.toDomain() })
         val now = System.currentTimeMillis()
@@ -265,7 +247,7 @@ class ExpensesRepository(
             ).toEntity()
         }
         if (entities.isNotEmpty()) dao.insertTransactions(entities)
-        return ExpenseCsvImportSummary(imported = entities.size, duplicates = plan.duplicates)
+        return ExpenseImportSummary(imported = entities.size, duplicates = plan.duplicates)
     }
 
     private suspend fun createImportedCategory(row: ExpenseCsvRow): ExpenseCategory {

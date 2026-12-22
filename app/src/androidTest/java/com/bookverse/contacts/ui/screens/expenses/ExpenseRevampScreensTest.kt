@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -28,7 +29,6 @@ import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.data.expenses.ExpenseBudget
 import com.bookverse.contacts.data.expenses.ExpenseCategory
 import com.bookverse.contacts.data.expenses.ExpenseCsvHeaders
-import com.bookverse.contacts.data.expenses.ExpenseCsvImportSummary
 import com.bookverse.contacts.data.expenses.ExpenseExportSummary
 import com.bookverse.contacts.data.expenses.ExpenseImportSummary
 import com.bookverse.contacts.data.expenses.ExpenseTransaction
@@ -71,18 +71,50 @@ class ExpenseRevampScreensTest {
                     onAddTransaction = { added.set(true) },
                     onEditTransaction = editedTransaction::set,
                     onDeleteTransaction = {},
-                    onExport = {},
-                    onImport = {},
                 )
             }
         }
 
         composeRule.onNodeWithText(text(ExpensesR.string.add)).performClick()
-        composeRule.onAllNodesWithContentDescription(text(R.string.more_options))[1].performClick()
+        composeRule.onAllNodesWithContentDescription(text(R.string.more_options))
+            .assertCountEquals(1)[0]
+            .performClick()
         composeRule.onNodeWithText(text(R.string.edit)).performClick()
 
         assertTrue(added.get())
         assertEquals(TRANSACTION.copy(isFixed = true), editedTransaction.get())
+    }
+
+    @Test
+    fun recurringCountOpensTheCategoryBreakdown() {
+        composeRule.setContent {
+            MaterialTheme {
+                FixedTransactionsScreen(
+                    transactions = listOf(
+                        TRANSACTION.copy(id = 1L, isFixed = true),
+                        TRANSACTION.copy(id = 2L, isFixed = true),
+                        TRANSACTION.copy(
+                            id = 3L,
+                            type = ExpenseType.INCOME,
+                            categoryId = 8L,
+                            categoryName = "Salary",
+                            isFixed = true,
+                        ),
+                    ),
+                    accentColor = ACCENT_COLOR,
+                    currency = CURRENCY,
+                    onAddTransaction = {},
+                    onEditTransaction = {},
+                    onDeleteTransaction = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("3").performClick()
+
+        composeRule.onNodeWithText(text(ExpensesR.string.expense_fixed_breakdown_title)).assertIsDisplayed()
+        composeRule.onNode(hasText("Food") and hasText("2")).assertIsDisplayed()
+        composeRule.onNode(hasText("Salary") and hasText("1")).assertIsDisplayed()
     }
 
     @Test
@@ -321,21 +353,13 @@ class ExpenseRevampScreensTest {
 
         override suspend fun getCategory(categoryId: Long): ExpenseCategory? = null
 
-        override suspend fun exportFixedTransactions(
-            transactions: List<ExpenseTransaction>,
-            uri: Uri,
-        ): ExpenseExportSummary = ExpenseExportSummary(transactions.size)
-
-        override suspend fun importFixedTransactions(uri: Uri): ExpenseImportSummary =
-            ExpenseImportSummary(0)
-
         override suspend fun exportTransactionsCsv(
             uri: Uri,
             headers: ExpenseCsvHeaders,
             currencyCode: String,
         ) = ExpenseExportSummary(0)
 
-        override suspend fun importTransactionsCsv(uri: Uri) = ExpenseCsvImportSummary(0, 0)
+        override suspend fun importTransactions(uri: Uri) = ExpenseImportSummary(0, 0)
     }
 
     private fun text(resourceId: Int, vararg args: Any): String =

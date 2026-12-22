@@ -102,23 +102,10 @@
     <string name="expense_budget_no_categories">Crea una categoría de gasto para poder asignarla a tus presupuestos.</string>
     <string name="expense_budget_all_categories_used">Todas las categorías de gasto ya tienen un presupuesto.</string>
     <string name="expense_fixed_transactions_title">Movimientos fijos</string>
+    <string name="expense_fixed_breakdown_title">Movimientos fijos por categoría</string>
     <string name="expense_fixed_description">Estos montos se agregan automáticamente a cada resumen mensual.</string>
     <string name="expense_fixed_hint">Este movimiento se aplicará de forma automática cada mes. Úsalo para salarios, suscripciones u otros gastos recurrentes.</string>
     <string name="expense_fixed_empty">Todavía no registras movimientos fijos.</string>
-    <plurals name="expense_fixed_export_success">
-        <item quantity="one">Se exportó %1$d movimiento fijo</item>
-        <item quantity="many">Se exportaron %1$d movimientos fijos</item>
-        <item quantity="other">Se exportaron %1$d movimientos fijos</item>
-    </plurals>
-    <string name="expense_fixed_export_error">No se pudo exportar los movimientos fijos</string>
-    <string name="expense_fixed_export_empty">No hay movimientos fijos para exportar</string>
-    <plurals name="expense_fixed_import_success">
-        <item quantity="one">Se importó %1$d movimiento fijo</item>
-        <item quantity="many">Se importaron %1$d movimientos fijos</item>
-        <item quantity="other">Se importaron %1$d movimientos fijos</item>
-    </plurals>
-    <string name="expense_fixed_import_error">No se pudo importar los movimientos fijos</string>
-    <string name="expense_fixed_import_error_invalid">El archivo seleccionado no es un respaldo válido de movimientos fijos</string>
     <string name="expense_currency_settings">Moneda</string>
     <string name="expense_currency_dialog_title">Selecciona tu moneda</string>
     <string name="expense_transaction_single">transacción</string>
@@ -168,13 +155,13 @@
     </plurals>
     <string name="expense_csv_export_error">No se pudo exportar los movimientos</string>
     <string name="expense_csv_export_empty">No hay movimientos para exportar</string>
-    <string name="expense_csv_import_action">Importar movimientos (CSV)</string>
-    <plurals name="expense_csv_import_success">
+    <string name="expense_import_action">Importar movimientos (CSV o JSON)</string>
+    <plurals name="expense_import_success">
         <item quantity="one">Se importó %1$d movimiento</item>
         <item quantity="many">Se importaron %1$d movimientos</item>
         <item quantity="other">Se importaron %1$d movimientos</item>
     </plurals>
-    <string name="expense_csv_import_nothing_new">Todos los movimientos de este archivo ya están en la app</string>
-    <string name="expense_csv_import_error">No se pudieron importar los movimientos</string>
-    <string name="expense_csv_import_error_invalid">El archivo seleccionado no es un CSV de movimientos válido</string>
+    <string name="expense_import_nothing_new">Todos los movimientos de este archivo ya están en la app</string>
+    <string name="expense_import_error">No se pudieron importar los movimientos</string>
+    <string name="expense_import_error_invalid">El archivo seleccionado no es un archivo de movimientos válido</string>
 </resources>

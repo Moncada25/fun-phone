@@ -1,9 +1,12 @@
 package com.bookverse.contacts.ui.screens.expenses
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -18,6 +21,7 @@ import com.bookverse.contacts.domain.expenses.ExpenseCurrency
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import java.time.LocalDate
+import kotlinx.coroutines.awaitCancellation
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -33,7 +37,7 @@ class ExpenseQuickEntryTest {
     private fun launchForm(onSaved: (Saved) -> Unit) {
         val appSettingsViewModel = AppSettingsViewModel()
         composeRule.setContent {
-            MaterialTheme {
+            WithoutKeyboard {
                 AddTransactionScreen(
                     transaction = null,
                     categories = listOf(food),
@@ -45,6 +49,14 @@ class ExpenseQuickEntryTest {
                     snackbar = rememberAppSnackbarState(),
                 )
             }
+        }
+    }
+
+    @OptIn(ExperimentalComposeUiApi::class)
+    @Composable
+    private fun WithoutKeyboard(content: @Composable () -> Unit) {
+        InterceptPlatformTextInput(interceptor = { _, _ -> awaitCancellation() }) {
+            MaterialTheme(content = content)
         }
     }
 
