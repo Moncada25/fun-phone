@@ -1,0 +1,4 @@
+• Appels : appeler depuis un contact ou une autre app ouvre à nouveau directement l’écran d’appel.
+• Contacts : votre recherche reste dans la barre au retour d’un contact.
+• Dépenses : touchez le nombre de transactions récurrentes pour les voir par catégorie ; l’import lit CSV et JSON.
+• Navigation : appuyer sur un onglet ne met en valeur que son icône.
