@@ -506,6 +506,7 @@ fun MainScreen(
                                     contactsViewModel = contactsViewModel,
                                     contactTagViewModel = contactTagViewModel,
                                     appSettingsViewModel = appSettingsViewModel,
+                                    passwordAuthState = passwordAuthState,
                                     profileContact = profileContact,
                                     isLimitedMode = isLimitedMode,
                                     onSelectContact = {

@@ -8,6 +8,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
+import com.bookverse.contacts.data.model.ToolItem
 import com.bookverse.contacts.settings.NavigationLabelMode
 import com.bookverse.contacts.ui.theme.chromePolicy
 import com.bookverse.contacts.ui.theme.LocalAppChromeStyle
@@ -26,9 +27,20 @@ internal fun MainTabNavigationBar(
     labelMode: NavigationLabelMode = NavigationLabelMode.DEFAULT,
     iconAnimations: Boolean = false,
     tapFeedback: Boolean = false,
+    tool: ToolItem? = null,
+    onToolClick: (ToolItem) -> Unit = {},
 ) {
     if (LocalAppChromeStyle.current.chromePolicy.floatingDock) {
-        ModernNavigationDock(tabs, indicatorProgress, onTabSelected, labelMode, iconAnimations, tapFeedback)
+        ModernNavigationDock(
+            tabs = tabs,
+            progress = indicatorProgress,
+            onTabSelected = onTabSelected,
+            labelMode = labelMode,
+            iconAnimations = iconAnimations,
+            tapFeedback = tapFeedback,
+            tool = tool,
+            onToolClick = onToolClick,
+        )
         return
     }
     val textColor = MaterialTheme.colorScheme.onBackground

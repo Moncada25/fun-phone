@@ -34,7 +34,6 @@ data class CallSettingsUiState(
     val hasProfileNumber: Boolean = false,
     val quickReplies: List<String>? = null,
     val callBackground: CallBackgroundChoice = CallBackgroundChoice.None,
-    val callBackgroundImage: Uri? = null,
 ) {
     val hasMultipleSims: Boolean
         get() = simAccounts.size > 1
@@ -66,8 +65,7 @@ class CallSettingsViewModel(application: Application) : AndroidViewModel(applica
         }
         viewModelScope.launch {
             CallPreferences.callBackground(application).collect { choice ->
-                val image = callBackgroundStore.resolve()
-                _uiState.update { it.copy(callBackground = choice, callBackgroundImage = image) }
+                _uiState.update { it.copy(callBackground = choice) }
             }
         }
         refreshDeviceState()
@@ -84,11 +82,7 @@ class CallSettingsViewModel(application: Application) : AndroidViewModel(applica
     fun setCallBackgroundImage(source: Uri, onResult: (Boolean) -> Unit) {
         viewModelScope.launch {
             val stored = callBackgroundStore.replace(source)
-            if (stored) {
-                val image = callBackgroundStore.resolve()
-                _uiState.update { it.copy(callBackgroundImage = image) }
-                CallPreferences.setCallBackground(getApplication(), CallBackgroundChoice.CustomImage)
-            }
+            if (stored) CallPreferences.setCallBackground(getApplication(), CallBackgroundChoice.CustomImage)
             onResult(stored)
         }
     }

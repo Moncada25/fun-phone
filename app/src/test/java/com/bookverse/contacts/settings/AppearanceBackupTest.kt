@@ -55,6 +55,16 @@ class AppearanceBackupTest {
     }
 
     @Test
+    fun dockToolSurvivesExportAndStaysEmptyInOldBackups() {
+        val original = backup().copy(dockTool = "notes")
+        assertEquals(original, AppSettingsBackup.fromJson(original.toJson()))
+
+        val json = JsonParser.parseString(original.toJson()).asJsonObject
+        json.remove("dockTool")
+        assertEquals(null, AppSettingsBackup.fromJson(json.toString())?.dockTool)
+    }
+
+    @Test
     fun incomingCallAppearanceSurvivesExportAndStaysOffInOldBackups() {
         val original = backup().copy(incomingGoldRing = true, incomingNameAtTop = true)
         assertEquals(original, AppSettingsBackup.fromJson(original.toJson()))

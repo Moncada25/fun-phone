@@ -116,6 +116,7 @@ import com.bookverse.contacts.ui.screens.contacts.VCARD_OPEN_MIME_TYPES
 import com.bookverse.contacts.utils.BoundedText
 import com.bookverse.contacts.utils.JsonUtils
 import com.bookverse.contacts.utils.PermissionUtils
+import com.bookverse.contacts.utils.ToolsRegistry
 import com.bookverse.contacts.widget.FavoritesWidgetProvider
 import com.bookverse.contacts.widget.NotesWidgetReceiver
 import com.bookverse.contacts.widget.RecentCallsWidgetReceiver
@@ -179,6 +180,7 @@ fun SettingsScreen(
     val navigationLabelMode by appSettingsViewModel.navigationLabelMode.collectAsStateWithLifecycle()
     val dockIconAnimations by appSettingsViewModel.dockIconAnimations.collectAsStateWithLifecycle()
     val dockTapFeedback by appSettingsViewModel.dockTapFeedback.collectAsStateWithLifecycle()
+    val dockToolId by appSettingsViewModel.dockTool.collectAsStateWithLifecycle()
     val dtmfTonesEnabled by appSettingsViewModel.dtmfTonesEnabled.collectAsStateWithLifecycle()
     val immersiveIncomingCallsEnabled by appSettingsViewModel.immersiveIncomingCalls.collectAsStateWithLifecycle()
     val answerWithVolumeUpEnabled by appSettingsViewModel.answerWithVolumeUpEnabled.collectAsStateWithLifecycle()
@@ -586,8 +588,11 @@ fun SettingsScreen(
         callSimVisible = callSettings.hasMultipleSims,
         callSimValue = callSimValue,
         spamFilterValue = spamFilterValue,
-        callAnswerStyleValue = stringResource(callAnswerStyleLabelRes(callAnswerStyle)),
-        callBackgroundValue = callBackgroundLabel(callSettings.callBackground),
+        callAppearanceValue = stringResource(
+            R.string.settings_value_pair,
+            stringResource(callAnswerStyleLabelRes(callAnswerStyle)),
+            callBackgroundLabel(callSettings.callBackground),
+        ),
         speedDialValue = speedDialValue,
         quickRepliesValue = stringResource(
             if (callSettings.quickReplies == null) R.string.quick_replies_default else R.string.quick_replies_custom,
@@ -625,8 +630,7 @@ fun SettingsScreen(
         onTagManager = onNavigateToTagManager,
         onDuplicateContacts = onNavigateToDuplicateContacts,
         onBlockedNumbers = { activeSheet = SettingsSheet.BLOCKED_NUMBERS },
-        onCallAnswerStyle = { activeSheet = SettingsSheet.CALL_ANSWER_STYLE },
-        onCallBackground = { activeSheet = SettingsSheet.CALL_BACKGROUND },
+        onCallAppearance = { activeSheet = SettingsSheet.CALL_APPEARANCE },
         onCallOptions = { activeSheet = SettingsSheet.CALL_OPTIONS },
         onCallSim = { activeSheet = SettingsSheet.CALL_SIM },
         onSpamFilter = { activeSheet = SettingsSheet.SPAM_FILTER },
@@ -925,6 +929,8 @@ fun SettingsScreen(
             navigationLabelMode = navigationLabelMode,
             dockIconAnimations = dockIconAnimations,
             dockTapFeedback = dockTapFeedback,
+            dockTool = ToolsRegistry.findTool(dockToolId, passwordManagerEnabled),
+            dockTools = ToolsRegistry.getToolItems(toolsOrder, passwordManagerEnabled, includeHidden = true),
             languageOptions = appSettingsViewModel.appLanguageOptions,
             availableColors = appSettingsViewModel.availableColors,
             vibrationDurations = appSettingsViewModel.vibrationDurations,
@@ -969,6 +975,8 @@ fun SettingsScreen(
         onNavigationLabelModeSelected = { mode -> appSettingsViewModel.setNavigationLabelMode(context, mode) },
         onDockIconAnimationsChange = { enabled -> appSettingsViewModel.setDockIconAnimations(context, enabled) },
         onDockTapFeedbackChange = { enabled -> appSettingsViewModel.setDockTapFeedback(context, enabled) },
+        onDockToolSelected = { tool -> appSettingsViewModel.setDockTool(context, tool?.id) },
+        onOpenSheet = { sheet -> activeSheet = sheet },
         onStartupScreenSelected = { screen -> appSettingsViewModel.setStartupScreen(context, screen) },
         onThemeModeSelected = { mode ->
             appSettingsViewModel.setThemeMode(context, mode)
@@ -1005,21 +1013,13 @@ fun SettingsScreen(
             onDismiss = dismissSheet,
         )
     }
-    if (activeSheet == SettingsSheet.CALL_ANSWER_STYLE) {
-        CallAnswerStyleSheet(
+    if (activeSheet == SettingsSheet.CALL_APPEARANCE) {
+        CallAppearanceSheet(
             answerStyles = CALL_ANSWER_STYLE_OPTIONS,
             selectedAnswerStyle = callAnswerStyle,
-            onAnswerStyleSelected = { style -> appSettingsViewModel.setCallAnswerStyle(context, style) },
-            appearance = incomingCallAppearance,
-            onDismiss = dismissSheet,
-        )
-    }
-    if (activeSheet == SettingsSheet.CALL_BACKGROUND) {
-        CallBackgroundSheet(
             background = callSettings.callBackground,
-            customImage = callSettings.callBackgroundImage,
-            answerStyle = callAnswerStyle,
             appearance = incomingCallAppearance,
+            onAnswerStyleSelected = { style -> appSettingsViewModel.setCallAnswerStyle(context, style) },
             onBackgroundSelected = callSettingsViewModel::setCallBackground,
             onPickImage = {
                 callBackgroundPicker.launch(

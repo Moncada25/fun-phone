@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Calls: the call settings can preview the ongoing call screen as well as the incoming one, with
+  the chosen background and the name position.
+- Modern theme: when the navigation shows icons only, Theme style can add one tool to the bar. It
+  sits in the middle in an accent circle and opens with the same PIN or biometric as the Tools tab.
+
+### Changed
+- Settings: Call answer style and Call background are now one Call appearance sheet with both
+  previews at the bottom, and the color sample is gone. Search still finds both previous names.
+- Modern theme: the icons-only navigation bar is shorter.
+
 ## [3.22.12] - 2026-12-21
 
 ### Fixed

@@ -222,6 +222,9 @@
     <string name="dock_icon_animations_description">Chaque icône de navigation joue sa propre animation lorsque vous sélectionnez son onglet.</string>
     <string name="dock_tap_feedback">Retour tactile</string>
     <string name="dock_tap_feedback_description">Vibre légèrement lorsque vous touchez un élément de navigation.</string>
+    <string name="dock_tool_title">Outil dans la barre</string>
+    <string name="dock_tool_description">Un raccourci mis en avant au milieu de la barre sans libellés.</string>
+    <string name="dock_tool_none">Aucun</string>
     <string name="contacts_backup_title">Sauvegarde des contacts</string>
     <string name="contacts_backup_description">Enregistrez, partagez ou restaurez tous vos contacts dans un fichier JSON</string>
     <string name="save_contacts_description">Créez une sauvegarde JSON avec tous vos contacts.</string>
@@ -528,6 +531,11 @@
     <string name="quick_replies_add">Ajouter une réponse</string>
     <string name="quick_replies_remove">Supprimer la réponse</string>
     <string name="quick_replies_reset">Rétablir</string>
+    <string name="call_appearance_title">Apparence des appels</string>
+    <string name="call_appearance_description">Style de réponse et fond de vos appels</string>
+    <string name="call_preview_title">Aperçu</string>
+    <string name="call_preview_incoming">Entrant</string>
+    <string name="call_preview_ongoing">En cours</string>
     <string name="call_background_title">Fond d\'appel</string>
     <string name="call_background_description">Fond des appels entrants et en cours</string>
     <string name="call_background_none">Celui du thème</string>
@@ -541,6 +549,4 @@
     <string name="call_background_image">Votre image</string>
     <string name="call_background_image_description">Choisissez une photo de votre galerie.</string>
     <string name="call_background_image_error">Impossible d\'utiliser cette image. Essayez-en une autre.</string>
-    <string name="call_background_preview_name">Nom du contact</string>
-    <string name="call_background_preview_status">Appel entrant</string>
 </resources>

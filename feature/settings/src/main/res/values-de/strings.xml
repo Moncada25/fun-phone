@@ -221,6 +221,9 @@
     <string name="dock_icon_animations_description">Jedes Navigationssymbol spielt seine eigene Animation ab, wenn du seinen Tab auswählst.</string>
     <string name="dock_tap_feedback">Tipp-Feedback</string>
     <string name="dock_tap_feedback_description">Vibriert leicht, wenn du ein Navigationselement antippst.</string>
+    <string name="dock_tool_title">Werkzeug in der Leiste</string>
+    <string name="dock_tool_description">Ein hervorgehobener Zugriff in der Mitte der reinen Symbolleiste.</string>
+    <string name="dock_tool_none">Keines</string>
     <string name="contacts_backup_title">Kontaktsicherung</string>
     <string name="contacts_backup_description">Alle Kontakte als JSON-Datei sichern, teilen oder wiederherstellen</string>
     <string name="save_contacts_description">Erstelle eine JSON-Sicherung mit all deinen Kontakten.</string>
@@ -522,6 +525,11 @@
     <string name="quick_replies_add">Antwort hinzufügen</string>
     <string name="quick_replies_remove">Antwort entfernen</string>
     <string name="quick_replies_reset">Zurücksetzen</string>
+    <string name="call_appearance_title">Anrufdarstellung</string>
+    <string name="call_appearance_description">Annahmestil und Hintergrund deiner Anrufe</string>
+    <string name="call_preview_title">Vorschau</string>
+    <string name="call_preview_incoming">Eingehend</string>
+    <string name="call_preview_ongoing">Laufend</string>
     <string name="call_background_title">Anrufhintergrund</string>
     <string name="call_background_description">Hintergrund für eingehende und laufende Anrufe</string>
     <string name="call_background_none">Wie das Design</string>
@@ -535,6 +543,4 @@
     <string name="call_background_image">Dein Bild</string>
     <string name="call_background_image_description">Wähle ein Foto aus deiner Galerie.</string>
     <string name="call_background_image_error">Dieses Bild konnte nicht verwendet werden. Versuche ein anderes.</string>
-    <string name="call_background_preview_name">Name des Kontakts</string>
-    <string name="call_background_preview_status">Eingehender Anruf</string>
 </resources>
