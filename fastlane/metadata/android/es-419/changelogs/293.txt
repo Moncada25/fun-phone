@@ -1,0 +1,2 @@
+• Llamadas: el estilo de respuesta y el fondo ahora están juntos en Apariencia de llamadas, con vista previa de la llamada entrante y en curso.
+• Estilo Moderno: la barra de navegación solo con iconos es más baja.

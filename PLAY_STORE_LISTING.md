@@ -1,7 +1,7 @@
 # Google Play listing source
 
 **Listing copy:** 3.21.1/270 behavior; saved in Play Console on 2026-11-19
-**Release notes candidate below:** 3.22.12 (292)
+**Release notes candidate below:** 3.22.13 (293)
 **Graphics candidate:** current 3.19.6/259 UI; not a Play publication claim
 **Primary markets:** English global and Spanish LATAM
 **Available app languages:** English, Spanish, Portuguese, French and German
@@ -232,42 +232,32 @@ Privado por natureza: contatos, chamadas, notas e senhas são processados no apa
 
 Para começar, abra Status do dispositivo após instalar, conceda as permissões e escolha o Fun Phone como app de telefone padrão. Alguns recursos dependem do aparelho e da versão do Android.
 
-## What's new — 3.22.12
+## What's new — 3.22.13
 
 ### English
 
-• Calls: calls placed from a contact or another app open the call screen directly again.
-• Contacts: your search stays in the bar when you come back from a contact.
-• Expenses: tap the recurring count for a breakdown by category; one import now reads CSV and JSON.
-• Navigation: pressing a tab highlights only its icon.
+• Calls: answer style and background now live in one Call appearance setting, with previews of the incoming and ongoing call.
+• Modern theme: the icons-only navigation bar is shorter.
 
 ### Español
 
-• Llamadas: al llamar desde un contacto u otra app, la pantalla de llamada vuelve a abrirse directamente.
-• Contactos: tu búsqueda sigue en la barra al volver de un contacto.
-• Gastos: toca el número de movimientos fijos para verlos por categoría; importar ahora lee CSV y JSON.
-• Navegación: al pulsar una pestaña solo se resalta su icono.
+• Llamadas: el estilo de respuesta y el fondo ahora están juntos en Apariencia de llamadas, con vista previa de la llamada entrante y en curso.
+• Estilo Moderno: la barra de navegación solo con iconos es más baja.
 
 ### Deutsch
 
-• Anrufe: Beim Anrufen über einen Kontakt oder eine andere App öffnet sich der Anrufbildschirm wieder direkt.
-• Kontakte: Deine Suche bleibt in der Leiste, wenn du von einem Kontakt zurückkehrst.
-• Ausgaben: Tippe auf die Anzahl wiederkehrender Transaktionen für eine Übersicht nach Kategorie; Import liest CSV und JSON.
-• Navigation: Beim Drücken wird nur das Symbol hervorgehoben.
+• Anrufe: Annahmestil und Hintergrund stehen jetzt zusammen unter Anrufdarstellung, mit Vorschau für eingehende und laufende Anrufe.
+• Modernes Design: Die Navigationsleiste nur mit Symbolen ist niedriger.
 
 ### Français
 
-• Appels : appeler depuis un contact ou une autre app ouvre à nouveau directement l’écran d’appel.
-• Contacts : votre recherche reste dans la barre au retour d’un contact.
-• Dépenses : touchez le nombre de transactions récurrentes pour les voir par catégorie ; l’import lit CSV et JSON.
-• Navigation : appuyer sur un onglet ne met en valeur que son icône.
+• Appels : le style de réponse et le fond sont réunis dans Apparence des appels, avec un aperçu de l’appel entrant et de l’appel en cours.
+• Style Moderne : la barre de navigation avec icônes seules est moins haute.
 
 ### Português
 
-• Chamadas: ligar a partir de um contato ou de outro app volta a abrir a tela de chamada diretamente.
-• Contatos: sua busca continua na barra ao voltar de um contato.
-• Despesas: toque no número de transações recorrentes para vê-las por categoria; a importação lê CSV e JSON.
-• Navegação: ao pressionar uma aba, só o ícone é destacado.
+• Chamadas: o estilo de atendimento e o fundo agora ficam juntos em Aparência das chamadas, com prévia da chamada recebida e em andamento.
+• Estilo Moderno: a barra de navegação só com ícones ficou mais baixa.
 
 ## Screenshot order
 

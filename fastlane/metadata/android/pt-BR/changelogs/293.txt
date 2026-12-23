@@ -1,0 +1,2 @@
+• Chamadas: o estilo de atendimento e o fundo agora ficam juntos em Aparência das chamadas, com prévia da chamada recebida e em andamento.
+• Estilo Moderno: a barra de navegação só com ícones ficou mais baixa.

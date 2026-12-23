@@ -1,0 +1,2 @@
+• Anrufe: Annahmestil und Hintergrund stehen jetzt zusammen unter Anrufdarstellung, mit Vorschau für eingehende und laufende Anrufe.
+• Modernes Design: Die Navigationsleiste nur mit Symbolen ist niedriger.
