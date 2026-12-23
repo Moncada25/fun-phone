@@ -244,7 +244,7 @@ class ExpenseRevampScreensTest {
     @Test
     fun categorySheetAsksBeforeDiscardingTypedName() {
         composeRule.setContent {
-            MaterialTheme {
+            WithoutKeyboard {
                 ExpenseCategoriesScreen(
                     categories = listOf(CATEGORY),
                     transactions = emptyList(),
