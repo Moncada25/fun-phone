@@ -246,7 +246,7 @@ internal fun buildSettingsSections(
                         stringResource(R.string.call_answer_style_title),
                         stringResource(R.string.call_background_title),
                         stringResource(R.string.call_preview_title),
-                    ),
+                    ) + callAppearanceOptions(state, actions).flatMap { listOf(it.title, it.description) },
                 ),
             )
             if (state.callSimVisible) {
@@ -335,13 +335,20 @@ internal fun callOptionItems(
     actions: SettingsSectionsActions,
 ): List<SettingsItemModel> = buildList {
     add(SettingsItemModel("immersive_calls", Icons.Default.Fullscreen, stringResource(R.string.incoming_call_immersive_title), stringResource(R.string.incoming_call_immersive_description), {}, toggle = SettingsToggleModel(state.immersiveIncomingCallsEnabled, actions.onImmersiveIncomingCallsChanged)))
-    add(SettingsItemModel("incoming_name_top", Icons.Default.VerticalAlignTop, stringResource(R.string.incoming_name_at_top_title), stringResource(R.string.incoming_name_at_top_description), {}, toggle = SettingsToggleModel(state.incomingNameAtTopEnabled, actions.onIncomingNameAtTopChanged)))
-    if (state.ringAnswerStyleSelected) {
-        add(SettingsItemModel("incoming_gold_ring", Icons.Default.RadioButtonUnchecked, stringResource(R.string.incoming_gold_ring_title), stringResource(R.string.incoming_gold_ring_description), {}, toggle = SettingsToggleModel(state.incomingGoldRingEnabled, actions.onIncomingGoldRingChanged)))
-    }
     add(SettingsItemModel("volume_answer", Icons.AutoMirrored.Filled.VolumeUp, stringResource(R.string.answer_with_volume_title), stringResource(R.string.answer_with_volume_description), {}, toggle = SettingsToggleModel(state.answerWithVolumeUpEnabled, actions.onAnswerWithVolumeChanged)))
     add(SettingsItemModel("volume_decline", Icons.AutoMirrored.Filled.VolumeDown, stringResource(R.string.decline_with_volume_title), stringResource(R.string.decline_with_volume_description), {}, toggle = SettingsToggleModel(state.declineWithVolumeDownEnabled, actions.onDeclineWithVolumeChanged)))
     add(SettingsItemModel("dtmf", Lucide.Volume2, stringResource(R.string.dtmf_tones_title), stringResource(R.string.dtmf_tones_description), {}, toggle = SettingsToggleModel(state.dtmfTonesEnabled, actions.onDtmfTonesChanged)))
+}
+
+@Composable
+internal fun callAppearanceOptions(
+    state: SettingsSectionsState,
+    actions: SettingsSectionsActions,
+): List<SettingsItemModel> = buildList {
+    if (state.ringAnswerStyleSelected) {
+        add(SettingsItemModel("incoming_gold_ring", Icons.Default.RadioButtonUnchecked, stringResource(R.string.incoming_gold_ring_title), stringResource(R.string.incoming_gold_ring_description), {}, toggle = SettingsToggleModel(state.incomingGoldRingEnabled, actions.onIncomingGoldRingChanged)))
+    }
+    add(SettingsItemModel("incoming_name_top", Icons.Default.VerticalAlignTop, stringResource(R.string.incoming_name_at_top_title), stringResource(R.string.incoming_name_at_top_description), {}, toggle = SettingsToggleModel(state.incomingNameAtTopEnabled, actions.onIncomingNameAtTopChanged)))
 }
 
 @Composable

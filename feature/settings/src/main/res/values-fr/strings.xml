@@ -529,7 +529,7 @@
     <string name="quick_replies_remove">Supprimer la réponse</string>
     <string name="quick_replies_reset">Rétablir</string>
     <string name="call_appearance_title">Apparence des appels</string>
-    <string name="call_appearance_description">Style de réponse et fond de vos appels</string>
+    <string name="call_appearance_description">Style de réponse, position du nom et fond de vos appels</string>
     <string name="call_preview_title">Aperçu</string>
     <string name="call_preview_incoming">Entrant</string>
     <string name="call_preview_ongoing">En cours</string>

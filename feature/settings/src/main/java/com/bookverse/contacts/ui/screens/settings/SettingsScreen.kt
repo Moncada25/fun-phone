@@ -1013,6 +1013,7 @@ fun SettingsScreen(
             selectedAnswerStyle = callAnswerStyle,
             background = callSettings.callBackground,
             appearance = incomingCallAppearance,
+            options = callAppearanceOptions(sectionsState, sectionsActions),
             onAnswerStyleSelected = { style -> appSettingsViewModel.setCallAnswerStyle(context, style) },
             onBackgroundSelected = callSettingsViewModel::setCallBackground,
             onPickImage = {

@@ -523,7 +523,7 @@
     <string name="quick_replies_remove">Antwort entfernen</string>
     <string name="quick_replies_reset">Zurücksetzen</string>
     <string name="call_appearance_title">Anrufdarstellung</string>
-    <string name="call_appearance_description">Annahmestil und Hintergrund deiner Anrufe</string>
+    <string name="call_appearance_description">Annahmestil, Namensposition und Hintergrund deiner Anrufe</string>
     <string name="call_preview_title">Vorschau</string>
     <string name="call_preview_incoming">Eingehend</string>
     <string name="call_preview_ongoing">Laufend</string>

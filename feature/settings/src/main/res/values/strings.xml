@@ -535,7 +535,7 @@
     <string name="quick_replies_remove">Remove reply</string>
     <string name="quick_replies_reset">Restore defaults</string>
     <string name="call_appearance_title">Call appearance</string>
-    <string name="call_appearance_description">Answer style and background of your calls</string>
+    <string name="call_appearance_description">Answer style, name position and background of your calls</string>
     <string name="call_preview_title">Preview</string>
     <string name="call_preview_incoming">Incoming</string>
     <string name="call_preview_ongoing">Ongoing</string>
