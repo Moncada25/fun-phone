@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Settings: Caller name at the top and Gold circle moved from Call options to Call appearance, next
+  to the previews that show them. Gold circle still appears only for the Circle answer style.
+
 ## [3.22.13] - 2026-12-23
 
 ### Added

@@ -167,6 +167,7 @@ internal fun CallAppearanceSheet(
     onPickImage: () -> Unit,
     onDismiss: () -> Unit,
     appearance: IncomingCallAppearance = IncomingCallAppearance(),
+    options: List<SettingsItemModel> = emptyList(),
 ) {
     var preview by rememberSaveable { mutableStateOf<CallPreviewKind?>(null) }
     SettingsSheetScaffold(
@@ -191,6 +192,12 @@ internal fun CallAppearanceSheet(
                     selected = style == selectedAnswerStyle,
                     onClick = { onAnswerStyleSelected(style) },
                     modifier = Modifier.testTag(callAnswerStyleOptionTag(style)),
+                )
+            }
+            options.forEach { option ->
+                SettingsToggleItem(
+                    item = option,
+                    modifier = Modifier.testTag(settingsGroupItemTag(option.key)),
                 )
             }
             SettingsSheetSectionTitle(

@@ -103,6 +103,38 @@ class PersonalizationSheetsTest {
     }
 
     @Test
+    fun callAppearanceTogglesItsOptions() {
+        val nameAtTop = AtomicReference<Boolean>()
+        composeRule.setContent {
+            MaterialTheme {
+                CallAppearanceSheet(
+                    answerStyles = CALL_ANSWER_STYLE_OPTIONS,
+                    selectedAnswerStyle = "ring",
+                    background = CallBackgroundChoice.None,
+                    onAnswerStyleSelected = {},
+                    onBackgroundSelected = {},
+                    onPickImage = {},
+                    onDismiss = {},
+                    options = listOf(
+                        SettingsItemModel(
+                            key = "incoming_name_top",
+                            icon = Icons.Default.Settings,
+                            title = "Name at the top",
+                            description = "Moves the name",
+                            onClick = {},
+                            toggle = SettingsToggleModel(false, nameAtTop::set),
+                        ),
+                    ),
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(settingsGroupItemTag("incoming_name_top")).performScrollTo().performClick()
+
+        assertEquals(true, nameAtTop.get())
+    }
+
+    @Test
     fun callAppearancePreviewsTheIncomingAndTheOngoingCall() {
         composeRule.setContent {
             MaterialTheme {

@@ -670,12 +670,14 @@ ejemplo, así que no se mantiene una copia aparte.
   (`RingingPulsePolicy`). Dejan de latir al arrastrar. El latido invita al gesto, así que los
   botones, que se tocan, no lo llevan; el círculo ya se anima con sus gotas. Conservan las
   acciones de accesibilidad Contestar y Rechazar, y los horizontales respetan RTL.
-- Ajustes › Llamadas reúne el estilo de respuesta y el fondo en la hoja Apariencia de llamadas, sin
-  muestra de color: dos botones fijos al pie abren `IncomingCallPreviewDialog` e
-  `InCallPreviewDialog` con lo elegido, los mismos previews que los fondos de llamada del
-  contacto. La búsqueda la encuentra por los dos nombres anteriores. Opciones de llamada reúne en
-  una sola hoja los interruptores de llamada entrante inmersiva, responder y rechazar con volumen, y tonos de marcación; la fila muestra cuántos
-  están activos y la búsqueda la encuentra por el nombre de cada interruptor.
+- Ajustes › Llamadas reúne todo el aspecto en la hoja Apariencia de llamadas: estilo de respuesta,
+  Círculo dorado (solo con el estilo Círculo), Nombre arriba y fondo, sin muestra de color. Dos
+  botones fijos al pie abren `IncomingCallPreviewDialog` e `InCallPreviewDialog` con lo elegido,
+  los mismos previews que los fondos de llamada del contacto. La búsqueda la encuentra por los
+  nombres anteriores y por el de cada interruptor. Opciones de llamada reúne en una sola hoja el
+  comportamiento: llamada entrante inmersiva, responder y rechazar con volumen, y tonos de
+  marcación; la fila muestra cuántos están activos y la búsqueda la encuentra por el nombre de
+  cada interruptor.
 - Las filas que agrupan opciones (Opciones de llamada, Copia de contactos) abren `SettingsGroupSheet`:
   los interruptores cambian dentro de la hoja y las acciones la cierran antes de ejecutarse, para
   que el selector de archivos o el menú de compartir no queden detrás.
