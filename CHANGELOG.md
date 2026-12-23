@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Settings: Caller name at the top and Gold circle moved from Call options to Call appearance, next
   to the previews that show them. Gold circle still appears only for the Circle answer style.
+- Settings: Theme style is now App appearance, and the list of styles has its own Theme style
+  heading. Search still finds it by the previous name.
 
 ## [3.22.13] - 2026-12-23
 

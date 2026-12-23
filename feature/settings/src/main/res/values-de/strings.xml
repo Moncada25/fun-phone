@@ -36,6 +36,8 @@
     <string name="perm_privacy_note">Deine Kontakte und Anrufe werden auf diesem Gerät verwaltet. Ohne Werbung oder Analysen.</string>
     <string name="appearance">Personalisierung</string>
     <string name="appearance_description">Themen, Farben, Schriftarten und Animationen</string>
+    <string name="app_appearance_title">App-Darstellung</string>
+    <string name="app_appearance_description">Themenstil, Glaseffekte und Navigationsleiste</string>
     <string name="accent_usage_title">Themenstil</string>
     <string name="accent_usage_description">Definiert den Stil der TopBars, Systembars und einiger Oberflächenelemente.</string>
     <string name="accent_usage_minimal">Minimalistisch</string>

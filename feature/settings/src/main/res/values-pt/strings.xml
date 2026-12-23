@@ -37,6 +37,8 @@
     <string name="perm_privacy_note">Seus contatos e chamadas são gerenciados neste dispositivo. Sem anúncios nem análise de uso.</string>
     <string name="appearance">Personalização</string>
     <string name="appearance_description">Temas, cores, fontes e animações</string>
+    <string name="app_appearance_title">Aparência do app</string>
+    <string name="app_appearance_description">Estilo do tema, efeitos de vidro e barra de navegação</string>
     <string name="accent_usage_title">Estilo do tema</string>
     <string name="accent_usage_description">Define o estilo das TopBars, barras do sistema e alguns elementos da interface.</string>
     <string name="accent_usage_minimal">Minimalista</string>
