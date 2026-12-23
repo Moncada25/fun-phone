@@ -184,8 +184,8 @@ internal fun SettingsThemeStyleSheet(
 ) {
     val policy = selectedStyle.chromePolicy
     SettingsSheetScaffold(
-        title = stringResource(R.string.accent_usage_title),
-        subtitle = stringResource(R.string.accent_usage_description),
+        title = stringResource(R.string.app_appearance_title),
+        subtitle = stringResource(R.string.app_appearance_description),
         onDismiss = onDismiss,
     ) {
         Column(
@@ -195,6 +195,10 @@ internal fun SettingsThemeStyleSheet(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            SettingsSheetSectionTitle(
+                text = stringResource(R.string.accent_usage_title),
+                description = stringResource(R.string.accent_usage_description),
+            )
             THEME_STYLE_SHEET_ORDER.forEach { style ->
                 SettingsChoiceRow(
                     label = stringResource(accentStyleLabelRes(style)),

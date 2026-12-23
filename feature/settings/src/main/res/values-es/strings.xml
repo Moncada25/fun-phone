@@ -69,6 +69,8 @@
     <string name="calls">Llamadas</string>
     <string name="appearance">Personalización</string>
     <string name="appearance_description">Temas, colores, fuentes y animaciones</string>
+    <string name="app_appearance_title">Apariencia de la app</string>
+    <string name="app_appearance_description">Estilo de tema, efectos de cristal y barra de navegación</string>
     <string name="accent_usage_title">Estilo de tema</string>
     <string name="accent_usage_description">Define el estilo de las TopBars, barras del sistema y algunos elementos de la interfaz.</string>
     <string name="accent_usage_minimal">Minimalista</string>
