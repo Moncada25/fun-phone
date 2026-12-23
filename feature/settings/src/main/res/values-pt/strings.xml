@@ -528,6 +528,11 @@
     <string name="quick_replies_add">Adicionar resposta</string>
     <string name="quick_replies_remove">Remover resposta</string>
     <string name="quick_replies_reset">Repor</string>
+    <string name="call_appearance_title">Aparência das chamadas</string>
+    <string name="call_appearance_description">Estilo de atendimento e fundo das suas chamadas</string>
+    <string name="call_preview_title">Prévia</string>
+    <string name="call_preview_incoming">Recebida</string>
+    <string name="call_preview_ongoing">Em curso</string>
     <string name="call_background_title">Fundo de chamada</string>
     <string name="call_background_description">Fundo das chamadas recebidas e em curso</string>
     <string name="call_background_none">O do tema</string>
@@ -541,6 +546,4 @@
     <string name="call_background_image">A sua imagem</string>
     <string name="call_background_image_description">Escolha uma foto da sua galeria.</string>
     <string name="call_background_image_error">Não foi possível usar essa imagem. Experimente outra.</string>
-    <string name="call_background_preview_name">Nome do contacto</string>
-    <string name="call_background_preview_status">Chamada recebida</string>
 </resources>

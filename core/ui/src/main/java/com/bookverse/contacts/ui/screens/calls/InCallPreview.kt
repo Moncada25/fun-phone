@@ -1,4 +1,4 @@
-package com.bookverse.contacts.ui.components
+package com.bookverse.contacts.ui.screens.calls
 
 import android.net.Uri
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,22 +10,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.domain.call.AudioRoute
+import com.bookverse.contacts.domain.call.CallBackgroundPreset
 import com.bookverse.contacts.domain.call.CallStatus
-import com.bookverse.contacts.ui.screens.calls.InCallControlActions
-import com.bookverse.contacts.ui.screens.calls.InCallControlState
-import com.bookverse.contacts.ui.screens.calls.InCallIdentityState
-import com.bookverse.contacts.ui.screens.calls.InCallLayout
-import com.bookverse.contacts.ui.screens.calls.audioRouteIcon
-import com.bookverse.contacts.core.ui.R as CoreUiR
 
 @Composable
-internal fun InCallBackgroundPreviewDialog(
+fun InCallPreviewDialog(
     displayName: String,
     phoneLabel: String?,
     photoUri: Uri?,
     backgroundUri: Uri?,
     onDismiss: () -> Unit,
+    backgroundPreset: CallBackgroundPreset? = null,
+    nameAtTop: Boolean = false,
 ) {
     Dialog(
         onDismissRequest = onDismiss,
@@ -39,25 +37,29 @@ internal fun InCallBackgroundPreviewDialog(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,
         ) {
-            InCallBackgroundPreview(
+            InCallPreview(
                 displayName = displayName,
                 phoneLabel = phoneLabel,
                 photoUri = photoUri,
                 backgroundUri = backgroundUri,
                 onDismiss = onDismiss,
+                backgroundPreset = backgroundPreset,
+                nameAtTop = nameAtTop,
             )
         }
     }
 }
 
 @Composable
-internal fun InCallBackgroundPreview(
+fun InCallPreview(
     displayName: String,
     phoneLabel: String?,
     photoUri: Uri?,
     backgroundUri: Uri?,
     modifier: Modifier = Modifier,
     onDismiss: () -> Unit = {},
+    backgroundPreset: CallBackgroundPreset? = null,
+    nameAtTop: Boolean = false,
 ) {
     val identity = InCallIdentityState(
         displayName = displayName,
@@ -75,7 +77,7 @@ internal fun InCallBackgroundPreview(
         muted = false,
         onHold = false,
         audioIcon = audioRouteIcon(AudioRoute.EARPIECE),
-        audioLabel = stringResource(CoreUiR.string.speaker),
+        audioLabel = stringResource(R.string.speaker),
         audioHighlighted = false,
         audioEnabled = true,
         muteEnabled = true,
@@ -107,6 +109,8 @@ internal fun InCallBackgroundPreview(
         onHideKeypad = {},
         onHangUp = onDismiss,
         modifier = modifier,
+        backgroundPreset = backgroundPreset,
+        nameAtTop = nameAtTop,
     )
 }
 

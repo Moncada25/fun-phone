@@ -1,6 +1,7 @@
 package com.bookverse.contacts.ui.navigation
 
 import com.bookverse.contacts.settings.NavigationLabelMode
+import com.bookverse.contacts.ui.theme.AppChrome
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -28,5 +29,11 @@ class DockAnimatedIconTest {
     fun iconsAreLargerWithoutLabels() {
         assertEquals(DockIconSize, dockIconSize(NavigationLabelMode.ALWAYS))
         assertEquals(DockIconOnlySize, dockIconSize(NavigationLabelMode.NEVER))
+    }
+
+    @Test
+    fun theIconOnlyDockIsShorterAndKeepsAccessibleTargets() {
+        assertTrue(DockIconOnlyItemMinHeight < DockItemMinHeight)
+        assertTrue(DockIconOnlyItemMinHeight >= AppChrome.touchTarget)
     }
 }

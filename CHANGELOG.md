@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Calls: the call settings can preview the ongoing call screen as well as the incoming one, with
+  the chosen background and the name position.
+
+### Changed
+- Settings: Call answer style and Call background are now one Call appearance sheet with both
+  previews at the bottom, and the color sample is gone. Search still finds both previous names.
+- Modern theme: the icons-only navigation bar is shorter.
+
 ## [3.22.12] - 2026-12-21
 
 ### Fixed

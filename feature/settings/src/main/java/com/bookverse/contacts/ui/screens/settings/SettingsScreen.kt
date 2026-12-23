@@ -586,8 +586,11 @@ fun SettingsScreen(
         callSimVisible = callSettings.hasMultipleSims,
         callSimValue = callSimValue,
         spamFilterValue = spamFilterValue,
-        callAnswerStyleValue = stringResource(callAnswerStyleLabelRes(callAnswerStyle)),
-        callBackgroundValue = callBackgroundLabel(callSettings.callBackground),
+        callAppearanceValue = stringResource(
+            R.string.settings_value_pair,
+            stringResource(callAnswerStyleLabelRes(callAnswerStyle)),
+            callBackgroundLabel(callSettings.callBackground),
+        ),
         speedDialValue = speedDialValue,
         quickRepliesValue = stringResource(
             if (callSettings.quickReplies == null) R.string.quick_replies_default else R.string.quick_replies_custom,
@@ -625,8 +628,7 @@ fun SettingsScreen(
         onTagManager = onNavigateToTagManager,
         onDuplicateContacts = onNavigateToDuplicateContacts,
         onBlockedNumbers = { activeSheet = SettingsSheet.BLOCKED_NUMBERS },
-        onCallAnswerStyle = { activeSheet = SettingsSheet.CALL_ANSWER_STYLE },
-        onCallBackground = { activeSheet = SettingsSheet.CALL_BACKGROUND },
+        onCallAppearance = { activeSheet = SettingsSheet.CALL_APPEARANCE },
         onCallOptions = { activeSheet = SettingsSheet.CALL_OPTIONS },
         onCallSim = { activeSheet = SettingsSheet.CALL_SIM },
         onSpamFilter = { activeSheet = SettingsSheet.SPAM_FILTER },
@@ -1005,21 +1007,13 @@ fun SettingsScreen(
             onDismiss = dismissSheet,
         )
     }
-    if (activeSheet == SettingsSheet.CALL_ANSWER_STYLE) {
-        CallAnswerStyleSheet(
+    if (activeSheet == SettingsSheet.CALL_APPEARANCE) {
+        CallAppearanceSheet(
             answerStyles = CALL_ANSWER_STYLE_OPTIONS,
             selectedAnswerStyle = callAnswerStyle,
-            onAnswerStyleSelected = { style -> appSettingsViewModel.setCallAnswerStyle(context, style) },
-            appearance = incomingCallAppearance,
-            onDismiss = dismissSheet,
-        )
-    }
-    if (activeSheet == SettingsSheet.CALL_BACKGROUND) {
-        CallBackgroundSheet(
             background = callSettings.callBackground,
-            customImage = callSettings.callBackgroundImage,
-            answerStyle = callAnswerStyle,
             appearance = incomingCallAppearance,
+            onAnswerStyleSelected = { style -> appSettingsViewModel.setCallAnswerStyle(context, style) },
             onBackgroundSelected = callSettingsViewModel::setCallBackground,
             onPickImage = {
                 callBackgroundPicker.launch(

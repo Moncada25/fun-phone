@@ -534,6 +534,11 @@
     <string name="quick_replies_add">Add reply</string>
     <string name="quick_replies_remove">Remove reply</string>
     <string name="quick_replies_reset">Restore defaults</string>
+    <string name="call_appearance_title">Call appearance</string>
+    <string name="call_appearance_description">Answer style and background of your calls</string>
+    <string name="call_preview_title">Preview</string>
+    <string name="call_preview_incoming">Incoming</string>
+    <string name="call_preview_ongoing">Ongoing</string>
     <string name="call_background_title">Call background</string>
     <string name="call_background_description">Background for incoming and ongoing calls</string>
     <string name="call_background_none">Theme default</string>
@@ -547,6 +552,4 @@
     <string name="call_background_image">Your image</string>
     <string name="call_background_image_description">Choose a photo from your gallery.</string>
     <string name="call_background_image_error">That image couldn\'t be used. Try another one.</string>
-    <string name="call_background_preview_name">Contact name</string>
-    <string name="call_background_preview_status">Incoming call</string>
 </resources>

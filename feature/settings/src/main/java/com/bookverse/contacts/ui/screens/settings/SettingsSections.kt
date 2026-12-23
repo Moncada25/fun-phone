@@ -7,7 +7,6 @@ import androidx.compose.material.icons.automirrored.filled.VolumeDown
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AppBlocking
 import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Fingerprint
@@ -70,8 +69,7 @@ internal data class SettingsSectionsState(
     val vibrationValue: String,
     val defaultAccountValue: String,
     val blockedNumbersValue: String,
-    val callAnswerStyleValue: String,
-    val callBackgroundValue: String,
+    val callAppearanceValue: String,
     val callSimVisible: Boolean,
     val callSimValue: String,
     val spamFilterValue: String,
@@ -111,8 +109,7 @@ internal data class SettingsSectionsActions(
     val onTagManager: () -> Unit,
     val onDuplicateContacts: () -> Unit,
     val onBlockedNumbers: () -> Unit,
-    val onCallAnswerStyle: () -> Unit,
-    val onCallBackground: () -> Unit,
+    val onCallAppearance: () -> Unit,
     val onCallOptions: () -> Unit,
     val onCallSim: () -> Unit,
     val onSpamFilter: () -> Unit,
@@ -237,8 +234,21 @@ internal fun buildSettingsSections(
         title = stringResource(R.string.calls_section),
         description = stringResource(R.string.calls_section_description),
         items = buildList {
-            add(SettingsItemModel("answer_style", Icons.Default.Call, stringResource(R.string.call_answer_style_title), stringResource(R.string.call_answer_style_description), actions.onCallAnswerStyle, state.callAnswerStyleValue))
-            add(SettingsItemModel("call_background", Icons.Default.Wallpaper, stringResource(R.string.call_background_title), stringResource(R.string.call_background_description), actions.onCallBackground, state.callBackgroundValue))
+            add(
+                SettingsItemModel(
+                    key = "call_appearance",
+                    icon = Icons.Default.Wallpaper,
+                    title = stringResource(R.string.call_appearance_title),
+                    description = stringResource(R.string.call_appearance_description),
+                    onClick = actions.onCallAppearance,
+                    currentValue = state.callAppearanceValue,
+                    searchTerms = listOf(
+                        stringResource(R.string.call_answer_style_title),
+                        stringResource(R.string.call_background_title),
+                        stringResource(R.string.call_preview_title),
+                    ),
+                ),
+            )
             if (state.callSimVisible) {
                 add(SettingsItemModel("call_sim", Icons.Default.SimCard, stringResource(R.string.call_sim_title), stringResource(R.string.call_sim_description), actions.onCallSim, state.callSimValue))
             }

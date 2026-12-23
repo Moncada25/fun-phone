@@ -198,7 +198,7 @@ sea realmente común.
 | Barra secundaria | `SecondaryTopBar` | Back localizado, título por estilo y acciones contextuales |
 | Barra de selección | `SelectionTopBar` | conteo en plural anunciado, Cerrar, seleccionar todo y acciones de lote |
 | Acciones de barra | `ActionPillScope` y top-bar pills | targets accesibles y contraste sobre acento/superficie |
-| Navegación principal | `MainTabNavigationBar` | cuatro destinos, selección visible y labels localizados; en el dock Moderno, según `NavigationLabelMode` (solo iconos por defecto, o siempre con labels), con el icono de 22 a 28 dp cuando no lleva label y el título como `contentDescription`; con labels, la lente cubre solo el icono (64 × 38 dp) y el label queda debajo en color neutro (`onSurface`, seminegrita el seleccionado); «Respuesta al tocar» (apagado por defecto) añade una vibración leve al tocar un ítem; con «Animaciones de iconos» activo (apagado por defecto, en Estilo de tema), el icono pasa de contorno a relleno siguiendo el progreso del pager y reproduce una animación propia al quedar seleccionado o al tocarlo de nuevo (el corazón late, la tarjeta de contactos gira, las manillas del historial retroceden y la estrella da una vuelta); las barras Minimal y Retro siempre muestran labels |
+| Navegación principal | `MainTabNavigationBar` | cuatro destinos, selección visible y labels localizados; en el dock Moderno, según `NavigationLabelMode` (solo iconos por defecto, o siempre con labels), con el icono de 22 a 28 dp cuando no lleva label y el título como `contentDescription`; sin labels el dock mide 56 dp de alto (targets de 48 dp y margen interior de 4 dp); con labels, la lente cubre solo el icono (64 × 38 dp) y el label queda debajo en color neutro (`onSurface`, seminegrita el seleccionado); «Respuesta al tocar» (apagado por defecto) añade una vibración leve al tocar un ítem; con «Animaciones de iconos» activo (apagado por defecto, en Estilo de tema), el icono pasa de contorno a relleno siguiendo el progreso del pager y reproduce una animación propia al quedar seleccionado o al tocarlo de nuevo (el corazón late, la tarjeta de contactos gira, las manillas del historial retroceden y la estrella da una vuelta); las barras Minimal y Retro siempre muestran labels |
 | Acciones | `AppButton` (`Primary`, `Secondary`, `Text`, `Destructive`, `Danger`) y `AppActionRow` | forma de píldora, altura mínima de 52 dp, cancelar a la izquierda y confirmar a la derecha |
 | Campos | `TextField` y `AppTextFieldDefaults` | label persistente, error y ayuda en `supportingText`, selección `primaryContainer` |
 | Feedback breve | `AppSnackbarHost`, `AppSnackbarState` y `UiMessage`/`UiMessageEffect` | mensaje accionable, no bloqueante y sin datos sensibles; los ViewModels envían recursos, no texto |
@@ -658,7 +658,7 @@ ejemplo, así que no se mantiene una copia aparte.
 - El estado usa cifras tabulares, añade la hora a partir de 60 minutos y se anuncia como live
   region salvo el cronómetro.
 - Entrante: avatar con pulso, nombre `displaySmall`, número con su tipo solo si coincide con un
-  teléfono del contacto. Ajustes › Estilo de respuesta elige entre cuatro estilos: círculo
+  teléfono del contacto. Ajustes › Apariencia de llamadas elige entre cuatro estilos: círculo
   vacío entre los íconos rojo y verde (predeterminado), con gotas que salen hacia cada lado y algo
   más alto que la barra para distinguirse; barra deslizante horizontal; deslizar hacia arriba
   (arriba contesta, abajo rechaza), y botones. Los botones Rechazar y Contestar son círculos de
@@ -670,10 +670,11 @@ ejemplo, así que no se mantiene una copia aparte.
   (`RingingPulsePolicy`). Dejan de latir al arrastrar. El latido invita al gesto, así que los
   botones, que se tocan, no lo llevan; el círculo ya se anima con sus gotas. Conservan las
   acciones de accesibilidad Contestar y Rechazar, y los horizontales respetan RTL.
-- Ajustes › Llamadas separa Estilo de respuesta y Fondo de llamada, cada uno con su hoja y el
-  botón que abre `IncomingCallPreviewDialog` con ambos, el mismo preview que el fondo de llamada
-  del contacto. Opciones de llamada reúne en una sola hoja los interruptores de llamada entrante
-  inmersiva, responder y rechazar con volumen, y tonos de marcación; la fila muestra cuántos
+- Ajustes › Llamadas reúne el estilo de respuesta y el fondo en la hoja Apariencia de llamadas, sin
+  muestra de color: dos botones fijos al pie abren `IncomingCallPreviewDialog` e
+  `InCallPreviewDialog` con lo elegido, los mismos previews que los fondos de llamada del
+  contacto. La búsqueda la encuentra por los dos nombres anteriores. Opciones de llamada reúne en
+  una sola hoja los interruptores de llamada entrante inmersiva, responder y rechazar con volumen, y tonos de marcación; la fila muestra cuántos
   están activos y la búsqueda la encuentra por el nombre de cada interruptor.
 - Las filas que agrupan opciones (Opciones de llamada, Copia de contactos) abren `SettingsGroupSheet`:
   los interruptores cambian dentro de la hoja y las acciones la cierran antes de ejecutarse, para

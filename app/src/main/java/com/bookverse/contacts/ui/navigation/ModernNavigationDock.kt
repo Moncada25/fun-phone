@@ -74,8 +74,9 @@ internal fun ModernNavigationDock(
         val selectedIndex = progress.roundToInt().coerceIn(0, tabs.lastIndex)
         val labeled = labelMode.showsLabels
         val itemMinHeight = if (labeled) DockItemMinHeight else DockIconOnlyItemMinHeight
+        val dockPadding = if (labeled) DockPadding else DockIconOnlyPadding
         Row(
-            Modifier.fillMaxWidth().padding(6.dp).selectableGroup().drawBehind {
+            Modifier.fillMaxWidth().padding(dockPadding).selectableGroup().drawBehind {
                 val cell = size.width / tabs.size
                 val position = progress.coerceIn(0f, tabs.lastIndex.toFloat())
                 val rest = if (labeled) minOf(cell, DockLensWidth.toPx()) else cell
@@ -115,8 +116,7 @@ internal fun ModernNavigationDock(
                                 onTabSelected(tab)
                             },
                         )
-                        .heightIn(min = itemMinHeight)
-                        .then(if (labeled) Modifier else Modifier.padding(horizontal = 4.dp, vertical = 8.dp)),
+                        .heightIn(min = itemMinHeight),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = if (labeled) Arrangement.Top else Arrangement.Center,
                 ) {
@@ -177,4 +177,6 @@ internal val DockLensHeight = 38.dp
 internal val DockIconSize = 22.dp
 internal val DockIconOnlySize = 28.dp
 internal val DockItemMinHeight = 64.dp
-internal val DockIconOnlyItemMinHeight = 52.dp
+internal val DockIconOnlyItemMinHeight = 48.dp
+private val DockPadding = 6.dp
+private val DockIconOnlyPadding = 4.dp
