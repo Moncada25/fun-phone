@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.22.13] - 2026-12-23
+
 ### Added
 - Calls: the call settings can preview the ongoing call screen as well as the incoming one, with
   the chosen background and the name position.

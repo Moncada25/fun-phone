@@ -1,0 +1,2 @@
+• Calls: answer style and background now live in one Call appearance setting, with previews of the incoming and ongoing call.
+• Modern theme: the icons-only navigation bar is shorter.

@@ -1,0 +1,2 @@
+• Appels : le style de réponse et le fond sont réunis dans Apparence des appels, avec un aperçu de l’appel entrant et de l’appel en cours.
+• Style Moderne : la barre de navigation avec icônes seules est moins haute.
