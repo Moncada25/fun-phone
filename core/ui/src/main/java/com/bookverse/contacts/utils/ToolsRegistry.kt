@@ -46,9 +46,6 @@ object ToolsRegistry {
         return ordered + missing
     }
 
-    fun findTool(id: String?, passwordManagerEnabled: Boolean): ToolItem? =
-        getAllTools()[id]?.takeIf { it.id != "passwords" || passwordManagerEnabled }
-
     private fun getAllTools(): Map<String, ToolItem> {
         return mapOf(
             "notes" to ToolItem(

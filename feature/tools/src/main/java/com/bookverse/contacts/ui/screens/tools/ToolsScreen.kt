@@ -39,21 +39,72 @@ import com.bookverse.contacts.utils.ToolsRegistry
 fun ToolsScreen(
     onBackClick: () -> Unit,
     onNavigateToSettings: () -> Unit,
+    onNavigateToGames: () -> Unit,
+    onNavigateToNotes: () -> Unit,
+    onNavigateToQRScanner: () -> Unit,
+    onNavigateToQRGenerator: () -> Unit,
+    onNavigateToPublicHolidays: () -> Unit,
+    onNavigateToMenstrualCalendar: () -> Unit,
+    onNavigateToVoiceRecognition: () -> Unit,
+    onNavigateToPaint: () -> Unit,
+    onNavigateToPasswords: () -> Unit,
+    onNavigateToExpenseManager: () -> Unit,
     onNavigateToToolsReorder: () -> Unit,
-    onOpenTool: (ToolAction) -> Unit,
+    onNavigateToPomodoro: () -> Unit,
     appSettingsViewModel: AppSettingsViewModel,
     listState: LazyListState
 ) {
     val scrollBehavior = com.bookverse.contacts.ui.components.rememberAppBarScrollBehavior()
     val passwordAuthState = rememberPasswordAuthState(appSettingsViewModel)
     val passwordManagerEnabled by appSettingsViewModel.passwordManagerEnabled.collectAsStateWithLifecycle()
+    val authMethod by appSettingsViewModel.passwordAuthMethod.collectAsStateWithLifecycle()
+    val sensitiveSectionsLockEnabled by appSettingsViewModel.sensitiveSectionsLockEnabled.collectAsStateWithLifecycle()
     val toolsOrder by appSettingsViewModel.toolsOrder.collectAsStateWithLifecycle()
 
     val toolItems = remember(toolsOrder, passwordManagerEnabled) {
         ToolsRegistry.getToolItems(toolsOrder, passwordManagerEnabled)
     }
 
-    val openTool = rememberProtectedToolOpener(appSettingsViewModel, passwordAuthState, onOpenTool)
+    fun handlePasswordClick() {
+        passwordAuthState.handleProtectedAction(
+            passwordManagerEnabled = passwordManagerEnabled,
+            authMethod = authMethod,
+            onSuccess = onNavigateToPasswords
+        )
+    }
+
+    fun handleExpenseManagerClick() {
+        if (!sensitiveSectionsLockEnabled) {
+            onNavigateToExpenseManager()
+            return
+        }
+        val proceed = { onNavigateToExpenseManager() }
+        if (authMethod == null) {
+            passwordAuthState.startSetupFlow(onConfigured = proceed)
+            return
+        }
+        passwordAuthState.handleProtectedAction(
+            passwordManagerEnabled = sensitiveSectionsLockEnabled,
+            authMethod = authMethod,
+            onSuccess = proceed
+        )
+    }
+
+    fun executeToolAction(action: ToolAction) {
+        when (action) {
+            is ToolAction.NavigateToNotes -> onNavigateToNotes()
+            is ToolAction.NavigateToExpenseManager -> handleExpenseManagerClick()
+            is ToolAction.NavigateToVoiceRecognition -> onNavigateToVoiceRecognition()
+            is ToolAction.NavigateToPublicHolidays -> onNavigateToPublicHolidays()
+            is ToolAction.NavigateToGames -> onNavigateToGames()
+            is ToolAction.NavigateToPaint -> onNavigateToPaint()
+            is ToolAction.NavigateToPasswords -> handlePasswordClick()
+            is ToolAction.NavigateToMenstrualCalendar -> onNavigateToMenstrualCalendar()
+            is ToolAction.NavigateToQRScanner -> onNavigateToQRScanner()
+            is ToolAction.NavigateToQRGenerator -> onNavigateToQRGenerator()
+            is ToolAction.NavigateToPomodoro -> onNavigateToPomodoro()
+        }
+    }
 
     BackHandler { onBackClick() }
 
@@ -100,7 +151,7 @@ fun ToolsScreen(
                                     icon = toolItem.icon,
                                     title = stringResource(toolItem.titleRes),
                                     summary = stringResource(toolItem.descriptionRes),
-                                    onClick = { openTool(toolItem.action) },
+                                    onClick = { executeToolAction(toolItem.action) },
                                 )
                             }
                         },

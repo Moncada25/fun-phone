@@ -197,32 +197,6 @@ class PersonalizationSheetsTest {
     }
 
     @Test
-    fun theDockToolIsOfferedOnlyWithoutLabels() {
-        var labels by mutableStateOf(NavigationLabelMode.ALWAYS)
-        val requested = AtomicBoolean(false)
-        composeRule.setContent {
-            MaterialTheme {
-                SettingsThemeStyleSheet(
-                    selectedStyle = AccentBarStyle.MODERN,
-                    glassEffects = GlassEffects.AUTO,
-                    navigationLabelMode = labels,
-                    onStyleSelected = {},
-                    onGlassEffectsSelected = {},
-                    onNavigationLabelModeSelected = { labels = it },
-                    onDismiss = {},
-                    onChooseDockTool = { requested.set(true) },
-                )
-            }
-        }
-
-        composeRule.onNodeWithTag(DOCK_TOOL_TAG).assertDoesNotExist()
-        composeRule.onNodeWithTag(NAVIGATION_LABELS_TAG).performScrollTo().performClick()
-        composeRule.onNodeWithTag(DOCK_TOOL_TAG).performScrollTo().performClick()
-
-        assertTrue(requested.get())
-    }
-
-    @Test
     fun vibrationDisablesDurationWhenThePatternIsOff() {
         val duration = AtomicReference<Int>()
         composeRule.setContent {

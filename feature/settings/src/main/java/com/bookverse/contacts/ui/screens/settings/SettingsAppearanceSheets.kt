@@ -5,7 +5,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,13 +15,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material3.Icon
@@ -45,7 +42,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.bookverse.contacts.data.model.ToolItem
 import com.bookverse.contacts.feature.settings.R
 import com.bookverse.contacts.settings.AccentColorCatalog
 import com.bookverse.contacts.settings.Fonts
@@ -59,7 +55,6 @@ import com.bookverse.contacts.ui.theme.DimBackgroundColor
 import com.bookverse.contacts.ui.theme.createAccentPalette
 import com.bookverse.contacts.ui.theme.DarkModeStyle
 import com.bookverse.contacts.ui.theme.LocalThemeRevealState
-import com.bookverse.contacts.ui.components.ListRowValue
 import com.bookverse.contacts.ui.components.SettingSwitch
 import com.bookverse.contacts.ui.components.TimePickerDialog
 import com.bookverse.contacts.ui.theme.ThemeMode
@@ -186,8 +181,6 @@ internal fun SettingsThemeStyleSheet(
     onDockIconAnimationsChange: (Boolean) -> Unit = {},
     dockTapFeedback: Boolean = false,
     onDockTapFeedbackChange: (Boolean) -> Unit = {},
-    dockTool: ToolItem? = null,
-    onChooseDockTool: () -> Unit = {},
 ) {
     val policy = selectedStyle.chromePolicy
     SettingsSheetScaffold(
@@ -241,13 +234,6 @@ internal fun SettingsThemeStyleSheet(
                         },
                         modifier = Modifier.padding(top = 8.dp).testTag(NAVIGATION_LABELS_TAG),
                     )
-                    AnimatedVisibility(visible = !navigationLabelMode.showsLabels) {
-                        DockToolRow(
-                            tool = dockTool,
-                            onClick = onChooseDockTool,
-                            modifier = Modifier.testTag(DOCK_TOOL_TAG),
-                        )
-                    }
                     DockOptionSwitch(
                         title = stringResource(R.string.dock_icon_animations),
                         description = stringResource(R.string.dock_icon_animations_description),
@@ -284,85 +270,27 @@ private fun DockOptionSwitch(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        DockOptionText(title = title, description = description, modifier = Modifier.weight(1f))
+        Column(
+            modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         SettingSwitch(checked = checked, onCheckedChange = null)
     }
 }
 
-@Composable
-private fun DockToolRow(
-    tool: ToolItem?,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .clickable(role = Role.Button, onClick = onClick),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        DockOptionText(
-            title = stringResource(R.string.dock_tool_title),
-            description = stringResource(R.string.dock_tool_description),
-            modifier = Modifier.weight(1f),
-        )
-        ListRowValue(
-            value = stringResource(tool?.titleRes ?: R.string.dock_tool_none),
-            modifier = Modifier.widthIn(max = 140.dp),
-        )
-    }
-}
-
-@Composable
-private fun DockOptionText(
-    title: String,
-    description: String,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier.padding(horizontal = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Text(
-            text = description,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-internal fun SettingsDockToolSheet(
-    tools: List<ToolItem>,
-    selectedTool: ToolItem?,
-    onToolSelected: (ToolItem?) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    SettingsSelectionSheet(
-        title = stringResource(R.string.dock_tool_title),
-        subtitle = stringResource(R.string.dock_tool_description),
-        options = listOf(null) + tools,
-        selectedOption = selectedTool,
-        onSelected = onToolSelected,
-        onDismiss = onDismiss,
-        optionKey = { tool -> tool?.id.orEmpty() },
-        optionLabel = { tool -> stringResource(tool?.titleRes ?: R.string.dock_tool_none) },
-        optionLeadingContent = { tool ->
-            Icon(imageVector = tool?.icon ?: Icons.Default.Block, contentDescription = null)
-        },
-    )
-}
-
 internal const val DOCK_ICON_ANIMATIONS_TAG = "dock_icon_animations"
 internal const val DOCK_TAP_FEEDBACK_TAG = "dock_tap_feedback"
-internal const val DOCK_TOOL_TAG = "dock_tool"
 
 internal val THEME_STYLE_SHEET_ORDER = listOf(AccentBarStyle.MINIMAL, AccentBarStyle.RETRO, AccentBarStyle.MODERN)
 

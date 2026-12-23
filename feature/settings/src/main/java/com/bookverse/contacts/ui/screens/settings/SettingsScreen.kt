@@ -116,7 +116,6 @@ import com.bookverse.contacts.ui.screens.contacts.VCARD_OPEN_MIME_TYPES
 import com.bookverse.contacts.utils.BoundedText
 import com.bookverse.contacts.utils.JsonUtils
 import com.bookverse.contacts.utils.PermissionUtils
-import com.bookverse.contacts.utils.ToolsRegistry
 import com.bookverse.contacts.widget.FavoritesWidgetProvider
 import com.bookverse.contacts.widget.NotesWidgetReceiver
 import com.bookverse.contacts.widget.RecentCallsWidgetReceiver
@@ -180,7 +179,6 @@ fun SettingsScreen(
     val navigationLabelMode by appSettingsViewModel.navigationLabelMode.collectAsStateWithLifecycle()
     val dockIconAnimations by appSettingsViewModel.dockIconAnimations.collectAsStateWithLifecycle()
     val dockTapFeedback by appSettingsViewModel.dockTapFeedback.collectAsStateWithLifecycle()
-    val dockToolId by appSettingsViewModel.dockTool.collectAsStateWithLifecycle()
     val dtmfTonesEnabled by appSettingsViewModel.dtmfTonesEnabled.collectAsStateWithLifecycle()
     val immersiveIncomingCallsEnabled by appSettingsViewModel.immersiveIncomingCalls.collectAsStateWithLifecycle()
     val answerWithVolumeUpEnabled by appSettingsViewModel.answerWithVolumeUpEnabled.collectAsStateWithLifecycle()
@@ -929,8 +927,6 @@ fun SettingsScreen(
             navigationLabelMode = navigationLabelMode,
             dockIconAnimations = dockIconAnimations,
             dockTapFeedback = dockTapFeedback,
-            dockTool = ToolsRegistry.findTool(dockToolId, passwordManagerEnabled),
-            dockTools = ToolsRegistry.getToolItems(toolsOrder, passwordManagerEnabled, includeHidden = true),
             languageOptions = appSettingsViewModel.appLanguageOptions,
             availableColors = appSettingsViewModel.availableColors,
             vibrationDurations = appSettingsViewModel.vibrationDurations,
@@ -975,8 +971,6 @@ fun SettingsScreen(
         onNavigationLabelModeSelected = { mode -> appSettingsViewModel.setNavigationLabelMode(context, mode) },
         onDockIconAnimationsChange = { enabled -> appSettingsViewModel.setDockIconAnimations(context, enabled) },
         onDockTapFeedbackChange = { enabled -> appSettingsViewModel.setDockTapFeedback(context, enabled) },
-        onDockToolSelected = { tool -> appSettingsViewModel.setDockTool(context, tool?.id) },
-        onOpenSheet = { sheet -> activeSheet = sheet },
         onStartupScreenSelected = { screen -> appSettingsViewModel.setStartupScreen(context, screen) },
         onThemeModeSelected = { mode ->
             appSettingsViewModel.setThemeMode(context, mode)

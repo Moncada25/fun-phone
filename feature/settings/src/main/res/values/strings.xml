@@ -252,9 +252,6 @@
     <string name="dock_icon_animations_description">Each navigation icon plays its own animation when you select its tab.</string>
     <string name="dock_tap_feedback">Tap feedback</string>
     <string name="dock_tap_feedback_description">Vibrate lightly when you tap a navigation item.</string>
-    <string name="dock_tool_title">Tool in the bar</string>
-    <string name="dock_tool_description">A highlighted shortcut in the middle of the icons-only bar.</string>
-    <string name="dock_tool_none">None</string>
     <string name="contacts_backup_title">Contacts backup</string>
     <string name="contacts_backup_description">Save, share or restore all your contacts as a JSON file</string>
     <string name="save_contacts_description">Create a JSON backup with all your contacts.</string>

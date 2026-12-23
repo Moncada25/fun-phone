@@ -1,8 +1,6 @@
 package com.bookverse.contacts.ui.navigation
 
 import androidx.compose.foundation.LocalIndication
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -45,7 +43,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.bookverse.contacts.data.model.ToolItem
 import com.bookverse.contacts.settings.NavigationLabelMode
 import com.bookverse.contacts.ui.components.LiquidGlassSurface
 import com.bookverse.contacts.ui.components.drawLiquidGlassLens
@@ -64,8 +61,6 @@ internal fun ModernNavigationDock(
     labelMode: NavigationLabelMode = NavigationLabelMode.DEFAULT,
     iconAnimations: Boolean = false,
     tapFeedback: Boolean = false,
-    tool: ToolItem? = null,
-    onToolClick: (ToolItem) -> Unit = {},
 ) {
     val scheme = MaterialTheme.colorScheme
     val dark = scheme.surface.luminance() < 0.5f
@@ -79,18 +74,15 @@ internal fun ModernNavigationDock(
         val selectedIndex = progress.roundToInt().coerceIn(0, tabs.lastIndex)
         val labeled = labelMode.showsLabels
         val itemMinHeight = if (labeled) DockItemMinHeight else DockIconOnlyItemMinHeight
-        val dockTool = tool.takeUnless { labeled }
-        val toolSlot = dockTool?.let { dockToolSlot(tabs.size) }
-        val slots = if (toolSlot == null) tabs.size else tabs.size + 1
         val dockPadding = if (labeled) DockPadding else DockIconOnlyPadding
         Row(
             Modifier.fillMaxWidth().padding(dockPadding).selectableGroup().drawBehind {
-                val cell = size.width / slots
+                val cell = size.width / tabs.size
                 val position = progress.coerceIn(0f, tabs.lastIndex.toFloat())
                 val rest = if (labeled) minOf(cell, DockLensWidth.toPx()) else cell
                 val stretch = rest * 0.12f * sin((position - floor(position)) * PI).toFloat()
                 val width = rest + stretch
-                val left = (cell * dockSlotPosition(position, toolSlot) + (cell - width) / 2f).coerceIn(0f, size.width - width)
+                val left = (cell * position + (cell - width) / 2f).coerceIn(0f, size.width - width)
                 val height = if (labeled) DockLensHeight.toPx() else size.height
                 drawLiquidGlassLens(
                     topLeft = Offset(left, 0f), size = Size(width, height),
@@ -99,16 +91,6 @@ internal fun ModernNavigationDock(
             },
         ) {
             tabs.forEachIndexed { index, tab ->
-                if (dockTool != null && index == toolSlot) {
-                    DockToolButton(
-                        tool = dockTool,
-                        onClick = {
-                            if (tapFeedback) haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
-                            onToolClick(dockTool)
-                        },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
                 val selected = index == selectedIndex
                 val emphasis = (1f - abs(progress - index)).coerceIn(0f, 1f)
                 val color = lerp(scheme.onSurfaceVariant, selectedContent, emphasis)
@@ -187,39 +169,6 @@ internal fun ModernNavigationDock(
     }
 }
 
-@Composable
-private fun DockToolButton(tool: ToolItem, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val scheme = MaterialTheme.colorScheme
-    val interactions = remember(tool.id) { MutableInteractionSource() }
-    Box(
-        modifier = modifier
-            .heightIn(min = DockIconOnlyItemMinHeight)
-            .clickable(
-                interactionSource = interactions,
-                indication = null,
-                role = Role.Button,
-                onClick = onClick,
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(DockToolButtonSize)
-                .clip(CircleShape)
-                .background(scheme.primary)
-                .indication(interactions, LocalIndication.current),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                tool.icon,
-                contentDescription = stringResource(tool.titleRes),
-                tint = scheme.onPrimary,
-                modifier = Modifier.size(DockIconSize),
-            )
-        }
-    }
-}
-
 internal fun dockIconSize(labelMode: NavigationLabelMode): Dp =
     if (labelMode.showsLabels) DockIconSize else DockIconOnlySize
 
@@ -229,6 +178,5 @@ internal val DockIconSize = 22.dp
 internal val DockIconOnlySize = 28.dp
 internal val DockItemMinHeight = 64.dp
 internal val DockIconOnlyItemMinHeight = 48.dp
-internal val DockToolButtonSize = 40.dp
 private val DockPadding = 6.dp
 private val DockIconOnlyPadding = 4.dp

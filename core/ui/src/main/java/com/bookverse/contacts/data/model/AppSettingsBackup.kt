@@ -41,7 +41,6 @@ data class AppSettingsBackup(
     val navigationLabelMode: String = "ALWAYS",
     val dockIconAnimations: Boolean = false,
     val dockTapFeedback: Boolean = false,
-    val dockTool: String? = null,
     val darkModeStyle: String = "AMOLED",
     val customAccentColor: String? = null,
     val dynamicColor: Boolean = false,

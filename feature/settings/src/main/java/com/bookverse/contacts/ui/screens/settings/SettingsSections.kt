@@ -180,11 +180,7 @@ internal fun buildSettingsSections(
                 description = stringResource(R.string.accent_usage_description),
                 onClick = actions.onAccentStyle,
                 currentValue = state.accentStyleValue,
-                searchTerms = listOf(
-                    stringResource(R.string.glass_effects),
-                    stringResource(R.string.navigation_labels),
-                    stringResource(R.string.dock_tool_title),
-                ),
+                searchTerms = listOf(stringResource(R.string.glass_effects), stringResource(R.string.navigation_labels)),
             ),
             SettingsItemModel("accent_color", Icons.Default.ColorLens, stringResource(R.string.accent_color), stringResource(R.string.accent_color_description), actions.onAccentColor, state.accentColorValue),
             SettingsItemModel("launcher_icon", Icons.Default.Apps, stringResource(R.string.launcher_icon_title), stringResource(R.string.launcher_icon_description), actions.onLauncherIcon, state.launcherIconValue),

@@ -16,19 +16,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bookverse.contacts.data.model.Contact
-import com.bookverse.contacts.ui.auth.PasswordAuthState
 import com.bookverse.contacts.ui.feedback.LocalUiMessagesActive
 import com.bookverse.contacts.ui.screens.contacts.ContactListScreen
 import com.bookverse.contacts.ui.screens.contacts.FavoritesScreen
 import com.bookverse.contacts.ui.screens.history.HistoryScreen
 import com.bookverse.contacts.ui.screens.tools.ToolsScreen
-import com.bookverse.contacts.ui.screens.tools.rememberProtectedToolOpener
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.ContactsViewModel
 import com.bookverse.contacts.ui.viewmodel.NavigationViewModel
 import com.bookverse.contacts.utils.PhoneActions
 import com.bookverse.contacts.utils.SecondaryScreen
-import com.bookverse.contacts.utils.ToolsRegistry
 
 @Composable
 fun MainTabsScaffold(
@@ -44,7 +41,6 @@ fun MainTabsScaffold(
     contactsViewModel: ContactsViewModel,
     contactTagViewModel: com.bookverse.contacts.ui.viewmodel.ContactTagViewModel,
     appSettingsViewModel: AppSettingsViewModel,
-    passwordAuthState: PasswordAuthState,
     profileContact: Contact?,
     isLimitedMode: Boolean,
     onSelectContact: (Contact) -> Unit,
@@ -58,14 +54,6 @@ fun MainTabsScaffold(
     val navigationLabelMode by appSettingsViewModel.navigationLabelMode.collectAsStateWithLifecycle()
     val dockIconAnimations by appSettingsViewModel.dockIconAnimations.collectAsStateWithLifecycle()
     val dockTapFeedback by appSettingsViewModel.dockTapFeedback.collectAsStateWithLifecycle()
-    val dockToolId by appSettingsViewModel.dockTool.collectAsStateWithLifecycle()
-    val passwordManagerEnabled by appSettingsViewModel.passwordManagerEnabled.collectAsStateWithLifecycle()
-    val dockTool = remember(dockToolId, passwordManagerEnabled) {
-        ToolsRegistry.findTool(dockToolId, passwordManagerEnabled)
-    }
-    val openDockTool = rememberProtectedToolOpener(appSettingsViewModel, passwordAuthState) { action ->
-        navigationViewModel.openSecondary(action.destination)
-    }
     val indicatorProgress by remember {
         derivedStateOf {
             pagerState.currentPage + pagerState.currentPageOffsetFraction
@@ -83,8 +71,6 @@ fun MainTabsScaffold(
                     labelMode = navigationLabelMode,
                     iconAnimations = dockIconAnimations,
                     tapFeedback = dockTapFeedback,
-                    tool = dockTool,
-                    onToolClick = { openDockTool(it.action) },
                 )
             }
         },
@@ -148,9 +134,27 @@ fun MainTabsScaffold(
                 3 -> ToolsScreen(
                     onBackClick = { navigationViewModel.navigateTo(NavigationItem.Favorites.route) },
                     onNavigateToSettings = { navigationViewModel.openSecondary(SecondaryScreen.SETTINGS) },
-                    onNavigateToToolsReorder = { navigationViewModel.openSecondary(SecondaryScreen.TOOLS_ORDER) },
-                    onOpenTool = { navigationViewModel.openSecondary(it.destination) },
+                    onNavigateToGames = { navigationViewModel.openSecondary(SecondaryScreen.GAMES) },
+                    onNavigateToNotes = { navigationViewModel.openSecondary(SecondaryScreen.NOTES) },
+                    onNavigateToQRScanner = { navigationViewModel.openSecondary(SecondaryScreen.QR_SCANNER) },
+                    onNavigateToQRGenerator = { navigationViewModel.openSecondary(SecondaryScreen.QR_GENERATOR) },
+                    onNavigateToPublicHolidays = { navigationViewModel.openSecondary(SecondaryScreen.HOLIDAYS) },
+                    onNavigateToMenstrualCalendar = {
+                        navigationViewModel.openSecondary(
+                            SecondaryScreen.MENSTRUAL_CALENDAR
+                        )
+                    },
+                    onNavigateToVoiceRecognition = {
+                        navigationViewModel.openSecondary(
+                            SecondaryScreen.VOICE_RECOGNITION
+                        )
+                    },
                     appSettingsViewModel = appSettingsViewModel,
+                    onNavigateToPaint = { navigationViewModel.openSecondary(SecondaryScreen.PAINT) },
+                    onNavigateToPasswords = { navigationViewModel.openSecondary(SecondaryScreen.PASSWORD_LIST) },
+                    onNavigateToExpenseManager = { navigationViewModel.openSecondary(SecondaryScreen.EXPENSES) },
+                    onNavigateToToolsReorder = { navigationViewModel.openSecondary(SecondaryScreen.TOOLS_ORDER) },
+                    onNavigateToPomodoro = { navigationViewModel.openSecondary(SecondaryScreen.POMODORO) },
                     listState = extrasListState
                 )
             } } }

@@ -9,7 +9,6 @@ import androidx.compose.ui.res.stringResource
 import com.bookverse.contacts.settings.AnimationSpeed
 import com.bookverse.contacts.settings.GlassEffects
 import com.bookverse.contacts.settings.ListDensity
-import com.bookverse.contacts.data.model.ToolItem
 import com.bookverse.contacts.settings.NavigationLabelMode
 import com.bookverse.contacts.settings.TransitionType
 import com.bookverse.contacts.ui.theme.AccentBarStyle
@@ -36,7 +35,6 @@ internal enum class SettingsSheet {
     DEFAULT_ACCOUNT,
     BLOCKED_NUMBERS,
     CALL_APPEARANCE,
-    DOCK_TOOL,
     CALL_OPTIONS,
     CONTACTS_BACKUP,
     CALL_SIM,
@@ -70,8 +68,6 @@ internal data class SettingsPreferenceSheetState(
     val navigationLabelMode: NavigationLabelMode,
     val dockIconAnimations: Boolean,
     val dockTapFeedback: Boolean,
-    val dockTool: ToolItem?,
-    val dockTools: List<ToolItem>,
     val languageOptions: List<AppLanguage>,
     val availableColors: Map<String, Color>,
     val vibrationDurations: List<Int>,
@@ -99,8 +95,6 @@ internal fun SettingsPreferenceSheets(
     onNavigationLabelModeSelected: (NavigationLabelMode) -> Unit,
     onDockIconAnimationsChange: (Boolean) -> Unit,
     onDockTapFeedbackChange: (Boolean) -> Unit,
-    onDockToolSelected: (ToolItem?) -> Unit,
-    onOpenSheet: (SettingsSheet) -> Unit,
     onStartupScreenSelected: (String) -> Unit,
     onThemeModeSelected: (ThemeMode) -> Unit,
     onDarkModeStyleSelected: (DarkModeStyle) -> Unit,
@@ -144,16 +138,7 @@ internal fun SettingsPreferenceSheets(
             onDockIconAnimationsChange = onDockIconAnimationsChange,
             dockTapFeedback = state.dockTapFeedback,
             onDockTapFeedbackChange = onDockTapFeedbackChange,
-            dockTool = state.dockTool,
-            onChooseDockTool = { onOpenSheet(SettingsSheet.DOCK_TOOL) },
             onDismiss = onDismiss,
-        )
-
-        SettingsSheet.DOCK_TOOL -> SettingsDockToolSheet(
-            tools = state.dockTools,
-            selectedTool = state.dockTool,
-            onToolSelected = onDockToolSelected,
-            onDismiss = { onOpenSheet(SettingsSheet.THEME_STYLE) },
         )
 
         SettingsSheet.COLOR -> SettingsColorSheet(

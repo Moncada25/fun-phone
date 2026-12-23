@@ -182,7 +182,6 @@ class AppSettingsViewModel(
     private val navigationLabelModeKey = stringPreferencesKey("navigation_label_mode")
     private val dockIconAnimationsKey = booleanPreferencesKey("dock_icon_animations")
     private val dockTapFeedbackKey = booleanPreferencesKey("dock_tap_feedback")
-    private val dockToolKey = stringPreferencesKey("dock_tool")
     private val dynamicColorKey = booleanPreferencesKey("dynamic_color")
     private val themeScheduleStartKey = intPreferencesKey("theme_schedule_start")
     private val themeScheduleEndKey = intPreferencesKey("theme_schedule_end")
@@ -328,9 +327,6 @@ class AppSettingsViewModel(
     private val _dockTapFeedback = MutableStateFlow(false)
     val dockTapFeedback: StateFlow<Boolean> = _dockTapFeedback.asStateFlow()
 
-    private val _dockTool = MutableStateFlow<String?>(null)
-    val dockTool: StateFlow<String?> = _dockTool.asStateFlow()
-
     private val _birthdayReminderPromptShown = MutableStateFlow(false)
     val birthdayReminderPromptShown: StateFlow<Boolean> =
         _birthdayReminderPromptShown.asStateFlow()
@@ -460,15 +456,6 @@ class AppSettingsViewModel(
                 prefs[dockTapFeedbackKey] = enabled
             }
             _dockTapFeedback.value = enabled
-        }
-    }
-
-    fun setDockTool(context: Context, toolId: String?) {
-        viewModelScope.launch {
-            settingsStore.dataStore(context).edit { prefs ->
-                if (toolId == null) prefs.remove(dockToolKey) else prefs[dockToolKey] = toolId
-            }
-            _dockTool.value = toolId
         }
     }
 
@@ -951,7 +938,6 @@ class AppSettingsViewModel(
             _navigationLabelMode.value = NavigationLabelMode.fromName(prefs[navigationLabelModeKey])
             _dockIconAnimations.value = prefs[dockIconAnimationsKey] ?: false
             _dockTapFeedback.value = prefs[dockTapFeedbackKey] ?: false
-            _dockTool.value = prefs[dockToolKey]
             _dynamicColor.value = prefs[dynamicColorKey] ?: false
             _themeSchedule.value = ThemeSchedule.of(prefs[themeScheduleStartKey], prefs[themeScheduleEndKey])
             _contactSortOrder.value = ContactSortOrder.fromName(prefs[contactSortOrderKey])
@@ -1021,7 +1007,6 @@ class AppSettingsViewModel(
             navigationLabelMode = _navigationLabelMode.value.name,
             dockIconAnimations = _dockIconAnimations.value,
             dockTapFeedback = _dockTapFeedback.value,
-            dockTool = _dockTool.value,
             darkModeStyle = _darkModeStyle.value.name,
             customAccentColor = _accentColor.value.value.toString().takeIf { _accentColorName.value == "custom" },
             dynamicColor = _dynamicColor.value,
@@ -1096,11 +1081,6 @@ class AppSettingsViewModel(
                     prefs[navigationLabelModeKey] = importedNavigationLabelMode.name
                     prefs[dockIconAnimationsKey] = backup.dockIconAnimations
                     prefs[dockTapFeedbackKey] = backup.dockTapFeedback
-                    if (backup.dockTool == null) {
-                        prefs.remove(dockToolKey)
-                    } else {
-                        prefs[dockToolKey] = backup.dockTool
-                    }
                     prefs[dynamicColorKey] = backup.dynamicColor
                 }
                 localeController.persist(context, importedLanguage)
@@ -1159,7 +1139,6 @@ class AppSettingsViewModel(
                 _navigationLabelMode.value = importedNavigationLabelMode
                 _dockIconAnimations.value = backup.dockIconAnimations
                 _dockTapFeedback.value = backup.dockTapFeedback
-                _dockTool.value = backup.dockTool
                 _dynamicColor.value = backup.dynamicColor
             }
             true

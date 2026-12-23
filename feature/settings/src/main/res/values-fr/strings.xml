@@ -222,9 +222,6 @@
     <string name="dock_icon_animations_description">Chaque icône de navigation joue sa propre animation lorsque vous sélectionnez son onglet.</string>
     <string name="dock_tap_feedback">Retour tactile</string>
     <string name="dock_tap_feedback_description">Vibre légèrement lorsque vous touchez un élément de navigation.</string>
-    <string name="dock_tool_title">Outil dans la barre</string>
-    <string name="dock_tool_description">Un raccourci mis en avant au milieu de la barre sans libellés.</string>
-    <string name="dock_tool_none">Aucun</string>
     <string name="contacts_backup_title">Sauvegarde des contacts</string>
     <string name="contacts_backup_description">Enregistrez, partagez ou restaurez tous vos contacts dans un fichier JSON</string>
     <string name="save_contacts_description">Créez une sauvegarde JSON avec tous vos contacts.</string>

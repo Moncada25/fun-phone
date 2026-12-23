@@ -25,12 +25,10 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
@@ -39,9 +37,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.test.platform.app.InstrumentationRegistry
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.settings.GlassEffects
-import com.bookverse.contacts.data.model.ToolItem
 import com.bookverse.contacts.settings.NavigationLabelMode
-import com.bookverse.contacts.utils.ToolsRegistry
 import com.bookverse.contacts.ui.components.AppScreenScaffold
 import com.bookverse.contacts.ui.theme.contrastRatio
 import com.bookverse.contacts.ui.theme.ContactsAppTheme
@@ -322,43 +318,12 @@ class ModernPagerTest {
         assertEquals(DockItemMinHeight.value, tab.boundsInRoot.height / density(), 0.5f)
     }
 
-    @Test
-    fun iconOnlyDockShowsTheChosenToolInTheMiddle() {
-        var opened: ToolItem? = null
-        var tapped: NavigationItem? = null
-        showDock(NavigationLabelMode.NEVER, notesTool, { opened = it }) { tapped = it }
-
-        val notes = compose.onNodeWithContentDescription(text(notesTool.titleRes), useUnmergedTree = true)
-        val dockCenter = compose.onRoot().fetchSemanticsNode().boundsInRoot.center.x
-        assertEquals(dockCenter, notes.fetchSemanticsNode().boundsInRoot.center.x, density())
-        notes.performClick()
-        compose.runOnIdle {
-            assertEquals(notesTool.id, opened?.id)
-            assertEquals(null, tapped)
-        }
-    }
-
-    @Test
-    fun labeledDockLeavesTheToolOut() {
-        showDock(NavigationLabelMode.ALWAYS, notesTool) {}
-
-        compose.onAllNodesWithContentDescription(text(notesTool.titleRes)).assertCountEquals(0)
-    }
-
-    private val notesTool = requireNotNull(ToolsRegistry.findTool("notes", passwordManagerEnabled = false))
-
-    private fun showDock(
-        labelMode: NavigationLabelMode,
-        tool: ToolItem? = null,
-        onToolClick: (ToolItem) -> Unit = {},
-        onTabSelected: (NavigationItem) -> Unit,
-    ) {
+    private fun showDock(labelMode: NavigationLabelMode, onTabSelected: (NavigationItem) -> Unit) {
         compose.setContent {
             ContactsAppTheme(themeMode = ThemeMode.LIGHT, accentBarStyle = AccentBarStyle.MODERN) {
                 MainTabNavigationBar(
                     listOf(NavigationItem.Favorites, NavigationItem.Contacts, NavigationItem.Recents, NavigationItem.Extras),
                     1f, MaterialTheme.colorScheme.background, onTabSelected, labelMode,
-                    tool = tool, onToolClick = onToolClick,
                 )
             }
         }
