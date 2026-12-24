@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.22.14] - 2026-12-23
+
+### Fixed
+- Contacts: while reordering favorites, the dragged card stays under the finger, the list scrolls
+  near the edges and the order is saved once, on drop. Opening the screen no longer saves the order.
+
 ### Changed
 - Settings: Caller name at the top and Gold circle moved from Call options to Call appearance, next
   to the previews that show them. Gold circle still appears only for the Circle answer style.
