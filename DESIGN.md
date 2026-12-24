@@ -644,6 +644,11 @@ ejemplo, así que no se mantiene una copia aparte.
 - `callPalette` define un solo juego de roles: sobre el tema, los controles son
   `surfaceContainerHighest` y el estado activo `primaryContainer`; sobre la imagen de fondo de un
   contacto, todo pasa a blanco sobre un scrim y el activo se invierte (blanco con icono negro).
+- Los fondos incluidos son datos: `CallBackgroundPreset.art` describe degradado, halos y siluetas en
+  coordenadas relativas y `CallBackgroundArtwork` los dibuja, igual en la llamada que en la miniatura
+  de Ajustes. La luz va arriba y la franja de controles queda oscura. `CallBackgroundArtTest` exige
+  4.5:1 para el texto secundario en toda la pantalla y 3:1 para los iconos de contestar y rechazar,
+  en vertical, horizontal y tablet; un fondo nuevo se ajusta hasta pasarla.
 - Los controles son círculos. En llamada, una cuadrícula de 3 × 2: Silenciar, Teclado y
   Audio; Añadir llamada, Espera y Combinar. Silenciar y Espera son `Role.Switch`; Combinar queda
   deshabilitado hasta que Telecom lo permite. Colgar es la excepción: una píldora `CallEndColor`

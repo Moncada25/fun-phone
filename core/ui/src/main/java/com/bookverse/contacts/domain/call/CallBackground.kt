@@ -1,13 +1,29 @@
 package com.bookverse.contacts.domain.call
 
-enum class CallBackgroundPreset(val colors: List<Long>) {
-    BLACK(listOf(0xFF000000, 0xFF000000)),
-    AURORA(listOf(0xFF1D2B64, 0xFF5B2A86, 0xFF0F6E7A)),
-    SUNSET(listOf(0xFF4A1942, 0xFFB5324B, 0xFFA8451F)),
-    OCEAN(listOf(0xFF0B1F3A, 0xFF14508A, 0xFF0E7C86)),
-    FOREST(listOf(0xFF0F2A1D, 0xFF1E5B3A, 0xFF3E7C3A)),
-    MIDNIGHT(listOf(0xFF0B0B14, 0xFF1B1B3A, 0xFF3A2A5E)),
-    EMBER(listOf(0xFF2A0F0F, 0xFF7A1F1F, 0xFFA8451F)),
+enum class CallBackgroundGroup { COLOR, SCENE }
+
+enum class CallBackgroundPreset(val group: CallBackgroundGroup) {
+    BLACK(CallBackgroundGroup.COLOR),
+    AURORA(CallBackgroundGroup.COLOR),
+    SUNSET(CallBackgroundGroup.COLOR),
+    OCEAN(CallBackgroundGroup.COLOR),
+    FOREST(CallBackgroundGroup.COLOR),
+    MIDNIGHT(CallBackgroundGroup.COLOR),
+    EMBER(CallBackgroundGroup.COLOR),
+    GRAPHITE(CallBackgroundGroup.COLOR),
+    STEEL(CallBackgroundGroup.COLOR),
+    PLUM(CallBackgroundGroup.COLOR),
+    BRONZE(CallBackgroundGroup.COLOR),
+    ROSE(CallBackgroundGroup.COLOR),
+    LAGOON(CallBackgroundGroup.COLOR),
+    DUNES(CallBackgroundGroup.SCENE),
+    PEAKS(CallBackgroundGroup.SCENE),
+    STARRY(CallBackgroundGroup.SCENE),
+    WAVES(CallBackgroundGroup.SCENE),
+    CONTOUR(CallBackgroundGroup.SCENE),
+    ;
+
+    val art: CallBackgroundArt by lazy { callBackgroundArt(this) }
 }
 
 sealed interface CallBackgroundChoice {
