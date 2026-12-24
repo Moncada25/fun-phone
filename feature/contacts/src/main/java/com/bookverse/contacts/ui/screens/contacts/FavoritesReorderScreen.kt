@@ -1,17 +1,17 @@
 package com.bookverse.contacts.ui.screens.contacts
 
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -24,21 +24,23 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.bookverse.contacts.data.model.Contact
+import com.bookverse.contacts.settings.AnimationSpeed.Companion.LocalAnimationSpeed
 import com.bookverse.contacts.ui.components.SecondaryTopBar
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.ContactsViewModel
@@ -48,7 +50,11 @@ import java.util.Locale
 import com.bookverse.contacts.ui.components.EmptyState
 import com.bookverse.contacts.ui.components.StateAction
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
+private const val MAX_FEEDBACK_DURATION_MS = 180
+private const val LIFT_SCALE_DELTA = 0.08f
+private const val RESTING_CARD_ALPHA = 0.6f
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FavoritesReorderScreen(
     appSettingsViewModel: AppSettingsViewModel,
@@ -88,22 +94,16 @@ fun FavoritesReorderScreen(
     }
 
     val reorderItems = remember { mutableStateListOf<Contact>() }
-    var initialized by remember { mutableStateOf(false) }
+    var userReordered by remember { mutableStateOf(false) }
 
     LaunchedEffect(orderedFavorites) {
-        reorderItems.clear()
-        reorderItems.addAll(orderedFavorites)
-        initialized = true
-    }
-
-    val currentOrderIds by remember {
-        derivedStateOf { reorderItems.map { it.id } }
-    }
-
-    LaunchedEffect(initialized, currentOrderIds) {
-        if (initialized) {
-            appSettingsViewModel.updateFavoritesCustomOrder(context, currentOrderIds)
+        val refreshed = if (userReordered) {
+            reorderItems.reconciledWith(orderedFavorites, Contact::id)
+        } else {
+            orderedFavorites
         }
+        reorderItems.clear()
+        reorderItems.addAll(refreshed)
     }
 
     LaunchedEffect(Unit) {
@@ -111,8 +111,23 @@ fun FavoritesReorderScreen(
     }
 
     val gridState = rememberLazyGridState()
-    var draggingItemId by remember { mutableStateOf<String?>(null) }
-    var dragOffset by remember { mutableStateOf(Offset.Zero) }
+    val hapticFeedback = LocalHapticFeedback.current
+    val reorderState = rememberFavoritesReorderState(
+        gridState = gridState,
+        indexOf = { id -> reorderItems.indexOfFirst { it.id == id } },
+        onLift = { hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress) },
+        onMove = { from, to ->
+            userReordered = true
+            reorderItems.moveItem(from, to)
+            hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        },
+        onDrop = {
+            if (userReordered) {
+                appSettingsViewModel.updateFavoritesCustomOrder(context, reorderItems.map { it.id })
+            }
+        },
+    )
+    val animationMs = LocalAnimationSpeed.current.durationMs.coerceAtMost(MAX_FEEDBACK_DURATION_MS)
 
     Scaffold(
         topBar = {
@@ -147,21 +162,28 @@ fun FavoritesReorderScreen(
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
-                val density = LocalDensity.current
-
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(columns),
                     state = gridState,
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 16.dp),
-                    contentPadding = PaddingValues(bottom = 32.dp),
+                        .padding(horizontal = 16.dp)
+                        .favoritesReorderGestures(reorderState),
+                    contentPadding = PaddingValues(top = 8.dp, bottom = 32.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    itemsIndexed(reorderItems, key = { _, item -> item.id }) { _, contact ->
-                        val isDragging = draggingItemId == contact.id
-                        val shadow = if (isDragging) with(density) { 16.dp.toPx() } else 0f
+                    items(reorderItems, key = { it.id }) { contact ->
+                        val isLifted = reorderState.liftedKey == contact.id
+                        val placement = if (isLifted) {
+                            Modifier.zIndex(1f)
+                        } else {
+                            Modifier.animateItem(
+                                fadeInSpec = null,
+                                placementSpec = tween(animationMs),
+                                fadeOutSpec = null,
+                            )
+                        }
 
                         FavoriteContactItem(
                             contact = contact,
@@ -171,80 +193,12 @@ fun FavoritesReorderScreen(
                             columns = columns,
                             shape = cardShape,
                             cardShapeMode = cardShapeMode,
-                            modifier = Modifier
-                                .graphicsLayer {
-                                    if (isDragging) {
-                                        translationX = dragOffset.x
-                                        translationY = dragOffset.y
-                                        scaleX = 1.04f
-                                        scaleY = 1.04f
-                                        shadowElevation = shadow
-                                    } else {
-                                        translationX = 0f
-                                        translationY = 0f
-                                        scaleX = 1f
-                                        scaleY = 1f
-                                        shadowElevation = 0f
-                                    }
-                                }
-                                .pointerInput(contact.id) {
-                                    detectDragGesturesAfterLongPress(
-                                        onDragStart = {
-                                            draggingItemId = contact.id
-                                            dragOffset = Offset.Zero
-                                        },
-                                        onDrag = { change, dragAmount ->
-                                            change.consume()
-                                            if (draggingItemId != contact.id) return@detectDragGesturesAfterLongPress
-                                            dragOffset += dragAmount
-
-                                            val draggedIndex =
-                                                reorderItems.indexOfFirst { it.id == contact.id }
-                                            if (draggedIndex == -1) return@detectDragGesturesAfterLongPress
-
-                                            val layoutInfo = gridState.layoutInfo
-                                            val draggedItemInfo =
-                                                layoutInfo.visibleItemsInfo.firstOrNull { it.key == contact.id }
-                                                    ?: return@detectDragGesturesAfterLongPress
-
-                                            val draggedCenter = Offset(
-                                                x = draggedItemInfo.offset.x + draggedItemInfo.size.width / 2f + dragOffset.x,
-                                                y = draggedItemInfo.offset.y + draggedItemInfo.size.height / 2f + dragOffset.y
-                                            )
-
-                                            val targetInfo = layoutInfo.visibleItemsInfo
-                                                .filter { it.key != contact.id }
-                                                .firstOrNull { info ->
-                                                    val left = info.offset.x.toFloat()
-                                                    val top = info.offset.y.toFloat()
-                                                    val right = left + info.size.width
-                                                    val bottom = top + info.size.height
-                                                    draggedCenter.x in left..right && draggedCenter.y in top..bottom
-                                                }
-
-                                            val targetIndex = targetInfo?.let { info ->
-                                                reorderItems.indexOfFirst { it.id == info.key }
-                                            }
-
-                                            if (targetIndex != null && targetIndex != -1 && targetIndex != draggedIndex) {
-                                                reorderItems.move(draggedIndex, targetIndex)
-                                                dragOffset = Offset.Zero
-                                            }
-                                        },
-                                        onDragCancel = {
-                                            if (draggingItemId == contact.id) {
-                                                dragOffset = Offset.Zero
-                                                draggingItemId = null
-                                            }
-                                        },
-                                        onDragEnd = {
-                                            if (draggingItemId == contact.id) {
-                                                dragOffset = Offset.Zero
-                                                draggingItemId = null
-                                            }
-                                        }
-                                    )
-                                }
+                            modifier = placement.favoriteDragFeedback(
+                                state = reorderState,
+                                key = contact.id,
+                                shape = cardShape,
+                                durationMs = animationMs,
+                            ),
                         )
                     }
                 }
@@ -253,9 +207,41 @@ fun FavoritesReorderScreen(
     }
 }
 
-private fun <T> MutableList<T>.move(fromIndex: Int, toIndex: Int) {
-    if (fromIndex == toIndex) return
-    val element = removeAt(fromIndex)
-    val target = if (toIndex > fromIndex) toIndex - 1 else toIndex
-    add(target.coerceIn(0, size), element)
+@Composable
+private fun Modifier.favoriteDragFeedback(
+    state: FavoritesReorderState,
+    key: String,
+    shape: Shape,
+    durationMs: Int,
+): Modifier {
+    val isDragging = state.draggingKey == key
+    val isAnotherDragging = state.draggingKey != null && !isDragging
+    val lift by animateFloatAsState(
+        targetValue = if (isDragging) 1f else 0f,
+        animationSpec = tween(durationMs),
+        label = "Favorite card lift",
+    )
+    val cardAlpha by animateFloatAsState(
+        targetValue = if (isAnotherDragging) RESTING_CARD_ALPHA else 1f,
+        animationSpec = tween(durationMs),
+        label = "Favorite card alpha",
+    )
+    val borderColor by animateColorAsState(
+        targetValue = if (isDragging) MaterialTheme.colorScheme.primary else Color.Transparent,
+        animationSpec = tween(durationMs),
+        label = "Favorite card border",
+    )
+    return this
+        .graphicsLayer {
+            val translation = state.translationFor(key)
+            translationX = translation.x
+            translationY = translation.y
+            val scale = 1f + LIFT_SCALE_DELTA * lift
+            scaleX = scale
+            scaleY = scale
+            alpha = cardAlpha
+            shadowElevation = 16.dp.toPx() * lift
+            this.shape = shape
+        }
+        .border(width = 3.dp, color = borderColor, shape = shape)
 }
