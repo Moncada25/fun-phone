@@ -74,7 +74,11 @@ sealed interface CallArtLayer {
 data class CallBackgroundArt(
     val base: List<CallArtStop>,
     val layers: List<CallArtLayer> = emptyList(),
-)
+) {
+    companion object {
+        const val MAX_GRADIENT_COLORS = 5
+    }
+}
 
 internal fun callBackgroundArt(preset: CallBackgroundPreset): CallBackgroundArt = when (preset) {
     CallBackgroundPreset.BLACK -> CallBackgroundArt(evenly(0xFF000000, 0xFF000000))

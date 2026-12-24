@@ -23,6 +23,14 @@ class CallBackgroundArtTest {
     }
 
     @Test
+    fun gradientsKeepFewEnoughColorsForSoftwareRendering() {
+        assertTrue(CallBackgroundArt.MAX_GRADIENT_COLORS <= 5)
+        CallBackgroundPreset.entries.forEach { preset ->
+            assertTrue("$preset has too many colors", preset.art.base.size <= CallBackgroundArt.MAX_GRADIENT_COLORS)
+        }
+    }
+
+    @Test
     fun secondaryTextIsReadableAnywhereOnEveryPreset() {
         forEachPixel(0f..1f) { preset, screen, x, y, pixel ->
             val text = White.over(pixel, SECONDARY_TEXT_ALPHA)

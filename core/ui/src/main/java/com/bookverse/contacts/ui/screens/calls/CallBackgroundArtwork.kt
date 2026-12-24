@@ -80,8 +80,8 @@ private fun prepareLayer(layer: CallArtLayer, size: Size): DrawScope.() -> Unit 
 
 private fun prepareGlow(glow: CallArtLayer.Glow, size: Size): DrawScope.() -> Unit {
     val color = Color(glow.color)
-    val stops = Array(GLOW_STOPS + 1) { index ->
-        val distance = index / GLOW_STOPS.toFloat()
+    val stops = Array(CallBackgroundArt.MAX_GRADIENT_COLORS) { index ->
+        val distance = index / (CallBackgroundArt.MAX_GRADIENT_COLORS - 1f)
         distance to color.copy(alpha = glow.alphaAt(distance))
     }
     val center = size.pointAt(glow.x, glow.y)
@@ -163,7 +163,6 @@ private fun verticalBrush(stops: List<CallArtStop>, top: Float, bottom: Float): 
 
 private fun Size.pointAt(x: Float, y: Float) = Offset(x * width, y * height)
 
-private const val GLOW_STOPS = 12
 private const val ROUNDED_RIDGE_STEPS = 24
 private const val CONTOUR_POINTS = 120
 private const val CONTOUR_STROKE = 0.0028f
