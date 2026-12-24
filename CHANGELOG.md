@@ -16,10 +16,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tools: reordering tools now looks and feels like reordering favorites: the lifted tool is
   outlined, the rest dim and the list scrolls near the edges. Only tools that are on can be moved;
   holding one that is off explains why.
+- Notes and Passwords: folders are reordered the same way as favorites and tools.
 
 ### Fixed
 - Tools: while reordering, the dragged tool stays under the finger and the order is saved once, on
   drop. Reordering with the password manager off no longer loses the place of Passwords.
+- Notes and Passwords: the dragged folder stays under the finger, and opening the folders screen
+  before the folders load no longer erases their custom order.
 
 ## [3.22.14] - 2026-12-23
 

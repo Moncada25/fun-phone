@@ -2,7 +2,6 @@ package com.bookverse.contacts.ui.screens.notes
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,7 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -32,12 +31,8 @@ import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -46,13 +41,8 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -62,17 +52,21 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookverse.contacts.data.notes.NoteFolder
 import com.bookverse.contacts.integration.NotesViewModelFactory
 import com.bookverse.contacts.ui.components.AppCard
+import com.bookverse.contacts.ui.components.AppCardDefaults
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.ConfirmDialog
 import com.bookverse.contacts.ui.components.SecondaryTopBar
 import com.bookverse.contacts.ui.components.SnackbarType
+import com.bookverse.contacts.ui.components.folders.FOLDER_LIFT_SCALE_DELTA
 import com.bookverse.contacts.ui.components.folders.FolderEmptyState
 import com.bookverse.contacts.ui.components.folders.FolderFormDialog
 import com.bookverse.contacts.ui.components.folders.FolderUiModel
+import com.bookverse.contacts.ui.components.folders.rememberFolderReorder
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
+import com.bookverse.contacts.ui.components.reorderGestures
+import com.bookverse.contacts.ui.components.reorderableItem
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.NotesViewModel
-import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -90,39 +84,18 @@ fun FoldersNotesScreen(
     val snackbar = rememberAppSnackbarState()
     val context = LocalContext.current
     val resources = LocalResources.current
-    val haptics = LocalHapticFeedback.current
-    val density = LocalDensity.current
     var showForm by remember { mutableStateOf(false) }
     var editingFolder by remember { mutableStateOf<NoteFolder?>(null) }
     var folderToDelete by remember { mutableStateOf<NoteFolder?>(null) }
     val listState = rememberLazyListState()
     val backgroundColor = MaterialTheme.colorScheme.background
-    val reorderItems = remember { mutableStateListOf<NoteFolder>() }
-    var draggingId by remember { mutableStateOf<Long?>(null) }
-    var dragOffsetY by remember { mutableFloatStateOf(0f) }
-    var initialized by remember { mutableStateOf(false) }
-
-    LaunchedEffect(folders, folderOrder) {
-        reorderItems.clear()
-        val sorted = if (folderOrder.isEmpty()) {
-            folders
-        } else {
-            folders.sortedBy { folder ->
-                val idx = folderOrder.indexOf(folder.id)
-                if (idx == -1) Int.MAX_VALUE else idx
-            }
-        }
-        reorderItems.addAll(sorted)
-        initialized = true
-    }
-    val currentOrderIds by remember {
-        derivedStateOf { reorderItems.map { it.id } }
-    }
-    LaunchedEffect(initialized, currentOrderIds) {
-        if (initialized) {
-            appSettingsViewModel.setNoteFoldersOrder(context, currentOrderIds)
-        }
-    }
+    val reorder = rememberFolderReorder(
+        folders = folders,
+        savedOrder = folderOrder,
+        listState = listState,
+        id = NoteFolder::id,
+        onOrderChanged = { order -> appSettingsViewModel.setNoteFoldersOrder(context, order) },
+    )
 
     BackHandler { onBackClick() }
 
@@ -169,13 +142,12 @@ fun FoldersNotesScreen(
                     state = listState,
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                        .reorderGestures(reorder.state),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    itemsIndexed(reorderItems, key = { _, folder -> folder.id }) { _, folder ->
+                    items(reorder.items, key = { it.id.toString() }) { folder ->
                         val noteCount = notes.count { it.folderId == folder.id }
-                        val isDragging = draggingId == folder.id
-                        val shadow = if (isDragging) with(density) { 12.dp.toPx() } else 0f
                         NoteFolderCard(
                             folder = folder,
                             noteCount = noteCount,
@@ -185,66 +157,13 @@ fun FoldersNotesScreen(
                                 showForm = true
                             },
                             onDelete = { folderToDelete = folder },
-                            modifier = Modifier
-                                .graphicsLayer {
-                                    translationY = if (isDragging) dragOffsetY else 0f
-                                    scaleX = if (isDragging) 1.02f else 1f
-                                    scaleY = if (isDragging) 1.02f else 1f
-                                    shadowElevation = shadow
-                                }
-                                .pointerInput(folder.id) {
-                                    detectDragGesturesAfterLongPress(
-                                        onDragStart = {
-                                            draggingId = folder.id
-                                            dragOffsetY = 0f
-                                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                        },
-                                        onDrag = { change, dragAmount ->
-                                            change.consume()
-                                            if (draggingId != folder.id) return@detectDragGesturesAfterLongPress
-                                            dragOffsetY += dragAmount.y
-
-                                            val draggedIndex =
-                                                reorderItems.indexOfFirst { it.id == folder.id }
-                                            if (draggedIndex == -1) return@detectDragGesturesAfterLongPress
-
-                                            val layoutInfo = listState.layoutInfo
-                                            val draggedItemInfo = layoutInfo.visibleItemsInfo
-                                                .firstOrNull { it.key == folder.id }
-                                                ?: return@detectDragGesturesAfterLongPress
-
-                                            val draggedCenter = draggedItemInfo.offset +
-                                                    draggedItemInfo.size / 2 +
-                                                    dragOffsetY.roundToInt()
-
-                                            val targetItem =
-                                                layoutInfo.visibleItemsInfo.firstOrNull { item ->
-                                                    if (item.key == folder.id) return@firstOrNull false
-                                                    val top = item.offset
-                                                    val bottom = item.offset + item.size
-                                                    draggedCenter in top..bottom
-                                                } ?: return@detectDragGesturesAfterLongPress
-
-                                            val targetIndex =
-                                                reorderItems.indexOfFirst { it.id == targetItem.key }
-                                            if (targetIndex == -1 || targetIndex == draggedIndex) return@detectDragGesturesAfterLongPress
-
-                                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                            val moved = reorderItems.removeAt(draggedIndex)
-                                            reorderItems.add(targetIndex, moved)
-                                            dragOffsetY = 0f
-                                        },
-                                        onDragEnd = {
-                                            draggingId = null
-                                            dragOffsetY = 0f
-                                        },
-                                        onDragCancel = {
-                                            draggingId = null
-                                            dragOffsetY = 0f
-                                        }
-                                    )
-                                },
-                            isDragging = isDragging
+                            modifier = Modifier.reorderableItem(
+                                itemScope = this,
+                                state = reorder.state,
+                                key = folder.id.toString(),
+                                shape = AppCardDefaults.Shape,
+                                liftScaleDelta = FOLDER_LIFT_SCALE_DELTA,
+                            ),
                         )
                     }
                 }
@@ -333,12 +252,9 @@ private fun NoteFolderCard(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
-    isDragging: Boolean = false
 ) {
     val folderColor = parseFolderColorOrDefault(folder.colorHex, accentColor)
-    AppCard(
-        modifier = modifier.graphicsLayer { alpha = if (isDragging) 0.95f else 1f },
-    ) {
+    AppCard(modifier = modifier) {
         Column(
             modifier = Modifier.fillMaxWidth()
         ) {
