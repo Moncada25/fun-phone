@@ -17,6 +17,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   outlined, the rest dim and the list scrolls near the edges. Only tools that are on can be moved;
   holding one that is off explains why.
 - Notes and Passwords: folders are reordered the same way as favorites and tools.
+- Contacts: the first time you save, scan or import contacts on a phone with an account, the app
+  asks where new contacts should be saved instead of always using the phone. It asks once, and
+  Settings can change it.
+- Spam filter: blocking numbers that are not in your contacts now also turns on the exceptions for
+  numbers you called and repeated calls. Anyone already using the rule keeps their choices.
+- Keypad: dial tones follow the phone's own setting until you change them, and stay quiet when the
+  phone is on silent or vibrate.
+- Modern navigation bar: labels are visible and taps vibrate lightly by default. Anyone who already
+  chose keeps their choice.
 
 ### Fixed
 - Tools: while reordering, the dragged tool stays under the finger and the order is saved once, on

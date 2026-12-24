@@ -8,7 +8,7 @@ enum class NavigationLabelMode {
     val showsLabels: Boolean get() = this == ALWAYS
 
     companion object {
-        val DEFAULT: NavigationLabelMode = NEVER
+        val DEFAULT: NavigationLabelMode = ALWAYS
 
         private const val RETIRED_SELECTED_ONLY = "SELECTED"
 

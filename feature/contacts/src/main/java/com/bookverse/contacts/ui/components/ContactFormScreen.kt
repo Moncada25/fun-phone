@@ -87,6 +87,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.bookverse.contacts.data.model.Contact
+import com.bookverse.contacts.data.model.ContactAccount
 import com.bookverse.contacts.data.model.ContactPhone
 import com.bookverse.contacts.data.repository.InCallBackgroundChange
 import com.bookverse.contacts.data.repository.IncomingCallBackgroundChange
@@ -227,6 +228,8 @@ fun ContactFormScreen(
     var photoUpdateKey by rememberSaveable(formKey) { mutableIntStateOf(0) }
     val defaultContactAccount by appSettingsViewModel.defaultContactAccount.collectAsStateWithLifecycle()
     var selectedAccount by rememberSaveable(formKey) { mutableStateOf(defaultContactAccount) }
+    var accountPicked by rememberSaveable(formKey) { mutableStateOf(false) }
+    val accountPrompt = rememberContactAccountPrompt(accounts, appSettingsViewModel)
     var showSheet by rememberSaveable(formKey) { mutableStateOf(false) }
     var showIncomingCallBackgroundSheet by rememberSaveable(formKey) { mutableStateOf(false) }
     var showIncomingCallPreview by rememberSaveable(formKey) { mutableStateOf(false) }
@@ -414,6 +417,148 @@ fun ContactFormScreen(
     BackHandler(onBack = ::requestCancel)
 
     val scrollBehavior = rememberAppBarScrollBehavior(expandable = false)
+
+    fun save(account: ContactAccount) {
+        val localUri = photoUri
+
+        val phonesWithCountryCode = phones
+            .mapNotNull { phone ->
+                val rawNumber = phone.number.trim()
+                if (rawNumber.isEmpty()) return@mapNotNull null
+
+                val normalizedCode = phone.countryCode
+                    ?.trim()
+                    ?.takeIf { it.isNotEmpty() }
+                    ?.let { code ->
+                        if (code.startsWith("+")) {
+                            code
+                        } else {
+                            "+${code.trimStart('+')}"
+                        }
+                    }
+
+                val cleanedNumber = rawNumber.replace("[^+\\d]".toRegex(), "")
+                if (cleanedNumber.isEmpty()) return@mapNotNull null
+
+                val rebuiltNumber = when {
+                    cleanedNumber.startsWith("+") -> cleanedNumber
+                    normalizedCode != null -> {
+                        val digits = cleanedNumber.removePrefix(
+                            normalizedCode.removePrefix("+")
+                        )
+                        normalizedCode + digits
+                    }
+
+                    else -> cleanedNumber
+                }
+
+                phone.copy(
+                    number = rebuiltNumber,
+                    countryCode = normalizedCode ?: phone.countryCode
+                )
+            }
+            .distinctBy { it.number }
+
+        val contactToSave = if (isEditMode) {
+            contactToEdit.copy(
+                name = name,
+                phones = phonesWithCountryCode,
+                photoUri = localUri,
+                email = email.ifEmpty { null },
+                company = company.ifEmpty { null },
+                notes = notes.ifEmpty { null },
+                birthday = birthday,
+                socialMedia = socialNetworks,
+                ringtone = ringtoneUri
+            )
+        } else {
+            Contact(
+                id = "",
+                name = name,
+                phones = phonesWithCountryCode,
+                photoUri = localUri,
+                accounts = listOf(account),
+                email = email.ifEmpty { null },
+                company = company.ifEmpty { null },
+                notes = notes.ifEmpty { null },
+                birthday = birthday,
+                socialMedia = socialNetworks,
+                ringtone = ringtoneUri
+            )
+        }
+
+        isSaving = true
+        fun finishSave(savedContact: Contact) {
+            contactsViewModel.updateIncomingCallBackground(
+                contactId = savedContact.id,
+                change = incomingCallBackgroundChange,
+            ) {
+                cleanupPendingIncomingCallBackground()
+                contactsViewModel.updateInCallBackground(
+                    contactId = savedContact.id,
+                    change = inCallBackgroundChange,
+                ) {
+                    cleanupPendingInCallBackground()
+                    onSave(savedContact)
+                }
+            }
+        }
+
+        val handleResult: (ContactSaveResult) -> Unit = { result ->
+            when (result) {
+                ContactSaveResult.Failure -> isSaving = false
+                is ContactSaveResult.Success -> finishSave(result.contact)
+                is ContactSaveResult.SuccessWithPhotoWarning -> {
+                    finishSave(result.contact)
+                }
+            }
+        }
+        if (isEditMode) {
+            if (isProfileEdit) {
+                contactsViewModel.updateProfile(
+                    contact = contactToSave,
+                    successMessage = successMessage,
+                    onResult = handleResult,
+                )
+            } else {
+                contactsViewModel.updateContact(
+                    contact = contactToSave,
+                    successMessage = successMessage,
+                    onResult = handleResult,
+                )
+            }
+        } else {
+            if (isProfileEdit) {
+                contactsViewModel.createProfile(
+                    contact = contactToSave,
+                    successMessage = successMessage,
+                    onSaveResult = handleResult,
+                )
+            } else {
+                contactsViewModel.createContact(
+                    contact = contactToSave,
+                    account = account,
+                    successMessage = successMessage,
+                    onSaveResult = { result ->
+                        val created = when (result) {
+                            is ContactSaveResult.Success -> result.contact
+                            is ContactSaveResult.SuccessWithPhotoWarning -> {
+                                result.contact
+                            }
+
+                            ContactSaveResult.Failure -> null
+                        }
+                        if (created != null && created.id.isNotBlank()) {
+                            pendingTagIds.forEach { tagId ->
+                                contactTagViewModel?.assignTagToContact(created.id, tagId)
+                            }
+                        }
+                        handleResult(result)
+                    },
+                )
+            }
+        }
+    }
 
     Scaffold(
         modifier = Modifier
@@ -745,143 +890,12 @@ fun ContactFormScreen(
                     AppButton(
                         text = stringResource(CoreUiR.string.save),
                         onClick = {
-                            val localUri = photoUri
-
-                            val phonesWithCountryCode = phones
-                                .mapNotNull { phone ->
-                                    val rawNumber = phone.number.trim()
-                                    if (rawNumber.isEmpty()) return@mapNotNull null
-
-                                    val normalizedCode = phone.countryCode
-                                        ?.trim()
-                                        ?.takeIf { it.isNotEmpty() }
-                                        ?.let { code ->
-                                            if (code.startsWith("+")) {
-                                                code
-                                            } else {
-                                                "+${code.trimStart('+')}"
-                                            }
-                                        }
-
-                                    val cleanedNumber = rawNumber.replace("[^+\\d]".toRegex(), "")
-                                    if (cleanedNumber.isEmpty()) return@mapNotNull null
-
-                                    val rebuiltNumber = when {
-                                        cleanedNumber.startsWith("+") -> cleanedNumber
-                                        normalizedCode != null -> {
-                                            val digits = cleanedNumber.removePrefix(
-                                                normalizedCode.removePrefix("+")
-                                            )
-                                            normalizedCode + digits
-                                        }
-
-                                        else -> cleanedNumber
-                                    }
-
-                                    phone.copy(
-                                        number = rebuiltNumber,
-                                        countryCode = normalizedCode ?: phone.countryCode
-                                    )
-                                }
-                                .distinctBy { it.number }
-
-                            val contactToSave = if (isEditMode) {
-                                contactToEdit.copy(
-                                    name = name,
-                                    phones = phonesWithCountryCode,
-                                    photoUri = localUri,
-                                    email = email.ifEmpty { null },
-                                    company = company.ifEmpty { null },
-                                    notes = notes.ifEmpty { null },
-                                    birthday = birthday,
-                                    socialMedia = socialNetworks,
-                                    ringtone = ringtoneUri
-                                )
+                            if (isEditMode || isProfileEdit || accountPicked) {
+                                save(selectedAccount)
                             } else {
-                                Contact(
-                                    id = "",
-                                    name = name,
-                                    phones = phonesWithCountryCode,
-                                    photoUri = localUri,
-                                    accounts = listOf(selectedAccount),
-                                    email = email.ifEmpty { null },
-                                    company = company.ifEmpty { null },
-                                    notes = notes.ifEmpty { null },
-                                    birthday = birthday,
-                                    socialMedia = socialNetworks,
-                                    ringtone = ringtoneUri
-                                )
-                            }
-
-                            isSaving = true
-                            fun finishSave(savedContact: Contact) {
-                                contactsViewModel.updateIncomingCallBackground(
-                                    contactId = savedContact.id,
-                                    change = incomingCallBackgroundChange,
-                                ) {
-                                    cleanupPendingIncomingCallBackground()
-                                    contactsViewModel.updateInCallBackground(
-                                        contactId = savedContact.id,
-                                        change = inCallBackgroundChange,
-                                    ) {
-                                        cleanupPendingInCallBackground()
-                                        onSave(savedContact)
-                                    }
-                                }
-                            }
-
-                            val handleResult: (ContactSaveResult) -> Unit = { result ->
-                                when (result) {
-                                    ContactSaveResult.Failure -> isSaving = false
-                                    is ContactSaveResult.Success -> finishSave(result.contact)
-                                    is ContactSaveResult.SuccessWithPhotoWarning -> {
-                                        finishSave(result.contact)
-                                    }
-                                }
-                            }
-                            if (isEditMode) {
-                                if (isProfileEdit) {
-                                    contactsViewModel.updateProfile(
-                                        contact = contactToSave,
-                                        successMessage = successMessage,
-                                        onResult = handleResult,
-                                    )
-                                } else {
-                                    contactsViewModel.updateContact(
-                                        contact = contactToSave,
-                                        successMessage = successMessage,
-                                        onResult = handleResult,
-                                    )
-                                }
-                            } else {
-                                if (isProfileEdit) {
-                                    contactsViewModel.createProfile(
-                                        contact = contactToSave,
-                                        successMessage = successMessage,
-                                        onSaveResult = handleResult,
-                                    )
-                                } else {
-                                    contactsViewModel.createContact(
-                                        contact = contactToSave,
-                                        account = selectedAccount,
-                                        successMessage = successMessage,
-                                        onSaveResult = { result ->
-                                            val created = when (result) {
-                                                is ContactSaveResult.Success -> result.contact
-                                                is ContactSaveResult.SuccessWithPhotoWarning -> {
-                                                    result.contact
-                                                }
-
-                                                ContactSaveResult.Failure -> null
-                                            }
-                                            if (created != null && created.id.isNotBlank()) {
-                                                pendingTagIds.forEach { tagId ->
-                                                    contactTagViewModel?.assignTagToContact(created.id, tagId)
-                                                }
-                                            }
-                                            handleResult(result)
-                                        },
-                                    )
+                                accountPrompt.withAccount { account ->
+                                    selectedAccount = account
+                                    save(account)
                                 }
                             }
                         },
@@ -1031,6 +1045,8 @@ fun ContactFormScreen(
                 )
             }
 
+            ContactAccountPromptSheet(accountPrompt, accounts, appSettingsViewModel)
+
             if (showAccountSelector) {
                 OptionsDialog(
                     title = stringResource(CoreUiR.string.account),
@@ -1043,6 +1059,7 @@ fun ContactFormScreen(
                     },
                     onOptionSelected = { index ->
                         selectedAccount = accounts[index]
+                        accountPicked = true
                         showAccountSelector = false
                     },
                     onDismiss = { showAccountSelector = false },

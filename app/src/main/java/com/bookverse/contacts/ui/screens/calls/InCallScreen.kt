@@ -31,6 +31,7 @@ import com.bookverse.contacts.domain.call.CallContactLookup
 import com.bookverse.contacts.domain.call.CallPresentationPolicy
 import com.bookverse.contacts.domain.call.CallState
 import com.bookverse.contacts.service.CallController
+import com.bookverse.contacts.settings.SystemDialTones
 import com.bookverse.contacts.ui.components.NumberKeypad
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.calls.InCallViewModel
@@ -65,7 +66,9 @@ fun InCallScreen(
     val vibrationDuration by appSettingsViewModel.vibrationDuration.collectAsStateWithLifecycle()
     val vibrationPattern by appSettingsViewModel.vibrationPattern.collectAsStateWithLifecycle()
     val fontType by appSettingsViewModel.fontType.collectAsStateWithLifecycle()
-    val dtmfTonesEnabled by appSettingsViewModel.dtmfTonesEnabled.collectAsStateWithLifecycle()
+    val dialTones by appSettingsViewModel.dtmfTonesEnabled.collectAsStateWithLifecycle()
+    val telecomPlaysTones = remember(context) { SystemDialTones.areEnabled(context) }
+    val dtmfTonesEnabled = if (telecomPlaysTones) "disabled" else dialTones
     val callAppearance by appSettingsViewModel.incomingCallAppearance.collectAsStateWithLifecycle()
     LaunchedEffect(vm, active?.id, active?.number, active?.state) {
         vm.resolveContact(active?.id, active?.number, number, callContactLookup)

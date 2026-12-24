@@ -226,7 +226,7 @@ private fun RowScope.NumberKeypadButton(
     val performAccessiblePress: () -> Unit = {
         VibrationUtils.vibrate(context, currentVibrationDuration, currentVibrationPattern)
         if (currentDtmfEnabled == "enabled") {
-            com.bookverse.contacts.utils.DTMFTonePlayer.playTone(text)
+            com.bookverse.contacts.utils.DTMFTonePlayer.playTone(context, text)
         }
         currentOnKeyDown?.invoke()
         currentOnClick()
@@ -310,7 +310,7 @@ private fun RowScope.NumberKeypadButton(
                         isPressed = true
                         VibrationUtils.vibrate(context, currentVibrationDuration, currentVibrationPattern)
                         if (currentDtmfEnabled == "enabled") {
-                            com.bookverse.contacts.utils.DTMFTonePlayer.playTone(text)
+                            com.bookverse.contacts.utils.DTMFTonePlayer.playTone(context, text)
                         }
                         currentOnKeyDown?.invoke()
                         try {

@@ -45,13 +45,13 @@ class AppearanceBackupTest {
     }
 
     @Test
-    fun dockTapFeedbackSurvivesExportAndStaysOffInOldBackups() {
-        val original = backup().copy(dockTapFeedback = true)
+    fun dockTapFeedbackSurvivesExportAndIsOnInOldBackups() {
+        val original = backup().copy(dockTapFeedback = false)
         assertEquals(original, AppSettingsBackup.fromJson(original.toJson()))
 
         val json = JsonParser.parseString(backup().toJson()).asJsonObject
         json.remove("dockTapFeedback")
-        assertEquals(false, AppSettingsBackup.fromJson(json.toString())?.dockTapFeedback)
+        assertEquals(true, AppSettingsBackup.fromJson(json.toString())?.dockTapFeedback)
     }
 
     @Test

@@ -40,7 +40,7 @@ data class AppSettingsBackup(
     val favoritesCardShape: String = "SQUARE",
     val navigationLabelMode: String = "ALWAYS",
     val dockIconAnimations: Boolean = false,
-    val dockTapFeedback: Boolean = false,
+    val dockTapFeedback: Boolean = true,
     val darkModeStyle: String = "AMOLED",
     val customAccentColor: String? = null,
     val dynamicColor: Boolean = false,
@@ -115,6 +115,7 @@ data class AppSettingsBackup(
                         ?.asString
                         ?: "ALWAYS",
                     callAnswerStyle = jsonObject.text("callAnswerStyle") ?: CALL_ANSWER_STYLE_DEFAULT,
+                    dockTapFeedback = !jsonObject.has("dockTapFeedback") || jsonObject.flag("dockTapFeedback"),
                     incomingGoldRing = jsonObject.flag("incomingGoldRing"),
                     incomingNameAtTop = jsonObject.flag("incomingNameAtTop"),
                     listDensity = jsonObject.text("listDensity") ?: "NORMAL",

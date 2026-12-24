@@ -434,6 +434,7 @@ fun SecondaryScreenContent(
                 )
             },
             qrHistoryViewModel = qrHistoryViewModel,
+            accounts = contactsViewModel.accounts.collectAsStateWithLifecycle().value,
             onContactSaved = {
                 onSelectedContactChange(it); navigationViewModel.openSecondary(
                 SecondaryScreen.DETAIL

@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.viewmodel
 
+import com.bookverse.contacts.settings.SystemDialTones
 import com.bookverse.contacts.settings.AccentColorCatalog
 import com.bookverse.contacts.ui.screens.calls.CALL_ANSWER_STYLE_DEFAULT
 import com.bookverse.contacts.ui.screens.calls.IncomingCallAppearance
@@ -156,6 +157,7 @@ class AppSettingsViewModel(
     private val sensitiveSectionsLockKey = booleanPreferencesKey("sensitive_sections_lock")
     private val defaultAccountNameKey = stringPreferencesKey("default_account_name")
     private val defaultAccountTypeKey = stringPreferencesKey("default_account_type")
+    private val contactAccountChosenKey = booleanPreferencesKey("contact_account_chosen")
     private val vibrationDurationKey = intPreferencesKey("vibration_duration")
     private val vibrationPatternKey = stringPreferencesKey("vibration_pattern")
     private val favoritesColumnsKey = intPreferencesKey("favorites_columns")
@@ -243,6 +245,9 @@ class AppSettingsViewModel(
     private val _defaultContactAccount = MutableStateFlow(ContactAccount.LOCAL_ACCOUNT)
     val defaultContactAccount: StateFlow<ContactAccount> = _defaultContactAccount.asStateFlow()
 
+    private val _contactAccountChosen = MutableStateFlow(false)
+    val contactAccountChosen: StateFlow<Boolean> = _contactAccountChosen.asStateFlow()
+
     private val _favoritesColumns = MutableStateFlow(2)
     val favoritesColumns: StateFlow<Int> = _favoritesColumns.asStateFlow()
 
@@ -324,7 +329,7 @@ class AppSettingsViewModel(
     private val _dockIconAnimations = MutableStateFlow(false)
     val dockIconAnimations: StateFlow<Boolean> = _dockIconAnimations.asStateFlow()
 
-    private val _dockTapFeedback = MutableStateFlow(false)
+    private val _dockTapFeedback = MutableStateFlow(true)
     val dockTapFeedback: StateFlow<Boolean> = _dockTapFeedback.asStateFlow()
 
     private val _birthdayReminderPromptShown = MutableStateFlow(false)
@@ -539,6 +544,7 @@ class AppSettingsViewModel(
                 prefs[passwordManagerEnabledKey] = _passwordManagerEnabled.value
                 prefs[defaultAccountNameKey] = _defaultContactAccount.value.name
                 prefs[defaultAccountTypeKey] = _defaultContactAccount.value.type
+                prefs[contactAccountChosenKey] = _contactAccountChosen.value
                 prefs[vibrationDurationKey] = _vibrationDuration.value
                 prefs[vibrationPatternKey] = _vibrationPattern.value
                 prefs[favoritesColumnsKey] = _favoritesColumns.value
@@ -595,6 +601,7 @@ class AppSettingsViewModel(
 
     fun setDefaultContactAccount(context: Context, account: ContactAccount) {
         _defaultContactAccount.value = account
+        _contactAccountChosen.value = true
         saveSettings(context)
     }
 
@@ -882,6 +889,8 @@ class AppSettingsViewModel(
             } else {
                 ContactAccount.LOCAL_ACCOUNT
             }
+            _contactAccountChosen.value =
+                prefs[contactAccountChosenKey] == true || !_defaultContactAccount.value.isLocal
 
             _favoritesColumns.value = (prefs[favoritesColumnsKey] ?: 2).coerceIn(2, 3)
             _favoritesCardShape.value = FavoritesCardShape.fromName(prefs[favoritesCardShapeKey])
@@ -937,7 +946,7 @@ class AppSettingsViewModel(
             _glassEffects.value = GlassEffects.fromName(prefs[glassEffectsKey])
             _navigationLabelMode.value = NavigationLabelMode.fromName(prefs[navigationLabelModeKey])
             _dockIconAnimations.value = prefs[dockIconAnimationsKey] ?: false
-            _dockTapFeedback.value = prefs[dockTapFeedbackKey] ?: false
+            _dockTapFeedback.value = prefs[dockTapFeedbackKey] ?: true
             _dynamicColor.value = prefs[dynamicColorKey] ?: false
             _themeSchedule.value = ThemeSchedule.of(prefs[themeScheduleStartKey], prefs[themeScheduleEndKey])
             _contactSortOrder.value = ContactSortOrder.fromName(prefs[contactSortOrderKey])
@@ -946,7 +955,8 @@ class AppSettingsViewModel(
                 goldRing = prefs[incomingGoldRingKey] ?: false,
                 nameAtTop = prefs[incomingNameAtTopKey] ?: false,
             )
-            _dtmfTonesEnabled.value = prefs[dtmfTonesEnabledKey] ?: "disabled"
+            _dtmfTonesEnabled.value = prefs[dtmfTonesEnabledKey]
+                ?: if (SystemDialTones.areEnabled(context)) "enabled" else "disabled"
             _immersiveIncomingCalls.value = prefs[immersiveIncomingCallsKey] ?: false
             _budgetAlertsEnabled.value = prefs[budgetAlertsEnabledKey] ?: true
             _answerWithVolumeUpEnabled.value = prefs[answerWithVolumeUpKey] ?: false
@@ -1104,6 +1114,7 @@ class AppSettingsViewModel(
                         type = accountType,
                         displayName = backup.defaultContactAccount,
                     )
+                    if (!_defaultContactAccount.value.isLocal) _contactAccountChosen.value = true
                 }
                 _favoritesColumns.value = backup.favoritesColumns
                 _favoritesCardShape.value = importedFavoritesCardShape
