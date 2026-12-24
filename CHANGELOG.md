@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   drop. Reordering with the password manager off no longer loses the place of Passwords.
 - Notes and Passwords: the dragged folder stays under the finger, and opening the folders screen
   before the folders load no longer erases their custom order.
+- Calls: with a call background and the light theme, the status bar icons stay readable during the
+  call.
 
 ## [3.22.14] - 2026-12-23
 

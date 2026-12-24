@@ -4,7 +4,6 @@ import com.bookverse.contacts.domain.call.CallBackgroundPreset
 import com.bookverse.contacts.domain.call.IncomingSwipeAction
 import com.bookverse.contacts.domain.call.IncomingSwipePolicy
 import com.bookverse.contacts.domain.call.RingingPulsePolicy
-import android.app.Activity
 import android.net.Uri
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -56,7 +55,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -71,12 +69,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -94,7 +90,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
-import androidx.core.view.WindowCompat
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.ui.theme.CallAcceptColor
 import com.bookverse.contacts.ui.theme.CallRejectColor
@@ -127,27 +122,8 @@ fun IncomingCallLayout(
     var backgroundLoadFailed by remember(backgroundUri) { mutableStateOf(false) }
     val hasBackgroundImage = backgroundUri != null && !backgroundLoadFailed
     val hasIncomingCallBackground = hasBackgroundImage || backgroundPreset != null
-    val palette = callPalette(overImage = hasIncomingCallBackground)
-    val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val view = LocalView.current
-
-    DisposableEffect(view, hasIncomingCallBackground, isDarkTheme) {
-        val window = (view.context as? Activity)?.window
-        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
-        val previousLightStatusBars = controller?.isAppearanceLightStatusBars
-        val previousLightNavigationBars = controller?.isAppearanceLightNavigationBars
-        if (controller != null) {
-            val useLightSystemBarIcons = !hasIncomingCallBackground && !isDarkTheme
-            controller.isAppearanceLightStatusBars = useLightSystemBarIcons
-            controller.isAppearanceLightNavigationBars = useLightSystemBarIcons
-        }
-        onDispose {
-            if (controller != null) {
-                previousLightStatusBars?.let { controller.isAppearanceLightStatusBars = it }
-                previousLightNavigationBars?.let { controller.isAppearanceLightNavigationBars = it }
-            }
-        }
-    }
+    val palette = callPalette(overImage = hasIncomingCallBackground, onBlack = isBlackBackdrop(hasBackgroundImage, backgroundPreset))
+    CallSystemBars(overBackground = hasIncomingCallBackground)
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         CallBackdrop(

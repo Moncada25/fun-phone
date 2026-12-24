@@ -317,10 +317,10 @@ class MainActivity : LocalizedAppCompatActivity() {
                         glassEffects = glassEffects,
                     ) {
                         val backgroundColor = MaterialTheme.colorScheme.background
-                        val isIncomingCall = secondaryScreen == SecondaryScreen.INCOMING_CALL
+                        val isCallScreen = secondaryScreen == SecondaryScreen.INCOMING_CALL ||
+                            secondaryScreen == SecondaryScreen.IN_CALL
                         val retroStatusBarColor = MaterialTheme.accentPalette.seed.takeIf {
-                            accentBarStyle == AccentBarStyle.RETRO &&
-                                !isIncomingCall && secondaryScreen != SecondaryScreen.IN_CALL
+                            accentBarStyle == AccentBarStyle.RETRO && !isCallScreen
                         }
                         val statusBarBackground = retroStatusBarColor ?: backgroundColor
                         val systemBarsReady = isDataLoaded && hasCompletedOnboarding
@@ -329,8 +329,8 @@ class MainActivity : LocalizedAppCompatActivity() {
                                 configureTransparentSystemBars(backgroundColor, statusBarBackground)
                             }
                         }
-                        LaunchedEffect(systemBarsReady, statusBarBackground, isIncomingCall) {
-                            if (systemBarsReady && !isIncomingCall) {
+                        LaunchedEffect(systemBarsReady, statusBarBackground, isCallScreen) {
+                            if (systemBarsReady && !isCallScreen) {
                                 updateStatusBarContrast(statusBarBackground)
                             }
                         }

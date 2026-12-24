@@ -614,7 +614,9 @@ fun MainScreen(
                             } }
                         }
 
-                        if (accentBarStyle != AccentBarStyle.MODERN) {
+                        val isCallScreen = secondaryScreen == SecondaryScreen.INCOMING_CALL ||
+                            secondaryScreen == SecondaryScreen.IN_CALL
+                        if (accentBarStyle != AccentBarStyle.MODERN && !isCallScreen) {
                             StatusBarProtection(retroStatusBarColor)
                         }
 
