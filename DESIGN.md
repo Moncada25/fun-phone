@@ -208,6 +208,7 @@ sea realmente común.
 | Sheets y formularios | `ButtonSheetScaffold`, `FormSheet`, `SettingsSelectionSheet` | acciones abajo y confirmación al descartar cambios; en Ajustes, una sola hoja abierta (`SettingsSheet`), y las opciones de un mismo tema van juntas en una hoja con secciones (`SettingsSheetSectionTitle`) en vez de filas separadas |
 | Estados | `EmptyState`, `LoadingState`, `ErrorState` (`Full`, `Compact`, `Inline`) | título como cabecera, icono neutro y live region en carga y error |
 | Contenido agrupado | `AppCard`, `GroupedCard`, `SectionHeader`, `ListRow`, `IconTile` | esquinas de 24 dp (16 dp anidadas), filas de 56 dp y cabeceras con semántica de heading |
+| Reordenar arrastrando | `rememberReorderState`, `Modifier.reorderGestures` y `reorderableItem` (listas y grids) | pulsación larga con vibración, el elemento sigue al dedo con borde `primary`, el resto se atenúa, scroll cerca de los bordes y un solo guardado al soltar |
 | Selección | `SwitchListRow`, `CheckboxListRow`, `RadioListRow`, `SettingSwitch`, `AppFilterChip` | toda la fila conmuta, colores Material 3 y marca visible además del color |
 | Autenticación | diálogos biométricos y PIN | no filtrar contenido antes del éxito ni conservarlo visible |
 

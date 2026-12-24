@@ -12,6 +12,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   fills, so a stray tap does nothing; with TalkBack a double tap still activates them.
 - Calls: a pure black call background that, unlike your own image, keeps the contact photo visible.
 
+### Changed
+- Tools: reordering tools now looks and feels like reordering favorites: the lifted tool is
+  outlined, the rest dim and the list scrolls near the edges. Only tools that are on can be moved;
+  holding one that is off explains why.
+
+### Fixed
+- Tools: while reordering, the dragged tool stays under the finger and the order is saved once, on
+  drop. Reordering with the password manager off no longer loses the place of Passwords.
+
 ## [3.22.14] - 2026-12-23
 
 ### Fixed

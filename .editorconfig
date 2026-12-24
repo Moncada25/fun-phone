@@ -183,9 +183,6 @@ ktlint_funphone_no-code-comments = disabled
 [feature/tools/src/main/java/com/bookverse/contacts/ui/screens/tools/MenstrualCalendarPolicy.kt]
 ktlint_funphone_no-code-comments = disabled
 
-[feature/tools/src/main/java/com/bookverse/contacts/ui/screens/tools/ToolsReorderScreen.kt]
-ktlint_funphone_no-code-comments = disabled
-
 [feature/vault/src/main/java/com/bookverse/contacts/data/password/PasswordStore.kt]
 ktlint_funphone_no-code-comments = disabled
 

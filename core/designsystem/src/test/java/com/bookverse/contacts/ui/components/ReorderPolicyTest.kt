@@ -1,11 +1,12 @@
-package com.bookverse.contacts.ui.screens.contacts
+package com.bookverse.contacts.ui.components
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-class FavoritesReorderStateTest {
+class ReorderPolicyTest {
     private val slots = listOf(
         ReorderSlot("a", Offset(50f, 50f)),
         ReorderSlot("b", Offset(150f, 50f)),
@@ -66,5 +67,43 @@ class FavoritesReorderStateTest {
         val current = listOf("c" to 1, "a" to 1, "b" to 1)
         val latest = listOf("a" to 2, "c" to 2, "d" to 2)
         assertEquals(listOf("c" to 2, "a" to 2, "d" to 2), current.reconciledWith(latest) { it.first })
+    }
+
+    @Test
+    fun listTarget_changesOnlyPastTheMiddleOfTheNextRow() {
+        val rows = rows("a" to 100f, "b" to 100f, "c" to 100f)
+        assertNull(reorderListTargetKey("a", 0f, rows))
+        assertNull(reorderListTargetKey("a", 50f, rows))
+        assertEquals("b", reorderListTargetKey("a", 60f, rows))
+        assertEquals("b", reorderListTargetKey("c", 140f, rows))
+    }
+
+    @Test
+    fun listTarget_skipsSeveralRowsInOneFastMove() {
+        val rows = rows("a" to 100f, "b" to 100f, "c" to 100f, "d" to 100f)
+        assertEquals("d", reorderListTargetKey("a", 900f, rows))
+        assertEquals("a", reorderListTargetKey("d", -900f, rows))
+    }
+
+    @Test
+    fun listTarget_rowsOfDifferentHeightsDoNotSwapBack() {
+        val dragged = "short"
+        val before = rows(dragged to 100f, "tall" to 200f)
+        val after = rows("tall" to 200f, dragged to 100f)
+        val swapTop = (0..300).first { reorderListTargetKey(dragged, it.toFloat(), before) == "tall" }
+        assertNull(reorderListTargetKey(dragged, swapTop.toFloat(), after))
+        assertNull(reorderListTargetKey(dragged, swapTop - 5f, after))
+    }
+
+    @Test
+    fun listTarget_draggedRowNotVisible_returnsNull() {
+        assertNull(reorderListTargetKey("z", 50f, rows("a" to 100f)))
+    }
+
+    private fun rows(vararg heights: Pair<String, Float>): List<ReorderItem> {
+        var top = 0f
+        return heights.mapIndexed { index, (key, height) ->
+            ReorderItem(key, index, Offset(0f, top), Size(100f, height)).also { top += height }
+        }
     }
 }

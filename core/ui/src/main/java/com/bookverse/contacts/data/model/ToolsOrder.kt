@@ -45,6 +45,11 @@ data class ToolsOrderConfig(
         )
     }
 
+    fun withShownOrder(shownIds: List<String>): ToolsOrderConfig {
+        val next = shownIds.iterator()
+        return copy(items = (items + shownIds).distinct().map { id -> if (id in shownIds) next.next() else id })
+    }
+
     fun withMenuHidden(hidden: Boolean): ToolsOrderConfig {
         if (hidden) return copy(toolsMenuHidden = true)
 

@@ -15,6 +15,7 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.haze)
+    implementation(libs.kotlinx.coroutines.android)
     implementation(libs.icons.lucide.android)
     implementation(libs.androidx.material.icons.extended)
 
