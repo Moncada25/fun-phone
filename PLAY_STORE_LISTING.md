@@ -1,7 +1,7 @@
 # Google Play listing source
 
 **Listing copy:** 3.21.1/270 behavior; saved in Play Console on 2026-11-19
-**Release notes candidate below:** 3.22.13 (293)
+**Release notes candidate below:** 3.22.14 (294)
 **Graphics candidate:** current 3.19.6/259 UI; not a Play publication claim
 **Primary markets:** English global and Spanish LATAM
 **Available app languages:** English, Spanish, Portuguese, French and German
@@ -232,32 +232,32 @@ Privado por natureza: contatos, chamadas, notas e senhas são processados no apa
 
 Para começar, abra Status do dispositivo após instalar, conceda as permissões e escolha o Fun Phone como app de telefone padrão. Alguns recursos dependem do aparelho e da versão do Android.
 
-## What's new — 3.22.13
+## What's new — 3.22.14
 
 ### English
 
-• Calls: answer style and background now live in one Call appearance setting, with previews of the incoming and ongoing call.
-• Modern theme: the icons-only navigation bar is shorter.
+• Contacts: when you reorder favorites, the card stays under your finger and the order is saved when you drop it.
+• Settings: Theme style is now App appearance, and the options for the call screen's look are together in Call appearance.
 
 ### Español
 
-• Llamadas: el estilo de respuesta y el fondo ahora están juntos en Apariencia de llamadas, con vista previa de la llamada entrante y en curso.
-• Estilo Moderno: la barra de navegación solo con iconos es más baja.
+• Contactos: al reordenar favoritos, la tarjeta sigue tu dedo y el orden se guarda al soltarla.
+• Ajustes: Estilo de tema ahora se llama Apariencia de la app, y las opciones de aspecto de la llamada están juntas en Apariencia de llamadas.
 
 ### Deutsch
 
-• Anrufe: Annahmestil und Hintergrund stehen jetzt zusammen unter Anrufdarstellung, mit Vorschau für eingehende und laufende Anrufe.
-• Modernes Design: Die Navigationsleiste nur mit Symbolen ist niedriger.
+• Kontakte: Beim Sortieren der Favoriten bleibt die Karte unter deinem Finger; die Reihenfolge wird beim Loslassen gespeichert.
+• Einstellungen: Der Themenstil heißt jetzt App-Darstellung, und alle Optionen zum Aussehen der Anrufe stehen unter Anrufdarstellung.
 
 ### Français
 
-• Appels : le style de réponse et le fond sont réunis dans Apparence des appels, avec un aperçu de l’appel entrant et de l’appel en cours.
-• Style Moderne : la barre de navigation avec icônes seules est moins haute.
+• Contacts : quand vous réorganisez les favoris, la carte reste sous votre doigt et l’ordre est enregistré au relâchement.
+• Paramètres : Style du thème devient Apparence de l’application, et les options visuelles des appels sont réunies dans Apparence des appels.
 
 ### Português
 
-• Chamadas: o estilo de atendimento e o fundo agora ficam juntos em Aparência das chamadas, com prévia da chamada recebida e em andamento.
-• Estilo Moderno: a barra de navegação só com ícones ficou mais baixa.
+• Contatos: ao reordenar os favoritos, o cartão acompanha seu dedo e a ordem é salva ao soltar.
+• Configurações: Estilo do tema agora é Aparência do app, e as opções visuais das chamadas ficam juntas em Aparência das chamadas.
 
 ## Screenshot order
 
