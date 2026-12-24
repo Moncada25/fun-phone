@@ -119,6 +119,7 @@
     <string name="notes_title">Notas</string>
     <string name="contact_photo_description">Foto de %1$s</string>
     <string name="slide_to_answer_or_reject">Llamada entrante de %1$s, desliza para contestar o rechazar</string>
+    <string name="hold_to_answer_or_reject">Mantén presionado para contestar o rechazar</string>
     <string name="incoming_call_preview_title">Vista previa de llamada entrante</string>
     <string name="edit">Editar</string>
     <string name="select_date">Fecha</string>

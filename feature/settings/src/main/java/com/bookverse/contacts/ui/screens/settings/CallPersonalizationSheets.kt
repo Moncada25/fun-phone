@@ -331,6 +331,7 @@ private fun SettingsCallPreview(
 
 @StringRes
 internal fun callBackgroundPresetLabelRes(preset: CallBackgroundPreset): Int = when (preset) {
+    CallBackgroundPreset.BLACK -> R.string.call_background_black
     CallBackgroundPreset.AURORA -> R.string.call_background_aurora
     CallBackgroundPreset.SUNSET -> R.string.call_background_sunset
     CallBackgroundPreset.OCEAN -> R.string.call_background_ocean

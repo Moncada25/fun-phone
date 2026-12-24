@@ -53,6 +53,11 @@ class CallBackgroundPolicyTest {
     }
 
     @Test
+    fun blackPresetIsPureBlack() {
+        assertEquals(setOf(0xFF000000), CallBackgroundPreset.BLACK.colors.toSet())
+    }
+
+    @Test
     fun everyPresetColorKeepsWhiteTextReadable() {
         CallBackgroundPreset.entries.forEach { preset ->
             preset.colors.forEach { color ->

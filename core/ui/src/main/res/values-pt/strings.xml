@@ -95,6 +95,7 @@
     <string name="notes_title">Notas</string>
     <string name="contact_photo_description">Foto de %1$s</string>
     <string name="slide_to_answer_or_reject">Chamada recebida de %1$s, deslize para atender ou recusar</string>
+    <string name="hold_to_answer_or_reject">Mantenha pressionado para atender ou recusar</string>
     <string name="incoming_call_preview_title">Prévia da chamada recebida</string>
     <string name="edit">Editar</string>
     <string name="select_date">Data</string>

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Incoming calls: a "Press and hold" call answer style. Answer and Reject only act once their ring
+  fills, so a stray tap does nothing; with TalkBack a double tap still activates them.
+- Calls: a pure black call background that, unlike your own image, keeps the contact photo visible.
+
 ## [3.22.14] - 2026-12-23
 
 ### Fixed

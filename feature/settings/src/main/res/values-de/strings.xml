@@ -165,6 +165,7 @@
     <string name="call_answer_style_vertical">Nach oben wischen</string>
     <string name="call_answer_style_ring">Kreis</string>
     <string name="call_answer_style_buttons">Tasten</string>
+    <string name="call_answer_style_hold">Gedrückt halten</string>
     <string name="incoming_call_immersive_title">Eingehender Anruf im Vollbild</string>
     <string name="incoming_call_immersive_description">Den Anrufbildschirm immer als Vollbild öffnen, ohne Benachrichtigungen.</string>
     <string name="incoming_name_at_top_title">Name oben</string>
@@ -533,6 +534,7 @@
     <string name="call_background_description">Hintergrund für eingehende und laufende Anrufe</string>
     <string name="call_background_none">Wie das Design</string>
     <string name="call_background_none_description">Schlichter Hintergrund passend zu deinem Design.</string>
+    <string name="call_background_black">Schwarz</string>
     <string name="call_background_aurora">Polarlicht</string>
     <string name="call_background_sunset">Sonnenuntergang</string>
     <string name="call_background_ocean">Ozean</string>

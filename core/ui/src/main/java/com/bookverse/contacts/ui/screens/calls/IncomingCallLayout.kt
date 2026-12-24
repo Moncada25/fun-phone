@@ -235,7 +235,8 @@ fun IncomingCallLayout(
             }
 
             when (callAnswerStyle) {
-                CALL_ANSWER_STYLE_BUTTONS -> IncomingButtons(
+                CALL_ANSWER_STYLE_BUTTONS, CALL_ANSWER_STYLE_HOLD -> IncomingButtons(
+                    holdToConfirm = callAnswerStyle == CALL_ANSWER_STYLE_HOLD,
                     palette = palette,
                     diameter = if (compactHeight) 68.dp else 76.dp,
                     onReject = onReject,
@@ -359,37 +360,56 @@ private fun IncomingIdentity(
 
 @Composable
 private fun IncomingButtons(
+    holdToConfirm: Boolean,
     palette: CallPalette,
     diameter: Dp,
     onReject: () -> Unit,
     onAnswer: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 24.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        IncomingButton(
-            label = stringResource(R.string.reject),
-            icon = Icons.Default.CallEnd,
-            color = CallRejectColor,
-            palette = palette,
-            diameter = diameter,
-            onClick = onReject,
-            modifier = Modifier.testTag(INCOMING_REJECT_TAG),
-        )
-        IncomingButton(
-            label = stringResource(R.string.answer),
-            icon = Icons.Default.Call,
-            color = CallAcceptColor,
-            palette = palette,
-            diameter = diameter,
-            onClick = onAnswer,
-            modifier = Modifier.testTag(INCOMING_ANSWER_TAG),
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IncomingButton(
+                label = stringResource(R.string.reject),
+                icon = Icons.Default.CallEnd,
+                color = CallRejectColor,
+                palette = palette,
+                diameter = diameter,
+                holdToConfirm = holdToConfirm,
+                onConfirm = onReject,
+                modifier = Modifier.testTag(INCOMING_REJECT_TAG),
+            )
+            IncomingButton(
+                label = stringResource(R.string.answer),
+                icon = Icons.Default.Call,
+                color = CallAcceptColor,
+                palette = palette,
+                diameter = diameter,
+                holdToConfirm = holdToConfirm,
+                onConfirm = onAnswer,
+                modifier = Modifier.testTag(INCOMING_ANSWER_TAG),
+            )
+        }
+        if (holdToConfirm) {
+            Text(
+                text = stringResource(R.string.hold_to_answer_or_reject),
+                color = palette.contentVariant,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .padding(top = 12.dp)
+                    .clearAndSetSemantics {},
+            )
+        }
     }
 }
 
@@ -400,19 +420,33 @@ private fun IncomingButton(
     color: Color,
     palette: CallPalette,
     diameter: Dp,
-    onClick: () -> Unit,
+    holdToConfirm: Boolean,
+    onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        CallRoundAction(
-            icon = icon,
-            contentDescription = label,
-            containerColor = color,
-            contentColor = Color.White,
-            diameter = diameter,
-            onClick = onClick,
-            modifier = modifier,
-        )
+        if (holdToConfirm) {
+            CallHoldAction(
+                icon = icon,
+                contentDescription = label,
+                containerColor = color,
+                contentColor = Color.White,
+                ringColor = palette.content,
+                diameter = diameter,
+                onHeld = onConfirm,
+                modifier = modifier,
+            )
+        } else {
+            CallRoundAction(
+                icon = icon,
+                contentDescription = label,
+                containerColor = color,
+                contentColor = Color.White,
+                diameter = diameter,
+                onClick = onConfirm,
+                modifier = modifier,
+            )
+        }
         Spacer(modifier = Modifier.height(10.dp))
         Text(
             text = label,
@@ -981,6 +1015,7 @@ const val CALL_ANSWER_STYLE_SWIPE = "swipe"
 const val CALL_ANSWER_STYLE_RING = "ring"
 const val CALL_ANSWER_STYLE_VERTICAL = "vertical"
 const val CALL_ANSWER_STYLE_BUTTONS = "buttons"
+const val CALL_ANSWER_STYLE_HOLD = "hold"
 const val CALL_ANSWER_STYLE_DEFAULT = CALL_ANSWER_STYLE_RING
 
 const val INCOMING_ANSWER_TAG = "incoming_answer"

@@ -94,6 +94,7 @@
     <string name="notes_title">Notizen</string>
     <string name="contact_photo_description">Foto von %1$s</string>
     <string name="slide_to_answer_or_reject">Eingehender Anruf von %1$s, wischen zum Annehmen oder Ablehnen</string>
+    <string name="hold_to_answer_or_reject">Zum Annehmen oder Ablehnen gedrückt halten</string>
     <string name="incoming_call_preview_title">Vorschau des eingehenden Anrufs</string>
     <string name="edit">Bearbeiten</string>
     <string name="select_date">Datum</string>

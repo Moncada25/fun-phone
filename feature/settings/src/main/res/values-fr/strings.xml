@@ -166,6 +166,7 @@
     <string name="call_answer_style_vertical">Glisser vers le haut</string>
     <string name="call_answer_style_ring">Cercle</string>
     <string name="call_answer_style_buttons">Boutons</string>
+    <string name="call_answer_style_hold">Appui prolongé</string>
     <string name="incoming_call_immersive_title">Appel entrant immersif</string>
     <string name="incoming_call_immersive_description">Toujours ouvrir l\'écran d\'appel entrant en plein écran, sans notification.</string>
     <string name="incoming_name_at_top_title">Nom en haut</string>
@@ -539,6 +540,7 @@
     <string name="call_background_description">Fond des appels entrants et en cours</string>
     <string name="call_background_none">Celui du thème</string>
     <string name="call_background_none_description">Fond uni qui suit votre thème.</string>
+    <string name="call_background_black">Noir</string>
     <string name="call_background_aurora">Aurore</string>
     <string name="call_background_sunset">Coucher de soleil</string>
     <string name="call_background_ocean">Océan</string>
