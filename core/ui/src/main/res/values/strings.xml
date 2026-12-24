@@ -199,6 +199,10 @@
     <string name="widget_preview_amount" translatable="false">$1,240</string>
 
     <string name="local_account">Local Account</string>
+    <string name="contact_account_prompt_title">Where should new contacts be saved?</string>
+    <string name="contact_account_prompt_subtitle">You can change this later in Settings, under Default account.</string>
+    <string name="contact_account_prompt_device_detail">Only on this phone. They could be lost if you change or reset it.</string>
+    <string name="contact_account_prompt_account_detail">This account can sync them and bring them back on a new phone.</string>
     <string name="device">Device</string>
 
     <string name="phone_type_mobile">Mobile</string>

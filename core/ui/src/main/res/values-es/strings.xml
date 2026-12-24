@@ -199,6 +199,10 @@
     <string name="widget_preview_call_time_2">Ayer</string>
 
     <string name="local_account">Cuenta Local</string>
+    <string name="contact_account_prompt_title">¿Dónde quieres guardar los contactos nuevos?</string>
+    <string name="contact_account_prompt_subtitle">Puedes cambiarlo después en Ajustes, en Cuenta predeterminada.</string>
+    <string name="contact_account_prompt_device_detail">Solo en este teléfono. Podrían perderse si lo cambias o lo restableces.</string>
+    <string name="contact_account_prompt_account_detail">Esta cuenta puede sincronizarlos y recuperarlos en un teléfono nuevo.</string>
     <string name="device">Dispositivo</string>
 
     <string name="phone_type_mobile">Móvil</string>

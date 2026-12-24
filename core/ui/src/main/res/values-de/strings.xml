@@ -144,6 +144,10 @@
     <string name="notes_widget_recent_title">Letzte Notizen</string>
 
     <string name="local_account">Lokales Konto</string>
+    <string name="contact_account_prompt_title">Wo sollen neue Kontakte gespeichert werden?</string>
+    <string name="contact_account_prompt_subtitle">Du kannst das später in den Einstellungen unter „Standardkonto“ ändern.</string>
+    <string name="contact_account_prompt_device_detail">Nur auf diesem Telefon. Beim Wechseln oder Zurücksetzen könnten sie verloren gehen.</string>
+    <string name="contact_account_prompt_account_detail">Dieses Konto kann sie synchronisieren und auf einem neuen Telefon wiederherstellen.</string>
     <string name="device">Gerät</string>
 
     <string name="phone_type_mobile">Mobil</string>

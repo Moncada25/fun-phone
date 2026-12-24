@@ -1,5 +1,7 @@
 package com.bookverse.contacts.ui.screens.contacts
 
+import com.bookverse.contacts.ui.components.ContactAccountPromptSheet
+import com.bookverse.contacts.ui.components.rememberContactAccountPrompt
 import com.bookverse.contacts.ui.components.ContactAvatarText
 import com.bookverse.contacts.utils.ContactDisplay
 import android.annotation.SuppressLint
@@ -162,6 +164,8 @@ fun ContactListScreen(
         contactTagViewModel.reloadContactTags()
     }
     val defaultAccount by appSettingsViewModel.defaultContactAccount.collectAsStateWithLifecycle()
+    val accountPrompt = rememberContactAccountPrompt(accounts, appSettingsViewModel)
+    ContactAccountPromptSheet(accountPrompt, accounts, appSettingsViewModel)
 
     var showAccountsDialog by remember { mutableStateOf(false) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
@@ -386,7 +390,9 @@ fun ContactListScreen(
                     secondaryAction = StateAction(
                         label = stringResource(CoreUiR.string.extras_restore_contacts),
                         onClick = {
-                            restoreJsonLauncher.launch(arrayOf("application/json", *VCARD_OPEN_MIME_TYPES))
+                            accountPrompt.withAccount {
+                                restoreJsonLauncher.launch(arrayOf("application/json", *VCARD_OPEN_MIME_TYPES))
+                            }
                         },
                     ),
                 )
