@@ -1,0 +1,4 @@
+• Calls: new Press and hold answer style that prevents accidental taps, and a black background that keeps the contact photo.
+• Contacts: the app asks once where to save new contacts, so they can sync with your account.
+• Tools and folders: smoother reordering, and your order is no longer lost.
+• Keypad: tones follow your phone's settings and silent mode.

@@ -1,0 +1,4 @@
+• Chamadas: novo estilo Manter pressionado, que evita toques acidentais, e fundo preto que mantém a foto do contato.
+• Contatos: o app pergunta uma vez onde salvar os novos, para que possam sincronizar com sua conta.
+• Ferramentas e pastas: reordenar ficou mais fluido e a ordem não se perde mais.
+• Teclado: os tons seguem os ajustes e o modo silencioso do telefone.
