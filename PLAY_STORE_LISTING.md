@@ -1,7 +1,7 @@
 # Google Play listing source
 
 **Listing copy:** 3.21.1/270 behavior; saved in Play Console on 2026-11-19
-**Release notes candidate below:** 3.22.14 (294)
+**Release notes candidate below:** 3.22.15 (295)
 **Graphics candidate:** current 3.19.6/259 UI; not a Play publication claim
 **Primary markets:** English global and Spanish LATAM
 **Available app languages:** English, Spanish, Portuguese, French and German
@@ -232,32 +232,42 @@ Privado por natureza: contatos, chamadas, notas e senhas são processados no apa
 
 Para começar, abra Status do dispositivo após instalar, conceda as permissões e escolha o Fun Phone como app de telefone padrão. Alguns recursos dependem do aparelho e da versão do Android.
 
-## What's new — 3.22.14
+## What's new — 3.22.15
 
 ### English
 
-• Contacts: when you reorder favorites, the card stays under your finger and the order is saved when you drop it.
-• Settings: Theme style is now App appearance, and the options for the call screen's look are together in Call appearance.
+• Calls: new Press and hold answer style that prevents accidental taps, and a black background that keeps the contact photo.
+• Contacts: the app asks once where to save new contacts, so they can sync with your account.
+• Tools and folders: smoother reordering, and your order is no longer lost.
+• Keypad: tones follow your phone's settings and silent mode.
 
 ### Español
 
-• Contactos: al reordenar favoritos, la tarjeta sigue tu dedo y el orden se guarda al soltarla.
-• Ajustes: Estilo de tema ahora se llama Apariencia de la app, y las opciones de aspecto de la llamada están juntas en Apariencia de llamadas.
+• Llamadas: nuevo estilo Mantener presionado, que evita toques accidentales, y fondo negro que conserva la foto del contacto.
+• Contactos: la app pregunta una vez dónde guardar los nuevos, para que puedan sincronizarse con tu cuenta.
+• Herramientas y carpetas: se reordenan mejor y el orden ya no se pierde.
+• Teclado: los tonos respetan los ajustes y el modo silencio del teléfono.
 
 ### Deutsch
 
-• Kontakte: Beim Sortieren der Favoriten bleibt die Karte unter deinem Finger; die Reihenfolge wird beim Loslassen gespeichert.
-• Einstellungen: Der Themenstil heißt jetzt App-Darstellung, und alle Optionen zum Aussehen der Anrufe stehen unter Anrufdarstellung.
+• Anrufe: neuer Annahmestil „Gedrückt halten“ gegen versehentliches Tippen und schwarzer Hintergrund mit Kontaktfoto.
+• Kontakte: Die App fragt einmal, wo neue Kontakte gespeichert werden sollen, damit dein Konto sie synchronisieren kann.
+• Tools und Ordner: flüssigeres Sortieren, die Reihenfolge geht nicht mehr verloren.
+• Tastatur: Töne folgen den Telefoneinstellungen und dem Lautlosmodus.
 
 ### Français
 
-• Contacts : quand vous réorganisez les favoris, la carte reste sous votre doigt et l’ordre est enregistré au relâchement.
-• Paramètres : Style du thème devient Apparence de l’application, et les options visuelles des appels sont réunies dans Apparence des appels.
+• Appels : nouveau style Appui prolongé contre les touches accidentelles, et fond noir qui garde la photo du contact.
+• Contacts : l’appli demande une fois où enregistrer les nouveaux, pour les synchroniser avec votre compte.
+• Outils et dossiers : tri plus fluide, l’ordre n’est plus perdu.
+• Clavier : les tonalités suivent les réglages et le mode silencieux du téléphone.
 
 ### Português
 
-• Contatos: ao reordenar os favoritos, o cartão acompanha seu dedo e a ordem é salva ao soltar.
-• Configurações: Estilo do tema agora é Aparência do app, e as opções visuais das chamadas ficam juntas em Aparência das chamadas.
+• Chamadas: novo estilo Manter pressionado, que evita toques acidentais, e fundo preto que mantém a foto do contato.
+• Contatos: o app pergunta uma vez onde salvar os novos, para que possam sincronizar com sua conta.
+• Ferramentas e pastas: reordenar ficou mais fluido e a ordem não se perde mais.
+• Teclado: os tons seguem os ajustes e o modo silencioso do telefone.
 
 ## Screenshot order
 

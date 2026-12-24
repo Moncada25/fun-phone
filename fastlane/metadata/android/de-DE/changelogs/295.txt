@@ -1,0 +1,4 @@
+• Anrufe: neuer Annahmestil „Gedrückt halten“ gegen versehentliches Tippen und schwarzer Hintergrund mit Kontaktfoto.
+• Kontakte: Die App fragt einmal, wo neue Kontakte gespeichert werden sollen, damit dein Konto sie synchronisieren kann.
+• Tools und Ordner: flüssigeres Sortieren, die Reihenfolge geht nicht mehr verloren.
+• Tastatur: Töne folgen den Telefoneinstellungen und dem Lautlosmodus.

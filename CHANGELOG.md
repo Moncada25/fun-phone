@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.22.15] - 2026-12-24
+
 ### Added
 - Incoming calls: a "Press and hold" call answer style. Answer and Reject only act once their ring
   fills, so a stray tap does nothing; with TalkBack a double tap still activates them.

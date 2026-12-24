@@ -1,0 +1,4 @@
+• Appels : nouveau style Appui prolongé contre les touches accidentelles, et fond noir qui garde la photo du contact.
+• Contacts : l’appli demande une fois où enregistrer les nouveaux, pour les synchroniser avec votre compte.
+• Outils et dossiers : tri plus fluide, l’ordre n’est plus perdu.
+• Clavier : les tonalités suivent les réglages et le mode silencieux du téléphone.
