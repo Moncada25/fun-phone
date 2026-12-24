@@ -60,7 +60,7 @@ import com.bookverse.contacts.ui.components.AppActionRow
 import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.TextField
-import com.bookverse.contacts.ui.screens.calls.CallBackgroundArtwork
+import com.bookverse.contacts.ui.screens.calls.CallBackgroundThumbnail
 import com.bookverse.contacts.ui.screens.calls.InCallPreviewDialog
 import com.bookverse.contacts.ui.screens.calls.IncomingCallAppearance
 import com.bookverse.contacts.ui.screens.calls.IncomingCallPreviewDialog
@@ -341,7 +341,7 @@ private fun CallBackgroundTile(
                 .clip(RoundedCornerShape(12.dp))
                 .border(1.dp, colors.outlineVariant, RoundedCornerShape(12.dp)),
         ) {
-            CallBackgroundArtwork(preset = preset, modifier = Modifier.fillMaxSize())
+            CallBackgroundThumbnail(preset = preset, modifier = Modifier.fillMaxSize())
             if (selected) {
                 Icon(
                     imageVector = Icons.Default.Check,

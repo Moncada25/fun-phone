@@ -645,8 +645,9 @@ ejemplo, así que no se mantiene una copia aparte.
   `surfaceContainerHighest` y el estado activo `primaryContainer`; sobre la imagen de fondo de un
   contacto, todo pasa a blanco sobre un scrim y el activo se invierte (blanco con icono negro).
 - Los fondos incluidos son datos: `CallBackgroundPreset.art` describe degradado, halos y siluetas en
-  coordenadas relativas y `CallBackgroundArtwork` los dibuja, igual en la llamada que en la miniatura
-  de Ajustes. La luz va arriba y la franja de controles queda oscura. `CallBackgroundArtTest` exige
+  coordenadas relativas. `CallBackgroundArtwork` los dibuja en la llamada y `CallBackgroundThumbnail`,
+  una sola vez en un bitmap, en la cuadrícula de Ajustes, para no mantener 18 capas de GPU a la
+  vez. La luz va arriba y la franja de controles queda oscura. `CallBackgroundArtTest` exige
   4.5:1 para el texto secundario en toda la pantalla y 3:1 para los iconos de contestar y rechazar,
   en vertical, horizontal y tablet; un fondo nuevo se ajusta hasta pasarla.
 - Los controles son círculos. En llamada, una cuadrícula de 3 × 2: Silenciar, Teclado y
