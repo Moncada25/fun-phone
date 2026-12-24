@@ -95,4 +95,20 @@ class ToolsOrderConfigTest {
         assertEquals(listOf("notes"), config.items)
         assertTrue("academic_manager" !in config.hiddenItems)
     }
+
+    @Test
+    fun reorderingTheShownToolsKeepsTheUnavailableOneInItsPlace() {
+        val config = ToolsOrderConfig(items = listOf("notes", "passwords", "games", "paint"))
+
+        val reordered = config.withShownOrder(listOf("paint", "notes", "games"))
+
+        assertEquals(listOf("paint", "passwords", "notes", "games"), reordered.items)
+    }
+
+    @Test
+    fun reorderingAddsShownToolsThatWereNotSavedYet() {
+        val config = ToolsOrderConfig(items = listOf("notes", "games"))
+
+        assertEquals(listOf("pomodoro", "notes", "games"), config.withShownOrder(listOf("pomodoro", "notes", "games")).items)
+    }
 }

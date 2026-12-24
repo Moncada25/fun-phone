@@ -209,7 +209,8 @@
     <string name="cd_stop_listening">Zuhören stoppen</string>
     <string name="cd_start_listening">Zuhören starten</string>
     <string name="tools_order_title">Werkzeugreihenfolge</string>
-    <string name="tools_order_instructions">Long press and drag to reorder tools</string>
+    <string name="tools_order_instructions">Halte ein aktiviertes Tool gedrückt und ziehe es, um es zu verschieben. Mit dem Schalter blendest du jedes Tool ein oder aus.</string>
+    <string name="tools_order_disabled_tool">Dieses Tool ist ausgeschaltet. Aktiviere es, um es zu verschieben.</string>
     <string name="cd_undo">Rückgängig</string>
     <string name="collage_four_grid">2×2-Raster</string>
     <string name="collage_four_left_big">1 groß + 3</string>

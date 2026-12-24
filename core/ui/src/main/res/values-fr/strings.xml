@@ -95,6 +95,7 @@
     <string name="notes_title">Mes notes</string>
     <string name="contact_photo_description">Photo de %1$s</string>
     <string name="slide_to_answer_or_reject">Appel entrant de %1$s, glissez pour répondre ou refuser</string>
+    <string name="hold_to_answer_or_reject">Maintenez appuyé pour répondre ou refuser</string>
     <string name="incoming_call_preview_title">Aperçu de l’appel entrant</string>
     <string name="edit">Modifier</string>
     <string name="select_date">Choisir une date</string>

@@ -49,7 +49,7 @@ signed off without the matching hardware/carrier setup.
 | --- | --- | --- |
 | TEL-M01 | Default-dialer role grant, revoke, and re-grant | Phone Status reflects each transition; outgoing and incoming handling recover after re-grant |
 | TEL-M02 | Outgoing call and remote hang-up, started from Fun Phone and from another app (contacts app, browser `tel:` link) while Fun Phone is in the background | Correct number/state, in-call UI opens full screen in both cases, the contact name shows without a number-first flash, duration, recents entry, and cleanup |
-| TEL-M03 | Incoming answer from unlocked and locked screen, including volume up when enabled and each answer style (swipe, circle swipe, vertical swipe, buttons) | Ringing UI/notification appears once; answer reaches active audio call |
+| TEL-M03 | Incoming answer from unlocked and locked screen, including volume up when enabled and each answer style (swipe, circle swipe, vertical swipe, buttons, press and hold) | Ringing UI/notification appears once; answer reaches active audio call |
 | TEL-M04 | Incoming reject, including volume down when enabled, and unanswered/missed call | Reject does not answer; volume keys only act while ringing and only when their setting is on; missed notification and recents are correct with no duplicate system alert |
 | TEL-M05 | Hold/unhold and two-call swap | Active/held states and controls match the carrier; swap changes the audible call |
 | TEL-M06 | DTMF against a real IVR | Digits `0-9`, `*`, and `#` are received once and in order |

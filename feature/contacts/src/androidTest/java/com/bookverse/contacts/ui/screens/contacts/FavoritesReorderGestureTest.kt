@@ -14,6 +14,10 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import com.bookverse.contacts.ui.components.ReorderState
+import com.bookverse.contacts.ui.components.moveItem
+import com.bookverse.contacts.ui.components.rememberReorderState
+import com.bookverse.contacts.ui.components.reorderGestures
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -26,7 +30,7 @@ class FavoritesReorderGestureTest {
 
     private val items = mutableStateListOf<String>()
     private val gridState = LazyGridState()
-    private lateinit var state: FavoritesReorderState
+    private lateinit var state: ReorderState
     private var lifts = 0
     private var drops = 0
 
@@ -91,7 +95,7 @@ class FavoritesReorderGestureTest {
     private fun showGrid(count: Int) {
         items.addAll(List(count) { it.toString() })
         rule.setContent {
-            state = rememberFavoritesReorderState(
+            state = rememberReorderState(
                 gridState = gridState,
                 indexOf = items::indexOf,
                 onLift = { lifts++ },
@@ -101,7 +105,7 @@ class FavoritesReorderGestureTest {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
                 state = gridState,
-                modifier = Modifier.size(200.dp, 400.dp).testTag(GRID).favoritesReorderGestures(state),
+                modifier = Modifier.size(200.dp, 400.dp).testTag(GRID).reorderGestures(state),
             ) {
                 items(items, key = { it }) { Box(Modifier.size(100.dp)) }
             }

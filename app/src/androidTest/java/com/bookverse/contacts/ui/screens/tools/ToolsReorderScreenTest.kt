@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -20,6 +21,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.test.platform.app.InstrumentationRegistry
 import com.bookverse.contacts.core.ui.R
+import com.bookverse.contacts.data.model.ToolsPreset
 import com.bookverse.contacts.settings.AppSettingsStore
 import com.bookverse.contacts.ui.components.AppBarStateRegistry
 import com.bookverse.contacts.ui.components.LocalAppBarRoute
@@ -43,7 +45,8 @@ import com.bookverse.contacts.feature.tools.R as ToolsR
 class ToolsReorderScreenTest {
     @get:Rule val compose = createComposeRule()
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
-    private val settings = AppSettingsViewModel(MemorySettingsStore())
+    private val store = MemorySettingsStore()
+    private val settings = AppSettingsViewModel(store)
     private lateinit var registry: AppBarStateRegistry
     private var style by mutableStateOf(AccentBarStyle.MODERN)
     private val list get() = compose.onNode(hasScrollToIndexAction())
@@ -75,6 +78,7 @@ class ToolsReorderScreenTest {
 
     @Test
     fun draggingReordersToolsWithoutMovingTheHeader() {
+        showEveryTool()
         showScreen()
         list.performScrollToIndex(3)
         val before = settings.toolsOrder.value.items
@@ -97,6 +101,73 @@ class ToolsReorderScreenTest {
     }
 
     @Test
+    fun theDraggedToolStaysUnderTheFingerAndIsSavedOnDrop() {
+        showEveryTool()
+        showScreen()
+        list.performScrollToIndex(3)
+        val before = settings.toolsOrder.value.items
+        val notes = compose.onNodeWithText(text(R.string.notes_title), useUnmergedTree = true)
+        val expense = compose.onNodeWithText(text(R.string.expense_manager_item_title), useUnmergedTree = true)
+        val startY = notes.fetchSemanticsNode().boundsInRoot.center.y
+        val rowHeight = expense.fetchSemanticsNode().boundsInRoot.center.y - startY
+        notes.performTouchInput {
+            down(center)
+            advanceEventTime(700)
+            moveBy(Offset(0f, 1f))
+        }
+        var travelled = 1f
+        repeat(8) {
+            val step = rowHeight * 0.2f
+            travelled += step
+            notes.performTouchInput { moveBy(Offset(0f, step)) }
+            val rowY = notes.fetchSemanticsNode().boundsInRoot.center.y
+            assertEquals(startY + travelled, rowY, rowHeight * 0.1f)
+        }
+        compose.runOnIdle { assertEquals(before, settings.toolsOrder.value.items) }
+        notes.performTouchInput { up() }
+        compose.runOnIdle {
+            val after = settings.toolsOrder.value.items
+            assertTrue(after.indexOf("notes") > after.indexOf("expense_manager"))
+        }
+    }
+
+    @Test
+    fun openingOrLiftingWithoutMovingDoesNotSaveTheOrder() {
+        showEveryTool()
+        val saved = compose.runOnIdle { store.data.value }
+        showScreen()
+        list.performScrollToIndex(3)
+        compose.onNodeWithText(text(R.string.notes_title)).performTouchInput {
+            down(center)
+            advanceEventTime(700)
+            moveBy(Offset(0f, 1f))
+            up()
+        }
+        compose.runOnIdle { assertEquals(saved, store.data.value) }
+    }
+
+    @Test
+    fun aToolThatIsOffCannotBeDragged() {
+        showEveryTool()
+        compose.runOnUiThread { settings.setToolHidden(context, "notes", true) }
+        showScreen()
+        list.performScrollToIndex(3)
+        val before = settings.toolsOrder.value.items
+        compose.onNodeWithText(text(R.string.notes_title)).performTouchInput {
+            down(center)
+            advanceEventTime(700)
+            moveBy(Offset(0f, 1f))
+            moveBy(Offset(0f, height * 3f), delayMillis = 150)
+            up()
+        }
+        compose.onNodeWithText(text(ToolsR.string.tools_order_disabled_tool)).assertIsDisplayed()
+        compose.runOnIdle {
+            assertEquals(before, settings.toolsOrder.value.items)
+            assertTrue("notes" in settings.toolsOrder.value.hiddenItems)
+        }
+    }
+
+    @Test
     fun minimalAndRetroKeepTheirFixedHeaders() {
         showScreen()
         for (variant in listOf(AccentBarStyle.MINIMAL, AccentBarStyle.RETRO)) {
@@ -111,6 +182,10 @@ class ToolsReorderScreenTest {
             list.performTouchInput { swipeUp() }
             assertEquals(initialY, titleY(), 1f)
         }
+    }
+
+    private fun showEveryTool() = compose.runOnUiThread {
+        settings.setToolsOrder(context, settings.toolsOrder.value.applyPreset(ToolsPreset.EVERYTHING))
     }
 
     private fun showScreen(): StateRestorationTester {

@@ -108,7 +108,7 @@ data class CallPalette(
 )
 
 @Composable
-fun callPalette(overImage: Boolean): CallPalette {
+fun callPalette(overImage: Boolean, onBlack: Boolean = false): CallPalette {
     val colors = MaterialTheme.colorScheme
     return if (overImage) {
         CallPalette(
@@ -118,7 +118,7 @@ fun callPalette(overImage: Boolean): CallPalette {
             controlContent = Color.White,
             controlSelected = Color.White,
             controlSelectedContent = Color.Black,
-            surface = GradientScrimColor.copy(alpha = 0.55f),
+            surface = if (onBlack) Color.White.copy(alpha = 0.14f) else GradientScrimColor.copy(alpha = 0.55f),
             surfaceContent = Color.White,
             overImage = true,
         )
@@ -136,6 +136,9 @@ fun callPalette(overImage: Boolean): CallPalette {
         )
     }
 }
+
+internal fun isBlackBackdrop(hasImage: Boolean, preset: CallBackgroundPreset?): Boolean =
+    !hasImage && preset == CallBackgroundPreset.BLACK
 
 fun callBackgroundBrush(preset: CallBackgroundPreset): Brush =
     Brush.linearGradient(colors = preset.colors.map(::Color))

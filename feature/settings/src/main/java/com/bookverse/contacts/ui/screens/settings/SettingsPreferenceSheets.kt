@@ -13,6 +13,7 @@ import com.bookverse.contacts.settings.NavigationLabelMode
 import com.bookverse.contacts.settings.TransitionType
 import com.bookverse.contacts.ui.theme.AccentBarStyle
 import com.bookverse.contacts.ui.screens.calls.CALL_ANSWER_STYLE_BUTTONS
+import com.bookverse.contacts.ui.screens.calls.CALL_ANSWER_STYLE_HOLD
 import com.bookverse.contacts.ui.screens.calls.CALL_ANSWER_STYLE_RING
 import com.bookverse.contacts.ui.screens.calls.CALL_ANSWER_STYLE_SWIPE
 import com.bookverse.contacts.ui.screens.calls.CALL_ANSWER_STYLE_VERTICAL
@@ -203,6 +204,7 @@ internal val CALL_ANSWER_STYLE_OPTIONS = listOf(
     CALL_ANSWER_STYLE_SWIPE,
     CALL_ANSWER_STYLE_VERTICAL,
     CALL_ANSWER_STYLE_BUTTONS,
+    CALL_ANSWER_STYLE_HOLD,
 )
 
 @StringRes
@@ -272,11 +274,17 @@ internal fun startupScreenLabelRes(screen: String): Int = when (screen) {
 }
 
 internal fun isRingAnswerStyle(style: String): Boolean =
-    style !in setOf(CALL_ANSWER_STYLE_BUTTONS, CALL_ANSWER_STYLE_VERTICAL, CALL_ANSWER_STYLE_SWIPE)
+    style !in setOf(
+        CALL_ANSWER_STYLE_BUTTONS,
+        CALL_ANSWER_STYLE_HOLD,
+        CALL_ANSWER_STYLE_VERTICAL,
+        CALL_ANSWER_STYLE_SWIPE,
+    )
 
 @StringRes
 internal fun callAnswerStyleLabelRes(style: String): Int = when (style) {
     CALL_ANSWER_STYLE_BUTTONS -> R.string.call_answer_style_buttons
+    CALL_ANSWER_STYLE_HOLD -> R.string.call_answer_style_hold
     CALL_ANSWER_STYLE_VERTICAL -> R.string.call_answer_style_vertical
     CALL_ANSWER_STYLE_SWIPE -> R.string.call_answer_style_swipe
     else -> R.string.call_answer_style_ring

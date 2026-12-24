@@ -1,6 +1,7 @@
 package com.bookverse.contacts.domain.call
 
 enum class CallBackgroundPreset(val colors: List<Long>) {
+    BLACK(listOf(0xFF000000, 0xFF000000)),
     AURORA(listOf(0xFF1D2B64, 0xFF5B2A86, 0xFF0F6E7A)),
     SUNSET(listOf(0xFF4A1942, 0xFFB5324B, 0xFFA8451F)),
     OCEAN(listOf(0xFF0B1F3A, 0xFF14508A, 0xFF0E7C86)),

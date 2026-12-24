@@ -166,6 +166,7 @@
     <string name="call_answer_style_vertical">Deslizar para cima</string>
     <string name="call_answer_style_ring">Círculo</string>
     <string name="call_answer_style_buttons">Botões</string>
+    <string name="call_answer_style_hold">Manter pressionado</string>
     <string name="incoming_call_immersive_title">Chamada recebida imersiva</string>
     <string name="incoming_call_immersive_description">Sempre abre a tela de chamada recebida em tela cheia, sem notificações.</string>
     <string name="incoming_name_at_top_title">Nome no topo</string>
@@ -539,6 +540,7 @@
     <string name="call_background_description">Fundo das chamadas recebidas e em curso</string>
     <string name="call_background_none">O do tema</string>
     <string name="call_background_none_description">Fundo liso que segue o seu tema.</string>
+    <string name="call_background_black">Preto</string>
     <string name="call_background_aurora">Aurora</string>
     <string name="call_background_sunset">Pôr do sol</string>
     <string name="call_background_ocean">Oceano</string>
