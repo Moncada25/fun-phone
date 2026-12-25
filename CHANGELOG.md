@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   finger. Slide onto one and release to run it, release anywhere else to cancel, or release without
   sliding to keep the actions open and tap one. Removing a favorite can be undone and puts it back
   in its place.
+- Settings: Surprise effect picks how the app's hidden surprise celebrates: confetti, fireworks,
+  hearts, stars or one at random. Finding it is up to you.
+
+### Changed
+- The hidden surprise fills the screen: most of its confetti used to fly off the top unseen.
 
 ### Fixed
 - Incoming calls: answering from the full-screen call no longer closes the screen and opens the app.

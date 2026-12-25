@@ -32,6 +32,7 @@ internal enum class SettingsSheet {
     FONT_SCALE,
     LIST_DENSITY,
     ANIMATIONS,
+    SURPRISE_EFFECT,
     VIBRATION,
     DEFAULT_ACCOUNT,
     BLOCKED_NUMBERS,
@@ -263,6 +264,24 @@ internal fun listDensityPresetLabelRes(density: ListDensity): Int? = when (densi
 internal fun listDensityLabel(density: ListDensity): String =
     listDensityPresetLabelRes(density)?.let { stringResource(it) }
         ?: stringResource(R.string.list_density_custom_value, density.spacing)
+
+@Composable
+internal fun animationsLabel(speed: AnimationSpeed, transition: TransitionType): String = stringResource(
+    R.string.settings_value_pair,
+    animationSpeedLabel(speed),
+    stringResource(transitionTypeLabelRes(transition)),
+)
+
+@Composable
+internal fun vibrationLabel(pattern: String, durationMillis: Int): String {
+    val patternLabel = stringResource(vibrationPatternLabelRes(pattern))
+    if (pattern == VIBRATION_PATTERN_OFF) return patternLabel
+    return stringResource(
+        R.string.settings_value_pair,
+        patternLabel,
+        stringResource(R.string.vibration_duration_value, durationMillis),
+    )
+}
 
 @StringRes
 internal fun startupScreenLabelRes(screen: String): Int = when (screen) {

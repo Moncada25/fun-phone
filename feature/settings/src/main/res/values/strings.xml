@@ -252,6 +252,14 @@
     <string name="glass_effects_off">Off</string>
     <string name="animations_settings_title">Animations</string>
     <string name="animations_settings_description">Speed and style of screen transitions</string>
+    <string name="surprise_effect_title">Surprise effect</string>
+    <string name="surprise_effect_description">Choose how the app\'s hidden surprise celebrates</string>
+    <string name="surprise_effect_sheet_subtitle">There is a surprise hidden somewhere in the app. Pick how it celebrates when you find it.</string>
+    <string name="surprise_effect_confetti">Confetti</string>
+    <string name="surprise_effect_fireworks">Fireworks</string>
+    <string name="surprise_effect_hearts">Hearts</string>
+    <string name="surprise_effect_stars">Stars</string>
+    <string name="surprise_effect_random">Random</string>
     <string name="vibration_settings_title">Vibration</string>
     <string name="vibration_settings_description">Pattern and duration of vibration on the dialer</string>
     <string name="settings_value_pair" translatable="false">%1$s · %2$s</string>

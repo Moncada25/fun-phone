@@ -2,6 +2,7 @@ package com.bookverse.contacts.data.model
 
 import com.bookverse.contacts.settings.FONT_SCALE_MAX_PERCENT
 import com.bookverse.contacts.settings.FONT_SCALE_MIN_PERCENT
+import com.bookverse.contacts.settings.SurpriseEffect
 import com.google.gson.Gson
 import com.bookverse.contacts.domain.call.IncomingCallDisplay
 import com.bookverse.contacts.ui.screens.calls.CALL_ANSWER_STYLE_DEFAULT
@@ -39,6 +40,7 @@ data class AppSettingsBackup(
     val declineWithVolumeDown: Boolean = false,
     val fontScale: Float = 1.0f,
     val listDensity: String = "NORMAL",
+    val surpriseEffect: String = SurpriseEffect.DEFAULT.name,
     val favoritesCardShape: String = "SQUARE",
     val navigationLabelMode: String = "ALWAYS",
     val dockIconAnimations: Boolean = false,
@@ -121,6 +123,7 @@ data class AppSettingsBackup(
                     incomingGoldRing = jsonObject.flag("incomingGoldRing"),
                     incomingNameAtTop = jsonObject.flag("incomingNameAtTop"),
                     listDensity = jsonObject.text("listDensity") ?: "NORMAL",
+                    surpriseEffect = SurpriseEffect.fromName(jsonObject.text("surpriseEffect")).name,
                     fontScale = clampFontScale(backup.fontScale),
                     favoritesColumns = backup.favoritesColumns.coerceIn(MIN_FAVORITES_COLUMNS, MAX_FAVORITES_COLUMNS),
                     vibrationDuration = backup.vibrationDuration.coerceIn(0, MAX_VIBRATION_MILLIS),

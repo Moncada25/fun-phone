@@ -2,7 +2,6 @@ package com.bookverse.contacts.ui.screens.settings
 
 import android.content.Intent
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -34,7 +33,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -71,6 +69,7 @@ import androidx.compose.ui.unit.sp
 import com.bookverse.contacts.data.model.SocialMediaType
 import com.bookverse.contacts.feature.settings.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
+import com.bookverse.contacts.settings.SurpriseEffect
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
 import com.bookverse.contacts.ui.components.AppCard
 import com.bookverse.contacts.ui.components.AppCardVariant
@@ -115,18 +114,8 @@ import com.composables.icons.lucide.ShieldCheck
 import com.composables.icons.lucide.Star
 import com.composables.icons.lucide.Wrench
 import com.composables.icons.lucide.Zap
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import nl.dionsegijn.konfetti.compose.KonfettiView
-import nl.dionsegijn.konfetti.core.Angle
-import nl.dionsegijn.konfetti.core.Party
-import nl.dionsegijn.konfetti.core.Position
-import nl.dionsegijn.konfetti.core.Rotation
-import nl.dionsegijn.konfetti.core.emitter.Emitter
-import nl.dionsegijn.konfetti.core.models.Size
 import java.time.Year
-import java.util.concurrent.TimeUnit
-import kotlin.time.Duration.Companion.milliseconds
 
 private object AboutLinks {
     const val REPOSITORY = "https://github.com/Moncada25/fun-phone"
@@ -156,6 +145,7 @@ private data class AboutLinkItem(
 fun AboutScreen(
     onBack: () -> Unit,
     gitHubSponsorsEnabled: Boolean = false,
+    surpriseEffect: SurpriseEffect = SurpriseEffect.DEFAULT,
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val context = LocalContext.current
@@ -165,7 +155,8 @@ fun AboutScreen(
     var showDonationSheet by rememberSaveable { mutableStateOf(false) }
     var tapCount by remember { mutableIntStateOf(0) }
     var lastTapTime by remember { mutableLongStateOf(0L) }
-    var confettiKey by remember { mutableIntStateOf(0) }
+    var burstCount by remember { mutableIntStateOf(0) }
+    var activeBurst by remember { mutableStateOf<SurpriseBurst?>(null) }
     val scaleAnimation = remember { Animatable(1f) }
 
     val version = remember(context) {
@@ -242,7 +233,8 @@ fun AboutScreen(
         }
 
         if (tapCount >= 5) {
-            confettiKey++
+            burstCount++
+            activeBurst = SurpriseBurst(id = burstCount, effect = surpriseEffect.resolve())
             tapCount = 0
             scope.launch {
                 snackbar.show(
@@ -414,18 +406,8 @@ fun AboutScreen(
                 }
             }
 
-            AnimatedVisibility(visible = confettiKey > 0) {
-                KonfettiView(
-                    modifier = Modifier.fillMaxSize(),
-                    parties = aboutConfettiParties(),
-                )
-            }
-
-            LaunchedEffect(confettiKey) {
-                if (confettiKey > 0) {
-                    delay(4000.milliseconds)
-                    confettiKey = 0
-                }
+            activeBurst?.let { burst ->
+                SurpriseEffectOverlay(burst = burst, onFinished = { activeBurst = null })
             }
         }
     }
@@ -807,78 +789,4 @@ private fun AboutFooter() {
             textAlign = TextAlign.Center,
         )
     }
-}
-
-private fun aboutConfettiParties(): List<Party> {
-    val accentColors = listOf(
-        0xFFFFD700.toInt(),
-        0xFFFFA500.toInt(),
-        0xFFFF69B4.toInt(),
-        0xFF32CD32.toInt(),
-        0xFF00BFFF.toInt(),
-        0xFFFF1493.toInt(),
-    )
-    return listOf(
-        Party(
-            angle = Angle.TOP,
-            spread = 60,
-            speed = 50f,
-            maxSpeed = 80f,
-            damping = 0.85f,
-            size = listOf(Size.SMALL, Size.MEDIUM, Size.LARGE),
-            colors = listOf(
-                0xFFE91E63.toInt(),
-                0xFF9C27B0.toInt(),
-                0xFF673AB7.toInt(),
-                0xFF3F51B5.toInt(),
-                0xFF2196F3.toInt(),
-                0xFF00BCD4.toInt(),
-                0xFF009688.toInt(),
-                0xFF4CAF50.toInt(),
-                0xFF8BC34A.toInt(),
-                0xFFCDDC39.toInt(),
-                0xFFFFEB3B.toInt(),
-                0xFFFFC107.toInt(),
-                0xFFFF9800.toInt(),
-                0xFFFF5722.toInt(),
-                0xFFF44336.toInt(),
-            ),
-            timeToLive = 3000L,
-            fadeOutEnabled = true,
-            position = Position.Relative(0.5, 0.1),
-            delay = 0,
-            rotation = Rotation.enabled(),
-            emitter = Emitter(duration = 2, TimeUnit.SECONDS).max(200),
-        ),
-        Party(
-            angle = 225,
-            spread = 30,
-            speed = 40f,
-            maxSpeed = 70f,
-            damping = 0.9f,
-            size = listOf(Size.SMALL, Size.MEDIUM),
-            colors = accentColors,
-            timeToLive = 2500L,
-            fadeOutEnabled = true,
-            position = Position.Relative(0.2, 0.0),
-            delay = 300,
-            rotation = Rotation.enabled(),
-            emitter = Emitter(duration = 1500, TimeUnit.MILLISECONDS).max(100),
-        ),
-        Party(
-            angle = 315,
-            spread = 30,
-            speed = 40f,
-            maxSpeed = 70f,
-            damping = 0.9f,
-            size = listOf(Size.SMALL, Size.MEDIUM),
-            colors = accentColors,
-            timeToLive = 2500L,
-            fadeOutEnabled = true,
-            position = Position.Relative(0.8, 0.0),
-            delay = 300,
-            rotation = Rotation.enabled(),
-            emitter = Emitter(duration = 1500, TimeUnit.MILLISECONDS).max(100),
-        ),
-    )
 }

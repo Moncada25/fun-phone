@@ -222,6 +222,14 @@
     <string name="glass_effects_off">Aus</string>
     <string name="animations_settings_title">Animationen</string>
     <string name="animations_settings_description">Geschwindigkeit und Stil der Bildschirmübergänge</string>
+    <string name="surprise_effect_title">Überraschungseffekt</string>
+    <string name="surprise_effect_description">Wähle, wie die versteckte Überraschung der App feiert</string>
+    <string name="surprise_effect_sheet_subtitle">Irgendwo in der App ist eine Überraschung versteckt. Wähle, wie sie feiert, wenn du sie findest.</string>
+    <string name="surprise_effect_confetti">Konfetti</string>
+    <string name="surprise_effect_fireworks">Feuerwerk</string>
+    <string name="surprise_effect_hearts">Herzen</string>
+    <string name="surprise_effect_stars">Sterne</string>
+    <string name="surprise_effect_random">Zufällig</string>
     <string name="vibration_settings_title">Vibration</string>
     <string name="vibration_settings_description">Muster und Dauer der Vibration auf der Wähltastatur</string>
     <string name="navigation_labels">Navigationsbeschriftungen</string>
