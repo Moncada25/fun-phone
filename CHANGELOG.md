@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Calls: eleven new call backgrounds. Six are quiet gradients (Graphite, Steel, Plum, Bronze, Dusty
+  rose and Lagoon) and five are drawn scenes (Dunes, Mountains, Starry night, Waves and Contour
+  lines). All of them keep the contact photo visible.
+
+### Changed
+- Calls: the six color backgrounds were redrawn with softer light and a darker lower half. Anyone
+  who already chose one keeps it.
+- Settings: call backgrounds are picked from a grid of previews instead of a list.
+
+### Fixed
+- Calls: the answer and reject icons no longer fade into the Aurora, Sunset, Ocean, Forest and
+  Ember backgrounds.
+
 ## [3.22.15] - 2026-12-24
 
 ### Added

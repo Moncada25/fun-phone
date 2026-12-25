@@ -140,9 +140,6 @@ fun callPalette(overImage: Boolean, onBlack: Boolean = false): CallPalette {
 internal fun isBlackBackdrop(hasImage: Boolean, preset: CallBackgroundPreset?): Boolean =
     !hasImage && preset == CallBackgroundPreset.BLACK
 
-fun callBackgroundBrush(preset: CallBackgroundPreset): Brush =
-    Brush.linearGradient(colors = preset.colors.map(::Color))
-
 @Composable
 fun rememberCallBackground(contactImage: Uri?): ResolvedCallBackground<Uri> {
     val context = LocalContext.current
@@ -168,18 +165,17 @@ fun CallBackdrop(
     preset: CallBackgroundPreset? = null,
 ) {
     val colors = MaterialTheme.colorScheme
-    val brush = if (preset != null && imageUri == null) {
-        callBackgroundBrush(preset)
-    } else {
-        Brush.verticalGradient(
-            colors = listOf(colors.surfaceContainer, colors.background, colors.background),
-        )
-    }
+    val themeBrush = Brush.verticalGradient(
+        colors = listOf(colors.surfaceContainer, colors.background, colors.background),
+    )
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(brush),
+            .background(themeBrush),
     ) {
+        if (preset != null && imageUri == null) {
+            CallBackgroundArtwork(preset = preset, modifier = Modifier.fillMaxSize())
+        }
         if (imageUri != null) {
             AsyncImage(
                 model = imageUri,

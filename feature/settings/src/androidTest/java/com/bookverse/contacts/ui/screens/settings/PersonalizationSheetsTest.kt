@@ -7,6 +7,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -100,6 +102,32 @@ class PersonalizationSheetsTest {
         assertEquals("swipe", answerStyle.get())
         assertEquals(CallBackgroundChoice.Preset(CallBackgroundPreset.OCEAN), chosen.get())
         assertTrue(pickRequested.get())
+    }
+
+    @Test
+    fun callAppearanceOffersEveryBackgroundAndMarksTheChosenOne() {
+        val chosen = AtomicReference<CallBackgroundChoice>()
+        composeRule.setContent {
+            MaterialTheme {
+                CallAppearanceSheet(
+                    answerStyles = CALL_ANSWER_STYLE_OPTIONS,
+                    selectedAnswerStyle = "ring",
+                    background = CallBackgroundChoice.Preset(CallBackgroundPreset.PLUM),
+                    onAnswerStyleSelected = {},
+                    onBackgroundSelected = chosen::set,
+                    onPickImage = {},
+                    onDismiss = {},
+                )
+            }
+        }
+
+        CallBackgroundPreset.entries.forEach { preset ->
+            val tile = composeRule.onNodeWithTag(callBackgroundOptionTag(preset.name)).performScrollTo()
+            if (preset == CallBackgroundPreset.PLUM) tile.assertIsSelected() else tile.assertIsNotSelected()
+        }
+        composeRule.onNodeWithTag(callBackgroundOptionTag(CallBackgroundPreset.PEAKS.name)).performClick()
+
+        assertEquals(CallBackgroundChoice.Preset(CallBackgroundPreset.PEAKS), chosen.get())
     }
 
     @Test
