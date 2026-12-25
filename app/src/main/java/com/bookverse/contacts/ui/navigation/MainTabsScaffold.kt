@@ -94,6 +94,7 @@ fun MainTabsScaffold(
                 0 -> FavoritesScreen(
                     contactsViewModel = contactsViewModel,
                     onContactClick = { onSelectContact(it) },
+                    phoneActions = PhoneActions,
                     onOpenFavoritesOrder = onOpenFavoritesOrder,
                     onNavigateToProfile = onNavigateToProfile,
                     appSettingsViewModel = appSettingsViewModel,
