@@ -76,6 +76,20 @@ class AppearanceBackupTest {
     }
 
     @Test
+    fun surpriseEffectSurvivesExportAndIsConfettiInOldOrUnknownBackups() {
+        SurpriseEffect.entries.forEach { effect ->
+            val original = backup().copy(surpriseEffect = effect.name)
+            assertEquals(original, AppSettingsBackup.fromJson(original.toJson()))
+        }
+
+        val json = JsonParser.parseString(backup().toJson()).asJsonObject
+        json.addProperty("surpriseEffect", "LASERS")
+        assertEquals(SurpriseEffect.CONFETTI.name, AppSettingsBackup.fromJson(json.toString())?.surpriseEffect)
+        json.remove("surpriseEffect")
+        assertEquals(SurpriseEffect.CONFETTI.name, AppSettingsBackup.fromJson(json.toString())?.surpriseEffect)
+    }
+
+    @Test
     fun oldBackupsWithoutNavigationLabelModeKeepLabelsVisible() {
         val json = JsonParser.parseString(backup().toJson()).asJsonObject
         json.remove("navigationLabelMode")

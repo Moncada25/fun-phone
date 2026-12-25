@@ -223,6 +223,14 @@
     <string name="glass_effects_off">Désactivés</string>
     <string name="animations_settings_title">Animations</string>
     <string name="animations_settings_description">Vitesse et style des transitions entre les écrans</string>
+    <string name="surprise_effect_title">Effet surprise</string>
+    <string name="surprise_effect_description">Choisissez comment la surprise cachée de l\'app fait la fête</string>
+    <string name="surprise_effect_sheet_subtitle">Une surprise est cachée quelque part dans l\'app. Choisissez l\'effet qui s\'affichera quand vous la trouverez.</string>
+    <string name="surprise_effect_confetti">Confettis</string>
+    <string name="surprise_effect_fireworks">Feux d\'artifice</string>
+    <string name="surprise_effect_hearts">Cœurs</string>
+    <string name="surprise_effect_stars">Étoiles</string>
+    <string name="surprise_effect_random">Aléatoire</string>
     <string name="vibration_settings_title">Vibration</string>
     <string name="vibration_settings_description">Motif et durée de la vibration sur le composeur</string>
     <string name="navigation_labels">Libellés de navigation</string>

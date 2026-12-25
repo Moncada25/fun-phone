@@ -45,6 +45,7 @@ import com.composables.icons.lucide.Languages
 import com.composables.icons.lucide.LockKeyhole
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.MessageSquareReply
+import com.composables.icons.lucide.PartyPopper
 import com.composables.icons.lucide.PhoneForwarded
 import com.composables.icons.lucide.SaveAll
 import com.composables.icons.lucide.ShieldBan
@@ -66,6 +67,7 @@ internal data class SettingsSectionsState(
     val fontScaleValue: String,
     val listDensityValue: String,
     val animationsValue: String,
+    val surpriseEffectValue: String,
     val vibrationValue: String,
     val defaultAccountValue: String,
     val blockedNumbersValue: String,
@@ -101,6 +103,7 @@ internal data class SettingsSectionsActions(
     val onFontScale: () -> Unit,
     val onListDensity: () -> Unit,
     val onAnimations: () -> Unit,
+    val onSurpriseEffect: () -> Unit,
     val onVibration: () -> Unit,
     val onToolsMenuVisibleChanged: (Boolean) -> Unit,
     val onCustomizeTools: () -> Unit,
@@ -200,6 +203,7 @@ internal fun buildSettingsSections(
                 currentValue = state.animationsValue,
                 searchTerms = listOf(stringResource(R.string.transition_speed), stringResource(R.string.transition_type)),
             ),
+            SettingsItemModel("surprise_effect", Lucide.PartyPopper, stringResource(R.string.surprise_effect_title), stringResource(R.string.surprise_effect_description), actions.onSurpriseEffect, state.surpriseEffectValue),
         ),
     ),
     SettingsSectionModel(

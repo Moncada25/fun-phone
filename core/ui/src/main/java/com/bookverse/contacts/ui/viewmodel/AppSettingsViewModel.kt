@@ -35,6 +35,7 @@ import com.bookverse.contacts.settings.Fonts
 import com.bookverse.contacts.settings.ListDensity
 import com.bookverse.contacts.settings.NavigationLabelMode
 import com.bookverse.contacts.settings.LocaleController
+import com.bookverse.contacts.settings.SurpriseEffect
 import com.bookverse.contacts.settings.SettingsImportPolicy
 import com.bookverse.contacts.settings.TransitionType
 import com.bookverse.contacts.ui.theme.AccentBarStyle
@@ -182,6 +183,7 @@ class AppSettingsViewModel(
     private val speedDialKey = stringPreferencesKey("speed_dial_contacts")
     private val fontScaleKey = stringPreferencesKey("font_scale")
     private val listDensityKey = stringPreferencesKey("list_density")
+    private val surpriseEffectKey = stringPreferencesKey("surprise_effect")
     private val glassEffectsKey = stringPreferencesKey("glass_effects")
     private val navigationLabelModeKey = stringPreferencesKey("navigation_label_mode")
     private val dockIconAnimationsKey = booleanPreferencesKey("dock_icon_animations")
@@ -321,6 +323,9 @@ class AppSettingsViewModel(
 
     private val _listDensity = MutableStateFlow(ListDensity.NORMAL)
     val listDensity: StateFlow<ListDensity> = _listDensity.asStateFlow()
+
+    private val _surpriseEffect = MutableStateFlow(SurpriseEffect.DEFAULT)
+    val surpriseEffect: StateFlow<SurpriseEffect> = _surpriseEffect.asStateFlow()
 
     private val _glassEffects = MutableStateFlow(GlassEffects.AUTO)
     val glassEffects: StateFlow<GlassEffects> = _glassEffects.asStateFlow()
@@ -481,6 +486,15 @@ class AppSettingsViewModel(
                 prefs[navigationLabelModeKey] = mode.name
             }
             _navigationLabelMode.value = mode
+        }
+    }
+
+    fun setSurpriseEffect(context: Context, effect: SurpriseEffect) {
+        viewModelScope.launch {
+            settingsStore.dataStore(context).edit { prefs ->
+                prefs[surpriseEffectKey] = effect.name
+            }
+            _surpriseEffect.value = effect
         }
     }
 
@@ -947,6 +961,7 @@ class AppSettingsViewModel(
             _startupScreen.value = prefs[startupScreenKey] ?: "contacts"
             _fontScale.value = AppSettingsBackup.clampFontScale(prefs[fontScaleKey]?.toFloatOrNull() ?: 1.0f)
             _listDensity.value = ListDensity.fromName(prefs[listDensityKey])
+            _surpriseEffect.value = SurpriseEffect.fromName(prefs[surpriseEffectKey])
             _glassEffects.value = GlassEffects.fromName(prefs[glassEffectsKey])
             _navigationLabelMode.value = NavigationLabelMode.fromName(prefs[navigationLabelModeKey])
             _dockIconAnimations.value = prefs[dockIconAnimationsKey] ?: false
@@ -1019,6 +1034,7 @@ class AppSettingsViewModel(
             declineWithVolumeDown = _declineWithVolumeDownEnabled.value,
             fontScale = _fontScale.value,
             listDensity = _listDensity.value.name,
+            surpriseEffect = _surpriseEffect.value.name,
             navigationLabelMode = _navigationLabelMode.value.name,
             dockIconAnimations = _dockIconAnimations.value,
             dockTapFeedback = _dockTapFeedback.value,
@@ -1093,6 +1109,7 @@ class AppSettingsViewModel(
                     prefs[darkModeStyleKey] = DarkModeStyle.fromName(backup.darkModeStyle).name
                     prefs[fontScaleKey] = backup.fontScale.toString()
                     prefs[listDensityKey] = backup.listDensity
+                    prefs[surpriseEffectKey] = SurpriseEffect.fromName(backup.surpriseEffect).name
                     prefs[navigationLabelModeKey] = importedNavigationLabelMode.name
                     prefs[dockIconAnimationsKey] = backup.dockIconAnimations
                     prefs[dockTapFeedbackKey] = backup.dockTapFeedback
@@ -1152,6 +1169,7 @@ class AppSettingsViewModel(
                 _declineWithVolumeDownEnabled.value = backup.declineWithVolumeDown
                 _fontScale.value = backup.fontScale
                 _listDensity.value = ListDensity.fromName(backup.listDensity)
+                _surpriseEffect.value = SurpriseEffect.fromName(backup.surpriseEffect)
                 _navigationLabelMode.value = importedNavigationLabelMode
                 _dockIconAnimations.value = backup.dockIconAnimations
                 _dockTapFeedback.value = backup.dockTapFeedback
