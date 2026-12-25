@@ -1,0 +1,3 @@
+• Chamadas recebidas: escolha Janela pop-up ou Tela cheia nas opções de chamada. As duas não aparecem mais ao mesmo tempo.
+• Fundos de chamada: 11 novos, com degradês suaves e cenas como Dunas e Noite estrelada. Os de cor foram redesenhados e os ícones ficaram mais visíveis.
+• Configurações: escolha o fundo em uma grade de prévias.

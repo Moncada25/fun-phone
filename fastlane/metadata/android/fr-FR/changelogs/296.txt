@@ -1,0 +1,3 @@
+• Appels entrants : choisissez Fenêtre pop-up ou Plein écran dans les options d’appel. Les deux ne s’affichent plus en même temps.
+• Fonds d’appel : 11 nouveaux, avec des dégradés doux et des scènes comme Dunes et Nuit étoilée. Ceux en couleur sont redessinés et les icônes plus visibles.
+• Paramètres : choisissez le fond dans une grille d’aperçus.

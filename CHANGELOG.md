@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.22.16] - 2026-12-25
+
 ### Added
 - Calls: eleven new call backgrounds. Six are quiet gradients (Graphite, Steel, Plum, Bronze, Dusty
   rose and Lagoon) and five are drawn scenes (Dunes, Mountains, Starry night, Waves and Contour
