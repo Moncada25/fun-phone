@@ -282,7 +282,7 @@ repository/data boundaries across feature and core Gradle modules.
 
 ### 6.2 Key Screens & States
 - **Main Tabs**: Bottom nav + pager for Favorites, Contacts, Recents, Extras.
-- **Favorites Grid**: Configurable columns, reorder drag handles, widget sync indicator.
+- **Favorites Grid**: Configurable columns, press-and-hold quick actions (call, text, WhatsApp, remove with undo), reorder drag handles, widget sync indicator.
 - **Contact List & Detail**: Alphabet scrollbar, action chips (call, message, QR, share, block), tags, duplicates and recycle bin, photo controls via Coil/uCrop.
 - **Dialer & Call Flow**: Compose incoming/in-call UI, keypad, banners, ongoing notification handling, phone status view.
 - **Notes Hub**: List with lock badges, folders, tags, note editor, checklist, recording modal, reminder sheet, recycle bin.

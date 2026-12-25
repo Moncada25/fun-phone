@@ -28,7 +28,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -224,22 +226,26 @@ private fun rememberReorderState(
     }
 }
 
+internal suspend fun AwaitPointerEventScope.awaitStationaryLongPress(down: PointerInputChange): Boolean {
+    val slop = viewConfiguration.touchSlop
+    val abandoned = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+        do {
+            val change = awaitPointerEvent(PointerEventPass.Initial).changes
+                .firstOrNull { it.id == down.id }
+            val holding = change != null &&
+                !change.changedToUpIgnoreConsumed() &&
+                (change.position - down.position).getDistance() <= slop
+        } while (holding)
+        true
+    }
+    return abandoned == null
+}
+
 fun Modifier.reorderGestures(state: ReorderState): Modifier =
     pointerInput(state) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-            val slop = viewConfiguration.touchSlop
-            val abandoned = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
-                do {
-                    val change = awaitPointerEvent(PointerEventPass.Initial).changes
-                        .firstOrNull { it.id == down.id }
-                    val holding = change != null &&
-                        !change.changedToUpIgnoreConsumed() &&
-                        (change.position - down.position).getDistance() <= slop
-                } while (holding)
-                true
-            }
-            if (abandoned != null || !state.handleLongPress(down.position)) return@awaitEachGesture
+            if (!awaitStationaryLongPress(down) || !state.handleLongPress(down.position)) return@awaitEachGesture
             try {
                 while (true) {
                     val change = awaitPointerEvent(PointerEventPass.Initial).changes

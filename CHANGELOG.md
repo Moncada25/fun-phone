@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Favorites: press and hold a favorite to fan out Call, Text, WhatsApp and Remove around your
+  finger. Slide onto one and release to run it, release anywhere else to cancel, or release without
+  sliding to keep the actions open and tap one. Removing a favorite can be undone and puts it back
+  in its place.
+
 ## [3.22.16] - 2026-12-25
 
 ### Added
