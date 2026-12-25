@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.screens.calls
 
+import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -9,14 +10,18 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import com.bookverse.contacts.domain.call.CallArtLayer
 import com.bookverse.contacts.domain.call.CallArtStop
 import com.bookverse.contacts.domain.call.CallBackgroundArt
@@ -24,6 +29,8 @@ import com.bookverse.contacts.domain.call.CallBackgroundPreset
 import kotlin.math.PI
 import kotlin.math.ceil
 import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 @Composable
@@ -79,21 +86,14 @@ private fun prepareLayer(layer: CallArtLayer, size: Size): DrawScope.() -> Unit 
 }
 
 private fun prepareGlow(glow: CallArtLayer.Glow, size: Size): DrawScope.() -> Unit {
-    val color = Color(glow.color)
-    val stops = Array(CallBackgroundArt.MAX_GRADIENT_COLORS) { index ->
-        val distance = index / (CallBackgroundArt.MAX_GRADIENT_COLORS - 1f)
-        distance to color.copy(alpha = glow.alphaAt(distance))
-    }
     val center = size.pointAt(glow.x, glow.y)
-    val radius = (glow.radius * size.width).coerceAtLeast(1f)
-    val brush = Brush.radialGradient(colorStops = stops, center = center, radius = radius)
-    val stretch = (glow.verticalRadius * size.height / radius).coerceAtLeast(MIN_GLOW_STRETCH)
-    val topLeft = Offset(0f, center.y - center.y / stretch)
-    val area = Size(size.width, size.height / stretch)
+    val radiusX = glow.radius * size.width
+    val radiusY = glow.verticalRadius * size.height
+    val offset = IntOffset((center.x - radiusX).roundToInt(), (center.y - radiusY).roundToInt())
+    val area = IntSize((2 * radiusX).roundToInt().coerceAtLeast(1), (2 * radiusY).roundToInt().coerceAtLeast(1))
+    val tint = ColorFilter.tint(Color(glow.color))
     return {
-        scale(scaleX = 1f, scaleY = stretch, pivot = center) {
-            drawRect(brush = brush, topLeft = topLeft, size = area)
-        }
+        drawImage(image = GlowMask, dstOffset = offset, dstSize = area, alpha = glow.alpha, colorFilter = tint)
     }
 }
 
@@ -155,15 +155,28 @@ private fun prepareContours(contours: CallArtLayer.Contours, size: Size): DrawSc
     return { rings.forEach { (path, ringColor) -> drawPath(path, ringColor, style = stroke) } }
 }
 
-private fun verticalBrush(stops: List<CallArtStop>, top: Float, bottom: Float): Brush = Brush.verticalGradient(
-    colorStops = stops.map { it.position to Color(it.color) }.toTypedArray(),
-    startY = top,
-    endY = bottom,
-)
+private fun verticalBrush(stops: List<CallArtStop>, top: Float, bottom: Float): Brush {
+    val end = stops.last().position
+    return Brush.verticalGradient(
+        colorStops = stops.map { it.position / end to Color(it.color) }.toTypedArray(),
+        startY = top,
+        endY = top + (bottom - top) * end,
+    )
+}
+
+private val GlowMask: ImageBitmap by lazy {
+    val center = GLOW_MASK_SIZE / 2f
+    val pixels = IntArray(GLOW_MASK_SIZE * GLOW_MASK_SIZE) { index ->
+        val x = (index % GLOW_MASK_SIZE + 0.5f - center) / center
+        val y = (index / GLOW_MASK_SIZE + 0.5f - center) / center
+        Color.White.copy(alpha = CallArtLayer.Glow.falloff(hypot(x, y))).toArgb()
+    }
+    Bitmap.createBitmap(pixels, GLOW_MASK_SIZE, GLOW_MASK_SIZE, Bitmap.Config.ARGB_8888).asImageBitmap()
+}
 
 private fun Size.pointAt(x: Float, y: Float) = Offset(x * width, y * height)
 
 private const val ROUNDED_RIDGE_STEPS = 24
 private const val CONTOUR_POINTS = 120
 private const val CONTOUR_STROKE = 0.0028f
-private const val MIN_GLOW_STRETCH = 0.01f
+private const val GLOW_MASK_SIZE = 256

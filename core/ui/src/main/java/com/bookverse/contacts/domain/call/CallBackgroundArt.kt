@@ -20,8 +20,12 @@ sealed interface CallArtLayer {
     ) : CallArtLayer {
         val verticalRadius: Float = radius * GLOW_HEIGHT_PER_WIDTH
 
-        fun alphaAt(distance: Float): Float =
-            if (distance >= 1f) 0f else alpha * cos(distance * PI.toFloat() / 2f).pow(2)
+        fun alphaAt(distance: Float): Float = alpha * falloff(distance)
+
+        companion object {
+            fun falloff(distance: Float): Float =
+                if (distance >= 1f) 0f else cos(distance * PI.toFloat() / 2f).pow(2)
+        }
     }
 
     data class Disc(
@@ -76,7 +80,7 @@ data class CallBackgroundArt(
     val layers: List<CallArtLayer> = emptyList(),
 ) {
     companion object {
-        const val MAX_GRADIENT_COLORS = 5
+        const val MAX_GRADIENT_COLORS = 3
     }
 }
 
@@ -183,7 +187,6 @@ private fun dunes() = CallBackgroundArt(
         CallArtStop(0f, 0xFF1E1830),
         CallArtStop(0.4f, 0xFF432840),
         CallArtStop(0.64f, 0xFF74403F),
-        CallArtStop(1f, 0xFF74403F),
     ),
     layers = listOf(
         CallArtLayer.Glow(0.84f, 0.17f, 0.6f, 0xFFC07A5A, 0.3f),
@@ -217,7 +220,6 @@ private fun peaks() = CallBackgroundArt(
         CallArtStop(0f, 0xFF0B1730),
         CallArtStop(0.45f, 0xFF1C385A),
         CallArtStop(0.66f, 0xFF3F627F),
-        CallArtStop(1f, 0xFF3F627F),
     ),
     layers = listOf(
         CallArtLayer.Stars(starField(count = 60, seed = 5, bottom = 0.34f)),

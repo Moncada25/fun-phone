@@ -24,7 +24,7 @@ class CallBackgroundArtTest {
 
     @Test
     fun gradientsKeepFewEnoughColorsForSoftwareRendering() {
-        assertTrue(CallBackgroundArt.MAX_GRADIENT_COLORS <= 5)
+        assertTrue(CallBackgroundArt.MAX_GRADIENT_COLORS <= 3)
         CallBackgroundPreset.entries.forEach { preset ->
             assertTrue("$preset has too many colors", preset.art.base.size <= CallBackgroundArt.MAX_GRADIENT_COLORS)
         }
@@ -123,7 +123,7 @@ class CallBackgroundArtTest {
         }
 
     private fun gradientAt(stops: List<CallArtStop>, position: Float): Rgb {
-        val clamped = position.coerceIn(0f, 1f)
+        val clamped = position.coerceIn(0f, stops.last().position)
         val end = stops.indexOfFirst { it.position >= clamped }.coerceAtLeast(1)
         val from = stops[end - 1]
         val to = stops[end]
