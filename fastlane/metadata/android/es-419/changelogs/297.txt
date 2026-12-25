@@ -1,0 +1,3 @@
+• Llamadas: al contestar en pantalla completa ya no se cierra la pantalla ni se abre la app. Pasas directo a la llamada activa y, al colgar, vuelves a donde estabas.
+• Favoritos: mantén presionado uno para llamar, enviar un mensaje, abrir WhatsApp o quitarlo. Quitarlo se puede deshacer.
+• Ajustes: elige cómo celebra la sorpresa escondida en la app.

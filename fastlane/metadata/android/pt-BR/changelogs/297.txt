@@ -1,0 +1,3 @@
+• Chamadas: ao atender em tela cheia, a tela não fecha mais nem abre o app. Você vai direto para a chamada ativa e, ao desligar, volta para onde estava.
+• Favoritos: mantenha um pressionado para ligar, enviar mensagem, abrir o WhatsApp ou remover. Dá para desfazer a remoção.
+• Configurações: escolha como a surpresa escondida no app comemora.
