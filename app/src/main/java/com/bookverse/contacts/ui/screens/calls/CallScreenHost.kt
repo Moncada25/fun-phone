@@ -1,0 +1,64 @@
+package com.bookverse.contacts.ui.screens.calls
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import com.bookverse.contacts.domain.call.CallContactLookup
+import com.bookverse.contacts.domain.call.CallScreen
+import com.bookverse.contacts.settings.AnimationSpeed.Companion.LocalAnimationSpeed
+import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
+
+private const val MAX_ANSWER_FADE_MILLIS = 250
+
+@Composable
+fun CallScreenHost(
+    screen: CallScreen,
+    onAnswer: () -> Unit,
+    onDismiss: () -> Unit,
+    onAddCall: (callId: String) -> Unit,
+    onLeaveCall: () -> Unit,
+    callContactLookup: CallContactLookup,
+    appSettingsViewModel: AppSettingsViewModel,
+) {
+    val fadeMillis = LocalAnimationSpeed.current.durationMs.coerceAtMost(MAX_ANSWER_FADE_MILLIS)
+
+    BackHandler(enabled = screen is CallScreen.InCall, onBack = onLeaveCall)
+
+    AnimatedContent(
+        targetState = screen,
+        transitionSpec = {
+            fadeIn(tween(fadeMillis)) togetherWith ExitTransition.KeepUntilTransitionsFinished using null
+        },
+        label = "callScreen",
+        modifier = Modifier.fillMaxSize(),
+    ) { shown ->
+        when (shown) {
+            is CallScreen.Incoming -> {
+                PrepareInCallScreen(callId = shown.callId, callContactLookup = callContactLookup)
+                IncomingCallScreen(
+                    callId = shown.callId,
+                    onAnswer = onAnswer,
+                    onDismiss = onDismiss,
+                    onAutoMissed = onDismiss,
+                    callContactLookup = callContactLookup,
+                    appSettingsViewModel = appSettingsViewModel,
+                )
+            }
+            is CallScreen.InCall -> InCallScreen(
+                callId = shown.callId,
+                number = null,
+                onAddCall = { onAddCall(shown.callId) },
+                onEnd = {},
+                callContactLookup = callContactLookup,
+                appSettingsViewModel = appSettingsViewModel,
+            )
+            is CallScreen.OpenInApp, CallScreen.Closed -> Unit
+        }
+    }
+}

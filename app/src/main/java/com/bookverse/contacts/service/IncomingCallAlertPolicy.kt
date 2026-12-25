@@ -1,5 +1,7 @@
 package com.bookverse.contacts.service
 
+import com.bookverse.contacts.utils.AppVisibility
+
 internal object IncomingCallAlertPolicy {
     const val SCREEN_DEADLINE_MILLIS = 1_500L
 
@@ -18,4 +20,7 @@ internal object IncomingCallAlertPolicy {
 internal object IncomingCallScreenVisibility {
     @Volatile
     var isVisible: Boolean = false
+
+    val isAnyCallScreenInFront: Boolean
+        get() = isVisible || AppVisibility.isForeground
 }

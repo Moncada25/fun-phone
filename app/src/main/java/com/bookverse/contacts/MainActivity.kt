@@ -39,6 +39,7 @@ import com.bookverse.contacts.integration.RoomNotesRepository
 import com.bookverse.contacts.service.CallController
 import com.bookverse.contacts.service.CallNotificationManager
 import com.bookverse.contacts.service.DefaultCallRepository
+import com.bookverse.contacts.service.IncomingCallScreenVisibility
 import com.bookverse.contacts.settings.AnimationSpeed.Companion.LocalAnimationSpeed
 import com.bookverse.contacts.settings.Fonts
 import com.bookverse.contacts.ui.activities.LocalizedAppCompatActivity
@@ -120,6 +121,7 @@ class MainActivity : LocalizedAppCompatActivity() {
     private var openIncoming by mutableStateOf(false)
     private var incomingCallId by mutableStateOf<String?>(null)
     private var openInCall by mutableStateOf(false)
+    private var openAddCall by mutableStateOf(false)
     private var inCallCallId by mutableStateOf<String?>(null)
     private var inCallNumber by mutableStateOf<String?>(null)
     private var openRecents by mutableStateOf(false)
@@ -188,7 +190,9 @@ class MainActivity : LocalizedAppCompatActivity() {
         AppVisibility.isForeground = false
         visibleBeforeNewIntent = false
         val c = DefaultCallRepository.activeCall.value
-        if (c != null && (c.state == CallState.ACTIVE || c.state == CallState.DIALING || c.state == CallState.ON_HOLD)) {
+        if (IncomingCallScreenVisibility.isVisible) {
+            CallNotificationManager.stopOngoing(this)
+        } else if (c != null && (c.state == CallState.ACTIVE || c.state == CallState.DIALING || c.state == CallState.ON_HOLD)) {
             CallNotificationManager.showOngoing(this, c.id, c.number)
         } else {
             CallNotificationManager.stopOngoing(this)
@@ -203,6 +207,7 @@ class MainActivity : LocalizedAppCompatActivity() {
         PhoneActions.setupCallPermissionLauncher(this)
         readCallExtras(intent)
         if (savedInstanceState == null) {
+            readAddCallExtra(intent)
             handleMissedCallExtras(intent)
             readWidgetAndShortcutExtras(intent.extras)
         } else {
@@ -389,6 +394,8 @@ class MainActivity : LocalizedAppCompatActivity() {
                                         homeShortcutDestination = homeShortcutDestination,
                                         onHomeShortcutConsumed = { homeShortcutDestination = null },
                                         onOpenInCallConsumed = { openInCall = false },
+                                        openAddCall = openAddCall,
+                                        onOpenAddCallConsumed = { openAddCall = false },
                                         openNoteId = openNoteId,
                                         onNoteOpenConsumed = { openNoteId = null },
                                         openNotesList = openNotesList,
@@ -511,6 +518,7 @@ class MainActivity : LocalizedAppCompatActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         readCallExtras(intent)
+        readAddCallExtra(intent)
         handleMissedCallExtras(intent)
         readDialerExtras(intent)
         readWidgetAndShortcutExtras(intent.extras)
@@ -541,6 +549,13 @@ class MainActivity : LocalizedAppCompatActivity() {
                 navigationViewModel.showCallSurface(SecondaryScreen.IN_CALL)
             }
         }
+    }
+
+    private fun readAddCallExtra(intent: Intent) {
+        val hasLiveCall = DefaultCallRepository.calls.value.any { it.state != CallState.DISCONNECTED }
+        if (!hasLiveCall || !intent.getBooleanExtra(EXTRA_ADD_CALL, false)) return
+        openIncoming = false
+        openAddCall = true
     }
 
     private fun handleMissedCallExtras(intent: Intent) {
@@ -709,6 +724,7 @@ internal fun resolveCallRestoreTarget(call: UiCall?): CallRestoreTarget = when (
     CallState.DISCONNECTED, null -> CallRestoreTarget.NONE
 }
 
+internal const val EXTRA_ADD_CALL = "incall_add_call"
 private const val STATE_LEAVE_AFTER_CALL = "leave_after_call"
 private const val STATE_PENDING_SHORTCUTS = "pending_widget_and_shortcut_extras"
 
