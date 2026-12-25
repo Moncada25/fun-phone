@@ -1,6 +1,7 @@
 package com.bookverse.contacts.ui.screens.settings
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,6 +15,7 @@ internal fun SettingsGroupSheet(
     subtitle: String,
     items: List<SettingsItemModel>,
     onDismiss: () -> Unit,
+    header: @Composable ColumnScope.() -> Unit = {},
 ) {
     SettingsSheetScaffold(
         title = title,
@@ -26,6 +28,7 @@ internal fun SettingsGroupSheet(
                 .weight(1f, fill = false)
                 .verticalScroll(rememberScrollState()),
         ) {
+            header()
             items.forEach { item ->
                 val modifier = Modifier.testTag(settingsGroupItemTag(item.key))
                 if (item.toggle != null) {

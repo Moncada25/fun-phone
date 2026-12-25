@@ -55,6 +55,7 @@ import com.bookverse.contacts.ui.components.SettingSwitch
 internal data class SettingsToggleModel(
     val checked: Boolean,
     val onCheckedChange: (Boolean) -> Unit,
+    val enabled: Boolean = true,
 )
 
 @Immutable
@@ -182,6 +183,7 @@ internal fun SettingsToggleItem(
         item = item,
         modifier = modifier.toggleable(
             value = toggle.checked,
+            enabled = toggle.enabled,
             role = Role.Switch,
             onValueChange = toggle.onCheckedChange,
         ),
@@ -247,6 +249,7 @@ private fun SettingsItemContent(
                 toggle != null -> SettingSwitch(
                     checked = toggle.checked,
                     onCheckedChange = null,
+                    enabled = toggle.enabled,
                 )
 
                 else -> ListRowChevron()

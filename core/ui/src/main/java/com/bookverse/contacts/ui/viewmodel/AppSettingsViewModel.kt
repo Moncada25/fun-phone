@@ -8,6 +8,9 @@ import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
 import androidx.core.os.LocaleListCompat
+import com.bookverse.contacts.domain.call.IncomingCallDisplay
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -26,7 +29,6 @@ import com.bookverse.contacts.domain.expenses.ExpenseCurrency
 import com.bookverse.contacts.domain.expenses.ExpenseCurrencyProvider
 import com.bookverse.contacts.settings.GlassEffects
 import com.bookverse.contacts.settings.AnimationSpeed
-import com.bookverse.contacts.settings.AppDataStore
 import com.bookverse.contacts.settings.AppSettingsStore
 import com.bookverse.contacts.settings.DataStoreAppSettingsStore
 import com.bookverse.contacts.settings.Fonts
@@ -117,29 +119,29 @@ class AppSettingsViewModel(
     companion object {
         const val FAVORITES_SORT_KEY_NAME = "favorites_sort"
         const val FAVORITES_CUSTOM_ORDER_KEY_NAME = "favorites_custom_order"
-        const val IMMERSIVE_INCOMING_CALLS_KEY_NAME = "immersive_incoming_calls"
         const val BUDGET_ALERTS_ENABLED_KEY_NAME = "budget_alerts_enabled"
 
-        private val immersiveIncomingCallsKey = booleanPreferencesKey(IMMERSIVE_INCOMING_CALLS_KEY_NAME)
+        private val immersiveIncomingCallsKey = booleanPreferencesKey("immersive_incoming_calls")
         private val budgetAlertsEnabledKey = booleanPreferencesKey(BUDGET_ALERTS_ENABLED_KEY_NAME)
         private val answerWithVolumeUpKey = booleanPreferencesKey("answer_with_volume_up")
         private val declineWithVolumeDownKey = booleanPreferencesKey("decline_with_volume_down")
 
-        suspend fun isImmersiveIncomingCallsEnabled(context: Context): Boolean {
-            return runCatching {
-                val prefs = AppDataStore.getDataStore(context).data.first()
-                prefs[immersiveIncomingCallsKey] ?: false
-            }.getOrDefault(false)
-        }
+        private val incomingCallDisplayKey = stringPreferencesKey("incoming_call_display")
 
-        suspend fun isIncomingCallVolumeKeyActionEnabled(
+        suspend fun incomingCallDisplay(
             context: Context,
             settingsStore: AppSettingsStore = DataStoreAppSettingsStore,
-        ): Boolean {
-            return runCatching {
-                val prefs = settingsStore.dataStore(context).data.first()
-                prefs[answerWithVolumeUpKey] == true || prefs[declineWithVolumeDownKey] == true
-            }.getOrDefault(false)
+        ): IncomingCallDisplay = incomingCallDisplayFrom(settingsStore.dataStore(context).data.first())
+
+        private fun incomingCallDisplayFrom(prefs: Preferences): IncomingCallDisplay = IncomingCallDisplay.resolve(
+            storedChoice = prefs[incomingCallDisplayKey],
+            immersive = prefs[immersiveIncomingCallsKey] == true,
+            volumeKeys = prefs[answerWithVolumeUpKey] == true || prefs[declineWithVolumeDownKey] == true,
+        )
+
+        private fun storeIncomingCallDisplay(prefs: MutablePreferences, display: IncomingCallDisplay) {
+            prefs[incomingCallDisplayKey] = display.name
+            prefs[immersiveIncomingCallsKey] = display == IncomingCallDisplay.FULL_SCREEN
         }
     }
 
@@ -297,8 +299,8 @@ class AppSettingsViewModel(
     private val _dtmfTonesEnabled = MutableStateFlow("disabled")
     val dtmfTonesEnabled: StateFlow<String> = _dtmfTonesEnabled.asStateFlow()
 
-    private val _immersiveIncomingCalls = MutableStateFlow(false)
-    val immersiveIncomingCalls: StateFlow<Boolean> = _immersiveIncomingCalls.asStateFlow()
+    private val _incomingCallDisplay = MutableStateFlow(IncomingCallDisplay.POP_UP)
+    val incomingCallDisplay: StateFlow<IncomingCallDisplay> = _incomingCallDisplay.asStateFlow()
     private val _budgetAlertsEnabled = MutableStateFlow(true)
     val budgetAlertsEnabled: StateFlow<Boolean> = _budgetAlertsEnabled.asStateFlow()
 
@@ -778,11 +780,11 @@ class AppSettingsViewModel(
         }
     }
 
-    fun setImmersiveIncomingCalls(context: Context, enabled: Boolean) {
-        _immersiveIncomingCalls.value = enabled
+    fun setIncomingCallDisplay(context: Context, display: IncomingCallDisplay) {
+        _incomingCallDisplay.value = display
         viewModelScope.launch {
             settingsStore.dataStore(context).edit { prefs ->
-                prefs[immersiveIncomingCallsKey] = enabled
+                storeIncomingCallDisplay(prefs, display)
             }
         }
     }
@@ -791,6 +793,7 @@ class AppSettingsViewModel(
         _answerWithVolumeUpEnabled.value = enabled
         viewModelScope.launch {
             settingsStore.dataStore(context).edit { prefs ->
+                storeIncomingCallDisplay(prefs, _incomingCallDisplay.value)
                 prefs[answerWithVolumeUpKey] = enabled
             }
         }
@@ -800,6 +803,7 @@ class AppSettingsViewModel(
         _declineWithVolumeDownEnabled.value = enabled
         viewModelScope.launch {
             settingsStore.dataStore(context).edit { prefs ->
+                storeIncomingCallDisplay(prefs, _incomingCallDisplay.value)
                 prefs[declineWithVolumeDownKey] = enabled
             }
         }
@@ -957,7 +961,7 @@ class AppSettingsViewModel(
             )
             _dtmfTonesEnabled.value = prefs[dtmfTonesEnabledKey]
                 ?: if (SystemDialTones.areEnabled(context)) "enabled" else "disabled"
-            _immersiveIncomingCalls.value = prefs[immersiveIncomingCallsKey] ?: false
+            _incomingCallDisplay.value = incomingCallDisplayFrom(prefs)
             _budgetAlertsEnabled.value = prefs[budgetAlertsEnabledKey] ?: true
             _answerWithVolumeUpEnabled.value = prefs[answerWithVolumeUpKey] ?: false
             _declineWithVolumeDownEnabled.value = prefs[declineWithVolumeDownKey] ?: false
@@ -1008,7 +1012,8 @@ class AppSettingsViewModel(
             incomingGoldRing = _incomingCallAppearance.value.goldRing,
             incomingNameAtTop = _incomingCallAppearance.value.nameAtTop,
             dtmfTonesEnabled = _dtmfTonesEnabled.value,
-            immersiveIncomingCalls = _immersiveIncomingCalls.value,
+            immersiveIncomingCalls = _incomingCallDisplay.value == IncomingCallDisplay.FULL_SCREEN,
+            incomingCallDisplay = _incomingCallDisplay.value.name,
             budgetAlertsEnabled = _budgetAlertsEnabled.value,
             answerWithVolumeUp = _answerWithVolumeUpEnabled.value,
             declineWithVolumeDown = _declineWithVolumeDownEnabled.value,
@@ -1079,7 +1084,7 @@ class AppSettingsViewModel(
                     prefs[incomingGoldRingKey] = backup.incomingGoldRing
                     prefs[incomingNameAtTopKey] = backup.incomingNameAtTop
                     prefs[dtmfTonesEnabledKey] = backup.dtmfTonesEnabled
-                    prefs[immersiveIncomingCallsKey] = backup.immersiveIncomingCalls
+                    storeIncomingCallDisplay(prefs, backup.resolvedIncomingCallDisplay())
                     prefs[budgetAlertsEnabledKey] = backup.budgetAlertsEnabled ?: true
                     prefs[answerWithVolumeUpKey] = backup.answerWithVolumeUp
                     prefs[declineWithVolumeDownKey] = backup.declineWithVolumeDown
@@ -1141,7 +1146,7 @@ class AppSettingsViewModel(
                     nameAtTop = backup.incomingNameAtTop,
                 )
                 _dtmfTonesEnabled.value = backup.dtmfTonesEnabled
-                _immersiveIncomingCalls.value = backup.immersiveIncomingCalls
+                _incomingCallDisplay.value = backup.resolvedIncomingCallDisplay()
                 _budgetAlertsEnabled.value = backup.budgetAlertsEnabled ?: true
                 _answerWithVolumeUpEnabled.value = backup.answerWithVolumeUp
                 _declineWithVolumeDownEnabled.value = backup.declineWithVolumeDown

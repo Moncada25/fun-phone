@@ -299,6 +299,8 @@
     <string name="snackbar_ok">Schließen</string>
     <string name="incoming_calls_channel_name">Eingehende Anrufe</string>
     <string name="incoming_calls_channel_description">Benachrichtigungen für eingehende Anrufe</string>
+    <string name="incoming_calls_quiet_channel_name">Eingehende Anrufe im Vollbild</string>
+    <string name="incoming_calls_quiet_channel_description">Stiller Hinweis, solange der Anrufbildschirm geöffnet ist</string>
     <string name="ongoing_calls_channel_name">Laufende Anrufe</string>
     <string name="ongoing_calls_channel_description">Benachrichtigungen für laufende Anrufe</string>
 

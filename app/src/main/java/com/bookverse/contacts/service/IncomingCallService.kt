@@ -30,6 +30,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class IncomingCallService : Service() {
@@ -39,12 +41,17 @@ class IncomingCallService : Service() {
         private const val ACTION_START_CALL = "com.bookverse.contacts.action.START_INCOMING_CALL"
         private val startGate = OngoingCallStartGate()
 
+        private data class Alert(val callId: String, val quiet: Boolean)
+
+        private val requestedAlert = MutableStateFlow<Alert?>(null)
+
         fun start(
             context: Context,
             callId: String,
             number: String,
             displayName: String? = null,
-            avatarBytes: ByteArray? = null
+            avatarBytes: ByteArray? = null,
+            quiet: Boolean = false,
         ): Boolean {
             if (callId.isBlank() || !isRinging(callId)) return false
 
@@ -57,10 +64,12 @@ class IncomingCallService : Service() {
                 displayName?.let { putExtra("display_name", it) }
                 avatarBytes?.let { putExtra("avatar_bytes", it) }
             }
+            requestedAlert.value = Alert(callId, quiet)
             try {
                 context.startForegroundService(intent)
                 return true
             } catch (exception: Exception) {
+                forgetAlert(callId)
                 startGate.onStartFailed(startToken)
                 val exceptionName = exception.javaClass.name
                 if (exceptionName == "android.app.ForegroundServiceStartNotAllowedException") {
@@ -70,6 +79,23 @@ class IncomingCallService : Service() {
                 DiagnosticLog.error(DiagnosticEvent.CALL_SURFACE_START_FAILED)
                 return false
             }
+        }
+
+        fun quiet(callId: String) {
+            requestedAlert.update { alert -> alert?.takeIf { it.callId == callId }?.copy(quiet = true) ?: alert }
+        }
+
+        fun popUp(context: Context, callId: String): Boolean {
+            if (requestedAlert.value?.callId == callId) {
+                requestedAlert.update { alert -> alert?.takeIf { it.callId == callId }?.copy(quiet = false) ?: alert }
+                return true
+            }
+            val call = DefaultCallRepository.calls.value.firstOrNull { it.id == callId } ?: return false
+            return start(context, callId, call.number, call.displayName, call.avatarBytes)
+        }
+
+        private fun forgetAlert(callId: String) {
+            requestedAlert.update { alert -> alert?.takeUnless { it.callId == callId } }
         }
 
         fun stop(context: Context) {
@@ -90,10 +116,15 @@ class IncomingCallService : Service() {
     private val foregroundLock = Any()
     private var foregroundCallId: String? = null
     private var isDestroyed = false
+    private var caller: Caller? = null
+    private var postedQuiet: Boolean? = null
+
+    private class Caller(val callId: String, val number: String, val displayName: String, val avatar: Bitmap?)
 
     override fun onCreate() {
         super.onCreate()
         CallNotificationChannels.ensureCreated(this)
+        serviceScope.launch { requestedAlert.collect { applyRequestedAlert() } }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -111,13 +142,14 @@ class IncomingCallService : Service() {
             runCatching { BitmapFactory.decodeByteArray(bytes, 0, bytes.size) }.getOrNull()
         }
 
-        val notification = createIncomingCallNotification(
+        val initialCaller = Caller(
             callId = callId,
             number = number,
             displayName = incomingCallDisplayName(prefilledName, null, number, unknownCaller()),
-            avatarBitmap = prefilledAvatar,
+            avatar = prefilledAvatar,
         )
-        if (!promoteToForeground(callId, notification)) {
+        if (!promoteToForeground(initialCaller)) {
+            forgetAlert(callId)
             startGate.onStartFailed(startToken)
             stopSelf(startId)
             return START_NOT_STICKY
@@ -135,13 +167,14 @@ class IncomingCallService : Service() {
                     val avatarBitmap = prefilledAvatar ?: contact?.photoUri?.let {
                         ContactUtils.uriToThumbnail(it, applicationContext)
                     }
-                    val updated = createIncomingCallNotification(
-                        callId = callId,
-                        number = number,
-                        displayName = incomingCallDisplayName(prefilledName, contact?.name, number, unknownCaller()),
-                        avatarBitmap = avatarBitmap,
+                    updateCaller(
+                        Caller(
+                            callId = callId,
+                            number = number,
+                            displayName = incomingCallDisplayName(prefilledName, contact?.name, number, unknownCaller()),
+                            avatar = avatarBitmap,
+                        ),
                     )
-                    updateForegroundNotification(callId, updated)
                     DiagnosticLog.debug(DiagnosticEvent.CALL_NOTIFICATION_CONTACT_LOADED)
                 } catch (cancellation: CancellationException) {
                     throw cancellation
@@ -156,6 +189,7 @@ class IncomingCallService : Service() {
     override fun onDestroy() {
         synchronized(foregroundLock) {
             isDestroyed = true
+            foregroundCallId?.let(::forgetAlert)
             foregroundCallId = null
             runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
         }
@@ -169,42 +203,67 @@ class IncomingCallService : Service() {
     private fun unknownCaller(): String =
         LocaleController.localizedContext(this).getString(R.string.unknown)
 
-    private fun promoteToForeground(callId: String, notification: Notification): Boolean =
-        synchronized(foregroundLock) {
-            if (isDestroyed) return@synchronized false
-            try {
-                ServiceCompat.startForeground(
-                    this,
-                    NOTIFICATION_ID,
-                    notification,
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL,
-                )
-                foregroundCallId = callId
-                true
-            } catch (_: IllegalStateException) {
-                DiagnosticLog.warning(DiagnosticEvent.CALL_SURFACE_START_BLOCKED)
-                false
-            } catch (_: SecurityException) {
-                DiagnosticLog.error(DiagnosticEvent.CALL_NOTIFICATION_POST_FAILED)
-                false
-            }
+    private fun promoteToForeground(newCaller: Caller): Boolean = synchronized(foregroundLock) {
+        if (isDestroyed) return@synchronized false
+        try {
+            postedQuiet = null
+            post(newCaller)
+            foregroundCallId = newCaller.callId
+            true
+        } catch (_: IllegalStateException) {
+            DiagnosticLog.warning(DiagnosticEvent.CALL_SURFACE_START_BLOCKED)
+            false
+        } catch (_: SecurityException) {
+            DiagnosticLog.error(DiagnosticEvent.CALL_NOTIFICATION_POST_FAILED)
+            false
         }
+    }
 
-    private fun updateForegroundNotification(callId: String, notification: Notification) {
-        synchronized(foregroundLock) {
-            if (isDestroyed || foregroundCallId != callId || !isRinging(callId)) return
-            runCatching {
-                getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification)
-            }
+    private fun updateCaller(newCaller: Caller) = synchronized(foregroundLock) {
+        if (canUpdate(newCaller.callId)) runCatching { post(newCaller) }
+    }
+
+    private fun applyRequestedAlert() = synchronized(foregroundLock) {
+        val current = caller ?: return@synchronized
+        if (canUpdate(current.callId) && isQuietRequested(current.callId) != postedQuiet) {
+            runCatching { post(current) }
         }
+    }
+
+    private fun canUpdate(callId: String): Boolean =
+        !isDestroyed && foregroundCallId == callId && isRinging(callId)
+
+    private fun isQuietRequested(callId: String): Boolean =
+        requestedAlert.value?.let { it.callId == callId && it.quiet } == true
+
+    private fun post(newCaller: Caller) {
+        val quiet = isQuietRequested(newCaller.callId)
+        val notification = createIncomingCallNotification(
+            callId = newCaller.callId,
+            number = newCaller.number,
+            displayName = newCaller.displayName,
+            avatarBitmap = newCaller.avatar,
+            quiet = quiet,
+            alertAgain = postedQuiet == true && !quiet,
+        )
+        ServiceCompat.startForeground(
+            this,
+            NOTIFICATION_ID,
+            notification,
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL,
+        )
+        caller = newCaller
+        postedQuiet = quiet
     }
 
     @SuppressLint("FullScreenIntentPolicy")
     private fun createIncomingCallNotification(
         callId: String,
         number: String,
-        displayName: String = number,
-        avatarBitmap: Bitmap? = null
+        displayName: String,
+        avatarBitmap: Bitmap?,
+        quiet: Boolean,
+        alertAgain: Boolean,
     ): Notification {
         val fullScreenIntent = Intent(this, IncomingCallActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or
@@ -250,16 +309,22 @@ class IncomingCallService : Service() {
 
         val gradientColors = GradientUtils.getBackgroundGradientColors(isDarkTheme)
 
-        return NotificationCompat.Builder(this, CallNotificationChannels.INCOMING_CHANNEL_ID)
+        val channelId = if (quiet) {
+            CallNotificationChannels.INCOMING_QUIET_CHANNEL_ID
+        } else {
+            CallNotificationChannels.INCOMING_CHANNEL_ID
+        }
+
+        return NotificationCompat.Builder(this, channelId)
             .setSmallIcon(R.drawable.ic_received_call)
             .setAutoCancel(false)
             .setOngoing(true)
-            .setOnlyAlertOnce(true)
+            .setOnlyAlertOnce(!alertAgain)
             .setCategory(Notification.CATEGORY_CALL)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setPriority(if (quiet) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_MAX)
             .setContentIntent(fullScreenPendingIntent)
-            .setFullScreenIntent(fullScreenPendingIntent, true)
+            .apply { if (!quiet) setFullScreenIntent(fullScreenPendingIntent, true) }
             .setColorized(true)
             .setColor(gradientColors.first())
             .setContentTitle(displayName)

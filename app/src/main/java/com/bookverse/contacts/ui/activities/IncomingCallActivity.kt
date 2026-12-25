@@ -1,5 +1,11 @@
 package com.bookverse.contacts.ui.activities
 
+import android.app.KeyguardManager
+import android.os.PowerManager
+import com.bookverse.contacts.domain.call.IncomingCallDisplay
+import com.bookverse.contacts.service.CallNotificationManager
+import com.bookverse.contacts.service.IncomingCallAlertPolicy
+import com.bookverse.contacts.service.IncomingCallScreenVisibility
 import android.content.Intent
 import android.os.Build
 import androidx.activity.enableEdgeToEdge
@@ -48,6 +54,7 @@ class IncomingCallActivity : LocalizedAppCompatActivity() {
     }
     private var answerWithVolumeUpEnabled = false
     private var declineWithVolumeDownEnabled = false
+    private var volumeKeysAvailable = false
     private var currentCallId: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -145,6 +152,11 @@ class IncomingCallActivity : LocalizedAppCompatActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
+                    appSettingsViewModel.incomingCallDisplay.collect { display ->
+                        volumeKeysAvailable = display == IncomingCallDisplay.FULL_SCREEN
+                    }
+                }
+                launch {
                     appSettingsViewModel.answerWithVolumeUpEnabled.collect { enabled ->
                         answerWithVolumeUpEnabled = enabled
                     }
@@ -157,6 +169,28 @@ class IncomingCallActivity : LocalizedAppCompatActivity() {
             }
         }
     }
+
+    override fun onStart() {
+        super.onStart()
+        IncomingCallScreenVisibility.isVisible = true
+        val callId = currentCallId ?: return
+        if (!isDeviceLocked()) CallNotificationManager.quietIncoming(callId)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        IncomingCallScreenVisibility.isVisible = false
+        val callId = currentCallId ?: return
+        val popUp = IncomingCallAlertPolicy.popUpAfterLeaving(
+            closing = isFinishing || isChangingConfigurations,
+            screenOn = getSystemService(PowerManager::class.java)?.isInteractive == true,
+            deviceLocked = isDeviceLocked(),
+        )
+        if (popUp) CallNotificationManager.popUpIncoming(this, callId)
+    }
+
+    private fun isDeviceLocked(): Boolean =
+        getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean {
         if (handleIncomingCallKey(keyCode)) return true
@@ -178,8 +212,8 @@ class IncomingCallActivity : LocalizedAppCompatActivity() {
     private fun handleIncomingCallKey(keyCode: Int): Boolean {
         val action = IncomingCallKeyPolicy.actionFor(
             keyCode = keyCode,
-            answerWithVolumeUp = answerWithVolumeUpEnabled,
-            declineWithVolumeDown = declineWithVolumeDownEnabled,
+            answerWithVolumeUp = volumeKeysAvailable && answerWithVolumeUpEnabled,
+            declineWithVolumeDown = volumeKeysAvailable && declineWithVolumeDownEnabled,
         ) ?: return false
         val call = DefaultCallRepository.activeCall.value
         val trackedCallId = currentCallId

@@ -180,7 +180,7 @@ fun SettingsScreen(
     val dockIconAnimations by appSettingsViewModel.dockIconAnimations.collectAsStateWithLifecycle()
     val dockTapFeedback by appSettingsViewModel.dockTapFeedback.collectAsStateWithLifecycle()
     val dtmfTonesEnabled by appSettingsViewModel.dtmfTonesEnabled.collectAsStateWithLifecycle()
-    val immersiveIncomingCallsEnabled by appSettingsViewModel.immersiveIncomingCalls.collectAsStateWithLifecycle()
+    val incomingCallDisplay by appSettingsViewModel.incomingCallDisplay.collectAsStateWithLifecycle()
     val answerWithVolumeUpEnabled by appSettingsViewModel.answerWithVolumeUpEnabled.collectAsStateWithLifecycle()
     val declineWithVolumeDownEnabled by appSettingsViewModel.declineWithVolumeDownEnabled.collectAsStateWithLifecycle()
     val speedDialContacts by appSettingsViewModel.speedDialContacts.collectAsStateWithLifecycle()
@@ -598,7 +598,7 @@ fun SettingsScreen(
         startupScreenValue = stringResource(startupScreenLabelRes(startupScreen)),
         languageValue = stringResource(appLanguage.labelRes),
         toolsMenuVisible = !toolsOrder.toolsMenuHidden,
-        immersiveIncomingCallsEnabled = immersiveIncomingCallsEnabled,
+        incomingCallDisplay = incomingCallDisplay,
         ringAnswerStyleSelected = isRingAnswerStyle(callAnswerStyle),
         incomingGoldRingEnabled = incomingCallAppearance.goldRing,
         incomingNameAtTopEnabled = incomingCallAppearance.nameAtTop,
@@ -635,7 +635,6 @@ fun SettingsScreen(
         onSpeedDial = { activeSheet = SettingsSheet.SPEED_DIAL },
         onQuickReplies = { activeSheet = SettingsSheet.QUICK_REPLIES },
         onPhoneStatus = onNavigateToPhoneStatus,
-        onImmersiveIncomingCallsChanged = { enabled -> appSettingsViewModel.setImmersiveIncomingCalls(context, enabled) },
         onIncomingGoldRingChanged = { enabled -> appSettingsViewModel.setIncomingGoldRing(context, enabled) },
         onIncomingNameAtTopChanged = { enabled -> appSettingsViewModel.setIncomingNameAtTop(context, enabled) },
         onAnswerWithVolumeChanged = { enabled -> appSettingsViewModel.setAnswerWithVolumeUpEnabled(context, enabled) },
@@ -1030,6 +1029,12 @@ fun SettingsScreen(
             subtitle = stringResource(R.string.call_options_description),
             items = callOptionItems(sectionsState, sectionsActions),
             onDismiss = dismissSheet,
+            header = {
+                IncomingCallDisplayOptions(
+                    selected = incomingCallDisplay,
+                    onSelected = { display -> appSettingsViewModel.setIncomingCallDisplay(context, display) },
+                )
+            },
         )
     }
     if (activeSheet == SettingsSheet.CONTACTS_BACKUP) {

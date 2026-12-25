@@ -301,6 +301,8 @@
     <string name="snackbar_ok">Fermer</string>
     <string name="incoming_calls_channel_name">Appels entrants</string>
     <string name="incoming_calls_channel_description">Notifications pour les appels entrants</string>
+    <string name="incoming_calls_quiet_channel_name">Appels entrants en plein écran</string>
+    <string name="incoming_calls_quiet_channel_description">Avis discret pendant que l\'écran d\'appel est ouvert</string>
     <string name="ongoing_calls_channel_name">Appels en cours</string>
     <string name="ongoing_calls_channel_description">Notifications pour les appels en cours</string>
 

@@ -189,7 +189,13 @@
     <string name="call_answer_style_buttons">Buttons</string>
     <string name="call_answer_style_hold">Press and hold</string>
     <string name="incoming_call_immersive_title">Immersive incoming call</string>
-    <string name="incoming_call_immersive_description">Always open the Incoming Call screen full-screen without notifications.</string>
+    <string name="incoming_call_display_title">When a call comes in</string>
+    <string name="incoming_call_display_description">While you use another app. A locked phone always shows the full call screen.</string>
+    <string name="incoming_call_display_pop_up">Pop-up</string>
+    <string name="incoming_call_display_pop_up_description">A small notice to answer or reject over what you are doing.</string>
+    <string name="incoming_call_display_full_screen">Full screen</string>
+    <string name="incoming_call_display_full_screen_description">The call screen opens over what you are doing.</string>
+    <string name="volume_keys_need_full_screen">Only with Full screen, which is what receives these keys.</string>
     <string name="incoming_name_at_top_title">Caller name at the top</string>
     <string name="incoming_name_at_top_description">Show the caller\'s name at the top of the incoming and in-call screens instead of the middle.</string>
     <string name="incoming_gold_ring_title">Gold circle</string>
@@ -201,7 +207,7 @@
     <string name="dtmf_tones_title">Dial tones</string>
     <string name="dtmf_tones_description">Sound when dialing numbers</string>
     <string name="call_options_title">Call options</string>
-    <string name="call_options_description">Immersive incoming call, volume keys and dial tones</string>
+    <string name="call_options_description">Pop-up or full screen, volume keys and dial tones</string>
     <string name="call_options_value">%1$d of %2$d on</string>
     <string name="speed_dial_title">Speed dial</string>
     <string name="speed_dial_description">Set up contacts to call by long-pressing a number</string>

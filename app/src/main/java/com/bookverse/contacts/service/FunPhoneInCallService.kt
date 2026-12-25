@@ -26,6 +26,7 @@ import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
 import com.bookverse.contacts.domain.call.AudioRoute
 import com.bookverse.contacts.domain.call.CallState
+import com.bookverse.contacts.domain.call.IncomingCallDisplay
 import com.bookverse.contacts.domain.call.SimDecision
 import com.bookverse.contacts.domain.call.SimPreference
 import com.bookverse.contacts.domain.call.SimSelectionPolicy
@@ -44,6 +45,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -428,11 +430,8 @@ class FunPhoneInCallService : InCallService() {
                 return@launch
             }
 
-            val immersiveIncomingCallsEnabled = readIncomingCallSetting {
-                AppSettingsViewModel.isImmersiveIncomingCallsEnabled(applicationContext)
-            }
-            val volumeKeyActionEnabled = readIncomingCallSetting {
-                AppSettingsViewModel.isIncomingCallVolumeKeyActionEnabled(applicationContext)
+            val fullScreen = readIncomingCallSetting {
+                AppSettingsViewModel.incomingCallDisplay(applicationContext) == IncomingCallDisplay.FULL_SCREEN
             }
             val telecomName = withContext(Dispatchers.Main) { knownCallerName(id) }
             val caller = if (telecomName == null) {
@@ -446,8 +445,7 @@ class FunPhoneInCallService : InCallService() {
                     id = id,
                     number = number,
                     displayName = telecomName ?: caller?.name,
-                    immersive = immersiveIncomingCallsEnabled,
-                    volumeKeyActionEnabled = volumeKeyActionEnabled,
+                    fullScreen = fullScreen,
                 )
             }
 
@@ -571,23 +569,22 @@ class FunPhoneInCallService : InCallService() {
         id: String,
         number: String,
         displayName: String?,
-        immersive: Boolean,
-        volumeKeyActionEnabled: Boolean,
+        fullScreen: Boolean,
     ) {
         if (!isStillRinging(id)) return
         val callWaiting = DefaultCallRepository.calls.value.any { other ->
             other.id != id && other.state != CallState.RINGING && other.state != CallState.DISCONNECTED
         }
         CallRinger.start(this, id, callWaiting, silenced = SilencedCalls.consume(number))
-        val notificationShown = CallNotificationManager.showIncoming(this, id, number, displayName)
+        val keyguardManager = getSystemService(KeyguardManager::class.java)
+        val deviceLocked = keyguardManager?.isKeyguardLocked == true
+        val quiet = IncomingCallAlertPolicy.startsQuiet(fullScreen, deviceLocked)
+        val notificationShown = CallNotificationManager.showIncoming(this, id, number, displayName, quiet = quiet)
         if (!notificationShown) {
             DiagnosticLog.warning(DiagnosticEvent.CALL_SURFACE_UNAVAILABLE)
         }
-        val keyguardManager = getSystemService(KeyguardManager::class.java)
-        val deviceLocked = keyguardManager?.isKeyguardLocked == true
         val launchActivity = shouldLaunchIncomingCallActivity(
-            immersive = immersive,
-            volumeKeyActionEnabled = volumeKeyActionEnabled,
+            fullScreen = fullScreen,
             deviceLocked = deviceLocked,
             appInForeground = AppVisibility.isForeground,
             notificationShown = notificationShown,
@@ -596,6 +593,21 @@ class FunPhoneInCallService : InCallService() {
         if (launchActivity) {
             runCatching { com.bookverse.contacts.utils.WakeUpHelper.wakeUp(applicationContext) }
             startIncomingCallActivity(id, number)
+        }
+        if (quiet) popUpIfTheScreenDoesNotOpen(id)
+    }
+
+    private fun popUpIfTheScreenDoesNotOpen(id: String) {
+        serviceScope.launch {
+            delay(IncomingCallAlertPolicy.SCREEN_DEADLINE_MILLIS)
+            withContext(Dispatchers.Main) {
+                val needsPopUp = IncomingCallAlertPolicy.needsPopUp(
+                    stillRinging = isStillRinging(id),
+                    callScreenVisible = IncomingCallScreenVisibility.isVisible,
+                    appInForeground = AppVisibility.isForeground,
+                )
+                if (needsPopUp) CallNotificationManager.popUpIncoming(this@FunPhoneInCallService, id)
+            }
         }
     }
 
@@ -665,11 +677,8 @@ internal fun isMissedCall(
 }
 
 internal fun shouldLaunchIncomingCallActivity(
-    immersive: Boolean,
+    fullScreen: Boolean,
     deviceLocked: Boolean,
     appInForeground: Boolean,
     notificationShown: Boolean,
-    volumeKeyActionEnabled: Boolean = false,
-): Boolean = immersive ||
-    deviceLocked ||
-    (!appInForeground && (volumeKeyActionEnabled || !notificationShown))
+): Boolean = fullScreen || deviceLocked || (!appInForeground && !notificationShown)

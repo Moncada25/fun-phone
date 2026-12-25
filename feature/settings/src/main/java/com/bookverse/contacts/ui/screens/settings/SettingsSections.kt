@@ -11,7 +11,6 @@ import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.FontDownload
-import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.ManageAccounts
@@ -31,6 +30,7 @@ import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import com.bookverse.contacts.domain.call.IncomingCallDisplay
 import com.bookverse.contacts.feature.settings.R
 import com.composables.icons.lucide.AArrowUp
 import com.composables.icons.lucide.AlignJustify
@@ -78,7 +78,7 @@ internal data class SettingsSectionsState(
     val startupScreenValue: String,
     val languageValue: String,
     val toolsMenuVisible: Boolean,
-    val immersiveIncomingCallsEnabled: Boolean,
+    val incomingCallDisplay: IncomingCallDisplay,
     val ringAnswerStyleSelected: Boolean,
     val incomingGoldRingEnabled: Boolean,
     val incomingNameAtTopEnabled: Boolean,
@@ -116,7 +116,6 @@ internal data class SettingsSectionsActions(
     val onSpeedDial: () -> Unit,
     val onQuickReplies: () -> Unit,
     val onPhoneStatus: () -> Unit,
-    val onImmersiveIncomingCallsChanged: (Boolean) -> Unit,
     val onIncomingGoldRingChanged: (Boolean) -> Unit,
     val onIncomingNameAtTopChanged: (Boolean) -> Unit,
     val onAnswerWithVolumeChanged: (Boolean) -> Unit,
@@ -339,9 +338,36 @@ internal fun callOptionItems(
     state: SettingsSectionsState,
     actions: SettingsSectionsActions,
 ): List<SettingsItemModel> = buildList {
-    add(SettingsItemModel("immersive_calls", Icons.Default.Fullscreen, stringResource(R.string.incoming_call_immersive_title), stringResource(R.string.incoming_call_immersive_description), {}, toggle = SettingsToggleModel(state.immersiveIncomingCallsEnabled, actions.onImmersiveIncomingCallsChanged)))
-    add(SettingsItemModel("volume_answer", Icons.AutoMirrored.Filled.VolumeUp, stringResource(R.string.answer_with_volume_title), stringResource(R.string.answer_with_volume_description), {}, toggle = SettingsToggleModel(state.answerWithVolumeUpEnabled, actions.onAnswerWithVolumeChanged)))
-    add(SettingsItemModel("volume_decline", Icons.AutoMirrored.Filled.VolumeDown, stringResource(R.string.decline_with_volume_title), stringResource(R.string.decline_with_volume_description), {}, toggle = SettingsToggleModel(state.declineWithVolumeDownEnabled, actions.onDeclineWithVolumeChanged)))
+    val fullScreen = state.incomingCallDisplay == IncomingCallDisplay.FULL_SCREEN
+    val needsFullScreen = stringResource(R.string.volume_keys_need_full_screen)
+    add(
+        SettingsItemModel(
+            key = "volume_answer",
+            icon = Icons.AutoMirrored.Filled.VolumeUp,
+            title = stringResource(R.string.answer_with_volume_title),
+            description = if (fullScreen) stringResource(R.string.answer_with_volume_description) else needsFullScreen,
+            onClick = {},
+            toggle = SettingsToggleModel(
+                checked = fullScreen && state.answerWithVolumeUpEnabled,
+                onCheckedChange = actions.onAnswerWithVolumeChanged,
+                enabled = fullScreen,
+            ),
+        ),
+    )
+    add(
+        SettingsItemModel(
+            key = "volume_decline",
+            icon = Icons.AutoMirrored.Filled.VolumeDown,
+            title = stringResource(R.string.decline_with_volume_title),
+            description = if (fullScreen) stringResource(R.string.decline_with_volume_description) else needsFullScreen,
+            onClick = {},
+            toggle = SettingsToggleModel(
+                checked = fullScreen && state.declineWithVolumeDownEnabled,
+                onCheckedChange = actions.onDeclineWithVolumeChanged,
+                enabled = fullScreen,
+            ),
+        ),
+    )
     add(SettingsItemModel("dtmf", Lucide.Volume2, stringResource(R.string.dtmf_tones_title), stringResource(R.string.dtmf_tones_description), {}, toggle = SettingsToggleModel(state.dtmfTonesEnabled, actions.onDtmfTonesChanged)))
 }
 
@@ -373,7 +399,12 @@ private fun callOptionsItem(
             options.count { it.toggle?.checked == true },
             options.size,
         ),
-        searchTerms = options.flatMap { listOf(it.title, it.description) },
+        searchTerms = options.flatMap { listOf(it.title, it.description) } + listOf(
+            stringResource(R.string.incoming_call_display_title),
+            stringResource(R.string.incoming_call_display_pop_up),
+            stringResource(R.string.incoming_call_display_full_screen),
+            stringResource(R.string.incoming_call_immersive_title),
+        ),
     )
 }
 
@@ -393,6 +424,11 @@ private fun contactsBackupItem(actions: SettingsSectionsActions): SettingsItemMo
         title = stringResource(R.string.contacts_backup_title),
         description = stringResource(R.string.contacts_backup_description),
         onClick = actions.onContactsBackup,
-        searchTerms = options.flatMap { listOf(it.title, it.description) },
+        searchTerms = options.flatMap { listOf(it.title, it.description) } + listOf(
+            stringResource(R.string.incoming_call_display_title),
+            stringResource(R.string.incoming_call_display_pop_up),
+            stringResource(R.string.incoming_call_display_full_screen),
+            stringResource(R.string.incoming_call_immersive_title),
+        ),
     )
 }

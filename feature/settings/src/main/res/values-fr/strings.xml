@@ -168,7 +168,13 @@
     <string name="call_answer_style_buttons">Boutons</string>
     <string name="call_answer_style_hold">Appui prolongé</string>
     <string name="incoming_call_immersive_title">Appel entrant immersif</string>
-    <string name="incoming_call_immersive_description">Toujours ouvrir l\'écran d\'appel entrant en plein écran, sans notification.</string>
+    <string name="incoming_call_display_title">Lorsqu\'un appel arrive</string>
+    <string name="incoming_call_display_description">Pendant que vous utilisez une autre application. Un téléphone verrouillé affiche toujours l\'écran d\'appel complet.</string>
+    <string name="incoming_call_display_pop_up">Fenêtre pop-up</string>
+    <string name="incoming_call_display_pop_up_description">Un petit avis pour répondre ou refuser par-dessus ce que vous faites.</string>
+    <string name="incoming_call_display_full_screen">Plein écran</string>
+    <string name="incoming_call_display_full_screen_description">L\'écran d\'appel s\'ouvre par-dessus ce que vous faites.</string>
+    <string name="volume_keys_need_full_screen">Uniquement en plein écran, qui reçoit ces touches.</string>
     <string name="incoming_name_at_top_title">Nom en haut</string>
     <string name="incoming_name_at_top_description">Afficher le nom en haut des écrans d\'appel entrant et en cours plutôt qu\'au centre.</string>
     <string name="incoming_gold_ring_title">Cercle doré</string>
@@ -180,7 +186,7 @@
     <string name="dtmf_tones_title">Tons de numérotation</string>
     <string name="dtmf_tones_description">Son lors de la numérotation</string>
     <string name="call_options_title">Options d’appel</string>
-    <string name="call_options_description">Appel entrant immersif, touches de volume et tonalités de numérotation</string>
+    <string name="call_options_description">Fenêtre pop-up ou plein écran, touches de volume et tonalités de numérotation</string>
     <string name="call_options_value">%1$d sur %2$d activées</string>
     <string name="speed_dial_title">Numérotation rapide</string>
     <string name="speed_dial_description">Configurez des contacts à appeler en maintenant un chiffre</string>
