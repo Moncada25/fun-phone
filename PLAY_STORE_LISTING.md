@@ -1,7 +1,7 @@
 # Google Play listing source
 
 **Listing copy:** 3.21.1/270 behavior; saved in Play Console on 2026-11-19
-**Release notes candidate below:** 3.22.16 (296)
+**Release notes candidate below:** 3.22.17 (297)
 **Graphics candidate:** current 3.19.6/259 UI; not a Play publication claim
 **Primary markets:** English global and Spanish LATAM
 **Available app languages:** English, Spanish, Portuguese, French and German
@@ -232,37 +232,37 @@ Privado por natureza: contatos, chamadas, notas e senhas são processados no apa
 
 Para começar, abra Status do dispositivo após instalar, conceda as permissões e escolha o Fun Phone como app de telefone padrão. Alguns recursos dependem do aparelho e da versão do Android.
 
-## What's new — 3.22.16
+## What's new — 3.22.17
 
 ### English
 
-• Incoming calls: choose Pop-up or Full screen in Call options. They no longer appear at the same time.
-• Call backgrounds: 11 new ones, with quiet gradients and scenes such as Dunes and Starry night. The previous color ones were redrawn and the call icons are easier to see.
-• Settings: pick your background from a grid of previews.
+• Calls: answering from full screen no longer closes the screen or opens the app. You go straight to the active call and, when you hang up, back to where you were.
+• Favorites: press and hold one to call, text, open WhatsApp or remove it. Removing can be undone.
+• Settings: choose how the app's hidden surprise celebrates.
 
 ### Español
 
-• Llamadas entrantes: elige Ventana emergente o Pantalla completa en las opciones de llamada. Ya no aparecen a la vez.
-• Fondos de llamada: 11 nuevos, con degradados suaves y escenas como Dunas y Noche estrellada. Los de color se redibujaron y los íconos se ven mejor.
-• Ajustes: elige el fondo en una cuadrícula con vistas previas.
+• Llamadas: al contestar en pantalla completa ya no se cierra la pantalla ni se abre la app. Pasas directo a la llamada activa y, al colgar, vuelves a donde estabas.
+• Favoritos: mantén presionado uno para llamar, enviar un mensaje, abrir WhatsApp o quitarlo. Quitarlo se puede deshacer.
+• Ajustes: elige cómo celebra la sorpresa escondida en la app.
 
 ### Deutsch
 
-• Eingehende Anrufe: Wähle in den Anrufoptionen Pop-up-Fenster oder Vollbild. Beides erscheint nicht mehr gleichzeitig.
-• Anrufhintergründe: 11 neue mit ruhigen Verläufen und Szenen wie Dünen und Sternennacht. Die farbigen wurden neu gezeichnet, die Symbole sind besser zu sehen.
-• Einstellungen: Hintergrund aus einem Vorschauraster wählen.
+• Anrufe: Beim Annehmen im Vollbild schließt sich der Bildschirm nicht mehr. Du kommst direkt zum aktiven Anruf und nach dem Auflegen dorthin zurück, wo du warst.
+• Favoriten: Gedrückt halten, um anzurufen, zu schreiben, WhatsApp zu öffnen oder zu entfernen. Entfernen lässt sich rückgängig machen.
+• Einstellungen: Wähle, wie die versteckte Überraschung feiert.
 
 ### Français
 
-• Appels entrants : choisissez Fenêtre pop-up ou Plein écran dans les options d’appel. Les deux ne s’affichent plus en même temps.
-• Fonds d’appel : 11 nouveaux, avec des dégradés doux et des scènes comme Dunes et Nuit étoilée. Ceux en couleur sont redessinés et les icônes plus visibles.
-• Paramètres : choisissez le fond dans une grille d’aperçus.
+• Appels : répondre en plein écran ne ferme plus l’écran. Vous passez directement à l’appel en cours puis, après avoir raccroché, revenez où vous étiez.
+• Favoris : appui prolongé pour appeler, écrire, ouvrir WhatsApp ou retirer le favori. Le retrait peut être annulé.
+• Paramètres : choisissez comment la surprise cachée de l’app fait la fête.
 
 ### Português
 
-• Chamadas recebidas: escolha Janela pop-up ou Tela cheia nas opções de chamada. As duas não aparecem mais ao mesmo tempo.
-• Fundos de chamada: 11 novos, com degradês suaves e cenas como Dunas e Noite estrelada. Os de cor foram redesenhados e os ícones ficaram mais visíveis.
-• Configurações: escolha o fundo em uma grade de prévias.
+• Chamadas: ao atender em tela cheia, a tela não fecha mais nem abre o app. Você vai direto para a chamada ativa e, ao desligar, volta para onde estava.
+• Favoritos: mantenha um pressionado para ligar, enviar mensagem, abrir o WhatsApp ou remover. Dá para desfazer a remoção.
+• Configurações: escolha como a surpresa escondida no app comemora.
 
 ## Screenshot order
 
