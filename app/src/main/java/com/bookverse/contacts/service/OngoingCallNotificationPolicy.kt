@@ -6,7 +6,6 @@ import com.bookverse.contacts.diagnostics.DiagnosticLog
 import com.bookverse.contacts.domain.call.CallConferencePolicy
 import com.bookverse.contacts.domain.call.CallState
 import com.bookverse.contacts.domain.call.UiCall
-import com.bookverse.contacts.utils.AppVisibility
 
 internal sealed interface OngoingNotificationUpdate {
     data object Stop : OngoingNotificationUpdate
@@ -36,7 +35,7 @@ internal fun updateOngoingNotificationAfterCallEnded(context: Context, endedCall
     val update = resolveOngoingNotificationAfterCallEnded(
         endedCallId = endedCallId,
         calls = DefaultCallRepository.calls.value,
-        appInForeground = AppVisibility.isForeground,
+        appInForeground = IncomingCallScreenVisibility.isAnyCallScreenInFront,
     )
     when (update) {
         OngoingNotificationUpdate.Stop -> CallNotificationManager.stopOngoing(context)

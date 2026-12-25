@@ -116,6 +116,7 @@ class FunPhoneInCallService : InCallService() {
                                 this@FunPhoneInCallService,
                             ),
                             outgoingCallStarting = outgoingCallStarting,
+                            callScreenVisible = IncomingCallScreenVisibility.isVisible,
                         )
                     ) {
                         CallSurface.IN_APP_ONGOING -> startInCallActivity(id, number)
@@ -244,7 +245,7 @@ class FunPhoneInCallService : InCallService() {
         val call = DefaultCallRepository.activeCall.value ?: return
         if (call.state == CallState.RINGING) {
             startIncomingCallActivity(call.id, call.number)
-        } else {
+        } else if (!IncomingCallScreenVisibility.isVisible) {
             startInCallActivity(call.id, call.number)
         }
     }
@@ -265,7 +266,7 @@ class FunPhoneInCallService : InCallService() {
         if (currentState != Call.STATE_RINGING) {
             val id = callId(call)
             val number = call.details.handle?.schemeSpecificPart ?: ""
-            if (!AppVisibility.isForeground) {
+            if (!IncomingCallScreenVisibility.isAnyCallScreenInFront) {
                 val shown = CallNotificationManager.showOngoing(this, id, number)
                 if (!shown) {
                     DiagnosticLog.warning(DiagnosticEvent.CALL_ONGOING_NOTIFICATION_UNAVAILABLE)
@@ -300,7 +301,7 @@ class FunPhoneInCallService : InCallService() {
         DefaultCallRepository.setAudioRoute(resolvedRoute)
         CallController.onSystemAudioStateChanged(resolvedRoute, audioState.isMuted)
         val activeCall = DefaultCallRepository.activeCall.value
-        if (!AppVisibility.isForeground && activeCall != null && activeCall.state != CallState.RINGING) {
+        if (!IncomingCallScreenVisibility.isAnyCallScreenInFront && activeCall != null && activeCall.state != CallState.RINGING) {
             CallNotificationManager.showOngoing(this, activeCall.id, activeCall.number)
         }
     }

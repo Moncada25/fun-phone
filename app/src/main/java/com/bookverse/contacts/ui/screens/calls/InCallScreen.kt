@@ -31,6 +31,7 @@ import com.bookverse.contacts.domain.call.CallContactLookup
 import com.bookverse.contacts.domain.call.CallPresentationPolicy
 import com.bookverse.contacts.domain.call.CallState
 import com.bookverse.contacts.service.CallController
+import com.bookverse.contacts.service.CallRepository
 import com.bookverse.contacts.settings.SystemDialTones
 import com.bookverse.contacts.ui.components.NumberKeypad
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
@@ -48,13 +49,7 @@ fun InCallScreen(
 ) {
     val context = LocalContext.current
     val callRepository = (context.applicationContext as App).container.callRepository
-    val vm: InCallViewModel = viewModel(
-        key = "in-call-${callId ?: "active"}",
-        factory = InCallViewModel.provideFactory(
-            callId = callId,
-            callRepository = callRepository,
-        ),
-    )
+    val vm = inCallViewModel(callId, callRepository)
     val vmActive by vm.activeCall.collectAsStateWithLifecycle()
     val repoActive by callRepository.activeCall.collectAsStateWithLifecycle()
     val active = vmActive ?: repoActive
@@ -250,6 +245,26 @@ fun InCallScreen(
         )
     }
 }
+
+@Composable
+fun PrepareInCallScreen(callId: String, callContactLookup: CallContactLookup) {
+    val callRepository = (LocalContext.current.applicationContext as App).container.callRepository
+    val vm = inCallViewModel(callId, callRepository)
+    val calls by vm.allCalls.collectAsStateWithLifecycle()
+    val number = calls.firstOrNull { it.id == callId }?.number
+    LaunchedEffect(vm, number) {
+        vm.resolveContact(callId, number, null, callContactLookup)
+    }
+}
+
+@Composable
+private fun inCallViewModel(callId: String?, callRepository: CallRepository): InCallViewModel = viewModel(
+    key = "in-call-${callId ?: "active"}",
+    factory = InCallViewModel.provideFactory(
+        callId = callId,
+        callRepository = callRepository,
+    ),
+)
 
 @Composable
 private fun InCallKeypad(

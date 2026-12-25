@@ -36,6 +36,8 @@ fun NavigationEffects(
     onPendingInCallNumberChange: (String?) -> Unit,
     onUserDismissedInCallChange: (Boolean) -> Unit,
     onOpenInCallConsumed: () -> Unit,
+    openAddCall: Boolean,
+    onOpenAddCallConsumed: () -> Unit,
     activeCall: UiCall?,
     userDismissedInCall: Boolean,
     homeShortcutDestination: HomeShortcutDestination?,
@@ -107,6 +109,14 @@ fun NavigationEffects(
                 onPendingInCallNumberChange(c.number)
                 navigationViewModel.openSecondary(SecondaryScreen.IN_CALL)
             }
+        }
+    }
+
+    LaunchedEffect(openAddCall) {
+        if (openAddCall) {
+            onUserDismissedInCallChange(true)
+            navigationViewModel.openSecondary(SecondaryScreen.DIALER)
+            onOpenAddCallConsumed()
         }
     }
 
