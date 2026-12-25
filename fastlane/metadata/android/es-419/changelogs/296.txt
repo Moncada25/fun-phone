@@ -1,0 +1,3 @@
+• Llamadas entrantes: elige Ventana emergente o Pantalla completa en las opciones de llamada. Ya no aparecen a la vez.
+• Fondos de llamada: 11 nuevos, con degradados suaves y escenas como Dunas y Noche estrellada. Los de color se redibujaron y los íconos se ven mejor.
+• Ajustes: elige el fondo en una cuadrícula con vistas previas.

@@ -1,7 +1,7 @@
 # Google Play listing source
 
 **Listing copy:** 3.21.1/270 behavior; saved in Play Console on 2026-11-19
-**Release notes candidate below:** 3.22.15 (295)
+**Release notes candidate below:** 3.22.16 (296)
 **Graphics candidate:** current 3.19.6/259 UI; not a Play publication claim
 **Primary markets:** English global and Spanish LATAM
 **Available app languages:** English, Spanish, Portuguese, French and German
@@ -232,42 +232,37 @@ Privado por natureza: contatos, chamadas, notas e senhas são processados no apa
 
 Para começar, abra Status do dispositivo após instalar, conceda as permissões e escolha o Fun Phone como app de telefone padrão. Alguns recursos dependem do aparelho e da versão do Android.
 
-## What's new — 3.22.15
+## What's new — 3.22.16
 
 ### English
 
-• Calls: new Press and hold answer style that prevents accidental taps, and a black background that keeps the contact photo.
-• Contacts: the app asks once where to save new contacts, so they can sync with your account.
-• Tools and folders: smoother reordering, and your order is no longer lost.
-• Keypad: tones follow your phone's settings and silent mode.
+• Incoming calls: choose Pop-up or Full screen in Call options. They no longer appear at the same time.
+• Call backgrounds: 11 new ones, with quiet gradients and scenes such as Dunes and Starry night. The previous color ones were redrawn and the call icons are easier to see.
+• Settings: pick your background from a grid of previews.
 
 ### Español
 
-• Llamadas: nuevo estilo Mantener presionado, que evita toques accidentales, y fondo negro que conserva la foto del contacto.
-• Contactos: la app pregunta una vez dónde guardar los nuevos, para que puedan sincronizarse con tu cuenta.
-• Herramientas y carpetas: se reordenan mejor y el orden ya no se pierde.
-• Teclado: los tonos respetan los ajustes y el modo silencio del teléfono.
+• Llamadas entrantes: elige Ventana emergente o Pantalla completa en las opciones de llamada. Ya no aparecen a la vez.
+• Fondos de llamada: 11 nuevos, con degradados suaves y escenas como Dunas y Noche estrellada. Los de color se redibujaron y los íconos se ven mejor.
+• Ajustes: elige el fondo en una cuadrícula con vistas previas.
 
 ### Deutsch
 
-• Anrufe: neuer Annahmestil „Gedrückt halten“ gegen versehentliches Tippen und schwarzer Hintergrund mit Kontaktfoto.
-• Kontakte: Die App fragt einmal, wo neue Kontakte gespeichert werden sollen, damit dein Konto sie synchronisieren kann.
-• Tools und Ordner: flüssigeres Sortieren, die Reihenfolge geht nicht mehr verloren.
-• Tastatur: Töne folgen den Telefoneinstellungen und dem Lautlosmodus.
+• Eingehende Anrufe: Wähle in den Anrufoptionen Pop-up-Fenster oder Vollbild. Beides erscheint nicht mehr gleichzeitig.
+• Anrufhintergründe: 11 neue mit ruhigen Verläufen und Szenen wie Dünen und Sternennacht. Die farbigen wurden neu gezeichnet, die Symbole sind besser zu sehen.
+• Einstellungen: Hintergrund aus einem Vorschauraster wählen.
 
 ### Français
 
-• Appels : nouveau style Appui prolongé contre les touches accidentelles, et fond noir qui garde la photo du contact.
-• Contacts : l’appli demande une fois où enregistrer les nouveaux, pour les synchroniser avec votre compte.
-• Outils et dossiers : tri plus fluide, l’ordre n’est plus perdu.
-• Clavier : les tonalités suivent les réglages et le mode silencieux du téléphone.
+• Appels entrants : choisissez Fenêtre pop-up ou Plein écran dans les options d’appel. Les deux ne s’affichent plus en même temps.
+• Fonds d’appel : 11 nouveaux, avec des dégradés doux et des scènes comme Dunes et Nuit étoilée. Ceux en couleur sont redessinés et les icônes plus visibles.
+• Paramètres : choisissez le fond dans une grille d’aperçus.
 
 ### Português
 
-• Chamadas: novo estilo Manter pressionado, que evita toques acidentais, e fundo preto que mantém a foto do contato.
-• Contatos: o app pergunta uma vez onde salvar os novos, para que possam sincronizar com sua conta.
-• Ferramentas e pastas: reordenar ficou mais fluido e a ordem não se perde mais.
-• Teclado: os tons seguem os ajustes e o modo silencioso do telefone.
+• Chamadas recebidas: escolha Janela pop-up ou Tela cheia nas opções de chamada. As duas não aparecem mais ao mesmo tempo.
+• Fundos de chamada: 11 novos, com degradês suaves e cenas como Dunas e Noite estrelada. Os de cor foram redesenhados e os ícones ficaram mais visíveis.
+• Configurações: escolha o fundo em uma grade de prévias.
 
 ## Screenshot order
 
