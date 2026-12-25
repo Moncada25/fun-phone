@@ -2,6 +2,7 @@ package com.bookverse.contacts.settings
 
 import com.bookverse.contacts.data.model.AppSettingsBackup
 import com.bookverse.contacts.data.model.ToolsOrderConfig
+import com.bookverse.contacts.domain.call.IncomingCallDisplay
 import com.google.gson.JsonParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -26,6 +27,22 @@ class CallKeysBackupTest {
         assertTrue(imported?.answerWithVolumeUp == true)
         assertFalse(imported?.declineWithVolumeDown ?: true)
     }
+
+    @Test
+    fun olderBackupsThatOpenedTheFullScreenKeepItAndANewChoiceWins() {
+        assertEquals(IncomingCallDisplay.POP_UP, backup().resolvedIncomingCallDisplay())
+        assertEquals(
+            IncomingCallDisplay.FULL_SCREEN,
+            imported(backup().copy(answerWithVolumeUp = true)).resolvedIncomingCallDisplay(),
+        )
+        assertEquals(
+            IncomingCallDisplay.POP_UP,
+            imported(backup().copy(answerWithVolumeUp = true, incomingCallDisplay = "POP_UP"))
+                .resolvedIncomingCallDisplay(),
+        )
+    }
+
+    private fun imported(backup: AppSettingsBackup) = requireNotNull(AppSettingsBackup.fromJson(backup.toJson()))
 
     private fun backup() = AppSettingsBackup(
         accentColorName = "sage", fontType = "manrope", animationSpeed = "NORMAL",

@@ -71,6 +71,7 @@ fun resolveCallSurface(
 
 object CallNotificationChannels {
     const val INCOMING_CHANNEL_ID = "incoming_call_channel"
+    const val INCOMING_QUIET_CHANNEL_ID = "incoming_call_quiet_channel"
     private const val LEGACY_INCOMING_SILENT_CHANNEL_ID = "incoming_call_channel_silent"
     const val ONGOING_CHANNEL_ID = "ongoing_call_channel"
 
@@ -88,6 +89,15 @@ object CallNotificationChannels {
                 enableVibration(false)
                 enableLights(true)
                 setSound(null, null)
+            },
+        )
+        notificationManager.createNotificationChannel(
+            NotificationChannel(
+                INCOMING_QUIET_CHANNEL_ID,
+                localizedContext.getString(R.string.incoming_calls_quiet_channel_name),
+                NotificationManager.IMPORTANCE_LOW,
+            ).apply {
+                description = localizedContext.getString(R.string.incoming_calls_quiet_channel_description)
             },
         )
         if (notificationManager.getNotificationChannel(LEGACY_INCOMING_SILENT_CHANNEL_ID) != null) {

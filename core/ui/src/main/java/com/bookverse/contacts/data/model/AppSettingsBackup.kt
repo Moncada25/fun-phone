@@ -3,6 +3,7 @@ package com.bookverse.contacts.data.model
 import com.bookverse.contacts.settings.FONT_SCALE_MAX_PERCENT
 import com.bookverse.contacts.settings.FONT_SCALE_MIN_PERCENT
 import com.google.gson.Gson
+import com.bookverse.contacts.domain.call.IncomingCallDisplay
 import com.bookverse.contacts.ui.screens.calls.CALL_ANSWER_STYLE_DEFAULT
 import com.google.gson.JsonParser
 
@@ -32,6 +33,7 @@ data class AppSettingsBackup(
     val incomingNameAtTop: Boolean = false,
     val dtmfTonesEnabled: String = "disabled",
     val immersiveIncomingCalls: Boolean = false,
+    val incomingCallDisplay: String? = null,
     val budgetAlertsEnabled: Boolean? = null,
     val answerWithVolumeUp: Boolean = false,
     val declineWithVolumeDown: Boolean = false,
@@ -128,6 +130,12 @@ data class AppSettingsBackup(
             }
         }
     }
+
+    fun resolvedIncomingCallDisplay(): IncomingCallDisplay = IncomingCallDisplay.resolve(
+        storedChoice = incomingCallDisplay,
+        immersive = immersiveIncomingCalls,
+        volumeKeys = answerWithVolumeUp || declineWithVolumeDown,
+    )
 
     fun toJson(): String {
         return Gson().toJson(this)

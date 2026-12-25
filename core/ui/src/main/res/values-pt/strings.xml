@@ -301,6 +301,8 @@
     <string name="snackbar_ok">Fechar</string>
     <string name="incoming_calls_channel_name">Chamadas recebidas</string>
     <string name="incoming_calls_channel_description">Notificações para chamadas recebidas</string>
+    <string name="incoming_calls_quiet_channel_name">Chamadas recebidas em tela cheia</string>
+    <string name="incoming_calls_quiet_channel_description">Aviso discreto enquanto a tela de chamada está aberta</string>
     <string name="ongoing_calls_channel_name">Chamadas em andamento</string>
     <string name="ongoing_calls_channel_description">Notificações para chamadas em andamento</string>
 

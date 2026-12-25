@@ -92,7 +92,7 @@ class FunPhoneInCallServicePolicyTest {
     fun shouldLaunchIncomingActivity_whenDeviceLocked() {
         assertTrue(
             shouldLaunchIncomingCallActivity(
-                immersive = false,
+                fullScreen = false,
                 deviceLocked = true,
                 appInForeground = false,
                 notificationShown = true,
@@ -104,7 +104,7 @@ class FunPhoneInCallServicePolicyTest {
     fun shouldRelyOnNotification_whenUnlockedInBackground() {
         assertFalse(
             shouldLaunchIncomingCallActivity(
-                immersive = false,
+                fullScreen = false,
                 deviceLocked = false,
                 appInForeground = false,
                 notificationShown = true,
@@ -116,7 +116,7 @@ class FunPhoneInCallServicePolicyTest {
     fun shouldLaunchIncomingActivity_whenNotificationUnavailableInBackground() {
         assertTrue(
             shouldLaunchIncomingCallActivity(
-                immersive = false,
+                fullScreen = false,
                 deviceLocked = false,
                 appInForeground = false,
                 notificationShown = false,
@@ -128,7 +128,7 @@ class FunPhoneInCallServicePolicyTest {
     fun shouldKeepInAppSurface_whenAppInForeground() {
         assertFalse(
             shouldLaunchIncomingCallActivity(
-                immersive = false,
+                fullScreen = false,
                 deviceLocked = false,
                 appInForeground = true,
                 notificationShown = false,
@@ -137,27 +137,13 @@ class FunPhoneInCallServicePolicyTest {
     }
 
     @Test
-    fun shouldLaunchIncomingActivity_whenVolumeKeyActionEnabledAndUnlockedInBackground() {
+    fun shouldLaunchIncomingActivity_whenFullScreenIsChosen() {
         assertTrue(
             shouldLaunchIncomingCallActivity(
-                immersive = false,
+                fullScreen = true,
                 deviceLocked = false,
                 appInForeground = false,
                 notificationShown = true,
-                volumeKeyActionEnabled = true,
-            ),
-        )
-    }
-
-    @Test
-    fun shouldKeepInAppSurface_whenVolumeKeyActionEnabledAndAppInForeground() {
-        assertFalse(
-            shouldLaunchIncomingCallActivity(
-                immersive = false,
-                deviceLocked = false,
-                appInForeground = true,
-                notificationShown = true,
-                volumeKeyActionEnabled = true,
             ),
         )
     }

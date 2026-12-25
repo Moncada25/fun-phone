@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import com.bookverse.contacts.domain.call.CallBackgroundChoice
 import com.bookverse.contacts.domain.call.CallBackgroundPreset
+import com.bookverse.contacts.domain.call.IncomingCallDisplay
 import com.bookverse.contacts.settings.GlassEffects
 import com.bookverse.contacts.settings.NavigationLabelMode
 import com.bookverse.contacts.ui.screens.calls.IN_CALL_MUTE_TAG
@@ -182,6 +183,44 @@ class PersonalizationSheetsTest {
         composeRule.onNodeWithTag(IN_CALL_MUTE_TAG).assertDoesNotExist()
         composeRule.onNodeWithTag(CALL_PREVIEW_ONGOING_TAG).performClick()
         composeRule.onNodeWithTag(IN_CALL_MUTE_TAG).assertExists()
+    }
+
+    @Test
+    fun popUpOrFullScreenIsASingleChoiceAndADisabledSwitchDoesNothing() {
+        var display by mutableStateOf(IncomingCallDisplay.POP_UP)
+        val volume = AtomicReference<Boolean>()
+        composeRule.setContent {
+            MaterialTheme {
+                SettingsGroupSheet(
+                    title = "Call options",
+                    subtitle = "Pop-up or full screen",
+                    items = listOf(
+                        SettingsItemModel(
+                            key = "volume_answer",
+                            icon = Icons.Default.Settings,
+                            title = "Answer with volume",
+                            description = "Only with full screen",
+                            onClick = {},
+                            toggle = SettingsToggleModel(
+                                checked = false,
+                                onCheckedChange = volume::set,
+                                enabled = display == IncomingCallDisplay.FULL_SCREEN,
+                            ),
+                        ),
+                    ),
+                    onDismiss = {},
+                    header = { IncomingCallDisplayOptions(selected = display, onSelected = { display = it }) },
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(settingsGroupItemTag("volume_answer")).assertIsNotEnabled()
+        composeRule.onNodeWithTag(incomingCallDisplayOptionTag(IncomingCallDisplay.FULL_SCREEN)).performClick()
+        composeRule.onNodeWithTag(incomingCallDisplayOptionTag(IncomingCallDisplay.FULL_SCREEN)).assertIsSelected()
+        composeRule.onNodeWithTag(incomingCallDisplayOptionTag(IncomingCallDisplay.POP_UP)).assertIsNotSelected()
+        composeRule.onNodeWithTag(settingsGroupItemTag("volume_answer")).performScrollTo().performClick()
+
+        assertEquals(true, volume.get())
     }
 
     @Test

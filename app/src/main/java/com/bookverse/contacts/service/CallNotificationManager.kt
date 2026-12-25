@@ -57,10 +57,16 @@ object CallNotificationManager {
         callId: String,
         number: String,
         displayName: String? = null,
-        avatarBytes: ByteArray? = null
+        avatarBytes: ByteArray? = null,
+        quiet: Boolean = false,
     ): Boolean =
         availability(context).canShowIncoming &&
-            IncomingCallService.start(context, callId, number, displayName, avatarBytes)
+            IncomingCallService.start(context, callId, number, displayName, avatarBytes, quiet)
+
+    fun quietIncoming(callId: String) = IncomingCallService.quiet(callId)
+
+    fun popUpIncoming(context: Context, callId: String): Boolean =
+        availability(context).canShowIncoming && IncomingCallService.popUp(context, callId)
 
     fun showOngoing(context: Context, callId: String, number: String): Boolean =
         availability(context).canShowOngoing &&

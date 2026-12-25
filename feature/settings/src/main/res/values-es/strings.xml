@@ -241,7 +241,13 @@
     <string name="call_answer_style_buttons">Botones</string>
     <string name="call_answer_style_hold">Mantener presionado</string>
     <string name="incoming_call_immersive_title">Llamada entrante inmersiva</string>
-    <string name="incoming_call_immersive_description">Muestra siempre la pantalla de llamada a pantalla completa, sin notificaciones.</string>
+    <string name="incoming_call_display_title">Cuando entra una llamada</string>
+    <string name="incoming_call_display_description">Mientras usas otra app. Con el teléfono bloqueado siempre sale la pantalla de llamada completa.</string>
+    <string name="incoming_call_display_pop_up">Ventana emergente</string>
+    <string name="incoming_call_display_pop_up_description">Un aviso pequeño para responder o rechazar sobre lo que estés haciendo.</string>
+    <string name="incoming_call_display_full_screen">Pantalla completa</string>
+    <string name="incoming_call_display_full_screen_description">La pantalla de llamada se abre sobre lo que estés haciendo.</string>
+    <string name="volume_keys_need_full_screen">Solo con Pantalla completa, que es la que recibe estas teclas.</string>
     <string name="incoming_name_at_top_title">Nombre arriba</string>
     <string name="incoming_name_at_top_description">Muestra el nombre arriba en las pantallas de llamada entrante y en curso, no en el centro.</string>
     <string name="incoming_gold_ring_title">Círculo dorado</string>
@@ -253,7 +259,7 @@
     <string name="dtmf_tones_title">Tonos de marcación</string>
     <string name="dtmf_tones_description">Sonido al marcar números</string>
     <string name="call_options_title">Opciones de llamada</string>
-    <string name="call_options_description">Llamada entrante inmersiva, teclas de volumen y tonos de marcación</string>
+    <string name="call_options_description">Ventana emergente o pantalla completa, teclas de volumen y tonos de marcación</string>
     <string name="call_options_value">%1$d de %2$d activas</string>
     <string name="speed_dial_title">Llamada rápida</string>
     <string name="speed_dial_description">Configura contactos para llamar manteniendo presionado un número</string>

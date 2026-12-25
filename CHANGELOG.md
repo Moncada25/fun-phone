@@ -16,10 +16,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Calls: the six color backgrounds were redrawn with softer light and a darker lower half. Anyone
   who already chose one keeps it.
 - Settings: call backgrounds are picked from a grid of previews instead of a list.
+- Calls: Call options has a single choice for incoming calls, Pop-up or Full screen, instead of
+  Immersive incoming call. Answering or declining with the volume keys is available with Full
+  screen; anyone already using them, or Immersive, stays on Full screen.
 
 ### Fixed
 - Calls: the answer and reject icons no longer fade into the Aurora, Sunset, Ocean, Forest and
   Ember backgrounds.
+- Incoming calls: the full screen and the pop-up no longer appear together. With Full screen, the
+  pop-up is only the fallback when the call screen cannot open or you leave it.
 
 ## [3.22.15] - 2026-12-24
 
