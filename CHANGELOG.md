@@ -13,6 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   sliding to keep the actions open and tap one. Removing a favorite can be undone and puts it back
   in its place.
 
+### Fixed
+- Incoming calls: answering from the full-screen call no longer closes the screen and opens the app.
+  The same screen fades into the active call, and hanging up returns to where you were.
+- Calls: the status bar icons stay readable over a call background after answering in the light
+  theme.
+
 ## [3.22.16] - 2026-12-25
 
 ### Added

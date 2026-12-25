@@ -136,6 +136,23 @@ class CallNotificationAvailabilityTest {
         }
     }
 
+    @Test
+    fun shouldLeaveTheAnsweredCallOnTheCallScreen_whenItIsVisible() {
+        listOf(true, false).forEach { appInForeground ->
+            listOf(CallState.ACTIVE, CallState.ON_HOLD).forEach { state ->
+                assertEquals(
+                    CallSurface.CALL_SCREEN,
+                    resolveCallSurface(
+                        state = state,
+                        appInForeground = appInForeground,
+                        notificationAvailability = availability(),
+                        callScreenVisible = true,
+                    ),
+                )
+            }
+        }
+    }
+
     private fun availability(
         permissionGranted: Boolean = true,
         appNotificationsEnabled: Boolean = true,
