@@ -1,6 +1,7 @@
 package com.bookverse.contacts.ui.screens.settings
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,10 +26,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -47,6 +48,7 @@ import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.navigation.ScreenTransitionLayer
 import com.bookverse.contacts.ui.navigation.screenContentTransform
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import com.bookverse.contacts.core.ui.R as CoreUiR
 
 @Composable
@@ -64,15 +66,18 @@ internal fun AnimationPreviewDialog(
             modifier = Modifier.fillMaxSize().testTag(ANIMATION_PREVIEW_TAG),
             color = MaterialTheme.colorScheme.background,
         ) {
-            Column(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier.fillMaxSize()) {
                 AnimationPreviewStage(
                     speed = speed,
                     transition = transition,
                     playback = playback,
-                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    modifier = Modifier.fillMaxSize(),
                 )
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(24.dp),
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .padding(24.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Column(
@@ -119,19 +124,23 @@ private fun AnimationPreviewStage(
     modifier: Modifier = Modifier,
 ) {
     var showDetail by remember { mutableStateOf(false) }
+    val screens = updateTransition(targetState = showDetail, label = "animationPreview")
+    suspend fun awaitSettled(detail: Boolean) {
+        snapshotFlow { screens.currentState == detail && !screens.isRunning }.first { it }
+    }
     LaunchedEffect(playback, speed, transition) {
         showDetail = false
+        awaitSettled(detail = false)
         delay(PREVIEW_HOLD_MILLIS)
         showDetail = true
-        delay(speed.durationMs + PREVIEW_HOLD_MILLIS)
+        awaitSettled(detail = true)
+        delay(PREVIEW_HOLD_MILLIS)
         showDetail = false
     }
     val direction = if (showDetail) 1 else -1
-    AnimatedContent(
-        targetState = showDetail,
+    screens.AnimatedContent(
         transitionSpec = { screenContentTransform(transition, speed.durationMs, direction) },
-        modifier = modifier.clipToBounds().clearAndSetSemantics {},
-        label = "animationPreview",
+        modifier = modifier.clearAndSetSemantics {},
     ) { detail ->
         ScreenTransitionLayer(this, transition, speed.durationMs, direction) {
             if (detail) PreviewDetailScreen() else PreviewListScreen()
@@ -168,7 +177,7 @@ private fun PreviewListScreen() {
 private fun PreviewDetailScreen() {
     val colors = MaterialTheme.colorScheme
     Column(
-        modifier = Modifier.fillMaxSize().background(colors.surfaceContainerHigh).padding(24.dp),
+        modifier = Modifier.fillMaxSize().background(colors.background).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -179,7 +188,7 @@ private fun PreviewDetailScreen() {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(colors.surface)
+                    .background(colors.surfaceContainerHigh)
                     .padding(20.dp),
             ) {
                 PreviewLines()
@@ -209,8 +218,8 @@ private fun PreviewLines() {
 }
 
 private const val PREVIEW_HOLD_MILLIS = 600L
-private const val PREVIEW_ROWS = 6
-private const val PREVIEW_CARDS = 3
+private const val PREVIEW_ROWS = 5
+private const val PREVIEW_CARDS = 2
 internal const val ANIMATION_PREVIEW_TAG = "animation_preview"
 internal const val ANIMATION_PREVIEW_ACTION_TAG = "animation_preview_action"
 internal const val ANIMATION_PREVIEW_CLOSE_TAG = "animation_preview_close"
