@@ -201,7 +201,7 @@ class StorePreviewActivity : FragmentActivity() {
             settings.preloadSettings(applicationContext)
             // The VM observes our fixture cache on initialization; preloading would refresh the provider.
             if (scene == "vault") passwords.unlock()
-            if (scene.startsWith("call")) seedFixtureCall()
+            if (scene.startsWith("call")) seedFixtureCall(intent.getStringExtra("caller"))
             val configuration = Configuration(resources.configuration).apply { setLocale(Locale.forLanguageTag(language)) }
             val localized = createConfigurationContext(configuration)
             Locale.setDefault(Locale.forLanguageTag(language))
@@ -309,11 +309,17 @@ class StorePreviewActivity : FragmentActivity() {
     }
 
     /** In-memory fictional ringing call: no Telecom call, service or provider is involved. */
-    private fun seedFixtureCall() {
-        val avatar = resources.openRawResource(R.drawable.store_contact_emma).use { it.readBytes() }
+    private fun seedFixtureCall(caller: String?) {
+        val (name, photo, number) = when (caller) {
+            "alex" -> Triple("Alex Rivera", R.drawable.store_contact_alex, "+1 555 010 0001")
+            "leo" -> Triple("Leo Martín", R.drawable.store_contact_leo, "+1 555 010 0003")
+            "marco" -> Triple("Marco Vega", R.drawable.store_contact_marco, "+1 555 010 0000")
+            else -> Triple("Emma Wilson", R.drawable.store_contact_emma, "+1 555 010 0004")
+        }
+        val avatar = resources.openRawResource(photo).use { it.readBytes() }
         container.callRepository.upsert(
             FIXTURE_CALL_ID,
-            UiCall(id = FIXTURE_CALL_ID, number = "+1 555 010 0004", displayName = "Emma Wilson", state = CallState.RINGING, avatarBytes = avatar, canRespondViaText = true),
+            UiCall(id = FIXTURE_CALL_ID, number = number, displayName = name, state = CallState.RINGING, avatarBytes = avatar, canRespondViaText = true),
         )
     }
 

@@ -118,10 +118,13 @@ def main():
             for capture in CAMPAIGN["captures"]:
                 if only and capture["id"] not in only:
                     continue
+                if language not in capture.get("locales", CAMPAIGN["export"]["locales"]):
+                    continue
                 shell("am", "force-stop", PACKAGE)
                 extras = ["--ez", "protections", str(capture.get("protections", False)).lower()]
-                if "callBackground" in capture:
-                    extras += ["--es", "callBackground", capture["callBackground"]]
+                for extra in ("callBackground", "caller"):
+                    if extra in capture:
+                        extras += ["--es", extra, capture[extra]]
                 shell(
                     "am", "start", "-W", "-n", f"{PACKAGE}/{ACTIVITY}",
                     "--es", "scene", capture["scene"], "--es", "language", language,
@@ -139,6 +142,9 @@ def main():
                 for action in capture.get("actions", []):
                     if "swipe" in action:
                         swipe(action, size)
+                    elif "input" in action:
+                        shell("input", "text", action["input"])
+                        shell("input", "keyevent", "KEYCODE_BACK")
                     else:
                         tap(action, language, size)
                     time.sleep(0.9)

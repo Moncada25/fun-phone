@@ -341,6 +341,7 @@ Every image uses the default Modern style with its own theme and accent; the thi
   the second line in italics, no gradients, glows, badges or generated artwork. App UI and all
   typography are rendered deterministically.
 - Identical compositions feed the website's ES/EN WebP set.
+- `webSlides` in `campaign.json` adds slides only for the website gallery, in ES/EN. Play keeps eight.
 - All five languages have localized headlines, subtitles, native UI and fictional sample content.
   Play locale mapping: `en-US`, `es-419`, `de-DE`, `fr-FR` and `pt-BR`; Portuguese copy follows the
   Brazilian wording used by the app.
@@ -361,7 +362,7 @@ ANDROID_SERIAL=<serial> ./scripts/capture-store-previews.sh de fr pt
 
 The capture host accepts `scene`, `language`, `style` (`MODERN`, `MINIMAL`, `RETRO`), `dark`,
 `darkStyle`, `accent` (a named app accent), `number`, `callBackground` (a `CallBackgroundPreset`
-name) and `protections` (app lock and spam rules turned on) extras; `campaign.json` lists every
+name), `caller` (`alex`, `leo` or `marco`; Emma by default) and `protections` (app lock and spam rules turned on) extras; `campaign.json` lists every
 capture and the taps or swipes needed to reach a state (two-step code, yearly summary, background
 grid, spam filter). The script gives the capture app the call screening role on the emulator and
 hides the system status icons while it runs.
