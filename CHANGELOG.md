@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.22.19] - 2026-12-26
+
 ### Added
 - First run: "Use only my contacts" grants contacts without changing the phone app. Device Status offers it too.
 
