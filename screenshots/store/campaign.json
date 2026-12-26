@@ -28,7 +28,7 @@
     ],
     "webUi": {
       "favorites": "favorites",
-      "contacts": "style-modern",
+      "call": "call",
       "dialer": "dialer",
       "tools": "tools",
       "settings": "settings",
