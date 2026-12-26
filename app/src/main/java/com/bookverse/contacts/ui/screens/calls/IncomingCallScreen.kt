@@ -2,6 +2,7 @@ package com.bookverse.contacts.ui.screens.calls
 
 import com.bookverse.contacts.settings.CallPreferences
 import android.graphics.BitmapFactory
+import android.net.Uri
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -22,6 +23,7 @@ import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.domain.call.CallContactLookup
 import com.bookverse.contacts.domain.call.CallPresentationPolicy
 import com.bookverse.contacts.domain.call.CallState
+import com.bookverse.contacts.domain.call.ResolvedCallBackground
 import com.bookverse.contacts.service.CallController
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.calls.IncomingCallViewModel
@@ -34,6 +36,7 @@ fun IncomingCallScreen(
     onAutoMissed: () -> Unit,
     callContactLookup: CallContactLookup,
     appSettingsViewModel: AppSettingsViewModel,
+    background: ResolvedCallBackground<Uri>? = null,
 ) {
     val context = LocalContext.current
     val callRepository = (context.applicationContext as App).container.callRepository
@@ -117,7 +120,7 @@ fun IncomingCallScreen(
         vm.resolveContact(number, callContactLookup)
     }
     val contact by vm.contact.collectAsStateWithLifecycle()
-    val callBackground = rememberCallBackground(contact?.incomingCallBackgroundUri)
+    val contactSettled by vm.contactSettled.collectAsStateWithLifecycle()
     val contactBitmap by vm.contactPhoto.collectAsStateWithLifecycle()
     val prefilledAvatarBytes = presentedCall?.avatarBytes
     val prefilledBitmap = remember(prefilledAvatarBytes) {
@@ -142,24 +145,36 @@ fun IncomingCallScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        IncomingCallLayout(
-            displayName = displayName,
-            contactName = contactSnapshot?.name,
-            phoneLabel = phoneLabel,
-            photo = photo,
-            backgroundUri = callBackground.image,
-            backgroundPreset = callBackground.preset,
-            callAnswerStyle = callAnswerStyle,
-            canReplyWithMessage = canReplyWithMessage,
-            onReplyWithMessage = { showReplySheet = true },
-            onAnswer = ::answerCall,
-            onReject = ::rejectCall,
-            dragOffset = dragOffset,
-            isDragging = isDragging,
-            onDragOffsetChange = { dragOffset = it },
-            onDraggingChange = { isDragging = it },
-            appearance = incomingCallAppearance,
-        )
+        val layout: @Composable (ResolvedCallBackground<Uri>) -> Unit = { shownBackground ->
+            IncomingCallLayout(
+                displayName = displayName,
+                contactName = contactSnapshot?.name,
+                phoneLabel = phoneLabel,
+                photo = photo,
+                backgroundUri = shownBackground.image,
+                backgroundPreset = shownBackground.preset,
+                drawBackdrop = false,
+                callAnswerStyle = callAnswerStyle,
+                canReplyWithMessage = canReplyWithMessage,
+                onReplyWithMessage = { showReplySheet = true },
+                onAnswer = ::answerCall,
+                onReject = ::rejectCall,
+                dragOffset = dragOffset,
+                isDragging = isDragging,
+                onDragOffsetChange = { dragOffset = it },
+                onDraggingChange = { isDragging = it },
+                appearance = incomingCallAppearance,
+            )
+        }
+        if (background != null) {
+            layout(background)
+        } else {
+            CallBackdropHost(
+                background = rememberLoadedCallBackground(contact?.incomingCallBackgroundUri),
+                callerSettled = contactSettled,
+                content = layout,
+            )
+        }
 
         if (showReplySheet && canReplyWithMessage) {
             RejectWithMessageSheet(

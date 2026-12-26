@@ -60,7 +60,12 @@ data class ResolvedCallBackground<T>(
     val preset: CallBackgroundPreset?,
 )
 
+data class ContactCallBackgrounds<T>(val incoming: T?, val inCall: T?)
+
 object CallBackgroundPolicy {
+    fun <T> forWholeCall(incoming: T?, inCall: T?): ContactCallBackgrounds<T> =
+        ContactCallBackgrounds(incoming = incoming ?: inCall, inCall = inCall ?: incoming)
+
     fun <T> resolve(
         contactImage: T?,
         choice: CallBackgroundChoice,

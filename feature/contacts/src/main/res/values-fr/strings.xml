@@ -124,7 +124,7 @@
     <string name="take_photo">Prendre une photo</string>
     <string name="contact_photo_save_warning">Le contact a été enregistré, mais sa photo n’a pas pu être mise à jour.</string>
     <string name="incoming_call_background_title">Arrière-plan des appels entrants</string>
-    <string name="incoming_call_background_description">S’affiche uniquement lorsque ce contact vous appelle.</string>
+    <string name="incoming_call_background_description">S’affiche lorsque ce contact vous appelle. Si vous ne choisissez pas d’arrière-plan des appels en cours, celui-ci est utilisé pendant tout l’appel.</string>
     <string name="incoming_call_background_configured">Arrière-plan sélectionné</string>
     <string name="incoming_call_background_not_configured">Aucun arrière-plan sélectionné</string>
     <string name="incoming_call_background_remove">Supprimer l’arrière-plan d’appel</string>
@@ -133,7 +133,7 @@
     <string name="incoming_call_background_too_large">Le contact a été enregistré, mais l’arrière-plan d’appel entrant dépasse 50 Mo.</string>
     <string name="incoming_call_background_invalid">Le contact a été enregistré, mais l’arrière-plan d’appel entrant sélectionné n’est pas une image valide.</string>
     <string name="in_call_background_title">Arrière-plan des appels en cours</string>
-    <string name="in_call_background_description">S’affiche uniquement pendant l’appel en cours avec ce contact.</string>
+    <string name="in_call_background_description">S’affiche pendant les appels avec ce contact, y compris ceux que vous passez. Si vous ne choisissez pas d’arrière-plan des appels entrants, celui-ci est utilisé pendant tout l’appel.</string>
     <string name="in_call_background_configured">Arrière-plan sélectionné</string>
     <string name="in_call_background_not_configured">Aucun arrière-plan sélectionné</string>
     <string name="in_call_background_remove">Supprimer l’arrière-plan d’appel</string>

@@ -123,7 +123,7 @@
     <string name="take_photo">Foto aufnehmen</string>
     <string name="contact_photo_save_warning">Der Kontakt wurde gespeichert, aber sein Foto konnte nicht aktualisiert werden.</string>
     <string name="incoming_call_background_title">Hintergrund für eingehende Anrufe</string>
-    <string name="incoming_call_background_description">Wird nur angezeigt, wenn dieser Kontakt anruft.</string>
+    <string name="incoming_call_background_description">Wird angezeigt, wenn dieser Kontakt anruft. Ohne Hintergrund für laufende Anrufe wird dieser für den ganzen Anruf verwendet.</string>
     <string name="incoming_call_background_configured">Hintergrund ausgewählt</string>
     <string name="incoming_call_background_not_configured">Kein Hintergrund ausgewählt</string>
     <string name="incoming_call_background_remove">Anrufhintergrund entfernen</string>
@@ -132,7 +132,7 @@
     <string name="incoming_call_background_too_large">Der Kontakt wurde gespeichert, aber der Hintergrund für eingehende Anrufe ist größer als 50 MB.</string>
     <string name="incoming_call_background_invalid">Der Kontakt wurde gespeichert, aber der ausgewählte Hintergrund für eingehende Anrufe ist kein gültiges Bild.</string>
     <string name="in_call_background_title">Hintergrund für laufende Anrufe</string>
-    <string name="in_call_background_description">Wird nur während des laufenden Anrufs mit diesem Kontakt angezeigt.</string>
+    <string name="in_call_background_description">Wird während Anrufen mit diesem Kontakt angezeigt, auch wenn du anrufst. Ohne Hintergrund für eingehende Anrufe wird dieser für den ganzen Anruf verwendet.</string>
     <string name="in_call_background_configured">Hintergrund ausgewählt</string>
     <string name="in_call_background_not_configured">Kein Hintergrund ausgewählt</string>
     <string name="in_call_background_remove">Anrufhintergrund entfernen</string>

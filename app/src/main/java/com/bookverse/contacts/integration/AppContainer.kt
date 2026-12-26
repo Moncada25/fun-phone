@@ -44,7 +44,9 @@ class AppContainer(
     val contactRecycleBin: ContactRecycleBin by lazy {
         ContactRecycleBinRepository(appContext, contactRepository)
     }
-    val callContactLookupFactory: CallContactLookupFactory by lazy { CallContactLookupFactory() }
+    val callContactLookupFactory: CallContactLookupFactory by lazy {
+        CallContactLookupFactory(contactRepository)
+    }
     val missedCallContactLookup: MissedCallContactLookup by lazy {
         RepositoryMissedCallContactLookup(contactRepository)
     }

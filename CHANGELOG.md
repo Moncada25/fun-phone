@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Contacts: a contact with only an incoming or only an ongoing call background uses it for the whole
+  call, including calls you make. With both, each one stays in its place.
+
+### Fixed
+- Calls: the background no longer disappears for a moment when a call is answered. It stays still
+  while the buttons and texts change.
+- Outgoing calls: a call started from outside Fun Phone opens with its background already in place.
+
 ## [3.22.18] - 2026-12-26
 
 ### Added
