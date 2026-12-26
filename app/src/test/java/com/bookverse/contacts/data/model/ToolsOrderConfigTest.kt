@@ -1,6 +1,7 @@
 package com.bookverse.contacts.data.model
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -65,6 +66,15 @@ class ToolsOrderConfigTest {
 
         assertTrue(hiddenConfig.toolsMenuHidden)
         assertEquals(hiddenConfig.items.toSet(), hiddenConfig.hiddenItems.toSet())
+    }
+
+    @Test
+    fun turningOnAToolShowsTheHiddenMenuAndTurningOneOffKeepsItHidden() {
+        val essential = ToolsOrderConfig.default()
+        assertFalse(essential.withToolHidden("notes", false).toolsMenuHidden)
+
+        val hiddenMenu = essential.applyPreset(ToolsPreset.EVERYTHING).withMenuHidden(true)
+        assertTrue(hiddenMenu.withToolHidden("notes", true).toolsMenuHidden)
     }
 
     @Test

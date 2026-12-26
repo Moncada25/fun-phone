@@ -321,7 +321,6 @@
     <string name="onboarding_welcome_subtitle">Eine klare, private Telefon- und Kontakte-App für jeden Tag.</string>
     <string name="onboarding_optional_tools_title">Optionale Werkzeuge</string>
     <string name="onboarding_optional_tools_description">Wähle, welche Extras in Fun Phone erscheinen. Du kannst das später in den Einstellungen ändern.</string>
-    <string name="onboarding_customize_tools">Werkzeuge anpassen</string>
     <string name="onboarding_step_count">Schritt %1$d von %2$d</string>
     <string name="onboarding_role_title">Mach Fun Phone zu deiner Telefon-App</string>
     <string name="onboarding_role_subtitle">Damit aktivierst du Anrufe, Kontakte, Verlauf und Benachrichtigungen. Du kannst das jederzeit in den Android-Einstellungen zurücksetzen.</string>

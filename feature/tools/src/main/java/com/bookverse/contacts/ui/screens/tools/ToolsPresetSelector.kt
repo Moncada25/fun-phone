@@ -18,8 +18,10 @@ fun ToolsPresetSelector(
     toolsOrder: ToolsOrderConfig,
     onPresetSelected: (ToolsPreset) -> Unit,
     modifier: Modifier = Modifier,
+    customSelected: Boolean = false,
+    onCustomSelected: (() -> Unit)? = null,
 ) {
-    val selectedPreset = toolsOrder.matchingPreset()
+    val selectedPreset = toolsOrder.matchingPreset().takeUnless { customSelected }
     val presetRows: List<@Composable () -> Unit> = ToolsPreset.entries.map { preset ->
         {
             RadioListRow(
@@ -30,13 +32,13 @@ fun ToolsPresetSelector(
             )
         }
     }
-    val customRow: List<@Composable () -> Unit> = if (selectedPreset == null) {
+    val customRow: List<@Composable () -> Unit> = if (selectedPreset == null || onCustomSelected != null) {
         listOf(
             {
                 RadioListRow(
                     title = stringResource(R.string.tools_preset_custom),
-                    selected = true,
-                    onClick = {},
+                    selected = selectedPreset == null,
+                    onClick = { onCustomSelected?.invoke() },
                     supportingText = stringResource(R.string.tools_preset_custom_description),
                 )
             },

@@ -324,7 +324,6 @@
     <string name="onboarding_welcome_subtitle">Um discador e gerenciador de contatos limpo e privado, feito para o dia a dia.</string>
     <string name="onboarding_optional_tools_title">Ferramentas opcionais</string>
     <string name="onboarding_optional_tools_description">Escolha quais extras aparecem no Fun Phone. Você poderá mudar isso depois em Configurações.</string>
-    <string name="onboarding_customize_tools">Personalizar ferramentas</string>
     <string name="onboarding_step_count">Etapa %1$d de %2$d</string>
     <string name="onboarding_role_title">Faça do Fun Phone seu app de telefone</string>
     <string name="onboarding_role_subtitle">Com isso você ativa chamadas, contatos, histórico e notificações. Você pode voltar atrás quando quiser nas configurações do Android.</string>

@@ -56,8 +56,5 @@ fun OnboardingFlowScreen(
         onToolHiddenChanged = { toolId, hidden ->
             settingsViewModel.setToolHidden(context, toolId, hidden)
         },
-        onToolsMenuHiddenChanged = { hidden ->
-            settingsViewModel.setToolsMenuHidden(context, hidden)
-        },
     )
 }

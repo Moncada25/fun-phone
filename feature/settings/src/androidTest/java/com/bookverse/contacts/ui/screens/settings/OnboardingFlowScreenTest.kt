@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -267,8 +268,39 @@ class OnboardingFlowScreenTest {
         node(R.string.onboarding_optional_tools_title).assertIsDisplayed()
         click(ToolsR.string.tools_preset_everything)
         assertEquals(ToolsPreset.EVERYTHING, selectedPreset.get())
-        click(R.string.onboarding_customize_tools)
-        node(CoreUiR.string.tools_menu_visible_title).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun customToolsStaySelectedAndListedUntilAPresetReplacesThem() {
+        val enabledTool = AtomicReference<Pair<String, Boolean>>()
+        show {
+            var order by remember { mutableStateOf(ToolsOrderConfig.default()) }
+            OnboardingContent(
+                step = OnboardingStep.WELCOME,
+                setupState = PhoneSetupUiState(missingRole()),
+                onNext = {},
+                onBack = {},
+                onRequest = {},
+                onFinish = {},
+                toolsOrder = order,
+                onPresetSelected = { order = order.applyPreset(it) },
+                onToolHiddenChanged = { id, hidden ->
+                    enabledTool.set(id to hidden)
+                    order = order.withToolHidden(id, hidden)
+                },
+            )
+        }
+        composeRule.onNodeWithTag("onboarding_body").performScrollToIndex(1)
+        node(CoreUiR.string.paint_title).assertDoesNotExist()
+        click(ToolsR.string.tools_preset_custom)
+        node(ToolsR.string.tools_preset_custom).assertIsSelected()
+        click(CoreUiR.string.paint_title)
+        assertEquals("paint" to false, enabledTool.get())
+        click(CoreUiR.string.paint_title)
+        assertEquals("paint" to true, enabledTool.get())
+        node(ToolsR.string.tools_preset_custom).performScrollTo().assertIsSelected()
+        click(ToolsR.string.tools_preset_essential_phone)
+        node(CoreUiR.string.paint_title).assertDoesNotExist()
     }
 
     @Test

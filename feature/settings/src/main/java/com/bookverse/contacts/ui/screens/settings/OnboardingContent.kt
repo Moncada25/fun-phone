@@ -105,7 +105,6 @@ internal fun OnboardingContent(
     passwordManagerEnabled: Boolean = true,
     onPresetSelected: (ToolsPreset) -> Unit = {},
     onToolHiddenChanged: (String, Boolean) -> Unit = { _, _ -> },
-    onToolsMenuHiddenChanged: (Boolean) -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     val welcome = step == OnboardingStep.WELCOME
@@ -153,7 +152,6 @@ internal fun OnboardingContent(
                             passwordManagerEnabled = passwordManagerEnabled,
                             onPresetSelected = onPresetSelected,
                             onToolHiddenChanged = onToolHiddenChanged,
-                            onToolsMenuHiddenChanged = onToolsMenuHiddenChanged,
                         )
                     }
                 } else {
@@ -507,10 +505,9 @@ private fun OptionalToolsSection(
     passwordManagerEnabled: Boolean,
     onPresetSelected: (ToolsPreset) -> Unit,
     onToolHiddenChanged: (String, Boolean) -> Unit,
-    onToolsMenuHiddenChanged: (Boolean) -> Unit,
 ) {
-    var customizeTools by rememberSaveable { mutableStateOf(false) }
-    val showCustomTools = customizeTools || toolsOrder.matchingPreset() == null
+    var customChosen by rememberSaveable { mutableStateOf(false) }
+    val customSelected = customChosen || toolsOrder.matchingPreset() == null
     val toolItems = remember(toolsOrder, passwordManagerEnabled) {
         ToolsRegistry.getToolItems(
             orderConfig = toolsOrder,
@@ -535,16 +532,15 @@ private fun OptionalToolsSection(
             )
             ToolsPresetSelector(
                 toolsOrder = toolsOrder,
-                onPresetSelected = onPresetSelected,
+                onPresetSelected = { preset ->
+                    customChosen = false
+                    onPresetSelected(preset)
+                },
                 modifier = Modifier.fillMaxWidth(),
+                customSelected = customSelected,
+                onCustomSelected = { customChosen = true },
             )
-            AppButton(
-                text = stringResource(R.string.onboarding_customize_tools),
-                onClick = { customizeTools = !customizeTools },
-                modifier = Modifier.fillMaxWidth(),
-                variant = AppButtonVariant.Text,
-            )
-            if (showCustomTools) {
+            if (customSelected) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = AppCardDefaults.InnerShape,
@@ -552,17 +548,13 @@ private fun OptionalToolsSection(
                     contentColor = colors.onSurface,
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        SwitchListRow(
-                            title = stringResource(CoreUiR.string.tools_menu_visible_title),
-                            supportingText = stringResource(CoreUiR.string.tools_menu_visible_description),
-                            checked = !toolsOrder.toolsMenuHidden,
-                            onCheckedChange = { checked -> onToolsMenuHiddenChanged(!checked) },
-                        )
-                        toolItems.forEach { toolItem ->
-                            HorizontalDivider(
-                                modifier = Modifier.padding(horizontal = 16.dp),
-                                color = colors.outlineVariant,
-                            )
+                        toolItems.forEachIndexed { index, toolItem ->
+                            if (index > 0) {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    color = colors.outlineVariant,
+                                )
+                            }
                             SwitchListRow(
                                 title = stringResource(toolItem.titleRes),
                                 supportingText = stringResource(toolItem.descriptionRes),

@@ -324,7 +324,6 @@
     <string name="onboarding_welcome_subtitle">A clean, private dialer and contacts app made for everyday use.</string>
     <string name="onboarding_optional_tools_title">Optional tools</string>
     <string name="onboarding_optional_tools_description">Choose which extras appear in Fun Phone. You can change this later in Settings.</string>
-    <string name="onboarding_customize_tools">Customize tools</string>
     <string name="onboarding_step_count">Step %1$d of %2$d</string>
     <string name="onboarding_role_title">Make Fun Phone your phone app</string>
     <string name="onboarding_role_subtitle">This turns on calls, contacts, history and notifications. You can switch back in Android settings anytime.</string>
