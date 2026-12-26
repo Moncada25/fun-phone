@@ -216,7 +216,7 @@ fun InCallScreen(
         onHideKeypad = { keypadVisible = false },
         onHangUp = {
             CallController.end(CallConferencePolicy.controlTargetId(callId, active))
-            close()
+            if (CallPresentationPolicy.closesOnHangUp(active, allCalls)) close()
         },
         keypad = { palette, keySize ->
             InCallKeypad(

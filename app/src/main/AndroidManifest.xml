@@ -311,7 +311,7 @@
         <activity
             android:name=".ui.activities.IncomingCallActivity"
             android:exported="false"
-            android:theme="@style/Theme.AppCompat.DayNight.NoActionBar"
+            android:theme="@style/Theme.Contacts.Call"
             android:showWhenLocked="true"
             android:turnScreenOn="true"
             android:launchMode="singleInstance"

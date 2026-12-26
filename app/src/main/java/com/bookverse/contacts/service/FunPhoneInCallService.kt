@@ -34,6 +34,7 @@ import com.bookverse.contacts.domain.call.UiCall
 import com.bookverse.contacts.domain.review.ReviewEligibilityStore
 import com.bookverse.contacts.settings.CallPreferences
 import com.bookverse.contacts.utils.AppVisibility
+import com.bookverse.contacts.utils.InCallNavigator
 import com.bookverse.contacts.utils.PermissionUtils
 import contacts.core.entities.PhoneEntity
 import android.graphics.Bitmap
@@ -58,6 +59,7 @@ class FunPhoneInCallService : InCallService() {
     private val incomingCallIds = mutableSetOf<String>()
     private val handledIncomingCallIds = mutableSetOf<String>()
     private val startedOutgoingCallIds = mutableSetOf<String>()
+    private var openingCallScreenFor: String? = null
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     @Volatile
@@ -108,30 +110,7 @@ class FunPhoneInCallService : InCallService() {
                     val outgoingCallStarting = ui.state == CallState.DIALING && startedOutgoingCallIds.add(id)
                     if (outgoingCallStarting) resolveOutgoingCaller(call, id, number)
 
-                    when (
-                        resolveCallSurface(
-                            state = ui.state,
-                            appInForeground = AppVisibility.isForeground,
-                            notificationAvailability = CallNotificationManager.availability(
-                                this@FunPhoneInCallService,
-                            ),
-                            outgoingCallStarting = outgoingCallStarting,
-                            callScreenVisible = IncomingCallScreenVisibility.isVisible,
-                        )
-                    ) {
-                        CallSurface.IN_APP_ONGOING -> startInCallActivity(id, number)
-                        CallSurface.ONGOING_NOTIFICATION -> {
-                            DiagnosticLog.debug(DiagnosticEvent.CALL_ONGOING_NOTIFICATION_SHOWN)
-                            CallNotificationManager.showOngoing(
-                                this@FunPhoneInCallService,
-                                id,
-                                number,
-                            )
-                        }
-                        CallSurface.NONE ->
-                            DiagnosticLog.warning(DiagnosticEvent.CALL_ONGOING_NOTIFICATION_UNAVAILABLE)
-                        else -> Unit
-                    }
+                    showCallSurface(id, number, ui.state, outgoingCallStarting)
                 }
 
                 Call.STATE_DISCONNECTED -> {
@@ -263,15 +242,42 @@ class FunPhoneInCallService : InCallService() {
         }
         @SuppressLint("MissingPermission")
         callback.onStateChanged(call, currentState)
-        if (currentState != Call.STATE_RINGING) {
-            val id = callId(call)
-            val number = call.details.handle?.schemeSpecificPart ?: ""
-            if (!IncomingCallScreenVisibility.isAnyCallScreenInFront) {
-                val shown = CallNotificationManager.showOngoing(this, id, number)
-                if (!shown) {
-                    DiagnosticLog.warning(DiagnosticEvent.CALL_ONGOING_NOTIFICATION_UNAVAILABLE)
-                }
+    }
+
+    private fun showCallSurface(id: String, number: String, state: CallState, outgoingCallStarting: Boolean) {
+        val anotherCallIsOngoing = DefaultCallRepository.calls.value.any { other ->
+            other.id != id && other.state != CallState.RINGING && other.state != CallState.DISCONNECTED
+        }
+        val surface = resolveCallSurface(
+            state = state,
+            appInForeground = AppVisibility.isForeground,
+            notificationAvailability = CallNotificationManager.availability(this),
+            outgoingCallStarting = outgoingCallStarting,
+            callScreenVisible = IncomingCallScreenVisibility.isVisible,
+            appShowsOutgoingCalls = AppVisibility.isForeground ||
+                InCallNavigator.wasRequestedRecently() ||
+                anotherCallIsOngoing,
+        )
+        if (outgoingCallStarting) waitForCallScreen(id)
+        when (surface) {
+            CallSurface.IN_APP_ONGOING -> startInCallActivity(id, number)
+            CallSurface.OUTGOING_CALL_SCREEN -> startIncomingCallActivity(id, number)
+            CallSurface.ONGOING_NOTIFICATION -> if (openingCallScreenFor == null) {
+                DiagnosticLog.debug(DiagnosticEvent.CALL_ONGOING_NOTIFICATION_SHOWN)
+                CallNotificationManager.showOngoing(this, id, number)
             }
+            CallSurface.NONE -> DiagnosticLog.warning(DiagnosticEvent.CALL_ONGOING_NOTIFICATION_UNAVAILABLE)
+            else -> Unit
+        }
+    }
+
+    private fun waitForCallScreen(id: String) {
+        openingCallScreenFor = id
+        serviceScope.launch(Dispatchers.Main) {
+            delay(IncomingCallAlertPolicy.SCREEN_DEADLINE_MILLIS)
+            if (openingCallScreenFor != id) return@launch
+            openingCallScreenFor = null
+            updateOngoingNotificationAfterCallEnded(this@FunPhoneInCallService, endedCallId = null)
         }
     }
 
@@ -301,7 +307,12 @@ class FunPhoneInCallService : InCallService() {
         DefaultCallRepository.setAudioRoute(resolvedRoute)
         CallController.onSystemAudioStateChanged(resolvedRoute, audioState.isMuted)
         val activeCall = DefaultCallRepository.activeCall.value
-        if (!IncomingCallScreenVisibility.isAnyCallScreenInFront && activeCall != null && activeCall.state != CallState.RINGING) {
+        if (
+            openingCallScreenFor == null &&
+            !IncomingCallScreenVisibility.isAnyCallScreenInFront &&
+            activeCall != null &&
+            activeCall.state != CallState.RINGING
+        ) {
             CallNotificationManager.showOngoing(this, activeCall.id, activeCall.number)
         }
     }
@@ -404,7 +415,7 @@ class FunPhoneInCallService : InCallService() {
                     call.phoneAccountSelected(selectedHandle, false)
                 } else {
                     SimSelectionCoordinator.requestForExistingCall(id, number, accounts)
-                    startInCallActivity(id, number)
+                    showCallSurface(id, number, CallState.DIALING, outgoingCallStarting = true)
                 }
             }
         }
