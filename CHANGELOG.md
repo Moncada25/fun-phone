@@ -7,11 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- First run: "Use only my contacts" grants contacts without changing the phone app. Device Status offers it too.
+
 ### Changed
+- First run: setup is now one step, making Fun Phone the phone app, and explains the access list Android may show first.
+- First run: Custom is always one of the tool choices and opens the tool list; the separate menu switch is gone.
+- First run: exact-alarm access is no longer requested. The birthday badge in contact details and Device Status still offer it.
 - Contacts: a contact with only an incoming or only an ongoing call background uses it for the whole
   call, including calls you make. With both, each one stays in its place.
 
 ### Fixed
+- Turning on a tool shows the tools menu again if it was hidden.
+- Contacts load whenever their permission is granted, even if phone setup is unfinished.
 - Calls: the background no longer disappears for a moment when a call is answered. It stays still
   while the buttons and texts change.
 - Outgoing calls: a call started from outside Fun Phone opens with its background already in place.

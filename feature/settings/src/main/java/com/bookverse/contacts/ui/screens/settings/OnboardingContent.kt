@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -82,6 +83,7 @@ import com.composables.icons.lucide.Bell
 import com.composables.icons.lucide.Check
 import com.composables.icons.lucide.CodeXml
 import com.composables.icons.lucide.History
+import com.composables.icons.lucide.Info
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Palette
 import com.composables.icons.lucide.Phone
@@ -98,15 +100,15 @@ internal fun OnboardingContent(
     onBack: () -> Unit,
     onRequest: (PhoneStatusRequirement) -> Unit,
     onFinish: () -> Unit,
+    onUseContactsOnly: () -> Unit = {},
     toolsOrder: ToolsOrderConfig = ToolsOrderConfig.default(),
     passwordManagerEnabled: Boolean = true,
     onPresetSelected: (ToolsPreset) -> Unit = {},
     onToolHiddenChanged: (String, Boolean) -> Unit = { _, _ -> },
-    onToolsMenuHiddenChanged: (Boolean) -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     val welcome = step == OnboardingStep.WELCOME
-    val next = setupState.phoneStatus.nextRequirement
+    val next = setupState.phoneStatus.nextCoreRequirement
     BoxWithConstraints(
         modifier = Modifier.fillMaxSize().background(colors.background),
         contentAlignment = Alignment.TopCenter,
@@ -150,41 +152,10 @@ internal fun OnboardingContent(
                             passwordManagerEnabled = passwordManagerEnabled,
                             onPresetSelected = onPresetSelected,
                             onToolHiddenChanged = onToolHiddenChanged,
-                            onToolsMenuHiddenChanged = onToolsMenuHiddenChanged,
                         )
                     }
                 } else {
-                    item(key = "heading") {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Text(
-                                stringResource(R.string.onboarding_setup_title),
-                                style = MaterialTheme.typography.headlineMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = colors.onBackground,
-                                modifier = Modifier.semantics { heading() },
-                            )
-                            Text(
-                                stringResource(R.string.onboarding_setup_subtitle),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = colors.onBackground,
-                            )
-                            Text(
-                                stringResource(
-                                    R.string.onboarding_requirements_count,
-                                    PhoneStatusRequirement.entries.count { setupState.phoneStatus.isGranted(it) },
-                                    PhoneStatusRequirement.entries.size,
-                                ),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = colors.onBackground,
-                            )
-                        }
-                    }
-                    item(key = "privacy") {
-                        PrivacyNote()
-                    }
-                    items(PhoneStatusRequirement.entries, key = { it.name }) { requirement ->
-                        SetupRequirementRow(requirement, setupState)
-                    }
+                    phoneSetupItems(setupState)
                 }
             }
             Column(
@@ -215,6 +186,15 @@ internal fun OnboardingContent(
                         modifier = Modifier.fillMaxWidth(),
                         enabled = setupState.requesting == null,
                     )
+                    if (setupState.phoneStatus.canUseContactsOnly) {
+                        AppButton(
+                            text = stringResource(R.string.onboarding_contacts_only),
+                            onClick = onUseContactsOnly,
+                            modifier = Modifier.fillMaxWidth(),
+                            variant = AppButtonVariant.Secondary,
+                            enabled = setupState.requesting == null,
+                        )
+                    }
                     AppButton(
                         text = stringResource(R.string.onboarding_continue_later),
                         onClick = onFinish,
@@ -427,20 +407,97 @@ private fun WelcomeValueRow(
     }
 }
 
+private fun LazyListScope.phoneSetupItems(state: PhoneSetupUiState) {
+    val status = state.phoneStatus
+    item(key = "heading") { PhoneSetupHeading(status) }
+    when {
+        !status.isDefaultDialer -> {
+            val roleOutcome = state.outcome(PhoneStatusRequirement.DEFAULT_DIALER)
+            if (roleOutcome != SetupOutcome.PENDING) {
+                item(key = "role") { SetupRequirementRow(PhoneStatusRequirement.DEFAULT_DIALER, state) }
+            }
+            if (status.canUseContactsOnly && state.outcome(PhoneStatusRequirement.CONTACTS) != SetupOutcome.PENDING) {
+                item(key = "contacts") { SetupRequirementRow(PhoneStatusRequirement.CONTACTS, state) }
+            }
+            item(key = "benefits") { DefaultDialerBenefits() }
+            item(key = "android_notice") {
+                SetupNote(Lucide.Info, stringResource(R.string.onboarding_android_notice))
+            }
+        }
+        status.nextCoreRequirement != null ->
+            items(CORE_REQUIREMENTS.filterNot(status::isGranted), key = { it.name }) { requirement ->
+                SetupRequirementRow(requirement, state)
+            }
+        else -> items(CORE_REQUIREMENTS, key = { it.name }) { requirement ->
+            SetupRequirementRow(requirement, state)
+        }
+    }
+    item(key = "privacy") {
+        SetupNote(Lucide.ShieldCheck, stringResource(R.string.perm_privacy_note))
+    }
+}
+
 @Composable
-private fun PrivacyNote() {
+private fun PhoneSetupHeading(status: PhoneStatusUiState) {
+    val (title, subtitle) = when {
+        !status.isDefaultDialer -> R.string.onboarding_role_title to R.string.onboarding_role_subtitle
+        status.nextCoreRequirement != null -> R.string.onboarding_almost_title to R.string.onboarding_almost_subtitle
+        else -> R.string.onboarding_ready_title to R.string.onboarding_ready_subtitle
+    }
+    val colors = MaterialTheme.colorScheme
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            stringResource(title),
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            color = colors.onBackground,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(
+            stringResource(subtitle),
+            style = MaterialTheme.typography.bodyLarge,
+            color = colors.onBackground,
+        )
+    }
+}
+
+@Composable
+private fun DefaultDialerBenefits() {
+    AppCard {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            DIALER_BENEFITS.forEach { requirement ->
+                WelcomeValueRow(
+                    icon = requirementIcon(requirement),
+                    title = stringResource(requirementTitleRes(requirement)),
+                    body = stringResource(requirementReasonRes(requirement)),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SetupNote(icon: ImageVector, text: String) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(Lucide.ShieldCheck, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
+        Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
         Text(
-            stringResource(R.string.perm_privacy_note),
+            text,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
+
+private val CORE_REQUIREMENTS = PhoneStatusRequirement.entries - PhoneStatusRequirement.EXACT_ALARMS
+private val DIALER_BENEFITS = listOf(
+    PhoneStatusRequirement.CALL_PHONE,
+    PhoneStatusRequirement.CONTACTS,
+    PhoneStatusRequirement.CALL_LOG,
+    PhoneStatusRequirement.NOTIFICATIONS,
+)
 
 @Composable
 private fun OptionalToolsSection(
@@ -448,10 +505,9 @@ private fun OptionalToolsSection(
     passwordManagerEnabled: Boolean,
     onPresetSelected: (ToolsPreset) -> Unit,
     onToolHiddenChanged: (String, Boolean) -> Unit,
-    onToolsMenuHiddenChanged: (Boolean) -> Unit,
 ) {
-    var customizeTools by rememberSaveable { mutableStateOf(false) }
-    val showCustomTools = customizeTools || toolsOrder.matchingPreset() == null
+    var customChosen by rememberSaveable { mutableStateOf(false) }
+    val customSelected = customChosen || toolsOrder.matchingPreset() == null
     val toolItems = remember(toolsOrder, passwordManagerEnabled) {
         ToolsRegistry.getToolItems(
             orderConfig = toolsOrder,
@@ -476,16 +532,15 @@ private fun OptionalToolsSection(
             )
             ToolsPresetSelector(
                 toolsOrder = toolsOrder,
-                onPresetSelected = onPresetSelected,
+                onPresetSelected = { preset ->
+                    customChosen = false
+                    onPresetSelected(preset)
+                },
                 modifier = Modifier.fillMaxWidth(),
+                customSelected = customSelected,
+                onCustomSelected = { customChosen = true },
             )
-            AppButton(
-                text = stringResource(R.string.onboarding_customize_tools),
-                onClick = { customizeTools = !customizeTools },
-                modifier = Modifier.fillMaxWidth(),
-                variant = AppButtonVariant.Text,
-            )
-            if (showCustomTools) {
+            if (customSelected) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = AppCardDefaults.InnerShape,
@@ -493,17 +548,13 @@ private fun OptionalToolsSection(
                     contentColor = colors.onSurface,
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        SwitchListRow(
-                            title = stringResource(CoreUiR.string.tools_menu_visible_title),
-                            supportingText = stringResource(CoreUiR.string.tools_menu_visible_description),
-                            checked = !toolsOrder.toolsMenuHidden,
-                            onCheckedChange = { checked -> onToolsMenuHiddenChanged(!checked) },
-                        )
-                        toolItems.forEach { toolItem ->
-                            HorizontalDivider(
-                                modifier = Modifier.padding(horizontal = 16.dp),
-                                color = colors.outlineVariant,
-                            )
+                        toolItems.forEachIndexed { index, toolItem ->
+                            if (index > 0) {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    color = colors.outlineVariant,
+                                )
+                            }
                             SwitchListRow(
                                 title = stringResource(toolItem.titleRes),
                                 supportingText = stringResource(toolItem.descriptionRes),
@@ -522,7 +573,8 @@ private fun OptionalToolsSection(
 @Composable
 private fun SetupRequirementRow(requirement: PhoneStatusRequirement, state: PhoneSetupUiState) {
     val outcome = state.outcome(requirement)
-    val active = requirement == state.phoneStatus.nextRequirement
+    val active = requirement == state.phoneStatus.nextRequirement ||
+        (requirement == PhoneStatusRequirement.CONTACTS && state.phoneStatus.canUseContactsOnly)
     val granted = outcome == SetupOutcome.GRANTED
     val colors = MaterialTheme.colorScheme
     AppCard(

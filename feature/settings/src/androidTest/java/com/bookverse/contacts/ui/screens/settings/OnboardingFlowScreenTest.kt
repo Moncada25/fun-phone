@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -119,27 +120,62 @@ class OnboardingFlowScreenTest {
     }
 
     @Test
-    fun exactAlarmRequirementStaysInTheSetupFlow() {
+    fun missingExactAlarmsDoNotDelayEntry() {
         val requests = AtomicInteger()
+        val finishes = AtomicInteger()
+        show {
+            Content(
+                PhoneSetupUiState(missingRole().copy(isDefaultDialer = true, hasExactAlarmsPermission = false)),
+                onRequest = { requests.incrementAndGet() },
+                onFinish = { finishes.incrementAndGet() },
+            )
+        }
+        node(R.string.onboarding_ready_title).assertIsDisplayed()
+        node(R.string.onboarding_allow_exact_alarms).assertDoesNotExist()
+        click(R.string.onboarding_enter)
+        assertEquals(0, requests.get())
+        assertEquals(1, finishes.get())
+    }
+
+    @Test
+    fun contactsOnlyIsOfferedWithoutChangingThePhoneApp() {
+        val contactsOnly = AtomicInteger()
+        val requests = AtomicInteger()
+        show {
+            OnboardingContent(
+                step = OnboardingStep.PHONE_SETUP,
+                setupState = PhoneSetupUiState(missingRole().copy(hasContactsPermission = false)),
+                onNext = {},
+                onBack = {},
+                onRequest = { requests.incrementAndGet() },
+                onFinish = {},
+                onUseContactsOnly = { contactsOnly.incrementAndGet() },
+            )
+        }
+        click(R.string.onboarding_contacts_only)
+        assertEquals(1, contactsOnly.get())
+        assertEquals(0, requests.get())
+    }
+
+    @Test
+    fun blockedContactsExplainHowToRecover() {
         show {
             Content(
                 PhoneSetupUiState(
-                    PhoneStatusUiState(
-                        isDefaultDialer = true,
-                        hasCallNotifications = true,
-                        hasContactsPermission = true,
-                        hasCallLogPermission = true,
-                        hasPhoneStatePermission = true,
-                        hasCallPhonePermission = true,
-                        hasExactAlarmsPermission = false,
-                    ),
+                    missingRole().copy(hasContactsPermission = false),
+                    outcomes = mapOf(PhoneStatusRequirement.CONTACTS to SetupOutcome.BLOCKED),
                 ),
-                onRequest = { requests.incrementAndGet() },
             )
         }
-        node(R.string.onboarding_allow_exact_alarms).performScrollTo().assertIsDisplayed()
-        click(R.string.onboarding_allow_exact_alarms)
-        assertEquals(1, requests.get())
+        node(R.string.onboarding_blocked_help).performScrollTo().assertIsDisplayed()
+        node(R.string.onboarding_contacts_only).assertIsDisplayed()
+    }
+
+    @Test
+    fun androidPermissionListIsExplainedBeforeTheRoleRequest() {
+        show { Content(PhoneSetupUiState(missingRole())) }
+        node(R.string.onboarding_role_title).assertIsDisplayed()
+        node(R.string.onboarding_android_notice).performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -232,8 +268,39 @@ class OnboardingFlowScreenTest {
         node(R.string.onboarding_optional_tools_title).assertIsDisplayed()
         click(ToolsR.string.tools_preset_everything)
         assertEquals(ToolsPreset.EVERYTHING, selectedPreset.get())
-        click(R.string.onboarding_customize_tools)
-        node(CoreUiR.string.tools_menu_visible_title).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun customToolsStaySelectedAndListedUntilAPresetReplacesThem() {
+        val enabledTool = AtomicReference<Pair<String, Boolean>>()
+        show {
+            var order by remember { mutableStateOf(ToolsOrderConfig.default()) }
+            OnboardingContent(
+                step = OnboardingStep.WELCOME,
+                setupState = PhoneSetupUiState(missingRole()),
+                onNext = {},
+                onBack = {},
+                onRequest = {},
+                onFinish = {},
+                toolsOrder = order,
+                onPresetSelected = { order = order.applyPreset(it) },
+                onToolHiddenChanged = { id, hidden ->
+                    enabledTool.set(id to hidden)
+                    order = order.withToolHidden(id, hidden)
+                },
+            )
+        }
+        composeRule.onNodeWithTag("onboarding_body").performScrollToIndex(1)
+        node(CoreUiR.string.paint_title).assertDoesNotExist()
+        click(ToolsR.string.tools_preset_custom)
+        node(ToolsR.string.tools_preset_custom).assertIsSelected()
+        click(CoreUiR.string.paint_title)
+        assertEquals("paint" to false, enabledTool.get())
+        click(CoreUiR.string.paint_title)
+        assertEquals("paint" to true, enabledTool.get())
+        node(ToolsR.string.tools_preset_custom).performScrollTo().assertIsSelected()
+        click(ToolsR.string.tools_preset_essential_phone)
+        node(CoreUiR.string.paint_title).assertDoesNotExist()
     }
 
     @Test

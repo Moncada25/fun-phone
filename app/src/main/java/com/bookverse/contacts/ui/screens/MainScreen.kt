@@ -101,6 +101,7 @@ fun MainScreen(
     noteLookup: NoteLookup,
     retroStatusBarColor: Color?,
     isLimitedMode: Boolean = false,
+    hasContactsAccess: Boolean = true,
     openIncoming: Boolean = false,
     incomingCallId: String? = null,
     openInCall: Boolean = false,
@@ -513,6 +514,7 @@ fun MainScreen(
                                     appSettingsViewModel = appSettingsViewModel,
                                     profileContact = profileContact,
                                     isLimitedMode = isLimitedMode,
+                                    hasContactsAccess = hasContactsAccess,
                                     onSelectContact = {
                                         selectedContact = it
                                         selectedContactId = it.id

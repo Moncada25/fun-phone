@@ -33,15 +33,18 @@ repository/data boundaries across feature and core Gradle modules.
 - Two distributions: `play` (ML Kit QR scanning and the native In-App Review client) and `community`
   (ZXing QR scanning, no Google libraries). They install side by side and do not share data.
 - Two-step onboarding: a concise welcome with contact/call benefits, followed by guided phone setup.
-  Each missing requirement is requested only after an explicit tap; users can continue immediately
+  Setup asks for one step, the default phone role, and explains the access list Android may show;
+  only permissions still missing afterwards are listed. People who keep their phone app can use only
+  their contacts. Each requirement is requested only after an explicit tap; users can continue immediately
   in limited mode and recover through Device Status. The welcome also offers optional tool presets
   and custom visibility, with the same choices preserved in Settings.
 - Limited-mode guidance links to Device Status and tool customization without automatically
   requesting access or changing tool visibility. Setup is reconciled on return from Android Settings
   and Device Status, including notification channels, exact-alarm access for birthday reminders,
   and all core permissions. Exact-alarm access is optional for the phone surface, so declining it
-  does not hide contacts or enter limited mode. Birthday reminders do not open a separate
-  permission prompt after onboarding.
+  does not hide contacts or enter limited mode. Onboarding does not ask for it: the birthday badge in
+  contact details and Device Status offer it, and reminders use inexact alarms until then. Contacts
+  load whenever their permission is granted, even in limited mode.
 - Call features: SIM choice, conference calls, hold/swap, DTMF tones, speaker/Bluetooth/wired
   routing, reply with a message, and on-device call screening with spam filtering and blocked numbers.
 - Contacts: Android-account contacts with alphabetical index, tags, favorites, vCard/JSON import and

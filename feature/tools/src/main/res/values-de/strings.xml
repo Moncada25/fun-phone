@@ -237,7 +237,7 @@
     <string name="tools_preset_everything">Alles</string>
     <string name="tools_preset_everything_description">Zeige alle verfügbaren Werkzeuge.</string>
     <string name="tools_preset_custom">Benutzerdefiniert</string>
-    <string name="tools_preset_custom_description">Du hast ausgewählt, welche Tools angezeigt werden sollen.</string>
+    <string name="tools_preset_custom_description">Wähle, welche Tools angezeigt werden.</string>
     <string name="holiday_event_start">Beginn: %1$s</string>
     <string name="holiday_event_end">Ende: %1$s</string>
     <string name="holiday_event_description">Beschreibung:</string>

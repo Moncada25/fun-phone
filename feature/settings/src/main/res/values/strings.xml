@@ -324,11 +324,16 @@
     <string name="onboarding_welcome_subtitle">A clean, private dialer and contacts app made for everyday use.</string>
     <string name="onboarding_optional_tools_title">Optional tools</string>
     <string name="onboarding_optional_tools_description">Choose which extras appear in Fun Phone. You can change this later in Settings.</string>
-    <string name="onboarding_customize_tools">Customize tools</string>
-    <string name="onboarding_setup_title">Set up your phone</string>
-    <string name="onboarding_setup_subtitle">Enable what you need. You can finish setting up later.</string>
     <string name="onboarding_step_count">Step %1$d of %2$d</string>
-    <string name="onboarding_requirements_count" tools:ignore="PluralsCandidate">%1$d of %2$d requirements ready</string>
+    <string name="onboarding_role_title">Make Fun Phone your phone app</string>
+    <string name="onboarding_role_subtitle">This turns on calls, contacts, history and notifications. You can switch back in Android settings anytime.</string>
+    <string name="onboarding_android_notice">Android may show a general list for phone apps that includes SMS, camera and microphone. Fun Phone cannot read your SMS. It uses the camera and microphone only when you use a feature that needs them, such as scanning a QR code or recording a note.</string>
+    <string name="onboarding_almost_title">Almost ready</string>
+    <string name="onboarding_almost_subtitle">Android still needs your permission for this:</string>
+    <string name="onboarding_ready_title">You’re all set</string>
+    <string name="onboarding_ready_subtitle">Fun Phone can now handle your calls and contacts.</string>
+    <string name="onboarding_contacts_only">Use only my contacts</string>
+    <string name="contacts_only_description">See and organize your contacts without changing your phone app.</string>
     <string name="onboarding_enter">Enter Fun Phone</string>
     <string name="onboarding_continue_later">Continue for now</string>
     <string name="onboarding_requirement_default">Default phone app</string>

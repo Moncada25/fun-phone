@@ -239,7 +239,7 @@
     <string name="tools_preset_everything">Todo</string>
     <string name="tools_preset_everything_description">Muestra todas las herramientas disponibles.</string>
     <string name="tools_preset_custom">Personalizado</string>
-    <string name="tools_preset_custom_description">Elegiste las herramientas que quieres mostrar.</string>
+    <string name="tools_preset_custom_description">Elige qué herramientas mostrar.</string>
     <string name="cd_undo">Deshacer</string>
     <string name="holiday_event_start">Inicio: %1$s</string>
     <string name="holiday_event_end">Fin: %1$s</string>

@@ -112,6 +112,7 @@ class MainActivity : LocalizedAppCompatActivity() {
     private var isDataLoaded by mutableStateOf(false)
     private var hasCompletedOnboarding by mutableStateOf(false)
     private var isLimitedMode by mutableStateOf(false)
+    private var hasContactsAccess by mutableStateOf(false)
 
     private var openFavoritesShortcut by mutableStateOf(false)
     private var openContactDetailsShortcut by mutableStateOf(false)
@@ -239,13 +240,13 @@ class MainActivity : LocalizedAppCompatActivity() {
                             settingsViewModel.preloadSettings(application)
                         }
                         val contactsDeferred = async {
-                            if (hasCompletedOnboarding && !isLimitedMode) {
+                            if (hasCompletedOnboarding && hasContactsAccess) {
                                 contactsViewModel.preloadContacts()
                             } else null
                         }
                         settingsDeferred.await()
                         val preloadResult =
-                            if (hasCompletedOnboarding && !isLimitedMode) contactsDeferred.await() else null
+                            if (hasCompletedOnboarding && hasContactsAccess) contactsDeferred.await() else null
                         if (preloadResult != null) {
                             DiagnosticLog.debug(DiagnosticEvent.APP_CONTACTS_PRELOAD_COMPLETED)
                         }
@@ -256,13 +257,13 @@ class MainActivity : LocalizedAppCompatActivity() {
                         isDataLoaded = true
                     }
                 }
-                if (hasCompletedOnboarding && !isLimitedMode) {
+                if (hasCompletedOnboarding && hasContactsAccess) {
                     scheduleContactSync()
                 }
             }
 
-            LaunchedEffect(isDataLoaded, hasCompletedOnboarding, isLimitedMode) {
-                if (isDataLoaded && hasCompletedOnboarding && !isLimitedMode) {
+            LaunchedEffect(isDataLoaded, hasCompletedOnboarding, hasContactsAccess) {
+                if (isDataLoaded && hasCompletedOnboarding && hasContactsAccess) {
                     withContext(Dispatchers.IO) {
                         try {
                             contactsViewModel.loadAdditionalData()
@@ -349,6 +350,7 @@ class MainActivity : LocalizedAppCompatActivity() {
                                 !hasCompletedOnboarding -> {
                                     OnboardingFlowScreen(onFinish = { limited, reviewPhoneStatus ->
                                         isLimitedMode = limited
+                                        hasContactsAccess = PermissionUtils.hasContactsPermission(this@MainActivity)
                                         hasCompletedOnboarding = true
                                         saveOnboardingCompleted()
                                         if (reviewPhoneStatus) {
@@ -356,7 +358,7 @@ class MainActivity : LocalizedAppCompatActivity() {
                                                 SecondaryScreen.PHONE_STATUS
                                             )
                                         }
-                                        if (!limited) {
+                                        if (hasContactsAccess) {
                                             contactsViewModel.loadContacts()
                                             scheduleContactSync()
                                         }
@@ -379,6 +381,7 @@ class MainActivity : LocalizedAppCompatActivity() {
                                         noteLookup = noteLookup,
                                         retroStatusBarColor = retroStatusBarColor,
                                         isLimitedMode = isLimitedMode,
+                                        hasContactsAccess = hasContactsAccess,
                                         openIncoming = openIncoming,
                                         incomingCallId = incomingCallId,
                                         openInCall = openInCall,
@@ -629,15 +632,20 @@ class MainActivity : LocalizedAppCompatActivity() {
         val prefs = getSharedPreferences("onboarding", MODE_PRIVATE)
         hasCompletedOnboarding = prefs.getBoolean("completed", false)
         isLimitedMode = prefs.getBoolean("limited_mode", false)
+        hasContactsAccess = PermissionUtils.hasContactsPermission(this)
     }
 
     private fun refreshPhoneSetup() {
         if (!hasCompletedOnboarding) return
-        val limited = !readPhoneStatus(this).coreRequirementsGranted
+        val status = readPhoneStatus(this)
+        val limited = !status.coreRequirementsGranted
         if (limited != isLimitedMode) {
             isLimitedMode = limited
             saveOnboardingCompleted()
-            if (!limited && isDataLoaded) {
+        }
+        if (status.hasContactsPermission != hasContactsAccess) {
+            hasContactsAccess = status.hasContactsPermission
+            if (hasContactsAccess && isDataLoaded) {
                 contactsViewModel.loadContacts()
                 scheduleContactSync()
             }
