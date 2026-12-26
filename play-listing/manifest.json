@@ -7,14 +7,14 @@
       "playLocale": "en-US",
       "textDirectory": "play-listing/en-US",
       "phoneScreenshots": [
-        "screenshots/store/en/01-dialer.jpg",
-        "screenshots/store/en/02-favorites.jpg",
-        "screenshots/store/en/03-calls.jpg",
-        "screenshots/store/en/04-notes.jpg",
-        "screenshots/store/en/05-vault.jpg",
-        "screenshots/store/en/06-expenses.jpg",
-        "screenshots/store/en/07-tools.jpg",
-        "screenshots/store/en/08-styles.jpg"
+        "screenshots/store/en/01-call.jpg",
+        "screenshots/store/en/02-backgrounds.jpg",
+        "screenshots/store/en/03-personalization.jpg",
+        "screenshots/store/en/04-favorites.jpg",
+        "screenshots/store/en/05-dialer.jpg",
+        "screenshots/store/en/06-spam-filter.jpg",
+        "screenshots/store/en/07-privacy.jpg",
+        "screenshots/store/en/08-tools.jpg"
       ],
       "featureGraphic": "screenshots/store/en/feature-graphic.jpg"
     },
@@ -23,14 +23,14 @@
       "playLocale": "es-419",
       "textDirectory": "play-listing/es-419",
       "phoneScreenshots": [
-        "screenshots/store/es/01-dialer.jpg",
-        "screenshots/store/es/02-favorites.jpg",
-        "screenshots/store/es/03-calls.jpg",
-        "screenshots/store/es/04-notes.jpg",
-        "screenshots/store/es/05-vault.jpg",
-        "screenshots/store/es/06-expenses.jpg",
-        "screenshots/store/es/07-tools.jpg",
-        "screenshots/store/es/08-styles.jpg"
+        "screenshots/store/es/01-call.jpg",
+        "screenshots/store/es/02-backgrounds.jpg",
+        "screenshots/store/es/03-personalization.jpg",
+        "screenshots/store/es/04-favorites.jpg",
+        "screenshots/store/es/05-dialer.jpg",
+        "screenshots/store/es/06-spam-filter.jpg",
+        "screenshots/store/es/07-privacy.jpg",
+        "screenshots/store/es/08-tools.jpg"
       ],
       "featureGraphic": "screenshots/store/es/feature-graphic.jpg"
     },
@@ -39,14 +39,14 @@
       "playLocale": "de-DE",
       "textDirectory": "play-listing/de-DE",
       "phoneScreenshots": [
-        "screenshots/store/de/01-dialer.jpg",
-        "screenshots/store/de/02-favorites.jpg",
-        "screenshots/store/de/03-calls.jpg",
-        "screenshots/store/de/04-notes.jpg",
-        "screenshots/store/de/05-vault.jpg",
-        "screenshots/store/de/06-expenses.jpg",
-        "screenshots/store/de/07-tools.jpg",
-        "screenshots/store/de/08-styles.jpg"
+        "screenshots/store/de/01-call.jpg",
+        "screenshots/store/de/02-backgrounds.jpg",
+        "screenshots/store/de/03-personalization.jpg",
+        "screenshots/store/de/04-favorites.jpg",
+        "screenshots/store/de/05-dialer.jpg",
+        "screenshots/store/de/06-spam-filter.jpg",
+        "screenshots/store/de/07-privacy.jpg",
+        "screenshots/store/de/08-tools.jpg"
       ],
       "featureGraphic": "screenshots/store/de/feature-graphic.jpg"
     },
@@ -55,14 +55,14 @@
       "playLocale": "fr-FR",
       "textDirectory": "play-listing/fr-FR",
       "phoneScreenshots": [
-        "screenshots/store/fr/01-dialer.jpg",
-        "screenshots/store/fr/02-favorites.jpg",
-        "screenshots/store/fr/03-calls.jpg",
-        "screenshots/store/fr/04-notes.jpg",
-        "screenshots/store/fr/05-vault.jpg",
-        "screenshots/store/fr/06-expenses.jpg",
-        "screenshots/store/fr/07-tools.jpg",
-        "screenshots/store/fr/08-styles.jpg"
+        "screenshots/store/fr/01-call.jpg",
+        "screenshots/store/fr/02-backgrounds.jpg",
+        "screenshots/store/fr/03-personalization.jpg",
+        "screenshots/store/fr/04-favorites.jpg",
+        "screenshots/store/fr/05-dialer.jpg",
+        "screenshots/store/fr/06-spam-filter.jpg",
+        "screenshots/store/fr/07-privacy.jpg",
+        "screenshots/store/fr/08-tools.jpg"
       ],
       "featureGraphic": "screenshots/store/fr/feature-graphic.jpg"
     },
@@ -71,14 +71,14 @@
       "playLocale": "pt-BR",
       "textDirectory": "play-listing/pt-BR",
       "phoneScreenshots": [
-        "screenshots/store/pt/01-dialer.jpg",
-        "screenshots/store/pt/02-favorites.jpg",
-        "screenshots/store/pt/03-calls.jpg",
-        "screenshots/store/pt/04-notes.jpg",
-        "screenshots/store/pt/05-vault.jpg",
-        "screenshots/store/pt/06-expenses.jpg",
-        "screenshots/store/pt/07-tools.jpg",
-        "screenshots/store/pt/08-styles.jpg"
+        "screenshots/store/pt/01-call.jpg",
+        "screenshots/store/pt/02-backgrounds.jpg",
+        "screenshots/store/pt/03-personalization.jpg",
+        "screenshots/store/pt/04-favorites.jpg",
+        "screenshots/store/pt/05-dialer.jpg",
+        "screenshots/store/pt/06-spam-filter.jpg",
+        "screenshots/store/pt/07-privacy.jpg",
+        "screenshots/store/pt/08-tools.jpg"
       ],
       "featureGraphic": "screenshots/store/pt/feature-graphic.jpg"
     }
