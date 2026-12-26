@@ -223,9 +223,9 @@
     <string name="glass_effects_off">Désactivés</string>
     <string name="animations_settings_title">Animations</string>
     <string name="animations_settings_description">Vitesse et style des transitions entre les écrans</string>
-    <string name="surprise_effect_title">Effet surprise</string>
-    <string name="surprise_effect_description">Choisissez comment la surprise cachée de l\'app fait la fête</string>
-    <string name="surprise_effect_sheet_subtitle">Une surprise est cachée quelque part dans l\'app. Choisissez l\'effet qui s\'affichera quand vous la trouverez.</string>
+    <string name="surprise_effect_title">Easter egg</string>
+    <string name="surprise_effect_description">Choisissez l\'effet de l\'easter egg caché dans l\'app</string>
+    <string name="surprise_effect_sheet_subtitle">Un easter egg est caché quelque part dans l\'app. Choisissez l\'effet que vous verrez quand vous le trouverez.</string>
     <string name="surprise_effect_confetti">Confettis</string>
     <string name="surprise_effect_fireworks">Feux d\'artifice</string>
     <string name="surprise_effect_hearts">Cœurs</string>
