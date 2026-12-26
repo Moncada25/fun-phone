@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Settings: Animations has a preview that plays the selected transition and speed on sample screens.
+
 ### Changed
 - Settings: Surprise effect is now called Easter egg. Your chosen effect stays the same.
 

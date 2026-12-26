@@ -18,8 +18,10 @@ import androidx.compose.ui.test.performTextReplacement
 import com.bookverse.contacts.domain.call.CallBackgroundChoice
 import com.bookverse.contacts.domain.call.CallBackgroundPreset
 import com.bookverse.contacts.domain.call.IncomingCallDisplay
+import com.bookverse.contacts.settings.AnimationSpeed
 import com.bookverse.contacts.settings.GlassEffects
 import com.bookverse.contacts.settings.NavigationLabelMode
+import com.bookverse.contacts.settings.TransitionType
 import com.bookverse.contacts.ui.screens.calls.IN_CALL_MUTE_TAG
 import com.bookverse.contacts.ui.theme.AccentBarStyle
 import org.junit.Assert.assertEquals
@@ -183,6 +185,33 @@ class PersonalizationSheetsTest {
         composeRule.onNodeWithTag(IN_CALL_MUTE_TAG).assertDoesNotExist()
         composeRule.onNodeWithTag(CALL_PREVIEW_ONGOING_TAG).performClick()
         composeRule.onNodeWithTag(IN_CALL_MUTE_TAG).assertExists()
+    }
+
+    @Test
+    fun animationsPreviewOpensReplaysAndClosesWithoutLeavingTheSheet() {
+        val dismissed = AtomicBoolean(false)
+        composeRule.setContent {
+            MaterialTheme {
+                SettingsAnimationsSheet(
+                    speed = AnimationSpeed.NORMAL,
+                    transition = TransitionType.CUBE,
+                    transitionOptions = TransitionType.entries,
+                    onSpeedSelected = {},
+                    onTransitionSelected = {},
+                    onDismiss = { dismissed.set(true) },
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(ANIMATION_PREVIEW_TAG).assertDoesNotExist()
+        composeRule.onNodeWithTag(ANIMATION_PREVIEW_ACTION_TAG).performClick()
+        composeRule.onNodeWithTag(ANIMATION_PREVIEW_TAG).assertExists()
+        composeRule.onNodeWithTag(ANIMATION_PREVIEW_REPLAY_TAG).performClick()
+        composeRule.onNodeWithTag(ANIMATION_PREVIEW_TAG).assertExists()
+        composeRule.onNodeWithTag(ANIMATION_PREVIEW_CLOSE_TAG).performClick()
+        composeRule.onNodeWithTag(ANIMATION_PREVIEW_TAG).assertDoesNotExist()
+        composeRule.onNodeWithTag(ANIMATION_PREVIEW_ACTION_TAG).assertExists()
+        assertEquals(false, dismissed.get())
     }
 
     @Test
