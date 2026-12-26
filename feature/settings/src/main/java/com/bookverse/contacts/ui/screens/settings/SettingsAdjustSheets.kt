@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,7 +28,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -147,6 +150,7 @@ internal fun SettingsAnimationsSheet(
     onTransitionSelected: (TransitionType) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    var showPreview by rememberSaveable { mutableStateOf(false) }
     SettingsSheetScaffold(
         title = stringResource(R.string.animations_settings_title),
         subtitle = stringResource(R.string.animations_settings_description),
@@ -195,6 +199,24 @@ internal fun SettingsAnimationsSheet(
                 )
             }
         }
+        AppButton(
+            text = stringResource(R.string.animation_preview_action),
+            onClick = { showPreview = true },
+            variant = AppButtonVariant.Secondary,
+            icon = Icons.Default.PlayArrow,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp)
+                .testTag(ANIMATION_PREVIEW_ACTION_TAG),
+        )
+    }
+
+    if (showPreview) {
+        AnimationPreviewDialog(
+            speed = speed,
+            transition = transition,
+            onDismiss = { showPreview = false },
+        )
     }
 }
 

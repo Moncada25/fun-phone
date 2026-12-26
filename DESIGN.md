@@ -420,7 +420,8 @@ no consume desplazamientos del formulario. `AppBarStateRegistry` conserva solo o
 y listas por ruta/carpeta; nunca guarda contenido de formularios. Las cuatro pestañas conservan
 sus estados al volver desde un detalle. `MainTabPagerSync` coordina el toque y el swipe con el
 indicador del dock. Las transiciones conservan sus tipos, invierten la dirección al volver y
-respetan la velocidad elegida y la escala de animaciones del sistema.
+respetan la velocidad elegida y la escala de animaciones del sistema. La vista previa de
+Ajustes › Animaciones reproduce esas mismas transiciones (`ScreenTransitions` en `:core:ui`).
 
 El dock tiene márgenes de 16 dp, ancho máximo de 560 dp, forma de cápsula y altura según el texto.
 `LiquidGlassSurface` reutiliza el backdrop con blur de 10 dp, reflejos direccionales y sombra discreta.

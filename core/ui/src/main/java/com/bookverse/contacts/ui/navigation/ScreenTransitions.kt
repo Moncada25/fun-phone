@@ -60,7 +60,7 @@ internal data class ScreenLayerEffect(
     }
 }
 
-internal fun screenContentTransform(
+fun screenContentTransform(
     type: TransitionType,
     durationMs: Int,
     direction: Int,
@@ -207,7 +207,7 @@ private fun easedVisibility(visibility: Float, entering: Boolean): Float {
 }
 
 @Composable
-internal fun ScreenTransitionLayer(
+fun ScreenTransitionLayer(
     visibilityScope: AnimatedVisibilityScope,
     type: TransitionType,
     durationMs: Int,
