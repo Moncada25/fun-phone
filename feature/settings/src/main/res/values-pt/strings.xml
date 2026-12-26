@@ -223,6 +223,9 @@
     <string name="glass_effects_off">Desativados</string>
     <string name="animations_settings_title">Animações</string>
     <string name="animations_settings_description">Velocidade e estilo das transições entre telas</string>
+    <string name="animation_preview_action">Prévia</string>
+    <string name="animation_preview_replay">Repetir</string>
+    <string name="animation_preview_detail_screen">Detalhes do contato</string>
     <string name="surprise_effect_title">Easter egg</string>
     <string name="surprise_effect_description">Escolha o efeito do easter egg escondido no app</string>
     <string name="surprise_effect_sheet_subtitle">Há um easter egg escondido em algum lugar do app. Escolha o efeito que você verá quando o encontrar.</string>
