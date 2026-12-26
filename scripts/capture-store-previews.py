@@ -72,6 +72,12 @@ def pattern_for(value, language):
     return value
 
 
+def swipe(action, size):
+    left, top, right, bottom = action["swipe"]
+    points = [left * size[0], top * size[1], right * size[0], bottom * size[1]]
+    shell("input", "swipe", *(str(round(point)) for point in points), "700")
+
+
 def tap(action, language, size):
     """Dynamic first (text or content description), verified coordinates as the fallback."""
     if "fixtureFirst" in action:
@@ -104,6 +110,8 @@ def main():
     only = set(filter(None, os.environ.get("STORE_CAPTURE_ONLY", "").split(",")))
     size = tuple(int(value) for value in re.search(r"(\d+)x(\d+)", shell("wm", "size")).groups())
     shell("settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
+    shell("cmd", "role", "add-role-holder", "android.app.role.CALL_SCREENING", PACKAGE)
+    shell("cmd", "statusbar", "send-disable-flag", "clock", "system-icons", "notification-icons")
     try:
         for language in languages:
             (OUTPUT / language).mkdir(parents=True, exist_ok=True)
@@ -111,12 +119,15 @@ def main():
                 if only and capture["id"] not in only:
                     continue
                 shell("am", "force-stop", PACKAGE)
+                extras = ["--ez", "protections", str(capture.get("protections", False)).lower()]
+                if "callBackground" in capture:
+                    extras += ["--es", "callBackground", capture["callBackground"]]
                 shell(
                     "am", "start", "-W", "-n", f"{PACKAGE}/{ACTIVITY}",
                     "--es", "scene", capture["scene"], "--es", "language", language,
                     "--es", "style", capture["style"], "--ez", "dark", str(capture["dark"]).lower(),
                     "--es", "darkStyle", capture["darkStyle"], "--es", "accent", capture["accent"],
-                    "--es", "number", capture.get("number", "555"),
+                    "--es", "number", capture.get("number", "555"), *extras,
                 )
                 marker = f"store-preview:{capture['scene']}:{language}"
                 for _attempt in range(30):
@@ -126,7 +137,10 @@ def main():
                 else:
                     sys.exit(f"Capture aborted: fixture scene {language}/{capture['id']} is not ready in foreground.")
                 for action in capture.get("actions", []):
-                    tap(action, language, size)
+                    if "swipe" in action:
+                        swipe(action, size)
+                    else:
+                        tap(action, language, size)
                     time.sleep(0.9)
                 if capture.get("totp"):
                     # Avoid the last seconds of a 30 s window, when the code turns to its expiring state.
@@ -147,6 +161,7 @@ def main():
                 (OUTPUT / language / f"{capture['id']}.png").write_bytes(png)
                 print(f"Captured {language}/{capture['id']}", flush=True)
     finally:
+        shell("cmd", "statusbar", "send-disable-flag", "none")
         shell("rm", "-f", DEVICE_XML)
         shell("am", "force-stop", PACKAGE)
 

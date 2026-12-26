@@ -92,14 +92,19 @@ import com.bookverse.contacts.data.notes.WorkspaceBlockType
 import com.bookverse.contacts.data.password.PasswordEntity
 import com.bookverse.contacts.data.password.PasswordRepository
 import com.bookverse.contacts.data.repository.ContactCacheRepository
+import com.bookverse.contacts.domain.call.CallBackgroundChoice
+import com.bookverse.contacts.domain.call.CallBackgroundPreset
 import com.bookverse.contacts.domain.call.CallContactLookup
 import com.bookverse.contacts.domain.call.CallContactPresentation
+import com.bookverse.contacts.domain.call.CallScreeningOption
 import com.bookverse.contacts.domain.call.CallState
 import com.bookverse.contacts.domain.call.UiCall
 import com.bookverse.contacts.integration.ExpensesViewModelFactory
 import com.bookverse.contacts.integration.NotesViewModelFactory
+import com.bookverse.contacts.security.AppLockSettings
 import com.bookverse.contacts.security.CryptoManager
 import com.bookverse.contacts.settings.AppDataStore
+import com.bookverse.contacts.settings.CallPreferences
 import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.ui.navigation.MainNavigationScaffold
 import com.bookverse.contacts.ui.navigation.MainTabNavigationBar
@@ -116,6 +121,7 @@ import com.bookverse.contacts.ui.screens.notes.NoteScreen
 import com.bookverse.contacts.ui.screens.passwords.PasswordBackupActions
 import com.bookverse.contacts.ui.screens.passwords.PasswordListScreen
 import com.bookverse.contacts.ui.screens.qr.QRGeneratorScreen
+import com.bookverse.contacts.ui.screens.settings.OnboardingFlowScreen
 import com.bookverse.contacts.ui.screens.settings.SettingsScreen
 import com.bookverse.contacts.ui.screens.tools.ToolsScreen
 import com.bookverse.contacts.ui.theme.ContactsAppTheme
@@ -177,6 +183,9 @@ class StorePreviewActivity : FragmentActivity() {
         val darkStyle = DarkModeStyle.fromName(intent.getStringExtra("darkStyle"))
         val accent = intent.getStringExtra("accent")?.takeIf { it in settings.availableColors } ?: "blue"
         val number = intent.getStringExtra("number")?.takeIf { value -> value.length <= 16 && value.all { it.isDigit() || it == '+' } } ?: "555"
+        val callBackground = intent.getStringExtra("callBackground")
+            ?.let { name -> CallBackgroundPreset.entries.first { it.name == name } }
+        val protections = intent.getBooleanExtra("protections", false)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowInsetsControllerCompat(window, window.decorView).apply {
             hide(WindowInsetsCompat.Type.systemBars())
@@ -185,6 +194,7 @@ class StorePreviewActivity : FragmentActivity() {
         lifecycleScope.launch {
             val fixtureNote = withContext(Dispatchers.IO) {
                 seedFixtures(language, style, dark, darkStyle, accent)
+                seedCallFixtures(callBackground, protections)
                 AppDatabase.getInstance(applicationContext).noteDao().getAllNotesSync().first { it.id == 90_002L }
             }
             LocaleController().apply(LocaleController.languageForStoredValue(language))
@@ -194,6 +204,9 @@ class StorePreviewActivity : FragmentActivity() {
             if (scene.startsWith("call")) seedFixtureCall()
             val configuration = Configuration(resources.configuration).apply { setLocale(Locale.forLanguageTag(language)) }
             val localized = createConfigurationContext(configuration)
+            Locale.setDefault(Locale.forLanguageTag(language))
+            @Suppress("DEPRECATION")
+            resources.updateConfiguration(configuration, resources.displayMetrics)
             setContent {
                 CompositionLocalProvider(
                     LocalContext provides localized,
@@ -290,6 +303,7 @@ class StorePreviewActivity : FragmentActivity() {
             "tools" -> ToolsScreen({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, settings, rememberLazyListState())
             "games" -> GamesScreen({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, container.gameStatsRepository)
             "qr" -> QRGeneratorScreen({}, qrHistory)
+            "welcome" -> OnboardingFlowScreen({ _, _ -> }, settings)
             else -> SettingsScreen({}, settings, AppBackupManager(this, container.gameStatsRepository, BuildConfig.VERSION_NAME), contactsViewModel = contacts, notesViewModel = notes, listState = rememberLazyListState())
         }
     }
@@ -306,6 +320,19 @@ class StorePreviewActivity : FragmentActivity() {
     private object FixtureCallLookup : CallContactLookup {
         override suspend fun findByPhoneNumber(phoneNumber: String): CallContactPresentation? = null
         override suspend fun loadPhoto(uri: Uri): Bitmap? = null
+    }
+
+    private suspend fun seedCallFixtures(background: CallBackgroundPreset?, protections: Boolean) {
+        CallPreferences.setCallBackground(
+            applicationContext,
+            background?.let(CallBackgroundChoice::Preset) ?: CallBackgroundChoice.None,
+        )
+        AppLockSettings.setEnabled(applicationContext, protections)
+        listOf(
+            CallScreeningOption.BLOCK_LISTED,
+            CallScreeningOption.BLOCK_HIDDEN,
+            CallScreeningOption.BLOCK_FAILED_VERIFICATION,
+        ).forEach { option -> CallPreferences.setScreeningOption(applicationContext, option, protections) }
     }
 
     private suspend fun seedFixtures(language: String, style: AccentBarStyle, dark: Boolean, darkStyle: DarkModeStyle, accent: String) {
@@ -466,7 +493,7 @@ class StorePreviewActivity : FragmentActivity() {
     private companion object {
         val FIXTURE_IDS = 90_000L..90_999L
         val LANGUAGES = setOf("es", "en", "de", "fr", "pt")
-        val SCENES = setOf("favorites", "contacts", "dialer", "call", "call-reply", "notes", "note", "vault", "expenses", "tools", "games", "qr", "settings")
+        val SCENES = setOf("favorites", "contacts", "dialer", "call", "call-reply", "notes", "note", "vault", "expenses", "tools", "games", "qr", "welcome", "settings")
         const val FIXTURE_CALL_ID = "store-fixture-call"
     }
 }
