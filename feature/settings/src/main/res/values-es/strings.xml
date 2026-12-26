@@ -327,7 +327,7 @@
     <string name="onboarding_customize_tools">Personalizar herramientas</string>
     <string name="onboarding_step_count">Paso %1$d de %2$d</string>
     <string name="onboarding_role_title">Haz de Fun Phone tu app de teléfono</string>
-    <string name="onboarding_role_subtitle">Un solo paso activa llamadas, contactos, historial y notificaciones. Puedes volver atrás cuando quieras en los ajustes de Android.</string>
+    <string name="onboarding_role_subtitle">Con esto activas llamadas, contactos, historial y notificaciones. Puedes volver atrás cuando quieras en los ajustes de Android.</string>
     <string name="onboarding_android_notice">Android puede mostrar una lista general para apps de teléfono que incluye SMS, cámara y micrófono. Fun Phone no puede leer tus SMS. Usa la cámara y el micrófono solo cuando abres una función que los necesita, como escanear un QR o grabar una nota.</string>
     <string name="onboarding_almost_title">Ya casi está</string>
     <string name="onboarding_almost_subtitle">Android todavía necesita tu permiso para esto:</string>
