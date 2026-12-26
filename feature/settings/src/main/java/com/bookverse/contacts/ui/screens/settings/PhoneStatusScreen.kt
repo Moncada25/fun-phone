@@ -170,6 +170,20 @@ fun PhoneStatusScreen(
                             )
                         }
 
+                        if (uiState.canUseContactsOnly) {
+                            RequirementStatusCard(
+                                title = requirementTitle(PhoneStatusRequirement.CONTACTS),
+                                reason = stringResource(R.string.contacts_only_description),
+                                state = stringResource(setupOutcomeRes(setup.controller.uiState.outcome(PhoneStatusRequirement.CONTACTS))),
+                                action = { setup.request(PhoneStatusRequirement.CONTACTS) },
+                                actionLabel = setupActionLabel(
+                                    PhoneStatusRequirement.CONTACTS,
+                                    setup.controller.uiState.outcome(PhoneStatusRequirement.CONTACTS),
+                                ),
+                                actionEnabled = setup.controller.uiState.requesting == null,
+                            )
+                        }
+
                         RequirementStatusCard(
                             title = stringResource(R.string.call_screening_title),
                             reason = stringResource(

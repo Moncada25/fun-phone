@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- First run: "Use only my contacts" grants contacts without changing the phone app. Device Status offers it too.
+
+### Changed
+- First run: setup is now one step, making Fun Phone the phone app, and explains the access list Android may show first.
+- First run: exact-alarm access is no longer requested. The birthday badge in contact details and Device Status still offer it.
+
+### Fixed
+- Contacts load whenever their permission is granted, even if phone setup is unfinished.
+
 ## [3.22.18] - 2026-12-26
 
 ### Added

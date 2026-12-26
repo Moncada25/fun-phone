@@ -32,7 +32,9 @@ internal class PhoneSetupController(initialStatus: PhoneStatusUiState) {
     }
 
     fun beginRequest(requirement: PhoneStatusRequirement): Boolean {
-        if (uiState.requesting != null || requirement != uiState.phoneStatus.nextRequirement) return false
+        val contactsOnly = requirement == PhoneStatusRequirement.CONTACTS && uiState.phoneStatus.canUseContactsOnly
+        if (uiState.requesting != null) return false
+        if (requirement != uiState.phoneStatus.nextRequirement && !contactsOnly) return false
         uiState = uiState.copy(requesting = requirement)
         return true
     }

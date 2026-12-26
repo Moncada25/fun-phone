@@ -75,9 +75,11 @@ contexto correcto y ofrecer una salida clara.
 El onboarding tiene dos pasos: una bienvenida breve y una configuración guiada. La bienvenida
 explica que las herramientas son opcionales y conserva los presets de herramientas (incluido el
 modo personalizado) para elegirlas desde el primer uso; la misma selección permanece disponible
-en Ajustes. La configuración incluye el acceso de alarmas exactas que necesitan los recordatorios
-de cumpleaños, junto con el rol de teléfono, notificaciones y permisos de llamadas. Cada acción se
-inicia con una pulsación explícita; si se pospone, la misma capacidad se recupera desde Estado del
+en Ajustes. La configuración pide un solo paso, el rol de teléfono, y explica qué activa y qué lista
+de accesos puede mostrar Android; solo enumera los permisos que falten después. Quien no quiera
+cambiar su app de teléfono puede usar solo sus contactos. Las alarmas exactas no se piden aquí: los
+recordatorios de cumpleaños las ofrecen en la ficha del contacto. Cada acción se inicia con una
+pulsación explícita; si se pospone, la misma capacidad se recupera desde Estado del
 teléfono sin ocultar los contactos ni mostrar un diálogo automático al entrar en la pantalla
 principal.
 

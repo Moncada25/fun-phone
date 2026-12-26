@@ -119,27 +119,62 @@ class OnboardingFlowScreenTest {
     }
 
     @Test
-    fun exactAlarmRequirementStaysInTheSetupFlow() {
+    fun missingExactAlarmsDoNotDelayEntry() {
         val requests = AtomicInteger()
+        val finishes = AtomicInteger()
+        show {
+            Content(
+                PhoneSetupUiState(missingRole().copy(isDefaultDialer = true, hasExactAlarmsPermission = false)),
+                onRequest = { requests.incrementAndGet() },
+                onFinish = { finishes.incrementAndGet() },
+            )
+        }
+        node(R.string.onboarding_ready_title).assertIsDisplayed()
+        node(R.string.onboarding_allow_exact_alarms).assertDoesNotExist()
+        click(R.string.onboarding_enter)
+        assertEquals(0, requests.get())
+        assertEquals(1, finishes.get())
+    }
+
+    @Test
+    fun contactsOnlyIsOfferedWithoutChangingThePhoneApp() {
+        val contactsOnly = AtomicInteger()
+        val requests = AtomicInteger()
+        show {
+            OnboardingContent(
+                step = OnboardingStep.PHONE_SETUP,
+                setupState = PhoneSetupUiState(missingRole().copy(hasContactsPermission = false)),
+                onNext = {},
+                onBack = {},
+                onRequest = { requests.incrementAndGet() },
+                onFinish = {},
+                onUseContactsOnly = { contactsOnly.incrementAndGet() },
+            )
+        }
+        click(R.string.onboarding_contacts_only)
+        assertEquals(1, contactsOnly.get())
+        assertEquals(0, requests.get())
+    }
+
+    @Test
+    fun blockedContactsExplainHowToRecover() {
         show {
             Content(
                 PhoneSetupUiState(
-                    PhoneStatusUiState(
-                        isDefaultDialer = true,
-                        hasCallNotifications = true,
-                        hasContactsPermission = true,
-                        hasCallLogPermission = true,
-                        hasPhoneStatePermission = true,
-                        hasCallPhonePermission = true,
-                        hasExactAlarmsPermission = false,
-                    ),
+                    missingRole().copy(hasContactsPermission = false),
+                    outcomes = mapOf(PhoneStatusRequirement.CONTACTS to SetupOutcome.BLOCKED),
                 ),
-                onRequest = { requests.incrementAndGet() },
             )
         }
-        node(R.string.onboarding_allow_exact_alarms).performScrollTo().assertIsDisplayed()
-        click(R.string.onboarding_allow_exact_alarms)
-        assertEquals(1, requests.get())
+        node(R.string.onboarding_blocked_help).performScrollTo().assertIsDisplayed()
+        node(R.string.onboarding_contacts_only).assertIsDisplayed()
+    }
+
+    @Test
+    fun androidPermissionListIsExplainedBeforeTheRoleRequest() {
+        show { Content(PhoneSetupUiState(missingRole())) }
+        node(R.string.onboarding_role_title).assertIsDisplayed()
+        node(R.string.onboarding_android_notice).performScrollTo().assertIsDisplayed()
     }
 
     @Test
