@@ -36,7 +36,7 @@
     <string name="favorites_settings_action">Ajustes de favoritos</string>
     <string name="contact_photo_save_warning">El contacto se guardó, pero no se pudo actualizar su foto.</string>
     <string name="incoming_call_background_title">Fondo de llamada entrante</string>
-    <string name="incoming_call_background_description">Se muestra únicamente cuando este contacto te llama.</string>
+    <string name="incoming_call_background_description">Se muestra cuando este contacto te llama. Si no eliges un fondo de llamada en curso, este se usa en toda la llamada.</string>
     <string name="incoming_call_background_configured">Fondo seleccionado</string>
     <string name="incoming_call_background_not_configured">Sin fondo seleccionado</string>
     <string name="incoming_call_background_remove">Eliminar fondo de llamada</string>
@@ -45,7 +45,7 @@
     <string name="incoming_call_background_too_large">El contacto se guardó, pero el fondo de llamada entrante supera los 50 MB.</string>
     <string name="incoming_call_background_invalid">El contacto se guardó, pero el fondo de llamada entrante seleccionado no es una imagen válida.</string>
     <string name="in_call_background_title">Fondo de llamada en curso</string>
-    <string name="in_call_background_description">Se muestra solo durante la llamada en curso con este contacto.</string>
+    <string name="in_call_background_description">Se muestra durante las llamadas con este contacto, también en las que haces tú. Si no eliges un fondo de llamada entrante, este se usa en toda la llamada.</string>
     <string name="in_call_background_configured">Fondo seleccionado</string>
     <string name="in_call_background_not_configured">Sin fondo seleccionado</string>
     <string name="in_call_background_remove">Eliminar fondo de llamada</string>

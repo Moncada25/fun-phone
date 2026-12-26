@@ -1,14 +1,6 @@
 package com.bookverse.contacts.ui.screens.calls
 
-import androidx.compose.runtime.produceState
-import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.bookverse.contacts.domain.call.CallBackgroundChoice
-import com.bookverse.contacts.domain.call.CallBackgroundPolicy
 import com.bookverse.contacts.domain.call.CallBackgroundPreset
-import com.bookverse.contacts.domain.call.ResolvedCallBackground
-import com.bookverse.contacts.settings.CallPreferences
-import com.bookverse.contacts.settings.GlobalCallBackgroundStore
 import android.net.Uri
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
@@ -141,28 +133,12 @@ internal fun isBlackBackdrop(hasImage: Boolean, preset: CallBackgroundPreset?): 
     !hasImage && preset == CallBackgroundPreset.BLACK
 
 @Composable
-fun rememberCallBackground(contactImage: Uri?): ResolvedCallBackground<Uri> {
-    val context = LocalContext.current
-    val choiceFlow = remember(context) { CallPreferences.callBackground(context) }
-    val choice by choiceFlow.collectAsStateWithLifecycle(initialValue = CallBackgroundChoice.None)
-    val globalImage by produceState<Uri?>(initialValue = null, choice, context) {
-        value = if (choice == CallBackgroundChoice.CustomImage) {
-            GlobalCallBackgroundStore(context).resolve()
-        } else {
-            null
-        }
-    }
-    return remember(contactImage, choice, globalImage) {
-        CallBackgroundPolicy.resolve(contactImage, choice, globalImage)
-    }
-}
-
-@Composable
 fun CallBackdrop(
     imageUri: Uri?,
     onImageFailed: () -> Unit,
     modifier: Modifier = Modifier,
     preset: CallBackgroundPreset? = null,
+    onImageLoaded: () -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     val themeBrush = Brush.verticalGradient(
@@ -182,6 +158,7 @@ fun CallBackdrop(
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,
+                onSuccess = { onImageLoaded() },
                 onError = { onImageFailed() },
             )
             Box(

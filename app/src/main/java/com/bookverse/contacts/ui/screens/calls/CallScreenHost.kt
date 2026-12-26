@@ -2,9 +2,9 @@ package com.bookverse.contacts.ui.screens.calls
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -19,6 +19,8 @@ private const val MAX_ANSWER_FADE_MILLIS = 250
 @Composable
 fun CallScreenHost(
     screen: CallScreen,
+    visible: Boolean,
+    onBackgroundReady: () -> Unit,
     onAnswer: () -> Unit,
     onDismiss: () -> Unit,
     onAddCall: (callId: String) -> Unit,
@@ -30,35 +32,57 @@ fun CallScreenHost(
 
     BackHandler(enabled = screen is CallScreen.InCall, onBack = onLeaveCall)
 
-    AnimatedContent(
-        targetState = screen,
-        transitionSpec = {
-            fadeIn(tween(fadeMillis)) togetherWith ExitTransition.KeepUntilTransitionsFinished using null
-        },
-        label = "callScreen",
-        modifier = Modifier.fillMaxSize(),
-    ) { shown ->
-        when (shown) {
-            is CallScreen.Incoming -> {
-                PrepareInCallScreen(callId = shown.callId, callContactLookup = callContactLookup)
-                IncomingCallScreen(
+    val callId = when (screen) {
+        is CallScreen.Incoming -> screen.callId
+        is CallScreen.InCall -> screen.callId
+        is CallScreen.OpenInApp, CallScreen.Closed -> return
+    }
+    val caller = rememberCallScreenCaller(
+        callId = callId,
+        lookUp = screen is CallScreen.Incoming,
+        callContactLookup = callContactLookup,
+    )
+    val contactImage = if (screen is CallScreen.InCall) {
+        caller.contact?.inCallBackgroundUri
+    } else {
+        caller.contact?.incomingCallBackgroundUri
+    }
+
+    CallBackdropHost(
+        background = rememberLoadedCallBackground(contactImage),
+        callerSettled = caller.settled,
+        animateChanges = visible,
+        onReady = onBackgroundReady,
+    ) { background ->
+        AnimatedContent(
+            targetState = screen,
+            transitionSpec = {
+                fadeIn(tween(fadeMillis)) togetherWith fadeOut(tween(fadeMillis)) using null
+            },
+            label = "callScreen",
+            modifier = Modifier.fillMaxSize(),
+        ) { shown ->
+            when (shown) {
+                is CallScreen.Incoming -> IncomingCallScreen(
                     callId = shown.callId,
                     onAnswer = onAnswer,
                     onDismiss = onDismiss,
                     onAutoMissed = onDismiss,
                     callContactLookup = callContactLookup,
                     appSettingsViewModel = appSettingsViewModel,
+                    background = background,
                 )
+                is CallScreen.InCall -> InCallScreen(
+                    callId = shown.callId,
+                    number = null,
+                    onAddCall = { onAddCall(shown.callId) },
+                    onEnd = {},
+                    callContactLookup = callContactLookup,
+                    appSettingsViewModel = appSettingsViewModel,
+                    background = background,
+                )
+                is CallScreen.OpenInApp, CallScreen.Closed -> Unit
             }
-            is CallScreen.InCall -> InCallScreen(
-                callId = shown.callId,
-                number = null,
-                onAddCall = { onAddCall(shown.callId) },
-                onEnd = {},
-                callContactLookup = callContactLookup,
-                appSettingsViewModel = appSettingsViewModel,
-            )
-            is CallScreen.OpenInApp, CallScreen.Closed -> Unit
         }
     }
 }

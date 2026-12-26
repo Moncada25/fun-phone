@@ -648,6 +648,10 @@ ejemplo, así que no se mantiene una copia aparte.
 - `callPalette` define un solo juego de roles: sobre el tema, los controles son
   `surfaceContainerHighest` y el estado activo `primaryContainer`; sobre la imagen de fondo de un
   contacto, todo pasa a blanco sobre un scrim y el activo se invierte (blanco con icono negro).
+- `CallBackdropHost` dibuja el fondo una sola vez, debajo de la pantalla entrante y la activa: al
+  contestar solo se funden textos y controles. Un fondo nuevo reemplaza al anterior cuando su imagen
+  ya cargó, nunca pasa por el fondo liso. Si un contacto tiene un solo fondo, entrante o en curso, se
+  usa en toda la llamada (`CallBackgroundPolicy.forWholeCall`).
 - Los fondos incluidos son datos: `CallBackgroundPreset.art` describe degradado, halos y siluetas en
   coordenadas relativas. `CallBackgroundArtwork` los dibuja en la llamada y `CallBackgroundThumbnail`,
   una sola vez en un bitmap, en la cuadrícula de Ajustes. La luz va arriba y la franja de controles

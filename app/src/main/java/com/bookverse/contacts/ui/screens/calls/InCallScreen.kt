@@ -1,9 +1,11 @@
 package com.bookverse.contacts.ui.screens.calls
 
+import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,8 +30,10 @@ import com.bookverse.contacts.diagnostics.DiagnosticLog
 import com.bookverse.contacts.domain.call.AudioRoute
 import com.bookverse.contacts.domain.call.CallConferencePolicy
 import com.bookverse.contacts.domain.call.CallContactLookup
+import com.bookverse.contacts.domain.call.CallContactPresentation
 import com.bookverse.contacts.domain.call.CallPresentationPolicy
 import com.bookverse.contacts.domain.call.CallState
+import com.bookverse.contacts.domain.call.ResolvedCallBackground
 import com.bookverse.contacts.service.CallController
 import com.bookverse.contacts.service.CallRepository
 import com.bookverse.contacts.settings.SystemDialTones
@@ -46,6 +50,7 @@ fun InCallScreen(
     onEnd: () -> Unit,
     callContactLookup: CallContactLookup,
     appSettingsViewModel: AppSettingsViewModel,
+    background: ResolvedCallBackground<Uri>? = null,
 ) {
     val context = LocalContext.current
     val callRepository = (context.applicationContext as App).container.callRepository
@@ -69,7 +74,7 @@ fun InCallScreen(
         vm.resolveContact(active?.id, active?.number, number, callContactLookup)
     }
     val contact by vm.contact.collectAsStateWithLifecycle()
-    val callBackground = rememberCallBackground(contact?.inCallBackgroundUri)
+    val contactSettled by vm.contactSettled.collectAsStateWithLifecycle()
     val contactNumber by vm.contactNumber.collectAsStateWithLifecycle()
     val resolvedNumber = active?.number?.takeIf { it.isNotBlank() } ?: contactNumber ?: number.orEmpty()
 
@@ -202,36 +207,48 @@ fun InCallScreen(
         )
     }
 
-    InCallLayout(
-        identity = identity,
-        controls = controlState,
-        actions = controlActions,
-        backgroundUri = callBackground.image,
-        backgroundPreset = callBackground.preset,
-        nameAtTop = callAppearance.nameAtTop,
-        heldCallName = heldCallName,
-        onSwap = { vm.swap() },
-        keypadVisible = keypadVisible,
-        dialedDigits = dialedDigits,
-        onHideKeypad = { keypadVisible = false },
-        onHangUp = {
-            CallController.end(CallConferencePolicy.controlTargetId(callId, active))
-            if (CallPresentationPolicy.closesOnHangUp(active, allCalls)) close()
-        },
-        keypad = { palette, keySize ->
-            InCallKeypad(
-                palette = palette,
-                keySize = keySize,
-                fontType = fontType,
-                vibrationDuration = vibrationDuration,
-                vibrationPattern = vibrationPattern,
-                dtmfTonesEnabled = dtmfTonesEnabled,
-                onDigit = vm::appendDialedDigit,
-                onKeyDown = { digit -> vm.startDtmf(digit.first()) },
-                onKeyUp = { vm.stopDtmf() },
-            )
-        },
-    )
+    val layout: @Composable (ResolvedCallBackground<Uri>) -> Unit = { shownBackground ->
+        InCallLayout(
+            identity = identity,
+            controls = controlState,
+            actions = controlActions,
+            backgroundUri = shownBackground.image,
+            backgroundPreset = shownBackground.preset,
+            drawBackdrop = false,
+            nameAtTop = callAppearance.nameAtTop,
+            heldCallName = heldCallName,
+            onSwap = { vm.swap() },
+            keypadVisible = keypadVisible,
+            dialedDigits = dialedDigits,
+            onHideKeypad = { keypadVisible = false },
+            onHangUp = {
+                CallController.end(CallConferencePolicy.controlTargetId(callId, active))
+                if (CallPresentationPolicy.closesOnHangUp(active, allCalls)) close()
+            },
+            keypad = { palette, keySize ->
+                InCallKeypad(
+                    palette = palette,
+                    keySize = keySize,
+                    fontType = fontType,
+                    vibrationDuration = vibrationDuration,
+                    vibrationPattern = vibrationPattern,
+                    dtmfTonesEnabled = dtmfTonesEnabled,
+                    onDigit = vm::appendDialedDigit,
+                    onKeyDown = { digit -> vm.startDtmf(digit.first()) },
+                    onKeyUp = { vm.stopDtmf() },
+                )
+            },
+        )
+    }
+    if (background != null) {
+        layout(background)
+    } else {
+        CallBackdropHost(
+            background = rememberLoadedCallBackground(contact?.inCallBackgroundUri),
+            callerSettled = contactSettled,
+            content = layout,
+        )
+    }
 
     if (showAudioRouteDialog) {
         val endpoints = remember(showAudioRouteDialog, audioRoute) { vm.getAvailableAudioEndpoints() }
@@ -246,15 +263,25 @@ fun InCallScreen(
     }
 }
 
+@Immutable
+data class CallScreenCaller(val contact: CallContactPresentation?, val settled: Boolean)
+
 @Composable
-fun PrepareInCallScreen(callId: String, callContactLookup: CallContactLookup) {
+fun rememberCallScreenCaller(
+    callId: String,
+    lookUp: Boolean,
+    callContactLookup: CallContactLookup,
+): CallScreenCaller {
     val callRepository = (LocalContext.current.applicationContext as App).container.callRepository
     val vm = inCallViewModel(callId, callRepository)
     val calls by vm.allCalls.collectAsStateWithLifecycle()
     val number = calls.firstOrNull { it.id == callId }?.number
-    LaunchedEffect(vm, number) {
-        vm.resolveContact(callId, number, null, callContactLookup)
+    LaunchedEffect(vm, number, lookUp) {
+        if (lookUp) vm.resolveContact(callId, number, null, callContactLookup)
     }
+    val contact by vm.contact.collectAsStateWithLifecycle()
+    val settled by vm.contactSettled.collectAsStateWithLifecycle()
+    return CallScreenCaller(contact, settled)
 }
 
 @Composable

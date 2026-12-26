@@ -19,6 +19,26 @@ class CallBackgroundPolicyTest {
     }
 
     @Test
+    fun aSingleContactBackgroundCoversTheWholeCall() {
+        assertEquals(
+            ContactCallBackgrounds("incoming", "incoming"),
+            CallBackgroundPolicy.forWholeCall(incoming = "incoming", inCall = null),
+        )
+        assertEquals(
+            ContactCallBackgrounds("inCall", "inCall"),
+            CallBackgroundPolicy.forWholeCall(incoming = null, inCall = "inCall"),
+        )
+        assertEquals(
+            ContactCallBackgrounds("incoming", "inCall"),
+            CallBackgroundPolicy.forWholeCall(incoming = "incoming", inCall = "inCall"),
+        )
+        assertEquals(
+            ContactCallBackgrounds<String>(null, null),
+            CallBackgroundPolicy.forWholeCall<String>(incoming = null, inCall = null),
+        )
+    }
+
+    @Test
     fun globalChoiceCoversCallersWithoutTheirOwnBackground() {
         assertEquals(
             ResolvedCallBackground<String>(null, CallBackgroundPreset.OCEAN),

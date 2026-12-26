@@ -61,6 +61,7 @@ class InCallViewModel(
     val contactNumber: StateFlow<String?> = contactResolver.number
     val contact: StateFlow<CallContactPresentation?> = contactResolver.contact
     val contactPhoto: StateFlow<Bitmap?> = contactResolver.photo
+    val contactSettled: StateFlow<Boolean> = contactResolver.settled
 
     private val callerNameCache = CallerNameCache(viewModelScope)
     val callerNames: StateFlow<Map<String, String>> = callerNameCache.names
