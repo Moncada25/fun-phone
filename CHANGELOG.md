@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.22.18] - 2026-12-26
+
 ### Added
 - Settings: Animations has a preview that plays the selected transition and speed on sample screens.
 

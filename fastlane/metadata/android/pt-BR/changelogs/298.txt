@@ -1,0 +1,3 @@
+• Chamadas feitas: ao ligar de outro app, de um widget ou da ficha de um contato, a tela de chamada abre na hora, sem notificação nem tela cinza antes.
+• Chamadas: ao desligar, um pequeno aviso de chamada não pisca mais.
+• Configurações: veja uma prévia das animações de tela antes de escolher.
