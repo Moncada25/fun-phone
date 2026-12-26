@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Settings: Surprise effect is now called Easter egg. Your chosen effect stays the same.
+
 ## [3.22.17] - 2026-12-25
 
 ### Added

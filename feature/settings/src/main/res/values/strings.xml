@@ -252,9 +252,9 @@
     <string name="glass_effects_off">Off</string>
     <string name="animations_settings_title">Animations</string>
     <string name="animations_settings_description">Speed and style of screen transitions</string>
-    <string name="surprise_effect_title">Surprise effect</string>
-    <string name="surprise_effect_description">Choose how the app\'s hidden surprise celebrates</string>
-    <string name="surprise_effect_sheet_subtitle">There is a surprise hidden somewhere in the app. Pick how it celebrates when you find it.</string>
+    <string name="surprise_effect_title">Easter egg</string>
+    <string name="surprise_effect_description">Choose the effect of the app\'s hidden easter egg</string>
+    <string name="surprise_effect_sheet_subtitle">There is an easter egg hidden somewhere in the app. Pick the effect you will see when you find it.</string>
     <string name="surprise_effect_confetti">Confetti</string>
     <string name="surprise_effect_fireworks">Fireworks</string>
     <string name="surprise_effect_hearts">Hearts</string>
