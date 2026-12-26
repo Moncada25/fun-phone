@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Contacts: the 18 included call backgrounds can be chosen for each contact, for incoming and ongoing calls.
+
 ## [3.22.19] - 2026-12-26
 
 ### Added

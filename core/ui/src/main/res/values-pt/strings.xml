@@ -401,4 +401,24 @@
     <string name="tag_name_exists">Já existe uma etiqueta com esse nome</string>
     <string name="color_picker_swatch_description">Cor predefinida %1$s</string>
     <string name="color_picker_spectrum_description">Seletor de matiz e saturação</string>
+    <string name="call_background_black">Preto</string>
+    <string name="call_background_aurora">Aurora</string>
+    <string name="call_background_sunset">Pôr do sol</string>
+    <string name="call_background_ocean">Oceano</string>
+    <string name="call_background_forest">Floresta</string>
+    <string name="call_background_midnight">Meia-noite</string>
+    <string name="call_background_ember">Brasa</string>
+    <string name="call_background_graphite">Grafite</string>
+    <string name="call_background_steel">Aço</string>
+    <string name="call_background_plum">Ameixa</string>
+    <string name="call_background_bronze">Bronze</string>
+    <string name="call_background_rose">Rosa velho</string>
+    <string name="call_background_lagoon">Lagoa</string>
+    <string name="call_background_dunes">Dunas</string>
+    <string name="call_background_peaks">Montanhas</string>
+    <string name="call_background_starry">Noite estrelada</string>
+    <string name="call_background_waves">Ondas</string>
+    <string name="call_background_contour">Relevo</string>
+    <string name="call_background_group_colors">Cores</string>
+    <string name="call_background_group_scenes">Cenas</string>
 </resources>

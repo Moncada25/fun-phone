@@ -13,6 +13,7 @@ import com.bookverse.contacts.data.model.ContactAccount
 import com.bookverse.contacts.data.model.ContactPhone
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
+import com.bookverse.contacts.domain.call.ResolvedCallBackground
 import com.bookverse.contacts.domain.contacts.BlockedNumberMatchPolicy
 import com.bookverse.contacts.domain.contacts.ContactAccountPolicy
 import com.bookverse.contacts.domain.contacts.ContactSyncAdapter
@@ -612,7 +613,7 @@ class ContactRepository(private val context: Context) {
         return ContactAccountPolicy.resolveWritable(preferred, writable)
     }
 
-    suspend fun getIncomingCallBackgroundUri(contactId: String): Uri? =
+    suspend fun getIncomingCallBackground(contactId: String): ResolvedCallBackground<Uri>? =
         withContext(Dispatchers.IO) {
             try {
                 val lookupKey = findLookupKey(contactId) ?: return@withContext null
@@ -648,6 +649,9 @@ class ContactRepository(private val context: Context) {
 
                 is IncomingCallBackgroundChange.Replace ->
                     incomingCallBackgroundStore.replace(lookupKey, change.sourceUri)
+
+                is IncomingCallBackgroundChange.UsePreset ->
+                    incomingCallBackgroundStore.replace(lookupKey, change.preset)
             }
         } catch (error: CancellationException) {
             throw error
@@ -656,7 +660,7 @@ class ContactRepository(private val context: Context) {
         }
     }
 
-    suspend fun getInCallBackgroundUri(contactId: String): Uri? =
+    suspend fun getInCallBackground(contactId: String): ResolvedCallBackground<Uri>? =
         withContext(Dispatchers.IO) {
             try {
                 val lookupKey = findLookupKey(contactId) ?: return@withContext null
@@ -692,6 +696,9 @@ class ContactRepository(private val context: Context) {
 
                 is InCallBackgroundChange.Replace ->
                     inCallBackgroundStore.replace(lookupKey, change.sourceUri)
+
+                is InCallBackgroundChange.UsePreset ->
+                    inCallBackgroundStore.replace(lookupKey, change.preset)
             }
         } catch (error: CancellationException) {
             throw error

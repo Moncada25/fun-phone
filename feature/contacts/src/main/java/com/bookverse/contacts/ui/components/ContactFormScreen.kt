@@ -91,12 +91,15 @@ import com.bookverse.contacts.data.model.ContactAccount
 import com.bookverse.contacts.data.model.ContactPhone
 import com.bookverse.contacts.data.repository.InCallBackgroundChange
 import com.bookverse.contacts.data.repository.IncomingCallBackgroundChange
+import com.bookverse.contacts.domain.call.ResolvedCallBackground
 import com.bookverse.contacts.feature.contacts.R
+import com.bookverse.contacts.ui.screens.calls.CallBackgroundThumbnail
 import com.bookverse.contacts.ui.screens.calls.InCallPreviewDialog
 import com.bookverse.contacts.ui.screens.calls.IncomingCallPreviewDialog
 import com.bookverse.contacts.settings.Countries
 import com.bookverse.contacts.settings.Country
 import com.bookverse.contacts.settings.LocaleController
+import com.bookverse.contacts.ui.screens.calls.callBackgroundPresetLabelRes
 import com.bookverse.contacts.ui.screens.contacts.DetailContentInset
 import com.bookverse.contacts.ui.screens.contacts.DetailHorizontalPadding
 import com.bookverse.contacts.ui.screens.contacts.DetailIconGap
@@ -260,7 +263,7 @@ fun ContactFormScreen(
     val context = LocalContext.current
     val resources = LocalResources.current
     var isSaving by remember(formKey) { mutableStateOf(false) }
-    var existingIncomingCallBackgroundUri by remember(formKey) { mutableStateOf<Uri?>(null) }
+    var existingIncomingCallBackground by remember(formKey) { mutableStateOf<ResolvedCallBackground<Uri>?>(null) }
     var incomingCallBackgroundChange by rememberSaveable(
         formKey,
         stateSaver = IncomingCallBackgroundChangeSaver,
@@ -270,7 +273,7 @@ fun ContactFormScreen(
     var isIncomingCallBackgroundLoading by remember(formKey) {
         mutableStateOf(isEditMode && !isProfileEdit)
     }
-    var existingInCallBackgroundUri by remember(formKey) { mutableStateOf<Uri?>(null) }
+    var existingInCallBackground by remember(formKey) { mutableStateOf<ResolvedCallBackground<Uri>?>(null) }
     var inCallBackgroundChange by rememberSaveable(
         formKey,
         stateSaver = InCallBackgroundChangeSaver,
@@ -281,17 +284,19 @@ fun ContactFormScreen(
         mutableStateOf(isEditMode && !isProfileEdit)
     }
 
-    val effectiveIncomingCallBackgroundUri = when (val change = incomingCallBackgroundChange) {
-        IncomingCallBackgroundChange.Unchanged -> existingIncomingCallBackgroundUri
+    val effectiveIncomingCallBackground: ResolvedCallBackground<Uri>? = when (val change = incomingCallBackgroundChange) {
+        IncomingCallBackgroundChange.Unchanged -> existingIncomingCallBackground
         IncomingCallBackgroundChange.Remove -> null
-        is IncomingCallBackgroundChange.Replace -> change.sourceUri
+        is IncomingCallBackgroundChange.Replace -> ResolvedCallBackground(image = change.sourceUri, preset = null)
+        is IncomingCallBackgroundChange.UsePreset -> ResolvedCallBackground(image = null, preset = change.preset)
     }
     val pendingIncomingCallBackgroundUri =
         (incomingCallBackgroundChange as? IncomingCallBackgroundChange.Replace)?.sourceUri
-    val effectiveInCallBackgroundUri = when (val change = inCallBackgroundChange) {
-        InCallBackgroundChange.Unchanged -> existingInCallBackgroundUri
+    val effectiveInCallBackground: ResolvedCallBackground<Uri>? = when (val change = inCallBackgroundChange) {
+        InCallBackgroundChange.Unchanged -> existingInCallBackground
         InCallBackgroundChange.Remove -> null
-        is InCallBackgroundChange.Replace -> change.sourceUri
+        is InCallBackgroundChange.Replace -> ResolvedCallBackground(image = change.sourceUri, preset = null)
+        is InCallBackgroundChange.UsePreset -> ResolvedCallBackground(image = null, preset = change.preset)
     }
     val pendingInCallBackgroundUri =
         (inCallBackgroundChange as? InCallBackgroundChange.Replace)?.sourceUri
@@ -371,17 +376,17 @@ fun ContactFormScreen(
     }
 
     LaunchedEffect(formKey, contactToEdit?.id, isProfileEdit) {
-        existingIncomingCallBackgroundUri = if (
+        existingIncomingCallBackground = if (
             !isProfileEdit && contactToEdit != null && contactToEdit.id.isNotBlank()
         ) {
-            contactsViewModel.getIncomingCallBackgroundUri(contactToEdit.id)
+            contactsViewModel.getIncomingCallBackground(contactToEdit.id)
         } else {
             null
         }
-        existingInCallBackgroundUri = if (
+        existingInCallBackground = if (
             !isProfileEdit && contactToEdit != null && contactToEdit.id.isNotBlank()
         ) {
-            contactsViewModel.getInCallBackgroundUri(contactToEdit.id)
+            contactsViewModel.getInCallBackground(contactToEdit.id)
         } else {
             null
         }
@@ -723,13 +728,13 @@ fun ContactFormScreen(
                             DetailSectionHeader(stringResource(R.string.contact_form_section_preferences))
 
                             IncomingCallBackgroundField(
-                                backgroundUri = effectiveIncomingCallBackgroundUri,
+                                background = effectiveIncomingCallBackground,
                                 isLoading = isIncomingCallBackgroundLoading,
                                 onClick = { showIncomingCallBackgroundSheet = true },
                             )
 
                             IncomingCallBackgroundField(
-                                backgroundUri = effectiveInCallBackgroundUri,
+                                background = effectiveInCallBackground,
                                 isLoading = isInCallBackgroundLoading,
                                 onClick = { showInCallBackgroundSheet = true },
                                 icon = Icons.Outlined.Wallpaper,
@@ -936,17 +941,23 @@ fun ContactFormScreen(
                         incomingCallBackgroundChange = IncomingCallBackgroundChange.Replace(uri)
                         showIncomingCallBackgroundSheet = false
                     },
+                    selectedPreset = effectiveIncomingCallBackground?.preset,
+                    onPresetSelected = { preset ->
+                        cleanupPendingIncomingCallBackground()
+                        incomingCallBackgroundChange = IncomingCallBackgroundChange.UsePreset(preset)
+                        showIncomingCallBackgroundSheet = false
+                    },
                     onDeleteBackground = {
                         showIncomingCallPreview = false
                         cleanupPendingIncomingCallBackground()
                         incomingCallBackgroundChange = IncomingCallBackgroundChange.Remove
                         showIncomingCallBackgroundSheet = false
                     },
-                    hasExistingBackground = effectiveIncomingCallBackgroundUri != null,
+                    hasExistingBackground = effectiveIncomingCallBackground != null,
                 )
             }
 
-            if (showIncomingCallPreview && effectiveIncomingCallBackgroundUri != null) {
+            if (showIncomingCallPreview && effectiveIncomingCallBackground != null) {
                 val previewName = name.ifBlank { stringResource(CoreUiR.string.unknown) }
                 val previewPhone = phones
                     .firstOrNull { it.number.isNotBlank() }
@@ -959,7 +970,8 @@ fun ContactFormScreen(
                     displayName = previewName,
                     phoneLabel = previewPhone,
                     photoUri = photoUri,
-                    backgroundUri = effectiveIncomingCallBackgroundUri,
+                    backgroundUri = effectiveIncomingCallBackground.image,
+                    backgroundPreset = effectiveIncomingCallBackground.preset,
                     callAnswerStyle = callAnswerStyle,
                     appearance = incomingCallAppearance,
                     onDismiss = { showIncomingCallPreview = false },
@@ -975,13 +987,19 @@ fun ContactFormScreen(
                         inCallBackgroundChange = InCallBackgroundChange.Replace(uri)
                         showInCallBackgroundSheet = false
                     },
+                    selectedPreset = effectiveInCallBackground?.preset,
+                    onPresetSelected = { preset ->
+                        cleanupPendingInCallBackground()
+                        inCallBackgroundChange = InCallBackgroundChange.UsePreset(preset)
+                        showInCallBackgroundSheet = false
+                    },
                     onDeleteBackground = {
                         showInCallPreview = false
                         cleanupPendingInCallBackground()
                         inCallBackgroundChange = InCallBackgroundChange.Remove
                         showInCallBackgroundSheet = false
                     },
-                    hasExistingBackground = effectiveInCallBackgroundUri != null,
+                    hasExistingBackground = effectiveInCallBackground != null,
                     titleRes = R.string.in_call_background_title,
                     subtitleRes = R.string.in_call_background_description,
                     removeLabelRes = R.string.in_call_background_remove,
@@ -991,7 +1009,7 @@ fun ContactFormScreen(
                 )
             }
 
-            if (showInCallPreview && effectiveInCallBackgroundUri != null) {
+            if (showInCallPreview && effectiveInCallBackground != null) {
                 val previewName = name.ifBlank { stringResource(CoreUiR.string.unknown) }
                 val previewPhone = phones
                     .firstOrNull { it.number.isNotBlank() }
@@ -1004,7 +1022,8 @@ fun ContactFormScreen(
                     displayName = previewName,
                     phoneLabel = previewPhone,
                     photoUri = photoUri,
-                    backgroundUri = effectiveInCallBackgroundUri,
+                    backgroundUri = effectiveInCallBackground.image,
+                    backgroundPreset = effectiveInCallBackground.preset,
                     onDismiss = { showInCallPreview = false },
                     nameAtTop = incomingCallAppearance.nameAtTop,
                 )
@@ -1175,7 +1194,7 @@ private fun ContactFormFieldRow(
 
 @Composable
 internal fun IncomingCallBackgroundField(
-    backgroundUri: Uri?,
+    background: ResolvedCallBackground<Uri>?,
     isLoading: Boolean,
     onClick: () -> Unit,
     icon: ImageVector = Icons.Outlined.Image,
@@ -1184,9 +1203,11 @@ internal fun IncomingCallBackgroundField(
     notConfiguredRes: Int = R.string.incoming_call_background_not_configured,
 ) {
     val title = stringResource(titleRes)
+    val preset = background?.preset
     val status = when {
         isLoading -> stringResource(CoreUiR.string.loading)
-        backgroundUri != null -> stringResource(configuredRes)
+        preset != null -> stringResource(callBackgroundPresetLabelRes(preset))
+        background != null -> stringResource(configuredRes)
         else -> stringResource(notConfiguredRes)
     }
     Row(
@@ -1235,18 +1256,22 @@ internal fun IncomingCallBackgroundField(
                 )
             }
 
-            backgroundUri != null -> {
+            background != null -> {
                 Spacer(modifier = Modifier.width(12.dp))
-                AsyncImage(
-                    model = backgroundUri,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .width(36.dp)
-                        .height(52.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                    contentScale = ContentScale.Crop,
-                )
+                val thumbnailModifier = Modifier
+                    .width(36.dp)
+                    .height(52.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                if (preset != null) {
+                    CallBackgroundThumbnail(preset = preset, modifier = thumbnailModifier)
+                } else {
+                    AsyncImage(
+                        model = background.image,
+                        contentDescription = null,
+                        modifier = thumbnailModifier.background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                        contentScale = ContentScale.Crop,
+                    )
+                }
             }
         }
     }

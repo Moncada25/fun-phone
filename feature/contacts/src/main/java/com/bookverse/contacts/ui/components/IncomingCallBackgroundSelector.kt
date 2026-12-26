@@ -9,6 +9,9 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.PhotoCamera
@@ -19,13 +22,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
+import com.bookverse.contacts.domain.call.CallBackgroundPreset
 import com.bookverse.contacts.feature.contacts.R
+import com.bookverse.contacts.ui.screens.calls.CallBackgroundPresetPicker
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import java.io.File
 
@@ -34,6 +40,8 @@ fun IncomingCallBackgroundSelector(
     onDismiss: () -> Unit,
     onPreviewBackground: () -> Unit,
     onBackgroundSelected: (Uri) -> Unit,
+    selectedPreset: CallBackgroundPreset?,
+    onPresetSelected: (CallBackgroundPreset) -> Unit,
     onDeleteBackground: (() -> Unit)?,
     hasExistingBackground: Boolean,
     titleRes: Int = R.string.incoming_call_background_title,
@@ -112,6 +120,9 @@ fun IncomingCallBackgroundSelector(
         onDismiss = ::closeSheet,
     ) {
         Column(
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             OptionRow(
@@ -170,6 +181,14 @@ fun IncomingCallBackgroundSelector(
                     onDismiss = {},
                 )
             }
+            CallBackgroundPresetPicker(
+                selected = selectedPreset,
+                onSelected = { preset ->
+                    onPresetSelected(preset)
+                    closeSheet()
+                },
+                modifier = Modifier.selectableGroup(),
+            )
         }
     }
 

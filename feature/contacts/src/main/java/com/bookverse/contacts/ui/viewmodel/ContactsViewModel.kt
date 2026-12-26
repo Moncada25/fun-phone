@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.viewmodel
 
+import com.bookverse.contacts.domain.call.ResolvedCallBackground
 import com.bookverse.contacts.utils.ContactDisplay
 import com.bookverse.contacts.feature.contacts.R
 import com.bookverse.contacts.ui.screens.history.CallHistoryDirectory
@@ -586,10 +587,10 @@ class ContactsViewModel(
         contactMediaCoordinator.loadContactPhotoFullSize(uri)
 
     suspend fun getSipAddresses(contactId: String): List<String> = contactRepository.getSipAddresses(contactId)
-    suspend fun getIncomingCallBackgroundUri(contactId: String): Uri? = contactMediaCoordinator.getIncomingCallBackgroundUri(contactId)
+    suspend fun getIncomingCallBackground(contactId: String): ResolvedCallBackground<Uri>? = contactMediaCoordinator.getIncomingCallBackground(contactId)
     fun updateIncomingCallBackground(contactId: String, change: IncomingCallBackgroundChange, onResult: (Boolean) -> Unit) =
         contactMediaCoordinator.updateIncomingCallBackground(contactId, change, onResult)
-    suspend fun getInCallBackgroundUri(contactId: String): Uri? = contactMediaCoordinator.getInCallBackgroundUri(contactId)
+    suspend fun getInCallBackground(contactId: String): ResolvedCallBackground<Uri>? = contactMediaCoordinator.getInCallBackground(contactId)
     fun updateInCallBackground(contactId: String, change: InCallBackgroundChange, onResult: (Boolean) -> Unit) =
         contactMediaCoordinator.updateInCallBackground(contactId, change, onResult)
 

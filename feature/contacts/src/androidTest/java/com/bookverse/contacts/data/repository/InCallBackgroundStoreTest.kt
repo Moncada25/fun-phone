@@ -5,6 +5,8 @@ import android.graphics.Color
 import androidx.core.net.toUri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.bookverse.contacts.domain.call.CallBackgroundPreset
+import com.bookverse.contacts.domain.call.ResolvedCallBackground
 import com.bookverse.contacts.domain.contacts.StoredMediaReconcilePolicy
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -39,7 +41,7 @@ class InCallBackgroundStoreTest {
         val source = sourceFile("original", bytes)
 
         val result = store.replace(lookupKey, source.toUri())
-        val resolved = store.resolve(lookupKey)
+        val resolved = store.resolve(lookupKey)?.image
 
         assertEquals(InCallBackgroundUpdateResult.Success, result)
         assertNotNull(resolved)
@@ -55,16 +57,30 @@ class InCallBackgroundStoreTest {
             InCallBackgroundUpdateResult.Success,
             store.replace(lookupKey, sourceFile("first", jpegBytes(Color.RED)).toUri()),
         )
-        val firstUri = requireNotNull(store.resolve(lookupKey))
+        val firstUri = requireNotNull(store.resolve(lookupKey)?.image)
 
         assertEquals(
             InCallBackgroundUpdateResult.Success,
             store.replace(lookupKey, sourceFile("second", jpegBytes(Color.BLUE)).toUri()),
         )
-        val secondUri = requireNotNull(store.resolve(lookupKey))
+        val secondUri = requireNotNull(store.resolve(lookupKey)?.image)
 
         assertNotEquals(firstUri, secondUri)
         assertTrue(File(requireNotNull(secondUri.path)).readBytes().contentEquals(jpegBytes(Color.BLUE)))
+    }
+
+    @Test
+    fun presetReplacesTheImageAndSurvivesRenameAndReconcile() = runBlocking {
+        val oldKey = uniqueLookupKey("preset_old")
+        val newKey = uniqueLookupKey("preset_new")
+        store.replace(oldKey, sourceFile("before_preset", jpegBytes(Color.RED)).toUri())
+
+        assertEquals(InCallBackgroundUpdateResult.Success, store.replace(oldKey, CallBackgroundPreset.SUNSET))
+        assertTrue(store.rename(oldKey, newKey))
+        store.reconcile(setOf(newKey))
+
+        assertNull(store.resolve(oldKey))
+        assertEquals(ResolvedCallBackground(null, CallBackgroundPreset.SUNSET), store.resolve(newKey))
     }
 
     @Test
@@ -82,7 +98,7 @@ class InCallBackgroundStoreTest {
             store.replace(lookupKey, invalid.toUri()),
         )
 
-        val resolved = requireNotNull(store.resolve(lookupKey))
+        val resolved = requireNotNull(store.resolve(lookupKey)?.image)
         assertArrayEquals(originalBytes, File(requireNotNull(resolved.path)).readBytes())
     }
 
@@ -104,8 +120,8 @@ class InCallBackgroundStoreTest {
             nowMillis = System.currentTimeMillis() + StoredMediaReconcilePolicy.ORPHAN_GRACE_MILLIS + 1L,
         )
 
-        assertNotNull(store.resolve(active))
-        assertNull(store.resolve(orphan))
+        assertNotNull(store.resolve(active)?.image)
+        assertNull(store.resolve(orphan)?.image)
     }
 
     @Test

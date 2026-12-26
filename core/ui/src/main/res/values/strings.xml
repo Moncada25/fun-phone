@@ -463,4 +463,24 @@
     <string name="tag_name_exists">A tag with that name already exists</string>
     <string name="color_picker_swatch_description">Predefined color %1$s</string>
     <string name="color_picker_spectrum_description">Hue and saturation picker</string>
+    <string name="call_background_black">Black</string>
+    <string name="call_background_aurora">Northern lights</string>
+    <string name="call_background_sunset">Sunset</string>
+    <string name="call_background_ocean">Ocean</string>
+    <string name="call_background_forest">Forest</string>
+    <string name="call_background_midnight">Midnight</string>
+    <string name="call_background_ember">Ember</string>
+    <string name="call_background_graphite">Graphite</string>
+    <string name="call_background_steel">Steel</string>
+    <string name="call_background_plum">Plum</string>
+    <string name="call_background_bronze">Bronze</string>
+    <string name="call_background_rose">Dusty rose</string>
+    <string name="call_background_lagoon">Lagoon</string>
+    <string name="call_background_dunes">Dunes</string>
+    <string name="call_background_peaks">Mountains</string>
+    <string name="call_background_starry">Starry night</string>
+    <string name="call_background_waves">Waves</string>
+    <string name="call_background_contour">Contour lines</string>
+    <string name="call_background_group_colors">Colors</string>
+    <string name="call_background_group_scenes">Scenes</string>
 </resources>
