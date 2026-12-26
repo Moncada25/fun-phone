@@ -39,10 +39,7 @@ ktlint_funphone_no-code-comments = disabled
 [app/src/main/java/com/bookverse/contacts/integration/AndroidContactMergeGateway.kt]
 ktlint_funphone_no-code-comments = disabled
 
-[app/src/main/java/com/bookverse/contacts/service/OngoingCallService.kt]
-ktlint_funphone_no-code-comments = disabled
-
-[app/src/main/java/com/bookverse/contacts/ui/activities/LocalizedAppCompatActivity.kt]
+[feature/calls/src/main/java/com/bookverse/contacts/service/OngoingCallService.kt]
 ktlint_funphone_no-code-comments = disabled
 
 [app/src/main/java/com/bookverse/contacts/ui/components/CallStateBanner.kt]
@@ -66,19 +63,16 @@ ktlint_funphone_no-code-comments = disabled
 [app/src/main/java/com/bookverse/contacts/ui/screens/MainScreen.kt]
 ktlint_funphone_no-code-comments = disabled
 
-[app/src/main/java/com/bookverse/contacts/ui/system/SystemBars.kt]
-ktlint_funphone_no-code-comments = disabled
-
 [app/src/main/java/com/bookverse/contacts/ui/viewmodel/NavigationViewModel.kt]
 ktlint_funphone_no-code-comments = disabled
 
-[app/src/main/java/com/bookverse/contacts/ui/viewmodel/calls/InCallViewModel.kt]
+[feature/calls/src/main/java/com/bookverse/contacts/ui/viewmodel/calls/InCallViewModel.kt]
 ktlint_funphone_no-code-comments = disabled
 
 [app/src/test/java/com/bookverse/contacts/ExampleUnitTest.kt]
 ktlint_funphone_no-code-comments = disabled
 
-[app/src/test/java/com/bookverse/contacts/ui/viewmodel/calls/InCallViewModelTest.kt]
+[feature/calls/src/test/java/com/bookverse/contacts/ui/viewmodel/calls/InCallViewModelTest.kt]
 ktlint_funphone_no-code-comments = disabled
 
 [core/common/src/main/java/com/bookverse/contacts/diagnostics/DiagnosticLog.kt]

@@ -8,6 +8,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.platform.app.InstrumentationRegistry
 import com.bookverse.contacts.core.ui.R
@@ -54,7 +55,7 @@ class ExpenseQuickEntryTest {
 
         composeRule.onNodeWithTag(QUICK_CAPTURE_FIELD_TAG).performTextInput("lunch 25 yesterday")
         composeRule.onNodeWithTag(QUICK_CAPTURE_APPLY_TAG).performClick()
-        composeRule.onNodeWithText(text(R.string.save)).performClick()
+        composeRule.onNodeWithText(text(R.string.save)).performScrollTo().performClick()
 
         composeRule.runOnIdle {
             assertEquals(25.0, saved!!.amount, 0.0)
@@ -72,7 +73,7 @@ class ExpenseQuickEntryTest {
         listOf("1", "2", "+", "3").forEach { key -> composeRule.onNodeWithText(key).performClick() }
         composeRule.onNodeWithTag(AMOUNT_CALCULATOR_DISPLAY_TAG).assertIsDisplayed()
         composeRule.onNodeWithText(text(R.string.apply)).performClick()
-        composeRule.onNodeWithText(text(R.string.save)).performClick()
+        composeRule.onNodeWithText(text(R.string.save)).performScrollTo().performClick()
 
         composeRule.runOnIdle { assertEquals(15.0, saved!!.amount, 0.0) }
     }

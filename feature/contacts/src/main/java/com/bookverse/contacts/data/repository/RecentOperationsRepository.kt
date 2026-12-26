@@ -12,6 +12,9 @@ class RecentOperationsRepository(context: Context) {
 
     fun getLocalOperations(): Flow<List<RecentOperation>> = recentOperationDao.getLocalOperations()
 
+    fun observeLatestOperations(limit: Int): Flow<List<RecentOperation>> =
+        recentOperationDao.observeLatestOperations(limit)
+
     suspend fun addRecentOperation(operation: RecentOperation) =
         recentOperationDao.insertOperation(operation)
 

@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.screens.contacts
 
+import com.bookverse.contacts.ui.viewmodel.ContactImportViewModel
 import com.bookverse.contacts.ui.components.ContactAccountPromptSheet
 import com.bookverse.contacts.ui.components.rememberContactAccountPrompt
 import com.bookverse.contacts.ui.components.ContactAvatarText
@@ -113,6 +114,7 @@ import com.bookverse.contacts.ui.components.StateAction
 fun ContactListScreen(
     contactsViewModel: ContactsViewModel,
     contactTagViewModel: ContactTagViewModel,
+    contactImportViewModel: ContactImportViewModel,
     onContactClick: (Contact) -> Unit,
     appSettingsViewModel: AppSettingsViewModel,
     listState: LazyListState = rememberLazyListState(),
@@ -136,8 +138,10 @@ fun ContactListScreen(
     val listDensity by appSettingsViewModel.listDensity.collectAsStateWithLifecycle()
     val isDeleting by contactsViewModel.isDeleting.collectAsStateWithLifecycle()
     val accounts by contactsViewModel.accounts.collectAsStateWithLifecycle()
-    val isImporting by contactsViewModel.isImporting.collectAsStateWithLifecycle()
-    val importResult by contactsViewModel.importResult.collectAsStateWithLifecycle()
+    val isVCardImporting by contactsViewModel.isImporting.collectAsStateWithLifecycle()
+    val isJsonImporting by contactImportViewModel.isImporting.collectAsStateWithLifecycle()
+    val isImporting = isVCardImporting || isJsonImporting
+    val importResult by contactImportViewModel.importResult.collectAsStateWithLifecycle()
     val vCardResult by contactsViewModel.vCard.result.collectAsStateWithLifecycle()
     val sortOrder by appSettingsViewModel.contactSortOrder.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -159,6 +163,7 @@ fun ContactListScreen(
         }
     }
     UiMessageEffect(contactsViewModel.messages, snackbar)
+    UiMessageEffect(contactImportViewModel.messages, snackbar)
 
     LaunchedEffect(contacts) {
         contactTagViewModel.reloadContactTags()
@@ -188,7 +193,7 @@ fun ContactListScreen(
         onResult = { uri ->
             if (uri != null) {
                 contactsViewModel.vCard.importFile(uri, defaultAccount) {
-                    contactsViewModel.importContacts(uri, defaultAccount)
+                    contactImportViewModel.importContacts(uri, defaultAccount)
                 }
             }
         }
@@ -623,8 +628,8 @@ fun ContactListScreen(
                     importResult ?: 0,
                     importResult ?: 0,
                 ),
-                onDismiss = { contactsViewModel.clearImportResult() },
-                onButtonClick = { contactsViewModel.clearImportResult() },
+                onDismiss = { contactImportViewModel.clearImportResult() },
+                onButtonClick = { contactImportViewModel.clearImportResult() },
             )
         }
     }

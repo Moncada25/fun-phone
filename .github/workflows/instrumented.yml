@@ -13,10 +13,7 @@ on:
       - "**/src/androidTest/**"
       - "release.properties"
       - "app/src/main/AndroidManifest.xml"
-      - "app/src/main/java/com/bookverse/contacts/service/**"
-      - "app/src/main/java/com/bookverse/contacts/ui/screens/calls/**"
-      - "app/src/main/java/com/bookverse/contacts/ui/viewmodel/calls/**"
-      - "app/src/main/java/com/bookverse/contacts/ui/activities/IncomingCallActivity.kt"
+      - "feature/calls/**"
       - "core/database/**"
   workflow_dispatch:
 

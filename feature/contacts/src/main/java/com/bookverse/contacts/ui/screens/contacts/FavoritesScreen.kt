@@ -87,6 +87,7 @@ import com.bookverse.contacts.ui.components.actionFanGestures
 import com.bookverse.contacts.ui.components.actionFanItem
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
 import com.bookverse.contacts.ui.feedback.UiMessageEffect
+import com.bookverse.contacts.ui.screens.history.CallHistoryStore
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.ContactsViewModel
 import com.bookverse.contacts.ui.viewmodel.FavoritesCardShape
@@ -102,6 +103,7 @@ import com.bookverse.contacts.ui.components.StateAction
 @Composable
 fun FavoritesScreen(
     contactsViewModel: ContactsViewModel,
+    history: CallHistoryStore,
     onContactClick: (Contact) -> Unit,
     phoneActions: PhoneActionLauncher,
     onOpenFavoritesOrder: () -> Unit = {},
@@ -169,6 +171,7 @@ fun FavoritesScreen(
         favorites = favoriteContacts,
         gridState = gridState,
         contactsViewModel = contactsViewModel,
+        history = history,
         appSettingsViewModel = appSettingsViewModel,
         phoneActions = phoneActions,
         snackbar = snackbar,

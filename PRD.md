@@ -3,8 +3,8 @@
 
 ### Document Information
 - **Product Name**: Fun Phone
-- **Version**: 3.21.1 (Build 270; source: `release.properties`)
-- **Date**: November 19, 2026
+- **Version**: the one in `release.properties`, the only source for version name, build and SDK levels
+- **Date**: December 21, 2026
 - **Document Type**: Product Requirements Document
 - **Application ID**: `com.bookverse.contacts` (Play) and `com.bookverse.contacts.community` (community)
 - **Status**: Active / In Development
@@ -29,7 +29,7 @@ repository/data boundaries across feature and core Gradle modules.
 - Support offline and low-permission modes via cached contacts, widgets, and user-held encrypted backups.
 - Keep both distributions free of telemetry, Firebase, advertising and developer-operated cloud services.
 
-### 1.3 Current Capabilities (v3.21.x)
+### 1.3 Current Capabilities
 - Two distributions: `play` (ML Kit QR scanning and the native In-App Review client) and `community`
   (ZXing QR scanning, no Google libraries). They install side by side and do not share data.
 - Two-step onboarding: a concise welcome with contact/call benefits, followed by guided phone setup.
@@ -228,7 +228,12 @@ repository/data boundaries across feature and core Gradle modules.
 - **PR-005**: WorkManager contact sync completes within 30 s and retries gracefully when offline; reminders fire within ±10 s of scheduled time.
 
 ### 4.5 Compatibility & Accessibility
-- Responsive Compose layouts for phones, tablets, foldables, and landscape orientation.
+- Responsive Compose layouts for phones, tablets, foldables, and landscape orientation, driven by
+  the window width class (compact < 600 dp, medium 600–839 dp, expanded ≥ 840 dp; see `DESIGN.md` §7):
+  phones keep the bottom dock; medium and expanded windows use a navigation rail with the dialer
+  button; expanded windows show Contacts and History next to the contact detail; the in-call screen
+  keeps its controls centered at a maximum width. Fold postures and hinge-aware layouts are not
+  supported.
 - Light/dark themes, three visual styles, and high-contrast accent palette.
 - WCAG 2.1 AA adherence: TalkBack labels, focus order, scalable fonts, haptic affordances.
 - RTL mirroring on supported locales; tests for bi-directional text in notes and QR surfaces.
@@ -340,7 +345,7 @@ repository/data boundaries across feature and core Gradle modules.
 - **SettingsStore**: DataStore keys for theme, style, accent, transitions, vibration, favorites, tools, call screening and password options.
 
 ### 8.2 Data Storage & Sync
-- Room (`AppDatabase` v32) with exported schemas under `core/database/schemas/` and auto-migrations.
+- Room (`AppDatabase`, at the version its newest exported schema shows) with exported schemas under `core/database/schemas/` and auto-migrations.
 - DataStore Preferences (`AppSettingsViewModel`) for global settings; DataStore for game statistics; existing SharedPreferences integrations remain limited.
 - Private local photo files and user-selected exports; no remote storage paths.
 - JSON/ZIP exports saved via FileProvider; `NotesBackupUtils` handles notes serialization and `AppBackupManager` the encrypted full backup.
@@ -456,4 +461,4 @@ Source of truth: `app/src/main/AndroidManifest.xml`.
 
 ---
 
-*This PRD reflects Fun Phone v3.21.1 (build 270) and consolidates the current functional, technical, and experience requirements across the core dialer/contacts product and optional extensions.*
+*This PRD reflects the current `main` branch and consolidates the current functional, technical, and experience requirements across the core dialer/contacts product and optional extensions.*

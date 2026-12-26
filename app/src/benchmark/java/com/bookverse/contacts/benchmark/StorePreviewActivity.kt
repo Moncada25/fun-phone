@@ -1,5 +1,8 @@
 package com.bookverse.contacts.benchmark
 
+import com.bookverse.contacts.ui.viewmodel.BlockedNumbersViewModel
+import com.bookverse.contacts.ui.viewmodel.ContactImportViewModel
+import com.bookverse.contacts.ui.screens.history.CallHistoryViewModel
 import com.bookverse.contacts.data.backup.AppBackupManager
 import com.bookverse.contacts.BuildConfig
 import com.bookverse.contacts.utils.PhoneActions
@@ -149,6 +152,9 @@ class StorePreviewActivity : FragmentActivity() {
     private val container get() = (application as App).container
     private val settings: AppSettingsViewModel by viewModels { container.appSettingsViewModelFactory }
     private val contacts: ContactsViewModel by viewModels { container.contactsViewModelFactory }
+    private val history: CallHistoryViewModel by viewModels { container.callHistoryViewModelFactory }
+    private val blocking: BlockedNumbersViewModel by viewModels { container.blockedNumbersViewModelFactory }
+    private val imports: ContactImportViewModel by viewModels { container.contactImportViewModelFactory }
     private val tags: ContactTagViewModel by viewModels { container.contactTagViewModelFactory }
     private val notes: NotesViewModel by viewModels { NotesViewModelFactory(this) }
     private val expenses: ExpensesViewModel by viewModels { ExpensesViewModelFactory(this) }
@@ -276,9 +282,9 @@ class StorePreviewActivity : FragmentActivity() {
     @Composable
     private fun SceneContent(scene: String, number: String, fixtureNote: Note) {
         when (scene) {
-            "favorites" -> FavoritesScreen(contacts, {}, phoneActions = PhoneActions, appSettingsViewModel = settings)
-            "contacts" -> ContactListScreen(contacts, tags, {}, settings, onCreateContact = {})
-            "dialer" -> DialerScreen({}, settings, contacts, number, {}, phoneActions = PhoneActions, onCallPhoneNumber = { _, _ -> })
+            "favorites" -> FavoritesScreen(contacts, history, {}, phoneActions = PhoneActions, appSettingsViewModel = settings)
+            "contacts" -> ContactListScreen(contacts, tags, imports, {}, settings, onCreateContact = {})
+            "dialer" -> DialerScreen({}, settings, contacts, history, number, {}, phoneActions = PhoneActions, onCallPhoneNumber = { _, _ -> })
             "call", "call-reply" -> {
                 IncomingCallScreen(FIXTURE_CALL_ID, {}, {}, {}, FixtureCallLookup, settings)
                 if (scene == "call-reply") RejectWithMessageSheet(onSend = {}, onDismiss = {})
@@ -290,7 +296,7 @@ class StorePreviewActivity : FragmentActivity() {
             "tools" -> ToolsScreen({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, settings, rememberLazyListState())
             "games" -> GamesScreen({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, container.gameStatsRepository)
             "qr" -> QRGeneratorScreen({}, qrHistory)
-            else -> SettingsScreen({}, settings, AppBackupManager(this, container.gameStatsRepository, BuildConfig.VERSION_NAME), contactsViewModel = contacts, notesViewModel = notes, listState = rememberLazyListState())
+            else -> SettingsScreen({}, settings, AppBackupManager(this, container.gameStatsRepository, BuildConfig.VERSION_NAME), contactsViewModel = contacts, blockedNumbersViewModel = blocking, contactImportViewModel = imports, notesViewModel = notes, listState = rememberLazyListState())
         }
     }
 

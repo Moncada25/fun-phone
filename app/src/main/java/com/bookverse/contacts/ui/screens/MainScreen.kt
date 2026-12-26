@@ -1,5 +1,8 @@
 package com.bookverse.contacts.ui.screens
 
+import com.bookverse.contacts.ui.viewmodel.ContactImportViewModel
+import com.bookverse.contacts.ui.viewmodel.BlockedNumbersViewModel
+import com.bookverse.contacts.ui.screens.history.CallHistoryStore
 import android.os.SystemClock
 import com.bookverse.contacts.domain.expenses.PendingSharedExpense
 import android.app.Application
@@ -61,7 +64,10 @@ import com.bookverse.contacts.ui.auth.PasswordAuthDialogs
 import com.bookverse.contacts.ui.auth.rememberPasswordAuthState
 import com.bookverse.contacts.ui.components.CallStateBanner
 import com.bookverse.contacts.ui.components.StatusBarProtection
+import com.bookverse.contacts.ui.layout.currentWindowWidthClass
+import com.bookverse.contacts.ui.navigation.ContactDetailPane
 import com.bookverse.contacts.ui.navigation.HomeShortcutDestination
+import com.bookverse.contacts.ui.navigation.TWO_PANE_TAB_PAGES
 import com.bookverse.contacts.ui.navigation.MainTabsScaffold
 import com.bookverse.contacts.ui.navigation.NavigationEffects
 import com.bookverse.contacts.ui.navigation.NavigationItem
@@ -95,6 +101,9 @@ fun MainScreen(
     openContactDetails: Boolean = false,
     contactId: String? = null,
     contactsViewModel: ContactsViewModel,
+    historyStore: CallHistoryStore,
+    blockedNumbersViewModel: BlockedNumbersViewModel,
+    contactImportViewModel: ContactImportViewModel,
     contactTagViewModel: com.bookverse.contacts.ui.viewmodel.ContactTagViewModel,
     qrHistoryViewModel: QRHistoryViewModel,
     pomodoroViewModel: com.bookverse.contacts.ui.viewmodel.PomodoroViewModel,
@@ -173,6 +182,7 @@ fun MainScreen(
     }
     val mainTabRoutes = mainTabs.map { it.route }
     val isMainTab = mainTabRoutes.contains(currentScreen)
+    val widthClass = currentWindowWidthClass()
 
     LaunchedEffect(toolsOrder.toolsMenuHidden) {
         if (toolsOrder.toolsMenuHidden && currentScreen == NavigationItem.Extras.route) {
@@ -509,6 +519,9 @@ fun MainScreen(
                                     historyListState = historyListState,
                                     extrasListState = extrasListState,
                                     contactsViewModel = contactsViewModel,
+                                    historyStore = historyStore,
+                                    blockedNumbersViewModel = blockedNumbersViewModel,
+                                    contactImportViewModel = contactImportViewModel,
                                     contactTagViewModel = contactTagViewModel,
                                     appSettingsViewModel = appSettingsViewModel,
                                     profileContact = profileContact,
@@ -516,7 +529,26 @@ fun MainScreen(
                                     onSelectContact = {
                                         selectedContact = it
                                         selectedContactId = it.id
-                                        navigationViewModel.openSecondary(SecondaryScreen.DETAIL)
+                                        if (!widthClass.showsTwoPanes || pagerState.currentPage !in TWO_PANE_TAB_PAGES) {
+                                            navigationViewModel.openSecondary(SecondaryScreen.DETAIL)
+                                        }
+                                    },
+                                    widthClass = widthClass,
+                                    detailPane = {
+                                        ContactDetailPane(
+                                            contact = selectedContact,
+                                            onClose = { selectedContact = null; selectedContactId = null },
+                                            onEditContact = {
+                                                navigationViewModel.openSecondary(SecondaryScreen.UPDATE_CONTACT)
+                                                contactBeingEdited = it
+                                                editedContactId = it.id
+                                            },
+                                            appSettingsViewModel = appSettingsViewModel,
+                                            contactsViewModel = contactsViewModel,
+                                            historyStore = historyStore,
+                                            blockedNumbersViewModel = blockedNumbersViewModel,
+                                            contactTagViewModel = contactTagViewModel,
+                                        )
                                     },
                                     onOpenFavoritesOrder = {
                                         navigationViewModel.openSecondary(SecondaryScreen.FAVORITES_ORDER)
@@ -571,6 +603,9 @@ fun MainScreen(
                                     navigationViewModel = navigationViewModel,
                                     appSettingsViewModel = appSettingsViewModel,
                                     contactsViewModel = contactsViewModel,
+                                    historyStore = historyStore,
+                                    blockedNumbersViewModel = blockedNumbersViewModel,
+                                    contactImportViewModel = contactImportViewModel,
                                     callContactLookup = callContactLookup,
                                     holidaysViewModel = holidaysViewModel,
                                     qrHistoryViewModel = qrHistoryViewModel,

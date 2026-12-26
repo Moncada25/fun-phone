@@ -116,7 +116,7 @@ grep -Fq 'StatusBarProtection(retroStatusBarColor)' "$main_screen" || {
   echo "MainScreen must protect the status bar with the active bar style."
   exit 1
 }
-system_bar_owner="$ui_root/system/SystemBars.kt"
+system_bar_owner="$repo_root/core/ui/src/main/java/com/bookverse/contacts/ui/system/SystemBars.kt"
 grep -Fq 'val transparent = android.graphics.Color.TRANSPARENT' "$system_bar_owner" || {
   echo "Activity system-bar policy must keep status bars transparent."
   exit 1
@@ -129,7 +129,7 @@ fi
 theme_entry_points=(
   "$repo_root/app/src/main/java/com/bookverse/contacts/MainActivity.kt"
   "$ui_root/screens/MainScreen.kt"
-  "$ui_root/activities/IncomingCallActivity.kt"
+  "$repo_root/feature/calls/src/main/java/com/bookverse/contacts/ui/activities/IncomingCallActivity.kt"
   "$repo_root/app/src/main/java/com/bookverse/contacts/widget/ContactDetailActivity.kt"
 )
 for entry_point in "${theme_entry_points[@]}"; do

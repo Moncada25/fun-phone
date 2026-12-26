@@ -1,6 +1,8 @@
 package com.bookverse.contacts.ui.navigation
 
-import androidx.compose.foundation.layout.WindowInsets
+import com.bookverse.contacts.ui.viewmodel.ContactImportViewModel
+import com.bookverse.contacts.ui.viewmodel.BlockedNumbersViewModel
+import com.bookverse.contacts.ui.screens.history.CallHistoryStore
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -14,6 +16,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import com.bookverse.contacts.ui.layout.ListDetailLayout
+import com.bookverse.contacts.ui.layout.WindowWidthClass
+import com.bookverse.contacts.ui.layout.currentWindowWidthClass
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.ui.feedback.LocalUiMessagesActive
@@ -39,6 +44,9 @@ fun MainTabsScaffold(
     historyListState: LazyListState,
     extrasListState: LazyListState,
     contactsViewModel: ContactsViewModel,
+    historyStore: CallHistoryStore,
+    blockedNumbersViewModel: BlockedNumbersViewModel,
+    contactImportViewModel: ContactImportViewModel,
     contactTagViewModel: com.bookverse.contacts.ui.viewmodel.ContactTagViewModel,
     appSettingsViewModel: AppSettingsViewModel,
     profileContact: Contact?,
@@ -49,6 +57,8 @@ fun MainTabsScaffold(
     onCreateContact: () -> Unit,
     onDialerPhoneNumberChange: (String) -> Unit,
     floatingActionButton: @Composable () -> Unit = {},
+    detailPane: (@Composable () -> Unit)? = null,
+    widthClass: WindowWidthClass = currentWindowWidthClass(),
 ) {
     val tabStateHolder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     val navigationLabelMode by appSettingsViewModel.navigationLabelMode.collectAsStateWithLifecycle()
@@ -60,24 +70,36 @@ fun MainTabsScaffold(
         }
     }
 
-    MainNavigationScaffold(
+    val showTwoPanes = widthClass.showsTwoPanes && detailPane != null
+    val listWithDetail: @Composable (@Composable () -> Unit) -> Unit = { list ->
+        ListDetailLayout(showDetail = showTwoPanes, detail = { detailPane?.invoke() }, list = list)
+    }
+    AdaptiveTabsFrame(
+        widthClass = widthClass,
+        showNavigation = isMainTab,
+        backgroundColor = backgroundColor,
+        rail = { header ->
+            MainTabNavigationRail(
+                tabs = mainTabs,
+                indicatorProgress = indicatorProgress,
+                backgroundColor = backgroundColor,
+                onTabSelected = { navigationViewModel.navigateTo(it.route) },
+                labelMode = navigationLabelMode,
+                header = header,
+            )
+        },
         bottomBar = {
-            if (isMainTab) {
-                MainTabNavigationBar(
-                    tabs = mainTabs,
-                    indicatorProgress = indicatorProgress,
-                    backgroundColor = backgroundColor,
-                    onTabSelected = { navigationViewModel.navigateTo(it.route) },
-                    labelMode = navigationLabelMode,
-                    iconAnimations = dockIconAnimations,
-                    tapFeedback = dockTapFeedback,
-                )
-            }
+            MainTabNavigationBar(
+                tabs = mainTabs,
+                indicatorProgress = indicatorProgress,
+                backgroundColor = backgroundColor,
+                onTabSelected = { navigationViewModel.navigateTo(it.route) },
+                labelMode = navigationLabelMode,
+                iconAnimations = dockIconAnimations,
+                tapFeedback = dockTapFeedback,
+            )
         },
         floatingActionButton = floatingActionButton,
-        modifier = Modifier,
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        containerColor = backgroundColor
     ) { innerPadding ->
         HorizontalPager(
             state = pagerState,
@@ -93,6 +115,7 @@ fun MainTabsScaffold(
                 ) { when (page) {
                 0 -> FavoritesScreen(
                     contactsViewModel = contactsViewModel,
+                    history = historyStore,
                     onContactClick = { onSelectContact(it) },
                     phoneActions = PhoneActions,
                     onOpenFavoritesOrder = onOpenFavoritesOrder,
@@ -105,9 +128,10 @@ fun MainTabsScaffold(
                     onChooseTools = { navigationViewModel.openSecondary(SecondaryScreen.TOOLS_ORDER) },
                 )
 
-                1 -> ContactListScreen(
+                1 -> listWithDetail { ContactListScreen(
                     contactsViewModel = contactsViewModel,
                     contactTagViewModel = contactTagViewModel,
+                    contactImportViewModel = contactImportViewModel,
                     onContactClick = { onSelectContact(it) },
                     appSettingsViewModel = appSettingsViewModel,
                     listState = contactsListState,
@@ -116,10 +140,12 @@ fun MainTabsScaffold(
                     onNavigateToSettings = { navigationViewModel.openSecondary(SecondaryScreen.SETTINGS) },
                     onReviewPhoneStatus = { navigationViewModel.openSecondary(SecondaryScreen.PHONE_STATUS) },
                     onChooseTools = { navigationViewModel.openSecondary(SecondaryScreen.TOOLS_ORDER) },
-                )
+                ) }
 
-                2 -> HistoryScreen(
+                2 -> listWithDetail { HistoryScreen(
                     callHistory = contactsViewModel,
+                    history = historyStore,
+                    blocking = blockedNumbersViewModel,
                     onOpenSecondary = { navigationViewModel.openSecondary(it) },
                     phoneActions = PhoneActions,
                     onDialerPhoneNumberChange = onDialerPhoneNumberChange,
@@ -130,7 +156,7 @@ fun MainTabsScaffold(
                     },
                     isLimitedMode = isLimitedMode,
                     listState = historyListState
-                )
+                ) }
 
                 3 -> ToolsScreen(
                     onBackClick = { navigationViewModel.navigateTo(NavigationItem.Favorites.route) },

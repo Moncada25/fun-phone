@@ -11,6 +11,7 @@ guards=(
     "scripts/verify-feature-boundaries.sh"
     "scripts/verify-source-format.sh"
     "scripts/verify-quality-contract.sh"
+    "scripts/verify-doc-sources.py"
     "scripts/verify-accent-color-contract.sh"
     "scripts/verify-localization.sh"
     "scripts/verify-performance-tools.sh"

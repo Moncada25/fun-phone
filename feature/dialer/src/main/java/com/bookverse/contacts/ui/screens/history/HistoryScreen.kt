@@ -1,5 +1,7 @@
 package com.bookverse.contacts.ui.screens.history
 
+import com.bookverse.contacts.ui.blocking.NumberBlocking
+import kotlinx.coroutines.flow.merge
 import com.bookverse.contacts.utils.ContactDisplay
 import com.bookverse.contacts.ui.theme.LocalAppChromeStyle
 import com.bookverse.contacts.feature.dialer.R
@@ -125,6 +127,8 @@ import com.bookverse.contacts.ui.components.EmptyState
 @Composable
 fun HistoryScreen(
     callHistory: CallHistoryDirectory,
+    history: CallHistoryStore,
+    blocking: NumberBlocking,
     onOpenSecondary: (SecondaryScreen) -> Unit,
     phoneActions: PhoneActionLauncher,
     onDialerPhoneNumberChange: (String) -> Unit,
@@ -138,13 +142,12 @@ fun HistoryScreen(
     val backgroundColor = colorScheme.background
     val textColor = colorScheme.onBackground
     val secondaryTextColor = textColor.copy(alpha = SecondaryTextAlpha)
-    val localOperations by callHistory.localOperations.collectAsStateWithLifecycle()
-    val callLogs by callHistory.callLogs.collectAsStateWithLifecycle()
-    val hasMoreCallLogs by callHistory.hasMoreCallLogs.collectAsStateWithLifecycle()
-    val isLoadingMoreCallLogs by callHistory.isLoadingMoreCallLogs.collectAsStateWithLifecycle()
-    val blockedNumbers by callHistory.blockedNumbers.collectAsStateWithLifecycle()
+    val historyState by history.uiState.collectAsStateWithLifecycle()
+    val localOperations = historyState.localOperations
+    val callLogs = historyState.callLogs
+    val blockedNumbers by blocking.blockedNumbers.collectAsStateWithLifecycle()
     val contacts by callHistory.contacts.collectAsStateWithLifecycle()
-    val selectedOperations by callHistory.selectedRecentOperations.collectAsStateWithLifecycle()
+    val selectedOperations = historyState.selectedKeys
     val accentColor = MaterialTheme.colorScheme.primary
     val accentBarStyle = LocalAppChromeStyle.current
     val locale = LocaleController.effectiveLocale(context)
@@ -171,7 +174,7 @@ fun HistoryScreen(
         rememberLauncherForActivityResult(contract = ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
             hasCallLogPermissions = permissions.all { it.value }
             if (hasCallLogPermissions) {
-                callHistory.fetchAllRecentOperations()
+                history.refresh()
             }
         }
 
@@ -182,10 +185,10 @@ fun HistoryScreen(
     }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        if (hasCallLogPermissions) callHistory.fetchAllRecentOperations()
+        if (hasCallLogPermissions) history.refresh()
     }
 
-    LaunchedEffect(listState, hasMoreCallLogs, isLoadingMoreCallLogs, hasCallLogPermissions) {
+    LaunchedEffect(listState, historyState.hasMore, historyState.isLoadingMore, hasCallLogPermissions) {
         if (!hasCallLogPermissions) return@LaunchedEffect
         snapshotFlow {
             val layoutInfo = listState.layoutInfo
@@ -196,8 +199,8 @@ fun HistoryScreen(
             .distinctUntilChanged()
             .collect { (totalItems, lastVisible) ->
                 val shouldLoadMore = totalItems > 0 && lastVisible >= totalItems - 3
-                if (shouldLoadMore && hasMoreCallLogs && !isLoadingMoreCallLogs) {
-                    callHistory.loadMoreRecentOperations()
+                if (shouldLoadMore && historyState.hasMore && !historyState.isLoadingMore) {
+                    history.loadMore()
                 }
             }
     }
@@ -297,12 +300,8 @@ fun HistoryScreen(
     val optimisticBlockStates = remember { mutableStateMapOf<String, Boolean>() }
 
     LaunchedEffect(Unit) {
-        callHistory.snackbarEvents.collect { event ->
-            snackbar.show(
-                message = event.message,
-                type = event.kind,
-                actionLabel = event.actionLabel
-            )
+        merge(callHistory.snackbarEvents, blocking.events).collect { event ->
+            snackbar.show(message = event.message, type = event.kind, actionLabel = event.actionLabel)
         }
     }
     UiMessageEffect(callHistory.messages, snackbar)
@@ -359,7 +358,7 @@ fun HistoryScreen(
             onConfirm = {
                 pendingDeleteCount = selectedOperations.size
                 showDeleteConfirm = false
-                callHistory.deleteSelectedRecentOperations()
+                history.deleteSelected()
             },
             title = stringResource(R.string.delete_recents_title),
             message = stringResource(R.string.delete_recents_message),
@@ -389,7 +388,7 @@ fun HistoryScreen(
             onDismiss = { showDeleteContactRecentsConfirm = false; contactToDeleteRecents = null },
             onConfirm = {
                 if (contactOperations.isNotEmpty()) {
-                    callHistory.deleteRecentOperations(contactOperations)
+                    history.deleteOperations(contactOperations)
                 }
                 showDeleteContactRecentsConfirm = false
                 showBottomSheet = false
@@ -424,7 +423,7 @@ fun HistoryScreen(
     }
 
     BackHandler(enabled = selectedOperations.isNotEmpty()) {
-        callHistory.clearRecentOperationSelection()
+        history.clearSelection()
     }
 
     var showTypeCountsSheet by remember { mutableStateOf(false) }
@@ -441,12 +440,12 @@ fun HistoryScreen(
                     SelectionTopBar(
                         selectedCount = selectedOperations.size,
                         allSelected = allSelected,
-                        onClearSelection = { callHistory.clearRecentOperationSelection() },
+                        onClearSelection = { history.clearSelection() },
                         onToggleSelectAll = {
                             if (allSelected) {
-                                callHistory.clearRecentOperationSelection()
+                                history.clearSelection()
                             } else {
-                                callHistory.selectAllRecentOperations(allRecents)
+                                history.selectAll(allRecents)
                             }
                         },
                         onDelete = { showDeleteConfirm = true },
@@ -642,7 +641,7 @@ fun HistoryScreen(
                                         accentColor = accentColor,
                                         onOperationClick = {
                                             if (selectedOperations.isNotEmpty()) {
-                                                callHistory.toggleRecentOperationSelection(op)
+                                                history.toggleSelection(op)
                                             } else {
                                                 selectedContactId = op.contact.id
                                                 selectedPhoneNumber =
@@ -652,7 +651,7 @@ fun HistoryScreen(
                                             }
                                         },
                                         onLongPress = {
-                                            callHistory.toggleRecentOperationSelection(op)
+                                            history.toggleSelection(op)
                                         },
                                         callHistory = callHistory,
                                         secondaryTextColor = secondaryTextColor,
@@ -662,7 +661,7 @@ fun HistoryScreen(
                             }
                         }
                     }
-                    if (isLoadingMoreCallLogs || hasMoreCallLogs) {
+                    if (historyState.isLoadingMore || historyState.hasMore) {
                         item("history_load_more_indicator") {
                             Box(
                                 modifier = Modifier
@@ -670,7 +669,7 @@ fun HistoryScreen(
                                     .padding(vertical = 16.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                if (isLoadingMoreCallLogs) {
+                                if (historyState.isLoadingMore) {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.Center
@@ -687,7 +686,7 @@ fun HistoryScreen(
                                             fontSize = 12.sp
                                         )
                                     }
-                                } else if (hasMoreCallLogs && !isLimitedMode) {
+                                } else if (historyState.hasMore && !isLimitedMode) {
                                     Text(
                                         text = stringResource(R.string.history_load_more_hint),
                                         color = secondaryTextColor,
@@ -772,7 +771,7 @@ fun HistoryScreen(
                         onClick = {
                             if (!contact.phones.getOrNull(1)?.number.isNullOrBlank()) {
                                 phoneAction = { phoneNumber ->
-                                    callHistory.addRecentOperation(
+                                    history.addOperation(
                                         contact = contact,
                                         type = RecentType.WHATSAPP_OPEN,
                                         target = phoneNumber,
@@ -782,7 +781,7 @@ fun HistoryScreen(
                                 recentContact = contact
                                 showPhoneSelectionDialog = true
                             } else {
-                                callHistory.addRecentOperation(
+                                history.addOperation(
                                     contact = contact,
                                     type = RecentType.WHATSAPP_OPEN,
                                     target = contact.phones.first().number,
@@ -806,12 +805,12 @@ fun HistoryScreen(
                             if (contactIsBlocked) {
                                 blockKey?.let { optimisticBlockStates[it] = false }
                                 if (contact.id.isNotBlank()) {
-                                    callHistory.unblockContact(contact)
+                                    blocking.unblockContact(contact)
                                 } else {
                                     val normalized =
                                         normalizeRecentPhoneNumber(primaryNumber)
                                     if (normalized != null) {
-                                        callHistory.unblockNumber(normalized)
+                                        blocking.unblockNumber(normalized)
                                     } else {
                                         snackbar.show(
                                             message = resources.getString(CoreUiR.string.contact_block_no_numbers),
@@ -821,7 +820,7 @@ fun HistoryScreen(
                                 }
                             } else {
                                 blockKey?.let { optimisticBlockStates[it] = true }
-                                callHistory.blockContact(contact)
+                                blocking.blockContact(contact)
                             }
                             showBottomSheet = false
                         },

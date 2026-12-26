@@ -1,5 +1,8 @@
 package com.bookverse.contacts
 
+import com.bookverse.contacts.integration.AppCallDependencies
+import com.bookverse.contacts.service.CallDependencies
+import com.bookverse.contacts.service.CallDependenciesProvider
 import android.app.Application
 import android.os.Build
 import android.os.StrictMode
@@ -19,9 +22,11 @@ import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class App : Application() {
+class App : Application(), CallDependenciesProvider {
     lateinit var container: AppContainer
         private set
+
+    override val callDependencies: CallDependencies by lazy { AppCallDependencies(container) }
 
     override fun onCreate() {
         super.onCreate()

@@ -1,16 +1,12 @@
 package com.bookverse.contacts.ui.viewmodel
 
-import com.bookverse.contacts.utils.ContactDisplay
 import com.bookverse.contacts.feature.contacts.R
 import com.bookverse.contacts.ui.screens.history.CallHistoryDirectory
 import android.app.Application
-import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
-import android.database.Cursor
 import android.graphics.Bitmap
 import android.net.Uri
-import android.provider.CallLog
 import androidx.annotation.StringRes
 import androidx.core.content.FileProvider
 import androidx.core.graphics.createBitmap
@@ -20,14 +16,9 @@ import com.bookverse.contacts.data.contacts.ContactRecycleBin
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.model.ContactAccount
 import com.bookverse.contacts.data.model.ContactPhone
-import com.bookverse.contacts.data.model.RecentOperation
-import com.bookverse.contacts.data.model.RecentOperationSource
-import com.bookverse.contacts.data.model.RecentType
-import com.bookverse.contacts.data.model.historyKey
-import com.bookverse.contacts.data.model.idsBySource
-import com.bookverse.contacts.data.repository.BlockedNumberInfo
 import com.bookverse.contacts.data.repository.ContactCacheRepository
-import com.bookverse.contacts.data.repository.ContactImportRepository
+import com.bookverse.contacts.data.repository.BlockedNumbersStore
+import com.bookverse.contacts.data.repository.ContactBlockState
 import com.bookverse.contacts.data.repository.ContactRepository
 import com.bookverse.contacts.data.repository.ContactVCardRepository
 import com.bookverse.contacts.data.repository.InCallBackgroundChange
@@ -47,7 +38,6 @@ import com.bookverse.contacts.ui.feedback.UiMessageChannel
 import com.bookverse.contacts.utils.ContactUtils
 import com.bookverse.contacts.utils.applyEditableFields
 import com.bookverse.contacts.utils.ImageProcessor
-import com.bookverse.contacts.utils.PermissionUtils
 import com.bookverse.contacts.utils.PreparedContactPhoto
 import com.google.gson.GsonBuilder
 import com.google.zxing.BarcodeFormat
@@ -58,7 +48,6 @@ import contacts.core.Contacts
 import contacts.core.entities.EmailEntity
 import contacts.core.entities.EventEntity
 import contacts.core.entities.ExistingContactEntity
-import contacts.core.entities.PhoneEntity
 import contacts.core.equalTo
 import contacts.core.util.addEmail
 import contacts.core.util.addEvent
@@ -86,9 +75,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 import java.util.EnumMap
-import java.util.LinkedHashSet
 import kotlin.time.Duration.Companion.milliseconds
-import com.bookverse.contacts.core.ui.R as CoreUiR
 
 sealed interface ContactSaveResult {
     data class Success(val contact: Contact) : ContactSaveResult
@@ -104,7 +91,7 @@ class ContactsViewModel(
     private val profileRepository: ProfileRepository,
     private val contactCacheRepository: ContactCacheRepository,
     private val recentOperationsRepository: RecentOperationsRepository,
-    private val contactImportRepository: ContactImportRepository,
+    private val blockedNumbersStore: BlockedNumbersStore,
     private val contactRecycleBin: ContactRecycleBin,
     contactVCardRepository: ContactVCardRepository,
     private val contactUsageRepository: ContactUsageRepository,
@@ -131,40 +118,15 @@ class ContactsViewModel(
     private val _selectedContacts = MutableStateFlow<Set<String>>(emptySet())
     val selectedContacts: StateFlow<Set<String>> = _selectedContacts.asStateFlow()
 
-    private val _selectedRecentOperations = MutableStateFlow<Set<String>>(emptySet())
-    override val selectedRecentOperations: StateFlow<Set<String>> = _selectedRecentOperations.asStateFlow()
-
     private val _isDeleting = MutableStateFlow(false)
     val isDeleting: StateFlow<Boolean> = _isDeleting.asStateFlow()
 
-    private val _localOperations = MutableStateFlow<List<RecentOperation>>(emptyList())
-    override val localOperations: StateFlow<List<RecentOperation>> = _localOperations.asStateFlow()
-
-    private val _callLogs = MutableStateFlow<List<RecentOperation>>(emptyList())
-    override val callLogs: StateFlow<List<RecentOperation>> = _callLogs.asStateFlow()
-    private val _isRefreshingCallLogs = MutableStateFlow(false)
-
     override val topUsedContacts = contactUsageRepository.getTopUsedContacts(10)
-
-    private val _isLoadingMoreCallLogs = MutableStateFlow(false)
-    override val isLoadingMoreCallLogs: StateFlow<Boolean> = _isLoadingMoreCallLogs.asStateFlow()
-
-    private val _hasMoreCallLogs = MutableStateFlow(true)
-    override val hasMoreCallLogs: StateFlow<Boolean> = _hasMoreCallLogs.asStateFlow()
-
-    private val callLogCache = mutableListOf<RecentOperation>()
-    private var callLogOldestTimestamp: Long? = null
 
     private val _isImporting = MutableStateFlow(false)
     val isImporting: StateFlow<Boolean> = _isImporting.asStateFlow()
-    private val _importResult = MutableStateFlow<Int?>(null)
-    val importResult: StateFlow<Int?> = _importResult.asStateFlow()
-
     private val _accounts = MutableStateFlow<List<ContactAccount>>(emptyList())
     val accounts: StateFlow<List<ContactAccount>> = _accounts.asStateFlow()
-
-    private val _blockedNumbers = MutableStateFlow<List<BlockedNumberInfo>>(emptyList())
-    override val blockedNumbers: StateFlow<List<BlockedNumberInfo>> = _blockedNumbers.asStateFlow()
 
     private val _snackbarEvents = MutableSharedFlow<ContactSnackEvent>(extraBufferCapacity = 1)
     override val snackbarEvents: SharedFlow<ContactSnackEvent> = _snackbarEvents.asSharedFlow()
@@ -198,19 +160,17 @@ class ContactsViewModel(
 
     init {
         viewModelScope.launch {
-            recentOperationsRepository.getLocalOperations().collect { ops ->
-                _localOperations.value = ops
-            }
-        }
-        viewModelScope.launch {
             contactCacheRepository.observeCachedContacts().collect { cachedContacts ->
-                _contacts.value = cachedContacts
+                _contacts.value = cachedContacts.map(blockedNumbersStore.state.value::applyTo)
             }
         }
         viewModelScope.launch {
             contactCacheRepository.observeCachedProfile().collect { cachedProfile ->
-                _profile.value = cachedProfile
+                _profile.value = cachedProfile?.let(blockedNumbersStore.state.value::applyTo)
             }
+        }
+        viewModelScope.launch {
+            blockedNumbersStore.state.collect(::applyBlockState)
         }
         providerObserver.start(viewModelScope) { refreshContactsFromSource() }
     }
@@ -337,9 +297,8 @@ class ContactsViewModel(
 
     suspend fun loadAdditionalData() {
         try {
-            fetchAllRecentOperations()
             _accounts.value = contactRepository.getAccounts()
-            loadBlockedNumbersInternal()
+            refreshBlockState()
             contactRecycleBin.purgeExpired(System.currentTimeMillis())
         } catch (_: Exception) {
             DiagnosticLog.error(DiagnosticEvent.CONTACT_ADDITIONAL_DATA_LOAD_FAILED)
@@ -353,7 +312,7 @@ class ContactsViewModel(
         contactCacheRepository.replaceCachedContacts(contacts, profile)
         _contacts.value = contacts
         _profile.value = profile
-        loadBlockedNumbersInternal()
+        refreshBlockState()
         return contacts
     }
 
@@ -593,119 +552,6 @@ class ContactsViewModel(
     fun updateInCallBackground(contactId: String, change: InCallBackgroundChange, onResult: (Boolean) -> Unit) =
         contactMediaCoordinator.updateInCallBackground(contactId, change, onResult)
 
-    override fun addRecentOperation(contact: Contact, type: RecentType, target: String) {
-        viewModelScope.launch {
-            recentOperationsRepository.addRecentOperation(
-                RecentOperation(
-                    contact = contact,
-                    date = System.currentTimeMillis(),
-                    type = type,
-                    target = target
-                )
-            )
-            fetchAllRecentOperations()
-        }
-    }
-
-    override fun deleteSelectedRecentOperations() {
-        val toDelete = _selectedRecentOperations.value
-        if (toDelete.isEmpty()) return
-        val selectedOps = (_localOperations.value + _callLogs.value).filter { it.historyKey in toDelete }
-        deleteRecentOperations(selectedOps)
-    }
-
-    override fun deleteRecentOperations(operations: List<RecentOperation>) {
-        val ids = operations.idsBySource()
-        viewModelScope.launch {
-            withContext(Dispatchers.IO) {
-                if (ids.callLogIds.isNotEmpty()) {
-                    deleteCallLogs(ids.callLogIds)
-                }
-                if (ids.localIds.isNotEmpty()) {
-                    recentOperationsRepository.deleteRecentOperationsByIds(ids.localIds)
-                }
-            }
-            fetchAllRecentOperations()
-            clearRecentOperationSelection()
-        }
-    }
-
-    override fun fetchAllRecentOperations() {
-        DiagnosticLog.debug(DiagnosticEvent.CONTACT_RECENTS_REFRESHED)
-        if (!PermissionUtils.hasCallLogPermission(application)) {
-            callLogCache.clear()
-            callLogOldestTimestamp = null
-            _callLogs.value = emptyList()
-            _hasMoreCallLogs.value = false
-            return
-        }
-
-        viewModelScope.launch {
-            if (_isRefreshingCallLogs.value) return@launch
-            _isRefreshingCallLogs.value = true
-            try {
-                val contactsSnapshot = currentContactsSnapshot()
-                val callLogsResult = withContext(Dispatchers.IO) {
-                    getCallLogs(
-                        limit = CALL_LOG_PAGE_SIZE,
-                        olderThan = null,
-                        contactsSnapshot = contactsSnapshot
-                    )
-                }
-                callLogCache.clear()
-                callLogCache.addAll(callLogsResult)
-                callLogOldestTimestamp = callLogCache.minOfOrNull { it.date }
-                _hasMoreCallLogs.value = callLogsResult.size >= CALL_LOG_PAGE_SIZE
-                _callLogs.value = callLogCache.toList()
-
-                if (_localOperations.value.isEmpty()) {
-                    val localOpsResult = withContext(Dispatchers.IO) {
-                        recentOperationsRepository.getLocalOperations().first()
-                    }
-                    _localOperations.value = localOpsResult
-                }
-            } catch (_: Exception) {
-                DiagnosticLog.error(DiagnosticEvent.CONTACT_RECENTS_LOAD_FAILED)
-            } finally {
-                _isRefreshingCallLogs.value = false
-            }
-        }
-    }
-
-    override fun loadMoreRecentOperations() {
-        if (!PermissionUtils.hasCallLogPermission(application)) return
-        val anchor = callLogOldestTimestamp ?: return
-        if (_isLoadingMoreCallLogs.value || !_hasMoreCallLogs.value) return
-
-        viewModelScope.launch {
-            _isLoadingMoreCallLogs.value = true
-            try {
-                val contactsSnapshot = currentContactsSnapshot()
-                val callLogsResult = withContext(Dispatchers.IO) {
-                    getCallLogs(
-                        limit = CALL_LOG_PAGE_SIZE,
-                        olderThan = anchor,
-                        contactsSnapshot = contactsSnapshot
-                    )
-                }
-                if (callLogsResult.isNotEmpty()) {
-                    val merged = (callLogCache + callLogsResult)
-                        .distinctBy { it.historyKey }
-                        .sortedByDescending { it.date }
-                    callLogCache.clear()
-                    callLogCache.addAll(merged)
-                    callLogOldestTimestamp = callLogCache.minOfOrNull { it.date }
-                    _callLogs.value = callLogCache.toList()
-                }
-                _hasMoreCallLogs.value = callLogsResult.size >= CALL_LOG_PAGE_SIZE
-            } catch (_: Exception) {
-                DiagnosticLog.error(DiagnosticEvent.CONTACT_RECENTS_LOAD_MORE_FAILED)
-            } finally {
-                _isLoadingMoreCallLogs.value = false
-            }
-        }
-    }
-
     fun deleteContact(
         contactId: String,
         announceSuccess: Boolean = false,
@@ -825,31 +671,6 @@ class ContactsViewModel(
         }
     }
 
-    fun importContacts(jsonUri: Uri, account: ContactAccount) {
-        viewModelScope.launch {
-            _isImporting.value = true
-            _importResult.value = null
-            try {
-                val importedCount = contactImportRepository
-                    .importContactsFromJson(jsonUri, _contacts.value, account, contactRepository)
-                if (importedCount == null) {
-                    uiMessages.send(R.string.json_import_error, SnackbarType.Error)
-                } else {
-                    _importResult.value = importedCount
-                    loadContacts()
-                }
-            } catch (_: Exception) {
-                _importResult.value = 0
-            } finally {
-                _isImporting.value = false
-            }
-        }
-    }
-
-    fun clearImportResult() {
-        _importResult.value = null
-    }
-
     fun toggleFavorite(contactId: String, message: String) {
         val currentFavoriteStatus = _contacts.value
             .firstOrNull { it.id == contactId }
@@ -941,145 +762,14 @@ class ContactsViewModel(
         }
     }
 
-    override fun blockContact(contact: Contact) {
-        viewModelScope.launch {
-            val contactId = contact.id
-            val previousState = _contacts.value.find { it.id == contactId }?.isBlocked ?: contact.isBlocked
-            if (!previousState) {
-                updateBlockedState(contactId, true)
-            }
-
-            val firstName = ContactDisplay.getFirstName(contact.name)
-            val blockResult = runCatching { contactRepository.blockContact(contact) }
-            val success = blockResult.getOrDefault(false)
-
-            if (success) {
-                refreshBlockedNumbers()
-                _snackbarEvents.tryEmit(
-                    ContactSnackEvent(
-                        message = localizedContext().getString(R.string.contact_block_success, firstName),
-                        kind = SnackbarType.Success
-                    )
-                )
-            } else {
-                if (!previousState) {
-                    updateBlockedState(contactId, previousState)
-                }
-                _snackbarEvents.tryEmit(
-                    ContactSnackEvent(
-                        message = localizedContext().getString(R.string.contact_block_error),
-                        kind = SnackbarType.Error
-                    )
-                )
-            }
-        }
+    private suspend fun refreshBlockState() {
+        blockedNumbersStore.refresh()
+        applyBlockState(blockedNumbersStore.state.value)
     }
 
-    override fun unblockContact(contact: Contact) {
-        viewModelScope.launch {
-            val contactId = contact.id
-            val previousState = _contacts.value.find { it.id == contactId }?.isBlocked ?: contact.isBlocked
-            if (previousState) {
-                updateBlockedState(contactId, false)
-            }
-
-            val firstName = ContactDisplay.getFirstName(contact.name)
-            val unblockResult = runCatching { contactRepository.unblockContact(contact) }
-            val success = unblockResult.getOrDefault(false)
-
-            if (success) {
-                refreshBlockedNumbers()
-                _snackbarEvents.tryEmit(
-                    ContactSnackEvent(
-                        message = localizedContext().getString(R.string.contact_unblock_success, firstName),
-                        kind = SnackbarType.Success
-                    )
-                )
-            } else {
-                if (previousState) {
-                    updateBlockedState(contactId, previousState)
-                }
-                _snackbarEvents.tryEmit(
-                    ContactSnackEvent(
-                        message = localizedContext().getString(R.string.contact_unblock_error),
-                        kind = SnackbarType.Error
-                    )
-                )
-            }
-        }
-    }
-
-    fun blockNumber(number: String) {
-        viewModelScope.launch {
-            val success = runCatching { contactRepository.blockNumber(number) }.getOrDefault(false)
-            if (success) refreshBlockedNumbers()
-            _snackbarEvents.tryEmit(
-                ContactSnackEvent(
-                    message = localizedContext().getString(
-                        if (success) R.string.blocked_number_added else R.string.blocked_number_add_error,
-                    ),
-                    kind = if (success) SnackbarType.Success else SnackbarType.Error,
-                )
-            )
-        }
-    }
-
-    override fun unblockNumber(number: String) {
-        viewModelScope.launch {
-            val success = contactRepository.unblockNumber(number)
-            if (success) {
-                refreshBlockedNumbers()
-                _snackbarEvents.tryEmit(
-                    ContactSnackEvent(
-                        message = localizedContext().getString(R.string.blocked_number_unblocked),
-                        kind = SnackbarType.Success
-                    )
-                )
-            } else {
-                _snackbarEvents.tryEmit(
-                    ContactSnackEvent(
-                        message = localizedContext().getString(R.string.blocked_number_unblock_error),
-                        kind = SnackbarType.Error
-                    )
-                )
-            }
-        }
-    }
-
-    private fun updateBlockedState(contactId: String, isBlocked: Boolean) {
-        _contacts.value = _contacts.value.map { contact ->
-            if (contact.id == contactId) contact.copy(isBlocked = isBlocked) else contact
-        }
-        _profile.value = _profile.value?.let { profile ->
-            if (profile.id == contactId) profile.copy(isBlocked = isBlocked) else profile
-        }
-    }
-
-    private suspend fun loadBlockedNumbersInternal() {
-
-        val combinedContacts = buildList {
-            addAll(_contacts.value)
-            _profile.value?.let { add(it) }
-        }
-
-        val blockedInfos = contactRepository.getBlockedNumberInfos(combinedContacts)
-        _blockedNumbers.value = blockedInfos
-
-        val blockedIds = blockedInfos.mapNotNull { it.contact?.id }.toSet()
-        _contacts.value = _contacts.value.map { contact ->
-            val blocked = blockedIds.contains(contact.id)
-            if (contact.isBlocked == blocked) contact else contact.copy(isBlocked = blocked)
-        }
-        _profile.value = _profile.value?.let { profile ->
-            val blocked = blockedIds.contains(profile.id)
-            if (profile.isBlocked == blocked) profile else profile.copy(isBlocked = blocked)
-        }
-    }
-
-    private fun refreshBlockedNumbers() {
-        viewModelScope.launch {
-            loadBlockedNumbersInternal()
-        }
+    private fun applyBlockState(state: ContactBlockState) {
+        _contacts.value = _contacts.value.map(state::applyTo)
+        _profile.value = _profile.value?.let(state::applyTo)
     }
 
     fun toggleContactSelection(contactId: String) {
@@ -1094,21 +784,6 @@ class ContactsViewModel(
 
     fun selectAllContacts(list: List<Contact>) {
         _selectedContacts.value = list.map { it.id }.toSet()
-    }
-
-    override fun toggleRecentOperationSelection(operation: RecentOperation) {
-        val key = operation.historyKey
-        _selectedRecentOperations.value = _selectedRecentOperations.value.toMutableSet().apply {
-            if (contains(key)) remove(key) else add(key)
-        }
-    }
-
-    override fun clearRecentOperationSelection() {
-        _selectedRecentOperations.value = emptySet()
-    }
-
-    override fun selectAllRecentOperations(list: List<RecentOperation>) {
-        _selectedRecentOperations.value = list.map { it.historyKey }.toSet()
     }
 
     override suspend fun findContactByPhoneNumber(phoneNumber: String): Contact? {
@@ -1367,153 +1042,9 @@ class ContactsViewModel(
         }
     }
 
-    private suspend fun getCallLogs(
-        limit: Int,
-        olderThan: Long?,
-        contactsSnapshot: List<Contact>
-    ): List<RecentOperation> {
-        val resolver: ContentResolver = application.contentResolver
-        val queryUri = CallLog.Calls.CONTENT_URI.buildUpon()
-            .appendQueryParameter(CallLog.Calls.LIMIT_PARAM_KEY, limit.toString())
-            .build()
-        val selection = olderThan?.let { "${CallLog.Calls.DATE} < ?" }
-        val selectionArgs = olderThan?.let { arrayOf(it.toString()) }
-        val cache = mutableMapOf<String, Contact?>()
-
-        val callLogs = mutableListOf<RecentOperation>()
-        val cursor: Cursor? = resolver.query(
-            queryUri,
-            CALL_LOG_PROJECTION,
-            selection,
-            selectionArgs,
-            "${CallLog.Calls.DATE} DESC"
-        )
-
-        cursor?.use { c ->
-            val idIndex = c.getColumnIndexOrThrow(CallLog.Calls._ID)
-            val numberIndex = c.getColumnIndexOrThrow(CallLog.Calls.NUMBER)
-            val dateIndex = c.getColumnIndexOrThrow(CallLog.Calls.DATE)
-            val durationIndex = c.getColumnIndexOrThrow(CallLog.Calls.DURATION)
-            val typeIndex = c.getColumnIndexOrThrow(CallLog.Calls.TYPE)
-
-            while (c.moveToNext()) {
-                val id = c.getLong(idIndex)
-                val rawNumber = c.getString(numberIndex)
-                val number = rawNumber?.takeIf { it.isNotBlank() }
-                val date = c.getLong(dateIndex)
-                val duration = c.getLong(durationIndex)
-                val typeInt = c.getInt(typeIndex)
-                val type = when (typeInt) {
-                    CallLog.Calls.INCOMING_TYPE -> RecentType.CALL_RECEIVED
-                    CallLog.Calls.OUTGOING_TYPE -> RecentType.CALL_SENT
-                    CallLog.Calls.MISSED_TYPE -> RecentType.CALL_MISSED
-                    CallLog.Calls.REJECTED_TYPE -> RecentType.CALL_REJECTED
-                    CallLog.Calls.BLOCKED_TYPE -> RecentType.CALL_BLOCKED
-                    else -> RecentType.CALL_UNKNOWN
-                }
-
-                val resolvedNumber = number ?: localizedContext().getString(CoreUiR.string.unknown)
-                val resolvedContact = number?.let {
-                    lookupContactByNumber(
-                        contactsSnapshot = contactsSnapshot,
-                        number = it,
-                        cache = cache
-                    )
-                } ?: createUnknownContact(resolvedNumber)
-
-                callLogs.add(
-                    RecentOperation(
-                        id = id,
-                        contact = resolvedContact,
-                        date = date,
-                        type = type,
-                        target = resolvedNumber,
-                        time = duration,
-                        source = RecentOperationSource.CALL_LOG,
-                    )
-                )
-            }
-        }
-
-        return callLogs
-    }
-
-    private suspend fun lookupContactByNumber(
-        contactsSnapshot: List<Contact>,
-        number: String,
-        cache: MutableMap<String, Contact?>
-    ): Contact? {
-        val keys = cacheKeysForNumber(number)
-        keys.forEach { key ->
-            if (cache.containsKey(key)) return cache[key]
-        }
-
-        val found = contactRepository.findContactByPhoneNumber(contactsSnapshot, number)
-        keys.forEach { key -> cache[key] = found }
-        return found
-    }
-
-    private fun cacheKeysForNumber(number: String): Set<String> {
-        val keys = LinkedHashSet<String>()
-        val trimmed = number.trim()
-        if (trimmed.isNotEmpty()) keys.add(trimmed)
-
-        val normalized = ContactInputPolicy.normalizePhoneForLookup(trimmed)
-        normalized?.let { keys.add(it) }
-
-        val digitsOnly = normalized?.filter { it.isDigit() }
-            ?: trimmed.filter { it.isDigit() }
-        if (digitsOnly.isNotEmpty()) {
-            keys.add(digitsOnly)
-            if (digitsOnly.length > 10) keys.add(digitsOnly.takeLast(10))
-            if (digitsOnly.length > 7) keys.add(digitsOnly.takeLast(7))
-        }
-        return keys
-    }
-
-    private fun createUnknownContact(number: String): Contact {
-        return Contact(
-            id = "",
-            name = localizedContext().getString(CoreUiR.string.unknown),
-            phones = listOf(ContactPhone(number, PhoneEntity.Type.MOBILE)),
-            email = null,
-            company = null,
-            photoUri = null,
-            isFavorite = false
-        )
-    }
-
-    private fun currentContactsSnapshot(): List<Contact> {
-        val snapshot = ArrayList(_contacts.value)
-        _profile.value?.let { snapshot.add(0, it) }
-        return snapshot
-    }
-
-    fun deleteCallLogs(ids: List<Long>) {
-        val resolver: ContentResolver = getApplication<Application>().contentResolver
-        ids.forEach { id ->
-            resolver.delete(
-                CallLog.Calls.CONTENT_URI,
-                "_id=?",
-                arrayOf(id.toString())
-            )
-        }
-    }
-
     private fun actorKey(id: String?, isProfile: Boolean): String {
         val safeId = id?.takeIf { it.isNotBlank() } ?: "unknown"
         return if (isProfile) "__PROFILE__:$safeId" else "__CONTACT__:$safeId"
-    }
-
-    companion object {
-        private const val CALL_LOG_PAGE_SIZE = 150
-        private val CALL_LOG_PROJECTION = arrayOf(
-            CallLog.Calls._ID,
-            CallLog.Calls.NUMBER,
-            CallLog.Calls.DATE,
-            CallLog.Calls.DURATION,
-            CallLog.Calls.TYPE
-        )
     }
 
     private suspend fun contactWorker(req: UpdateRequest): WorkerResult {
@@ -1561,7 +1092,7 @@ class ContactsViewModel(
             preparedPhoto == null -> false
             else -> writePreparedPhoto(existing, api, preparedPhoto)
         }
-        val recentOps = _localOperations.value.filter { it.contact.id == req.desired.id }
+        val recentOps = recentOperationsRepository.getLocalOperations().first().filter { it.contact.id == req.desired.id }
         recentOps.forEach { recentOperationsRepository.updateRecentOperation(it.copy(contact = req.desired)) }
         val storedMediaMoved = moveStoredMediaToCurrentLookupKey(api, existing.lookupKey, resolvedId)
 

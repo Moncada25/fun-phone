@@ -34,7 +34,7 @@ check_line_ceiling() {
 }
 
 check_line_ceiling "feature/settings/src/main/java/com/bookverse/contacts/ui/screens/settings/SettingsScreen.kt" 1210
-check_line_ceiling "feature/contacts/src/main/java/com/bookverse/contacts/ui/viewmodel/ContactsViewModel.kt" 1702
+check_line_ceiling "feature/contacts/src/main/java/com/bookverse/contacts/ui/viewmodel/ContactsViewModel.kt" 1233
 check_line_ceiling "feature/contacts/src/main/java/com/bookverse/contacts/ui/screens/contacts/ContactDetailsScreen.kt" 1011
 check_line_ceiling "feature/notes/src/main/java/com/bookverse/contacts/ui/screens/notes/NoteListScreen.kt" 1301
 check_line_ceiling "feature/dialer/src/main/java/com/bookverse/contacts/ui/screens/dialer/DialerScreen.kt" 594
@@ -76,7 +76,7 @@ required_tests=(
   "feature/contacts/src/test/java/com/bookverse/contacts/domain/contacts/vcard/VCardCodecTest.kt"
   "core/database/src/test/java/com/bookverse/contacts/data/db/DeletedContactsMigrationSqlTest.kt"
   "app/src/test/java/com/bookverse/contacts/domain/telemetry/FunnelTelemetryTest.kt"
-  "app/src/test/java/com/bookverse/contacts/service/TelecomCallActionsTest.kt"
+  "feature/calls/src/test/java/com/bookverse/contacts/service/TelecomCallActionsTest.kt"
   "feature/notes/src/test/java/com/bookverse/contacts/service/ReminderDeliveryActionTest.kt"
   "feature/dialer/src/test/java/com/bookverse/contacts/ui/screens/history/RecentPhoneMatchTest.kt"
   "feature/contacts/src/test/java/com/bookverse/contacts/ui/screens/contacts/ContactDetailsPhoneTest.kt"

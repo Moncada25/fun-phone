@@ -1,5 +1,8 @@
 package com.bookverse.contacts
 
+import com.bookverse.contacts.ui.viewmodel.ContactImportViewModel
+import com.bookverse.contacts.ui.viewmodel.BlockedNumbersViewModel
+import com.bookverse.contacts.ui.screens.history.CallHistoryViewModel
 import com.bookverse.contacts.utils.PhoneActions
 import android.content.Intent
 import android.os.Bundle
@@ -46,6 +49,7 @@ import com.bookverse.contacts.ui.activities.LocalizedAppCompatActivity
 import com.bookverse.contacts.security.AppLockSession
 import com.bookverse.contacts.ui.auth.AppLockGate
 import com.bookverse.contacts.ui.navigation.DynamicShortcuts
+import com.bookverse.contacts.ui.navigation.EXTRA_ADD_CALL
 import com.bookverse.contacts.ui.navigation.HomeShortcutDestination
 import com.bookverse.contacts.ui.navigation.NavigationItem
 import com.bookverse.contacts.ui.navigation.MissedCallRequest
@@ -93,6 +97,15 @@ class MainActivity : LocalizedAppCompatActivity() {
     }
     private val contactsViewModel: ContactsViewModel by viewModels {
         appContainer.contactsViewModelFactory
+    }
+    private val callHistoryViewModel: CallHistoryViewModel by viewModels {
+        appContainer.callHistoryViewModelFactory
+    }
+    private val blockedNumbersViewModel: BlockedNumbersViewModel by viewModels {
+        appContainer.blockedNumbersViewModelFactory
+    }
+    private val contactImportViewModel: ContactImportViewModel by viewModels {
+        appContainer.contactImportViewModelFactory
     }
     private val holidaysViewModel: HolidaysViewModel by viewModels {
         appContainer.holidaysViewModelFactory
@@ -371,6 +384,9 @@ class MainActivity : LocalizedAppCompatActivity() {
                                         openContactDetails = openContactDetails,
                                         contactId = contactId,
                                         contactsViewModel = contactsViewModel,
+                                        historyStore = callHistoryViewModel,
+                                        blockedNumbersViewModel = blockedNumbersViewModel,
+                                        contactImportViewModel = contactImportViewModel,
                                         callContactLookup = callContactLookup,
                                         holidaysViewModel = holidaysViewModel,
                                         contactTagViewModel = contactTagViewModel,
@@ -724,7 +740,6 @@ internal fun resolveCallRestoreTarget(call: UiCall?): CallRestoreTarget = when (
     CallState.DISCONNECTED, null -> CallRestoreTarget.NONE
 }
 
-internal const val EXTRA_ADD_CALL = "incall_add_call"
 private const val STATE_LEAVE_AFTER_CALL = "leave_after_call"
 private const val STATE_PENDING_SHORTCUTS = "pending_widget_and_shortcut_extras"
 

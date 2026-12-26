@@ -24,6 +24,7 @@ import com.bookverse.contacts.App
 import com.bookverse.contacts.ui.theme.ContactsAppTheme
 import com.bookverse.contacts.ui.theme.ThemeMode
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
+import com.bookverse.contacts.ui.viewmodel.ContactImportViewModel
 import com.bookverse.contacts.ui.viewmodel.ContactTagViewModel
 import com.bookverse.contacts.ui.viewmodel.ContactsViewModel
 import org.junit.Assume.assumeTrue
@@ -52,6 +53,10 @@ class ContactListSearchRestorationTest {
                 composeRule.activity,
                 app.container.contactTagViewModelFactory,
             )[ContactTagViewModel::class.java]
+            val importViewModel = ViewModelProvider(
+                composeRule.activity,
+                app.container.contactImportViewModelFactory,
+            )[ContactImportViewModel::class.java]
             contactsViewModel.loadContacts()
             composeRule.waitUntil(timeoutMillis = 15_000) {
                 contactsViewModel.contacts.value.any { it.name == name }
@@ -63,6 +68,7 @@ class ContactListSearchRestorationTest {
                     ContactListScreen(
                         contactsViewModel = contactsViewModel,
                         contactTagViewModel = tagViewModel,
+                        contactImportViewModel = importViewModel,
                         onContactClick = {},
                         appSettingsViewModel = settingsViewModel,
                         onCreateContact = {},

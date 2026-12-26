@@ -390,6 +390,7 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:security"))
     implementation(project(":core:ui"))
+    implementation(project(":feature:calls"))
     implementation(project(":feature:contacts"))
     implementation(project(":feature:dialer"))
     implementation(project(":feature:expenses"))

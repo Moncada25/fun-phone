@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.screens.contacts
 
+import com.bookverse.contacts.ui.screens.history.CallHistoryViewModel
 import com.bookverse.contacts.utils.PhoneActions
 import com.bookverse.contacts.ui.screens.dialer.DialerScreen
 import android.Manifest
@@ -320,6 +321,10 @@ class ContactCrudFlowTest {
                         onBack = {},
                         appSettingsViewModel = settingsViewModel,
                         directory = contactsViewModel,
+                        history = ViewModelProvider(
+                            composeRule.activity,
+                            (composeRule.activity.application as App).container.callHistoryViewModelFactory,
+                        )[CallHistoryViewModel::class.java],
                         phoneActions = PhoneActions,
                         phoneNumber = query,
                         onPhoneNumberChange = {},

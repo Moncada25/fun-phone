@@ -1,5 +1,7 @@
 package com.bookverse.contacts.ui.screens.contacts
 
+import com.bookverse.contacts.ui.blocking.NumberBlocking
+import kotlinx.coroutines.flow.merge
 import com.bookverse.contacts.ui.components.localizedDateFormat
 import com.bookverse.contacts.ui.components.DATE_SKELETON_MONTH_DAY
 import com.bookverse.contacts.utils.ContactDisplay
@@ -100,6 +102,7 @@ import com.bookverse.contacts.ui.components.rememberAppSnackbarState
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.ui.viewmodel.ContactsViewModel
+import com.bookverse.contacts.ui.screens.history.CallHistoryStore
 import com.bookverse.contacts.utils.ContactUtils
 import com.bookverse.contacts.utils.VibrationUtils
 import com.bookverse.contacts.utils.avatarLabel
@@ -124,12 +127,14 @@ fun ContactDetailsScreen(
     onEditContact: (Contact) -> Unit,
     appSettingsViewModel: AppSettingsViewModel,
     contactsViewModel: ContactsViewModel,
+    history: CallHistoryStore,
+    blocking: NumberBlocking,
     contactTagViewModel: com.bookverse.contacts.ui.viewmodel.ContactTagViewModel? = null
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val contactsState = contactsViewModel.contacts.collectAsStateWithLifecycle()
-    val blockedNumbers by contactsViewModel.blockedNumbers.collectAsStateWithLifecycle()
+    val blockedNumbers by blocking.blockedNumbers.collectAsStateWithLifecycle()
 
     val navigationContact = contact
     val navigationNumbers = remember(navigationContact.phones) {
@@ -215,8 +220,9 @@ fun ContactDetailsScreen(
         value = if (contact.id.isNotBlank()) contactsViewModel.getSipAddresses(contact.id) else emptyList()
     }
 
-    val localOperations by contactsViewModel.localOperations.collectAsStateWithLifecycle()
-    val callLogs by contactsViewModel.callLogs.collectAsStateWithLifecycle()
+    val historyState by history.uiState.collectAsStateWithLifecycle()
+    val localOperations = historyState.localOperations
+    val callLogs = historyState.callLogs
     val contactRecentOperations = remember(localOperations, callLogs, contact) {
         (localOperations + callLogs).filter {
             it.contact.id == contact.id && contact.id.isNotEmpty()
@@ -245,11 +251,7 @@ fun ContactDetailsScreen(
         } else {
             targetContact
         }
-        if (shouldBlock) {
-            contactsViewModel.blockContact(resolvedContact)
-        } else {
-            contactsViewModel.unblockContact(resolvedContact)
-        }
+        if (shouldBlock) blocking.blockContact(resolvedContact) else blocking.unblockContact(resolvedContact)
     }
 
     fun triggerBlockToggle() {
@@ -269,7 +271,7 @@ fun ContactDetailsScreen(
     DiagnosticLog.debug(DiagnosticEvent.CONTACT_DETAILS_OPENED)
 
     LaunchedEffect(Unit) {
-        contactsViewModel.snackbarEvents.collect { ev ->
+        merge(contactsViewModel.snackbarEvents, blocking.events).collect { ev ->
             snackbar.show(
                 message = ev.message,
                 type = ev.kind,
@@ -289,7 +291,7 @@ fun ContactDetailsScreen(
     }
     LaunchedEffect(localOperations, callLogs) {
         if (localOperations.isEmpty() && callLogs.isEmpty()) {
-            contactsViewModel.fetchAllRecentOperations()
+            history.refresh()
         }
     }
 
@@ -362,7 +364,7 @@ fun ContactDetailsScreen(
 
             val openWhatsApp: (String) -> Unit = { phoneNumber ->
                 phoneActions.openWhatsApp(context, phoneNumber)
-                contactsViewModel.addRecentOperation(
+                history.addOperation(
                     contact = contact,
                     type = RecentType.WHATSAPP_OPEN,
                     target = phoneNumber,
@@ -985,7 +987,7 @@ fun ContactDetailsScreen(
                 ConfirmDialog(
                     onConfirm = {
                         coroutineScope.launch {
-                            contactsViewModel.deleteRecentOperations(contactRecentOperations)
+                            history.deleteOperations(contactRecentOperations)
                             showConfirmDeleteHistory = false
                             showAllRecent = false
                             snackbar.show(

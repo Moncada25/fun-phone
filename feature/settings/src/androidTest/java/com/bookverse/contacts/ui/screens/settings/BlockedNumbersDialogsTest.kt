@@ -8,9 +8,11 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.test.espresso.Espresso
 import com.bookverse.contacts.data.repository.BlockedNumberInfo
 import com.bookverse.contacts.feature.settings.R
 import org.junit.Assert.assertEquals
@@ -68,7 +70,7 @@ class BlockedNumbersDialogsTest {
         val blockedNumber = AtomicReference<String>()
         showDialog(blockedNumbers = emptyList(), onBlockNumber = blockedNumber::set)
 
-        composeRule.onNodeWithTag(BLOCKED_NUMBER_ADD_BUTTON_TAG).performClick()
+        composeRule.onNodeWithTag(BLOCKED_NUMBER_ADD_BUTTON_TAG).performScrollTo().performClick()
         composeRule
             .onNodeWithText(composeRule.activity.getString(R.string.blocked_numbers_add_title))
             .assertIsDisplayed()
@@ -98,12 +100,14 @@ class BlockedNumbersDialogsTest {
         clickConfirm()
         composeRule
             .onNodeWithText(composeRule.activity.getString(R.string.blocked_numbers_add_error_empty))
+            .performScrollTo()
             .assertIsDisplayed()
 
         composeRule.onNodeWithTag(BLOCKED_NUMBER_INPUT_TAG).performTextInput("call me")
         clickConfirm()
         composeRule
             .onNodeWithText(composeRule.activity.getString(R.string.blocked_numbers_add_error_invalid))
+            .performScrollTo()
             .assertIsDisplayed()
 
         composeRule.onNodeWithTag(BLOCKED_NUMBER_INPUT_TAG).performTextClearance()
@@ -111,6 +115,7 @@ class BlockedNumbersDialogsTest {
         clickConfirm()
         composeRule
             .onNodeWithText(composeRule.activity.getString(R.string.blocked_numbers_add_error_duplicate))
+            .performScrollTo()
             .assertIsDisplayed()
 
         assertNull(blockedNumber.get())
@@ -120,6 +125,7 @@ class BlockedNumbersDialogsTest {
         composeRule
             .onNodeWithTag(BLOCKED_NUMBER_CONFIRM_TAG)
             .performSemanticsAction(SemanticsActions.OnClick)
+        Espresso.closeSoftKeyboard()
     }
 
     private fun showDialog(

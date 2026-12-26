@@ -42,6 +42,9 @@ jobs:
     - name: Verify quality contracts
       run: ./scripts/verify-quality-contract.sh
 
+    - name: Verify documents point to their sources
+      run: ./scripts/verify-doc-sources.py
+
     - name: Verify performance tooling
       run: ./scripts/verify-performance-tools.sh
 

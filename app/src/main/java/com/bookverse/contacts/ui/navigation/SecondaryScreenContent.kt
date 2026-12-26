@@ -1,5 +1,8 @@
 package com.bookverse.contacts.ui.navigation
 
+import com.bookverse.contacts.ui.viewmodel.ContactImportViewModel
+import com.bookverse.contacts.ui.viewmodel.BlockedNumbersViewModel
+import com.bookverse.contacts.ui.screens.history.CallHistoryStore
 import androidx.compose.runtime.remember
 import com.bookverse.contacts.data.backup.AppBackupManager
 import com.bookverse.contacts.BuildConfig
@@ -87,6 +90,9 @@ fun SecondaryScreenContent(
     navigationViewModel: NavigationViewModel,
     appSettingsViewModel: AppSettingsViewModel,
     contactsViewModel: ContactsViewModel,
+    historyStore: CallHistoryStore,
+    blockedNumbersViewModel: BlockedNumbersViewModel,
+    contactImportViewModel: ContactImportViewModel,
     callContactLookup: CallContactLookup,
     holidaysViewModel: HolidaysViewModel,
     qrHistoryViewModel: QRHistoryViewModel,
@@ -135,6 +141,8 @@ fun SecondaryScreenContent(
                 appBackupManager = appBackupManager,
                 onFontChange = onFontChange,
                 contactsViewModel = contactsViewModel,
+                blockedNumbersViewModel = blockedNumbersViewModel,
+                contactImportViewModel = contactImportViewModel,
                 notesViewModel = notesViewModel,
                 listState = settingsListState,
                 onNavigateToPhoneStatus = { navigationViewModel.openSecondary(SecondaryScreen.PHONE_STATUS) },
@@ -151,6 +159,7 @@ fun SecondaryScreenContent(
             onBack = { navigationViewModel.navigateBack() },
             appSettingsViewModel = appSettingsViewModel,
             directory = contactsViewModel,
+            history = historyStore,
             phoneActions = PhoneActions,
             phoneNumber = dialerPhoneNumber,
             onPhoneNumberChange = { onDialerPhoneNumberChange(it) },
@@ -168,6 +177,8 @@ fun SecondaryScreenContent(
                 onBackClick = { navigationViewModel.navigateBack(); onSelectedContactChange(null) },
                 appSettingsViewModel = appSettingsViewModel,
                 contactsViewModel = contactsViewModel,
+                history = historyStore,
+                blocking = blockedNumbersViewModel,
                 contactTagViewModel = contactTagViewModel,
                 onEditContact = { contactToEdit ->
                     navigationViewModel.openSecondary(SecondaryScreen.UPDATE_CONTACT)
@@ -459,7 +470,8 @@ fun SecondaryScreenContent(
                 navigationViewModel.replaceSecondary(SecondaryScreen.CREATE_PROFILE)
             },
             appSettingsViewModel = appSettingsViewModel,
-            contactsViewModel = contactsViewModel
+            contactsViewModel = contactsViewModel,
+            history = historyStore,
         )
 
         SecondaryScreen.ADD_CONTACT -> CreateContactScreen(
