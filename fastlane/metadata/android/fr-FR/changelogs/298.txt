@@ -1,0 +1,3 @@
+• Appels sortants : en appelant depuis une autre app, un widget ou une fiche de contact, l’écran d’appel s’ouvre aussitôt, sans notification ni écran gris avant.
+• Appels : raccrocher ne fait plus clignoter un petit avis d’appel.
+• Paramètres : prévisualisez les animations d’écran avant d’en choisir une.

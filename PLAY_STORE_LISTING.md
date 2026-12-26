@@ -1,7 +1,7 @@
 # Google Play listing source
 
 **Listing copy:** 3.22.17/297 behavior; local candidate, not saved in Play Console
-**Release notes candidate below:** 3.22.17 (297)
+**Release notes candidate below:** 3.22.18 (298)
 **Graphics candidate:** current 3.22.17/297 UI; not a Play publication claim
 **Primary markets:** English global and Spanish LATAM
 **Available app languages:** English, Spanish, Portuguese, French and German
@@ -262,37 +262,37 @@ Código aberto: qualquer pessoa pode ler o código, relatar um problema ou suger
 
 Para começar, abra Status do dispositivo após instalar, conceda as permissões e escolha o Fun Phone como app de telefone padrão. Alguns recursos dependem do aparelho e da versão do Android.
 
-## What's new — 3.22.17
+## What's new — 3.22.18
 
 ### English
 
-• Calls: answering from full screen no longer closes the screen or opens the app. You go straight to the active call and, when you hang up, back to where you were.
-• Favorites: press and hold one to call, text, open WhatsApp or remove it. Removing can be undone.
-• Settings: choose how the app's hidden surprise celebrates.
+• Outgoing calls: calling from another app, a widget or a contact card opens the call screen right away, without a notification or a gray screen first.
+• Calls: hanging up no longer flashes a small call notice.
+• Settings: preview screen animations before choosing one.
 
 ### Español
 
-• Llamadas: al contestar en pantalla completa ya no se cierra la pantalla ni se abre la app. Pasas directo a la llamada activa y, al colgar, vuelves a donde estabas.
-• Favoritos: mantén presionado uno para llamar, enviar un mensaje, abrir WhatsApp o quitarlo. Quitarlo se puede deshacer.
-• Ajustes: elige cómo celebra la sorpresa escondida en la app.
+• Llamadas salientes: al llamar desde otra app, un widget o la ficha de un contacto, la pantalla de llamada se abre de inmediato, sin notificación ni pantalla gris antes.
+• Llamadas: al colgar ya no parpadea un pequeño aviso de llamada.
+• Ajustes: mira cómo se ven las animaciones de pantalla antes de elegir una.
 
 ### Deutsch
 
-• Anrufe: Beim Annehmen im Vollbild schließt sich der Bildschirm nicht mehr. Du kommst direkt zum aktiven Anruf und nach dem Auflegen dorthin zurück, wo du warst.
-• Favoriten: Gedrückt halten, um anzurufen, zu schreiben, WhatsApp zu öffnen oder zu entfernen. Entfernen lässt sich rückgängig machen.
-• Einstellungen: Wähle, wie die versteckte Überraschung feiert.
+• Ausgehende Anrufe: Wenn du aus einer anderen App, einem Widget oder einer Kontaktkarte anrufst, öffnet sich der Anrufbildschirm sofort, ohne Benachrichtigung oder grauen Bildschirm davor.
+• Anrufe: Beim Auflegen blitzt kein kleiner Anrufhinweis mehr auf.
+• Einstellungen: Sieh dir Bildschirmanimationen vor der Auswahl an.
 
 ### Français
 
-• Appels : répondre en plein écran ne ferme plus l’écran. Vous passez directement à l’appel en cours puis, après avoir raccroché, revenez où vous étiez.
-• Favoris : appui prolongé pour appeler, écrire, ouvrir WhatsApp ou retirer le favori. Le retrait peut être annulé.
-• Paramètres : choisissez comment la surprise cachée de l’app fait la fête.
+• Appels sortants : en appelant depuis une autre app, un widget ou une fiche de contact, l’écran d’appel s’ouvre aussitôt, sans notification ni écran gris avant.
+• Appels : raccrocher ne fait plus clignoter un petit avis d’appel.
+• Paramètres : prévisualisez les animations d’écran avant d’en choisir une.
 
 ### Português
 
-• Chamadas: ao atender em tela cheia, a tela não fecha mais nem abre o app. Você vai direto para a chamada ativa e, ao desligar, volta para onde estava.
-• Favoritos: mantenha um pressionado para ligar, enviar mensagem, abrir o WhatsApp ou remover. Dá para desfazer a remoção.
-• Configurações: escolha como a surpresa escondida no app comemora.
+• Chamadas feitas: ao ligar de outro app, de um widget ou da ficha de um contato, a tela de chamada abre na hora, sem notificação nem tela cinza antes.
+• Chamadas: ao desligar, um pequeno aviso de chamada não pisca mais.
+• Configurações: veja uma prévia das animações de tela antes de escolher.
 
 ## Screenshot order
 

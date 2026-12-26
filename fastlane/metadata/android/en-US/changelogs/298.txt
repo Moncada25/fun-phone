@@ -1,0 +1,3 @@
+• Outgoing calls: calling from another app, a widget or a contact card opens the call screen right away, without a notification or a gray screen first.
+• Calls: hanging up no longer flashes a small call notice.
+• Settings: preview screen animations before choosing one.

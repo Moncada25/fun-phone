@@ -1,0 +1,3 @@
+• Ausgehende Anrufe: Wenn du aus einer anderen App, einem Widget oder einer Kontaktkarte anrufst, öffnet sich der Anrufbildschirm sofort, ohne Benachrichtigung oder grauen Bildschirm davor.
+• Anrufe: Beim Auflegen blitzt kein kleiner Anrufhinweis mehr auf.
+• Einstellungen: Sieh dir Bildschirmanimationen vor der Auswahl an.
