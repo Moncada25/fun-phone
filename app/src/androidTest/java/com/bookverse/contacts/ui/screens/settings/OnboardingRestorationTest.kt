@@ -39,7 +39,7 @@ class OnboardingRestorationTest {
         composeRule.onNodeWithText(composeRule.activity.getString(SettingsR.string.onboarding_get_started))
             .performScrollTo().performClick()
         restoration.emulateSavedInstanceStateRestore()
-        composeRule.onNodeWithText(composeRule.activity.getString(SettingsR.string.onboarding_role_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(composeRule.activity.getString(SettingsR.string.onboarding_step_count, 2, 2)).assertIsDisplayed()
         composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
         composeRule.onNodeWithText(composeRule.activity.getString(SettingsR.string.onboarding_welcome_title)).assertIsDisplayed()
     }
