@@ -1,7 +1,7 @@
 # Google Play listing source
 
 **Listing copy:** 3.22.17/297 behavior; local candidate, not saved in Play Console
-**Release notes candidate below:** 3.22.18 (298)
+**Release notes candidate below:** 3.22.19 (299)
 **Graphics candidate:** current 3.22.17/297 UI; not a Play publication claim
 **Primary markets:** English global and Spanish LATAM
 **Available app languages:** English, Spanish, Portuguese, French and German
@@ -262,37 +262,37 @@ Código aberto: qualquer pessoa pode ler o código, relatar um problema ou suger
 
 Para começar, abra Status do dispositivo após instalar, conceda as permissões e escolha o Fun Phone como app de telefone padrão. Alguns recursos dependem do aparelho e da versão do Android.
 
-## What's new — 3.22.18
+## What's new — 3.22.19
 
 ### English
 
-• Outgoing calls: calling from another app, a widget or a contact card opens the call screen right away, without a notification or a gray screen first.
-• Calls: hanging up no longer flashes a small call notice.
-• Settings: preview screen animations before choosing one.
+• Calls: the background stays still when you answer instead of disappearing for a moment.
+• Call backgrounds: a contact with a single background uses it for the whole call, including calls you make.
+• First setup: activating Fun Phone takes one action, and you can use only your contacts without changing your phone app.
 
 ### Español
 
-• Llamadas salientes: al llamar desde otra app, un widget o la ficha de un contacto, la pantalla de llamada se abre de inmediato, sin notificación ni pantalla gris antes.
-• Llamadas: al colgar ya no parpadea un pequeño aviso de llamada.
-• Ajustes: mira cómo se ven las animaciones de pantalla antes de elegir una.
+• Llamadas: al contestar, el fondo se queda quieto en vez de desaparecer por un momento.
+• Fondos de llamada: un contacto con un solo fondo lo usa durante toda la llamada, también en las que haces tú.
+• Configuración inicial: activar Fun Phone es una sola acción, y puedes usar solo tus contactos sin cambiar tu app de teléfono.
 
 ### Deutsch
 
-• Ausgehende Anrufe: Wenn du aus einer anderen App, einem Widget oder einer Kontaktkarte anrufst, öffnet sich der Anrufbildschirm sofort, ohne Benachrichtigung oder grauen Bildschirm davor.
-• Anrufe: Beim Auflegen blitzt kein kleiner Anrufhinweis mehr auf.
-• Einstellungen: Sieh dir Bildschirmanimationen vor der Auswahl an.
+• Anrufe: Beim Annehmen bleibt der Hintergrund stehen, statt kurz zu verschwinden.
+• Anrufhintergründe: Hat ein Kontakt nur einen Hintergrund, gilt er für den ganzen Anruf, auch wenn du anrufst.
+• Ersteinrichtung: Fun Phone wird mit einer Aktion aktiviert. Du kannst auch nur deine Kontakte nutzen, ohne die Telefon-App zu wechseln.
 
 ### Français
 
-• Appels sortants : en appelant depuis une autre app, un widget ou une fiche de contact, l’écran d’appel s’ouvre aussitôt, sans notification ni écran gris avant.
-• Appels : raccrocher ne fait plus clignoter un petit avis d’appel.
-• Paramètres : prévisualisez les animations d’écran avant d’en choisir une.
+• Appels : quand vous répondez, le fond reste en place au lieu de disparaître un instant.
+• Fonds d’appel : un contact avec un seul fond l’utilise pendant tout l’appel, y compris ceux que vous passez.
+• Première configuration : une seule action active Fun Phone, et vous pouvez utiliser seulement vos contacts sans changer d’appli Téléphone.
 
 ### Português
 
-• Chamadas feitas: ao ligar de outro app, de um widget ou da ficha de um contato, a tela de chamada abre na hora, sem notificação nem tela cinza antes.
-• Chamadas: ao desligar, um pequeno aviso de chamada não pisca mais.
-• Configurações: veja uma prévia das animações de tela antes de escolher.
+• Chamadas: ao atender, o fundo fica parado em vez de sumir por um instante.
+• Fundos de chamada: um contato com um só fundo usa esse fundo na chamada toda, inclusive nas que você faz.
+• Configuração inicial: ativar o Fun Phone é uma única ação, e dá para usar só seus contatos sem trocar seu app de telefone.
 
 ## Screenshot order
 
