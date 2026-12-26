@@ -1,17 +1,29 @@
-Une application Téléphone rapide et privée pour Android : composeur et contacts réunis, sans publicité, sans analytique et sans inscription.
+Une application Téléphone pour que chaque appel ait le style que vous voulez : clavier, contacts et écran d’appel réunis, sans publicité, sans analytique et sans inscription. Elle est open source.
+
+Vos appels, votre style
+• Fonds d’appel : 18 couleurs et décors inclus, ou votre propre photo
+• Un fond différent pour chaque personne de votre choix
+• Répondez avec une barre, en glissant vers le haut ou avec un cercle
+• Trois styles pour toute l’application : Moderne, Minimaliste ou Rétro
 
 Appels
 • Recherche T9 par nom ou par numéro
 • Favoris, historique et appels manqués en un coup d’œil
-• Écrans clairs pour les appels entrants et en cours ; répondez d’un glissement ou avec des boutons
+• Écrans clairs pour les appels entrants et en cours
 • Choisissez une SIM par défaut ou à chaque appel
 • Filtre antispam sur l’appareil : bloquez les numéros masqués ou absents de vos contacts, et reconnaissez les numéros bloqués avec ou sans indicatif
-• Fond d’appel personnalisé pour les contacts de votre choix
 
 Contacts
 • Actions rapides pour appeler, écrire, WhatsApp, e-mail ou favori
 • Étiquettes, fusion des doublons et corbeille pour restaurer les contacts supprimés
 • Import et export vCard, et fichier de sauvegarde chiffré
+
+À votre image
+• Thème clair ou sombre : AMOLED, gris foncé ou atténué
+• Couleurs d’accent, polices et taille du texte réglable
+• Widgets pour les favoris, les appels récents, les notes et les dépenses
+• Libellés et navigation adaptés à TalkBack et aux autres services d’accessibilité
+• Verrouillage de toute l’application par code PIN ou biométrie
 
 Outils facultatifs : activez seulement ceux qui vous servent
 • Notes, listes de tâches, rappels et notes vocales, classés en dossiers
@@ -21,14 +33,8 @@ Outils facultatifs : activez seulement ceux qui vous servent
 • Pomodoro, calendrier menstruel, calendrier des jours fériés et dessin
 • Arcade rétro avec records et classement : Sudoku, Démineur, 2048, Snake, Breakout, Jeu de mémoire, Pendu, Morpion, Puzzle et Fun Bird
 
-À votre image
-• Style Moderne, Minimaliste ou Rétro
-• Thème clair ou sombre : AMOLED, gris foncé ou atténué
-• Couleurs d’accent, polices et taille du texte réglable
-• Widgets pour les favoris, les appels récents, les notes et les dépenses
-• Libellés et navigation adaptés à TalkBack et aux autres services d’accessibilité
-• Verrouillage de toute l’application par code PIN ou biométrie
-
 Privée par conception : les contacts, appels, notes et mots de passe sont traités sur votre appareil. Les comptes connectés, comme Google, peuvent synchroniser les contacts selon leurs propres réglages. Seules deux fonctions facultatives se connectent à Internet : le calendrier des jours fériés consulte Nager.Date avec le pays et l’année choisis, après votre accord, et l’aperçu d’un site web ou d’un réseau social charge le site ouvert, qui reçoit la requête selon sa propre politique. Les outils vocaux utilisent le fournisseur vocal configuré dans Android, qui peut nécessiter une connexion.
+
+Open source : chacun peut lire le code, signaler un problème ou proposer une amélioration sur github.com/Moncada25/fun-phone
 
 Pour commencer, ouvrez État de l’appareil après l’installation, accordez les autorisations et choisissez Fun Phone comme application Téléphone par défaut. Certaines fonctions dépendent de l’appareil et de la version d’Android.

@@ -6,204 +6,204 @@
   "alpha": false,
   "assets": [
     {
-      "id": "01-dialer",
+      "id": "01-call",
       "lang": "es",
-      "bytes": 58680
+      "bytes": 60336
     },
     {
-      "id": "02-favorites",
+      "id": "02-backgrounds",
       "lang": "es",
-      "bytes": 114224
+      "bytes": 77194
     },
     {
-      "id": "03-calls",
+      "id": "03-personalization",
       "lang": "es",
-      "bytes": 50970
+      "bytes": 72544
     },
     {
-      "id": "04-notes",
+      "id": "04-favorites",
       "lang": "es",
-      "bytes": 88892
+      "bytes": 114230
     },
     {
-      "id": "05-vault",
+      "id": "05-dialer",
       "lang": "es",
-      "bytes": 74432
+      "bytes": 58568
     },
     {
-      "id": "06-expenses",
+      "id": "06-spam-filter",
       "lang": "es",
-      "bytes": 56886
+      "bytes": 102800
     },
     {
-      "id": "07-tools",
+      "id": "07-privacy",
       "lang": "es",
-      "bytes": 130268
+      "bytes": 87548
     },
     {
-      "id": "08-styles",
+      "id": "08-tools",
       "lang": "es",
-      "bytes": 73172
+      "bytes": 122256
     },
     {
-      "id": "01-dialer",
+      "id": "01-call",
       "lang": "en",
-      "bytes": 51542
+      "bytes": 54668
     },
     {
-      "id": "02-favorites",
+      "id": "02-backgrounds",
       "lang": "en",
-      "bytes": 115804
+      "bytes": 74826
     },
     {
-      "id": "03-calls",
+      "id": "03-personalization",
       "lang": "en",
-      "bytes": 46330
+      "bytes": 62688
     },
     {
-      "id": "04-notes",
+      "id": "04-favorites",
       "lang": "en",
-      "bytes": 87890
+      "bytes": 115598
     },
     {
-      "id": "05-vault",
+      "id": "05-dialer",
       "lang": "en",
-      "bytes": 72178
+      "bytes": 51582
     },
     {
-      "id": "06-expenses",
+      "id": "06-spam-filter",
       "lang": "en",
-      "bytes": 58688
+      "bytes": 85548
     },
     {
-      "id": "07-tools",
+      "id": "07-privacy",
       "lang": "en",
-      "bytes": 118054
+      "bytes": 77970
     },
     {
-      "id": "08-styles",
+      "id": "08-tools",
       "lang": "en",
-      "bytes": 68848
+      "bytes": 118360
     },
     {
-      "id": "01-dialer",
+      "id": "01-call",
       "lang": "de",
-      "masterBytes": 224312
+      "masterBytes": 216743
     },
     {
-      "id": "02-favorites",
+      "id": "02-backgrounds",
       "lang": "de",
-      "masterBytes": 382735
+      "masterBytes": 293369
     },
     {
-      "id": "03-calls",
+      "id": "03-personalization",
       "lang": "de",
-      "masterBytes": 205936
+      "masterBytes": 230697
     },
     {
-      "id": "04-notes",
+      "id": "04-favorites",
       "lang": "de",
-      "masterBytes": 288239
+      "masterBytes": 381951
     },
     {
-      "id": "05-vault",
+      "id": "05-dialer",
       "lang": "de",
-      "masterBytes": 251944
+      "masterBytes": 224265
     },
     {
-      "id": "06-expenses",
+      "id": "06-spam-filter",
       "lang": "de",
-      "masterBytes": 230051
+      "masterBytes": 318131
     },
     {
-      "id": "07-tools",
+      "id": "07-privacy",
       "lang": "de",
-      "masterBytes": 401274
+      "masterBytes": 277606
     },
     {
-      "id": "08-styles",
+      "id": "08-tools",
       "lang": "de",
-      "masterBytes": 247443
+      "masterBytes": 380779
     },
     {
-      "id": "01-dialer",
+      "id": "01-call",
       "lang": "fr",
-      "masterBytes": 215582
+      "masterBytes": 221173
     },
     {
-      "id": "02-favorites",
+      "id": "02-backgrounds",
       "lang": "fr",
-      "masterBytes": 378342
+      "masterBytes": 283827
     },
     {
-      "id": "03-calls",
+      "id": "03-personalization",
       "lang": "fr",
-      "masterBytes": 193129
+      "masterBytes": 235391
     },
     {
-      "id": "04-notes",
+      "id": "04-favorites",
       "lang": "fr",
-      "masterBytes": 290482
+      "masterBytes": 377648
     },
     {
-      "id": "05-vault",
+      "id": "05-dialer",
       "lang": "fr",
-      "masterBytes": 258076
+      "masterBytes": 215566
     },
     {
-      "id": "06-expenses",
+      "id": "06-spam-filter",
       "lang": "fr",
-      "masterBytes": 233557
+      "masterBytes": 313461
     },
     {
-      "id": "07-tools",
+      "id": "07-privacy",
       "lang": "fr",
-      "masterBytes": 389904
+      "masterBytes": 291265
     },
     {
-      "id": "08-styles",
+      "id": "08-tools",
       "lang": "fr",
-      "masterBytes": 253151
+      "masterBytes": 389809
     },
     {
-      "id": "01-dialer",
+      "id": "01-call",
       "lang": "pt",
-      "masterBytes": 220567
+      "masterBytes": 232352
     },
     {
-      "id": "02-favorites",
+      "id": "02-backgrounds",
       "lang": "pt",
-      "masterBytes": 372267
+      "masterBytes": 292723
     },
     {
-      "id": "03-calls",
+      "id": "03-personalization",
       "lang": "pt",
-      "masterBytes": 191506
+      "masterBytes": 225504
     },
     {
-      "id": "04-notes",
+      "id": "04-favorites",
       "lang": "pt",
-      "masterBytes": 290390
+      "masterBytes": 371513
     },
     {
-      "id": "05-vault",
+      "id": "05-dialer",
       "lang": "pt",
-      "masterBytes": 234698
+      "masterBytes": 220539
     },
     {
-      "id": "06-expenses",
+      "id": "06-spam-filter",
       "lang": "pt",
-      "masterBytes": 226578
+      "masterBytes": 314210
     },
     {
-      "id": "07-tools",
+      "id": "07-privacy",
       "lang": "pt",
-      "masterBytes": 396356
+      "masterBytes": 283350
     },
     {
-      "id": "08-styles",
+      "id": "08-tools",
       "lang": "pt",
-      "masterBytes": 251443
+      "masterBytes": 370022
     }
   ]
 }

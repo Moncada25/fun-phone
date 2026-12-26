@@ -57,11 +57,11 @@
   <a href="https://moncada25.github.io/fun-phone-web/#video">▶ Mira el recorrido de 38 segundos</a>
 </p>
 
-| Marcador | Favoritos | Llamadas | Notas |
+| Llamadas | Fondos | Personalización | Favoritos |
 |:---:|:---:|:---:|:---:|
-| <img src="screenshots/store/es/01-dialer.jpg" width="180" alt="Marcador"> | <img src="screenshots/store/es/02-favorites.jpg" width="180" alt="Favoritos"> | <img src="screenshots/store/es/03-calls.jpg" width="180" alt="Llamada entrante"> | <img src="screenshots/store/es/04-notes.jpg" width="180" alt="Notas"> |
-| **Bóveda** | **Gastos** | **Herramientas** | **Estilos** |
-| <img src="screenshots/store/es/05-vault.jpg" width="180" alt="Bóveda de contraseñas"> | <img src="screenshots/store/es/06-expenses.jpg" width="180" alt="Gastos"> | <img src="screenshots/store/es/07-tools.jpg" width="180" alt="Herramientas y juegos"> | <img src="screenshots/store/es/08-styles.jpg" width="180" alt="Estilos visuales"> |
+| <img src="screenshots/store/es/01-call.jpg" width="180" alt="Llamada entrante con fondo"> | <img src="screenshots/store/es/02-backgrounds.jpg" width="180" alt="Fondos de llamada"> | <img src="screenshots/store/es/03-personalization.jpg" width="180" alt="Personalización"> | <img src="screenshots/store/es/04-favorites.jpg" width="180" alt="Favoritos"> |
+| **Marcador** | **Filtro de spam** | **Privacidad** | **Herramientas** |
+| <img src="screenshots/store/es/05-dialer.jpg" width="180" alt="Marcador"> | <img src="screenshots/store/es/06-spam-filter.jpg" width="180" alt="Filtro de spam"> | <img src="screenshots/store/es/07-privacy.jpg" width="180" alt="Privacidad y bloqueo"> | <img src="screenshots/store/es/08-tools.jpg" width="180" alt="Bóveda, notas y juegos"> |
 
 Todas las capturas usan datos de demostración ficticios; las fotos de contactos son [retratos de Unsplash](screenshots/store/CREDITS.md).
 

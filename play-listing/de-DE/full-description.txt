@@ -1,17 +1,29 @@
-Eine schnelle, private Telefon-App für Android: Dialer und Kontakte an einem Ort, ohne Werbung, ohne Analytik und ohne Registrierung.
+Eine Telefon-App, mit der jeder Anruf so aussieht, wie du willst: Wähltastatur, Kontakte und Anrufbildschirm an einem Ort, ohne Werbung, ohne Analytik und ohne Registrierung. Die App ist Open Source.
+
+Deine Anrufe, dein Stil
+• Anrufhintergründe: 18 Farben und Szenen inklusive oder dein eigenes Foto
+• Ein anderer Hintergrund für jede Person, die du auswählst
+• Annehmen per Leiste, Wischen nach oben oder Kreis
+• Drei Stile für die ganze App: Modern, Minimalistisch oder Retro
 
 Anrufe
 • T9-Suche nach Name oder Nummer
 • Favoriten, Anrufliste und verpasste Anrufe auf einen Blick
-• Übersichtliche Bildschirme für eingehende und aktive Anrufe; annehmen per Wischen oder Tasten
+• Übersichtliche Bildschirme für eingehende und aktive Anrufe
 • Standard-SIM festlegen oder bei jedem Anruf wählen
 • Spamfilter direkt auf dem Gerät: blockiert unterdrückte Nummern oder Anrufer, die nicht in deinen Kontakten sind, und erkennt blockierte Nummern mit oder ohne Ländervorwahl
-• Eigener Anrufhintergrund für ausgewählte Kontakte
 
 Kontakte
 • Schnellaktionen zum Anrufen, Schreiben, für WhatsApp, E-Mail oder Favoriten
 • Schlagwörter, Zusammenführen von Duplikaten und Papierkorb zum Wiederherstellen gelöschter Kontakte
 • vCard-Import und -Export sowie eine verschlüsselte Sicherungsdatei
+
+Ganz nach deinem Stil
+• Helles oder dunkles Design: AMOLED, Dunkelgrau oder Gedämpft
+• Akzentfarben, Schriften und anpassbare Textgröße
+• Widgets für Favoriten, letzte Anrufe, Notizen und Ausgaben
+• Beschriftungen und Navigation für TalkBack und andere Bedienungshilfen
+• Sperre für die gesamte App mit PIN oder Biometrie
 
 Optionale Werkzeuge: aktiviere nur, was du nutzt
 • Notizen, Checklisten, Erinnerungen und Sprachnotizen, sortiert in Ordnern
@@ -21,14 +33,8 @@ Optionale Werkzeuge: aktiviere nur, was du nutzt
 • Pomodoro, Menstruationskalender, Feiertagskalender und Malen
 • Retro-Arcade mit Rekorden und Bestenliste: Sudoku, Minensuchspiel, 2048, Snake, Breakout, Memory-Karten, Galgenraten, Drei gewinnt, Puzzle und Fun Bird
 
-Ganz nach deinem Stil
-• Stil Modernes Design, Minimalistisch oder Retro
-• Helles oder dunkles Design: AMOLED, Dunkelgrau oder Gedämpft
-• Akzentfarben, Schriften und anpassbare Textgröße
-• Widgets für Favoriten, letzte Anrufe, Notizen und Ausgaben
-• Beschriftungen und Navigation für TalkBack und andere Bedienungshilfen
-• Sperre für die gesamte App mit PIN oder Biometrie
-
 Privat von Grund auf: Kontakte, Anrufe, Notizen und Passwörter werden auf deinem Gerät verarbeitet. Verbundene Konten wie Google können Kontakte nach ihren eigenen Einstellungen synchronisieren. Nur zwei optionale Funktionen gehen online: Der Feiertagskalender fragt nach deiner Zustimmung das gewählte Land und Jahr bei Nager.Date ab, und Website- oder Social-Media-Vorschauen laden die geöffnete Seite, die deine Anfrage gemäß ihrer eigenen Richtlinie erhält. Sprachwerkzeuge nutzen deinen Android-Sprachanbieter, der eine Verbindung benötigen kann.
+
+Open Source: Jeder kann den Code lesen, ein Problem melden oder eine Verbesserung vorschlagen: github.com/Moncada25/fun-phone
 
 Öffne zum Start nach der Installation den Gerätestatus, erteile die Berechtigungen und wähle Fun Phone als Standard-Telefon-App. Einige Funktionen hängen von Gerät und Android-Version ab.
