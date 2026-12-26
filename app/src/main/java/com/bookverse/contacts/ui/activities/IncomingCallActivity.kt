@@ -25,7 +25,9 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.lifecycleScope
@@ -42,7 +44,6 @@ import com.bookverse.contacts.service.CallController
 import com.bookverse.contacts.service.DefaultCallRepository
 import com.bookverse.contacts.service.updateOngoingNotificationAfterCallEnded
 import com.bookverse.contacts.settings.AnimationSpeed.Companion.LocalAnimationSpeed
-import com.bookverse.contacts.settings.CallPreferences
 import com.bookverse.contacts.settings.Fonts
 import com.bookverse.contacts.ui.screens.calls.CallScreenHost
 import com.bookverse.contacts.ui.screens.calls.SimSelectionHost
@@ -54,7 +55,6 @@ import com.bookverse.contacts.ui.theme.ThemeMode
 import com.bookverse.contacts.ui.viewmodel.calls.CallScreenViewModel
 import com.bookverse.contacts.utils.AppVisibility
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class IncomingCallActivity : LocalizedAppCompatActivity() {
@@ -62,7 +62,8 @@ class IncomingCallActivity : LocalizedAppCompatActivity() {
     companion object {
         const val EXTRA_CALL_ID = "call_id"
         const val EXTRA_PHONE_NUMBER = "phone_number"
-        private const val FIRST_FRAME_DEADLINE_MILLIS = 300L
+        private const val INCOMING_FRAME_DEADLINE_MILLIS = 300L
+        private const val OUTGOING_FRAME_DEADLINE_MILLIS = 600L
     }
 
     private val appContainer by lazy { (application as App).container }
@@ -72,7 +73,7 @@ class IncomingCallActivity : LocalizedAppCompatActivity() {
     private var answerWithVolumeUpEnabled = false
     private var declineWithVolumeDownEnabled = false
     private var volumeKeysAvailable = false
-    private var firstFrameReady = false
+    private var firstFrameReady by mutableStateOf(false)
     private val callScreenViewModel: CallScreenViewModel by viewModels {
         CallScreenViewModel.provideFactory(appContainer.callRepository)
     }
@@ -82,20 +83,25 @@ class IncomingCallActivity : LocalizedAppCompatActivity() {
         enableEdgeToEdge()
 
         setupWindowFlags()
-        holdFirstFrameUntilReady()
-
         if (savedInstanceState == null || callScreenViewModel.requestedCallId == null) {
             callScreenViewModel.open(intent.getStringExtra(EXTRA_CALL_ID))
         }
+        holdFirstFrameUntilReady()
 
         setContent {
             val appSettingsViewModel = this@IncomingCallActivity.appSettingsViewModel
 
+            var settingsLoaded by remember { mutableStateOf(false) }
+            var backgroundReady by remember { mutableStateOf(false) }
             androidx.compose.runtime.LaunchedEffect(Unit) {
                 appSettingsViewModel.preloadSettings(this@IncomingCallActivity)
-                CallPreferences.callBackground(this@IncomingCallActivity).first()
-                withFrameNanos { }
-                firstFrameReady = true
+                settingsLoaded = true
+            }
+            androidx.compose.runtime.LaunchedEffect(settingsLoaded, backgroundReady) {
+                if (settingsLoaded && backgroundReady) {
+                    withFrameNanos { }
+                    firstFrameReady = true
+                }
             }
 
             val themeMode by appSettingsViewModel.themeMode.collectAsStateWithLifecycle(initialValue = ThemeMode.SYSTEM)
@@ -135,14 +141,13 @@ class IncomingCallActivity : LocalizedAppCompatActivity() {
                     val callContactLookup = remember(contactsViewModel) {
                         appContainer.callContactLookupFactory.create(contactsViewModel)
                     }
-                    androidx.compose.runtime.LaunchedEffect(contactsViewModel) {
-                        contactsViewModel.loadContacts()
-                    }
 
                     val callScreen by callScreenViewModel.shownScreen.collectAsStateWithLifecycle()
                     CompositionLocalProvider(LocalAnimationSpeed provides animationSpeed) {
                         CallScreenHost(
                             screen = callScreen,
+                            visible = firstFrameReady,
+                            onBackgroundReady = { backgroundReady = true },
                             onAnswer = callScreenViewModel::onAnswered,
                             onDismiss = ::closeUnlessHostingACall,
                             onAddCall = { callId -> openInApp(callId, addCall = true) },
@@ -269,12 +274,17 @@ class IncomingCallActivity : LocalizedAppCompatActivity() {
 
     private fun holdFirstFrameUntilReady() {
         val content = findViewById<View>(android.R.id.content)
-        val deadline = SystemClock.uptimeMillis() + FIRST_FRAME_DEADLINE_MILLIS
+        val ringing = callScreenViewModel.screen.value is CallScreen.Incoming
+        val deadline = SystemClock.uptimeMillis() +
+            if (ringing) INCOMING_FRAME_DEADLINE_MILLIS else OUTGOING_FRAME_DEADLINE_MILLIS
         content.viewTreeObserver.addOnPreDrawListener(
             object : ViewTreeObserver.OnPreDrawListener {
                 override fun onPreDraw(): Boolean {
                     val draw = firstFrameReady || SystemClock.uptimeMillis() >= deadline
-                    if (draw) content.viewTreeObserver.removeOnPreDrawListener(this)
+                    if (draw) {
+                        content.viewTreeObserver.removeOnPreDrawListener(this)
+                        firstFrameReady = true
+                    }
                     return draw
                 }
             },

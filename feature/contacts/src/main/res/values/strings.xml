@@ -123,7 +123,7 @@
     <string name="take_photo">Take photo</string>
     <string name="contact_photo_save_warning">The contact was saved, but its photo could not be updated.</string>
     <string name="incoming_call_background_title">Incoming call background</string>
-    <string name="incoming_call_background_description">Shown only when this contact calls you.</string>
+    <string name="incoming_call_background_description">Shown when this contact calls you. If you don\'t choose an ongoing call background, this one is used for the whole call.</string>
     <string name="incoming_call_background_configured">Background selected</string>
     <string name="incoming_call_background_not_configured">No background selected</string>
     <string name="incoming_call_background_remove">Remove call background</string>
@@ -132,7 +132,7 @@
     <string name="incoming_call_background_too_large">The contact was saved, but the incoming call background exceeds 50 MB.</string>
     <string name="incoming_call_background_invalid">The contact was saved, but the selected incoming call background is not a valid image.</string>
     <string name="in_call_background_title">Ongoing call background</string>
-    <string name="in_call_background_description">Shown only during the active call with this contact.</string>
+    <string name="in_call_background_description">Shown during calls with this contact, including the ones you make. If you don\'t choose an incoming call background, this one is used for the whole call.</string>
     <string name="in_call_background_configured">Background selected</string>
     <string name="in_call_background_not_configured">No background selected</string>
     <string name="in_call_background_remove">Remove call background</string>

@@ -20,6 +20,7 @@ import com.bookverse.contacts.domain.contacts.ContactsReadPolicy
 import com.bookverse.contacts.utils.ContactUtils
 import com.bookverse.contacts.utils.ImageProcessor
 import com.bookverse.contacts.utils.PermissionUtils
+import contacts.core.entities.PhoneEntity
 import contacts.core.Contacts
 import contacts.core.ContactsFields
 import contacts.core.Insert
@@ -231,6 +232,8 @@ class ContactRepository(private val context: Context) {
                 ContactsContract.PhoneLookup.DISPLAY_NAME,
                 ContactsContract.PhoneLookup.LOOKUP_KEY,
                 ContactsContract.PhoneLookup.PHOTO_URI,
+                ContactsContract.PhoneLookup.NUMBER,
+                ContactsContract.PhoneLookup.TYPE,
             ),
             null,
             null,
@@ -242,7 +245,8 @@ class ContactRepository(private val context: Context) {
                 displayName = cursor.getString(1),
                 lookupKey = cursor.getString(2),
                 providerPhotoUri = cursor.getString(3),
-                number = number,
+                number = cursor.getString(4)?.takeIf(String::isNotBlank) ?: number,
+                phoneType = savedPhoneType(cursor.getInt(5)),
             )
         }
     }
@@ -258,6 +262,7 @@ class ContactRepository(private val context: Context) {
                 ContactsContract.CommonDataKinds.Phone.LOOKUP_KEY,
                 ContactsContract.CommonDataKinds.Phone.PHOTO_URI,
                 ContactsContract.CommonDataKinds.Phone.NUMBER,
+                ContactsContract.CommonDataKinds.Phone.TYPE,
             ),
             null,
             null,
@@ -276,7 +281,8 @@ class ContactRepository(private val context: Context) {
                         displayName = cursor.getString(1),
                         lookupKey = cursor.getString(2),
                         providerPhotoUri = cursor.getString(3),
-                        number = number,
+                        number = savedNumber,
+                        phoneType = savedPhoneType(cursor.getInt(5)),
                     )
                 }
             }
@@ -290,15 +296,24 @@ class ContactRepository(private val context: Context) {
         lookupKey: String?,
         providerPhotoUri: String?,
         number: String,
+        phoneType: PhoneEntity.Type,
     ): Contact = Contact(
         id = contactId.toString(),
         name = displayName?.takeIf(String::isNotBlank) ?: context.getString(CoreUiR.string.unknown),
-        phones = listOf(ContactPhone(number, null)),
+        phones = listOf(ContactPhone(number, phoneType)),
         photoUri = contactPhotoStore.resolveContactPhoto(
             lookupKey = lookupKey,
             providerUri = providerPhotoUri?.takeIf(String::isNotBlank)?.let(Uri::parse),
         ),
     )
+
+    private fun savedPhoneType(providerType: Int): PhoneEntity.Type = when (providerType) {
+        ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE -> PhoneEntity.Type.MOBILE
+        ContactsContract.CommonDataKinds.Phone.TYPE_WORK -> PhoneEntity.Type.WORK
+        ContactsContract.CommonDataKinds.Phone.TYPE_HOME -> PhoneEntity.Type.HOME
+        ContactsContract.CommonDataKinds.Phone.TYPE_MAIN -> PhoneEntity.Type.MAIN
+        else -> PhoneEntity.Type.OTHER
+    }
 
     suspend fun blockContact(contact: Contact): Boolean = withContext(Dispatchers.IO) {
         val candidates = contact.blockCandidates()

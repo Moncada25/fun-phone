@@ -4,11 +4,14 @@ import android.graphics.Bitmap
 import android.net.Uri
 import com.bookverse.contacts.domain.call.CallContactLookup
 import com.bookverse.contacts.domain.call.CallContactPresentation
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -105,5 +108,36 @@ class CallContactResolverTest {
         resolver.resolve("3001", lookup)
         assertEquals(ada, resolver.contact.value)
         assertEquals(listOf("3001", "3001"), lookup.queries)
+    }
+
+    @Test
+    fun theCallerIsSettledOnceTheLookupEndsWithOrWithoutAContact() {
+        val answer = CompletableDeferred<CallContactPresentation?>()
+        val lookup = object : CallContactLookup {
+            override suspend fun findByPhoneNumber(phoneNumber: String): CallContactPresentation? = answer.await()
+
+            override suspend fun loadPhoto(uri: Uri): Bitmap? = null
+        }
+        val resolver = resolver()
+
+        resolver.resolve("3999", lookup)
+        assertFalse(resolver.settled.value)
+
+        answer.complete(null)
+        assertTrue(resolver.settled.value)
+
+        resolver.reset()
+        assertFalse(resolver.settled.value)
+    }
+
+    @Test
+    fun aPrivateNumberIsSettledWithoutALookup() {
+        val lookup = FakeLookup(emptyMap())
+        val resolver = resolver()
+
+        resolver.resolve("", lookup)
+
+        assertTrue(resolver.settled.value)
+        assertEquals(emptyList<String>(), lookup.queries)
     }
 }

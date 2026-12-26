@@ -124,7 +124,7 @@
     <string name="take_photo">Tirar foto</string>
     <string name="contact_photo_save_warning">O contato foi salvo, mas não foi possível atualizar a foto.</string>
     <string name="incoming_call_background_title">Fundo de chamada recebida</string>
-    <string name="incoming_call_background_description">É exibido apenas quando este contato liga para você.</string>
+    <string name="incoming_call_background_description">É exibido quando este contato liga para você. Se você não escolher um fundo de chamada em curso, este será usado em toda a chamada.</string>
     <string name="incoming_call_background_configured">Fundo selecionado</string>
     <string name="incoming_call_background_not_configured">Nenhum fundo selecionado</string>
     <string name="incoming_call_background_remove">Remover fundo da chamada</string>
@@ -133,7 +133,7 @@
     <string name="incoming_call_background_too_large">O contato foi salvo, mas o fundo da chamada recebida excede 50 MB.</string>
     <string name="incoming_call_background_invalid">O contato foi salvo, mas o fundo de chamada recebida selecionado não é uma imagem válida.</string>
     <string name="in_call_background_title">Fundo de chamada em curso</string>
-    <string name="in_call_background_description">É exibido apenas durante a chamada em curso com este contato.</string>
+    <string name="in_call_background_description">É exibido durante as chamadas com este contato, inclusive as que você faz. Se você não escolher um fundo de chamada recebida, este será usado em toda a chamada.</string>
     <string name="in_call_background_configured">Fundo selecionado</string>
     <string name="in_call_background_not_configured">Nenhum fundo selecionado</string>
     <string name="in_call_background_remove">Remover fundo da chamada</string>
