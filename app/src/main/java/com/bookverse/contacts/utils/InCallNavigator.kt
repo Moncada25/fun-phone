@@ -11,6 +11,7 @@ object InCallNavigator {
     private var requestedAtElapsedMs: Long? = null
 
     fun open(context: Context, number: String) {
+        if (!AppVisibility.isForeground && context !is MainActivity) return
         requestedAtElapsedMs = SystemClock.elapsedRealtime()
         val intent = Intent(context, MainActivity::class.java)
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

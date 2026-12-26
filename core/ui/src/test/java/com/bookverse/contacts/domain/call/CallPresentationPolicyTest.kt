@@ -2,6 +2,8 @@ package com.bookverse.contacts.domain.call
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CallPresentationPolicyTest {
@@ -90,5 +92,16 @@ class CallPresentationPolicyTest {
         assertNull(CallPresentationPolicy.heldCall(listOf(active, participant), active))
         assertNull(CallPresentationPolicy.heldCall(listOf(held), held))
         assertNull(CallPresentationPolicy.heldCall(listOf(active, held), null))
+    }
+
+    @Test
+    fun hangingUpWaitsForTheCallToEndUnlessThereIsNoCallOrAnotherOneRings() {
+        val active = call("active", CallState.ACTIVE)
+        val held = call("held", CallState.ON_HOLD)
+        val ringing = call("ringing", CallState.RINGING)
+
+        assertFalse(CallPresentationPolicy.closesOnHangUp(active, listOf(active, held)))
+        assertTrue(CallPresentationPolicy.closesOnHangUp(null, emptyList()))
+        assertTrue(CallPresentationPolicy.closesOnHangUp(active, listOf(active, ringing)))
     }
 }

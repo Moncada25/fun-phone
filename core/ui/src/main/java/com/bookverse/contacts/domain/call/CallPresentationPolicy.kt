@@ -13,6 +13,9 @@ sealed interface CallStatus {
 }
 
 object CallPresentationPolicy {
+    fun closesOnHangUp(active: UiCall?, calls: List<UiCall>): Boolean =
+        active == null || calls.any { it.state == CallState.RINGING }
+
     private const val MIN_SUFFIX_DIGITS = 7
 
     fun status(call: UiCall?, durationSec: Int): CallStatus = when {

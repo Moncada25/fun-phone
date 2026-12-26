@@ -13,6 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Settings: Surprise effect is now called Easter egg. Your chosen effect stays the same.
 
+### Fixed
+- Outgoing calls: a call started from another app, a widget or a contact card opens straight on the
+  call screen, without loading the whole app or showing a notification first. The notification only
+  appears if the call screen cannot open or you leave it.
+- Calls: hanging up keeps the call screen until the call ends, so the floating call banner no longer
+  flashes.
+
 ## [3.22.17] - 2026-12-25
 
 ### Added
