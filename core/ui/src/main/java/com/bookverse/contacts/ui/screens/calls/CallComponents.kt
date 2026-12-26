@@ -108,7 +108,7 @@ data class CallPalette(
 )
 
 @Composable
-fun callPalette(overImage: Boolean): CallPalette {
+fun callPalette(overImage: Boolean, onBlack: Boolean = false): CallPalette {
     val colors = MaterialTheme.colorScheme
     return if (overImage) {
         CallPalette(
@@ -118,7 +118,7 @@ fun callPalette(overImage: Boolean): CallPalette {
             controlContent = Color.White,
             controlSelected = Color.White,
             controlSelectedContent = Color.Black,
-            surface = GradientScrimColor.copy(alpha = 0.55f),
+            surface = if (onBlack) Color.White.copy(alpha = 0.14f) else GradientScrimColor.copy(alpha = 0.55f),
             surfaceContent = Color.White,
             overImage = true,
         )
@@ -137,8 +137,8 @@ fun callPalette(overImage: Boolean): CallPalette {
     }
 }
 
-fun callBackgroundBrush(preset: CallBackgroundPreset): Brush =
-    Brush.linearGradient(colors = preset.colors.map(::Color))
+internal fun isBlackBackdrop(hasImage: Boolean, preset: CallBackgroundPreset?): Boolean =
+    !hasImage && preset == CallBackgroundPreset.BLACK
 
 @Composable
 fun rememberCallBackground(contactImage: Uri?): ResolvedCallBackground<Uri> {
@@ -165,18 +165,17 @@ fun CallBackdrop(
     preset: CallBackgroundPreset? = null,
 ) {
     val colors = MaterialTheme.colorScheme
-    val brush = if (preset != null && imageUri == null) {
-        callBackgroundBrush(preset)
-    } else {
-        Brush.verticalGradient(
-            colors = listOf(colors.surfaceContainer, colors.background, colors.background),
-        )
-    }
+    val themeBrush = Brush.verticalGradient(
+        colors = listOf(colors.surfaceContainer, colors.background, colors.background),
+    )
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(brush),
+            .background(themeBrush),
     ) {
+        if (preset != null && imageUri == null) {
+            CallBackgroundArtwork(preset = preset, modifier = Modifier.fillMaxSize())
+        }
         if (imageUri != null) {
             AsyncImage(
                 model = imageUri,

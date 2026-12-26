@@ -7,6 +7,117 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Settings: Surprise effect is now called Easter egg. Your chosen effect stays the same.
+
+## [3.22.17] - 2026-12-25
+
+### Added
+- Favorites: press and hold a favorite to fan out Call, Text, WhatsApp and Remove around your
+  finger. Slide onto one and release to run it, release anywhere else to cancel, or release without
+  sliding to keep the actions open and tap one. Removing a favorite can be undone and puts it back
+  in its place.
+- Settings: Surprise effect picks how the app's hidden surprise celebrates: confetti, fireworks,
+  hearts, stars or one at random. Finding it is up to you.
+
+### Changed
+- The hidden surprise fills the screen: most of its confetti used to fly off the top unseen.
+
+### Fixed
+- Incoming calls: answering from the full-screen call no longer closes the screen and opens the app.
+  The same screen fades into the active call, and hanging up returns to where you were.
+- Calls: the status bar icons stay readable over a call background after answering in the light
+  theme.
+
+## [3.22.16] - 2026-12-25
+
+### Added
+- Calls: eleven new call backgrounds. Six are quiet gradients (Graphite, Steel, Plum, Bronze, Dusty
+  rose and Lagoon) and five are drawn scenes (Dunes, Mountains, Starry night, Waves and Contour
+  lines). All of them keep the contact photo visible.
+
+### Changed
+- Calls: the six color backgrounds were redrawn with softer light and a darker lower half. Anyone
+  who already chose one keeps it.
+- Settings: call backgrounds are picked from a grid of previews instead of a list.
+- Calls: Call options has a single choice for incoming calls, Pop-up or Full screen, instead of
+  Immersive incoming call. Answering or declining with the volume keys is available with Full
+  screen; anyone already using them, or Immersive, stays on Full screen.
+
+### Fixed
+- Calls: the answer and reject icons no longer fade into the Aurora, Sunset, Ocean, Forest and
+  Ember backgrounds.
+- Incoming calls: the full screen and the pop-up no longer appear together. With Full screen, the
+  pop-up is only the fallback when the call screen cannot open or you leave it.
+
+## [3.22.15] - 2026-12-24
+
+### Added
+- Incoming calls: a "Press and hold" call answer style. Answer and Reject only act once their ring
+  fills, so a stray tap does nothing; with TalkBack a double tap still activates them.
+- Calls: a pure black call background that, unlike your own image, keeps the contact photo visible.
+
+### Changed
+- Tools: reordering tools now looks and feels like reordering favorites: the lifted tool is
+  outlined, the rest dim and the list scrolls near the edges. Only tools that are on can be moved;
+  holding one that is off explains why.
+- Notes and Passwords: folders are reordered the same way as favorites and tools.
+- Contacts: the first time you save, scan or import contacts on a phone with an account, the app
+  asks where new contacts should be saved instead of always using the phone. It asks once, and
+  Settings can change it.
+- Spam filter: blocking numbers that are not in your contacts now also turns on the exceptions for
+  numbers you called and repeated calls. Anyone already using the rule keeps their choices.
+- Keypad: dial tones follow the phone's own setting until you change them, and stay quiet when the
+  phone is on silent or vibrate.
+- Modern navigation bar: labels are visible and taps vibrate lightly by default. Anyone who already
+  chose keeps their choice.
+
+### Fixed
+- Tools: while reordering, the dragged tool stays under the finger and the order is saved once, on
+  drop. Reordering with the password manager off no longer loses the place of Passwords.
+- Notes and Passwords: the dragged folder stays under the finger, and opening the folders screen
+  before the folders load no longer erases their custom order.
+- Calls: with a call background and the light theme, the status bar icons stay readable during the
+  call.
+
+## [3.22.14] - 2026-12-23
+
+### Fixed
+- Contacts: while reordering favorites, the dragged card stays under the finger, the list scrolls
+  near the edges and the order is saved once, on drop. Opening the screen no longer saves the order.
+
+### Changed
+- Settings: Caller name at the top and Gold circle moved from Call options to Call appearance, next
+  to the previews that show them. Gold circle still appears only for the Circle answer style.
+- Settings: Theme style is now App appearance, and the list of styles has its own Theme style
+  heading. Search still finds it by the previous name.
+
+## [3.22.13] - 2026-12-23
+
+### Added
+- Calls: the call settings can preview the ongoing call screen as well as the incoming one, with
+  the chosen background and the name position.
+
+### Changed
+- Settings: Call answer style and Call background are now one Call appearance sheet with both
+  previews at the bottom, and the color sample is gone. Search still finds both previous names.
+- Modern theme: the icons-only navigation bar is shorter.
+
+## [3.22.12] - 2026-12-21
+
+### Fixed
+- Calls: placing a call from a contact's details or from another app opens the call screen
+  directly again, without showing the call log first.
+- Contacts: returning from a contact opened from a search keeps the searched text in the search
+  bar, instead of showing an empty bar over a list that was still filtered.
+- Navigation: with labels on, pressing a tab in the Modern bar highlights only the icon capsule,
+  the same shape as the selected tab.
+
+### Changed
+- Expenses: Recurring transactions no longer has its own menu; its count opens a breakdown by
+  category. Export and import live only in the Expenses menu: the CSV already includes recurring
+  transactions, and Import also reads the JSON backups made by earlier versions.
+
 ## [3.22.11] - 2026-12-21
 
 ### Fixed

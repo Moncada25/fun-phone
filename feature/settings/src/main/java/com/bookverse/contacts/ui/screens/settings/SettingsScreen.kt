@@ -181,12 +181,13 @@ fun SettingsScreen(
     val incomingCallAppearance by appSettingsViewModel.incomingCallAppearance.collectAsStateWithLifecycle()
     val fontScale by appSettingsViewModel.fontScale.collectAsStateWithLifecycle()
     val listDensity by appSettingsViewModel.listDensity.collectAsStateWithLifecycle()
+    val surpriseEffect by appSettingsViewModel.surpriseEffect.collectAsStateWithLifecycle()
     val glassEffects by appSettingsViewModel.glassEffects.collectAsStateWithLifecycle()
     val navigationLabelMode by appSettingsViewModel.navigationLabelMode.collectAsStateWithLifecycle()
     val dockIconAnimations by appSettingsViewModel.dockIconAnimations.collectAsStateWithLifecycle()
     val dockTapFeedback by appSettingsViewModel.dockTapFeedback.collectAsStateWithLifecycle()
     val dtmfTonesEnabled by appSettingsViewModel.dtmfTonesEnabled.collectAsStateWithLifecycle()
-    val immersiveIncomingCallsEnabled by appSettingsViewModel.immersiveIncomingCalls.collectAsStateWithLifecycle()
+    val incomingCallDisplay by appSettingsViewModel.incomingCallDisplay.collectAsStateWithLifecycle()
     val answerWithVolumeUpEnabled by appSettingsViewModel.answerWithVolumeUpEnabled.collectAsStateWithLifecycle()
     val declineWithVolumeDownEnabled by appSettingsViewModel.declineWithVolumeDownEnabled.collectAsStateWithLifecycle()
     val speedDialContacts by appSettingsViewModel.speedDialContacts.collectAsStateWithLifecycle()
@@ -575,27 +576,19 @@ fun SettingsScreen(
         fontValue = settingsFontDisplayName(fontType),
         fontScaleValue = stringResource(R.string.font_scale_value, fontScalePercent(fontScale)),
         listDensityValue = listDensityLabel(listDensity),
-        animationsValue = stringResource(
-            R.string.settings_value_pair,
-            animationSpeedLabel(animationSpeed),
-            stringResource(transitionTypeLabelRes(transitionType)),
-        ),
-        vibrationValue = if (vibrationPattern == VIBRATION_PATTERN_OFF) {
-            stringResource(vibrationPatternLabelRes(vibrationPattern))
-        } else {
-            stringResource(
-                R.string.settings_value_pair,
-                stringResource(vibrationPatternLabelRes(vibrationPattern)),
-                stringResource(R.string.vibration_duration_value, vibrationDuration),
-            )
-        },
+        animationsValue = animationsLabel(animationSpeed, transitionType),
+        surpriseEffectValue = stringResource(surpriseEffectLabelRes(surpriseEffect)),
+        vibrationValue = vibrationLabel(vibrationPattern, vibrationDuration),
         defaultAccountValue = defaultAccountValue,
         blockedNumbersValue = blockedNumbersValue,
         callSimVisible = callSettings.hasMultipleSims,
         callSimValue = callSimValue,
         spamFilterValue = spamFilterValue,
-        callAnswerStyleValue = stringResource(callAnswerStyleLabelRes(callAnswerStyle)),
-        callBackgroundValue = callBackgroundLabel(callSettings.callBackground),
+        callAppearanceValue = stringResource(
+            R.string.settings_value_pair,
+            stringResource(callAnswerStyleLabelRes(callAnswerStyle)),
+            callBackgroundLabel(callSettings.callBackground),
+        ),
         speedDialValue = speedDialValue,
         quickRepliesValue = stringResource(
             if (callSettings.quickReplies == null) R.string.quick_replies_default else R.string.quick_replies_custom,
@@ -603,7 +596,7 @@ fun SettingsScreen(
         startupScreenValue = stringResource(startupScreenLabelRes(startupScreen)),
         languageValue = stringResource(appLanguage.labelRes),
         toolsMenuVisible = !toolsOrder.toolsMenuHidden,
-        immersiveIncomingCallsEnabled = immersiveIncomingCallsEnabled,
+        incomingCallDisplay = incomingCallDisplay,
         ringAnswerStyleSelected = isRingAnswerStyle(callAnswerStyle),
         incomingGoldRingEnabled = incomingCallAppearance.goldRing,
         incomingNameAtTopEnabled = incomingCallAppearance.nameAtTop,
@@ -625,6 +618,7 @@ fun SettingsScreen(
         onFontScale = { activeSheet = SettingsSheet.FONT_SCALE },
         onListDensity = { activeSheet = SettingsSheet.LIST_DENSITY },
         onAnimations = { activeSheet = SettingsSheet.ANIMATIONS },
+        onSurpriseEffect = { activeSheet = SettingsSheet.SURPRISE_EFFECT },
         onVibration = { activeSheet = SettingsSheet.VIBRATION },
         onToolsMenuVisibleChanged = { visible -> appSettingsViewModel.setToolsMenuHidden(context, !visible) },
         onCustomizeTools = onNavigateToToolsReorder,
@@ -633,15 +627,13 @@ fun SettingsScreen(
         onTagManager = onNavigateToTagManager,
         onDuplicateContacts = onNavigateToDuplicateContacts,
         onBlockedNumbers = { activeSheet = SettingsSheet.BLOCKED_NUMBERS },
-        onCallAnswerStyle = { activeSheet = SettingsSheet.CALL_ANSWER_STYLE },
-        onCallBackground = { activeSheet = SettingsSheet.CALL_BACKGROUND },
+        onCallAppearance = { activeSheet = SettingsSheet.CALL_APPEARANCE },
         onCallOptions = { activeSheet = SettingsSheet.CALL_OPTIONS },
         onCallSim = { activeSheet = SettingsSheet.CALL_SIM },
         onSpamFilter = { activeSheet = SettingsSheet.SPAM_FILTER },
         onSpeedDial = { activeSheet = SettingsSheet.SPEED_DIAL },
         onQuickReplies = { activeSheet = SettingsSheet.QUICK_REPLIES },
         onPhoneStatus = onNavigateToPhoneStatus,
-        onImmersiveIncomingCallsChanged = { enabled -> appSettingsViewModel.setImmersiveIncomingCalls(context, enabled) },
         onIncomingGoldRingChanged = { enabled -> appSettingsViewModel.setIncomingGoldRing(context, enabled) },
         onIncomingNameAtTopChanged = { enabled -> appSettingsViewModel.setIncomingNameAtTop(context, enabled) },
         onAnswerWithVolumeChanged = { enabled -> appSettingsViewModel.setAnswerWithVolumeUpEnabled(context, enabled) },
@@ -1000,6 +992,13 @@ fun SettingsScreen(
             onDismiss = dismissSheet,
         )
     }
+    if (activeSheet == SettingsSheet.SURPRISE_EFFECT) {
+        SurpriseEffectSheet(
+            selected = surpriseEffect,
+            onSelected = { effect -> appSettingsViewModel.setSurpriseEffect(context, effect) },
+            onDismiss = dismissSheet,
+        )
+    }
     if (activeSheet == SettingsSheet.QUICK_REPLIES) {
         SavedQuickRepliesSheet(
             savedReplies = callSettings.quickReplies,
@@ -1007,21 +1006,14 @@ fun SettingsScreen(
             onDismiss = dismissSheet,
         )
     }
-    if (activeSheet == SettingsSheet.CALL_ANSWER_STYLE) {
-        CallAnswerStyleSheet(
+    if (activeSheet == SettingsSheet.CALL_APPEARANCE) {
+        CallAppearanceSheet(
             answerStyles = CALL_ANSWER_STYLE_OPTIONS,
             selectedAnswerStyle = callAnswerStyle,
-            onAnswerStyleSelected = { style -> appSettingsViewModel.setCallAnswerStyle(context, style) },
-            appearance = incomingCallAppearance,
-            onDismiss = dismissSheet,
-        )
-    }
-    if (activeSheet == SettingsSheet.CALL_BACKGROUND) {
-        CallBackgroundSheet(
             background = callSettings.callBackground,
-            customImage = callSettings.callBackgroundImage,
-            answerStyle = callAnswerStyle,
             appearance = incomingCallAppearance,
+            options = callAppearanceOptions(sectionsState, sectionsActions),
+            onAnswerStyleSelected = { style -> appSettingsViewModel.setCallAnswerStyle(context, style) },
             onBackgroundSelected = callSettingsViewModel::setCallBackground,
             onPickImage = {
                 callBackgroundPicker.launch(
@@ -1037,6 +1029,12 @@ fun SettingsScreen(
             subtitle = stringResource(R.string.call_options_description),
             items = callOptionItems(sectionsState, sectionsActions),
             onDismiss = dismissSheet,
+            header = {
+                IncomingCallDisplayOptions(
+                    selected = incomingCallDisplay,
+                    onSelected = { display -> appSettingsViewModel.setIncomingCallDisplay(context, display) },
+                )
+            },
         )
     }
     if (activeSheet == SettingsSheet.CONTACTS_BACKUP) {

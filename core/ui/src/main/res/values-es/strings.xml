@@ -119,6 +119,7 @@
     <string name="notes_title">Notas</string>
     <string name="contact_photo_description">Foto de %1$s</string>
     <string name="slide_to_answer_or_reject">Llamada entrante de %1$s, desliza para contestar o rechazar</string>
+    <string name="hold_to_answer_or_reject">Mantén presionado para contestar o rechazar</string>
     <string name="incoming_call_preview_title">Vista previa de llamada entrante</string>
     <string name="edit">Editar</string>
     <string name="select_date">Fecha</string>
@@ -198,6 +199,10 @@
     <string name="widget_preview_call_time_2">Ayer</string>
 
     <string name="local_account">Cuenta Local</string>
+    <string name="contact_account_prompt_title">¿Dónde quieres guardar los contactos nuevos?</string>
+    <string name="contact_account_prompt_subtitle">Puedes cambiarlo después en Ajustes, en Cuenta predeterminada.</string>
+    <string name="contact_account_prompt_device_detail">Solo en este teléfono. Podrían perderse si lo cambias o lo restableces.</string>
+    <string name="contact_account_prompt_account_detail">Esta cuenta puede sincronizarlos y recuperarlos en un teléfono nuevo.</string>
     <string name="device">Dispositivo</string>
 
     <string name="phone_type_mobile">Móvil</string>
@@ -345,6 +350,8 @@
     <string name="snackbar_ok">Aceptar</string>
     <string name="incoming_calls_channel_name">Llamadas entrantes</string>
     <string name="incoming_calls_channel_description">Notificaciones para llamadas entrantes</string>
+    <string name="incoming_calls_quiet_channel_name">Llamadas entrantes en pantalla completa</string>
+    <string name="incoming_calls_quiet_channel_description">Aviso discreto mientras la pantalla de llamada está abierta</string>
     <string name="ongoing_calls_channel_name">Llamadas en curso</string>
     <string name="ongoing_calls_channel_description">Notificaciones para llamadas en curso</string>
 

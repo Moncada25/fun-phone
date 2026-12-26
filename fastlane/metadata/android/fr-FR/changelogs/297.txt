@@ -1,0 +1,3 @@
+• Appels : répondre en plein écran ne ferme plus l’écran. Vous passez directement à l’appel en cours puis, après avoir raccroché, revenez où vous étiez.
+• Favoris : appui prolongé pour appeler, écrire, ouvrir WhatsApp ou retirer le favori. Le retrait peut être annulé.
+• Paramètres : choisissez comment la surprise cachée de l’app fait la fête.

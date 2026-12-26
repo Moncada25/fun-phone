@@ -48,7 +48,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -83,7 +82,9 @@ import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.LoaderDialog
 import com.bookverse.contacts.ui.components.SecondaryTopBar
 import com.bookverse.contacts.ui.components.SnackbarType
+import com.bookverse.contacts.ui.components.ContactAccountPromptSheet
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
+import com.bookverse.contacts.ui.components.rememberContactAccountPrompt
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.QRHistoryViewModel
 import com.bookverse.contacts.data.qr.QRType
@@ -114,13 +115,14 @@ fun QRScannerScreen(
     appSettingsViewModel: AppSettingsViewModel,
     onCreateContact: (contact: Contact, successMessage: String, account: ContactAccount) -> Unit,
     qrHistoryViewModel: QRHistoryViewModel,
+    accounts: List<ContactAccount> = emptyList(),
     onContactSaved: ((Contact) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val backgroundColor = MaterialTheme.colorScheme.background
     val textColor = MaterialTheme.colorScheme.onBackground
-    val accountToSaveContact by appSettingsViewModel.defaultContactAccount.collectAsStateWithLifecycle()
+    val accountPrompt = rememberContactAccountPrompt(accounts, appSettingsViewModel)
     val successMessage = stringResource(CoreUiR.string.add_contact_success)
     var hasCameraPermission by remember {
         mutableStateOf(
@@ -140,6 +142,8 @@ fun QRScannerScreen(
     val coroutineScope = rememberCoroutineScope()
     val snackbar = rememberAppSnackbarState()
 
+    ContactAccountPromptSheet(accountPrompt, accounts, appSettingsViewModel)
+
     pendingContact?.let { scanned ->
         ConfirmDialog(
             onDismiss = {
@@ -148,20 +152,22 @@ fun QRScannerScreen(
             },
             onConfirm = {
                 pendingContact = null
-                val contactToSave = scanned.copy(accounts = listOf(accountToSaveContact))
-                coroutineScope.launch {
-                    isLoadingContact = true
-                    try {
-                        onCreateContact(contactToSave, successMessage, accountToSaveContact)
-                        contactAdded = contactToSave
-                        onContactSaved?.invoke(contactToSave)
-                    } catch (error: CancellationException) {
-                        throw error
-                    } catch (_: Exception) {
-                        scanningEnabled = true
-                        snackbar.show(resources.getString(R.string.contact_qr_error), SnackbarType.Error)
-                    } finally {
-                        isLoadingContact = false
+                accountPrompt.withAccount(onCancel = { scanningEnabled = true }) { account ->
+                    val contactToSave = scanned.copy(accounts = listOf(account))
+                    coroutineScope.launch {
+                        isLoadingContact = true
+                        try {
+                            onCreateContact(contactToSave, successMessage, account)
+                            contactAdded = contactToSave
+                            onContactSaved?.invoke(contactToSave)
+                        } catch (error: CancellationException) {
+                            throw error
+                        } catch (_: Exception) {
+                            scanningEnabled = true
+                            snackbar.show(resources.getString(R.string.contact_qr_error), SnackbarType.Error)
+                        } finally {
+                            isLoadingContact = false
+                        }
                     }
                 }
             },

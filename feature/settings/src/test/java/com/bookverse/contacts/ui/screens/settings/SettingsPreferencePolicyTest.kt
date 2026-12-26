@@ -40,7 +40,7 @@ class SettingsPreferencePolicyTest {
     fun shouldGiveEveryCallAnswerStyleADistinctLabel() {
         val labels = CALL_ANSWER_STYLE_OPTIONS.map(::callAnswerStyleLabelRes)
 
-        assertEquals(listOf("ring", "swipe", "vertical", "buttons"), CALL_ANSWER_STYLE_OPTIONS)
+        assertEquals(listOf("ring", "swipe", "vertical", "buttons", "hold"), CALL_ANSWER_STYLE_OPTIONS)
         assertEquals(CALL_ANSWER_STYLE_OPTIONS.size, labels.toSet().size)
     }
 

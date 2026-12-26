@@ -5,7 +5,6 @@ import com.bookverse.contacts.data.expenses.CategorySaveResult
 import com.bookverse.contacts.data.expenses.ExpenseBudget
 import com.bookverse.contacts.data.expenses.ExpenseCategory
 import com.bookverse.contacts.data.expenses.ExpenseCsvHeaders
-import com.bookverse.contacts.data.expenses.ExpenseCsvImportSummary
 import com.bookverse.contacts.data.expenses.ExpenseExportSummary
 import com.bookverse.contacts.data.expenses.ExpenseImportSummary
 import com.bookverse.contacts.data.expenses.ExpenseTransaction
@@ -273,13 +272,6 @@ class ExpensesViewModelTest {
 
         override suspend fun getCategory(categoryId: Long): ExpenseCategory? = null
 
-        override suspend fun exportFixedTransactions(
-            transactions: List<ExpenseTransaction>,
-            uri: Uri,
-        ) = ExpenseExportSummary(transactions.count { it.isFixed })
-
-        override suspend fun importFixedTransactions(uri: Uri) = ExpenseImportSummary(0)
-
         override suspend fun exportTransactionsCsv(
             uri: Uri,
             headers: ExpenseCsvHeaders,
@@ -289,6 +281,6 @@ class ExpensesViewModelTest {
             return ExpenseExportSummary(0)
         }
 
-        override suspend fun importTransactionsCsv(uri: Uri) = ExpenseCsvImportSummary(0, 0)
+        override suspend fun importTransactions(uri: Uri) = ExpenseImportSummary(0, 0)
     }
 }

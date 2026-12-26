@@ -1,0 +1,2 @@
+• Contacts : quand vous réorganisez les favoris, la carte reste sous votre doigt et l’ordre est enregistré au relâchement.
+• Paramètres : Style du thème devient Apparence de l’application, et les options visuelles des appels sont réunies dans Apparence des appels.

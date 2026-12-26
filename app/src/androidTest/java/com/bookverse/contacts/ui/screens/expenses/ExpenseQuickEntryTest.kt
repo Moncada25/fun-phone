@@ -1,6 +1,5 @@
 package com.bookverse.contacts.ui.screens.expenses
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -34,7 +33,7 @@ class ExpenseQuickEntryTest {
     private fun launchForm(onSaved: (Saved) -> Unit) {
         val appSettingsViewModel = AppSettingsViewModel()
         composeRule.setContent {
-            MaterialTheme {
+            WithoutKeyboard {
                 AddTransactionScreen(
                     transaction = null,
                     categories = listOf(food),

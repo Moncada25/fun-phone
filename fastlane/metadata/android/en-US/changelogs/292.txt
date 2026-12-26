@@ -1,0 +1,4 @@
+• Calls: calls placed from a contact or another app open the call screen directly again.
+• Contacts: your search stays in the bar when you come back from a contact.
+• Expenses: tap the recurring count for a breakdown by category; one import now reads CSV and JSON.
+• Navigation: pressing a tab highlights only its icon.

@@ -282,7 +282,7 @@ class StorePreviewActivity : FragmentActivity() {
     @Composable
     private fun SceneContent(scene: String, number: String, fixtureNote: Note) {
         when (scene) {
-            "favorites" -> FavoritesScreen(contacts, {}, appSettingsViewModel = settings)
+            "favorites" -> FavoritesScreen(contacts, history, {}, phoneActions = PhoneActions, appSettingsViewModel = settings)
             "contacts" -> ContactListScreen(contacts, tags, imports, {}, settings, onCreateContact = {})
             "dialer" -> DialerScreen({}, settings, contacts, history, number, {}, phoneActions = PhoneActions, onCallPhoneNumber = { _, _ -> })
             "call", "call-reply" -> {

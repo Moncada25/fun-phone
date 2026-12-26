@@ -1,0 +1,2 @@
+• Contactos: al reordenar favoritos, la tarjeta sigue tu dedo y el orden se guarda al soltarla.
+• Ajustes: Estilo de tema ahora se llama Apariencia de la app, y las opciones de aspecto de la llamada están juntas en Apariencia de llamadas.

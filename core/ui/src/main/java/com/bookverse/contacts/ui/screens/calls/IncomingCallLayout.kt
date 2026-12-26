@@ -4,7 +4,6 @@ import com.bookverse.contacts.domain.call.CallBackgroundPreset
 import com.bookverse.contacts.domain.call.IncomingSwipeAction
 import com.bookverse.contacts.domain.call.IncomingSwipePolicy
 import com.bookverse.contacts.domain.call.RingingPulsePolicy
-import android.app.Activity
 import android.net.Uri
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -56,7 +55,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -71,12 +69,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -94,7 +90,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
-import androidx.core.view.WindowCompat
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.ui.theme.CallAcceptColor
 import com.bookverse.contacts.ui.theme.CallRejectColor
@@ -127,27 +122,8 @@ fun IncomingCallLayout(
     var backgroundLoadFailed by remember(backgroundUri) { mutableStateOf(false) }
     val hasBackgroundImage = backgroundUri != null && !backgroundLoadFailed
     val hasIncomingCallBackground = hasBackgroundImage || backgroundPreset != null
-    val palette = callPalette(overImage = hasIncomingCallBackground)
-    val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val view = LocalView.current
-
-    DisposableEffect(view, hasIncomingCallBackground, isDarkTheme) {
-        val window = (view.context as? Activity)?.window
-        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
-        val previousLightStatusBars = controller?.isAppearanceLightStatusBars
-        val previousLightNavigationBars = controller?.isAppearanceLightNavigationBars
-        if (controller != null) {
-            val useLightSystemBarIcons = !hasIncomingCallBackground && !isDarkTheme
-            controller.isAppearanceLightStatusBars = useLightSystemBarIcons
-            controller.isAppearanceLightNavigationBars = useLightSystemBarIcons
-        }
-        onDispose {
-            if (controller != null) {
-                previousLightStatusBars?.let { controller.isAppearanceLightStatusBars = it }
-                previousLightNavigationBars?.let { controller.isAppearanceLightNavigationBars = it }
-            }
-        }
-    }
+    val palette = callPalette(overImage = hasIncomingCallBackground, onBlack = isBlackBackdrop(hasBackgroundImage, backgroundPreset))
+    CallSystemBars(overBackground = hasIncomingCallBackground)
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         CallBackdrop(
@@ -235,7 +211,8 @@ fun IncomingCallLayout(
             }
 
             when (callAnswerStyle) {
-                CALL_ANSWER_STYLE_BUTTONS -> IncomingButtons(
+                CALL_ANSWER_STYLE_BUTTONS, CALL_ANSWER_STYLE_HOLD -> IncomingButtons(
+                    holdToConfirm = callAnswerStyle == CALL_ANSWER_STYLE_HOLD,
                     palette = palette,
                     diameter = if (compactHeight) 68.dp else 76.dp,
                     onReject = onReject,
@@ -359,37 +336,56 @@ private fun IncomingIdentity(
 
 @Composable
 private fun IncomingButtons(
+    holdToConfirm: Boolean,
     palette: CallPalette,
     diameter: Dp,
     onReject: () -> Unit,
     onAnswer: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 24.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        IncomingButton(
-            label = stringResource(R.string.reject),
-            icon = Icons.Default.CallEnd,
-            color = CallRejectColor,
-            palette = palette,
-            diameter = diameter,
-            onClick = onReject,
-            modifier = Modifier.testTag(INCOMING_REJECT_TAG),
-        )
-        IncomingButton(
-            label = stringResource(R.string.answer),
-            icon = Icons.Default.Call,
-            color = CallAcceptColor,
-            palette = palette,
-            diameter = diameter,
-            onClick = onAnswer,
-            modifier = Modifier.testTag(INCOMING_ANSWER_TAG),
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IncomingButton(
+                label = stringResource(R.string.reject),
+                icon = Icons.Default.CallEnd,
+                color = CallRejectColor,
+                palette = palette,
+                diameter = diameter,
+                holdToConfirm = holdToConfirm,
+                onConfirm = onReject,
+                modifier = Modifier.testTag(INCOMING_REJECT_TAG),
+            )
+            IncomingButton(
+                label = stringResource(R.string.answer),
+                icon = Icons.Default.Call,
+                color = CallAcceptColor,
+                palette = palette,
+                diameter = diameter,
+                holdToConfirm = holdToConfirm,
+                onConfirm = onAnswer,
+                modifier = Modifier.testTag(INCOMING_ANSWER_TAG),
+            )
+        }
+        if (holdToConfirm) {
+            Text(
+                text = stringResource(R.string.hold_to_answer_or_reject),
+                color = palette.contentVariant,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .padding(top = 12.dp)
+                    .clearAndSetSemantics {},
+            )
+        }
     }
 }
 
@@ -400,19 +396,33 @@ private fun IncomingButton(
     color: Color,
     palette: CallPalette,
     diameter: Dp,
-    onClick: () -> Unit,
+    holdToConfirm: Boolean,
+    onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        CallRoundAction(
-            icon = icon,
-            contentDescription = label,
-            containerColor = color,
-            contentColor = Color.White,
-            diameter = diameter,
-            onClick = onClick,
-            modifier = modifier,
-        )
+        if (holdToConfirm) {
+            CallHoldAction(
+                icon = icon,
+                contentDescription = label,
+                containerColor = color,
+                contentColor = Color.White,
+                ringColor = palette.content,
+                diameter = diameter,
+                onHeld = onConfirm,
+                modifier = modifier,
+            )
+        } else {
+            CallRoundAction(
+                icon = icon,
+                contentDescription = label,
+                containerColor = color,
+                contentColor = Color.White,
+                diameter = diameter,
+                onClick = onConfirm,
+                modifier = modifier,
+            )
+        }
         Spacer(modifier = Modifier.height(10.dp))
         Text(
             text = label,
@@ -981,6 +991,7 @@ const val CALL_ANSWER_STYLE_SWIPE = "swipe"
 const val CALL_ANSWER_STYLE_RING = "ring"
 const val CALL_ANSWER_STYLE_VERTICAL = "vertical"
 const val CALL_ANSWER_STYLE_BUTTONS = "buttons"
+const val CALL_ANSWER_STYLE_HOLD = "hold"
 const val CALL_ANSWER_STYLE_DEFAULT = CALL_ANSWER_STYLE_RING
 
 const val INCOMING_ANSWER_TAG = "incoming_answer"

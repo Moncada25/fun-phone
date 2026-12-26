@@ -13,6 +13,7 @@ import com.bookverse.contacts.settings.NavigationLabelMode
 import com.bookverse.contacts.settings.TransitionType
 import com.bookverse.contacts.ui.theme.AccentBarStyle
 import com.bookverse.contacts.ui.screens.calls.CALL_ANSWER_STYLE_BUTTONS
+import com.bookverse.contacts.ui.screens.calls.CALL_ANSWER_STYLE_HOLD
 import com.bookverse.contacts.ui.screens.calls.CALL_ANSWER_STYLE_RING
 import com.bookverse.contacts.ui.screens.calls.CALL_ANSWER_STYLE_SWIPE
 import com.bookverse.contacts.ui.screens.calls.CALL_ANSWER_STYLE_VERTICAL
@@ -31,11 +32,11 @@ internal enum class SettingsSheet {
     FONT_SCALE,
     LIST_DENSITY,
     ANIMATIONS,
+    SURPRISE_EFFECT,
     VIBRATION,
     DEFAULT_ACCOUNT,
     BLOCKED_NUMBERS,
-    CALL_ANSWER_STYLE,
-    CALL_BACKGROUND,
+    CALL_APPEARANCE,
     CALL_OPTIONS,
     CONTACTS_BACKUP,
     CALL_SIM,
@@ -204,6 +205,7 @@ internal val CALL_ANSWER_STYLE_OPTIONS = listOf(
     CALL_ANSWER_STYLE_SWIPE,
     CALL_ANSWER_STYLE_VERTICAL,
     CALL_ANSWER_STYLE_BUTTONS,
+    CALL_ANSWER_STYLE_HOLD,
 )
 
 @StringRes
@@ -263,6 +265,24 @@ internal fun listDensityLabel(density: ListDensity): String =
     listDensityPresetLabelRes(density)?.let { stringResource(it) }
         ?: stringResource(R.string.list_density_custom_value, density.spacing)
 
+@Composable
+internal fun animationsLabel(speed: AnimationSpeed, transition: TransitionType): String = stringResource(
+    R.string.settings_value_pair,
+    animationSpeedLabel(speed),
+    stringResource(transitionTypeLabelRes(transition)),
+)
+
+@Composable
+internal fun vibrationLabel(pattern: String, durationMillis: Int): String {
+    val patternLabel = stringResource(vibrationPatternLabelRes(pattern))
+    if (pattern == VIBRATION_PATTERN_OFF) return patternLabel
+    return stringResource(
+        R.string.settings_value_pair,
+        patternLabel,
+        stringResource(R.string.vibration_duration_value, durationMillis),
+    )
+}
+
 @StringRes
 internal fun startupScreenLabelRes(screen: String): Int = when (screen) {
     "favorites" -> CoreUiR.string.tab_favorites
@@ -273,11 +293,17 @@ internal fun startupScreenLabelRes(screen: String): Int = when (screen) {
 }
 
 internal fun isRingAnswerStyle(style: String): Boolean =
-    style !in setOf(CALL_ANSWER_STYLE_BUTTONS, CALL_ANSWER_STYLE_VERTICAL, CALL_ANSWER_STYLE_SWIPE)
+    style !in setOf(
+        CALL_ANSWER_STYLE_BUTTONS,
+        CALL_ANSWER_STYLE_HOLD,
+        CALL_ANSWER_STYLE_VERTICAL,
+        CALL_ANSWER_STYLE_SWIPE,
+    )
 
 @StringRes
 internal fun callAnswerStyleLabelRes(style: String): Int = when (style) {
     CALL_ANSWER_STYLE_BUTTONS -> R.string.call_answer_style_buttons
+    CALL_ANSWER_STYLE_HOLD -> R.string.call_answer_style_hold
     CALL_ANSWER_STYLE_VERTICAL -> R.string.call_answer_style_vertical
     CALL_ANSWER_STYLE_SWIPE -> R.string.call_answer_style_swipe
     else -> R.string.call_answer_style_ring

@@ -1,67 +1,13 @@
 package com.bookverse.contacts.utils
 
-import android.annotation.SuppressLint
-import android.content.Context
-import android.net.Uri
 import com.bookverse.contacts.data.expenses.ExpenseCsvRow
-import com.bookverse.contacts.data.expenses.ExpenseTransaction
 import com.bookverse.contacts.data.expenses.ExpenseType
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
-import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
-import java.util.Date
-import java.util.Locale
 
 object FixedTransactionsBackupUtils {
-
-    data class ExportSummary(val count: Int)
-
-    @SuppressLint("ConstantLocale")
-    private val readableDateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT)
-
-    suspend fun exportFixedTransactions(
-        context: Context,
-        transactions: List<ExpenseTransaction>,
-        uri: Uri
-    ): ExportSummary = withContext(Dispatchers.IO) {
-        val fixed = transactions.filter { it.isFixed }
-        val transactionsArray = JSONArray()
-        fixed.forEach { tx ->
-            transactionsArray.put(JSONObject().apply {
-                put("type", tx.type.name)
-                put("amount", tx.amount)
-                put("categoryId", tx.categoryId ?: JSONObject.NULL)
-                put("categoryName", tx.categoryName)
-                put("categoryColor", tx.categoryColor)
-                put("date", tx.date.toString())
-                put("note", tx.note ?: JSONObject.NULL)
-                put("isFixed", tx.isFixed)
-            })
-        }
-
-        val root = JSONObject().apply {
-            put("type", "fixed_transactions")
-            put("version", 1)
-            put("generatedAt", readableDateFormat.format(Date()))
-            put("transactions", transactionsArray)
-        }
-
-        val outputStream = context.contentResolver.openOutputStream(uri, "w")
-            ?: context.contentResolver.openOutputStream(uri)
-            ?: throw java.io.IOException("Unable to open output stream")
-
-        outputStream.use { stream ->
-            stream.write(root.toString(2).toByteArray(Charsets.UTF_8))
-        }
-
-        ExportSummary(fixed.size)
-    }
-
     fun readFixedTransactions(json: String): List<ExpenseCsvRow> {
         if (json.isBlank()) throw IllegalArgumentException("Import file is empty")
         val root = try {

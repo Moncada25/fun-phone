@@ -102,7 +102,9 @@ fun InCallLayout(
 ) {
     var backgroundLoadFailed by remember(backgroundUri) { mutableStateOf(false) }
     val hasBackground = backgroundUri != null && !backgroundLoadFailed
-    val palette = callPalette(overImage = hasBackground || backgroundPreset != null)
+    val overBackground = hasBackground || backgroundPreset != null
+    val palette = callPalette(overImage = overBackground, onBlack = isBlackBackdrop(hasBackground, backgroundPreset))
+    CallSystemBars(overBackground = overBackground)
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         CallBackdrop(

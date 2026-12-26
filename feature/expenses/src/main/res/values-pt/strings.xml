@@ -102,23 +102,10 @@
     <string name="expense_budget_no_categories">Crie uma categoria de despesa para atribuir aos seus orçamentos.</string>
     <string name="expense_budget_all_categories_used">Todas as categorias de despesa já têm um orçamento.</string>
     <string name="expense_fixed_transactions_title">Transações recorrentes</string>
+    <string name="expense_fixed_breakdown_title">Transações recorrentes por categoria</string>
     <string name="expense_fixed_description">Estes valores são somados automaticamente a cada resumo mensal.</string>
     <string name="expense_fixed_hint">Esta transação será aplicada a cada mês automaticamente. Use para salários, assinaturas ou qualquer pagamento recorrente.</string>
     <string name="expense_fixed_empty">Nenhuma transação recorrente ainda.</string>
-    <plurals name="expense_fixed_export_success">
-        <item quantity="one">Exportada %1$d transação recorrente</item>
-        <item quantity="many">Exportadas %1$d transações recorrentes</item>
-        <item quantity="other">Exportadas %1$d transações recorrentes</item>
-    </plurals>
-    <string name="expense_fixed_export_error">Falha ao exportar transações recorrentes</string>
-    <string name="expense_fixed_export_empty">Nenhuma transação recorrente para exportar</string>
-    <plurals name="expense_fixed_import_success">
-        <item quantity="one">Importada %1$d transação recorrente</item>
-        <item quantity="many">Importadas %1$d transações recorrentes</item>
-        <item quantity="other">Importadas %1$d transações recorrentes</item>
-    </plurals>
-    <string name="expense_fixed_import_error">Falha ao importar transações recorrentes</string>
-    <string name="expense_fixed_import_error_invalid">O arquivo selecionado não é um backup válido de transações recorrentes</string>
     <string name="expense_currency_settings">Moeda</string>
     <string name="expense_currency_dialog_title">Escolha sua moeda</string>
     <string name="expense_transaction_single">transação</string>
@@ -168,13 +155,13 @@
     </plurals>
     <string name="expense_csv_export_error">Falha ao exportar transações</string>
     <string name="expense_csv_export_empty">Nenhuma transação para exportar</string>
-    <string name="expense_csv_import_action">Importar transações (CSV)</string>
-    <plurals name="expense_csv_import_success">
+    <string name="expense_import_action">Importar transações (CSV ou JSON)</string>
+    <plurals name="expense_import_success">
         <item quantity="one">Importada %1$d transação</item>
         <item quantity="many">Importadas %1$d transações</item>
         <item quantity="other">Importadas %1$d transações</item>
     </plurals>
-    <string name="expense_csv_import_nothing_new">Todas as transações deste arquivo já estão no app</string>
-    <string name="expense_csv_import_error">Falha ao importar transações</string>
-    <string name="expense_csv_import_error_invalid">O arquivo selecionado não é um CSV de transações válido</string>
+    <string name="expense_import_nothing_new">Todas as transações deste arquivo já estão no app</string>
+    <string name="expense_import_error">Falha ao importar transações</string>
+    <string name="expense_import_error_invalid">O arquivo selecionado não é um arquivo de transações válido</string>
 </resources>

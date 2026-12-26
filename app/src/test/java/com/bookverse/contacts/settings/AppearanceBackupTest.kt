@@ -45,13 +45,13 @@ class AppearanceBackupTest {
     }
 
     @Test
-    fun dockTapFeedbackSurvivesExportAndStaysOffInOldBackups() {
-        val original = backup().copy(dockTapFeedback = true)
+    fun dockTapFeedbackSurvivesExportAndIsOnInOldBackups() {
+        val original = backup().copy(dockTapFeedback = false)
         assertEquals(original, AppSettingsBackup.fromJson(original.toJson()))
 
         val json = JsonParser.parseString(backup().toJson()).asJsonObject
         json.remove("dockTapFeedback")
-        assertEquals(false, AppSettingsBackup.fromJson(json.toString())?.dockTapFeedback)
+        assertEquals(true, AppSettingsBackup.fromJson(json.toString())?.dockTapFeedback)
     }
 
     @Test
@@ -73,6 +73,20 @@ class AppearanceBackupTest {
             val original = backup().copy(navigationLabelMode = mode.name)
             assertEquals(original, AppSettingsBackup.fromJson(original.toJson()))
         }
+    }
+
+    @Test
+    fun surpriseEffectSurvivesExportAndIsConfettiInOldOrUnknownBackups() {
+        SurpriseEffect.entries.forEach { effect ->
+            val original = backup().copy(surpriseEffect = effect.name)
+            assertEquals(original, AppSettingsBackup.fromJson(original.toJson()))
+        }
+
+        val json = JsonParser.parseString(backup().toJson()).asJsonObject
+        json.addProperty("surpriseEffect", "LASERS")
+        assertEquals(SurpriseEffect.CONFETTI.name, AppSettingsBackup.fromJson(json.toString())?.surpriseEffect)
+        json.remove("surpriseEffect")
+        assertEquals(SurpriseEffect.CONFETTI.name, AppSettingsBackup.fromJson(json.toString())?.surpriseEffect)
     }
 
     @Test

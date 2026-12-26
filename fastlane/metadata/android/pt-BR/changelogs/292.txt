@@ -1,0 +1,4 @@
+• Chamadas: ligar a partir de um contato ou de outro app volta a abrir a tela de chamada diretamente.
+• Contatos: sua busca continua na barra ao voltar de um contato.
+• Despesas: toque no número de transações recorrentes para vê-las por categoria; a importação lê CSV e JSON.
+• Navegação: ao pressionar uma aba, só o ícone é destacado.

@@ -116,6 +116,10 @@ EXACT_VALUE_ALLOWLIST.update(
         "transition_cube": ("Cube", {"fr"}, "French lexical form"),
         "animations_settings_title": ("Animations", {"fr"}, "French lexical form"),
         "vibration_settings_title": ("Vibration", {"de", "fr"}, "German and French lexical form"),
+        "call_background_bronze": ("Bronze", {"de", "fr", "pt"}, "German, French and Portuguese lexical form"),
+        "surprise_effect_title": ("Easter egg", {"es", "fr", "pt"}, "established loanword chosen by the maintainer"),
+        "call_background_dunes": ("Dunes", {"fr"}, "French lexical form"),
+        "call_background_graphite": ("Graphite", {"fr"}, "French lexical form"),
         "website": ("Website", {"de"}, "web term"),
         "websites": ("Websites", {"de"}, "web term"),
     }

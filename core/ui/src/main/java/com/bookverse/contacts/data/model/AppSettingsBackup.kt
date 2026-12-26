@@ -2,7 +2,9 @@ package com.bookverse.contacts.data.model
 
 import com.bookverse.contacts.settings.FONT_SCALE_MAX_PERCENT
 import com.bookverse.contacts.settings.FONT_SCALE_MIN_PERCENT
+import com.bookverse.contacts.settings.SurpriseEffect
 import com.google.gson.Gson
+import com.bookverse.contacts.domain.call.IncomingCallDisplay
 import com.bookverse.contacts.ui.screens.calls.CALL_ANSWER_STYLE_DEFAULT
 import com.google.gson.JsonParser
 
@@ -32,15 +34,17 @@ data class AppSettingsBackup(
     val incomingNameAtTop: Boolean = false,
     val dtmfTonesEnabled: String = "disabled",
     val immersiveIncomingCalls: Boolean = false,
+    val incomingCallDisplay: String? = null,
     val budgetAlertsEnabled: Boolean? = null,
     val answerWithVolumeUp: Boolean = false,
     val declineWithVolumeDown: Boolean = false,
     val fontScale: Float = 1.0f,
     val listDensity: String = "NORMAL",
+    val surpriseEffect: String = SurpriseEffect.DEFAULT.name,
     val favoritesCardShape: String = "SQUARE",
     val navigationLabelMode: String = "ALWAYS",
     val dockIconAnimations: Boolean = false,
-    val dockTapFeedback: Boolean = false,
+    val dockTapFeedback: Boolean = true,
     val darkModeStyle: String = "AMOLED",
     val customAccentColor: String? = null,
     val dynamicColor: Boolean = false,
@@ -115,9 +119,11 @@ data class AppSettingsBackup(
                         ?.asString
                         ?: "ALWAYS",
                     callAnswerStyle = jsonObject.text("callAnswerStyle") ?: CALL_ANSWER_STYLE_DEFAULT,
+                    dockTapFeedback = !jsonObject.has("dockTapFeedback") || jsonObject.flag("dockTapFeedback"),
                     incomingGoldRing = jsonObject.flag("incomingGoldRing"),
                     incomingNameAtTop = jsonObject.flag("incomingNameAtTop"),
                     listDensity = jsonObject.text("listDensity") ?: "NORMAL",
+                    surpriseEffect = SurpriseEffect.fromName(jsonObject.text("surpriseEffect")).name,
                     fontScale = clampFontScale(backup.fontScale),
                     favoritesColumns = backup.favoritesColumns.coerceIn(MIN_FAVORITES_COLUMNS, MAX_FAVORITES_COLUMNS),
                     vibrationDuration = backup.vibrationDuration.coerceIn(0, MAX_VIBRATION_MILLIS),
@@ -127,6 +133,12 @@ data class AppSettingsBackup(
             }
         }
     }
+
+    fun resolvedIncomingCallDisplay(): IncomingCallDisplay = IncomingCallDisplay.resolve(
+        storedChoice = incomingCallDisplay,
+        immersive = immersiveIncomingCalls,
+        volumeKeys = answerWithVolumeUp || declineWithVolumeDown,
+    )
 
     fun toJson(): String {
         return Gson().toJson(this)

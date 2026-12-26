@@ -7,6 +7,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -15,8 +17,10 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import com.bookverse.contacts.domain.call.CallBackgroundChoice
 import com.bookverse.contacts.domain.call.CallBackgroundPreset
+import com.bookverse.contacts.domain.call.IncomingCallDisplay
 import com.bookverse.contacts.settings.GlassEffects
 import com.bookverse.contacts.settings.NavigationLabelMode
+import com.bookverse.contacts.ui.screens.calls.IN_CALL_MUTE_TAG
 import com.bookverse.contacts.ui.theme.AccentBarStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -74,35 +78,17 @@ class PersonalizationSheetsTest {
     }
 
     @Test
-    fun callAnswerStyleEmitsTheChosenStyleAndOffersAPreview() {
+    fun callAppearanceEmitsTheAnswerStyleAndTheBackground() {
         val answerStyle = AtomicReference<String>()
-        composeRule.setContent {
-            MaterialTheme {
-                CallAnswerStyleSheet(
-                    answerStyles = CALL_ANSWER_STYLE_OPTIONS,
-                    selectedAnswerStyle = "ring",
-                    onAnswerStyleSelected = answerStyle::set,
-                    onDismiss = {},
-                )
-            }
-        }
-
-        composeRule.onNodeWithTag(callAnswerStyleOptionTag("swipe")).performScrollTo().performClick()
-
-        assertEquals("swipe", answerStyle.get())
-        composeRule.onNodeWithTag(CALL_ANSWER_STYLE_PREVIEW_BUTTON_TAG).assertExists()
-    }
-
-    @Test
-    fun callBackgroundEmitsThePresetAndAsksForAnImage() {
         val chosen = AtomicReference<CallBackgroundChoice>()
         val pickRequested = AtomicBoolean(false)
         composeRule.setContent {
             MaterialTheme {
-                CallBackgroundSheet(
+                CallAppearanceSheet(
+                    answerStyles = CALL_ANSWER_STYLE_OPTIONS,
+                    selectedAnswerStyle = "ring",
                     background = CallBackgroundChoice.None,
-                    customImage = null,
-                    answerStyle = "ring",
+                    onAnswerStyleSelected = answerStyle::set,
                     onBackgroundSelected = chosen::set,
                     onPickImage = { pickRequested.set(true) },
                     onDismiss = {},
@@ -110,12 +96,131 @@ class PersonalizationSheetsTest {
             }
         }
 
+        composeRule.onNodeWithTag(callAnswerStyleOptionTag("swipe")).performScrollTo().performClick()
         composeRule.onNodeWithTag(callBackgroundOptionTag(CallBackgroundPreset.OCEAN.name)).performScrollTo().performClick()
         composeRule.onNodeWithTag(callBackgroundOptionTag("image")).performScrollTo().performClick()
 
+        assertEquals("swipe", answerStyle.get())
         assertEquals(CallBackgroundChoice.Preset(CallBackgroundPreset.OCEAN), chosen.get())
         assertTrue(pickRequested.get())
-        composeRule.onNodeWithTag(CALL_BACKGROUND_PREVIEW_BUTTON_TAG).assertExists()
+    }
+
+    @Test
+    fun callAppearanceOffersEveryBackgroundAndMarksTheChosenOne() {
+        val chosen = AtomicReference<CallBackgroundChoice>()
+        composeRule.setContent {
+            MaterialTheme {
+                CallAppearanceSheet(
+                    answerStyles = CALL_ANSWER_STYLE_OPTIONS,
+                    selectedAnswerStyle = "ring",
+                    background = CallBackgroundChoice.Preset(CallBackgroundPreset.PLUM),
+                    onAnswerStyleSelected = {},
+                    onBackgroundSelected = chosen::set,
+                    onPickImage = {},
+                    onDismiss = {},
+                )
+            }
+        }
+
+        CallBackgroundPreset.entries.forEach { preset ->
+            val tile = composeRule.onNodeWithTag(callBackgroundOptionTag(preset.name)).performScrollTo()
+            if (preset == CallBackgroundPreset.PLUM) tile.assertIsSelected() else tile.assertIsNotSelected()
+        }
+        composeRule.onNodeWithTag(callBackgroundOptionTag(CallBackgroundPreset.PEAKS.name)).performClick()
+
+        assertEquals(CallBackgroundChoice.Preset(CallBackgroundPreset.PEAKS), chosen.get())
+    }
+
+    @Test
+    fun callAppearanceTogglesItsOptions() {
+        val nameAtTop = AtomicReference<Boolean>()
+        composeRule.setContent {
+            MaterialTheme {
+                CallAppearanceSheet(
+                    answerStyles = CALL_ANSWER_STYLE_OPTIONS,
+                    selectedAnswerStyle = "ring",
+                    background = CallBackgroundChoice.None,
+                    onAnswerStyleSelected = {},
+                    onBackgroundSelected = {},
+                    onPickImage = {},
+                    onDismiss = {},
+                    options = listOf(
+                        SettingsItemModel(
+                            key = "incoming_name_top",
+                            icon = Icons.Default.Settings,
+                            title = "Name at the top",
+                            description = "Moves the name",
+                            onClick = {},
+                            toggle = SettingsToggleModel(false, nameAtTop::set),
+                        ),
+                    ),
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(settingsGroupItemTag("incoming_name_top")).performScrollTo().performClick()
+
+        assertEquals(true, nameAtTop.get())
+    }
+
+    @Test
+    fun callAppearancePreviewsTheIncomingAndTheOngoingCall() {
+        composeRule.setContent {
+            MaterialTheme {
+                CallAppearanceSheet(
+                    answerStyles = CALL_ANSWER_STYLE_OPTIONS,
+                    selectedAnswerStyle = "ring",
+                    background = CallBackgroundChoice.None,
+                    onAnswerStyleSelected = {},
+                    onBackgroundSelected = {},
+                    onPickImage = {},
+                    onDismiss = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(CALL_PREVIEW_INCOMING_TAG).assertExists()
+        composeRule.onNodeWithTag(IN_CALL_MUTE_TAG).assertDoesNotExist()
+        composeRule.onNodeWithTag(CALL_PREVIEW_ONGOING_TAG).performClick()
+        composeRule.onNodeWithTag(IN_CALL_MUTE_TAG).assertExists()
+    }
+
+    @Test
+    fun popUpOrFullScreenIsASingleChoiceAndADisabledSwitchDoesNothing() {
+        var display by mutableStateOf(IncomingCallDisplay.POP_UP)
+        val volume = AtomicReference<Boolean>()
+        composeRule.setContent {
+            MaterialTheme {
+                SettingsGroupSheet(
+                    title = "Call options",
+                    subtitle = "Pop-up or full screen",
+                    items = listOf(
+                        SettingsItemModel(
+                            key = "volume_answer",
+                            icon = Icons.Default.Settings,
+                            title = "Answer with volume",
+                            description = "Only with full screen",
+                            onClick = {},
+                            toggle = SettingsToggleModel(
+                                checked = false,
+                                onCheckedChange = volume::set,
+                                enabled = display == IncomingCallDisplay.FULL_SCREEN,
+                            ),
+                        ),
+                    ),
+                    onDismiss = {},
+                    header = { IncomingCallDisplayOptions(selected = display, onSelected = { display = it }) },
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(settingsGroupItemTag("volume_answer")).assertIsNotEnabled()
+        composeRule.onNodeWithTag(incomingCallDisplayOptionTag(IncomingCallDisplay.FULL_SCREEN)).performClick()
+        composeRule.onNodeWithTag(incomingCallDisplayOptionTag(IncomingCallDisplay.FULL_SCREEN)).assertIsSelected()
+        composeRule.onNodeWithTag(incomingCallDisplayOptionTag(IncomingCallDisplay.POP_UP)).assertIsNotSelected()
+        composeRule.onNodeWithTag(settingsGroupItemTag("volume_answer")).performScrollTo().performClick()
+
+        assertEquals(true, volume.get())
     }
 
     @Test

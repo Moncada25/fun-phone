@@ -1,0 +1,4 @@
+• Llamadas: nuevo estilo Mantener presionado, que evita toques accidentales, y fondo negro que conserva la foto del contacto.
+• Contactos: la app pregunta una vez dónde guardar los nuevos, para que puedan sincronizarse con tu cuenta.
+• Herramientas y carpetas: se reordenan mejor y el orden ya no se pierde.
+• Teclado: los tonos respetan los ajustes y el modo silencio del teléfono.

@@ -310,4 +310,6 @@
     </plurals>
     <string name="contact_action_message">Mensaje</string>
     <string name="contact_action_favorite">Favorito</string>
+    <string name="contact_action_remove_favorite">Quitar de favoritos</string>
+    <string name="favorite_undo">Deshacer</string>
 </resources>

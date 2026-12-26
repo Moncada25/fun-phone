@@ -1,5 +1,7 @@
 package com.bookverse.contacts.utils
 
+import android.content.Context
+import android.media.AudioManager
 import android.media.ToneGenerator
 
 object DTMFTonePlayer {
@@ -9,7 +11,7 @@ object DTMFTonePlayer {
         if (toneGenerator == null) {
             try {
                 toneGenerator = ToneGenerator(
-                    android.media.AudioManager.STREAM_DTMF,
+                    AudioManager.STREAM_DTMF,
                     ToneGenerator.MAX_VOLUME / 2
                 )
             } catch (_: Exception) {
@@ -25,7 +27,9 @@ object DTMFTonePlayer {
         toneGenerator = null
     }
 
-    fun playTone(digit: String) {
+    fun playTone(context: Context, digit: String) {
+        val ringerMode = context.getSystemService(AudioManager::class.java)?.ringerMode
+        if (ringerMode != AudioManager.RINGER_MODE_NORMAL) return
         try {
             init()
             val tone = when (digit) {

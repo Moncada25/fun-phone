@@ -95,6 +95,7 @@
     <string name="notes_title">Mes notes</string>
     <string name="contact_photo_description">Photo de %1$s</string>
     <string name="slide_to_answer_or_reject">Appel entrant de %1$s, glissez pour répondre ou refuser</string>
+    <string name="hold_to_answer_or_reject">Maintenez appuyé pour répondre ou refuser</string>
     <string name="incoming_call_preview_title">Aperçu de l’appel entrant</string>
     <string name="edit">Modifier</string>
     <string name="select_date">Choisir une date</string>
@@ -144,6 +145,10 @@
     <string name="notes_widget_recent_title">Notes récentes</string>
 
     <string name="local_account">Compte local</string>
+    <string name="contact_account_prompt_title">Où enregistrer les nouveaux contacts ?</string>
+    <string name="contact_account_prompt_subtitle">Vous pourrez changer cela plus tard dans les paramètres, sous « Compte par défaut ».</string>
+    <string name="contact_account_prompt_device_detail">Uniquement sur ce téléphone. Ils pourraient être perdus si vous en changez ou le réinitialisez.</string>
+    <string name="contact_account_prompt_account_detail">Ce compte peut les synchroniser et les retrouver sur un nouveau téléphone.</string>
     <string name="device">Appareil</string>
 
     <string name="phone_type_mobile">Portable</string>
@@ -296,6 +301,8 @@
     <string name="snackbar_ok">Fermer</string>
     <string name="incoming_calls_channel_name">Appels entrants</string>
     <string name="incoming_calls_channel_description">Notifications pour les appels entrants</string>
+    <string name="incoming_calls_quiet_channel_name">Appels entrants en plein écran</string>
+    <string name="incoming_calls_quiet_channel_description">Avis discret pendant que l\'écran d\'appel est ouvert</string>
     <string name="ongoing_calls_channel_name">Appels en cours</string>
     <string name="ongoing_calls_channel_description">Notifications pour les appels en cours</string>
 

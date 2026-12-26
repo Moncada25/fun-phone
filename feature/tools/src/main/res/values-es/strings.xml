@@ -228,7 +228,8 @@
     <string name="cd_stop_listening">Detener escucha</string>
     <string name="cd_start_listening">Iniciar escucha</string>
     <string name="tools_order_title">Orden de Herramientas</string>
-    <string name="tools_order_instructions">Mantén presionado y arrastra para reordenar. Usa el switch para mostrar u ocultar cada herramienta.</string>
+    <string name="tools_order_instructions">Mantén presionada una herramienta activada y arrástrala para reordenar. Usa el switch para mostrar u ocultar cada herramienta.</string>
+    <string name="tools_order_disabled_tool">Esta herramienta está deshabilitada. Actívala para moverla.</string>
     <string name="tools_presets_title">Elige un preset de herramientas</string>
     <string name="tools_presets_description">Puedes ajustar cada herramienta después.</string>
     <string name="tools_preset_essential_phone">Teléfono esencial</string>

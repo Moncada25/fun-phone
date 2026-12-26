@@ -211,7 +211,8 @@
     <string name="cd_stop_listening">Arrêter l\'écoute</string>
     <string name="cd_start_listening">Commencer l\'écoute</string>
     <string name="tools_order_title">Ordre des outils</string>
-    <string name="tools_order_instructions">Appuyez longuement et faites glisser pour réorganiser</string>
+    <string name="tools_order_instructions">Appuyez longuement sur un outil activé et faites-le glisser pour le déplacer. Utilisez l\'interrupteur pour afficher ou masquer chaque outil.</string>
+    <string name="tools_order_disabled_tool">Cet outil est désactivé. Activez-le pour le déplacer.</string>
     <string name="cd_undo">Annuler</string>
     <string name="collage_four_grid">Grille 2×2</string>
     <string name="collage_four_left_big">1 grand + 3</string>

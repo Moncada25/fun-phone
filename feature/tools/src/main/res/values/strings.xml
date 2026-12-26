@@ -225,7 +225,8 @@
     <string name="cd_stop_listening">Stop listening</string>
     <string name="cd_start_listening">Start listening</string>
     <string name="tools_order_title">Tool Order</string>
-    <string name="tools_order_instructions">Long press and drag to reorder. Use the switch to show or hide each tool.</string>
+    <string name="tools_order_instructions">Long press a tool that is on and drag it to reorder. Use the switch to show or hide each tool.</string>
+    <string name="tools_order_disabled_tool">This tool is off. Turn it on to move it.</string>
     <string name="tools_presets_title">Choose a tools preset</string>
     <string name="tools_presets_description">You can fine-tune every tool afterwards.</string>
     <string name="tools_preset_essential_phone">Essential phone</string>

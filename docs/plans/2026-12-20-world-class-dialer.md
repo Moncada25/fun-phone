@@ -546,6 +546,16 @@ con un tipo propio en lugar de «desconocido»: es local, sin permisos nuevos y 
   desplaza hasta el botón antes de pulsarlo y cierra el teclado antes de comprobar cada error: con
   el teclado abierto en horizontal la hoja deja unos 45 dp de contenido bajo la cabecera, como
   cualquier hoja de la app. `run-adaptive-ui-matrix.sh` pasa sus cuatro escenarios en la tablet.
+- **El PR #128 incorpora `main` hasta 3.22.17** (2026-12-26): veinte commits, varios de ellos en las
+  pantallas de llamada (#131, #140, #143, #144 y #146). `CallScreenPolicy`, `CallScreenHost`,
+  `CallScreenViewModel` e `IncomingCallAlertPolicy`, que nacieron en `:app`, pasan a
+  `:feature:calls` con sus tests y sin cambiar de package. `EXTRA_ADD_CALL` vive en
+  `CallEntryContract`; `IncomingCallScreenVisibility` pasa a público porque lo lee `MainActivity`. El
+  abanico de favoritos (#147) registra WhatsApp en `CallHistoryStore`, porque la fase 6 quitó
+  `addRecentOperation` de `ContactsViewModel`. La hoja de TEL-M03, M04 y M08 sigue los ajustes
+  actuales (ventana emergente o pantalla completa, mantener pulsado). El fallo de `instrumented.yml`
+  en `3c9ebb20` tiene el patrón de foco perdido que #132 corrige ocultando los diálogos de error del
+  emulador; lo confirma la siguiente ejecución.
 
 ## Fuera de alcance (seguimiento)
 

@@ -50,6 +50,7 @@ import com.bookverse.contacts.data.notes.RecordingData
 import com.bookverse.contacts.data.notes.ReminderData
 import com.bookverse.contacts.domain.call.CallContactLookup
 import com.bookverse.contacts.domain.call.CallState
+import com.bookverse.contacts.domain.call.IncomingCallDisplay
 import com.bookverse.contacts.integration.NotesViewModelFactory
 import com.bookverse.contacts.integration.PasswordsViewModelFactory
 import com.bookverse.contacts.integration.ExpensesViewModelFactory
@@ -121,6 +122,8 @@ fun MainScreen(
     homeShortcutDestination: HomeShortcutDestination? = null,
     onHomeShortcutConsumed: () -> Unit = {},
     onOpenInCallConsumed: () -> Unit = {},
+    openAddCall: Boolean = false,
+    onOpenAddCallConsumed: () -> Unit = {},
     openNoteId: Long? = null,
     onNoteOpenConsumed: () -> Unit = {},
     openNotesList: Boolean = false,
@@ -145,7 +148,7 @@ fun MainScreen(
     val animationSpeed by appSettingsViewModel.animationSpeed.collectAsStateWithLifecycle()
     val transitionType by appSettingsViewModel.transitionType.collectAsStateWithLifecycle()
     val accentBarStyle by appSettingsViewModel.accentBarStyle.collectAsStateWithLifecycle()
-    val immersiveIncomingCallsEnabled by appSettingsViewModel.immersiveIncomingCalls.collectAsStateWithLifecycle()
+    val incomingCallDisplay by appSettingsViewModel.incomingCallDisplay.collectAsStateWithLifecycle()
     val backgroundColor = MaterialTheme.colorScheme.background
     val textColor = MaterialTheme.colorScheme.onBackground
     val fontFamily = remember(fontType) { Fonts.getFontFamily(fontType) }
@@ -397,11 +400,11 @@ fun MainScreen(
     LaunchedEffect(
         activeCall?.id,
         activeCall?.state,
-        immersiveIncomingCallsEnabled,
+        incomingCallDisplay,
         secondaryScreen
     ) {
         if (
-            immersiveIncomingCallsEnabled &&
+            incomingCallDisplay == IncomingCallDisplay.FULL_SCREEN &&
             activeCall?.state == CallState.RINGING &&
             secondaryScreen != SecondaryScreen.INCOMING_CALL
         ) {
@@ -445,6 +448,8 @@ fun MainScreen(
         onPendingInCallNumberChange = { pendingInCallNumber = it },
         onUserDismissedInCallChange = { userDismissedInCall = it },
         onOpenInCallConsumed = onOpenInCallConsumed,
+        openAddCall = openAddCall,
+        onOpenAddCallConsumed = onOpenAddCallConsumed,
         activeCall = activeCall,
         userDismissedInCall = userDismissedInCall,
         homeShortcutDestination = homeShortcutDestination,
@@ -649,7 +654,9 @@ fun MainScreen(
                             } }
                         }
 
-                        if (accentBarStyle != AccentBarStyle.MODERN) {
+                        val isCallScreen = secondaryScreen == SecondaryScreen.INCOMING_CALL ||
+                            secondaryScreen == SecondaryScreen.IN_CALL
+                        if (accentBarStyle != AccentBarStyle.MODERN && !isCallScreen) {
                             StatusBarProtection(retroStatusBarColor)
                         }
 

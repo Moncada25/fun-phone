@@ -102,21 +102,10 @@
     <string name="expense_budget_no_categories">Create an expense category to assign it to your budgets.</string>
     <string name="expense_budget_all_categories_used">All expense categories already have a budget.</string>
     <string name="expense_fixed_transactions_title">Recurring transactions</string>
+    <string name="expense_fixed_breakdown_title">Recurring transactions by category</string>
     <string name="expense_fixed_description">These amounts are automatically added to every monthly summary.</string>
     <string name="expense_fixed_hint">This transaction will be applied to every month automatically. Use it for salaries, subscriptions, or any repeating payment.</string>
     <string name="expense_fixed_empty">No recurring transactions yet.</string>
-    <plurals name="expense_fixed_export_success">
-        <item quantity="one">Exported %1$d recurring transaction</item>
-        <item quantity="other">Exported %1$d recurring transactions</item>
-    </plurals>
-    <string name="expense_fixed_export_error">Failed to export recurring transactions</string>
-    <string name="expense_fixed_export_empty">No recurring transactions to export</string>
-    <plurals name="expense_fixed_import_success">
-        <item quantity="one">Imported %1$d recurring transaction</item>
-        <item quantity="other">Imported %1$d recurring transactions</item>
-    </plurals>
-    <string name="expense_fixed_import_error">Failed to import recurring transactions</string>
-    <string name="expense_fixed_import_error_invalid">The selected file is not a valid recurring transactions backup</string>
     <string name="expense_currency_settings">Currency</string>
     <string name="expense_currency_dialog_title">Choose your currency</string>
     <string name="expense_transaction_single">transaction</string>
@@ -164,12 +153,12 @@
     </plurals>
     <string name="expense_csv_export_error">Failed to export transactions</string>
     <string name="expense_csv_export_empty">No transactions to export</string>
-    <string name="expense_csv_import_action">Import transactions (CSV)</string>
-    <plurals name="expense_csv_import_success">
+    <string name="expense_import_action">Import transactions (CSV or JSON)</string>
+    <plurals name="expense_import_success">
         <item quantity="one">Imported %1$d transaction</item>
         <item quantity="other">Imported %1$d transactions</item>
     </plurals>
-    <string name="expense_csv_import_nothing_new">All transactions in this file are already in the app</string>
-    <string name="expense_csv_import_error">Failed to import transactions</string>
-    <string name="expense_csv_import_error_invalid">The selected file is not a valid transactions CSV</string>
+    <string name="expense_import_nothing_new">All transactions in this file are already in the app</string>
+    <string name="expense_import_error">Failed to import transactions</string>
+    <string name="expense_import_error_invalid">The selected file is not a valid transactions file</string>
 </resources>

@@ -1,0 +1,4 @@
+• Anrufe: Beim Anrufen über einen Kontakt oder eine andere App öffnet sich der Anrufbildschirm wieder direkt.
+• Kontakte: Deine Suche bleibt in der Leiste, wenn du von einem Kontakt zurückkehrst.
+• Ausgaben: Tippe auf die Anzahl wiederkehrender Transaktionen für eine Übersicht nach Kategorie; Import liest CSV und JSON.
+• Navigation: Beim Drücken wird nur das Symbol hervorgehoben.

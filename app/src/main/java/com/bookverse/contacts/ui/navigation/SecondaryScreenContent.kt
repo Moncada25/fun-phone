@@ -387,6 +387,7 @@ fun SecondaryScreenContent(
 
         SecondaryScreen.ABOUT -> AboutScreen(
             gitHubSponsorsEnabled = BuildConfig.GITHUB_SPONSORS_ENABLED,
+            surpriseEffect = appSettingsViewModel.surpriseEffect.collectAsStateWithLifecycle().value,
             onBack = { navigationViewModel.navigateBack() },
         )
 
@@ -445,6 +446,7 @@ fun SecondaryScreenContent(
                 )
             },
             qrHistoryViewModel = qrHistoryViewModel,
+            accounts = contactsViewModel.accounts.collectAsStateWithLifecycle().value,
             onContactSaved = {
                 onSelectedContactChange(it); navigationViewModel.openSecondary(
                 SecondaryScreen.DETAIL

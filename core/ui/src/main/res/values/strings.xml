@@ -111,6 +111,7 @@
     <string name="notes_title">Notes</string>
     <string name="contact_photo_description">%1$s photo</string>
     <string name="slide_to_answer_or_reject">Incoming call from %1$s, slide to answer or reject</string>
+    <string name="hold_to_answer_or_reject">Press and hold to answer or reject</string>
     <string name="incoming_call_preview_title">Preview incoming call</string>
     <string name="edit">Edit</string>
     <string name="select_date">Date</string>
@@ -198,6 +199,10 @@
     <string name="widget_preview_amount" translatable="false">$1,240</string>
 
     <string name="local_account">Local Account</string>
+    <string name="contact_account_prompt_title">Where should new contacts be saved?</string>
+    <string name="contact_account_prompt_subtitle">You can change this later in Settings, under Default account.</string>
+    <string name="contact_account_prompt_device_detail">Only on this phone. They could be lost if you change or reset it.</string>
+    <string name="contact_account_prompt_account_detail">This account can sync them and bring them back on a new phone.</string>
     <string name="device">Device</string>
 
     <string name="phone_type_mobile">Mobile</string>
@@ -361,6 +366,8 @@
     <string name="snackbar_ok">OK</string>
     <string name="incoming_calls_channel_name">Incoming calls</string>
     <string name="incoming_calls_channel_description">Notifications for incoming calls</string>
+    <string name="incoming_calls_quiet_channel_name">Incoming calls in full screen</string>
+    <string name="incoming_calls_quiet_channel_description">Quiet notice while the call screen is open</string>
     <string name="ongoing_calls_channel_name">Ongoing calls</string>
     <string name="ongoing_calls_channel_description">Notifications for ongoing calls</string>
     <!-- Call duration selects these resources explicitly for both minute and second counts. -->

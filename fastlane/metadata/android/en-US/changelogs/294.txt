@@ -1,0 +1,2 @@
+• Contacts: when you reorder favorites, the card stays under your finger and the order is saved when you drop it.
+• Settings: Theme style is now App appearance, and the options for the call screen's look are together in Call appearance.

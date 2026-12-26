@@ -2,6 +2,12 @@ package com.bookverse.contacts.ui.activities
 
 import com.bookverse.contacts.service.callDependencies
 import com.bookverse.contacts.navigation.AppEntryPoints
+import android.app.KeyguardManager
+import android.os.PowerManager
+import com.bookverse.contacts.domain.call.IncomingCallDisplay
+import com.bookverse.contacts.service.CallNotificationManager
+import com.bookverse.contacts.service.IncomingCallAlertPolicy
+import com.bookverse.contacts.service.IncomingCallScreenVisibility
 import android.content.Intent
 import android.os.Build
 import androidx.activity.enableEdgeToEdge
@@ -16,23 +22,32 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.bookverse.contacts.domain.call.CallScreen
+import com.bookverse.contacts.domain.call.CallScreenPolicy
 import com.bookverse.contacts.domain.call.CallState
 import com.bookverse.contacts.domain.call.IncomingCallKeyAction
 import com.bookverse.contacts.domain.call.IncomingCallKeyPolicy
 import com.bookverse.contacts.service.CallController
 import com.bookverse.contacts.service.DefaultCallRepository
+import com.bookverse.contacts.service.updateOngoingNotificationAfterCallEnded
+import com.bookverse.contacts.settings.AnimationSpeed.Companion.LocalAnimationSpeed
 import com.bookverse.contacts.settings.Fonts
-import com.bookverse.contacts.ui.screens.calls.IncomingCallScreen
+import com.bookverse.contacts.ui.navigation.EXTRA_ADD_CALL
+import com.bookverse.contacts.ui.screens.calls.CallScreenHost
 import com.bookverse.contacts.ui.theme.ContactsAppTheme
 import com.bookverse.contacts.ui.system.configureTransparentSystemBars
 import com.bookverse.contacts.ui.viewmodel.ContactsViewModel
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.theme.ThemeMode
+import com.bookverse.contacts.ui.viewmodel.calls.CallScreenViewModel
+import com.bookverse.contacts.utils.AppVisibility
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 class IncomingCallActivity : LocalizedAppCompatActivity() {
@@ -48,7 +63,10 @@ class IncomingCallActivity : LocalizedAppCompatActivity() {
     }
     private var answerWithVolumeUpEnabled = false
     private var declineWithVolumeDownEnabled = false
-    private var currentCallId: String? = null
+    private var volumeKeysAvailable = false
+    private val callScreenViewModel: CallScreenViewModel by viewModels {
+        CallScreenViewModel.provideFactory(dependencies.callRepository)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,9 +74,9 @@ class IncomingCallActivity : LocalizedAppCompatActivity() {
 
         setupWindowFlags()
 
-        val callId = intent.getStringExtra(EXTRA_CALL_ID)
-        val number = intent.getStringExtra(EXTRA_PHONE_NUMBER)
-        currentCallId = callId
+        if (savedInstanceState == null || callScreenViewModel.requestedCallId == null) {
+            callScreenViewModel.open(intent.getStringExtra(EXTRA_CALL_ID))
+        }
 
         setContent {
             val appSettingsViewModel = this@IncomingCallActivity.appSettingsViewModel
@@ -76,6 +94,7 @@ class IncomingCallActivity : LocalizedAppCompatActivity() {
             val fontType by appSettingsViewModel.fontType.collectAsStateWithLifecycle()
             val fontFamily = androidx.compose.runtime.remember(fontType) { Fonts.getFontFamily(fontType) }
             val fontScale by appSettingsViewModel.fontScale.collectAsStateWithLifecycle()
+            val animationSpeed by appSettingsViewModel.animationSpeed.collectAsStateWithLifecycle()
             val glassEffects by appSettingsViewModel.glassEffects.collectAsStateWithLifecycle()
 
             ContactsAppTheme(
@@ -107,43 +126,42 @@ class IncomingCallActivity : LocalizedAppCompatActivity() {
                         contactsViewModel.loadContacts()
                     }
 
-                    IncomingCallScreen(
-                        callId = callId,
-                        onAnswer = {
-                            val i = AppEntryPoints.mainActivityIntent(this).apply {
-                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                                putExtra("open_incall", true)
-                                putExtra("incall_call_id", callId)
-                                putExtra("incall_number", number)
-                            }
-                            startActivity(i)
-                            finishAndRemoveTask()
-                        },
-                        onDismiss = {
-                            finishAndRemoveTask()
-                        },
-                        onAutoMissed = {
-                            finishAndRemoveTask()
-                        },
-                        callContactLookup = callContactLookup,
-                        appSettingsViewModel = appSettingsViewModel
-                    )
+                    val callScreen by callScreenViewModel.shownScreen.collectAsStateWithLifecycle()
+                    CompositionLocalProvider(LocalAnimationSpeed provides animationSpeed) {
+                        CallScreenHost(
+                            screen = callScreen,
+                            onAnswer = callScreenViewModel::onAnswered,
+                            onDismiss = ::closeUnlessHostingACall,
+                            onAddCall = { callId -> openInApp(callId, addCall = true) },
+                            onLeaveCall = { moveTaskToBack(true) },
+                            callContactLookup = callContactLookup,
+                            appSettingsViewModel = appSettingsViewModel,
+                        )
+                    }
                 }
             }
         }
 
         lifecycleScope.launch {
-            DefaultCallRepository.calls.collect { calls ->
-                val trackedCallId = currentCallId ?: return@collect
-                if (calls.none { it.id == trackedCallId && it.state != CallState.DISCONNECTED }) {
-                    finishAndRemoveTask()
-                }
-            }
+            combine(callScreenViewModel.screen, AppVisibility.foreground) { screen, appInForeground ->
+                screen to appInForeground
+            }.collect { (screen, appInForeground) -> followCallScreen(screen, appInForeground) }
         }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    callScreenViewModel.screen.collect { screen ->
+                        if (screen is CallScreen.InCall) {
+                            CallNotificationManager.stopOngoing(this@IncomingCallActivity)
+                        }
+                    }
+                }
+                launch {
+                    appSettingsViewModel.incomingCallDisplay.collect { display ->
+                        volumeKeysAvailable = display == IncomingCallDisplay.FULL_SCREEN
+                    }
+                }
                 launch {
                     appSettingsViewModel.answerWithVolumeUpEnabled.collect { enabled ->
                         answerWithVolumeUpEnabled = enabled
@@ -157,6 +175,78 @@ class IncomingCallActivity : LocalizedAppCompatActivity() {
             }
         }
     }
+
+    override fun onStart() {
+        super.onStart()
+        IncomingCallScreenVisibility.isVisible = true
+        quietRingingCall()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        callScreenViewModel.open(intent.getStringExtra(EXTRA_CALL_ID))
+        quietRingingCall()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        IncomingCallScreenVisibility.isVisible = false
+        if (isChangingConfigurations) return
+        updateOngoingNotificationAfterCallEnded(this, endedCallId = null)
+        val screen = callScreenViewModel.screen.value
+        if (CallScreenPolicy.yieldsToApp(screen, AppVisibility.isForeground, callScreenVisible = false)) {
+            finishAndRemoveTask()
+        }
+        if (screen !is CallScreen.Incoming) return
+        val popUp = IncomingCallAlertPolicy.popUpAfterLeaving(
+            closing = isFinishing,
+            screenOn = getSystemService(PowerManager::class.java)?.isInteractive == true,
+            deviceLocked = isDeviceLocked(),
+        )
+        if (popUp) CallNotificationManager.popUpIncoming(this, screen.callId)
+    }
+
+    private fun followCallScreen(screen: CallScreen, appInForeground: Boolean) {
+        if (isFinishing) return
+        val visible = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+        when (screen) {
+            CallScreen.Closed -> finishAndRemoveTask()
+            is CallScreen.OpenInApp -> {
+                if (visible) openInApp(screen.callId, addCall = false)
+                finishAndRemoveTask()
+            }
+            is CallScreen.InCall ->
+                if (CallScreenPolicy.yieldsToApp(screen, appInForeground, visible)) finishAndRemoveTask()
+            is CallScreen.Incoming -> Unit
+        }
+    }
+
+    private fun closeUnlessHostingACall() {
+        if (!callScreenViewModel.hostsCall) finishAndRemoveTask()
+    }
+
+    private fun openInApp(callId: String, addCall: Boolean) {
+        val number = DefaultCallRepository.calls.value.firstOrNull { it.id == callId }?.number
+        startActivity(
+            AppEntryPoints.mainActivityIntent(this).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                putExtra("open_incall", true)
+                putExtra("incall_call_id", callId)
+                putExtra("incall_number", number)
+                putExtra(EXTRA_ADD_CALL, addCall)
+            },
+        )
+    }
+
+    private fun quietRingingCall() {
+        val screen = callScreenViewModel.screen.value
+        if (screen is CallScreen.Incoming && !isDeviceLocked()) CallNotificationManager.quietIncoming(screen.callId)
+    }
+
+    private fun isDeviceLocked(): Boolean =
+        getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean {
         if (handleIncomingCallKey(keyCode)) return true
@@ -176,16 +266,16 @@ class IncomingCallActivity : LocalizedAppCompatActivity() {
     }
 
     private fun handleIncomingCallKey(keyCode: Int): Boolean {
+        val ringing = callScreenViewModel.screen.value as? CallScreen.Incoming ?: return false
         val action = IncomingCallKeyPolicy.actionFor(
             keyCode = keyCode,
-            answerWithVolumeUp = answerWithVolumeUpEnabled,
-            declineWithVolumeDown = declineWithVolumeDownEnabled,
+            answerWithVolumeUp = volumeKeysAvailable && answerWithVolumeUpEnabled,
+            declineWithVolumeDown = volumeKeysAvailable && declineWithVolumeDownEnabled,
         ) ?: return false
         val call = DefaultCallRepository.activeCall.value
-        val trackedCallId = currentCallId
         val callId = when {
             call != null && call.state == CallState.RINGING -> call.id
-            call == null && trackedCallId != null -> trackedCallId
+            call == null -> ringing.callId
             else -> return false
         }
         when (action) {

@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.core.content.FileProvider
 import androidx.core.graphics.createBitmap
 import androidx.lifecycle.AndroidViewModel
@@ -678,7 +679,12 @@ class ContactsViewModel(
         setFavorite(contactId, !currentFavoriteStatus, message)
     }
 
-    fun setFavorite(contactId: String, isFavorite: Boolean, message: String) {
+    fun setFavorite(
+        contactId: String,
+        isFavorite: Boolean,
+        message: String,
+        onPersisted: () -> Unit = {},
+    ) {
         val previousContact = _contacts.value.firstOrNull { it.id == contactId } ?: return
         if (previousContact.isFavorite == isFavorite) return
 
@@ -696,17 +702,7 @@ class ContactsViewModel(
                     .firstOrNull()
 
                 if (contact == null) {
-                    withContext(Dispatchers.Main) {
-                        _contacts.value = _contacts.value.map { c ->
-                            if (c.id == contactId) previousContact else c
-                        }
-                        _snackbarEvents.tryEmit(
-                            ContactSnackEvent(
-                                message = localizedContext().getString(R.string.contact_edit_not_found),
-                                kind = SnackbarType.Error
-                            )
-                        )
-                    }
+                    showFavoriteUpdateError(contactId, previousContact, R.string.contact_edit_not_found)
                     return@launch
                 }
 
@@ -731,13 +727,9 @@ class ContactsViewModel(
                     if (persistedFavorite == isFavorite) {
                         withContext(Dispatchers.Main) {
                             if (message.isNotEmpty()) {
-                                _snackbarEvents.tryEmit(
-                                    ContactSnackEvent(
-                                        message = message,
-                                        kind = SnackbarType.Success
-                                    )
-                                )
+                                _snackbarEvents.tryEmit(ContactSnackEvent(message, SnackbarType.Success))
                             }
+                            onPersisted()
                             refreshWidgets()
                         }
                     } else {
@@ -752,14 +744,18 @@ class ContactsViewModel(
         }
     }
 
-    private suspend fun showFavoriteUpdateError(contactId: String, previousContact: Contact) {
+    private suspend fun showFavoriteUpdateError(
+        contactId: String,
+        previousContact: Contact,
+        @StringRes messageRes: Int = R.string.contact_update_error,
+    ) {
         withContext(Dispatchers.Main) {
             _contacts.value = _contacts.value.map { contact ->
                 if (contact.id == contactId) previousContact else contact
             }
             _snackbarEvents.tryEmit(
                 ContactSnackEvent(
-                    message = localizedContext().getString(R.string.contact_update_error),
+                    message = localizedContext().getString(messageRes),
                     kind = SnackbarType.Error
                 )
             )

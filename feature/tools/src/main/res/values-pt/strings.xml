@@ -211,7 +211,8 @@
     <string name="cd_stop_listening">Parar de ouvir</string>
     <string name="cd_start_listening">Começar a ouvir</string>
     <string name="tools_order_title">Ordem das ferramentas</string>
-    <string name="tools_order_instructions">Mantenha pressionado e arraste para reordenar</string>
+    <string name="tools_order_instructions">Mantenha pressionada uma ferramenta ativada e arraste para reordenar. Use o interruptor para mostrar ou ocultar cada ferramenta.</string>
+    <string name="tools_order_disabled_tool">Esta ferramenta está desativada. Ative-a para movê-la.</string>
     <string name="cd_undo">Desfazer</string>
     <string name="collage_four_grid">Grade 2×2</string>
     <string name="collage_four_left_big">1 grande + 3</string>

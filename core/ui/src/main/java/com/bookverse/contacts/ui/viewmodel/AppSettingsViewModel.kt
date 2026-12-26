@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.viewmodel
 
+import com.bookverse.contacts.settings.SystemDialTones
 import com.bookverse.contacts.settings.AccentColorCatalog
 import com.bookverse.contacts.ui.screens.calls.CALL_ANSWER_STYLE_DEFAULT
 import com.bookverse.contacts.ui.screens.calls.IncomingCallAppearance
@@ -7,6 +8,9 @@ import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
 import androidx.core.os.LocaleListCompat
+import com.bookverse.contacts.domain.call.IncomingCallDisplay
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -25,13 +29,13 @@ import com.bookverse.contacts.domain.expenses.ExpenseCurrency
 import com.bookverse.contacts.domain.expenses.ExpenseCurrencyProvider
 import com.bookverse.contacts.settings.GlassEffects
 import com.bookverse.contacts.settings.AnimationSpeed
-import com.bookverse.contacts.settings.AppDataStore
 import com.bookverse.contacts.settings.AppSettingsStore
 import com.bookverse.contacts.settings.DataStoreAppSettingsStore
 import com.bookverse.contacts.settings.Fonts
 import com.bookverse.contacts.settings.ListDensity
 import com.bookverse.contacts.settings.NavigationLabelMode
 import com.bookverse.contacts.settings.LocaleController
+import com.bookverse.contacts.settings.SurpriseEffect
 import com.bookverse.contacts.settings.SettingsImportPolicy
 import com.bookverse.contacts.settings.TransitionType
 import com.bookverse.contacts.ui.theme.AccentBarStyle
@@ -116,29 +120,29 @@ class AppSettingsViewModel(
     companion object {
         const val FAVORITES_SORT_KEY_NAME = "favorites_sort"
         const val FAVORITES_CUSTOM_ORDER_KEY_NAME = "favorites_custom_order"
-        const val IMMERSIVE_INCOMING_CALLS_KEY_NAME = "immersive_incoming_calls"
         const val BUDGET_ALERTS_ENABLED_KEY_NAME = "budget_alerts_enabled"
 
-        private val immersiveIncomingCallsKey = booleanPreferencesKey(IMMERSIVE_INCOMING_CALLS_KEY_NAME)
+        private val immersiveIncomingCallsKey = booleanPreferencesKey("immersive_incoming_calls")
         private val budgetAlertsEnabledKey = booleanPreferencesKey(BUDGET_ALERTS_ENABLED_KEY_NAME)
         private val answerWithVolumeUpKey = booleanPreferencesKey("answer_with_volume_up")
         private val declineWithVolumeDownKey = booleanPreferencesKey("decline_with_volume_down")
 
-        suspend fun isImmersiveIncomingCallsEnabled(context: Context): Boolean {
-            return runCatching {
-                val prefs = AppDataStore.getDataStore(context).data.first()
-                prefs[immersiveIncomingCallsKey] ?: false
-            }.getOrDefault(false)
-        }
+        private val incomingCallDisplayKey = stringPreferencesKey("incoming_call_display")
 
-        suspend fun isIncomingCallVolumeKeyActionEnabled(
+        suspend fun incomingCallDisplay(
             context: Context,
             settingsStore: AppSettingsStore = DataStoreAppSettingsStore,
-        ): Boolean {
-            return runCatching {
-                val prefs = settingsStore.dataStore(context).data.first()
-                prefs[answerWithVolumeUpKey] == true || prefs[declineWithVolumeDownKey] == true
-            }.getOrDefault(false)
+        ): IncomingCallDisplay = incomingCallDisplayFrom(settingsStore.dataStore(context).data.first())
+
+        private fun incomingCallDisplayFrom(prefs: Preferences): IncomingCallDisplay = IncomingCallDisplay.resolve(
+            storedChoice = prefs[incomingCallDisplayKey],
+            immersive = prefs[immersiveIncomingCallsKey] == true,
+            volumeKeys = prefs[answerWithVolumeUpKey] == true || prefs[declineWithVolumeDownKey] == true,
+        )
+
+        private fun storeIncomingCallDisplay(prefs: MutablePreferences, display: IncomingCallDisplay) {
+            prefs[incomingCallDisplayKey] = display.name
+            prefs[immersiveIncomingCallsKey] = display == IncomingCallDisplay.FULL_SCREEN
         }
     }
 
@@ -156,6 +160,7 @@ class AppSettingsViewModel(
     private val sensitiveSectionsLockKey = booleanPreferencesKey("sensitive_sections_lock")
     private val defaultAccountNameKey = stringPreferencesKey("default_account_name")
     private val defaultAccountTypeKey = stringPreferencesKey("default_account_type")
+    private val contactAccountChosenKey = booleanPreferencesKey("contact_account_chosen")
     private val vibrationDurationKey = intPreferencesKey("vibration_duration")
     private val vibrationPatternKey = stringPreferencesKey("vibration_pattern")
     private val favoritesColumnsKey = intPreferencesKey("favorites_columns")
@@ -178,6 +183,7 @@ class AppSettingsViewModel(
     private val speedDialKey = stringPreferencesKey("speed_dial_contacts")
     private val fontScaleKey = stringPreferencesKey("font_scale")
     private val listDensityKey = stringPreferencesKey("list_density")
+    private val surpriseEffectKey = stringPreferencesKey("surprise_effect")
     private val glassEffectsKey = stringPreferencesKey("glass_effects")
     private val navigationLabelModeKey = stringPreferencesKey("navigation_label_mode")
     private val dockIconAnimationsKey = booleanPreferencesKey("dock_icon_animations")
@@ -243,6 +249,9 @@ class AppSettingsViewModel(
     private val _defaultContactAccount = MutableStateFlow(ContactAccount.LOCAL_ACCOUNT)
     val defaultContactAccount: StateFlow<ContactAccount> = _defaultContactAccount.asStateFlow()
 
+    private val _contactAccountChosen = MutableStateFlow(false)
+    val contactAccountChosen: StateFlow<Boolean> = _contactAccountChosen.asStateFlow()
+
     private val _favoritesColumns = MutableStateFlow(2)
     val favoritesColumns: StateFlow<Int> = _favoritesColumns.asStateFlow()
 
@@ -292,8 +301,8 @@ class AppSettingsViewModel(
     private val _dtmfTonesEnabled = MutableStateFlow("disabled")
     val dtmfTonesEnabled: StateFlow<String> = _dtmfTonesEnabled.asStateFlow()
 
-    private val _immersiveIncomingCalls = MutableStateFlow(false)
-    val immersiveIncomingCalls: StateFlow<Boolean> = _immersiveIncomingCalls.asStateFlow()
+    private val _incomingCallDisplay = MutableStateFlow(IncomingCallDisplay.POP_UP)
+    val incomingCallDisplay: StateFlow<IncomingCallDisplay> = _incomingCallDisplay.asStateFlow()
     private val _budgetAlertsEnabled = MutableStateFlow(true)
     val budgetAlertsEnabled: StateFlow<Boolean> = _budgetAlertsEnabled.asStateFlow()
 
@@ -315,6 +324,9 @@ class AppSettingsViewModel(
     private val _listDensity = MutableStateFlow(ListDensity.NORMAL)
     val listDensity: StateFlow<ListDensity> = _listDensity.asStateFlow()
 
+    private val _surpriseEffect = MutableStateFlow(SurpriseEffect.DEFAULT)
+    val surpriseEffect: StateFlow<SurpriseEffect> = _surpriseEffect.asStateFlow()
+
     private val _glassEffects = MutableStateFlow(GlassEffects.AUTO)
     val glassEffects: StateFlow<GlassEffects> = _glassEffects.asStateFlow()
 
@@ -324,7 +336,7 @@ class AppSettingsViewModel(
     private val _dockIconAnimations = MutableStateFlow(false)
     val dockIconAnimations: StateFlow<Boolean> = _dockIconAnimations.asStateFlow()
 
-    private val _dockTapFeedback = MutableStateFlow(false)
+    private val _dockTapFeedback = MutableStateFlow(true)
     val dockTapFeedback: StateFlow<Boolean> = _dockTapFeedback.asStateFlow()
 
     private val _birthdayReminderPromptShown = MutableStateFlow(false)
@@ -477,6 +489,15 @@ class AppSettingsViewModel(
         }
     }
 
+    fun setSurpriseEffect(context: Context, effect: SurpriseEffect) {
+        viewModelScope.launch {
+            settingsStore.dataStore(context).edit { prefs ->
+                prefs[surpriseEffectKey] = effect.name
+            }
+            _surpriseEffect.value = effect
+        }
+    }
+
     fun setGlassEffects(context: Context, effects: GlassEffects) {
         viewModelScope.launch {
             settingsStore.dataStore(context).edit { prefs ->
@@ -539,6 +560,7 @@ class AppSettingsViewModel(
                 prefs[passwordManagerEnabledKey] = _passwordManagerEnabled.value
                 prefs[defaultAccountNameKey] = _defaultContactAccount.value.name
                 prefs[defaultAccountTypeKey] = _defaultContactAccount.value.type
+                prefs[contactAccountChosenKey] = _contactAccountChosen.value
                 prefs[vibrationDurationKey] = _vibrationDuration.value
                 prefs[vibrationPatternKey] = _vibrationPattern.value
                 prefs[favoritesColumnsKey] = _favoritesColumns.value
@@ -595,6 +617,7 @@ class AppSettingsViewModel(
 
     fun setDefaultContactAccount(context: Context, account: ContactAccount) {
         _defaultContactAccount.value = account
+        _contactAccountChosen.value = true
         saveSettings(context)
     }
 
@@ -771,11 +794,11 @@ class AppSettingsViewModel(
         }
     }
 
-    fun setImmersiveIncomingCalls(context: Context, enabled: Boolean) {
-        _immersiveIncomingCalls.value = enabled
+    fun setIncomingCallDisplay(context: Context, display: IncomingCallDisplay) {
+        _incomingCallDisplay.value = display
         viewModelScope.launch {
             settingsStore.dataStore(context).edit { prefs ->
-                prefs[immersiveIncomingCallsKey] = enabled
+                storeIncomingCallDisplay(prefs, display)
             }
         }
     }
@@ -784,6 +807,7 @@ class AppSettingsViewModel(
         _answerWithVolumeUpEnabled.value = enabled
         viewModelScope.launch {
             settingsStore.dataStore(context).edit { prefs ->
+                storeIncomingCallDisplay(prefs, _incomingCallDisplay.value)
                 prefs[answerWithVolumeUpKey] = enabled
             }
         }
@@ -793,6 +817,7 @@ class AppSettingsViewModel(
         _declineWithVolumeDownEnabled.value = enabled
         viewModelScope.launch {
             settingsStore.dataStore(context).edit { prefs ->
+                storeIncomingCallDisplay(prefs, _incomingCallDisplay.value)
                 prefs[declineWithVolumeDownKey] = enabled
             }
         }
@@ -882,6 +907,8 @@ class AppSettingsViewModel(
             } else {
                 ContactAccount.LOCAL_ACCOUNT
             }
+            _contactAccountChosen.value =
+                prefs[contactAccountChosenKey] == true || !_defaultContactAccount.value.isLocal
 
             _favoritesColumns.value = (prefs[favoritesColumnsKey] ?: 2).coerceIn(2, 3)
             _favoritesCardShape.value = FavoritesCardShape.fromName(prefs[favoritesCardShapeKey])
@@ -934,10 +961,11 @@ class AppSettingsViewModel(
             _startupScreen.value = prefs[startupScreenKey] ?: "contacts"
             _fontScale.value = AppSettingsBackup.clampFontScale(prefs[fontScaleKey]?.toFloatOrNull() ?: 1.0f)
             _listDensity.value = ListDensity.fromName(prefs[listDensityKey])
+            _surpriseEffect.value = SurpriseEffect.fromName(prefs[surpriseEffectKey])
             _glassEffects.value = GlassEffects.fromName(prefs[glassEffectsKey])
             _navigationLabelMode.value = NavigationLabelMode.fromName(prefs[navigationLabelModeKey])
             _dockIconAnimations.value = prefs[dockIconAnimationsKey] ?: false
-            _dockTapFeedback.value = prefs[dockTapFeedbackKey] ?: false
+            _dockTapFeedback.value = prefs[dockTapFeedbackKey] ?: true
             _dynamicColor.value = prefs[dynamicColorKey] ?: false
             _themeSchedule.value = ThemeSchedule.of(prefs[themeScheduleStartKey], prefs[themeScheduleEndKey])
             _contactSortOrder.value = ContactSortOrder.fromName(prefs[contactSortOrderKey])
@@ -946,8 +974,9 @@ class AppSettingsViewModel(
                 goldRing = prefs[incomingGoldRingKey] ?: false,
                 nameAtTop = prefs[incomingNameAtTopKey] ?: false,
             )
-            _dtmfTonesEnabled.value = prefs[dtmfTonesEnabledKey] ?: "disabled"
-            _immersiveIncomingCalls.value = prefs[immersiveIncomingCallsKey] ?: false
+            _dtmfTonesEnabled.value = prefs[dtmfTonesEnabledKey]
+                ?: if (SystemDialTones.areEnabled(context)) "enabled" else "disabled"
+            _incomingCallDisplay.value = incomingCallDisplayFrom(prefs)
             _budgetAlertsEnabled.value = prefs[budgetAlertsEnabledKey] ?: true
             _answerWithVolumeUpEnabled.value = prefs[answerWithVolumeUpKey] ?: false
             _declineWithVolumeDownEnabled.value = prefs[declineWithVolumeDownKey] ?: false
@@ -998,12 +1027,14 @@ class AppSettingsViewModel(
             incomingGoldRing = _incomingCallAppearance.value.goldRing,
             incomingNameAtTop = _incomingCallAppearance.value.nameAtTop,
             dtmfTonesEnabled = _dtmfTonesEnabled.value,
-            immersiveIncomingCalls = _immersiveIncomingCalls.value,
+            immersiveIncomingCalls = _incomingCallDisplay.value == IncomingCallDisplay.FULL_SCREEN,
+            incomingCallDisplay = _incomingCallDisplay.value.name,
             budgetAlertsEnabled = _budgetAlertsEnabled.value,
             answerWithVolumeUp = _answerWithVolumeUpEnabled.value,
             declineWithVolumeDown = _declineWithVolumeDownEnabled.value,
             fontScale = _fontScale.value,
             listDensity = _listDensity.value.name,
+            surpriseEffect = _surpriseEffect.value.name,
             navigationLabelMode = _navigationLabelMode.value.name,
             dockIconAnimations = _dockIconAnimations.value,
             dockTapFeedback = _dockTapFeedback.value,
@@ -1069,7 +1100,7 @@ class AppSettingsViewModel(
                     prefs[incomingGoldRingKey] = backup.incomingGoldRing
                     prefs[incomingNameAtTopKey] = backup.incomingNameAtTop
                     prefs[dtmfTonesEnabledKey] = backup.dtmfTonesEnabled
-                    prefs[immersiveIncomingCallsKey] = backup.immersiveIncomingCalls
+                    storeIncomingCallDisplay(prefs, backup.resolvedIncomingCallDisplay())
                     prefs[budgetAlertsEnabledKey] = backup.budgetAlertsEnabled ?: true
                     prefs[answerWithVolumeUpKey] = backup.answerWithVolumeUp
                     prefs[declineWithVolumeDownKey] = backup.declineWithVolumeDown
@@ -1078,6 +1109,7 @@ class AppSettingsViewModel(
                     prefs[darkModeStyleKey] = DarkModeStyle.fromName(backup.darkModeStyle).name
                     prefs[fontScaleKey] = backup.fontScale.toString()
                     prefs[listDensityKey] = backup.listDensity
+                    prefs[surpriseEffectKey] = SurpriseEffect.fromName(backup.surpriseEffect).name
                     prefs[navigationLabelModeKey] = importedNavigationLabelMode.name
                     prefs[dockIconAnimationsKey] = backup.dockIconAnimations
                     prefs[dockTapFeedbackKey] = backup.dockTapFeedback
@@ -1104,6 +1136,7 @@ class AppSettingsViewModel(
                         type = accountType,
                         displayName = backup.defaultContactAccount,
                     )
+                    if (!_defaultContactAccount.value.isLocal) _contactAccountChosen.value = true
                 }
                 _favoritesColumns.value = backup.favoritesColumns
                 _favoritesCardShape.value = importedFavoritesCardShape
@@ -1130,12 +1163,13 @@ class AppSettingsViewModel(
                     nameAtTop = backup.incomingNameAtTop,
                 )
                 _dtmfTonesEnabled.value = backup.dtmfTonesEnabled
-                _immersiveIncomingCalls.value = backup.immersiveIncomingCalls
+                _incomingCallDisplay.value = backup.resolvedIncomingCallDisplay()
                 _budgetAlertsEnabled.value = backup.budgetAlertsEnabled ?: true
                 _answerWithVolumeUpEnabled.value = backup.answerWithVolumeUp
                 _declineWithVolumeDownEnabled.value = backup.declineWithVolumeDown
                 _fontScale.value = backup.fontScale
                 _listDensity.value = ListDensity.fromName(backup.listDensity)
+                _surpriseEffect.value = SurpriseEffect.fromName(backup.surpriseEffect)
                 _navigationLabelMode.value = importedNavigationLabelMode
                 _dockIconAnimations.value = backup.dockIconAnimations
                 _dockTapFeedback.value = backup.dockTapFeedback

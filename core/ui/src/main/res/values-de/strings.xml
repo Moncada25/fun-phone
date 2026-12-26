@@ -94,6 +94,7 @@
     <string name="notes_title">Notizen</string>
     <string name="contact_photo_description">Foto von %1$s</string>
     <string name="slide_to_answer_or_reject">Eingehender Anruf von %1$s, wischen zum Annehmen oder Ablehnen</string>
+    <string name="hold_to_answer_or_reject">Zum Annehmen oder Ablehnen gedrückt halten</string>
     <string name="incoming_call_preview_title">Vorschau des eingehenden Anrufs</string>
     <string name="edit">Bearbeiten</string>
     <string name="select_date">Datum</string>
@@ -143,6 +144,10 @@
     <string name="notes_widget_recent_title">Letzte Notizen</string>
 
     <string name="local_account">Lokales Konto</string>
+    <string name="contact_account_prompt_title">Wo sollen neue Kontakte gespeichert werden?</string>
+    <string name="contact_account_prompt_subtitle">Du kannst das später in den Einstellungen unter „Standardkonto“ ändern.</string>
+    <string name="contact_account_prompt_device_detail">Nur auf diesem Telefon. Beim Wechseln oder Zurücksetzen könnten sie verloren gehen.</string>
+    <string name="contact_account_prompt_account_detail">Dieses Konto kann sie synchronisieren und auf einem neuen Telefon wiederherstellen.</string>
     <string name="device">Gerät</string>
 
     <string name="phone_type_mobile">Mobil</string>
@@ -294,6 +299,8 @@
     <string name="snackbar_ok">Schließen</string>
     <string name="incoming_calls_channel_name">Eingehende Anrufe</string>
     <string name="incoming_calls_channel_description">Benachrichtigungen für eingehende Anrufe</string>
+    <string name="incoming_calls_quiet_channel_name">Eingehende Anrufe im Vollbild</string>
+    <string name="incoming_calls_quiet_channel_description">Stiller Hinweis, solange der Anrufbildschirm geöffnet ist</string>
     <string name="ongoing_calls_channel_name">Laufende Anrufe</string>
     <string name="ongoing_calls_channel_description">Benachrichtigungen für laufende Anrufe</string>
 

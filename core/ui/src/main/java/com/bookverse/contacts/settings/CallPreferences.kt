@@ -1,6 +1,7 @@
 package com.bookverse.contacts.settings
 
 import android.content.Context
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -78,8 +79,19 @@ object CallPreferences {
     suspend fun currentScreeningSettings(context: Context): CallScreeningSettings =
         screeningSettings(context).first()
 
-    suspend fun setScreeningOption(context: Context, option: CallScreeningOption, enabled: Boolean) =
-        setFlag(context, keyFor(option), enabled)
+    suspend fun setScreeningOption(context: Context, option: CallScreeningOption, enabled: Boolean) {
+        AppDataStore.getDataStore(context.applicationContext).edit { prefs ->
+            applyScreeningOption(prefs, option, enabled)
+        }
+    }
+
+    internal fun applyScreeningOption(prefs: MutablePreferences, option: CallScreeningOption, enabled: Boolean) {
+        prefs[keyFor(option)] = enabled
+        if (option == CallScreeningOption.BLOCK_NOT_IN_CONTACTS && enabled) {
+            if (prefs[allowRecentlyDialedKey] == null) prefs[allowRecentlyDialedKey] = true
+            if (prefs[allowRepeatedCallsKey] == null) prefs[allowRepeatedCallsKey] = true
+        }
+    }
 
     private fun keyFor(option: CallScreeningOption): Preferences.Key<Boolean> = when (option) {
         CallScreeningOption.BLOCK_LISTED -> blockListedKey
@@ -92,7 +104,7 @@ object CallPreferences {
         CallScreeningOption.ALLOW_REPEATED_CALLS -> allowRepeatedCallsKey
     }
 
-    private fun screeningSettingsFrom(prefs: Preferences) = CallScreeningSettings(
+    internal fun screeningSettingsFrom(prefs: Preferences) = CallScreeningSettings(
         blockListedNumbers = prefs[blockListedKey] ?: false,
         blockHiddenNumbers = prefs[blockHiddenKey] ?: false,
         blockNumbersNotInContacts = prefs[blockNotInContactsKey] ?: false,
@@ -102,8 +114,4 @@ object CallPreferences {
         allowRecentlyDialed = prefs[allowRecentlyDialedKey] ?: false,
         allowRepeatedCalls = prefs[allowRepeatedCallsKey] ?: false,
     )
-
-    private suspend fun setFlag(context: Context, key: Preferences.Key<Boolean>, enabled: Boolean) {
-        AppDataStore.getDataStore(context.applicationContext).edit { prefs -> prefs[key] = enabled }
-    }
 }

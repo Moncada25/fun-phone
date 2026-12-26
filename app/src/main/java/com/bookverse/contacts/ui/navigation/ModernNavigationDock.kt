@@ -1,5 +1,8 @@
 package com.bookverse.contacts.ui.navigation
 
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -70,8 +74,9 @@ internal fun ModernNavigationDock(
         val selectedIndex = progress.roundToInt().coerceIn(0, tabs.lastIndex)
         val labeled = labelMode.showsLabels
         val itemMinHeight = if (labeled) DockItemMinHeight else DockIconOnlyItemMinHeight
+        val dockPadding = if (labeled) DockPadding else DockIconOnlyPadding
         Row(
-            Modifier.fillMaxWidth().padding(6.dp).selectableGroup().drawBehind {
+            Modifier.fillMaxWidth().padding(dockPadding).selectableGroup().drawBehind {
                 val cell = size.width / tabs.size
                 val position = progress.coerceIn(0f, tabs.lastIndex.toFloat())
                 val rest = if (labeled) minOf(cell, DockLensWidth.toPx()) else cell
@@ -95,11 +100,15 @@ internal fun ModernNavigationDock(
                     if (selected && settled) plays++
                     settled = true
                 }
+                val interactions = remember(tab) { MutableInteractionSource() }
+                val indication = LocalIndication.current
                 Column(
                     modifier = Modifier.weight(1f)
                         .clip(CircleShape)
                         .selectable(
                             selected = selected,
+                            interactionSource = interactions,
+                            indication = if (labeled) null else indication,
                             role = Role.Tab,
                             onClick = {
                                 if (tapFeedback) haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
@@ -107,15 +116,22 @@ internal fun ModernNavigationDock(
                                 onTabSelected(tab)
                             },
                         )
-                        .heightIn(min = itemMinHeight)
-                        .padding(horizontal = 4.dp, vertical = if (labeled) 0.dp else 8.dp),
+                        .heightIn(min = itemMinHeight),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = if (labeled) Arrangement.Top else Arrangement.Center,
                 ) {
                     val title = stringResource(tab.titleResId)
                     val iconSize = dockIconSize(labelMode)
                     Box(
-                        modifier = if (labeled) Modifier.height(DockLensHeight) else Modifier,
+                        modifier = if (labeled) {
+                            Modifier
+                                .width(DockLensWidth)
+                                .height(DockLensHeight)
+                                .clip(CircleShape)
+                                .indication(interactions, indication)
+                        } else {
+                            Modifier
+                        },
                         contentAlignment = Alignment.Center,
                     ) {
                         if (iconAnimations) {
@@ -144,7 +160,7 @@ internal fun ModernNavigationDock(
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                             textAlign = TextAlign.Center,
                             maxLines = 1,
-                            modifier = Modifier.padding(top = 2.dp, bottom = 4.dp),
+                            modifier = Modifier.padding(start = 4.dp, top = 2.dp, end = 4.dp, bottom = 4.dp),
                         )
                     }
                 }
@@ -161,4 +177,6 @@ internal val DockLensHeight = 38.dp
 internal val DockIconSize = 22.dp
 internal val DockIconOnlySize = 28.dp
 internal val DockItemMinHeight = 64.dp
-internal val DockIconOnlyItemMinHeight = 52.dp
+internal val DockIconOnlyItemMinHeight = 48.dp
+private val DockPadding = 6.dp
+private val DockIconOnlyPadding = 4.dp

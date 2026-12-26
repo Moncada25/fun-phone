@@ -51,7 +51,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -188,12 +187,9 @@ fun FolderCard(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
-    isDragging: Boolean = false,
 ) {
     val folderColor = parseFolderColor(folder.colorHex, accentColor)
-    AppCard(
-        modifier = modifier.graphicsLayer { alpha = if (isDragging) 0.95f else 1f },
-    ) {
+    AppCard(modifier = modifier) {
         Column(Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(

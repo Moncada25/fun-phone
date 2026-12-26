@@ -1,7 +1,7 @@
 # Google Play listing source
 
 **Listing copy:** 3.21.1/270 behavior; saved in Play Console on 2026-11-19
-**Release notes candidate below:** 3.22.11 (291)
+**Release notes candidate below:** 3.22.17 (297)
 **Graphics candidate:** current 3.19.6/259 UI; not a Play publication claim
 **Primary markets:** English global and Spanish LATAM
 **Available app languages:** English, Spanish, Portuguese, French and German
@@ -232,27 +232,37 @@ Privado por natureza: contatos, chamadas, notas e senhas são processados no apa
 
 Para começar, abra Status do dispositivo após instalar, conceda as permissões e escolha o Fun Phone como app de telefone padrão. Alguns recursos dependem do aparelho e da versão do Android.
 
-## What's new — 3.22.11
+## What's new — 3.22.17
 
 ### English
 
-• Calls: "Caller name at the top" now also applies to outgoing and ongoing calls.
+• Calls: answering from full screen no longer closes the screen or opens the app. You go straight to the active call and, when you hang up, back to where you were.
+• Favorites: press and hold one to call, text, open WhatsApp or remove it. Removing can be undone.
+• Settings: choose how the app's hidden surprise celebrates.
 
 ### Español
 
-• Llamadas: «Nombre arriba» ahora también aplica a llamadas salientes y en curso.
+• Llamadas: al contestar en pantalla completa ya no se cierra la pantalla ni se abre la app. Pasas directo a la llamada activa y, al colgar, vuelves a donde estabas.
+• Favoritos: mantén presionado uno para llamar, enviar un mensaje, abrir WhatsApp o quitarlo. Quitarlo se puede deshacer.
+• Ajustes: elige cómo celebra la sorpresa escondida en la app.
 
 ### Deutsch
 
-• Anrufe: „Name oben“ gilt jetzt auch für ausgehende und laufende Anrufe.
+• Anrufe: Beim Annehmen im Vollbild schließt sich der Bildschirm nicht mehr. Du kommst direkt zum aktiven Anruf und nach dem Auflegen dorthin zurück, wo du warst.
+• Favoriten: Gedrückt halten, um anzurufen, zu schreiben, WhatsApp zu öffnen oder zu entfernen. Entfernen lässt sich rückgängig machen.
+• Einstellungen: Wähle, wie die versteckte Überraschung feiert.
 
 ### Français
 
-• Appels : « Nom en haut » s’applique aussi aux appels sortants et en cours.
+• Appels : répondre en plein écran ne ferme plus l’écran. Vous passez directement à l’appel en cours puis, après avoir raccroché, revenez où vous étiez.
+• Favoris : appui prolongé pour appeler, écrire, ouvrir WhatsApp ou retirer le favori. Le retrait peut être annulé.
+• Paramètres : choisissez comment la surprise cachée de l’app fait la fête.
 
 ### Português
 
-• Chamadas: "Nome no topo" agora também vale para chamadas efetuadas e em andamento.
+• Chamadas: ao atender em tela cheia, a tela não fecha mais nem abre o app. Você vai direto para a chamada ativa e, ao desligar, volta para onde estava.
+• Favoritos: mantenha um pressionado para ligar, enviar mensagem, abrir o WhatsApp ou remover. Dá para desfazer a remoção.
+• Configurações: escolha como a surpresa escondida no app comemora.
 
 ## Screenshot order
 

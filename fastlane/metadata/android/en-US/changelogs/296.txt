@@ -1,0 +1,3 @@
+• Incoming calls: choose Pop-up or Full screen in Call options. They no longer appear at the same time.
+• Call backgrounds: 11 new ones, with quiet gradients and scenes such as Dunes and Starry night. The previous color ones were redrawn and the call icons are easier to see.
+• Settings: pick your background from a grid of previews.

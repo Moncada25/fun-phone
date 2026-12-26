@@ -297,4 +297,6 @@
     </plurals>
     <string name="contact_action_message">Nachricht</string>
     <string name="contact_action_favorite">Favorit</string>
+    <string name="contact_action_remove_favorite">Aus Favoriten entfernen</string>
+    <string name="favorite_undo">Rückgängig</string>
 </resources>

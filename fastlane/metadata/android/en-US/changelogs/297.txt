@@ -1,0 +1,3 @@
+• Calls: answering from full screen no longer closes the screen or opens the app. You go straight to the active call and, when you hang up, back to where you were.
+• Favorites: press and hold one to call, text, open WhatsApp or remove it. Removing can be undone.
+• Settings: choose how the app's hidden surprise celebrates.

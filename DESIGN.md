@@ -198,7 +198,7 @@ sea realmente común.
 | Barra secundaria | `SecondaryTopBar` | Back localizado, título por estilo y acciones contextuales |
 | Barra de selección | `SelectionTopBar` | conteo en plural anunciado, Cerrar, seleccionar todo y acciones de lote |
 | Acciones de barra | `ActionPillScope` y top-bar pills | targets accesibles y contraste sobre acento/superficie |
-| Navegación principal | `MainTabNavigationBar` | cuatro destinos, selección visible y labels localizados; en el dock Moderno, según `NavigationLabelMode` (solo iconos por defecto, o siempre con labels), con el icono de 22 a 28 dp cuando no lleva label y el título como `contentDescription`; con labels, la lente cubre solo el icono (64 × 38 dp) y el label queda debajo en color neutro (`onSurface`, seminegrita el seleccionado); «Respuesta al tocar» (apagado por defecto) añade una vibración leve al tocar un ítem; con «Animaciones de iconos» activo (apagado por defecto, en Estilo de tema), el icono pasa de contorno a relleno siguiendo el progreso del pager y reproduce una animación propia al quedar seleccionado o al tocarlo de nuevo (el corazón late, la tarjeta de contactos gira, las manillas del historial retroceden y la estrella da una vuelta); las barras Minimal y Retro siempre muestran labels |
+| Navegación principal | `MainTabNavigationBar` | cuatro destinos, selección visible y labels localizados; en el dock Moderno, según `NavigationLabelMode` (siempre con labels por defecto, o solo iconos), con el icono de 22 a 28 dp cuando no lleva label y el título como `contentDescription`; sin labels el dock mide 56 dp de alto (targets de 48 dp y margen interior de 4 dp); con labels, la lente cubre solo el icono (64 × 38 dp) y el label queda debajo en color neutro (`onSurface`, seminegrita el seleccionado); «Respuesta al tocar» (encendido por defecto) añade una vibración leve al tocar un ítem; con «Animaciones de iconos» activo (apagado por defecto, en Apariencia de la app), el icono pasa de contorno a relleno siguiendo el progreso del pager y reproduce una animación propia al quedar seleccionado o al tocarlo de nuevo (el corazón late, la tarjeta de contactos gira, las manillas del historial retroceden y la estrella da una vuelta); las barras Minimal y Retro siempre muestran labels |
 | Acciones | `AppButton` (`Primary`, `Secondary`, `Text`, `Destructive`, `Danger`) y `AppActionRow` | forma de píldora, altura mínima de 52 dp, cancelar a la izquierda y confirmar a la derecha |
 | Campos | `TextField` y `AppTextFieldDefaults` | label persistente, error y ayuda en `supportingText`, selección `primaryContainer` |
 | Feedback breve | `AppSnackbarHost`, `AppSnackbarState` y `UiMessage`/`UiMessageEffect` | mensaje accionable, no bloqueante y sin datos sensibles; los ViewModels envían recursos, no texto |
@@ -208,6 +208,8 @@ sea realmente común.
 | Sheets y formularios | `ButtonSheetScaffold`, `FormSheet`, `SettingsSelectionSheet` | acciones abajo y confirmación al descartar cambios; en Ajustes, una sola hoja abierta (`SettingsSheet`), y las opciones de un mismo tema van juntas en una hoja con secciones (`SettingsSheetSectionTitle`) en vez de filas separadas |
 | Estados | `EmptyState`, `LoadingState`, `ErrorState` (`Full`, `Compact`, `Inline`) | título como cabecera, icono neutro y live region en carga y error |
 | Contenido agrupado | `AppCard`, `GroupedCard`, `SectionHeader`, `ListRow`, `IconTile` | esquinas de 24 dp (16 dp anidadas), filas de 56 dp y cabeceras con semántica de heading |
+| Reordenar arrastrando | `rememberReorderState`, `Modifier.reorderGestures` y `reorderableItem` (listas y grids) | pulsación larga con vibración, el elemento sigue al dedo con borde `primary`, el resto se atenúa, scroll cerca de los bordes y un solo guardado al soltar |
+| Acciones rápidas con pulsación larga | `rememberActionFanState`, `Modifier.actionFanGestures`, `Modifier.actionFanItem` y `ActionFanOverlay` (grids) | al mantener, las acciones salen en abanico a 96 dp del dedo y el resto de la cuadrícula se atenúa; deslizar resalta una y muestra su nombre, soltar encima la ejecuta, soltar fuera cancela y soltar sin deslizar deja el abanico abierto para tocar; el abanico gira en los bordes y pasa a fila si no cabe; un toque cancelado por el sistema nunca ejecuta; máximo cuatro acciones, siempre en el mismo orden y con la destructiva en el extremo; las mismas acciones van como acciones personalizadas de accesibilidad |
 | Selección | `SwitchListRow`, `CheckboxListRow`, `RadioListRow`, `SettingSwitch`, `AppFilterChip` | toda la fila conmuta, colores Material 3 y marca visible además del color |
 | Autenticación | diálogos biométricos y PIN | no filtrar contenido antes del éxito ni conservarlo visible |
 
@@ -404,7 +406,7 @@ La fuente incluye el color base del `Scaffold`: el espacio vacío conserva el fo
 desenfocarse, sin convertirse en el blanco del material de las barras.
 La implementación Haze y Activity se fijan en `gradle/libs.versions.toml`, sin cambiar Kotlin ni BOM.
 Android 12+ usa blur de 16 dp con reducción automática de resolución del fondo; el texto y los
-iconos mantienen su resolución. Ajustes › Estilo de tema › Efectos de cristal, visible solo con Moderno, decide cuánto se usa. Automático (por
+iconos mantienen su resolución. Ajustes › Apariencia de la app › Efectos de cristal, visible solo con Moderno, decide cuánto se usa. Automático (por
 defecto) da blur y refracción a equipos que declaran clase de rendimiento multimedia 12 o superior;
 en gama media (≥ 6 GB de RAM, unos 5 GB reportados) deja solo el blur, porque la refracción añade
 otra capa por superficie que no cabe a 120 Hz; por debajo usa la superficie sólida. Activados fuerza
@@ -662,6 +664,14 @@ ejemplo, así que no se mantiene una copia aparte.
 - `callPalette` define un solo juego de roles: sobre el tema, los controles son
   `surfaceContainerHighest` y el estado activo `primaryContainer`; sobre la imagen de fondo de un
   contacto, todo pasa a blanco sobre un scrim y el activo se invierte (blanco con icono negro).
+- Los fondos incluidos son datos: `CallBackgroundPreset.art` describe degradado, halos y siluetas en
+  coordenadas relativas. `CallBackgroundArtwork` los dibuja en la llamada y `CallBackgroundThumbnail`,
+  una sola vez en un bitmap, en la cuadrícula de Ajustes. La luz va arriba y la franja de controles
+  queda oscura. `CallBackgroundArtTest` exige 4.5:1 para el texto secundario en toda la pantalla y
+  3:1 para los iconos de contestar y rechazar, en vertical, horizontal y tablet; un fondo nuevo se
+  ajusta hasta pasarla. Los halos son una sola imagen teñida y estirada, y un degradado lleva como
+  máximo 3 colores: con más, Skia genera un shader que lee fuera de rango en el dibujo por software
+  y tumba el emulador.
 - Los controles son círculos. En llamada, una cuadrícula de 3 × 2: Silenciar, Teclado y
   Audio; Añadir llamada, Espera y Combinar. Silenciar y Espera son `Role.Switch`; Combinar queda
   deshabilitado hasta que Telecom lo permite. Colgar es la excepción: una píldora `CallEndColor`
@@ -677,7 +687,7 @@ ejemplo, así que no se mantiene una copia aparte.
 - El estado usa cifras tabulares, añade la hora a partir de 60 minutos y se anuncia como live
   region salvo el cronómetro.
 - Entrante: avatar con pulso, nombre `displaySmall`, número con su tipo solo si coincide con un
-  teléfono del contacto. Ajustes › Estilo de respuesta elige entre cuatro estilos: círculo
+  teléfono del contacto. Ajustes › Apariencia de llamadas elige entre cuatro estilos: círculo
   vacío entre los íconos rojo y verde (predeterminado), con gotas que salen hacia cada lado y algo
   más alto que la barra para distinguirse; barra deslizante horizontal; deslizar hacia arriba
   (arriba contesta, abajo rechaza), y botones. Los botones Rechazar y Contestar son círculos de
@@ -689,11 +699,16 @@ ejemplo, así que no se mantiene una copia aparte.
   (`RingingPulsePolicy`). Dejan de latir al arrastrar. El latido invita al gesto, así que los
   botones, que se tocan, no lo llevan; el círculo ya se anima con sus gotas. Conservan las
   acciones de accesibilidad Contestar y Rechazar, y los horizontales respetan RTL.
-- Ajustes › Llamadas separa Estilo de respuesta y Fondo de llamada, cada uno con su hoja y el
-  botón que abre `IncomingCallPreviewDialog` con ambos, el mismo preview que el fondo de llamada
-  del contacto. Opciones de llamada reúne en una sola hoja los interruptores de llamada entrante
-  inmersiva, responder y rechazar con volumen, y tonos de marcación; la fila muestra cuántos
-  están activos y la búsqueda la encuentra por el nombre de cada interruptor.
+- Ajustes › Llamadas reúne todo el aspecto en la hoja Apariencia de llamadas: estilo de respuesta,
+  Círculo dorado (solo con el estilo Círculo), Nombre arriba y fondo, sin muestra de color. Dos
+  botones fijos al pie abren `IncomingCallPreviewDialog` e `InCallPreviewDialog` con lo elegido,
+  los mismos previews que los fondos de llamada del contacto. La búsqueda la encuentra por los
+  nombres anteriores y por el de cada interruptor. Opciones de llamada reúne en una sola hoja el
+  comportamiento: llamada entrante inmersiva, responder y rechazar con volumen, y tonos de
+  marcación; la fila muestra cuántos están activos y la búsqueda la encuentra por el nombre de
+  cada interruptor.
+- Easter egg (Apariencia) elige el efecto del easter egg escondido de la app. El término no se traduce.
+  Ni la fila, ni la hoja, ni la búsqueda dicen dónde está ni cómo se activa.
 - Las filas que agrupan opciones (Opciones de llamada, Copia de contactos) abren `SettingsGroupSheet`:
   los interruptores cambian dentro de la hoja y las acciones la cierran antes de ejecutarse, para
   que el selector de archivos o el menú de compartir no queden detrás.
