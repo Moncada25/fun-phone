@@ -15,6 +15,7 @@ import com.bookverse.contacts.data.model.ContactAccount
 import com.bookverse.contacts.data.model.ContactPhone
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
+import com.bookverse.contacts.domain.call.ContactRingtone
 import com.bookverse.contacts.domain.call.ResolvedCallBackground
 import com.bookverse.contacts.domain.contacts.BlockedNumberMatchPolicy
 import com.bookverse.contacts.domain.contacts.ContactAccountPolicy
@@ -327,6 +328,11 @@ class ContactRepository(private val context: Context) {
     suspend fun setFavorite(contactId: String, isFavorite: Boolean): ContactOptionResult =
         updateContactOption(contactId) {
             put(ContactsContract.Contacts.STARRED, if (isFavorite) 1 else 0)
+        }
+
+    suspend fun setRingtone(contactId: String, ringtone: ContactRingtone): ContactOptionResult =
+        updateContactOption(contactId) {
+            put(ContactsContract.Contacts.CUSTOM_RINGTONE, ringtone.toStoredValue())
         }
 
     private suspend fun updateContactOption(

@@ -1,8 +1,11 @@
 package com.bookverse.contacts.ui.viewmodel
 
+import com.bookverse.contacts.domain.call.ContactRingtone
 import com.bookverse.contacts.domain.call.ResolvedCallBackground
 import com.bookverse.contacts.utils.ContactDisplay
 import com.bookverse.contacts.feature.contacts.R
+import com.bookverse.contacts.ui.components.toContactRingtone
+import com.bookverse.contacts.ui.components.toUri
 import com.bookverse.contacts.ui.screens.history.CallHistoryDirectory
 import android.app.Application
 import android.content.ContentResolver
@@ -914,6 +917,24 @@ class ContactsViewModel(
                     kind = SnackbarType.Error
                 )
             )
+        }
+    }
+
+    fun setRingtone(contactId: String, ringtone: ContactRingtone) {
+        val previousContact = _contacts.value.firstOrNull { it.id == contactId } ?: return
+        if (previousContact.ringtone.toContactRingtone() == ringtone) return
+
+        _contacts.value = _contacts.value.map { contact ->
+            if (contact.id == contactId) contact.copy(ringtone = ringtone.toUri()) else contact
+        }
+
+        viewModelScope.launch {
+            val result = contactRepository.setRingtone(contactId, ringtone)
+            if (result == ContactOptionResult.SAVED) {
+                loadContacts()
+            } else {
+                showContactUpdateError(contactId, previousContact, result)
+            }
         }
     }
 

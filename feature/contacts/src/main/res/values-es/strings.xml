@@ -117,6 +117,12 @@
     <string name="select_birthday">Seleccionar cumpleaños</string>
     <string name="ringtone">Tono de llamada</string>
     <string name="select_ringtone">Seleccionar tono</string>
+    <string name="contact_ringtone_description">Sonido que se oye cuando llama este contacto</string>
+    <string name="contact_ringtone_default">Predeterminado del teléfono</string>
+    <string name="contact_ringtone_choose">Elegir del teléfono</string>
+    <string name="contact_ringtone_choose_description">Sonidos guardados en este teléfono</string>
+    <string name="contact_ringtone_silent">Silencio</string>
+    <string name="contact_ringtone_silent_description">El teléfono solo vibra</string>
     <string name="delete_contact">Eliminar contacto</string>
     <string name="delete_profile_confirm">¿Seguro que quieres eliminar tu perfil?</string>
     <string name="delete_contact_confirm">¿Seguro que quieres eliminar el contacto %1$s?</string>

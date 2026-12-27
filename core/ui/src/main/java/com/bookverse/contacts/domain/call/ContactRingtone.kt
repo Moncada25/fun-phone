@@ -7,6 +7,12 @@ sealed interface ContactRingtone {
 
     data class Custom(val uri: String) : ContactRingtone
 
+    fun toStoredValue(): String? = when (this) {
+        Default -> null
+        Silent -> ""
+        is Custom -> uri
+    }
+
     companion object {
         private const val UNSET_PROVIDER_VALUE = "null"
         private const val SYSTEM_DEFAULT_URI = "content://settings/system/ringtone"
@@ -17,5 +23,7 @@ sealed interface ContactRingtone {
             value.substringBefore('?') == SYSTEM_DEFAULT_URI -> Default
             else -> Custom(value)
         }
+
+        fun fromPickerResult(uri: String?): ContactRingtone = if (uri == null) Silent else fromStoredValue(uri)
     }
 }

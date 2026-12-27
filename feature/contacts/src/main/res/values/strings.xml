@@ -91,6 +91,12 @@
     <string name="select_birthday">Select birthday</string>
     <string name="ringtone">Ringtone</string>
     <string name="select_ringtone">Select ringtone</string>
+    <string name="contact_ringtone_description">Sound that plays when this contact calls</string>
+    <string name="contact_ringtone_default">Phone default</string>
+    <string name="contact_ringtone_choose">Choose from phone</string>
+    <string name="contact_ringtone_choose_description">Sounds saved on this phone</string>
+    <string name="contact_ringtone_silent">Silent</string>
+    <string name="contact_ringtone_silent_description">The phone only vibrates</string>
     <string name="send_sms">Send SMS</string>
     <string name="send_email">Send email</string>
     <string name="add_profile_success">Profile created successfully</string>

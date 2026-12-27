@@ -37,4 +37,28 @@ class ContactRingtoneTest {
 
         assertEquals(ContactRingtone.Custom(uri), ContactRingtone.fromStoredValue(uri))
     }
+
+    @Test
+    fun restoresEveryChoice_afterSavingIt() {
+        listOf(
+            ContactRingtone.Default,
+            ContactRingtone.Silent,
+            ContactRingtone.Custom("content://synthetic/ringtone"),
+        ).forEach { ringtone ->
+            assertEquals(ringtone, ContactRingtone.fromStoredValue(ringtone.toStoredValue()))
+        }
+    }
+
+    @Test
+    fun readsNoSoundFromThePickerAsSilent() {
+        assertEquals(ContactRingtone.Silent, ContactRingtone.fromPickerResult(null))
+    }
+
+    @Test
+    fun readsTheSystemDefaultFromThePickerAsDefault() {
+        assertEquals(
+            ContactRingtone.Default,
+            ContactRingtone.fromPickerResult("content://settings/system/ringtone"),
+        )
+    }
 }

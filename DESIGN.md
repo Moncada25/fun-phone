@@ -653,6 +653,9 @@ ejemplo, así que no se mantiene una copia aparte.
   ya cargó, nunca pasa por el fondo liso. Si un contacto tiene un solo fondo, entrante o en curso, se
   usa en toda la llamada (`CallBackgroundPolicy.forWholeCall`). El fondo de un contacto puede ser una
   imagen o uno de los incluidos, y siempre gana al general.
+- El tono de un contacto se elige en `ContactRingtoneSheet`: predeterminado del teléfono, un sonido del
+  teléfono o silencio, que solo vibra. El formulario lo guarda con el resto; la ficha del contacto lo
+  guarda al elegir. Si el sonido ya no puede reproducirse, suena el predeterminado.
 - Los fondos incluidos son datos: `CallBackgroundPreset.art` describe degradado, halos y siluetas en
   coordenadas relativas. `CallBackgroundArtwork` los dibuja en la llamada y `CallBackgroundThumbnail`,
   una sola vez en un bitmap, en `CallBackgroundPresetPicker`, la cuadrícula que comparten Ajustes y el
