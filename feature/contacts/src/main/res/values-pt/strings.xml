@@ -98,6 +98,7 @@
     <string name="contact_ringtone_silent">Silencioso</string>
     <string name="contact_ringtone_silent_description">O telefone apenas vibra</string>
     <string name="contact_ringtone_included">Toques do Fun Phone</string>
+    <string name="contact_ringtone_included_description">Sons originais que você pode ouvir antes</string>
     <string name="contact_ringtone_play">Ouvir %1$s</string>
     <string name="contact_ringtone_stop">Parar %1$s</string>
     <string name="contact_ringtone_dawn">Aurora</string>

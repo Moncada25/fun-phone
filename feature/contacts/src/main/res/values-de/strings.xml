@@ -98,6 +98,7 @@
     <string name="contact_ringtone_silent">Lautlos</string>
     <string name="contact_ringtone_silent_description">Das Telefon vibriert nur</string>
     <string name="contact_ringtone_included">Fun Phone-Klingeltöne</string>
+    <string name="contact_ringtone_included_description">Originale Klänge zum Probehören</string>
     <string name="contact_ringtone_play">%1$s anhören</string>
     <string name="contact_ringtone_stop">%1$s stoppen</string>
     <string name="contact_ringtone_dawn">Morgenrot</string>

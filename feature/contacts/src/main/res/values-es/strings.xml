@@ -125,6 +125,7 @@
     <string name="contact_ringtone_silent">Silencio</string>
     <string name="contact_ringtone_silent_description">El teléfono solo vibra</string>
     <string name="contact_ringtone_included">Tonos de Fun Phone</string>
+    <string name="contact_ringtone_included_description">Sonidos originales que puedes escuchar antes</string>
     <string name="contact_ringtone_play">Escuchar %1$s</string>
     <string name="contact_ringtone_stop">Detener %1$s</string>
     <string name="contact_ringtone_dawn">Alba</string>

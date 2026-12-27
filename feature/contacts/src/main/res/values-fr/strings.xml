@@ -98,6 +98,7 @@
     <string name="contact_ringtone_silent">Silencieux</string>
     <string name="contact_ringtone_silent_description">Le téléphone vibre seulement</string>
     <string name="contact_ringtone_included">Sonneries Fun Phone</string>
+    <string name="contact_ringtone_included_description">Sons originaux à écouter avant de choisir</string>
     <string name="contact_ringtone_play">Écouter %1$s</string>
     <string name="contact_ringtone_stop">Arrêter %1$s</string>
     <string name="contact_ringtone_dawn">Aube</string>

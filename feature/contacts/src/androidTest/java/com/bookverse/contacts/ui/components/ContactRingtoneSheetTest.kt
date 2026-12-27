@@ -1,9 +1,11 @@
 package com.bookverse.contacts.ui.components
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -14,6 +16,7 @@ import com.bookverse.contacts.feature.contacts.R
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import com.bookverse.contacts.core.ui.R as CoreUiR
 
 class ContactRingtoneSheetTest {
     @get:Rule
@@ -59,6 +62,8 @@ class ContactRingtoneSheetTest {
     fun choosingAnIncludedRingtoneAppliesIt() {
         showSheet(ContactRingtone.Default)
 
+        composeRule.onNodeWithText(text(R.string.contact_ringtone_neon)).assertDoesNotExist()
+        composeRule.onNodeWithText(text(R.string.contact_ringtone_included)).performClick()
         composeRule.onNodeWithText(text(R.string.contact_ringtone_neon)).performScrollTo().performClick()
 
         composeRule.runOnIdle {
@@ -67,6 +72,17 @@ class ContactRingtoneSheetTest {
                 (chosen.single() as ContactRingtone.Included).ringtone,
             )
         }
+    }
+
+    @Test
+    fun backReturnsFromTheIncludedRingtonesToTheOptions() {
+        showSheet(ContactRingtone.Default)
+
+        composeRule.onNodeWithText(text(R.string.contact_ringtone_included)).performClick()
+        composeRule.onNodeWithContentDescription(text(CoreUiR.string.back)).performClick()
+
+        composeRule.onNodeWithText(text(R.string.contact_ringtone_silent)).assertIsDisplayed()
+        composeRule.runOnIdle { assertEquals(0, dismissals) }
     }
 
     private fun showSheet(selected: ContactRingtone) {

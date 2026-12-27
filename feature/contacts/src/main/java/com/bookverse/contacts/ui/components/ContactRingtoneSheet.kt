@@ -5,36 +5,36 @@ import android.content.Context
 import android.content.Intent
 import android.media.RingtoneManager
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.VolumeOff
 import androidx.compose.material.icons.outlined.LibraryMusic
+import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.StopCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.IntentCompat
 import androidx.core.net.toUri
@@ -81,11 +81,36 @@ internal fun ContactRingtoneSheet(
         onDismiss()
     }
 
+    var choosingIncluded by rememberSaveable { mutableStateOf(false) }
+
+    fun returnToOptions() {
+        preview.stop()
+        choosingIncluded = false
+    }
+
     ButtonSheetScaffold(
-        title = stringResource(R.string.ringtone),
-        subtitle = stringResource(R.string.contact_ringtone_description),
+        title = stringResource(if (choosingIncluded) R.string.contact_ringtone_included else R.string.ringtone),
+        subtitle = if (choosingIncluded) null else stringResource(R.string.contact_ringtone_description),
+        navigationIcon = if (choosingIncluded) {
+            { SheetBackButton(onClick = ::returnToOptions) }
+        } else {
+            null
+        },
         onDismiss = onDismiss,
     ) {
+        if (choosingIncluded) {
+            BackHandler(onBack = ::returnToOptions)
+            IncludedRingtoneList(
+                selected = (selected as? ContactRingtone.Included)?.ringtone,
+                preview = preview,
+                onSelected = { select(ContactRingtone.Included(it, packageName)) },
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState())
+                    .selectableGroup(),
+            )
+            return@ButtonSheetScaffold
+        }
         Column(
             modifier = Modifier
                 .weight(1f, fill = false)
@@ -108,11 +133,19 @@ internal fun ContactRingtoneSheet(
                     stringResource(R.string.contact_ringtone_choose_description)
                 },
                 selected = selected is ContactRingtone.Custom,
-                onClick = {
-                    preview.stop()
-                    pickerLauncher.launch(ringtonePickerIntent(pickerTitle, selected))
-                },
+                onClick = { pickerLauncher.launch(ringtonePickerIntent(pickerTitle, selected)) },
                 leadingContent = { RingtoneOptionIcon(Icons.Outlined.LibraryMusic) },
+            )
+            SettingsChoiceRow(
+                label = stringResource(R.string.contact_ringtone_included),
+                supportingText = if (selected is ContactRingtone.Included) {
+                    contactRingtoneLabel(selected)
+                } else {
+                    stringResource(R.string.contact_ringtone_included_description)
+                },
+                selected = selected is ContactRingtone.Included,
+                onClick = { choosingIncluded = true },
+                leadingContent = { RingtoneOptionIcon(Icons.Outlined.MusicNote) },
             )
             SettingsChoiceRow(
                 label = stringResource(R.string.contact_ringtone_silent),
@@ -121,23 +154,26 @@ internal fun ContactRingtoneSheet(
                 onClick = { select(ContactRingtone.Silent) },
                 leadingContent = { RingtoneOptionIcon(Icons.AutoMirrored.Outlined.VolumeOff) },
             )
-            Text(
-                text = stringResource(R.string.contact_ringtone_included),
-                modifier = Modifier
-                    .padding(start = 4.dp, top = 8.dp)
-                    .semantics { heading() },
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface,
+        }
+    }
+}
+
+@Composable
+private fun IncludedRingtoneList(
+    selected: IncludedRingtone?,
+    preview: RingtonePreview,
+    onSelected: (IncludedRingtone) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        IncludedRingtone.entries.forEach { ringtone ->
+            IncludedRingtoneRow(
+                ringtone = ringtone,
+                selected = ringtone == selected,
+                playing = ringtone == preview.playing,
+                onSelect = { onSelected(ringtone) },
+                onTogglePreview = { preview.toggle(ringtone) },
             )
-            IncludedRingtone.entries.forEach { ringtone ->
-                IncludedRingtoneRow(
-                    ringtone = ringtone,
-                    selected = (selected as? ContactRingtone.Included)?.ringtone == ringtone,
-                    playing = preview.playing == ringtone,
-                    onSelect = { select(ContactRingtone.Included(ringtone, packageName)) },
-                    onTogglePreview = { preview.toggle(ringtone) },
-                )
-            }
         }
     }
 }
