@@ -1,6 +1,7 @@
 package com.bookverse.contacts.ui.components
 
 import android.net.Uri
+import android.view.KeyEvent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
@@ -72,7 +73,7 @@ class IncomingCallBackgroundFieldTest {
     }
 
     @Test
-    fun selectorOffersEveryIncludedBackgroundAndClosesAfterChoosingOne() {
+    fun includedBackgroundsOpenFromTheirOwnOptionAndCloseAfterChoosingOne() {
         val dismissals = AtomicInteger(0)
         var picked: CallBackgroundPreset? = null
         composeRule.setContent {
@@ -89,6 +90,8 @@ class IncomingCallBackgroundFieldTest {
             }
         }
 
+        composeRule.onNodeWithTag(callBackgroundOptionTag(CallBackgroundPreset.OCEAN.name)).assertDoesNotExist()
+        composeRule.onNodeWithText(text(R.string.call_background_app_presets)).performClick()
         composeRule.onNodeWithTag(callBackgroundOptionTag(CallBackgroundPreset.OCEAN.name))
             .performScrollTo()
             .assertIsSelected()
@@ -101,6 +104,35 @@ class IncomingCallBackgroundFieldTest {
             assertEquals(CallBackgroundPreset.CONTOUR, picked)
             assertEquals(1, dismissals.get())
         }
+    }
+
+    @Test
+    fun backReturnsFromTheIncludedBackgroundsToTheOptions() {
+        val dismissals = AtomicInteger(0)
+        composeRule.setContent {
+            MaterialTheme {
+                IncomingCallBackgroundSelector(
+                    onDismiss = { dismissals.incrementAndGet() },
+                    onPreviewBackground = {},
+                    onBackgroundSelected = {},
+                    selectedPreset = null,
+                    onPresetSelected = {},
+                    onDeleteBackground = null,
+                    hasExistingBackground = false,
+                )
+            }
+        }
+
+        composeRule.onNodeWithText(text(R.string.call_background_app_presets)).performClick()
+        composeRule.onNodeWithContentDescription(text(CoreUiR.string.back)).performClick()
+        composeRule.onNodeWithText(text(R.string.choose_from_gallery)).assertIsDisplayed()
+
+        composeRule.onNodeWithText(text(R.string.call_background_app_presets)).performClick()
+        composeRule.onNodeWithTag(callBackgroundOptionTag(CallBackgroundPreset.BLACK.name)).assertIsDisplayed()
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        composeRule.onNodeWithText(text(R.string.choose_from_gallery)).assertIsDisplayed()
+
+        composeRule.runOnIdle { assertEquals(0, dismissals.get()) }
     }
 
     @Test

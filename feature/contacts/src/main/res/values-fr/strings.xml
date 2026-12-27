@@ -122,6 +122,7 @@
     <string name="creating_qr">Création du QR</string>
     <string name="choose_from_gallery">Choisir dans la galerie</string>
     <string name="take_photo">Prendre une photo</string>
+    <string name="call_background_app_presets">Arrière-plans de Fun Phone</string>
     <string name="contact_photo_save_warning">Le contact a été enregistré, mais sa photo n’a pas pu être mise à jour.</string>
     <string name="incoming_call_background_title">Arrière-plan des appels entrants</string>
     <string name="incoming_call_background_description">S’affiche lorsque ce contact vous appelle. Si vous ne choisissez pas d’arrière-plan des appels en cours, celui-ci est utilisé pendant tout l’appel.</string>
