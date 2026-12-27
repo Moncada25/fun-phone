@@ -42,14 +42,14 @@ fun CallScreenHost(
         lookUp = screen is CallScreen.Incoming,
         callContactLookup = callContactLookup,
     )
-    val contactImage = if (screen is CallScreen.InCall) {
-        caller.contact?.inCallBackgroundUri
+    val contactBackground = if (screen is CallScreen.InCall) {
+        caller.contact?.inCallBackground
     } else {
-        caller.contact?.incomingCallBackgroundUri
+        caller.contact?.incomingCallBackground
     }
 
     CallBackdropHost(
-        background = rememberLoadedCallBackground(contactImage),
+        background = rememberLoadedCallBackground(contactBackground),
         callerSettled = caller.settled,
         animateChanges = visible,
         onReady = onBackgroundReady,

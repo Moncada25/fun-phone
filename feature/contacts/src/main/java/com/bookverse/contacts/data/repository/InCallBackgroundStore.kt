@@ -4,6 +4,8 @@ import android.content.Context
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.core.net.toUri
+import com.bookverse.contacts.domain.call.CallBackgroundPreset
+import com.bookverse.contacts.domain.call.ResolvedCallBackground
 import com.bookverse.contacts.domain.contacts.StoredMediaFile
 import com.bookverse.contacts.domain.contacts.StoredMediaReconcilePolicy
 import kotlinx.coroutines.CancellationException
@@ -24,6 +26,8 @@ sealed interface InCallBackgroundChange {
     data object Remove : InCallBackgroundChange
 
     data class Replace(val sourceUri: Uri) : InCallBackgroundChange
+
+    data class UsePreset(val preset: CallBackgroundPreset) : InCallBackgroundChange
 }
 
 sealed interface InCallBackgroundUpdateResult {
@@ -42,23 +46,46 @@ internal class InCallBackgroundStore(context: Context) {
     private val appContext = context.applicationContext
     private val directory = File(appContext.filesDir, DIRECTORY_NAME)
 
-    fun resolve(lookupKey: String?): Uri? {
+    fun resolve(lookupKey: String?): ResolvedCallBackground<Uri>? {
         if (lookupKey.isNullOrBlank()) return null
         val file = fileFor(lookupKey)
         if (!file.isFile) return null
+        ContactBackgroundPresetFile.read(file)?.let { preset ->
+            return ResolvedCallBackground(image = null, preset = preset)
+        }
         if (!isDecodableImage(file)) {
             file.delete()
             return null
         }
         val version = "${file.lastModified()}-${file.length()}"
-        return file.toUri().buildUpon()
+        val image = file.toUri().buildUpon()
             .appendQueryParameter(VERSION_QUERY, version)
             .build()
+        return ResolvedCallBackground(image = image, preset = null)
     }
 
     suspend fun replace(
         lookupKey: String?,
         sourceUri: Uri,
+    ): InCallBackgroundUpdateResult = store(lookupKey) { temporary ->
+        when (val copyResult = copySource(sourceUri, temporary)) {
+            InCallBackgroundUpdateResult.Success ->
+                if (isDecodableImage(temporary)) copyResult else InCallBackgroundUpdateResult.InvalidImage
+            else -> copyResult
+        }
+    }
+
+    suspend fun replace(
+        lookupKey: String?,
+        preset: CallBackgroundPreset,
+    ): InCallBackgroundUpdateResult = store(lookupKey) { temporary ->
+        ContactBackgroundPresetFile.write(temporary, preset)
+        InCallBackgroundUpdateResult.Success
+    }
+
+    private suspend fun store(
+        lookupKey: String?,
+        write: suspend (File) -> InCallBackgroundUpdateResult,
     ): InCallBackgroundUpdateResult {
         if (lookupKey.isNullOrBlank()) {
             return InCallBackgroundUpdateResult.ContactUnavailable
@@ -71,16 +98,12 @@ internal class InCallBackgroundStore(context: Context) {
             check(directory.exists() || directory.mkdirs())
             val destination = fileFor(lookupKey)
             val previousTimestamp = destination.lastModified()
-            val copyResult = copySource(sourceUri, temporary)
-            if (copyResult != InCallBackgroundUpdateResult.Success) {
-                return copyResult
+            val result = write(temporary)
+            if (result == InCallBackgroundUpdateResult.Success) {
+                moveReplacing(temporary, destination)
+                destination.setLastModified(maxOf(System.currentTimeMillis(), previousTimestamp + 1L))
             }
-            if (!isDecodableImage(temporary)) {
-                return InCallBackgroundUpdateResult.InvalidImage
-            }
-            moveReplacing(temporary, destination)
-            destination.setLastModified(maxOf(System.currentTimeMillis(), previousTimestamp + 1L))
-            InCallBackgroundUpdateResult.Success
+            result
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {

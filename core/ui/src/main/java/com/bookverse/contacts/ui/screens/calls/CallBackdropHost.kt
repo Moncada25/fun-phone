@@ -38,11 +38,11 @@ private object LastGlobalCallBackground {
 }
 
 @Composable
-fun rememberCallBackground(contactImage: Uri?): ResolvedCallBackground<Uri> =
-    rememberLoadedCallBackground(contactImage) ?: themeBackground
+fun rememberCallBackground(contactBackground: ResolvedCallBackground<Uri>?): ResolvedCallBackground<Uri> =
+    rememberLoadedCallBackground(contactBackground) ?: themeBackground
 
 @Composable
-fun rememberLoadedCallBackground(contactImage: Uri?): ResolvedCallBackground<Uri>? {
+fun rememberLoadedCallBackground(contactBackground: ResolvedCallBackground<Uri>?): ResolvedCallBackground<Uri>? {
     val context = LocalContext.current
     val globalFlow = remember(context) {
         CallPreferences.callBackground(context).map { choice ->
@@ -55,9 +55,9 @@ fun rememberLoadedCallBackground(contactImage: Uri?): ResolvedCallBackground<Uri
         }
     }
     val global by globalFlow.collectAsStateWithLifecycle(initialValue = LastGlobalCallBackground.value)
-    return remember(contactImage, global) {
-        global?.let { CallBackgroundPolicy.resolve(contactImage, it.choice, it.image) }
-            ?: contactImage?.let { ResolvedCallBackground(image = it, preset = null) }
+    return remember(contactBackground, global) {
+        global?.let { CallBackgroundPolicy.resolve(contactBackground, it.choice, it.image) }
+            ?: contactBackground
     }
 }
 

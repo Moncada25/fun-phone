@@ -20,14 +20,14 @@ class ContactsCallContactLookup(
             ?: contactRepository.findContactByPhoneNumber(phoneNumber)
             ?: return null
         val backgrounds = CallBackgroundPolicy.forWholeCall(
-            incoming = contactsViewModel.getIncomingCallBackgroundUri(contact.id),
-            inCall = contactsViewModel.getInCallBackgroundUri(contact.id),
+            incoming = contactsViewModel.getIncomingCallBackground(contact.id),
+            inCall = contactsViewModel.getInCallBackground(contact.id),
         )
         return CallContactPresentation(
             name = contact.name,
             photoUri = contact.photoUri,
-            incomingCallBackgroundUri = backgrounds.incoming,
-            inCallBackgroundUri = backgrounds.inCall,
+            incomingCallBackground = backgrounds.incoming,
+            inCallBackground = backgrounds.inCall,
             phones = contact.phones.map { phone ->
                 CallPhonePresentation(
                     number = phone.number,

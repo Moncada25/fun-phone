@@ -244,7 +244,7 @@ fun InCallScreen(
         layout(background)
     } else {
         CallBackdropHost(
-            background = rememberLoadedCallBackground(contact?.inCallBackgroundUri),
+            background = rememberLoadedCallBackground(contact?.inCallBackground),
             callerSettled = contactSettled,
             content = layout,
         )

@@ -170,7 +170,7 @@ fun IncomingCallScreen(
             layout(background)
         } else {
             CallBackdropHost(
-                background = rememberLoadedCallBackground(contact?.incomingCallBackgroundUri),
+                background = rememberLoadedCallBackground(contact?.incomingCallBackground),
                 callerSettled = contactSettled,
                 content = layout,
             )

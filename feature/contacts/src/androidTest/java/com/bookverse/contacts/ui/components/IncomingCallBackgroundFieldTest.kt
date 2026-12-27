@@ -10,15 +10,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
+import com.bookverse.contacts.domain.call.CallBackgroundPreset
+import com.bookverse.contacts.domain.call.ResolvedCallBackground
 import com.bookverse.contacts.feature.contacts.R
 import com.bookverse.contacts.ui.screens.calls.IncomingCallPreview
+import com.bookverse.contacts.ui.screens.calls.callBackgroundOptionTag
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -47,7 +53,7 @@ class IncomingCallBackgroundFieldTest {
     @Test
     fun configuredFieldRemainsUsableAtTwoHundredPercentFontScale() {
         showField(
-            backgroundUri = Uri.parse("file:///does-not-need-to-load-for-status.img"),
+            background = ResolvedCallBackground(Uri.parse("file:///does-not-need-to-load-for-status.img"), null),
             fontScale = 2f,
         )
 
@@ -56,6 +62,45 @@ class IncomingCallBackgroundFieldTest {
             .assertHasClickAction()
         composeRule.onNodeWithText(text(R.string.incoming_call_background_configured))
             .assertIsDisplayed()
+    }
+
+    @Test
+    fun includedBackgroundIsNamedInTheField() {
+        showField(background = ResolvedCallBackground(null, CallBackgroundPreset.SUNSET))
+
+        composeRule.onNodeWithText(text(CoreUiR.string.call_background_sunset)).assertIsDisplayed()
+    }
+
+    @Test
+    fun selectorOffersEveryIncludedBackgroundAndClosesAfterChoosingOne() {
+        val dismissals = AtomicInteger(0)
+        var picked: CallBackgroundPreset? = null
+        composeRule.setContent {
+            MaterialTheme {
+                IncomingCallBackgroundSelector(
+                    onDismiss = { dismissals.incrementAndGet() },
+                    onPreviewBackground = {},
+                    onBackgroundSelected = {},
+                    selectedPreset = CallBackgroundPreset.OCEAN,
+                    onPresetSelected = { picked = it },
+                    onDeleteBackground = {},
+                    hasExistingBackground = true,
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(callBackgroundOptionTag(CallBackgroundPreset.OCEAN.name))
+            .performScrollTo()
+            .assertIsSelected()
+        CallBackgroundPreset.entries.forEach { preset ->
+            composeRule.onNodeWithTag(callBackgroundOptionTag(preset.name)).performScrollTo().assertIsDisplayed()
+        }
+        composeRule.onNodeWithTag(callBackgroundOptionTag(CallBackgroundPreset.CONTOUR.name)).performClick()
+
+        composeRule.runOnIdle {
+            assertEquals(CallBackgroundPreset.CONTOUR, picked)
+            assertEquals(1, dismissals.get())
+        }
     }
 
     @Test
@@ -89,7 +134,7 @@ class IncomingCallBackgroundFieldTest {
     }
 
     private fun showField(
-        backgroundUri: Uri? = null,
+        background: ResolvedCallBackground<Uri>? = null,
         fontScale: Float = 1f,
         onClick: () -> Unit = {},
     ) {
@@ -105,7 +150,7 @@ class IncomingCallBackgroundFieldTest {
                             .height(280.dp),
                     ) {
                         IncomingCallBackgroundField(
-                            backgroundUri = backgroundUri,
+                            background = background,
                             isLoading = false,
                             onClick = onClick,
                         )

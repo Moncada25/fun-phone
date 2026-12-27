@@ -651,10 +651,12 @@ ejemplo, así que no se mantiene una copia aparte.
 - `CallBackdropHost` dibuja el fondo una sola vez, debajo de la pantalla entrante y la activa: al
   contestar solo se funden textos y controles. Un fondo nuevo reemplaza al anterior cuando su imagen
   ya cargó, nunca pasa por el fondo liso. Si un contacto tiene un solo fondo, entrante o en curso, se
-  usa en toda la llamada (`CallBackgroundPolicy.forWholeCall`).
+  usa en toda la llamada (`CallBackgroundPolicy.forWholeCall`). El fondo de un contacto puede ser una
+  imagen o uno de los incluidos, y siempre gana al general.
 - Los fondos incluidos son datos: `CallBackgroundPreset.art` describe degradado, halos y siluetas en
   coordenadas relativas. `CallBackgroundArtwork` los dibuja en la llamada y `CallBackgroundThumbnail`,
-  una sola vez en un bitmap, en la cuadrícula de Ajustes. La luz va arriba y la franja de controles
+  una sola vez en un bitmap, en `CallBackgroundPresetPicker`, la cuadrícula que comparten Ajustes y el
+  formulario de contacto. La luz va arriba y la franja de controles
   queda oscura. `CallBackgroundArtTest` exige 4.5:1 para el texto secundario en toda la pantalla y
   3:1 para los iconos de contestar y rechazar, en vertical, horizontal y tablet; un fondo nuevo se
   ajusta hasta pasarla. Los halos son una sola imagen teñida y estirada, y un degradado lleva como

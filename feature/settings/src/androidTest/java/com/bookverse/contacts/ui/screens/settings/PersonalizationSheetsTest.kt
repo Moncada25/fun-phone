@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import com.bookverse.contacts.domain.call.CallBackgroundChoice
 import com.bookverse.contacts.domain.call.CallBackgroundPreset
+import com.bookverse.contacts.ui.screens.calls.callBackgroundOptionTag
 import com.bookverse.contacts.domain.call.IncomingCallDisplay
 import com.bookverse.contacts.settings.AnimationSpeed
 import com.bookverse.contacts.settings.GlassEffects

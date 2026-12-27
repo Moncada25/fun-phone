@@ -12,6 +12,7 @@ import com.bookverse.contacts.data.repository.IncomingCallBackgroundChange
 import com.bookverse.contacts.data.repository.IncomingCallBackgroundUpdateResult
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
+import com.bookverse.contacts.domain.call.ResolvedCallBackground
 import com.bookverse.contacts.feature.contacts.R
 import com.bookverse.contacts.utils.ContactPhotoSizingPolicy
 import com.bookverse.contacts.utils.ContactUtils
@@ -61,11 +62,11 @@ internal class ContactMediaCoordinator(
         uriToBitmap(uri)
     }
 
-    suspend fun getIncomingCallBackgroundUri(contactId: String): Uri? =
-        contactRepository.getIncomingCallBackgroundUri(contactId)
+    suspend fun getIncomingCallBackground(contactId: String): ResolvedCallBackground<Uri>? =
+        contactRepository.getIncomingCallBackground(contactId)
 
-    suspend fun getInCallBackgroundUri(contactId: String): Uri? =
-        contactRepository.getInCallBackgroundUri(contactId)
+    suspend fun getInCallBackground(contactId: String): ResolvedCallBackground<Uri>? =
+        contactRepository.getInCallBackground(contactId)
 
     fun updateIncomingCallBackground(
         contactId: String,

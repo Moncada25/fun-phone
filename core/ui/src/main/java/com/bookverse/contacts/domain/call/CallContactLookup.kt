@@ -6,8 +6,8 @@ import android.net.Uri
 data class CallContactPresentation(
     val name: String,
     val photoUri: Uri?,
-    val incomingCallBackgroundUri: Uri? = null,
-    val inCallBackgroundUri: Uri? = null,
+    val incomingCallBackground: ResolvedCallBackground<Uri>? = null,
+    val inCallBackground: ResolvedCallBackground<Uri>? = null,
     val phones: List<CallPhonePresentation>,
 )
 

@@ -8,14 +8,16 @@ class CallBackgroundPolicyTest {
 
     @Test
     fun contactBackgroundAlwaysWins() {
-        assertEquals(
+        val contactBackgrounds = listOf(
             ResolvedCallBackground("contact", null),
-            CallBackgroundPolicy.resolve("contact", preset, "global"),
+            ResolvedCallBackground<String>(null, CallBackgroundPreset.SUNSET),
         )
-        assertEquals(
-            ResolvedCallBackground("contact", null),
-            CallBackgroundPolicy.resolve("contact", CallBackgroundChoice.CustomImage, "global"),
-        )
+
+        contactBackgrounds.forEach { contact ->
+            assertEquals(contact, CallBackgroundPolicy.resolve(contact, preset, "global"))
+            assertEquals(contact, CallBackgroundPolicy.resolve(contact, CallBackgroundChoice.CustomImage, "global"))
+            assertEquals(contact, CallBackgroundPolicy.resolve(contact, CallBackgroundChoice.None, null))
+        }
     }
 
     @Test

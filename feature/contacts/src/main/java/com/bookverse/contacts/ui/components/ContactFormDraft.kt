@@ -9,11 +9,13 @@ import androidx.compose.runtime.saveable.listSaver
 import com.bookverse.contacts.data.model.ContactPhone
 import com.bookverse.contacts.data.repository.InCallBackgroundChange
 import com.bookverse.contacts.data.repository.IncomingCallBackgroundChange
+import com.bookverse.contacts.domain.call.CallBackgroundPreset
 import com.bookverse.contacts.settings.Country
 
 private const val BACKGROUND_UNCHANGED = "unchanged"
 private const val BACKGROUND_REMOVE = "remove"
 private const val BACKGROUND_REPLACE = "replace"
+private const val BACKGROUND_PRESET = "preset"
 private const val COUNTRY_FIELD_COUNT = 4
 
 internal data class ContactFormSnapshot(
@@ -77,6 +79,7 @@ internal val IncomingCallBackgroundChangeSaver: Saver<IncomingCallBackgroundChan
             IncomingCallBackgroundChange.Unchanged -> listOf(BACKGROUND_UNCHANGED)
             IncomingCallBackgroundChange.Remove -> listOf(BACKGROUND_REMOVE)
             is IncomingCallBackgroundChange.Replace -> listOf(BACKGROUND_REPLACE, change.sourceUri.toString())
+            is IncomingCallBackgroundChange.UsePreset -> listOf(BACKGROUND_PRESET, change.preset.name)
         }
     },
     restore = { saved ->
@@ -84,6 +87,10 @@ internal val IncomingCallBackgroundChangeSaver: Saver<IncomingCallBackgroundChan
             BACKGROUND_REMOVE -> IncomingCallBackgroundChange.Remove
             BACKGROUND_REPLACE ->
                 saved.getOrNull(1)?.let { IncomingCallBackgroundChange.Replace(Uri.parse(it)) }
+                    ?: IncomingCallBackgroundChange.Unchanged
+            BACKGROUND_PRESET ->
+                CallBackgroundPreset.entries.firstOrNull { it.name == saved.getOrNull(1) }
+                    ?.let(IncomingCallBackgroundChange::UsePreset)
                     ?: IncomingCallBackgroundChange.Unchanged
             else -> IncomingCallBackgroundChange.Unchanged
         }
@@ -97,6 +104,7 @@ internal val InCallBackgroundChangeSaver: Saver<InCallBackgroundChange, Any> =
             InCallBackgroundChange.Unchanged -> listOf(BACKGROUND_UNCHANGED)
             InCallBackgroundChange.Remove -> listOf(BACKGROUND_REMOVE)
             is InCallBackgroundChange.Replace -> listOf(BACKGROUND_REPLACE, change.sourceUri.toString())
+            is InCallBackgroundChange.UsePreset -> listOf(BACKGROUND_PRESET, change.preset.name)
         }
     },
     restore = { saved ->
@@ -104,6 +112,10 @@ internal val InCallBackgroundChangeSaver: Saver<InCallBackgroundChange, Any> =
             BACKGROUND_REMOVE -> InCallBackgroundChange.Remove
             BACKGROUND_REPLACE ->
                 saved.getOrNull(1)?.let { InCallBackgroundChange.Replace(Uri.parse(it)) }
+                    ?: InCallBackgroundChange.Unchanged
+            BACKGROUND_PRESET ->
+                CallBackgroundPreset.entries.firstOrNull { it.name == saved.getOrNull(1) }
+                    ?.let(InCallBackgroundChange::UsePreset)
                     ?: InCallBackgroundChange.Unchanged
             else -> InCallBackgroundChange.Unchanged
         }

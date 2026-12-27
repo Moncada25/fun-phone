@@ -67,11 +67,11 @@ object CallBackgroundPolicy {
         ContactCallBackgrounds(incoming = incoming ?: inCall, inCall = inCall ?: incoming)
 
     fun <T> resolve(
-        contactImage: T?,
+        contactBackground: ResolvedCallBackground<T>?,
         choice: CallBackgroundChoice,
         globalImage: T?,
     ): ResolvedCallBackground<T> = when {
-        contactImage != null -> ResolvedCallBackground(contactImage, null)
+        contactBackground != null -> contactBackground
         choice is CallBackgroundChoice.Preset -> ResolvedCallBackground(null, choice.preset)
         choice == CallBackgroundChoice.CustomImage && globalImage != null ->
             ResolvedCallBackground(globalImage, null)
