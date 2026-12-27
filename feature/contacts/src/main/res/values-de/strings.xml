@@ -146,6 +146,7 @@
     <string name="creating_qr">QR wird erstellt</string>
     <string name="choose_from_gallery">Aus Galerie wählen</string>
     <string name="take_photo">Foto aufnehmen</string>
+    <string name="call_background_app_presets">Hintergründe von Fun Phone</string>
     <string name="contact_photo_save_warning">Der Kontakt wurde gespeichert, aber sein Foto konnte nicht aktualisiert werden.</string>
     <string name="incoming_call_background_title">Hintergrund für eingehende Anrufe</string>
     <string name="incoming_call_background_description">Wird angezeigt, wenn dieser Kontakt anruft. Ohne Hintergrund für laufende Anrufe wird dieser für den ganzen Anruf verwendet.</string>

@@ -57,6 +57,7 @@
     <string name="search_contacts">Buscar contactos</string>
     <string name="choose_from_gallery">Elegir de galería</string>
     <string name="take_photo">Tomar foto</string>
+    <string name="call_background_app_presets">Fondos de Fun Phone</string>
     <string name="use_avatar">Usar avatar</string>
     <string name="avatar_selector_title">Selecciona un avatar</string>
     <string name="avatar_category_people">Personas</string>

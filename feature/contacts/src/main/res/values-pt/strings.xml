@@ -147,6 +147,7 @@
     <string name="creating_qr">Criando QR</string>
     <string name="choose_from_gallery">Escolher da galeria</string>
     <string name="take_photo">Tirar foto</string>
+    <string name="call_background_app_presets">Fundos do Fun Phone</string>
     <string name="contact_photo_save_warning">O contato foi salvo, mas não foi possível atualizar a foto.</string>
     <string name="incoming_call_background_title">Fundo de chamada recebida</string>
     <string name="incoming_call_background_description">É exibido quando este contato liga para você. Se você não escolher um fundo de chamada em curso, este será usado em toda a chamada.</string>

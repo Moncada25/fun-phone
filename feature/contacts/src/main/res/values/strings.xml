@@ -146,6 +146,7 @@
     <string name="creating_qr">Creating QR</string>
     <string name="choose_from_gallery">Choose from gallery</string>
     <string name="take_photo">Take photo</string>
+    <string name="call_background_app_presets">Fun Phone backgrounds</string>
     <string name="contact_photo_save_warning">The contact was saved, but its photo could not be updated.</string>
     <string name="incoming_call_background_title">Incoming call background</string>
     <string name="incoming_call_background_description">Shown when this contact calls you. If you don\'t choose an ongoing call background, this one is used for the whole call.</string>
