@@ -43,6 +43,7 @@ class ContactRingtoneTest {
         listOf(
             ContactRingtone.Default,
             ContactRingtone.Silent,
+            ContactRingtone.Included(IncludedRingtone.DAWN, "com.bookverse.contacts"),
             ContactRingtone.Custom("content://synthetic/ringtone"),
         ).forEach { ringtone ->
             assertEquals(ringtone, ContactRingtone.fromStoredValue(ringtone.toStoredValue()))

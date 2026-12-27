@@ -2,6 +2,7 @@ package com.bookverse.contacts.service
 
 import android.media.AudioManager
 import com.bookverse.contacts.domain.call.ContactRingtone
+import com.bookverse.contacts.domain.call.IncludedRingtone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -77,6 +78,7 @@ class CallRingerTest {
     fun playsTheContactRingtone_whenItHasOne() {
         val playing = firstPlayingRingtone(
             contactRingtone = ContactRingtone.Custom("content://synthetic/ringtone"),
+            playIncludedRingtone = { null },
             playContactRingtone = { uri -> uri },
             playDefaultRingtone = { "default" },
         )
@@ -85,9 +87,22 @@ class CallRingerTest {
     }
 
     @Test
+    fun playsAnIncludedRingtone_whenTheContactHasOne() {
+        val playing = firstPlayingRingtone(
+            contactRingtone = ContactRingtone.Included(IncludedRingtone.NEON, "com.bookverse.contacts"),
+            playIncludedRingtone = { ringtone -> ringtone.name },
+            playContactRingtone = { uri -> uri },
+            playDefaultRingtone = { "default" },
+        )
+
+        assertEquals("NEON", playing)
+    }
+
+    @Test
     fun fallsBackToTheDefaultRingtone_whenTheContactOneCannotPlay() {
         val playing = firstPlayingRingtone(
             contactRingtone = ContactRingtone.Custom("content://synthetic/deleted"),
+            playIncludedRingtone = { null },
             playContactRingtone = { null },
             playDefaultRingtone = { "default" },
         )
@@ -100,6 +115,7 @@ class CallRingerTest {
         val attempted = mutableListOf<String>()
         val playing = firstPlayingRingtone(
             contactRingtone = ContactRingtone.Default,
+            playIncludedRingtone = { null },
             playContactRingtone = { uri -> uri.also(attempted::add) },
             playDefaultRingtone = { "default" },
         )
@@ -113,6 +129,7 @@ class CallRingerTest {
         assertNull(
             firstPlayingRingtone<String>(
                 contactRingtone = ContactRingtone.Default,
+                playIncludedRingtone = { null },
                 playContactRingtone = { null },
                 playDefaultRingtone = { null },
             ),

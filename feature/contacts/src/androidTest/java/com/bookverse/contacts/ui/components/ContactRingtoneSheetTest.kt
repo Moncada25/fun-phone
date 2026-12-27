@@ -6,8 +6,10 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import com.bookverse.contacts.domain.call.ContactRingtone
+import com.bookverse.contacts.domain.call.IncludedRingtone
 import com.bookverse.contacts.feature.contacts.R
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -50,6 +52,20 @@ class ContactRingtoneSheetTest {
 
         composeRule.runOnIdle {
             assertEquals(listOf<ContactRingtone>(ContactRingtone.Default), chosen)
+        }
+    }
+
+    @Test
+    fun choosingAnIncludedRingtoneAppliesIt() {
+        showSheet(ContactRingtone.Default)
+
+        composeRule.onNodeWithText(text(R.string.contact_ringtone_neon)).performScrollTo().performClick()
+
+        composeRule.runOnIdle {
+            assertEquals(
+                IncludedRingtone.NEON,
+                (chosen.single() as ContactRingtone.Included).ringtone,
+            )
         }
     }
 

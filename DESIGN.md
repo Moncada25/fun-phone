@@ -656,6 +656,9 @@ ejemplo, así que no se mantiene una copia aparte.
 - El tono de un contacto se elige en `ContactRingtoneSheet`: predeterminado del teléfono, un sonido del
   teléfono o silencio, que solo vibra. El formulario lo guarda con el resto; la ficha del contacto lo
   guarda al elegir. Si el sonido ya no puede reproducirse, suena el predeterminado.
+- Los tonos incluidos son `IncludedRingtone` con su OGG en `res/raw` de `:core:ui`. La hoja los lista bajo
+  su propio título, con un botón por fila que reproduce una vuelta por el canal multimedia. Se guardan como
+  `android.resource` con el nombre del recurso; no renombrar esos archivos.
 - Los fondos incluidos son datos: `CallBackgroundPreset.art` describe degradado, halos y siluetas en
   coordenadas relativas. `CallBackgroundArtwork` los dibuja en la llamada y `CallBackgroundThumbnail`,
   una sola vez en un bitmap, en `CallBackgroundPresetPicker`, la cuadrícula que comparten Ajustes y el

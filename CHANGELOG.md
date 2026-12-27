@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Contacts: the 18 included call backgrounds can be chosen for each contact, for incoming and ongoing calls.
+- Contacts: eight original Fun Phone ringtones for each contact, with a preview.
 - Contacts: the ringtone opens its own sheet with the phone default, a sound from the phone or silent. It can
   be changed from the contact's details without editing the contact.
 

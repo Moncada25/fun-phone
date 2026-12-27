@@ -16,6 +16,8 @@ import androidx.core.net.toUri
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
 import com.bookverse.contacts.domain.call.ContactRingtone
+import com.bookverse.contacts.domain.call.IncludedRingtone
+import com.bookverse.contacts.ui.screens.calls.playbackUri
 
 internal data class RingerOutputs(
     val playRingtone: Boolean,
@@ -45,10 +47,14 @@ internal fun resolveRingerOutputs(
 
 internal fun <T : Any> firstPlayingRingtone(
     contactRingtone: ContactRingtone,
+    playIncludedRingtone: (IncludedRingtone) -> T?,
     playContactRingtone: (String) -> T?,
     playDefaultRingtone: () -> T?,
-): T? = (contactRingtone as? ContactRingtone.Custom)?.let { playContactRingtone(it.uri) }
-    ?: playDefaultRingtone()
+): T? = when (contactRingtone) {
+    is ContactRingtone.Included -> playIncludedRingtone(contactRingtone.ringtone)
+    is ContactRingtone.Custom -> playContactRingtone(contactRingtone.uri)
+    ContactRingtone.Default, ContactRingtone.Silent -> null
+} ?: playDefaultRingtone()
 
 internal class RingingCallTracker {
     private val ringingIds = linkedSetOf<String>()
@@ -145,6 +151,7 @@ object CallRinger {
     private fun playRingtone(context: Context, contactRingtone: ContactRingtone) {
         ringtone = firstPlayingRingtone(
             contactRingtone = contactRingtone,
+            playIncludedRingtone = { startLoopingOrStop(context, it.playbackUri(context.packageName)) },
             playContactRingtone = { uri -> startLoopingOrStop(context, uri.toUri()) },
             playDefaultRingtone = { startLooping(context, defaultRingtoneUri(context)) },
         )
