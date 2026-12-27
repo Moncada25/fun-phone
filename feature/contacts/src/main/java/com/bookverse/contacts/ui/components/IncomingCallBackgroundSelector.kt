@@ -4,6 +4,7 @@ import androidx.compose.material.icons.filled.CameraAlt
 import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -13,10 +14,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +60,7 @@ fun IncomingCallBackgroundSelector(
     var tempCameraFile by remember { mutableStateOf<File?>(null) }
     var tempCameraUri by remember { mutableStateOf<Uri?>(null) }
     var showCameraPermissionDialog by remember { mutableStateOf(false) }
+    var choosingPreset by remember { mutableStateOf(false) }
 
     fun closeSheet() {
         tempCameraFile?.delete()
@@ -115,10 +121,30 @@ fun IncomingCallBackgroundSelector(
     }
 
     ButtonSheetScaffold(
-        title = stringResource(titleRes),
-        subtitle = stringResource(subtitleRes),
+        title = stringResource(if (choosingPreset) R.string.call_background_app_presets else titleRes),
+        subtitle = if (choosingPreset) null else stringResource(subtitleRes),
+        navigationIcon = if (choosingPreset) {
+            { PresetBackButton(onClick = { choosingPreset = false }) }
+        } else {
+            null
+        },
         onDismiss = ::closeSheet,
     ) {
+        if (choosingPreset) {
+            BackHandler { choosingPreset = false }
+            CallBackgroundPresetPicker(
+                selected = selectedPreset,
+                onSelected = { preset ->
+                    onPresetSelected(preset)
+                    closeSheet()
+                },
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState())
+                    .selectableGroup(),
+            )
+            return@ButtonSheetScaffold
+        }
         Column(
             modifier = Modifier
                 .weight(1f, fill = false)
@@ -154,6 +180,15 @@ fun IncomingCallBackgroundSelector(
                 ),
                 onDismiss = {},
             )
+            OptionRow(
+                option = OptionsDialogItem(
+                    label = stringResource(R.string.call_background_app_presets),
+                    icon = Icons.Default.Palette,
+                    selected = selectedPreset != null,
+                    onClick = { choosingPreset = true },
+                ),
+                onDismiss = {},
+            )
             if (hasExistingBackground) {
                 OptionRow(
                     option = OptionsDialogItem(
@@ -181,14 +216,6 @@ fun IncomingCallBackgroundSelector(
                     onDismiss = {},
                 )
             }
-            CallBackgroundPresetPicker(
-                selected = selectedPreset,
-                onSelected = { preset ->
-                    onPresetSelected(preset)
-                    closeSheet()
-                },
-                modifier = Modifier.selectableGroup(),
-            )
         }
     }
 
@@ -201,6 +228,16 @@ fun IncomingCallBackgroundSelector(
                 cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
             },
             onDismiss = { showCameraPermissionDialog = false },
+        )
+    }
+}
+
+@Composable
+private fun PresetBackButton(onClick: () -> Unit) {
+    IconButton(onClick = onClick) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+            contentDescription = stringResource(CoreUiR.string.back),
         )
     }
 }
