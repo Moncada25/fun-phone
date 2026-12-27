@@ -1,8 +1,10 @@
 package com.bookverse.contacts.service
 
 import android.media.AudioManager
+import com.bookverse.contacts.domain.call.ContactRingtone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -57,6 +59,64 @@ class CallRingerTest {
         )
 
         assertEquals(RingerOutputs(playRingtone = false, vibrate = false, playWaitingTone = false), outputs)
+    }
+
+    @Test
+    fun onlyVibrates_whenTheContactRingtoneIsSilent() {
+        val outputs = resolveRingerOutputs(
+            ringerMode = AudioManager.RINGER_MODE_NORMAL,
+            ringVolume = 5,
+            callWaiting = false,
+            contactRingtone = ContactRingtone.Silent,
+        )
+
+        assertEquals(RingerOutputs(playRingtone = false, vibrate = true, playWaitingTone = false), outputs)
+    }
+
+    @Test
+    fun playsTheContactRingtone_whenItHasOne() {
+        val playing = firstPlayingRingtone(
+            contactRingtone = ContactRingtone.Custom("content://synthetic/ringtone"),
+            playContactRingtone = { uri -> uri },
+            playDefaultRingtone = { "default" },
+        )
+
+        assertEquals("content://synthetic/ringtone", playing)
+    }
+
+    @Test
+    fun fallsBackToTheDefaultRingtone_whenTheContactOneCannotPlay() {
+        val playing = firstPlayingRingtone(
+            contactRingtone = ContactRingtone.Custom("content://synthetic/deleted"),
+            playContactRingtone = { null },
+            playDefaultRingtone = { "default" },
+        )
+
+        assertEquals("default", playing)
+    }
+
+    @Test
+    fun playsTheDefaultRingtone_whenTheContactHasNone() {
+        val attempted = mutableListOf<String>()
+        val playing = firstPlayingRingtone(
+            contactRingtone = ContactRingtone.Default,
+            playContactRingtone = { uri -> uri.also(attempted::add) },
+            playDefaultRingtone = { "default" },
+        )
+
+        assertEquals("default", playing)
+        assertTrue(attempted.isEmpty())
+    }
+
+    @Test
+    fun reportsNothingPlaying_whenNoRingtoneCanPlay() {
+        assertNull(
+            firstPlayingRingtone<String>(
+                contactRingtone = ContactRingtone.Default,
+                playContactRingtone = { null },
+                playDefaultRingtone = { null },
+            ),
+        )
     }
 
     @Test

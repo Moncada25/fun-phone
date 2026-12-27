@@ -2,6 +2,8 @@ package com.bookverse.contacts.data.repository
 
 import android.Manifest
 import android.content.ContentResolver
+import android.content.ContentUris
+import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
 import android.os.Build
@@ -235,6 +237,7 @@ class ContactRepository(private val context: Context) {
                 ContactsContract.PhoneLookup.PHOTO_URI,
                 ContactsContract.PhoneLookup.NUMBER,
                 ContactsContract.PhoneLookup.TYPE,
+                ContactsContract.PhoneLookup.CUSTOM_RINGTONE,
             ),
             null,
             null,
@@ -248,6 +251,7 @@ class ContactRepository(private val context: Context) {
                 providerPhotoUri = cursor.getString(3),
                 number = cursor.getString(4)?.takeIf(String::isNotBlank) ?: number,
                 phoneType = savedPhoneType(cursor.getInt(5)),
+                ringtone = cursor.getString(6),
             )
         }
     }
@@ -264,6 +268,7 @@ class ContactRepository(private val context: Context) {
                 ContactsContract.CommonDataKinds.Phone.PHOTO_URI,
                 ContactsContract.CommonDataKinds.Phone.NUMBER,
                 ContactsContract.CommonDataKinds.Phone.TYPE,
+                ContactsContract.CommonDataKinds.Phone.CUSTOM_RINGTONE,
             ),
             null,
             null,
@@ -284,6 +289,7 @@ class ContactRepository(private val context: Context) {
                         providerPhotoUri = cursor.getString(3),
                         number = savedNumber,
                         phoneType = savedPhoneType(cursor.getInt(5)),
+                        ringtone = cursor.getString(6),
                     )
                 }
             }
@@ -298,6 +304,7 @@ class ContactRepository(private val context: Context) {
         providerPhotoUri: String?,
         number: String,
         phoneType: PhoneEntity.Type,
+        ringtone: String?,
     ): Contact = Contact(
         id = contactId.toString(),
         name = displayName?.takeIf(String::isNotBlank) ?: context.getString(CoreUiR.string.unknown),
@@ -306,6 +313,7 @@ class ContactRepository(private val context: Context) {
             lookupKey = lookupKey,
             providerUri = providerPhotoUri?.takeIf(String::isNotBlank)?.let(Uri::parse),
         ),
+        ringtone = ringtone?.let(Uri::parse),
     )
 
     private fun savedPhoneType(providerType: Int): PhoneEntity.Type = when (providerType) {
@@ -314,6 +322,31 @@ class ContactRepository(private val context: Context) {
         ContactsContract.CommonDataKinds.Phone.TYPE_HOME -> PhoneEntity.Type.HOME
         ContactsContract.CommonDataKinds.Phone.TYPE_MAIN -> PhoneEntity.Type.MAIN
         else -> PhoneEntity.Type.OTHER
+    }
+
+    suspend fun setFavorite(contactId: String, isFavorite: Boolean): ContactOptionResult =
+        updateContactOption(contactId) {
+            put(ContactsContract.Contacts.STARRED, if (isFavorite) 1 else 0)
+        }
+
+    private suspend fun updateContactOption(
+        contactId: String,
+        fillValues: ContentValues.() -> Unit,
+    ): ContactOptionResult = withContext(Dispatchers.IO) {
+        val providerId = contactId.toLongOrNull() ?: return@withContext ContactOptionResult.NOT_FOUND
+        val updatedRows = runCatching {
+            context.contentResolver.update(
+                ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, providerId),
+                ContentValues().apply(fillValues),
+                null,
+                null,
+            )
+        }.getOrNull()
+        when (updatedRows) {
+            null -> ContactOptionResult.FAILED
+            0 -> ContactOptionResult.NOT_FOUND
+            else -> ContactOptionResult.SAVED
+        }
     }
 
     suspend fun blockContact(contact: Contact): Boolean = withContext(Dispatchers.IO) {
@@ -901,6 +934,12 @@ class ContactRepository(private val context: Context) {
         val normalized = normalizeForComparison(rawNumber)
         return BlockedNumberMatchPolicy.keys(rawNumber, normalized)
     }
+}
+
+enum class ContactOptionResult {
+    SAVED,
+    NOT_FOUND,
+    FAILED,
 }
 
 enum class ContactInsertResult {

@@ -26,6 +26,7 @@ import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
 import com.bookverse.contacts.domain.call.AudioRoute
 import com.bookverse.contacts.domain.call.CallState
+import com.bookverse.contacts.domain.call.ContactRingtone
 import com.bookverse.contacts.domain.call.IncomingCallDisplay
 import com.bookverse.contacts.domain.call.SimDecision
 import com.bookverse.contacts.domain.call.SimPreference
@@ -446,11 +447,7 @@ class FunPhoneInCallService : InCallService() {
                 AppSettingsViewModel.incomingCallDisplay(applicationContext) == IncomingCallDisplay.FULL_SCREEN
             }
             val telecomName = withContext(Dispatchers.Main) { knownCallerName(id) }
-            val caller = if (telecomName == null) {
-                awaitCallerWithinDeadline(callerLookup, CALLER_NAME_DEADLINE_MILLIS)
-            } else {
-                null
-            }
+            val caller = awaitCallerWithinDeadline(callerLookup, CALLER_LOOKUP_DEADLINE_MILLIS)
             withContext(Dispatchers.Main) {
                 caller?.let { applyCallerName(call, id, it.name) }
                 presentIncomingCall(
@@ -458,6 +455,7 @@ class FunPhoneInCallService : InCallService() {
                     number = number,
                     displayName = telecomName ?: caller?.name,
                     fullScreen = fullScreen,
+                    contactRingtone = ContactRingtone.fromStoredValue(caller?.ringtone?.toString()),
                 )
             }
 
@@ -582,12 +580,19 @@ class FunPhoneInCallService : InCallService() {
         number: String,
         displayName: String?,
         fullScreen: Boolean,
+        contactRingtone: ContactRingtone,
     ) {
         if (!isStillRinging(id)) return
         val callWaiting = DefaultCallRepository.calls.value.any { other ->
             other.id != id && other.state != CallState.RINGING && other.state != CallState.DISCONNECTED
         }
-        CallRinger.start(this, id, callWaiting, silenced = SilencedCalls.consume(number))
+        CallRinger.start(
+            context = this,
+            callId = id,
+            callWaiting = callWaiting,
+            silenced = SilencedCalls.consume(number),
+            contactRingtone = contactRingtone,
+        )
         val keyguardManager = getSystemService(KeyguardManager::class.java)
         val deviceLocked = keyguardManager?.isKeyguardLocked == true
         val quiet = IncomingCallAlertPolicy.startsQuiet(fullScreen, deviceLocked)
@@ -664,7 +669,7 @@ class FunPhoneInCallService : InCallService() {
 
     private companion object {
         const val BLOCKED_LOOKUP_TIMEOUT_MILLIS = 1_000L
-        const val CALLER_NAME_DEADLINE_MILLIS = 300L
+        const val CALLER_LOOKUP_DEADLINE_MILLIS = 300L
         const val INCOMING_SETTING_TIMEOUT_MILLIS = 1_000L
         const val CALL_AVATAR_SIZE = 196
     }

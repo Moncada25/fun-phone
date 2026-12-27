@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Contacts: the 18 included call backgrounds can be chosen for each contact, for incoming and ongoing calls.
 
+### Fixed
+- Calls: a contact's own ringtone now plays when they call. Before, every call used the phone's
+  default ringtone. If the chosen sound no longer exists, the default one plays.
+- Contacts: adding or removing a favorite no longer erases the contact's ringtone.
+
 ## [3.22.19] - 2026-12-26
 
 ### Added
