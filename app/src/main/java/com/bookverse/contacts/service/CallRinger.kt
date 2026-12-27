@@ -6,13 +6,18 @@ import android.media.AudioManager
 import android.media.Ringtone
 import android.media.RingtoneManager
 import android.media.ToneGenerator
+import android.net.Uri
 import android.os.Build
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import androidx.core.net.toUri
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
+import com.bookverse.contacts.domain.call.ContactRingtone
+import com.bookverse.contacts.domain.call.IncludedRingtone
+import com.bookverse.contacts.ui.screens.calls.playbackUri
 
 internal data class RingerOutputs(
     val playRingtone: Boolean,
@@ -25,17 +30,31 @@ internal fun resolveRingerOutputs(
     ringVolume: Int,
     callWaiting: Boolean,
     silenced: Boolean = false,
+    contactRingtone: ContactRingtone = ContactRingtone.Default,
 ): RingerOutputs = if (silenced) {
     RingerOutputs(playRingtone = false, vibrate = false, playWaitingTone = false)
 } else if (callWaiting) {
     RingerOutputs(playRingtone = false, vibrate = false, playWaitingTone = true)
 } else {
     RingerOutputs(
-        playRingtone = ringerMode == AudioManager.RINGER_MODE_NORMAL && ringVolume > 0,
+        playRingtone = ringerMode == AudioManager.RINGER_MODE_NORMAL &&
+            ringVolume > 0 &&
+            contactRingtone != ContactRingtone.Silent,
         vibrate = ringerMode != AudioManager.RINGER_MODE_SILENT,
         playWaitingTone = false,
     )
 }
+
+internal fun <T : Any> firstPlayingRingtone(
+    contactRingtone: ContactRingtone,
+    playIncludedRingtone: (IncludedRingtone) -> T?,
+    playContactRingtone: (String) -> T?,
+    playDefaultRingtone: () -> T?,
+): T? = when (contactRingtone) {
+    is ContactRingtone.Included -> playIncludedRingtone(contactRingtone.ringtone)
+    is ContactRingtone.Custom -> playContactRingtone(contactRingtone.uri)
+    ContactRingtone.Default, ContactRingtone.Silent -> null
+} ?: playDefaultRingtone()
 
 internal class RingingCallTracker {
     private val ringingIds = linkedSetOf<String>()
@@ -74,7 +93,13 @@ object CallRinger {
     private var toneGenerator: ToneGenerator? = null
 
     @Synchronized
-    fun start(context: Context, callId: String, callWaiting: Boolean, silenced: Boolean = false) {
+    fun start(
+        context: Context,
+        callId: String,
+        callWaiting: Boolean,
+        silenced: Boolean = false,
+        contactRingtone: ContactRingtone = ContactRingtone.Default,
+    ) {
         if (!tracker.onRinging(callId)) return
         if (silenced) tracker.silence()
         val appContext = context.applicationContext
@@ -84,8 +109,9 @@ object CallRinger {
             ringVolume = audioManager?.getStreamVolume(AudioManager.STREAM_RING) ?: 0,
             callWaiting = callWaiting,
             silenced = silenced,
+            contactRingtone = contactRingtone,
         )
-        if (outputs.playRingtone) playRingtone(appContext)
+        if (outputs.playRingtone) playRingtone(appContext, contactRingtone)
         if (outputs.vibrate) vibrate(appContext)
         if (outputs.playWaitingTone) playWaitingTone()
         DiagnosticLog.debug(DiagnosticEvent.CALL_RINGER_STARTED)
@@ -122,17 +148,33 @@ object CallRinger {
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .build()
 
-    private fun playRingtone(context: Context) {
-        val uri = RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_RINGTONE)
+    private fun playRingtone(context: Context, contactRingtone: ContactRingtone) {
+        ringtone = firstPlayingRingtone(
+            contactRingtone = contactRingtone,
+            playIncludedRingtone = { startLoopingOrStop(context, it.playbackUri(context.packageName)) },
+            playContactRingtone = { uri -> startLoopingOrStop(context, uri.toUri()) },
+            playDefaultRingtone = { startLooping(context, defaultRingtoneUri(context)) },
+        )
+        if (ringtone == null) DiagnosticLog.error(DiagnosticEvent.CALL_RINGER_FAILED)
+    }
+
+    private fun defaultRingtoneUri(context: Context): Uri =
+        RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_RINGTONE)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
-        runCatching {
-            RingtoneManager.getRingtone(context, uri)?.apply {
-                audioAttributes = ringtoneAttributes()
-                isLooping = true
-                play()
-            }
-        }.onSuccess { ringtone = it }
-            .onFailure { DiagnosticLog.error(DiagnosticEvent.CALL_RINGER_FAILED) }
+
+    private fun startLooping(context: Context, uri: Uri): Ringtone? = runCatching {
+        RingtoneManager.getRingtone(context, uri)?.apply {
+            audioAttributes = ringtoneAttributes()
+            isLooping = true
+            play()
+        }
+    }.getOrNull()
+
+    private fun startLoopingOrStop(context: Context, uri: Uri): Ringtone? {
+        val candidate = startLooping(context, uri) ?: return null
+        if (runCatching { candidate.isPlaying }.getOrDefault(false)) return candidate
+        runCatching { candidate.stop() }
+        return null
     }
 
     private fun vibrate(context: Context) {

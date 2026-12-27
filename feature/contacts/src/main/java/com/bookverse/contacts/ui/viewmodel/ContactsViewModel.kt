@@ -1,8 +1,11 @@
 package com.bookverse.contacts.ui.viewmodel
 
+import com.bookverse.contacts.domain.call.ContactRingtone
 import com.bookverse.contacts.domain.call.ResolvedCallBackground
 import com.bookverse.contacts.utils.ContactDisplay
 import com.bookverse.contacts.feature.contacts.R
+import com.bookverse.contacts.ui.components.toContactRingtone
+import com.bookverse.contacts.ui.components.toUri
 import com.bookverse.contacts.ui.screens.history.CallHistoryDirectory
 import android.app.Application
 import android.content.ContentResolver
@@ -12,7 +15,6 @@ import android.database.Cursor
 import android.graphics.Bitmap
 import android.net.Uri
 import android.provider.CallLog
-import androidx.annotation.StringRes
 import androidx.core.content.FileProvider
 import androidx.core.graphics.createBitmap
 import androidx.lifecycle.AndroidViewModel
@@ -29,6 +31,7 @@ import com.bookverse.contacts.data.model.idsBySource
 import com.bookverse.contacts.data.repository.BlockedNumberInfo
 import com.bookverse.contacts.data.repository.ContactCacheRepository
 import com.bookverse.contacts.data.repository.ContactImportRepository
+import com.bookverse.contacts.data.repository.ContactOptionResult
 import com.bookverse.contacts.data.repository.ContactRepository
 import com.bookverse.contacts.data.repository.ContactVCardRepository
 import com.bookverse.contacts.data.repository.InCallBackgroundChange
@@ -874,61 +877,36 @@ class ContactsViewModel(
 
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val contactsApi = Contacts(application)
-                val contact = contactsApi
-                    .query()
-                    .where { Contact.Id equalTo contactId }
-                    .find()
-                    .firstOrNull()
-
-                if (contact == null) {
-                    showFavoriteUpdateError(contactId, previousContact, R.string.contact_edit_not_found)
-                    return@launch
-                }
-
-                val updateResult = contactsApi
-                    .update()
-                    .contacts(
-                        contact.mutableCopy {
-                            setOptions {
-                                starred = isFavorite
-                            }
+                val result = contactRepository.setFavorite(contactId, isFavorite)
+                val persisted = result == ContactOptionResult.SAVED &&
+                    refreshContactsFromSource().firstOrNull { it.id == contactId }?.isFavorite == isFavorite
+                if (persisted) {
+                    withContext(Dispatchers.Main) {
+                        if (message.isNotEmpty()) {
+                            _snackbarEvents.tryEmit(ContactSnackEvent(message, SnackbarType.Success))
                         }
-                    )
-                    .deleteBlanks(true)
-                    .commit()
-
-                if (updateResult.isSuccessful) {
-                    val refreshedContacts = refreshContactsFromSource()
-                    val persistedFavorite = refreshedContacts.firstOrNull {
-                        it.id == contactId
-                    }?.isFavorite
-
-                    if (persistedFavorite == isFavorite) {
-                        withContext(Dispatchers.Main) {
-                            if (message.isNotEmpty()) {
-                                _snackbarEvents.tryEmit(ContactSnackEvent(message, SnackbarType.Success))
-                            }
-                            onPersisted()
-                            refreshWidgets()
-                        }
-                    } else {
-                        showFavoriteUpdateError(contactId, previousContact)
+                        onPersisted()
+                        refreshWidgets()
                     }
                 } else {
-                    showFavoriteUpdateError(contactId, previousContact)
+                    showContactUpdateError(contactId, previousContact, result)
                 }
             } catch (_: Exception) {
-                showFavoriteUpdateError(contactId, previousContact)
+                showContactUpdateError(contactId, previousContact)
             }
         }
     }
 
-    private suspend fun showFavoriteUpdateError(
+    private suspend fun showContactUpdateError(
         contactId: String,
         previousContact: Contact,
-        @StringRes messageRes: Int = R.string.contact_update_error,
+        result: ContactOptionResult = ContactOptionResult.FAILED,
     ) {
+        val messageRes = if (result == ContactOptionResult.NOT_FOUND) {
+            R.string.contact_edit_not_found
+        } else {
+            R.string.contact_update_error
+        }
         withContext(Dispatchers.Main) {
             _contacts.value = _contacts.value.map { contact ->
                 if (contact.id == contactId) previousContact else contact
@@ -939,6 +917,24 @@ class ContactsViewModel(
                     kind = SnackbarType.Error
                 )
             )
+        }
+    }
+
+    fun setRingtone(contactId: String, ringtone: ContactRingtone) {
+        val previousContact = _contacts.value.firstOrNull { it.id == contactId } ?: return
+        if (previousContact.ringtone.toContactRingtone() == ringtone) return
+
+        _contacts.value = _contacts.value.map { contact ->
+            if (contact.id == contactId) contact.copy(ringtone = ringtone.toUri()) else contact
+        }
+
+        viewModelScope.launch {
+            val result = contactRepository.setRingtone(contactId, ringtone)
+            if (result == ContactOptionResult.SAVED) {
+                loadContacts()
+            } else {
+                showContactUpdateError(contactId, previousContact, result)
+            }
         }
     }
 

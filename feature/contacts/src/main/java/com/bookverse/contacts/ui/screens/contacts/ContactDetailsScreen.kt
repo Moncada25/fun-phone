@@ -1,5 +1,8 @@
 package com.bookverse.contacts.ui.screens.contacts
 
+import com.bookverse.contacts.ui.components.ContactRingtoneSheet
+import com.bookverse.contacts.ui.components.contactRingtoneLabel
+import com.bookverse.contacts.ui.components.toContactRingtone
 import com.bookverse.contacts.ui.components.localizedDateFormat
 import com.bookverse.contacts.ui.components.DATE_SKELETON_MONTH_DAY
 import com.bookverse.contacts.utils.ContactDisplay
@@ -7,7 +10,6 @@ import com.bookverse.contacts.feature.contacts.R
 import com.bookverse.contacts.utils.PhoneActionLauncher
 import com.bookverse.contacts.ui.theme.SecondaryTextAlpha
 import android.graphics.Bitmap
-import android.media.RingtoneManager
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -59,6 +61,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -226,6 +229,7 @@ fun ContactDetailsScreen(
     var showConfirmDeleteHistory by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var showRingtoneSheet by rememberSaveable { mutableStateOf(false) }
     var showPhoneSelectionDialog by remember { mutableStateOf(false) }
     var showAccountsDialog by remember(contact.id, contactAccounts) { mutableStateOf(false) }
     var phoneAction by remember { mutableStateOf<(String) -> Unit>({}) }
@@ -342,7 +346,6 @@ fun ContactDetailsScreen(
             val companyCopied = stringResource(R.string.company_copied)
             val websiteCopied = stringResource(R.string.website_copied)
             val websiteFallback = stringResource(CoreUiR.string.website)
-            val ringtoneFallback = stringResource(R.string.ringtone)
             val locale = LocaleController.effectiveLocale(context)
 
             fun copyValue(value: String, message: String) {
@@ -373,16 +376,8 @@ fun ContactDetailsScreen(
             val contactCompany = contact.company?.takeIf { it.isNotBlank() }
             val contactNotes = contact.notes?.takeIf { it.isNotBlank() }
             val contactBirthday = contact.birthday
-            val hasRingtone = contact.ringtone.toString() != "null"
-            val ringtoneName = if (hasRingtone) {
-                remember(contact.ringtone) {
-                    runCatching {
-                        RingtoneManager.getRingtone(context, contact.ringtone)?.getTitle(context)
-                    }.getOrNull()
-                } ?: ringtoneFallback
-            } else {
-                null
-            }
+            val contactRingtone = contact.ringtone.toContactRingtone()
+            val canChooseRingtone = contact.id.isNotBlank()
 
             val callIcon = rememberVectorPainter(Icons.Outlined.Call)
             val messageIcon = rememberVectorPainter(Icons.AutoMirrored.Outlined.Message)
@@ -561,7 +556,7 @@ fun ContactDetailsScreen(
                     }
                 }
 
-                if (contactCompany != null || contactBirthday != null || contactNotes != null || hasRingtone) {
+                if (contactCompany != null || contactBirthday != null || contactNotes != null || canChooseRingtone) {
                     item(key = "about") {
                         Column {
                             DetailSectionDivider()
@@ -596,12 +591,13 @@ fun ContactDetailsScreen(
                                     supporting = stringResource(CoreUiR.string.notes_title),
                                 )
                             }
-                            if (ringtoneName != null) {
+                            if (canChooseRingtone) {
                                 DetailRow(
                                     icon = ringtoneIcon,
-                                    headline = ringtoneName,
-                                    supporting = ringtoneFallback,
+                                    headline = contactRingtoneLabel(contactRingtone),
+                                    supporting = stringResource(R.string.ringtone),
                                     headlineMaxLines = 1,
+                                    onClick = { showRingtoneSheet = true },
                                 )
                             }
                         }
@@ -787,6 +783,14 @@ fun ContactDetailsScreen(
                         }
                     }
                 }
+            }
+
+            if (showRingtoneSheet) {
+                ContactRingtoneSheet(
+                    selected = contactRingtone,
+                    onSelected = { contactsViewModel.setRingtone(contact.id, it) },
+                    onDismiss = { showRingtoneSheet = false },
+                )
             }
 
             if (showDeleteDialog) {

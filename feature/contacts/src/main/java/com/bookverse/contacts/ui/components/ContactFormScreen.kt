@@ -1,13 +1,7 @@
 package com.bookverse.contacts.ui.components
 
-import android.app.Activity
-import android.content.Intent
-import android.media.RingtoneManager
 import android.net.Uri
-import android.os.Build
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -37,7 +31,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material.icons.filled.Android
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.AddAPhoto
 import androidx.compose.material.icons.outlined.Cake
@@ -53,7 +46,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -76,7 +68,6 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -247,7 +238,10 @@ fun ContactFormScreen(
         )
     }
     var showSocialNetworkDialog by rememberSaveable(formKey) { mutableStateOf(false) }
-    var ringtoneUri by rememberSaveable(formKey) { mutableStateOf(contactToEdit?.ringtone) }
+    var ringtoneUri by rememberSaveable(formKey) {
+        mutableStateOf(contactToEdit?.ringtone.toContactRingtone().toUri())
+    }
+    var showRingtoneSheet by rememberSaveable(formKey) { mutableStateOf(false) }
     var showTagDialog by rememberSaveable(formKey) { mutableStateOf(false) }
     var pendingTagIds by rememberSaveable(formKey, stateSaver = TagIdsDraftSaver) {
         mutableStateOf<Set<Long>>(emptySet())
@@ -261,7 +255,6 @@ fun ContactFormScreen(
         allTags.filter { it.id in pendingTagIds }
     }
     val context = LocalContext.current
-    val resources = LocalResources.current
     var isSaving by remember(formKey) { mutableStateOf(false) }
     var existingIncomingCallBackground by remember(formKey) { mutableStateOf<ResolvedCallBackground<Uri>?>(null) }
     var incomingCallBackgroundChange by rememberSaveable(
@@ -346,7 +339,7 @@ fun ContactFormScreen(
             photoUri = contactToEdit?.photoUri?.toString(),
             birthday = contactToEdit?.birthday,
             socialNetworks = contactToEdit?.socialMedia ?: emptyList(),
-            ringtoneUri = contactToEdit?.ringtone?.toString(),
+            ringtoneUri = contactToEdit?.ringtone.toContactRingtone().toStoredValue(),
             pendingTagIds = emptySet(),
             backgroundsChanged = false,
         )
@@ -400,14 +393,6 @@ fun ContactFormScreen(
                 cleanupIncomingCallBackgroundTemporary(pendingIncomingCallBackgroundUri)
                 cleanupInCallBackgroundTemporary(pendingInCallBackgroundUri)
             }
-        }
-    }
-
-    val ringtoneLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        if (result.resultCode == Activity.RESULT_OK) {
-            ringtoneUri = result.data?.getRingtoneUriCompat()
         }
     }
 
@@ -743,65 +728,11 @@ fun ContactFormScreen(
                                 notConfiguredRes = R.string.in_call_background_not_configured,
                             )
 
-                            val hasRingtone = ringtoneUri != null && ringtoneUri.toString() != "null"
-                            val ringtoneTitle = remember(ringtoneUri) {
-                                if (hasRingtone) {
-                                    runCatching {
-                                        RingtoneManager.getRingtone(context, ringtoneUri)?.getTitle(context)
-                                    }.getOrNull()
-                                } else {
-                                    null
-                                }
-                            }
-                            val ringtoneName = when {
-                                !hasRingtone -> stringResource(R.string.select_ringtone)
-                                ringtoneTitle != null -> ringtoneTitle
-                                else -> stringResource(R.string.ringtone)
-                            }
-
                             DetailRow(
                                 icon = ringtoneIcon,
                                 headline = stringResource(R.string.ringtone),
-                                supporting = ringtoneName,
-                                onClick = {
-                                    val intent =
-                                        Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
-                                            putExtra(
-                                                RingtoneManager.EXTRA_RINGTONE_TYPE,
-                                                RingtoneManager.TYPE_RINGTONE
-                                            )
-                                            putExtra(
-                                                RingtoneManager.EXTRA_RINGTONE_TITLE,
-                                                resources.getString(R.string.select_ringtone)
-                                            )
-                                            putExtra(
-                                                RingtoneManager.EXTRA_RINGTONE_EXISTING_URI,
-                                                ringtoneUri
-                                            )
-                                            putExtra(
-                                                RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT,
-                                                true
-                                            )
-                                            putExtra(
-                                                RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT,
-                                                true
-                                            )
-                                        }
-                                    ringtoneLauncher.launch(intent)
-                                },
-                                trailing = if (hasRingtone) {
-                                    {
-                                        IconButton(onClick = { ringtoneUri = null }) {
-                                            Icon(
-                                                imageVector = Icons.Default.Close,
-                                                contentDescription = stringResource(CoreUiR.string.delete),
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                        }
-                                    }
-                                } else {
-                                    null
-                                },
+                                supporting = contactRingtoneLabel(ringtoneUri.toContactRingtone()),
+                                onClick = { showRingtoneSheet = true },
                             )
 
                             if (contactTagViewModel != null) {
@@ -929,6 +860,14 @@ fun ContactFormScreen(
                     },
                     hasExistingPhoto = photoUri != null,
                     existingPhotoUri = photoUri,
+                )
+            }
+
+            if (showRingtoneSheet) {
+                ContactRingtoneSheet(
+                    selected = ringtoneUri.toContactRingtone(),
+                    onSelected = { ringtoneUri = it.toUri() },
+                    onDismiss = { showRingtoneSheet = false },
                 )
             }
 
@@ -1274,15 +1213,6 @@ internal fun IncomingCallBackgroundField(
                 }
             }
         }
-    }
-}
-
-private fun Intent.getRingtoneUriCompat(): Uri? {
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java)
-    } else {
-        @Suppress("DEPRECATION")
-        getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
     }
 }
 

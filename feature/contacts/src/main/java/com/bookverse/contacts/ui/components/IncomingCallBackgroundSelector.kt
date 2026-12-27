@@ -124,7 +124,7 @@ fun IncomingCallBackgroundSelector(
         title = stringResource(if (choosingPreset) R.string.call_background_app_presets else titleRes),
         subtitle = if (choosingPreset) null else stringResource(subtitleRes),
         navigationIcon = if (choosingPreset) {
-            { PresetBackButton(onClick = { choosingPreset = false }) }
+            { SheetBackButton(onClick = { choosingPreset = false }) }
         } else {
             null
         },
@@ -233,7 +233,7 @@ fun IncomingCallBackgroundSelector(
 }
 
 @Composable
-private fun PresetBackButton(onClick: () -> Unit) {
+internal fun SheetBackButton(onClick: () -> Unit) {
     IconButton(onClick = onClick) {
         Icon(
             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
