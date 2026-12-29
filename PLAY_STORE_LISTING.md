@@ -1,7 +1,7 @@
 # Google Play listing source
 
 **Listing copy:** 3.22.17/297 behavior; local candidate, not saved in Play Console
-**Release notes candidate below:** 3.22.19 (299)
+**Release notes candidate below:** 3.22.20 (300)
 **Graphics candidate:** current 3.22.17/297 UI; not a Play publication claim
 **Primary markets:** English global and Spanish LATAM
 **Available app languages:** English, Spanish, Portuguese, French and German
@@ -262,37 +262,37 @@ Código aberto: qualquer pessoa pode ler o código, relatar um problema ou suger
 
 Para começar, abra Status do dispositivo após instalar, conceda as permissões e escolha o Fun Phone como app de telefone padrão. Alguns recursos dependem do aparelho e da versão do Android.
 
-## What's new — 3.22.19
+## What's new — 3.22.20
 
 ### English
 
-• Calls: the background stays still when you answer instead of disappearing for a moment.
-• Call backgrounds: a contact with a single background uses it for the whole call, including calls you make.
-• First setup: activating Fun Phone takes one action, and you can use only your contacts without changing your phone app.
+• Ringtones: a contact's own ringtone now plays when they call. Choose a sound from your phone, silent or one of eight new Fun Phone ringtones.
+• Call backgrounds: give each contact one of the 18 included backgrounds, for incoming and ongoing calls.
+• Favorites: adding or removing a favorite no longer erases its ringtone.
 
 ### Español
 
-• Llamadas: al contestar, el fondo se queda quieto en vez de desaparecer por un momento.
-• Fondos de llamada: un contacto con un solo fondo lo usa durante toda la llamada, también en las que haces tú.
-• Configuración inicial: activar Fun Phone es una sola acción, y puedes usar solo tus contactos sin cambiar tu app de teléfono.
+• Tonos: el tono propio de un contacto ahora suena cuando te llama. Elige un sonido de tu teléfono, silencio o uno de los ocho tonos nuevos de Fun Phone.
+• Fondos de llamada: ponle a cada contacto uno de los 18 fondos incluidos, para llamadas entrantes y en curso.
+• Favoritos: agregar o quitar un favorito ya no borra su tono.
 
 ### Deutsch
 
-• Anrufe: Beim Annehmen bleibt der Hintergrund stehen, statt kurz zu verschwinden.
-• Anrufhintergründe: Hat ein Kontakt nur einen Hintergrund, gilt er für den ganzen Anruf, auch wenn du anrufst.
-• Ersteinrichtung: Fun Phone wird mit einer Aktion aktiviert. Du kannst auch nur deine Kontakte nutzen, ohne die Telefon-App zu wechseln.
+• Klingeltöne: Der eigene Klingelton eines Kontakts ertönt jetzt bei Anrufen. Wähle einen Ton vom Telefon, stumm oder einen von acht neuen Fun Phone-Tönen.
+• Anrufhintergründe: Gib jedem Kontakt einen der 18 enthaltenen Hintergründe, für eingehende und laufende Anrufe.
+• Favoriten: Hinzufügen oder Entfernen löscht den Klingelton nicht mehr.
 
 ### Français
 
-• Appels : quand vous répondez, le fond reste en place au lieu de disparaître un instant.
-• Fonds d’appel : un contact avec un seul fond l’utilise pendant tout l’appel, y compris ceux que vous passez.
-• Première configuration : une seule action active Fun Phone, et vous pouvez utiliser seulement vos contacts sans changer d’appli Téléphone.
+• Sonneries : la sonnerie propre à un contact retentit désormais quand il appelle. Choisissez un son du téléphone, le silence ou l’une des huit nouvelles sonneries Fun Phone.
+• Fonds d’appel : donnez à chaque contact l’un des 18 fonds inclus, pour les appels entrants et en cours.
+• Favoris : ajouter ou retirer un favori n’efface plus sa sonnerie.
 
 ### Português
 
-• Chamadas: ao atender, o fundo fica parado em vez de sumir por um instante.
-• Fundos de chamada: um contato com um só fundo usa esse fundo na chamada toda, inclusive nas que você faz.
-• Configuração inicial: ativar o Fun Phone é uma única ação, e dá para usar só seus contatos sem trocar seu app de telefone.
+• Toques: o toque próprio de um contato agora soa quando ele liga. Escolha um som do celular, silêncio ou um dos oito toques novos do Fun Phone.
+• Fundos de chamada: dê a cada contato um dos 18 fundos incluídos, para chamadas recebidas e em curso.
+• Favoritos: adicionar ou remover um favorito não apaga mais o toque.
 
 ## Screenshot order
 
