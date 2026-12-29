@@ -595,7 +595,7 @@ fun ContactDetailsScreen(
                                 DetailRow(
                                     icon = ringtoneIcon,
                                     headline = contactRingtoneLabel(contactRingtone),
-                                    supporting = stringResource(R.string.ringtone),
+                                    supporting = stringResource(CoreUiR.string.ringtone),
                                     headlineMaxLines = 1,
                                     onClick = { showRingtoneSheet = true },
                                 )

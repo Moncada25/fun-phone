@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Calls: a Ringtone setting for every call. Random plays a different ringtone on each call, from the
+  Fun Phone ringtones you mark and up to 20 songs or sounds of your own. A ringtone chosen for a
+  contact always comes first.
+
 ## [3.22.20] - 2026-12-29
 
 ### Added

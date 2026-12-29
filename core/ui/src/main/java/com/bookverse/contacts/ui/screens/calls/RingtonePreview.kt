@@ -1,4 +1,4 @@
-package com.bookverse.contacts.ui.components
+package com.bookverse.contacts.ui.screens.calls
 
 import android.content.Context
 import android.media.AudioAttributes
@@ -15,11 +15,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import com.bookverse.contacts.domain.call.IncludedRingtone
-import com.bookverse.contacts.ui.screens.calls.soundRes
+import com.bookverse.contacts.domain.call.PlaylistRingtone
 
 @Stable
-internal class RingtonePreview(private val context: Context) {
+class RingtonePreview internal constructor(private val context: Context) {
     private val audioManager = context.getSystemService(AudioManager::class.java)
     private val attributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -31,10 +30,10 @@ internal class RingtonePreview(private val context: Context) {
         .build()
     private var player: MediaPlayer? = null
 
-    var playing by mutableStateOf<IncludedRingtone?>(null)
+    var playing by mutableStateOf<PlaylistRingtone?>(null)
         private set
 
-    fun toggle(ringtone: IncludedRingtone) {
+    fun toggle(ringtone: PlaylistRingtone) {
         val wasPlaying = playing == ringtone
         stop()
         if (!wasPlaying) play(ringtone)
@@ -47,11 +46,12 @@ internal class RingtonePreview(private val context: Context) {
         audioManager.abandonAudioFocusRequest(focusRequest)
     }
 
-    private fun play(ringtone: IncludedRingtone) {
+    private fun play(ringtone: PlaylistRingtone) {
         if (audioManager.requestAudioFocus(focusRequest) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
         val created = MediaPlayer.create(
             context,
-            ringtone.soundRes,
+            ringtone.playbackUri(context),
+            null,
             attributes,
             audioManager.generateAudioSessionId(),
         )
@@ -67,7 +67,7 @@ internal class RingtonePreview(private val context: Context) {
 }
 
 @Composable
-internal fun rememberRingtonePreview(): RingtonePreview {
+fun rememberRingtonePreview(): RingtonePreview {
     val context = LocalContext.current.applicationContext
     val preview = remember(context) { RingtonePreview(context) }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { preview.stop() }
