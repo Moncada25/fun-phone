@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.22.20] - 2026-12-29
+
 ### Added
 - Contacts: the 18 included call backgrounds can be chosen for each contact, for incoming and ongoing calls.
 - Contacts: eight original Fun Phone ringtones for each contact, with a preview.

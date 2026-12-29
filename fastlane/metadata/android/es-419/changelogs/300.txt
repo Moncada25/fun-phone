@@ -1,0 +1,3 @@
+• Tonos: el tono propio de un contacto ahora suena cuando te llama. Elige un sonido de tu teléfono, silencio o uno de los ocho tonos nuevos de Fun Phone.
+• Fondos de llamada: ponle a cada contacto uno de los 18 fondos incluidos, para llamadas entrantes y en curso.
+• Favoritos: agregar o quitar un favorito ya no borra su tono.

@@ -1,0 +1,3 @@
+• Klingeltöne: Der eigene Klingelton eines Kontakts ertönt jetzt bei Anrufen. Wähle einen Ton vom Telefon, stumm oder einen von acht neuen Fun Phone-Tönen.
+• Anrufhintergründe: Gib jedem Kontakt einen der 18 enthaltenen Hintergründe, für eingehende und laufende Anrufe.
+• Favoriten: Hinzufügen oder Entfernen löscht den Klingelton nicht mehr.
