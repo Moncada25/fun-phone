@@ -153,6 +153,7 @@ fun SettingsScreen(
     onNavigateToTagManager: () -> Unit = {},
     onNavigateToDuplicateContacts: () -> Unit = {},
     onNavigateToContactRecycleBin: () -> Unit = {},
+    onNavigateToSimContacts: () -> Unit = {},
     onNavigateToToolsReorder: () -> Unit = {}
 ) {
     val backgroundColor = MaterialTheme.colorScheme.background
@@ -618,6 +619,7 @@ fun SettingsScreen(
         onDefaultAccount = { activeSheet = SettingsSheet.DEFAULT_ACCOUNT },
         onTagManager = onNavigateToTagManager,
         onDuplicateContacts = onNavigateToDuplicateContacts,
+        onSimContacts = onNavigateToSimContacts,
         onBlockedNumbers = { activeSheet = SettingsSheet.BLOCKED_NUMBERS },
         onCallAppearance = { activeSheet = SettingsSheet.CALL_APPEARANCE },
         onCallOptions = { activeSheet = SettingsSheet.CALL_OPTIONS },

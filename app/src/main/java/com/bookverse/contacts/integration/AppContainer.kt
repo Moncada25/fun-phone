@@ -72,6 +72,9 @@ class AppContainer(
     val contactRecycleBinViewModelFactory by lazy {
         ContactRecycleBinViewModelFactory(contactRecycleBin)
     }
+    val simContactsViewModelFactory by lazy {
+        SimContactsViewModelFactory(appContext, contactRepository)
+    }
     val contactTagViewModelFactory by lazy {
         ContactTagViewModelFactory(appContext)
     }

@@ -571,4 +571,5 @@
     <string name="call_background_image">Your image</string>
     <string name="call_background_image_description">Choose a photo from your gallery.</string>
     <string name="call_background_image_error">That image couldn\'t be used. Try another one.</string>
+    <string name="sim_contacts_description">Import, save, edit or delete the contacts on your SIM card</string>
 </resources>

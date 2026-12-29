@@ -483,4 +483,5 @@
     <string name="call_background_contour">Contour lines</string>
     <string name="call_background_group_colors">Colors</string>
     <string name="call_background_group_scenes">Scenes</string>
+    <string name="sim_contacts_title">SIM contacts</string>
 </resources>

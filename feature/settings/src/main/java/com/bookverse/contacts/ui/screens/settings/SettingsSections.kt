@@ -111,6 +111,7 @@ internal data class SettingsSectionsActions(
     val onDefaultAccount: () -> Unit,
     val onTagManager: () -> Unit,
     val onDuplicateContacts: () -> Unit,
+    val onSimContacts: () -> Unit,
     val onBlockedNumbers: () -> Unit,
     val onCallAppearance: () -> Unit,
     val onCallOptions: () -> Unit,
@@ -233,6 +234,9 @@ internal fun buildSettingsSections(
             add(SettingsItemModel("default_account", Icons.Default.ManageAccounts, stringResource(R.string.default_account_title), stringResource(R.string.default_account_description), actions.onDefaultAccount, state.defaultAccountValue))
             add(SettingsItemModel("tags", Lucide.Tags, stringResource(CoreUiR.string.tag_manager_title), stringResource(R.string.tag_manager_description), actions.onTagManager))
             add(SettingsItemModel("duplicates", Lucide.UsersRound, stringResource(CoreUiR.string.duplicate_contacts_title), stringResource(R.string.duplicate_contacts_description), actions.onDuplicateContacts))
+            if (state.hasContactsPermission) {
+                add(SettingsItemModel("sim_contacts", Icons.Default.SimCard, stringResource(CoreUiR.string.sim_contacts_title), stringResource(R.string.sim_contacts_description), actions.onSimContacts))
+            }
             add(SettingsItemModel("contact_recycle_bin", Lucide.ArchiveRestore, stringResource(CoreUiR.string.contact_recycle_bin_title), stringResource(R.string.contact_recycle_bin_description), actions.onContactRecycleBin))
             add(SettingsItemModel("blocked", Icons.Default.AppBlocking, stringResource(R.string.blocked_numbers_title), stringResource(R.string.blocked_numbers_description), actions.onBlockedNumbers, state.blockedNumbersValue))
         },

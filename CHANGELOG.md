@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Contacts: SIM contacts, in Settings, reads the contacts on the SIM card and imports them to the phone or
+  an account, skipping the ones already there. You can also save, edit and delete contacts on the SIM.
+- Contacts: a contact can be copied to the SIM card from its share options.
+- With two SIM cards, Android 12 or newer lets you choose which one to use; Android 10 and 11 use the default one.
+
 ## [3.22.20] - 2026-12-29
 
 ### Added

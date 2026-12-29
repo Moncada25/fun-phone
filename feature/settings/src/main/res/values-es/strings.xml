@@ -565,4 +565,5 @@
     <string name="call_background_image">Tu imagen</string>
     <string name="call_background_image_description">Elige una foto de tu galería.</string>
     <string name="call_background_image_error">No se pudo usar esa imagen. Prueba con otra.</string>
+    <string name="sim_contacts_description">Importa, guarda, edita o elimina los contactos de tu tarjeta SIM</string>
 </resources>

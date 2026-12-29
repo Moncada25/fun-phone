@@ -421,4 +421,5 @@
     <string name="call_background_contour">Relief</string>
     <string name="call_background_group_colors">Couleurs</string>
     <string name="call_background_group_scenes">Scènes</string>
+    <string name="sim_contacts_title">Contacts de la SIM</string>
 </resources>

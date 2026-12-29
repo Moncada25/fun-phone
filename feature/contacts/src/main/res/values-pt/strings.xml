@@ -339,4 +339,51 @@
     <string name="contact_action_favorite">Favorito</string>
     <string name="contact_action_remove_favorite">Remover dos favoritos</string>
     <string name="favorite_undo">Desfazer</string>
+    <string name="sim_contact_copy">Copiar para o cartão SIM</string>
+    <string name="sim_contact_add">Adicionar contato ao SIM</string>
+    <string name="sim_contact_edit">Editar contato do SIM</string>
+    <string name="sim_contact_delete">Excluir do SIM</string>
+    <string name="sim_contact_form_hint">O SIM só guarda um nome e um número.</string>
+    <string name="sim_contact_name_limit">Tamanho máximo: %1$d. Acentos e símbolos podem ocupar mais espaço.</string>
+    <string name="sim_contact_name_too_long">O nome é longo demais para o SIM. O máximo é %1$d, ou menos com acentos ou símbolos.</string>
+    <string name="sim_contact_name_unsupported">Este telefone não consegue salvar esses caracteres no SIM. Tente letras simples.</string>
+    <string name="sim_contact_number_invalid">Digite um número de telefone</string>
+    <string name="sim_contact_number_too_long">O número é longo demais para o SIM</string>
+    <string name="sim_contact_sim_full">O SIM está cheio. Exclua um contato dele e tente novamente.</string>
+    <string name="sim_contact_changed">O SIM mudou nesse meio-tempo. A lista foi atualizada.</string>
+    <string name="sim_contact_save_failed">Não foi possível salvar no SIM. Alguns cartões não permitem.</string>
+    <string name="sim_contact_added">Contato salvo no SIM</string>
+    <string name="sim_contact_updated">Contato do SIM atualizado</string>
+    <string name="sim_contact_on_phone">Já está no seu telefone</string>
+    <string name="sim_contacts_import_selected">Importar selecionados</string>
+    <string name="sim_contacts_loading">Lendo o SIM…</string>
+    <string name="sim_contacts_no_sim_title">Nenhum contato do SIM disponível</string>
+    <string name="sim_contacts_no_sim_description">Verifique se o SIM está inserido e desbloqueado. Alguns eSIMs não podem guardar contatos.</string>
+    <string name="sim_contacts_error_title">Não foi possível ler o SIM</string>
+    <string name="sim_contacts_error_description">Verifique o SIM e a permissão de contatos e tente novamente.</string>
+    <string name="sim_contacts_empty_title">O SIM não tem contatos</string>
+    <string name="sim_contacts_empty_description">Você pode salvar nele um nome e um número.</string>
+    <string name="sim_contacts_usage">Espaço usado: %1$d de %2$d</string>
+    <string name="sim_contacts_import_result_title">Importação do SIM concluída</string>
+    <string name="sim_contacts_delete_title">Excluir do SIM</string>
+    <plurals name="sim_contacts_import_action">
+        <item quantity="one">Importar %1$d contato para o telefone</item>
+        <item quantity="many">Importar %1$d contatos para o telefone</item>
+        <item quantity="other">Importar %1$d contatos para o telefone</item>
+    </plurals>
+    <plurals name="sim_contacts_delete_message">
+        <item quantity="one">Excluir %1$d contato do SIM? Não é possível desfazer.</item>
+        <item quantity="many">Excluir %1$d contatos do SIM? Não é possível desfazer.</item>
+        <item quantity="other">Excluir %1$d contatos do SIM? Não é possível desfazer.</item>
+    </plurals>
+    <plurals name="sim_contacts_deleted">
+        <item quantity="one">%1$d contato excluído do SIM</item>
+        <item quantity="many">%1$d contatos excluídos do SIM</item>
+        <item quantity="other">%1$d contatos excluídos do SIM</item>
+    </plurals>
+    <plurals name="sim_contacts_delete_failed">
+        <item quantity="one">Não foi possível excluir %1$d contato do SIM</item>
+        <item quantity="many">Não foi possível excluir %1$d contatos do SIM</item>
+        <item quantity="other">Não foi possível excluir %1$d contatos do SIM</item>
+    </plurals>
 </resources>

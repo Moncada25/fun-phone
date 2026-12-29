@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.navigation
 
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import com.bookverse.contacts.data.backup.AppBackupManager
 import com.bookverse.contacts.BuildConfig
@@ -38,6 +39,7 @@ import com.bookverse.contacts.ui.screens.contacts.CreateProfileScreen
 import com.bookverse.contacts.ui.screens.dialer.DialerScreen
 import com.bookverse.contacts.ui.screens.contacts.ContactRecycleBinScreen
 import com.bookverse.contacts.ui.screens.contacts.DuplicateContactsScreen
+import com.bookverse.contacts.ui.screens.contacts.SimContactsScreen
 import com.bookverse.contacts.ui.screens.contacts.FavoritesReorderScreen
 import com.bookverse.contacts.ui.screens.contacts.ProfileScreen
 import com.bookverse.contacts.ui.screens.contacts.UpdateContactScreen
@@ -78,6 +80,7 @@ import com.bookverse.contacts.ui.viewmodel.HolidaysViewModel
 import com.bookverse.contacts.ui.viewmodel.PasswordsViewModel
 import com.bookverse.contacts.ui.viewmodel.PomodoroViewModel
 import com.bookverse.contacts.ui.viewmodel.QRHistoryViewModel
+import com.bookverse.contacts.ui.viewmodel.SimContactsViewModel
 
 @SuppressLint("StateFlowValueCalledInComposition")
 @Composable
@@ -143,6 +146,7 @@ fun SecondaryScreenContent(
                 onNavigateToTagManager = { navigationViewModel.openSecondary(SecondaryScreen.TAG_MANAGER) },
                 onNavigateToDuplicateContacts = { navigationViewModel.openSecondary(SecondaryScreen.DUPLICATE_CONTACTS) },
                 onNavigateToContactRecycleBin = { navigationViewModel.openSecondary(SecondaryScreen.CONTACT_RECYCLE_BIN) },
+                onNavigateToSimContacts = { navigationViewModel.openSecondary(SecondaryScreen.SIM_CONTACTS) },
                 onNavigateToToolsReorder = { navigationViewModel.openSecondary(SecondaryScreen.TOOLS_ORDER) }
             )
         }
@@ -162,6 +166,9 @@ fun SecondaryScreenContent(
         )
 
         SecondaryScreen.DETAIL -> selectedContact?.let { contact ->
+            val simContactsViewModel: SimContactsViewModel = viewModel(
+                factory = appContainer.simContactsViewModelFactory,
+            )
             ContactDetailsScreen(
                 phoneActions = PhoneActions,
                 contact = contact,
@@ -172,7 +179,11 @@ fun SecondaryScreenContent(
                 onEditContact = { contactToEdit ->
                     navigationViewModel.openSecondary(SecondaryScreen.UPDATE_CONTACT)
                     onContactBeingEditedChange(contactToEdit)
-                }
+                },
+                onCopyToSim = { name, number ->
+                    simContactsViewModel.openNewContact(name, number)
+                    navigationViewModel.openSecondary(SecondaryScreen.SIM_CONTACTS)
+                },
             )
         }
 
@@ -660,6 +671,23 @@ fun SecondaryScreenContent(
                 onBackClick = { navigationViewModel.navigateBack() },
                 recycleBinViewModel = contactRecycleBinViewModel,
                 onContactRestored = { contactsViewModel.loadContacts() },
+            )
+        }
+
+        SecondaryScreen.SIM_CONTACTS -> {
+            val simContactsViewModel: SimContactsViewModel = viewModel(
+                factory = appContainer.simContactsViewModelFactory,
+            )
+            val contacts by contactsViewModel.contacts.collectAsStateWithLifecycle()
+            val accounts by contactsViewModel.accounts.collectAsStateWithLifecycle()
+
+            SimContactsScreen(
+                simContactsViewModel = simContactsViewModel,
+                appSettingsViewModel = appSettingsViewModel,
+                phoneContacts = contacts,
+                accounts = accounts,
+                onBackClick = { navigationViewModel.navigateBack() },
+                onContactsImported = { contactsViewModel.loadContacts() },
             )
         }
 

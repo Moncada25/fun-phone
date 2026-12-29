@@ -413,4 +413,5 @@
     <string name="call_background_contour">Höhenlinien</string>
     <string name="call_background_group_colors">Farben</string>
     <string name="call_background_group_scenes">Szenen</string>
+    <string name="sim_contacts_title">SIM-Kontakte</string>
 </resources>

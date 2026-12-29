@@ -31,10 +31,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContactPage
 import androidx.compose.material.icons.filled.HideImage
 import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.automirrored.outlined.StickyNote2
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
@@ -127,7 +125,8 @@ fun ContactDetailsScreen(
     onEditContact: (Contact) -> Unit,
     appSettingsViewModel: AppSettingsViewModel,
     contactsViewModel: ContactsViewModel,
-    contactTagViewModel: com.bookverse.contacts.ui.viewmodel.ContactTagViewModel? = null
+    contactTagViewModel: com.bookverse.contacts.ui.viewmodel.ContactTagViewModel? = null,
+    onCopyToSim: ((name: String, number: String) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -878,41 +877,26 @@ fun ContactDetailsScreen(
             }
 
             if (showShareOptionsDialog) {
-                OptionsDialog(
-                    title = stringResource(R.string.share_contact),
-                    options = listOf(
-                        stringResource(R.string.share_qr),
-                        stringResource(R.string.share_vcard)
-                    ),
-                    icons = listOf(Icons.Default.QrCode2, Icons.Default.ContactPage),
-                    onOptionSelected = { index ->
-                        showShareOptionsDialog = false
-                        when (index) {
-                            0 -> {
-                                coroutineScope.launch {
-                                    qrBitmap = contactsViewModel.shareContactQR(contact)
-                                    if (qrBitmap != null) {
-                                        showQrDialog = true
-                                    }
-                                }
-                            }
-
-                            1 -> {
-                                if (contact.photoUri != null) {
-                                    showVCardPhotoChoiceDialog = true
-                                } else {
-                                    contactsViewModel.shareContactCard(
-                                        contact,
-                                        context,
-                                        includePhoto = false
-                                    )
-                                }
+                ContactShareOptionsDialog(
+                    onShareQr = {
+                        coroutineScope.launch {
+                            qrBitmap = contactsViewModel.shareContactQR(contact)
+                            if (qrBitmap != null) {
+                                showQrDialog = true
                             }
                         }
                     },
-                    onDismiss = {
-                        showShareOptionsDialog = false
+                    onShareVCard = {
+                        if (contact.photoUri != null) {
+                            showVCardPhotoChoiceDialog = true
+                        } else {
+                            contactsViewModel.shareContactCard(contact, context, includePhoto = false)
+                        }
                     },
+                    onCopyToSim = onCopyToSim?.let { copy ->
+                        { runPhoneAction { number -> copy(contact.name, number) } }
+                    },
+                    onDismiss = { showShareOptionsDialog = false },
                 )
             }
 
