@@ -2,13 +2,15 @@ package com.bookverse.contacts.ui.viewmodel.calls
 
 import android.net.Uri
 import com.bookverse.contacts.domain.call.CallBackgroundChoice
+import com.bookverse.contacts.domain.call.CallRingtoneSettings
+import com.bookverse.contacts.domain.call.ContactRingtone
 import com.bookverse.contacts.domain.call.IncludedRingtone
 import com.bookverse.contacts.domain.call.PlaylistRingtone
-import com.bookverse.contacts.domain.call.RingtonePlaylist
 import com.bookverse.contacts.domain.call.RingtonePlaylistPolicy
 import com.bookverse.contacts.settings.GlobalCallBackgroundStore
 import com.bookverse.contacts.settings.OwnRingtoneStore
 import android.app.Application
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -31,6 +33,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+@Immutable
 data class CallSettingsUiState(
     val simAccounts: List<SimAccount> = emptyList(),
     val simPreference: SimPreference = SimPreference.AskEveryTime,
@@ -40,7 +43,7 @@ data class CallSettingsUiState(
     val hasProfileNumber: Boolean = false,
     val quickReplies: List<String>? = null,
     val callBackground: CallBackgroundChoice = CallBackgroundChoice.None,
-    val ringtonePlaylist: RingtonePlaylist = RingtonePlaylist(),
+    val callRingtone: CallRingtoneSettings = CallRingtoneSettings(),
     val addingRingtones: Boolean = false,
 ) {
     val hasMultipleSims: Boolean
@@ -80,15 +83,19 @@ class CallSettingsViewModel(application: Application) : AndroidViewModel(applica
             }
         }
         viewModelScope.launch {
-            CallPreferences.ringtonePlaylist(application).collect { playlist ->
-                _uiState.update { it.copy(ringtonePlaylist = playlist) }
+            CallPreferences.callRingtoneSettings(application).collect { settings ->
+                _uiState.update { it.copy(callRingtone = settings) }
             }
         }
         refreshDeviceState()
     }
 
-    fun setRandomRingtone(enabled: Boolean) {
-        viewModelScope.launch { CallPreferences.setRandomRingtone(getApplication(), enabled) }
+    fun setCallRingtone(ringtone: ContactRingtone) {
+        viewModelScope.launch { CallPreferences.setCallRingtone(getApplication(), ringtone) }
+    }
+
+    fun setRandomRingtone() {
+        viewModelScope.launch { CallPreferences.setRandomRingtone(getApplication()) }
     }
 
     fun setIncludedRingtone(ringtone: IncludedRingtone, playable: Boolean) {
@@ -110,7 +117,7 @@ class CallSettingsViewModel(application: Application) : AndroidViewModel(applica
 
     private suspend fun storeOwnRingtones(sources: List<Uri>, fallbackName: String): AddRingtonesResult {
         val context = getApplication<Application>()
-        val own = CallPreferences.ringtonePlaylist(context).first().own
+        val own = CallPreferences.callRingtoneSettings(context).first().playlist.own
         ownRingtoneStore.removeAllExcept(own)
         val accepted = sources.take(RingtonePlaylistPolicy.remainingSlots(own))
         val added = accepted.count { source ->

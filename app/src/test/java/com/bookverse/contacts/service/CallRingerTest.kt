@@ -68,7 +68,7 @@ class CallRingerTest {
             ringerMode = AudioManager.RINGER_MODE_NORMAL,
             ringVolume = 5,
             callWaiting = false,
-            contactRingtone = ContactRingtone.Silent,
+            chosenRingtone = ContactRingtone.Silent,
         )
 
         assertEquals(RingerOutputs(playRingtone = false, vibrate = true, playWaitingTone = false), outputs)
@@ -77,9 +77,9 @@ class CallRingerTest {
     @Test
     fun playsTheContactRingtone_whenItHasOne() {
         val playing = firstPlayingRingtone(
-            contactRingtone = ContactRingtone.Custom("content://synthetic/ringtone"),
+            chosenRingtone = ContactRingtone.Custom("content://synthetic/ringtone"),
             playIncludedRingtone = { null },
-            playContactRingtone = { uri -> uri },
+            playCustomRingtone = { uri -> uri },
             playDefaultRingtone = { "default" },
         )
 
@@ -89,9 +89,9 @@ class CallRingerTest {
     @Test
     fun playsAnIncludedRingtone_whenTheContactHasOne() {
         val playing = firstPlayingRingtone(
-            contactRingtone = ContactRingtone.Included(IncludedRingtone.NEON, "com.bookverse.contacts"),
+            chosenRingtone = ContactRingtone.Included(IncludedRingtone.NEON, "com.bookverse.contacts"),
             playIncludedRingtone = { ringtone -> ringtone.name },
-            playContactRingtone = { uri -> uri },
+            playCustomRingtone = { uri -> uri },
             playDefaultRingtone = { "default" },
         )
 
@@ -101,9 +101,9 @@ class CallRingerTest {
     @Test
     fun fallsBackToTheDefaultRingtone_whenTheContactOneCannotPlay() {
         val playing = firstPlayingRingtone(
-            contactRingtone = ContactRingtone.Custom("content://synthetic/deleted"),
+            chosenRingtone = ContactRingtone.Custom("content://synthetic/deleted"),
             playIncludedRingtone = { null },
-            playContactRingtone = { null },
+            playCustomRingtone = { null },
             playDefaultRingtone = { "default" },
         )
 
@@ -114,9 +114,9 @@ class CallRingerTest {
     fun playsTheDefaultRingtone_whenTheContactHasNone() {
         val attempted = mutableListOf<String>()
         val playing = firstPlayingRingtone(
-            contactRingtone = ContactRingtone.Default,
+            chosenRingtone = ContactRingtone.Default,
             playIncludedRingtone = { null },
-            playContactRingtone = { uri -> uri.also(attempted::add) },
+            playCustomRingtone = { uri -> uri.also(attempted::add) },
             playDefaultRingtone = { "default" },
         )
 
@@ -143,11 +143,11 @@ class CallRingerTest {
         assertEquals("default", firstPlayingWithRandom(ContactRingtone.Default) { null })
     }
 
-    private fun firstPlayingWithRandom(contactRingtone: ContactRingtone, playRandom: () -> String?): String? =
+    private fun firstPlayingWithRandom(chosenRingtone: ContactRingtone, playRandom: () -> String?): String? =
         firstPlayingRingtone(
-            contactRingtone = contactRingtone,
+            chosenRingtone = chosenRingtone,
             playIncludedRingtone = { ringtone -> ringtone.name },
-            playContactRingtone = { uri -> uri },
+            playCustomRingtone = { uri -> uri },
             playDefaultRingtone = { "default" },
             playRandomRingtone = playRandom,
         )
@@ -156,9 +156,9 @@ class CallRingerTest {
     fun reportsNothingPlaying_whenNoRingtoneCanPlay() {
         assertNull(
             firstPlayingRingtone<String>(
-                contactRingtone = ContactRingtone.Default,
+                chosenRingtone = ContactRingtone.Default,
                 playIncludedRingtone = { null },
-                playContactRingtone = { null },
+                playCustomRingtone = { null },
                 playDefaultRingtone = { null },
             ),
         )

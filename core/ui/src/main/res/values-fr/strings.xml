@@ -424,6 +424,13 @@
     <string name="ringtone">Sonnerie</string>
     <string name="contact_ringtone_default">Sonnerie du téléphone</string>
     <string name="contact_ringtone_included">Sonneries Fun Phone</string>
+    <string name="select_ringtone">Choisir la sonnerie</string>
+    <string name="contact_ringtone_choose">Choisir sur le téléphone</string>
+    <string name="contact_ringtone_choose_description">Sons enregistrés sur ce téléphone</string>
+    <string name="contact_ringtone_silent">Silencieux</string>
+    <string name="contact_ringtone_silent_description">Le téléphone vibre seulement</string>
+    <string name="contact_ringtone_included_description">Sons originaux à écouter avant de choisir</string>
+    <string name="call_ringtone_no_picker">Aucune application de ce téléphone ne peut ouvrir de fichiers audio.</string>
     <string name="contact_ringtone_play">Écouter %1$s</string>
     <string name="contact_ringtone_stop">Arrêter %1$s</string>
     <string name="contact_ringtone_dawn">Aube</string>
@@ -442,4 +449,5 @@
     <string name="contact_ringtone_classic_description">Cloche de téléphone</string>
     <string name="contact_ringtone_pulse_description">Claire et discrète</string>
     <string name="contact_ringtone_fiesta_description">Marimba et congas</string>
+    <string name="sim_contacts_title">Importer depuis la SIM</string>
 </resources>

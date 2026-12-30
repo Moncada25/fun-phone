@@ -1,5 +1,8 @@
 package com.bookverse.contacts.domain.call
 
+import androidx.compose.runtime.Immutable
+
+@Immutable
 sealed interface ContactRingtone {
     data object Default : ContactRingtone
 

@@ -416,6 +416,13 @@
     <string name="ringtone">Klingelton</string>
     <string name="contact_ringtone_default">Standardton des Telefons</string>
     <string name="contact_ringtone_included">Fun Phone-Klingeltöne</string>
+    <string name="select_ringtone">Klingelton wählen</string>
+    <string name="contact_ringtone_choose">Vom Telefon wählen</string>
+    <string name="contact_ringtone_choose_description">Auf diesem Telefon gespeicherte Töne</string>
+    <string name="contact_ringtone_silent">Lautlos</string>
+    <string name="contact_ringtone_silent_description">Das Telefon vibriert nur</string>
+    <string name="contact_ringtone_included_description">Originale Klänge zum Probehören</string>
+    <string name="call_ringtone_no_picker">Keine App auf diesem Telefon kann Audiodateien öffnen.</string>
     <string name="contact_ringtone_play">%1$s anhören</string>
     <string name="contact_ringtone_stop">%1$s stoppen</string>
     <string name="contact_ringtone_dawn">Morgenrot</string>
@@ -434,4 +441,5 @@
     <string name="contact_ringtone_classic_description">Telefonglocke</string>
     <string name="contact_ringtone_pulse_description">Klar und dezent</string>
     <string name="contact_ringtone_fiesta_description">Marimba und Congas</string>
+    <string name="sim_contacts_title">Von der SIM importieren</string>
 </resources>

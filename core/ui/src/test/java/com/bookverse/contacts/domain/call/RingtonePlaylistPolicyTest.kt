@@ -9,25 +9,48 @@ import org.junit.Test
 
 class RingtonePlaylistPolicyTest {
     private val song = PlaylistRingtone.Own("7f0c", "My song")
-    private val playlist = RingtonePlaylist(random = true, own = listOf(song))
+    private val playlist = RingtonePlaylist(own = listOf(song))
+    private val neon = ContactRingtone.Included(IncludedRingtone.NEON, "com.bookverse.contacts")
 
     @Test
-    fun picksNothingWhileRandomIsOff() {
-        assertNull(next(playlist.copy(random = false)))
+    fun usesTheGeneralRingtoneWhileRandomIsOff() {
+        listOf(
+            ContactRingtone.Default,
+            ContactRingtone.Silent,
+            ContactRingtone.Custom("content://synthetic/ringtone"),
+            neon,
+        ).forEach { general ->
+            val settings = CallRingtoneSettings(random = false, fixed = general, playlist = playlist)
+
+            assertEquals(CallRingtone(general), forCall(settings))
+        }
     }
 
     @Test
-    fun picksNothingWhenTheContactHasItsOwnChoice() {
+    fun theContactChoiceWinsOverTheGeneralOne() {
         listOf(
             ContactRingtone.Silent,
             ContactRingtone.Custom("content://synthetic/ringtone"),
-            ContactRingtone.Included(IncludedRingtone.NEON, "com.bookverse.contacts"),
-        ).forEach { choice -> assertNull(next(playlist, contactRingtone = choice)) }
+            neon,
+        ).forEach { choice ->
+            listOf(true, false).forEach { random ->
+                val settings = CallRingtoneSettings(random, ContactRingtone.Silent, playlist)
+
+                assertEquals(CallRingtone(choice), forCall(settings, contactRingtone = choice))
+            }
+        }
+    }
+
+    @Test
+    fun randomIgnoresTheGeneralRingtoneChosenBefore() {
+        val settings = CallRingtoneSettings(random = true, fixed = ContactRingtone.Silent, playlist = playlist)
+
+        assertEquals(ContactRingtone.Default, forCall(settings).chosen)
     }
 
     @Test
     fun picksNothingFromAnEmptyList() {
-        assertNull(next(RingtonePlaylist(random = true, included = emptySet())))
+        assertNull(next(RingtonePlaylist(included = emptySet())))
     }
 
     @Test
@@ -52,7 +75,7 @@ class RingtonePlaylistPolicyTest {
 
     @Test
     fun repeatsTheOnlyRingtoneOfTheList() {
-        val single = RingtonePlaylist(random = true, included = emptySet(), own = listOf(song))
+        val single = RingtonePlaylist(included = emptySet(), own = listOf(song))
 
         assertEquals(song, next(single, lastPlayedKey = song.key))
     }
@@ -93,7 +116,13 @@ class RingtonePlaylistPolicyTest {
     private fun next(
         playlist: RingtonePlaylist,
         lastPlayedKey: String? = null,
+        random: Random = Random(1),
+    ) = forCall(CallRingtoneSettings(random = true, playlist = playlist), lastPlayedKey, random = random).random
+
+    private fun forCall(
+        settings: CallRingtoneSettings,
+        lastPlayedKey: String? = null,
         contactRingtone: ContactRingtone = ContactRingtone.Default,
         random: Random = Random(1),
-    ) = RingtonePlaylistPolicy.next(playlist, contactRingtone, lastPlayedKey, random)
+    ) = RingtonePlaylistPolicy.forCall(settings, contactRingtone, lastPlayedKey, random)
 }

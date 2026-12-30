@@ -48,7 +48,9 @@ fun PhoneNumbersField(
     phones: List<ContactPhone>,
     onPhonesChange: (List<ContactPhone>) -> Unit,
     countrySelected: Country?,
-    onCountrySelected: ((Country?) -> Unit)? = null
+    onCountrySelected: ((Country?) -> Unit)? = null,
+    singleNumber: Boolean = false,
+    errorText: String? = null,
 ) {
     val context = LocalContext.current
 
@@ -88,7 +90,8 @@ fun PhoneNumbersField(
     }
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        phoneStates.forEachIndexed { index, phoneState ->
+        val shownStates = if (singleNumber) phoneStates.take(1) else phoneStates
+        shownStates.forEachIndexed { index, phoneState ->
             Column(
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -125,10 +128,11 @@ fun PhoneNumbersField(
                             updatePhones()
                             onCountrySelected?.invoke(country)
                         },
-                        isError = phoneState.phone.number.isBlank()
+                        isError = phoneState.phone.number.isBlank() || errorText != null,
+                        supportingText = errorText,
                     )
 
-                    if (phoneStates.size > 1) {
+                    if (shownStates.size > 1) {
                         IconButton(
                             onClick = {
                                 phoneStates = phoneStates.toMutableList().apply {
@@ -147,58 +151,60 @@ fun PhoneNumbersField(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                if (!singleNumber) {
+                    Spacer(modifier = Modifier.height(8.dp))
 
-                var expanded by remember { mutableStateOf(false) }
-                ExposedDropdownMenuBox(
-                    expanded = expanded,
-                    onExpandedChange = { expanded = !expanded },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    TextField(
-                        value = phoneTypes.find { it.first == phoneState.phone.type }?.second
-                            ?: "",
-                        onValueChange = {},
-                        label = null,
-                        readOnly = true,
-                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                        modifier = Modifier
-                            .menuAnchor(MenuAnchorType.PrimaryNotEditable)
-                            .fillMaxWidth(),
-                    )
-                    ExposedDropdownMenu(
+                    var expanded by remember { mutableStateOf(false) }
+                    ExposedDropdownMenuBox(
                         expanded = expanded,
-                        onDismissRequest = { expanded = false },
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        tonalElevation = 4.dp,
-                        shape = RoundedCornerShape(12.dp)
+                        onExpandedChange = { expanded = !expanded },
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        phoneTypes.forEach { (type, label) ->
-                            DropdownMenuItem(
-                                text = { Text(label) },
-                                onClick = {
-                                    phoneStates = phoneStates.toMutableList().apply {
-                                        set(
-                                            index, phoneState.copy(
-                                                phone = phoneState.phone.copy(type = type)
+                        TextField(
+                            value = phoneTypes.find { it.first == phoneState.phone.type }?.second
+                                ?: "",
+                            onValueChange = {},
+                            label = null,
+                            readOnly = true,
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                            modifier = Modifier
+                                .menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                                .fillMaxWidth(),
+                        )
+                        ExposedDropdownMenu(
+                            expanded = expanded,
+                            onDismissRequest = { expanded = false },
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            tonalElevation = 4.dp,
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            phoneTypes.forEach { (type, label) ->
+                                DropdownMenuItem(
+                                    text = { Text(label) },
+                                    onClick = {
+                                        phoneStates = phoneStates.toMutableList().apply {
+                                            set(
+                                                index, phoneState.copy(
+                                                    phone = phoneState.phone.copy(type = type)
+                                                )
                                             )
-                                        )
+                                        }
+                                        updatePhones()
+                                        expanded = false
                                     }
-                                    updatePhones()
-                                    expanded = false
-                                }
-                            )
+                                )
+                            }
                         }
                     }
                 }
             }
 
-            if (index < phoneStates.size - 1) {
+            if (index < shownStates.size - 1) {
                 Spacer(modifier = Modifier.height(16.dp))
             }
         }
 
-        if (phoneStates.size < 5) {
+        if (!singleNumber && phoneStates.size < 5) {
             Spacer(modifier = Modifier.height(4.dp))
 
             AppButton(

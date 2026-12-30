@@ -12,7 +12,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import com.bookverse.contacts.domain.call.ContactRingtone
 import com.bookverse.contacts.domain.call.IncludedRingtone
-import com.bookverse.contacts.feature.contacts.R
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -29,16 +28,16 @@ class ContactRingtoneSheetTest {
     fun marksTheCurrentChoice() {
         showSheet(ContactRingtone.Silent)
 
-        composeRule.onNodeWithText(text(R.string.contact_ringtone_silent)).assertIsSelected()
+        composeRule.onNodeWithText(text(CoreUiR.string.contact_ringtone_silent)).assertIsSelected()
         composeRule.onNodeWithText(text(CoreUiR.string.contact_ringtone_default)).assertIsNotSelected()
-        composeRule.onNodeWithText(text(R.string.contact_ringtone_choose)).assertIsNotSelected()
+        composeRule.onNodeWithText(text(CoreUiR.string.contact_ringtone_choose)).assertIsNotSelected()
     }
 
     @Test
     fun choosingSilentAppliesItAndCloses() {
         showSheet(ContactRingtone.Default)
 
-        composeRule.onNodeWithText(text(R.string.contact_ringtone_silent)).performClick()
+        composeRule.onNodeWithText(text(CoreUiR.string.contact_ringtone_silent)).performClick()
 
         composeRule.runOnIdle {
             assertEquals(listOf<ContactRingtone>(ContactRingtone.Silent), chosen)
@@ -50,7 +49,7 @@ class ContactRingtoneSheetTest {
     fun choosingTheDefaultReplacesASoundFromThePhone() {
         showSheet(ContactRingtone.Custom("content://synthetic/ringtone"))
 
-        composeRule.onNodeWithText(text(R.string.contact_ringtone_choose)).assertIsSelected()
+        composeRule.onNodeWithText(text(CoreUiR.string.contact_ringtone_choose)).assertIsSelected()
         composeRule.onNodeWithText(text(CoreUiR.string.contact_ringtone_default)).performClick()
 
         composeRule.runOnIdle {
@@ -81,7 +80,7 @@ class ContactRingtoneSheetTest {
         composeRule.onNodeWithText(text(CoreUiR.string.contact_ringtone_included)).performClick()
         composeRule.onNodeWithContentDescription(text(CoreUiR.string.back)).performClick()
 
-        composeRule.onNodeWithText(text(R.string.contact_ringtone_silent)).assertIsDisplayed()
+        composeRule.onNodeWithText(text(CoreUiR.string.contact_ringtone_silent)).assertIsDisplayed()
         composeRule.runOnIdle { assertEquals(0, dismissals) }
     }
 

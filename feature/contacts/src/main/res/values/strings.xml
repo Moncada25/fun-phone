@@ -89,13 +89,7 @@
     <string name="contact_form_add_photo">Add photo</string>
     <string name="contact_form_change_photo">Change photo</string>
     <string name="select_birthday">Select birthday</string>
-    <string name="select_ringtone">Select ringtone</string>
     <string name="contact_ringtone_description">Sound that plays when this contact calls</string>
-    <string name="contact_ringtone_choose">Choose from phone</string>
-    <string name="contact_ringtone_choose_description">Sounds saved on this phone</string>
-    <string name="contact_ringtone_silent">Silent</string>
-    <string name="contact_ringtone_silent_description">The phone only vibrates</string>
-    <string name="contact_ringtone_included_description">Original sounds you can preview</string>
     <string name="send_sms">Send SMS</string>
     <string name="send_email">Send email</string>
     <string name="add_profile_success">Profile created successfully</string>
@@ -284,6 +278,7 @@
     <string name="contact_sort_first_name">First name</string>
     <string name="contact_sort_last_name">Last name</string>
     <string name="contact_sort_recently_added">Recently added</string>
+    <string name="contact_sort_account">Account</string>
     <plurals name="contact_recycle_bin_empty_description">
         <item quantity="one">Deleted contacts stay here for %1$d day so you can restore them.</item>
         <item quantity="other">Deleted contacts stay here for %1$d days so you can restore them.</item>
@@ -305,4 +300,47 @@
     <string name="contact_action_favorite">Favorite</string>
     <string name="contact_action_remove_favorite">Remove from favorites</string>
     <string name="favorite_undo">Undo</string>
+    <string name="sim_contact_badge" translatable="false">SIM</string>
+    <string name="sim_contact_copy">Copy to the SIM card</string>
+    <string name="sim_contact_delete">Delete from the SIM</string>
+    <string name="sim_contact_form_hint">The SIM only stores a name and one number.</string>
+    <string name="sim_contact_save_to_phone">Save to phone</string>
+    <string name="sim_contact_save_to_phone_hint">To add a photo, email, ringtone and more</string>
+    <string name="sim_contact_name_limit">Maximum length: %1$d. Accents and symbols can take more space.</string>
+    <string name="sim_contact_name_too_long">This name is too long for the SIM. The maximum is %1$d, or less with accents or symbols.</string>
+    <string name="sim_contact_name_unsupported">This phone can\'t save those characters on the SIM. Try simple letters.</string>
+    <string name="sim_contact_number_invalid">Enter a phone number</string>
+    <string name="sim_contact_number_too_long">This number is too long for the SIM</string>
+    <string name="sim_contact_sim_full">The SIM is full. Delete a contact from it and try again.</string>
+    <string name="sim_contact_changed">The SIM changed in the meantime. The list was updated.</string>
+    <string name="sim_contact_save_failed">Couldn\'t save it on the SIM. Some SIM cards don\'t allow it.</string>
+    <string name="sim_contact_added">Contact saved on the SIM</string>
+    <string name="sim_contact_updated">SIM contact updated</string>
+    <string name="sim_contact_on_phone">Already on your phone</string>
+    <string name="sim_contacts_import_selected">Import selected</string>
+    <string name="sim_contacts_loading">Reading the SIM…</string>
+    <string name="sim_contacts_no_sim_title">No SIM contacts available</string>
+    <string name="sim_contacts_no_sim_description">Check that the SIM is inserted and unlocked. Some eSIMs can\'t store contacts.</string>
+    <string name="sim_contacts_error_title">Couldn\'t read the SIM</string>
+    <string name="sim_contacts_error_description">Check the SIM and the contacts permission, then try again.</string>
+    <string name="sim_contacts_empty_title">The SIM has no contacts</string>
+    <string name="sim_contacts_empty_description">To save one, create a contact and choose the SIM as its account.</string>
+    <string name="sim_contacts_usage">Space used: %1$d of %2$d</string>
+    <string name="sim_contacts_import_result_title">SIM import finished</string>
+    <plurals name="sim_contacts_import_action">
+        <item quantity="one">Import %1$d contact to the phone</item>
+        <item quantity="other">Import %1$d contacts to the phone</item>
+    </plurals>
+    <plurals name="sim_contacts_delete_message">
+        <item quantity="one">Delete %1$d contact from the SIM? This can\'t be undone.</item>
+        <item quantity="other">Delete %1$d contacts from the SIM? This can\'t be undone.</item>
+    </plurals>
+    <plurals name="sim_contacts_deleted">
+        <item quantity="one">%1$d contact deleted from the SIM</item>
+        <item quantity="other">%1$d contacts deleted from the SIM</item>
+    </plurals>
+    <plurals name="sim_contacts_delete_failed">
+        <item quantity="one">Couldn\'t delete %1$d contact from the SIM</item>
+        <item quantity="other">Couldn\'t delete %1$d contacts from the SIM</item>
+    </plurals>
 </resources>

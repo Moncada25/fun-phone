@@ -16,7 +16,6 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.provider.CallLog
 import androidx.core.content.FileProvider
-import androidx.core.graphics.createBitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.bookverse.contacts.data.contacts.ContactRecycleBin
@@ -33,6 +32,11 @@ import com.bookverse.contacts.data.repository.ContactCacheRepository
 import com.bookverse.contacts.data.repository.ContactImportRepository
 import com.bookverse.contacts.data.repository.ContactOptionResult
 import com.bookverse.contacts.data.repository.ContactRepository
+import com.bookverse.contacts.data.sim.SimContactDirectory
+import com.bookverse.contacts.domain.contacts.sim.SimContactPolicy
+import com.bookverse.contacts.utils.contactQrBitmap
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import com.bookverse.contacts.data.repository.ContactVCardRepository
 import com.bookverse.contacts.data.repository.InCallBackgroundChange
 import com.bookverse.contacts.data.repository.IncomingCallBackgroundChange
@@ -53,11 +57,6 @@ import com.bookverse.contacts.utils.applyEditableFields
 import com.bookverse.contacts.utils.ImageProcessor
 import com.bookverse.contacts.utils.PermissionUtils
 import com.bookverse.contacts.utils.PreparedContactPhoto
-import com.google.gson.GsonBuilder
-import com.google.zxing.BarcodeFormat
-import com.google.zxing.EncodeHintType
-import com.google.zxing.qrcode.QRCodeWriter
-import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import contacts.core.Contacts
 import contacts.core.entities.EmailEntity
 import contacts.core.entities.EventEntity
@@ -89,7 +88,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
-import java.util.EnumMap
 import java.util.LinkedHashSet
 import kotlin.time.Duration.Companion.milliseconds
 import com.bookverse.contacts.core.ui.R as CoreUiR
@@ -114,6 +112,7 @@ class ContactsViewModel(
     private val contactUsageRepository: ContactUsageRepository,
     private val funnelTelemetry: FunnelTelemetry,
     private val refreshWidgets: () -> Unit,
+    simContactDirectory: SimContactDirectory,
 ) : AndroidViewModel(application), CallHistoryDirectory {
 
     private val application = getApplication<Application>()
@@ -125,7 +124,8 @@ class ContactsViewModel(
     private fun localizedContext(): Context = LocaleController.localizedContext(application)
 
     private val _contacts = MutableStateFlow<List<Contact>>(emptyList())
-    override val contacts: StateFlow<List<Contact>> = _contacts.asStateFlow()
+    val phoneContacts: StateFlow<List<Contact>> = _contacts.asStateFlow()
+    override val contacts: StateFlow<List<Contact>> get() = sim.contacts
 
     private val _profile = MutableStateFlow<Contact?>(null)
     override val profile: StateFlow<Contact?> = _profile.asStateFlow()
@@ -194,6 +194,16 @@ class ContactsViewModel(
         onContactsImported = ::loadContacts,
     )
 
+    val sim = ContactSimCoordinator(
+        directory = simContactDirectory,
+        scope = viewModelScope,
+        phoneContacts = _contacts,
+        onSaved = { messageRes, type ->
+            pendingSnackbarStore.enqueue(listOf(ContactSnackEvent(localizedContext().getString(messageRes), type)))
+        },
+        onDeleted = uiMessages::send,
+    )
+
     fun consumePendingSnackbarEvents(events: List<ContactSnackEvent>) {
         pendingSnackbarStore.consume(events)
     }
@@ -217,6 +227,11 @@ class ContactsViewModel(
             }
         }
         providerObserver.start(viewModelScope) { refreshContactsFromSource() }
+        viewModelScope.launch {
+            sim.state.map { it.contacts }.distinctUntilChanged().collect {
+                if (_callLogs.value.isNotEmpty()) fetchAllRecentOperations()
+            }
+        }
     }
 
     private val actors =
@@ -782,8 +797,13 @@ class ContactsViewModel(
         errorMessage: String? = null,
         onResult: ((Boolean) -> Unit)? = null
     ) {
-        val toDelete = _selectedContacts.value
-        if (toDelete.isEmpty()) return
+        val (simIds, phoneIds) = _selectedContacts.value.partition(SimContactPolicy::isSimContactId)
+        sim.delete(simIds.toSet())
+        val toDelete = phoneIds.toSet()
+        if (toDelete.isEmpty()) {
+            clearContactSelection()
+            return
+        }
 
         val previousContacts = _contacts.value
         val remaining = previousContacts.filterNot { toDelete.contains(it.id) }
@@ -1109,13 +1129,13 @@ class ContactsViewModel(
     }
 
     override suspend fun findContactByPhoneNumber(phoneNumber: String): Contact? {
-        val allContacts = ArrayList(contacts.value)
+        val allContacts = ArrayList(sim.currentContacts())
         profile.value?.let { allContacts.add(0, it) }
         return contactRepository.findContactByPhoneNumber(allContacts, phoneNumber)
     }
 
     fun findContactById(contactId: String): Contact? {
-        return contacts.value.find { it.id == contactId }
+        return sim.currentContacts().find { it.id == contactId }
     }
 
     fun findContactByPhones(phones: List<ContactPhone>): Contact? {
@@ -1124,7 +1144,7 @@ class ContactsViewModel(
             ContactInputPolicy.normalizePhoneForLookup(it.number)
         }.toSet()
         if (targets.isEmpty()) return null
-        return contacts.value.firstOrNull { candidate ->
+        return sim.currentContacts().firstOrNull { candidate ->
             candidate.phones.any {
                 ContactInputPolicy.normalizePhoneForLookup(it.number) in targets
             }
@@ -1258,38 +1278,7 @@ class ContactsViewModel(
     ): Bitmap? {
         return withContext(Dispatchers.IO) {
             try {
-                val sanitizedContact = ContactInputPolicy.sanitize(contact)
-                val contactMap = mutableMapOf<String, Any?>()
-                contactMap["name"] = sanitizedContact.name
-                contactMap["phones"] = sanitizedContact.phones
-                contactMap["birthday"] = sanitizedContact.birthday
-                contactMap["email"] = sanitizedContact.email
-                contactMap["company"] = sanitizedContact.company
-                contactMap["isFavorite"] = sanitizedContact.isFavorite
-                contactMap["socialMedia"] = sanitizedContact.socialMedia
-                contactMap["remotePhotoUri"] = null
-                val gson = GsonBuilder().create()
-                val contactJson = ContactUtils.CONTACT_OBJECT + gson.toJson(contactMap)
-                val hints = EnumMap<EncodeHintType, Any>(EncodeHintType::class.java)
-                hints[EncodeHintType.MARGIN] = 1
-                hints[EncodeHintType.ERROR_CORRECTION] = ErrorCorrectionLevel.H
-                hints[EncodeHintType.CHARACTER_SET] = "UTF-8"
-                val writer = QRCodeWriter()
-                val bitMatrix =
-                    writer.encode(contactJson, BarcodeFormat.QR_CODE, 512, 512, hints)
-                val width = bitMatrix.width
-                val height = bitMatrix.height
-                val pixels = IntArray(width * height)
-                for (y in 0 until height) {
-                    for (x in 0 until width) {
-                        pixels[y * width + x] =
-                            if (bitMatrix[x, y]) android.graphics.Color.BLACK else android.graphics.Color.WHITE
-                    }
-                }
-
-                val bitmap = createBitmap(width, height)
-                bitmap.setPixels(pixels, 0, width, 0, 0, width, height)
-                bitmap
+                contactQrBitmap(ContactInputPolicy.sanitize(contact))
             } catch (_: Exception) {
                 DiagnosticLog.error(DiagnosticEvent.CONTACT_QR_GENERATION_FAILED)
                 null
@@ -1481,7 +1470,7 @@ class ContactsViewModel(
     }
 
     private fun currentContactsSnapshot(): List<Contact> {
-        val snapshot = ArrayList(_contacts.value)
+        val snapshot = ArrayList(sim.currentContacts())
         _profile.value?.let { snapshot.add(0, it) }
         return snapshot
     }

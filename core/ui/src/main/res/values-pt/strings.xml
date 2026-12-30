@@ -424,6 +424,13 @@
     <string name="ringtone">Toque</string>
     <string name="contact_ringtone_default">Padrão do telefone</string>
     <string name="contact_ringtone_included">Toques do Fun Phone</string>
+    <string name="select_ringtone">Selecionar toque</string>
+    <string name="contact_ringtone_choose">Escolher do telefone</string>
+    <string name="contact_ringtone_choose_description">Sons salvos neste telefone</string>
+    <string name="contact_ringtone_silent">Silencioso</string>
+    <string name="contact_ringtone_silent_description">O telefone apenas vibra</string>
+    <string name="contact_ringtone_included_description">Sons originais que você pode ouvir antes</string>
+    <string name="call_ringtone_no_picker">Nenhum app deste telefone pode abrir arquivos de áudio.</string>
     <string name="contact_ringtone_play">Ouvir %1$s</string>
     <string name="contact_ringtone_stop">Parar %1$s</string>
     <string name="contact_ringtone_dawn">Aurora</string>
@@ -442,4 +449,5 @@
     <string name="contact_ringtone_classic_description">Campainha de telefone</string>
     <string name="contact_ringtone_pulse_description">Limpo e discreto</string>
     <string name="contact_ringtone_fiesta_description">Marimba e congas</string>
+    <string name="sim_contacts_title">Importar do SIM</string>
 </resources>

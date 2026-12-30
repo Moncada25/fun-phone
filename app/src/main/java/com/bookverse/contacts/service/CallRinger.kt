@@ -15,6 +15,7 @@ import android.os.VibratorManager
 import androidx.core.net.toUri
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
+import com.bookverse.contacts.domain.call.CallRingtone
 import com.bookverse.contacts.domain.call.ContactRingtone
 import com.bookverse.contacts.domain.call.IncludedRingtone
 import com.bookverse.contacts.domain.call.PlaylistRingtone
@@ -31,7 +32,7 @@ internal fun resolveRingerOutputs(
     ringVolume: Int,
     callWaiting: Boolean,
     silenced: Boolean = false,
-    contactRingtone: ContactRingtone = ContactRingtone.Default,
+    chosenRingtone: ContactRingtone = ContactRingtone.Default,
 ): RingerOutputs = if (silenced) {
     RingerOutputs(playRingtone = false, vibrate = false, playWaitingTone = false)
 } else if (callWaiting) {
@@ -40,21 +41,21 @@ internal fun resolveRingerOutputs(
     RingerOutputs(
         playRingtone = ringerMode == AudioManager.RINGER_MODE_NORMAL &&
             ringVolume > 0 &&
-            contactRingtone != ContactRingtone.Silent,
+            chosenRingtone != ContactRingtone.Silent,
         vibrate = ringerMode != AudioManager.RINGER_MODE_SILENT,
         playWaitingTone = false,
     )
 }
 
 internal fun <T : Any> firstPlayingRingtone(
-    contactRingtone: ContactRingtone,
+    chosenRingtone: ContactRingtone,
     playIncludedRingtone: (IncludedRingtone) -> T?,
-    playContactRingtone: (String) -> T?,
+    playCustomRingtone: (String) -> T?,
     playDefaultRingtone: () -> T?,
     playRandomRingtone: () -> T? = { null },
-): T? = when (contactRingtone) {
-    is ContactRingtone.Included -> playIncludedRingtone(contactRingtone.ringtone)
-    is ContactRingtone.Custom -> playContactRingtone(contactRingtone.uri)
+): T? = when (chosenRingtone) {
+    is ContactRingtone.Included -> playIncludedRingtone(chosenRingtone.ringtone)
+    is ContactRingtone.Custom -> playCustomRingtone(chosenRingtone.uri)
     ContactRingtone.Default -> playRandomRingtone()
     ContactRingtone.Silent -> null
 } ?: playDefaultRingtone()
@@ -101,8 +102,7 @@ object CallRinger {
         callId: String,
         callWaiting: Boolean,
         silenced: Boolean = false,
-        contactRingtone: ContactRingtone = ContactRingtone.Default,
-        randomRingtone: PlaylistRingtone? = null,
+        ringtone: CallRingtone = CallRingtone(),
         onRandomRingtonePlayed: (PlaylistRingtone) -> Unit = {},
     ) {
         if (!tracker.onRinging(callId)) return
@@ -114,10 +114,10 @@ object CallRinger {
             ringVolume = audioManager?.getStreamVolume(AudioManager.STREAM_RING) ?: 0,
             callWaiting = callWaiting,
             silenced = silenced,
-            contactRingtone = contactRingtone,
+            chosenRingtone = ringtone.chosen,
         )
         if (outputs.playRingtone) {
-            playRingtone(appContext, contactRingtone, randomRingtone, onRandomRingtonePlayed)
+            playRingtone(appContext, ringtone, onRandomRingtonePlayed)
         }
         if (outputs.vibrate) vibrate(appContext)
         if (outputs.playWaitingTone) playWaitingTone()
@@ -157,17 +157,16 @@ object CallRinger {
 
     private fun playRingtone(
         context: Context,
-        contactRingtone: ContactRingtone,
-        randomRingtone: PlaylistRingtone?,
+        callRingtone: CallRingtone,
         onRandomRingtonePlayed: (PlaylistRingtone) -> Unit,
     ) {
         ringtone = firstPlayingRingtone(
-            contactRingtone = contactRingtone,
+            chosenRingtone = callRingtone.chosen,
             playIncludedRingtone = { startLoopingOrStop(context, it.playbackUri(context.packageName)) },
-            playContactRingtone = { uri -> startLoopingOrStop(context, uri.toUri()) },
+            playCustomRingtone = { uri -> startLoopingOrStop(context, uri.toUri()) },
             playDefaultRingtone = { startLooping(context, defaultRingtoneUri(context)) },
             playRandomRingtone = {
-                randomRingtone?.let { random ->
+                callRingtone.random?.let { random ->
                     startLoopingOrStop(context, random.playbackUri(context))?.also { onRandomRingtonePlayed(random) }
                 }
             },
