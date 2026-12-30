@@ -26,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Calls: with Full screen, an incoming call opens its screen once while Fun Phone is open. Before, the app
   showed a banner and its own call screen, and then the call screen opened again on top.
   When the call ends, the app stays on the screen where you left it.
+- Keypad: dialing the letters of a name finds the contact, as T9 search promised: 8378 finds Testing. It
+  works from the start of any word, with or without accents. Before, only phone numbers were searched.
 
 ## [3.22.20] - 2026-12-29
 
