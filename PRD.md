@@ -4,7 +4,7 @@
 ### Document Information
 - **Product Name**: Fun Phone
 - **Version**: the one in `release.properties`, the only source for version name, build and SDK levels
-- **Date**: December 21, 2026
+- **Date**: December 30, 2026
 - **Document Type**: Product Requirements Document
 - **Application ID**: `com.bookverse.contacts` (Play) and `com.bookverse.contacts.community` (community)
 - **Status**: Active / In Development
@@ -45,10 +45,15 @@ repository/data boundaries across feature and core Gradle modules.
   does not hide contacts or enter limited mode. Onboarding does not ask for it: the birthday badge in
   contact details and Device Status offer it, and reminders use inexact alarms until then. Contacts
   load whenever their permission is granted, even in limited mode.
-- Call features: SIM choice, conference calls, hold/swap, DTMF tones, speaker/Bluetooth/wired
-  routing, reply with a message, and on-device call screening with spam filtering and blocked numbers.
-- Contacts: Android-account contacts with alphabetical index, tags, favorites, vCard/JSON import and
-  export, a duplicates finder, a recycle bin and contact QR codes.
+- Call features: five answer styles, pop-up or full-screen incoming calls, SIM choice, conference
+  calls, hold/swap, DTMF tones, speaker/Bluetooth/wired routing, reply with a message, and on-device
+  call screening with spam filtering and blocked numbers.
+- Call backgrounds (18 built-in colors and scenes, or an image) and ringtones (phone default, phone
+  sounds, eight originals, silent, or random with the user's own files), for every call or per contact.
+- T9 search by name or number, speed dial and country hints.
+- Contacts: Android-account and SIM card contacts with alphabetical index, tags, favorites with
+  press-and-hold actions, vCard/JSON import and export, a duplicates finder, a recycle bin and contact
+  QR codes.
 - Notes with rich text, checklists, folders, tags, images, global search, repeating reminders, voice
   recordings, a recycle bin and a Quick Settings tile for new notes.
 - Password vault encrypted with Tink and the Android Keystore, unlocked with PIN or biometrics,
@@ -62,7 +67,8 @@ repository/data boundaries across feature and core Gradle modules.
   Sudoku, Memory) with stat tracking, a paint studio, a Pomodoro timer and an on-device menstrual
   calendar.
 - Modern, Minimal and Retro visual styles in light and dark, accent colors, 25+ fonts, text size,
-  animations, vibration patterns and adaptive glass effects.
+  13 app icons, animations, vibration patterns and adaptive glass effects.
+- Side navigation on wide windows, with contact details next to Contacts and History on the widest.
 - Encrypted full-app backup (passphrase-protected, vault optional) that the user exports and keeps.
 - Home screen widgets for favorites, recent calls, notes and expenses.
 - Durable reminder delivery, Telecom regression gates, explicit module and feature boundaries, and
@@ -200,10 +206,12 @@ repository/data boundaries across feature and core Gradle modules.
 ## 4. Technical Requirements
 
 ### 4.1 Module Layout
-- `:app`: navigation, the `AppContainer` composition root, in-call screens, Telecom services, contact detail and autofill activities, and the manifest.
+- `:app`: navigation, the `AppContainer` composition root, contact detail and autofill activities, and the manifest, which also declares the components of `:feature:calls`.
 - `:core:designsystem` (theme and string-free components), `:core:database` (Room), `:core:datastore` (the single settings DataStore), `:core:security` (`CryptoManager`, PIN, app lock), `:core:ui` (shared strings, resources and components) and `:core:common` (diagnostics, `SecondaryScreen`, `AppEntryPoints`).
+- `:feature:calls`: Telecom services, call state and actions, notifications and call screens.
 - `:feature:contacts`, `:feature:dialer`, `:feature:settings`, `:feature:widgets`, `:feature:games`, `:feature:expenses`, `:feature:notes`, `:feature:qr`, `:feature:vault` and `:feature:tools`.
 - `:baselineprofile`: Baseline Profile generator and macrobenchmarks.
+- `:ktlint-rules`: the project's own ktlint rules.
 - Shared Gradle configuration lives in the `build-logic` convention plugins. `AGENTS.md` is the canonical description.
 
 ### 4.2 Architecture
@@ -211,13 +219,13 @@ repository/data boundaries across feature and core Gradle modules.
 - Domain data classes annotated with `@Immutable` for Compose compiler stability guarantees; semantic color tokens defined in `:core:designsystem` (`ContactsAppTheme`).
 - Navigation managed by `NavigationViewModel` with consolidated `NavigationUiState` StateFlow; main tab pager (Favorites, Contacts, Recents, Extras) plus `SecondaryScreen` enum for detail flows.
 - Room + WorkManager for offline caches; DataStore for global settings and game statistics; existing SharedPreferences integrations remain limited.
-- `:app` hosts the call services (`FunPhoneInCallService`, `IncomingCallService`, `OngoingCallService`, `FunPhoneCallScreeningService`) and helpers (`CallController`, `CallNotificationManager`).
+- `:feature:calls` hosts the call services (`FunPhoneInCallService`, `IncomingCallService`, `OngoingCallService`, `FunPhoneCallScreeningService`) and helpers (`CallController`, `CallNotificationManager`).
 - `ContactsViewModel` implements `onCleared()` for actor channel cleanup and photo cache eviction.
 
 ### 4.3 Key Libraries & Integrations
 - Versions live in `gradle/libs.versions.toml`; this document does not duplicate them.
 - AndroidX Contacts, CameraX, ZXing (both flavors for generation, `community` for scanning) and ML Kit barcode scanning (`play` only).
-- No Firebase, remote authentication, analytics, advertising or crash-reporting SDKs.
+- No Firebase, remote authentication, analytics, advertising or crash-reporting SDKs. ML Kit (`play` only) sends Google its own diagnostic and usage metrics; see `PRIVACY_DATA_FLOW.md`, PLAY-002.
 - Compose BOM, Material 3, Lifecycle Runtime Compose, Glance for app widgets, and Haze for glass effects.
 - Coil (base + SVG), Konfetti Compose, Lucide icons, RichEditor Compose, uCrop.
 - Gson, Guava, AndroidX WorkManager and AlarmManager; HTTPS holiday lookup and a user-requested social/web preview are the only direct network boundaries.

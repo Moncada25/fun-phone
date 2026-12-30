@@ -25,10 +25,11 @@ Reviewers review what the change does, not every line. The pull request must sho
 4. Write the title and the body **in English** (AGENTS.md rule 12), whatever the conversation
    language:
    - Title: the Conventional Commit summary of the whole change, at most 72 characters.
-   - Body: follow `.github/PULL_REQUEST_TEMPLATE.md`. Fill **Description** with what changes and
-     why, tick the type, attach the evidence in **Screenshots**, tick only the checklist items you
-     actually ran, and state in **AI usage** what an AI assisted with.
-   - In **Reviewer notes**, list what was not validated and why, plus any manual check left.
+   - Body: follow `.github/PULL_REQUEST_TEMPLATE.md`. Fill **What changes and why**, attach the
+     evidence in **Screenshots**, tick only the checklist items you actually ran, and state in
+     **AI use** what an AI assisted with.
+   - In **How it was checked**, list each command and its result, what was not validated and why, and
+     any manual check left.
    - No "Generated with" line.
 5. Create it with `gh pr create --base main --title ... --body-file ...`, or update an existing one
    with `gh pr edit`. Report the URL.

@@ -63,7 +63,8 @@ Enforced by: `scripts/verify-doc-sources.py`.
 | contratos de calidad y evidencia | [QUALITY_RELEASE_GATES.md](QUALITY_RELEASE_GATES.md) |
 | secuencia de releases | [FUN_PHONE_PROGRESSIVE_RELEASE_SPEC.md](FUN_PHONE_PROGRESSIVE_RELEASE_SPEC.md) |
 | producto y comportamiento esperado | [PRD.md](PRD.md) |
-| setup, signing y comandos operativos | [SETUP.md](SETUP.md) y [CHEATSHEET.md](CHEATSHEET.md) |
+| setup, signing y comandos operativos | [SETUP.md](SETUP.md), [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) y [CHEATSHEET.md](CHEATSHEET.md) |
+| mapa de la documentación y su idioma | [docs/README.md](docs/README.md) |
 | privacidad y límites de datos | [PRIVACY_DATA_FLOW.md](PRIVACY_DATA_FLOW.md) y [TELEMETRY.md](TELEMETRY.md) |
 | convenciones deterministas, su porqué y su baseline | [docs/conventions/](docs/conventions/README.md), reglas en `:ktlint-rules` y baseline al final de `.editorconfig` |
 
@@ -236,7 +237,8 @@ cambio está terminado cuando:
 
 - hace lo pedido sin ampliar el alcance;
 - incluye pruebas proporcionales a la lógica o los flujos que cambió, primero JVM;
-- deja schemas, recursos y documentación sincronizados con el código;
+- deja schemas, recursos y documentación sincronizados con el código; un documento con versión
+  `.es.md` cambia en los dos idiomas, con las mismas secciones en el mismo orden;
 - pasa la validación de §6, o dice por qué no pudo ejecutarse;
 - no trae secretos, artefactos, archivos temporales ni cambios ajenos.
 
