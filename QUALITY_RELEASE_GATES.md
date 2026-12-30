@@ -69,7 +69,7 @@ not an open FP-201 acceptance criterion.
 | File | Ceiling | First extraction target |
 | --- | ---: | --- |
 | SettingsScreen | 2,080 | remaining settings sections |
-| ContactsViewModel | 1,714 | import/export, block policy, QR/share operations |
+| ContactsViewModel | 1,208 | QR/share operations (call history, blocking and JSON import moved out in the world-class dialer plan) |
 | ContactDetailsScreen | 1,604 | edit fields and action dialogs |
 | NoteListScreen | 1,372 | selection toolbar |
 | DialerScreen | 1,127 | input/editor and action dispatch |
@@ -86,7 +86,7 @@ not an open FP-201 acceptance criterion.
 | DOM-04 | contact search ranking and tag filtering | `ContactSearchPolicyTest` |
 | DOM-05 | contact import validation and normalization | `ContactImportPolicyTest` |
 | DOM-06 | blocked-number identity across formatted/country variants | `BlockedNumberMatchPolicyTest`; provider mutation remains device-covered |
-| DOM-07 | Room migrations | exported-schema 2→29 through 7→29 and representative 28→29 preservation in `AppDatabaseMigrationTest` |
+| DOM-07 | Room migrations | `AppDatabaseMigrationTest` preserves user data from every legacy schema and across each manual migration up to the current exported schema |
 | DOM-08 | durable reminder decisions and receiver enqueue | reminder JVM and instrumentation suites |
 | DOM-09 | vault state and authenticated-encryption boundary | `PasswordsViewModelTest`, device `CryptoManagerTest` |
 
@@ -104,10 +104,10 @@ not an open FP-201 acceptance criterion.
 | UI-08 | neutral-first accent hierarchy | palette contrast tests across every configured seed and four surface schemes; source guard prevents raw seed collection and prop drilling through shared UI | representative light/AMOLED/dark-gray/dim screenshots with light, yellow, orange, dark-purple and blue-gray accents |
 
 `.github/workflows/instrumented.yml` runs `connectedCommunityDebugAndroidTest connectedDebugAndroidTest`
-and the incoming-call smoke on an Android 15 emulator for every push to `main`, for pull requests
+and the incoming-call smoke on an Android 15 and an Android 10 emulator, one job each, for every push to `main`, for pull requests
 that touch the call code, the manifest, the database or `release.properties`, and on demand. Each run
 leaves a summary on its page (tests per module, failed tests, emulator build and smoke result) and an
-`instrumented-evidence` artifact with the test reports, kept for 7 days; a failed smoke adds its
+`instrumented-evidence-android-<version>` artifact with the test reports, kept for 7 days; a failed smoke adds its
 Telecom, notification and logcat dumps, which only hold the synthetic call. It is not a required
 check. Before release, also run both tasks on the reference Android 15 device and the
 Android 17 emulator. Record device model, build fingerprint, test report, and sanitized screenshots.
@@ -139,6 +139,7 @@ stabilization. Capture the median of five runs and the worst observed run.
 | PERF-04 | favorites widget refresh | ≤ 500 ms | Glance migration: `FavoritesWidgetRenderingPerformanceTest` measures avatar preparation for 12 synthetic favorites; launcher/provider trace pending |
 | PERF-05 | reminder scheduling call | ≤ 100 ms caller time | Android 15 p90 11.562 ms over 20 cleaned samples |
 | PERF-06 | idle app private dirty memory after core navigation | ≤ 180 MB | Benchmark 27,564 KB; stabilization pending |
+| PERF-07 | contact provider load with 10,000 synthetic contacts (`ContactRepository.getContacts()`) | median ≤ 2,000 ms on the Android 15 emulator; physical budget pending | 2026-12-21, Test_Automation emulator, `ContactRepositoryProviderTest` with `-e contactScale 10000`: 3,249 ms median before the field projection, 1,649 ms after; physical run pending |
 
 The budgets are release gates after the first approved physical-device baseline. Do not relax a
 budget to hide a regression; document the cause and owner decision. Run

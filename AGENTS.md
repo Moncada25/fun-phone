@@ -45,7 +45,9 @@ aquí inventarios de producto ni versiones que ya tienen una fuente de verdad ej
 ## 2. Fuentes de verdad
 
 Cuando dos documentos difieran, usa la fuente más cercana al comportamiento ejecutable y corrige
-la inconsistencia si está dentro del alcance.
+la inconsistencia si está dentro del alcance. El PRD y la especificación de releases remiten a
+`release.properties` y a Room en lugar de repetir su valor actual.
+Enforced by: `scripts/verify-doc-sources.py`.
 
 | Tema | Fuente canónica |
 | --- | --- |
@@ -76,9 +78,8 @@ herramientas y juegos, todo local-first. Solo Android: no hay KMP ni iOS.
 
 Módulos Gradle:
 
-- `:app`: navegación, la composition root `AppContainer`, las pantallas en llamada, los servicios
-  Telecom (`FunPhoneInCallService`, `IncomingCallService`, `OngoingCallService`,
-  `CallNotificationManager`), las activities de detalle de contacto y autofill, y el manifest.
+- `:app`: navegación, la composition root `AppContainer`, las activities de detalle de contacto y
+  autofill, y el manifest, que declara también los componentes de `:feature:calls`.
 - `:core:designsystem`: tema (`ContactsAppTheme`, `ThemeMode`, `DarkModeStyle`, `AccentBarStyle`,
   tokens semánticos como `CallAcceptColor`, `CallRejectColor`, `BadgeColor`, `BudgetOkColor`) y
   componentes Compose genéricos sin strings.
@@ -88,6 +89,14 @@ Módulos Gradle:
 - `:core:ui`: strings, drawables, avatares y fuentes compartidos, `AppSettingsViewModel`,
   componentes compartidos y la UI de autenticación de acciones protegidas.
 - `:core:common`: diagnósticos, `SecondaryScreen`, `AppEntryPoints` y utilidades genéricas.
+- `:feature:calls`: todo Telecom. Los servicios (`FunPhoneInCallService`, `IncomingCallService`,
+  `OngoingCallService`, `FunPhoneCallScreeningService`, `CallNotificationManager`), el estado y
+  las acciones (`CallRepository`, `CallController`, `TelecomCallActions`, `CallRinger`),
+  `IncomingCallActivity` y las pantallas en llamada. Depende de `:feature:contacts` y
+  `:feature:dialer`. No importa `App`, `MainActivity` ni `integration`: vuelve a la app por
+  `AppEntryPoints` y recibe lo que el contenedor le da por `CallDependencies`, que `App`
+  implementa.
+  Enforced by: `scripts/verify-feature-boundaries.sh`.
 - `:feature:notes` incluye los recordatorios y su `NotificationService`.
 - `:feature:contacts`, `:feature:dialer` (teclado e historial de llamadas), `:feature:settings`,
   `:feature:widgets`, `:feature:games`, `:feature:expenses`, `:feature:notes`, `:feature:qr`,

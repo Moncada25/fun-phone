@@ -1,5 +1,7 @@
 package com.bookverse.contacts.ui.screens.settings
 
+import com.bookverse.contacts.ui.viewmodel.BlockedNumbersViewModel
+import com.bookverse.contacts.ui.viewmodel.ContactImportViewModel
 import androidx.activity.result.PickVisualMediaRequest
 import android.os.Build
 import com.bookverse.contacts.data.backup.AppBackupManager
@@ -133,6 +135,8 @@ fun SettingsScreen(
     appBackupManager: AppBackupManager,
     onFontChange: (() -> Unit)? = null,
     contactsViewModel: ContactsViewModel,
+    blockedNumbersViewModel: BlockedNumbersViewModel,
+    contactImportViewModel: ContactImportViewModel,
     notesViewModel: NotesViewModel,
     listState: LazyListState,
     onNavigateToPhoneStatus: () -> Unit = {},
@@ -149,6 +153,8 @@ fun SettingsScreen(
     val resources = LocalResources.current
     val snackbar = rememberAppSnackbarState()
     UiMessageEffect(contactsViewModel.messages, snackbar)
+    UiMessageEffect(contactImportViewModel.messages, snackbar)
+    LaunchedEffect(Unit) { blockedNumbersViewModel.events.collect { snackbar.show(message = it.message, type = it.kind) } }
     val fontType by appSettingsViewModel.fontType.collectAsStateWithLifecycle()
     val animationSpeed by appSettingsViewModel.animationSpeed.collectAsStateWithLifecycle()
     val transitionType by appSettingsViewModel.transitionType.collectAsStateWithLifecycle()
@@ -181,9 +187,11 @@ fun SettingsScreen(
     val coroutineScope = rememberCoroutineScope()
     val contacts by contactsViewModel.phoneContacts.collectAsStateWithLifecycle()
     val accounts by contactsViewModel.accounts.collectAsStateWithLifecycle()
-    val isImporting by contactsViewModel.isImporting.collectAsStateWithLifecycle()
-    val importResult by contactsViewModel.importResult.collectAsStateWithLifecycle()
-    val blockedNumbers by contactsViewModel.blockedNumbers.collectAsStateWithLifecycle()
+    val isVCardImporting by contactsViewModel.isImporting.collectAsStateWithLifecycle()
+    val isJsonImporting by contactImportViewModel.isImporting.collectAsStateWithLifecycle()
+    val isImporting = isVCardImporting || isJsonImporting
+    val importResult by contactImportViewModel.importResult.collectAsStateWithLifecycle()
+    val blockedNumbers by blockedNumbersViewModel.blockedNumbers.collectAsStateWithLifecycle()
     val callSettingsViewModel: CallSettingsViewModel = viewModel(
         factory = CallSettingsViewModel.provideFactory(
             context.applicationContext as android.app.Application,
@@ -324,7 +332,7 @@ fun SettingsScreen(
     val restoreJsonLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) {
-                contactsViewModel.importContacts(uri, defaultAccount)
+                contactImportViewModel.importContacts(uri, defaultAccount)
             }
         }
     val vCardResult by contactsViewModel.vCard.result.collectAsStateWithLifecycle()
@@ -854,8 +862,8 @@ fun SettingsScreen(
                 importResult ?: 0,
                 importResult ?: 0,
             ),
-            onDismiss = { contactsViewModel.clearImportResult() },
-            onButtonClick = { contactsViewModel.clearImportResult() },
+            onDismiss = { contactImportViewModel.clearImportResult() },
+            onButtonClick = { contactImportViewModel.clearImportResult() },
         )
     }
     ContactVCardResultHost(
@@ -966,13 +974,7 @@ fun SettingsScreen(
         },
     )
     if (activeSheet == SettingsSheet.BLOCKED_NUMBERS) {
-        BlockedNumbersSheet(
-            blockedNumbers = blockedNumbers,
-            onDismiss = dismissSheet,
-            onUnblockContact = contactsViewModel::unblockContact,
-            onUnblockNumber = contactsViewModel::unblockNumber,
-            onBlockNumber = contactsViewModel::blockNumber,
-        )
+        BlockedNumbersSheet(blocking = blockedNumbersViewModel, blockedNumbers = blockedNumbers, onDismiss = dismissSheet)
     }
     if (activeSheet == SettingsSheet.LAUNCHER_ICON) {
         LauncherIconSheet(

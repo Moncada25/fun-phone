@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.bookverse.contacts.data.contacts.ContactRecycleBin
 import com.bookverse.contacts.data.repository.ContactCacheRepository
-import com.bookverse.contacts.data.repository.ContactImportRepository
+import com.bookverse.contacts.data.repository.BlockedNumbersStore
 import com.bookverse.contacts.data.repository.ContactRepository
 import com.bookverse.contacts.data.repository.ContactVCardRepository
 import com.bookverse.contacts.data.repository.ProfileRepository
@@ -21,6 +21,7 @@ class ContactsViewModelFactory(
     private val contactRepository: ContactRepository,
     private val contactRecycleBin: ContactRecycleBin,
     private val funnelTelemetry: FunnelTelemetry,
+    private val blockedNumbersStore: BlockedNumbersStore,
     private val simContactDirectory: SimContactDirectory,
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -34,7 +35,7 @@ class ContactsViewModelFactory(
             profileRepository = ProfileRepository(application),
             contactCacheRepository = ContactCacheRepository(application),
             recentOperationsRepository = RecentOperationsRepository(application),
-            contactImportRepository = ContactImportRepository(application),
+            blockedNumbersStore = blockedNumbersStore,
             contactRecycleBin = contactRecycleBin,
             contactVCardRepository = ContactVCardRepository(application, contactRepository),
             contactUsageRepository = ContactUsageRepository(application),

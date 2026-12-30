@@ -30,6 +30,12 @@ class CallPresentationPolicyTest {
     }
 
     @Test
+    fun aCallThatWasAlreadyShownEndsInsteadOfConnectingAgain() {
+        assertEquals(CallStatus.Ended, CallPresentationPolicy.status(null, 0, callSeen = true))
+        assertEquals(CallStatus.Dialing, CallPresentationPolicy.status(call("b", CallState.DIALING), 0, callSeen = true))
+    }
+
+    @Test
     fun holdWinsOverTheTimerAndNegativeDurationsClampToZero() {
         assertEquals(
             CallStatus.OnHold,

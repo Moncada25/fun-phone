@@ -3,11 +3,14 @@ package com.bookverse.contacts.integration
 import android.app.Activity
 import android.content.Context
 import com.bookverse.contacts.data.contacts.ContactRecycleBin
+import com.bookverse.contacts.data.repository.BlockedNumbersStore
 import com.bookverse.contacts.data.repository.CalendarRepository
+import com.bookverse.contacts.data.repository.ContactCacheRepository
 import com.bookverse.contacts.data.repository.ContactRecycleBinRepository
 import com.bookverse.contacts.data.repository.ContactRepository
 import com.bookverse.contacts.data.repository.DataStoreGameStatsRepository
 import com.bookverse.contacts.data.repository.HolidaysRepository
+import com.bookverse.contacts.data.repository.RepositoryBlockedNumbersGateway
 import com.bookverse.contacts.data.sim.SimContactDirectory
 import com.bookverse.contacts.data.sim.SimPhonebooks
 import com.bookverse.contacts.domain.telemetry.FunnelTelemetry
@@ -70,14 +73,27 @@ class AppContainer(
     val appSettingsViewModelFactory by lazy {
         AppSettingsViewModelFactory(settingsStore)
     }
+    val blockedNumbersStore: BlockedNumbersStore by lazy {
+        BlockedNumbersStore(RepositoryBlockedNumbersGateway(contactRepository, ContactCacheRepository(appContext)))
+    }
     val contactsViewModelFactory by lazy {
         ContactsViewModelFactory(
             application,
             contactRepository,
             contactRecycleBin,
             funnelTelemetry,
+            blockedNumbersStore,
             simContactDirectory,
         )
+    }
+    val blockedNumbersViewModelFactory by lazy {
+        BlockedNumbersViewModelFactory(application, blockedNumbersStore)
+    }
+    val contactImportViewModelFactory by lazy {
+        ContactImportViewModelFactory(application, contactRepository)
+    }
+    val callHistoryViewModelFactory by lazy {
+        CallHistoryViewModelFactory(application, contactRepository, simContactDirectory)
     }
     val contactRecycleBinViewModelFactory by lazy {
         ContactRecycleBinViewModelFactory(contactRecycleBin)

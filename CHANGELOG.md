@@ -23,9 +23,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - With two SIM cards, Android 12 or newer shows both; Android 10 and 11 use the default one.
 
 ### Fixed
+- Calls: on Android 13 or newer, contacts that Do Not Disturb lets through now ring and vibrate. Before,
+  Fun Phone stayed silent for everyone.
+- Calls: the notification of a call keeps its buttons in view when there is an unseen missed call.
+- Calls: hanging up shows Call ended instead of Connecting for a moment.
 - Calls: with Full screen, an incoming call opens its screen once while Fun Phone is open. Before, the app
   showed a banner and its own call screen, and then the call screen opened again on top.
   When the call ends, the app stays on the screen where you left it.
+- Contacts, Android 10: a photo or call background changed twice in the same second shows the new one.
+- Keypad: dialing the letters of a name finds the contact, as T9 search promised: 8378 finds Testing. It
+  works from the start of any word, with or without accents. Before, only phone numbers were searched.
 
 ## [3.22.20] - 2026-12-29
 

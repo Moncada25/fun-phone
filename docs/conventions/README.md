@@ -15,6 +15,7 @@ documento. El documento guarda el porqué; la regla, el cómo.
 | Sin comentarios en el código | [no-code-comments.md](no-code-comments.md) | ktlint · `funphone:no-code-comments` |
 | Diálogos, sheets y botones compartidos | [shared-components.md](shared-components.md) | ktlint · `funphone:shared-components` |
 | Texto con la tipografía del tema | [typography.md](typography.md) | ktlint · `funphone:no-fixed-font-size` |
+| Versiones con una sola fuente | [single-source-versions.md](single-source-versions.md) | `scripts/verify-doc-sources.py` |
 
 ## Cómo funcionan
 

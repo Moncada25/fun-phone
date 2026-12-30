@@ -97,6 +97,7 @@ internal fun buildDialerContactSearchIndex(
         contact = contact,
         normalizedPhones = contact.phones.map { normalizePhoneForDialerSearch(it.number) },
         primaryPhone = contact.phones.firstOrNull()?.number.orEmpty(),
+        nameKeys = keypadNameKeys(contact.name),
     )
 }
 
@@ -107,11 +108,18 @@ internal fun filterDialerContacts(
 ): List<DialerContactSearchIndex> {
     val queryDigits = rawQuery.filter(Char::isDigit)
     if (queryDigits.isEmpty() || limit <= 0) return emptyList()
-    return searchIndex
-        .asSequence()
-        .filter { entry ->
-            entry.normalizedPhones.any { phone -> phone.contains(queryDigits) }
-        }
-        .take(limit)
-        .toList()
+    val nameMatches = if (rawQuery.any { it in NUMBER_ONLY_SYMBOLS }) {
+        emptyList()
+    } else {
+        searchIndex.asSequence()
+            .filter { entry -> entry.nameKeys.any { key -> key.startsWith(queryDigits) } }
+            .take(limit)
+            .toList()
+    }
+    val alreadyMatched = nameMatches.mapTo(HashSet()) { it.contact.id }
+    val phoneMatches = searchIndex.asSequence()
+        .filter { entry -> entry.normalizedPhones.any { phone -> phone.contains(queryDigits) } }
+        .filterNot { entry -> entry.contact.id in alreadyMatched }
+        .take(limit - nameMatches.size)
+    return nameMatches + phoneMatches
 }

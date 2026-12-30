@@ -74,6 +74,7 @@ import com.bookverse.contacts.ui.components.rememberAppSnackbarState
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.ui.viewmodel.ContactsViewModel
+import com.bookverse.contacts.ui.screens.history.CallHistoryStore
 import com.bookverse.contacts.utils.ContactUtils
 import com.bookverse.contacts.utils.VibrationUtils
 import com.bookverse.contacts.utils.avatarLabel
@@ -99,7 +100,8 @@ fun ProfileScreen(
     onEditProfile: (Contact) -> Unit,
     onNavigateToCreateProfile: () -> Unit,
     appSettingsViewModel: AppSettingsViewModel,
-    contactsViewModel: ContactsViewModel
+    contactsViewModel: ContactsViewModel,
+    history: CallHistoryStore,
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -253,7 +255,7 @@ fun ProfileScreen(
 
             val openWhatsApp: (String) -> Unit = { phoneNumber ->
                 phoneActions.openWhatsApp(context, phoneNumber)
-                contactsViewModel.addRecentOperation(
+                history.addOperation(
                     contact = contact,
                     type = RecentType.WHATSAPP_OPEN,
                     target = phoneNumber,

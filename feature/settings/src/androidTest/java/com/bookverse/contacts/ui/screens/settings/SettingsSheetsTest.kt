@@ -196,6 +196,7 @@ class SettingsSheetsTest {
             }
         }
 
+        composeRule.onNodeWithText("Back dismissal").assertIsDisplayed()
         pressBackOnSheet()
         composeRule.waitUntil(timeoutMillis = 3_000) { dismissedByBack.get() }
     }

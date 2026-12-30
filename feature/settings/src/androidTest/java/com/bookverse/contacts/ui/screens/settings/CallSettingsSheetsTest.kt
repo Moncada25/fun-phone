@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.screens.settings
 
+import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsDisplayed
@@ -47,8 +48,12 @@ class CallSettingsSheetsTest {
         assertEquals(CallScreeningOption.BLOCK_LISTED to true, toggled.get())
         composeRule.onNodeWithTag(SPAM_RULE_NOT_IN_CONTACTS_TAG).performScrollTo().performClick()
         assertEquals(CallScreeningOption.BLOCK_NOT_IN_CONTACTS to true, toggled.get())
-        composeRule.onNodeWithTag(SPAM_RULE_SPOOFED_TAG).performScrollTo().assertIsOff().performClick()
-        assertEquals(CallScreeningOption.BLOCK_FAILED_VERIFICATION to true, toggled.get())
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            composeRule.onNodeWithTag(SPAM_RULE_SPOOFED_TAG).performScrollTo().assertIsOff().performClick()
+            assertEquals(CallScreeningOption.BLOCK_FAILED_VERIFICATION to true, toggled.get())
+        } else {
+            composeRule.onNodeWithTag(SPAM_RULE_SPOOFED_TAG).assertDoesNotExist()
+        }
         composeRule.onNodeWithTag(SPAM_RULE_SILENCE_UNKNOWN_TAG).assertDoesNotExist()
     }
 

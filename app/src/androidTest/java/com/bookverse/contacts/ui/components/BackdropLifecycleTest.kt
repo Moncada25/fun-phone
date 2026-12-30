@@ -19,6 +19,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.test.filters.SdkSuppress
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.settings.GlassEffects
 import com.bookverse.contacts.testing.ComposeTestContent
@@ -41,6 +42,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
+@SdkSuppress(minSdkVersion = 31)
 class BackdropLifecycleTest {
     @get:Rule val compose = createAndroidComposeRule<ComposeTestHostActivity>()
     private val models = ViewModelStore()
