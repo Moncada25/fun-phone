@@ -1,7 +1,7 @@
 # Google Play listing source
 
 **Listing copy:** 3.22.17/297 behavior; local candidate, not saved in Play Console
-**Release notes candidate below:** 3.22.20 (300)
+**Release notes candidate below:** 3.23.0 (301)
 **Graphics candidate:** current 3.22.17/297 UI; not a Play publication claim
 **Primary markets:** English global and Spanish LATAM
 **Available app languages:** English, Spanish, Portuguese, French and German
@@ -262,37 +262,47 @@ Código aberto: qualquer pessoa pode ler o código, relatar um problema ou suger
 
 Para começar, abra Status do dispositivo após instalar, conceda as permissões e escolha o Fun Phone como app de telefone padrão. Alguns recursos dependem do aparelho e da versão do Android.
 
-## What's new — 3.22.20
+## What's new — 3.23.0
 
 ### English
 
-• Ringtones: a contact's own ringtone now plays when they call. Choose a sound from your phone, silent or one of eight new Fun Phone ringtones.
-• Call backgrounds: give each contact one of the 18 included backgrounds, for incoming and ongoing calls.
-• Favorites: adding or removing a favorite no longer erases its ringtone.
+• SIM contacts: see, call, edit and save contacts on your SIM card, or import them to your phone.
+• Ringtones: choose one for all calls, or random with Fun Phone ringtones and your own songs.
+• Keypad: spell a name with the number keys to find a contact.
+• Tablets and foldables: side navigation, with contact details next to the list.
+• Fixes: on Android 13+, contacts allowed by Do Not Disturb now ring; full-screen calls open only once.
 
 ### Español
 
-• Tonos: el tono propio de un contacto ahora suena cuando te llama. Elige un sonido de tu teléfono, silencio o uno de los ocho tonos nuevos de Fun Phone.
-• Fondos de llamada: ponle a cada contacto uno de los 18 fondos incluidos, para llamadas entrantes y en curso.
-• Favoritos: agregar o quitar un favorito ya no borra su tono.
+• Contactos de la SIM: míralos, llámalos, edítalos y guárdalos en la SIM, o impórtalos al teléfono.
+• Tonos: elige uno para todas las llamadas, o aleatorio con tonos de Fun Phone y tus canciones.
+• Teclado: escribe un nombre con los números para encontrar un contacto.
+• Tablets y plegables: menú lateral y detalle del contacto junto a la lista.
+• Arreglos: en Android 13+ suenan los contactos que No molestar permite; la pantalla completa se abre una sola vez.
 
 ### Deutsch
 
-• Klingeltöne: Der eigene Klingelton eines Kontakts ertönt jetzt bei Anrufen. Wähle einen Ton vom Telefon, stumm oder einen von acht neuen Fun Phone-Tönen.
-• Anrufhintergründe: Gib jedem Kontakt einen der 18 enthaltenen Hintergründe, für eingehende und laufende Anrufe.
-• Favoriten: Hinzufügen oder Entfernen löscht den Klingelton nicht mehr.
+• SIM-Kontakte: auf der SIM ansehen, anrufen, bearbeiten und speichern oder aufs Telefon importieren.
+• Klingeltöne: einer für alle Anrufe oder zufällig, auch mit eigenen Songs.
+• Wähltastatur: Namen mit den Zifferntasten eingeben und Kontakte finden.
+• Tablets und Foldables: seitliche Navigation, Kontaktdetails neben der Liste.
+• Behoben: Ab Android 13 klingeln bei „Bitte nicht stören“ erlaubte Kontakte; Vollbildanrufe öffnen sich nur einmal.
 
 ### Français
 
-• Sonneries : la sonnerie propre à un contact retentit désormais quand il appelle. Choisissez un son du téléphone, le silence ou l’une des huit nouvelles sonneries Fun Phone.
-• Fonds d’appel : donnez à chaque contact l’un des 18 fonds inclus, pour les appels entrants et en cours.
-• Favoris : ajouter ou retirer un favori n’efface plus sa sonnerie.
+• Contacts SIM : affichez, appelez, modifiez et enregistrez-les sur la SIM, ou importez-les.
+• Sonneries : une pour tous les appels, ou aléatoire avec vos propres chansons.
+• Clavier : tapez un nom avec les chiffres pour trouver un contact.
+• Tablettes et pliables : menu latéral et détails à côté de la liste.
+• Corrections : sur Android 13+, les contacts autorisés par Ne pas déranger sonnent ; le plein écran s’ouvre une seule fois.
 
 ### Português
 
-• Toques: o toque próprio de um contato agora soa quando ele liga. Escolha um som do celular, silêncio ou um dos oito toques novos do Fun Phone.
-• Fundos de chamada: dê a cada contato um dos 18 fundos incluídos, para chamadas recebidas e em curso.
-• Favoritos: adicionar ou remover um favorito não apaga mais o toque.
+• Contatos do SIM: veja, ligue, edite e salve no SIM, ou importe para o celular.
+• Toques: escolha um para todas as chamadas, ou aleatório com toques do Fun Phone e suas músicas.
+• Teclado: digite um nome com os números para achar um contato.
+• Tablets e dobráveis: menu lateral e detalhes do contato ao lado da lista.
+• Correções: no Android 13+, contatos permitidos pelo Não perturbe tocam; a tela cheia abre uma só vez.
 
 ## Screenshot order
 

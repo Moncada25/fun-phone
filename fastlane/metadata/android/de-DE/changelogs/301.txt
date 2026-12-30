@@ -1,0 +1,5 @@
+• SIM-Kontakte: auf der SIM ansehen, anrufen, bearbeiten und speichern oder aufs Telefon importieren.
+• Klingeltöne: einer für alle Anrufe oder zufällig, auch mit eigenen Songs.
+• Wähltastatur: Namen mit den Zifferntasten eingeben und Kontakte finden.
+• Tablets und Foldables: seitliche Navigation, Kontaktdetails neben der Liste.
+• Behoben: Ab Android 13 klingeln bei „Bitte nicht stören“ erlaubte Kontakte; Vollbildanrufe öffnen sich nur einmal.

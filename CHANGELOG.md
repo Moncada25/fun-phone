@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.23.0] - 2026-12-30
+
 ### Added
 - Calls: a Ringtone setting for every call: the phone default, a sound from the phone, a Fun Phone
   ringtone, silent or random. Random plays a different ringtone on each call, from the Fun Phone
@@ -21,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ones already there.
 - Contacts: sort by account groups the list by where each contact is saved.
 - With two SIM cards, Android 12 or newer shows both; Android 10 and 11 use the default one.
+- Tablets and foldables: wide windows use side navigation instead of the bottom bar. The widest ones show
+  Contacts and History next to the contact's details, and the call screen keeps its controls together.
 
 ### Fixed
 - Calls: on Android 13 or newer, contacts that Do Not Disturb lets through now ring and vibrate. Before,

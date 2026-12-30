@@ -1,0 +1,5 @@
+• SIM contacts: see, call, edit and save contacts on your SIM card, or import them to your phone.
+• Ringtones: choose one for all calls, or random with Fun Phone ringtones and your own songs.
+• Keypad: spell a name with the number keys to find a contact.
+• Tablets and foldables: side navigation, with contact details next to the list.
+• Fixes: on Android 13+, contacts allowed by Do Not Disturb now ring; full-screen calls open only once.
