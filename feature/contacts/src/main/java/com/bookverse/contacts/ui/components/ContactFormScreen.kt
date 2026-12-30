@@ -730,7 +730,7 @@ fun ContactFormScreen(
 
                             DetailRow(
                                 icon = ringtoneIcon,
-                                headline = stringResource(R.string.ringtone),
+                                headline = stringResource(CoreUiR.string.ringtone),
                                 supporting = contactRingtoneLabel(ringtoneUri.toContactRingtone()),
                                 onClick = { showRingtoneSheet = true },
                             )

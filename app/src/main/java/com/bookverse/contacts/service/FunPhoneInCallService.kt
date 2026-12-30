@@ -28,6 +28,7 @@ import com.bookverse.contacts.domain.call.AudioRoute
 import com.bookverse.contacts.domain.call.CallState
 import com.bookverse.contacts.domain.call.ContactRingtone
 import com.bookverse.contacts.domain.call.IncomingCallDisplay
+import com.bookverse.contacts.domain.call.PlaylistRingtone
 import com.bookverse.contacts.domain.call.SimDecision
 import com.bookverse.contacts.domain.call.SimPreference
 import com.bookverse.contacts.domain.call.SimSelectionPolicy
@@ -443,11 +444,15 @@ class FunPhoneInCallService : InCallService() {
                 return@launch
             }
 
-            val fullScreen = readIncomingCallSetting {
+            val fullScreen = readIncomingCallSetting(fallback = false) {
                 AppSettingsViewModel.incomingCallDisplay(applicationContext) == IncomingCallDisplay.FULL_SCREEN
             }
             val telecomName = withContext(Dispatchers.Main) { knownCallerName(id) }
             val caller = awaitCallerWithinDeadline(callerLookup, CALLER_LOOKUP_DEADLINE_MILLIS)
+            val contactRingtone = ContactRingtone.fromStoredValue(caller?.ringtone?.toString())
+            val randomRingtone = readIncomingCallSetting(fallback = null) {
+                CallPreferences.nextRandomRingtone(applicationContext, contactRingtone)
+            }
             withContext(Dispatchers.Main) {
                 caller?.let { applyCallerName(call, id, it.name) }
                 presentIncomingCall(
@@ -455,7 +460,8 @@ class FunPhoneInCallService : InCallService() {
                     number = number,
                     displayName = telecomName ?: caller?.name,
                     fullScreen = fullScreen,
-                    contactRingtone = ContactRingtone.fromStoredValue(caller?.ringtone?.toString()),
+                    contactRingtone = contactRingtone,
+                    randomRingtone = randomRingtone,
                 )
             }
 
@@ -463,12 +469,18 @@ class FunPhoneInCallService : InCallService() {
         }
     }
 
-    private suspend fun readIncomingCallSetting(read: suspend () -> Boolean): Boolean = try {
-        withTimeoutOrNull(INCOMING_SETTING_TIMEOUT_MILLIS) { read() } ?: false
+    private suspend fun <T> readIncomingCallSetting(fallback: T, read: suspend () -> T): T = try {
+        withTimeoutOrNull(INCOMING_SETTING_TIMEOUT_MILLIS) { read() } ?: fallback
     } catch (cancellation: CancellationException) {
         throw cancellation
     } catch (_: Exception) {
-        false
+        fallback
+    }
+
+    private fun rememberRandomRingtone(ringtone: PlaylistRingtone) {
+        serviceScope.launch {
+            runCatching { CallPreferences.setLastRandomRingtone(applicationContext, ringtone) }
+        }
     }
 
     @RequiresApi(Build.VERSION_CODES.R)
@@ -581,6 +593,7 @@ class FunPhoneInCallService : InCallService() {
         displayName: String?,
         fullScreen: Boolean,
         contactRingtone: ContactRingtone,
+        randomRingtone: PlaylistRingtone?,
     ) {
         if (!isStillRinging(id)) return
         val callWaiting = DefaultCallRepository.calls.value.any { other ->
@@ -592,6 +605,8 @@ class FunPhoneInCallService : InCallService() {
             callWaiting = callWaiting,
             silenced = SilencedCalls.consume(number),
             contactRingtone = contactRingtone,
+            randomRingtone = randomRingtone,
+            onRandomRingtonePlayed = ::rememberRandomRingtone,
         )
         val keyguardManager = getSystemService(KeyguardManager::class.java)
         val deviceLocked = keyguardManager?.isKeyguardLocked == true

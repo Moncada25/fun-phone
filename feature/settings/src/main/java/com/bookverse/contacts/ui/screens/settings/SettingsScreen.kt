@@ -581,6 +581,7 @@ fun SettingsScreen(
             stringResource(callAnswerStyleLabelRes(callAnswerStyle)),
             callBackgroundLabel(callSettings.callBackground),
         ),
+        callRingtoneValue = callRingtoneLabel(callSettings.ringtonePlaylist),
         speedDialValue = speedDialValue,
         quickRepliesValue = stringResource(
             if (callSettings.quickReplies == null) R.string.quick_replies_default else R.string.quick_replies_custom,
@@ -620,6 +621,7 @@ fun SettingsScreen(
         onDuplicateContacts = onNavigateToDuplicateContacts,
         onBlockedNumbers = { activeSheet = SettingsSheet.BLOCKED_NUMBERS },
         onCallAppearance = { activeSheet = SettingsSheet.CALL_APPEARANCE },
+        onCallRingtone = { activeSheet = SettingsSheet.CALL_RINGTONE },
         onCallOptions = { activeSheet = SettingsSheet.CALL_OPTIONS },
         onCallSim = { activeSheet = SettingsSheet.CALL_SIM },
         onSpamFilter = { activeSheet = SettingsSheet.SPAM_FILTER },
@@ -1020,6 +1022,9 @@ fun SettingsScreen(
             },
             onDismiss = dismissSheet,
         )
+    }
+    if (activeSheet == SettingsSheet.CALL_RINGTONE) {
+        CallRingtoneSettings(state = callSettings, viewModel = callSettingsViewModel, onDismiss = dismissSheet)
     }
     if (activeSheet == SettingsSheet.CALL_OPTIONS) {
         SettingsGroupSheet(

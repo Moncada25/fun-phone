@@ -571,4 +571,19 @@
     <string name="call_background_image">Your image</string>
     <string name="call_background_image_description">Choose a photo from your gallery.</string>
     <string name="call_background_image_error">That image couldn\'t be used. Try another one.</string>
+    <string name="call_ringtone_description">Sound for incoming calls. A ringtone chosen for a contact always comes first.</string>
+    <string name="call_ringtone_default_description">Every call sounds the same</string>
+    <string name="call_ringtone_random">Random</string>
+    <string name="call_ringtone_random_description">Each call plays a different ringtone from your list</string>
+    <string name="call_ringtone_random_value">Random (%1$d)</string>
+    <string name="call_ringtone_included_hint">Mark the ones that can play</string>
+    <string name="call_ringtone_own_title">Your ringtones</string>
+    <string name="call_ringtone_own_description">Songs or sounds from your phone (maximum: %1$d). Fun Phone keeps its own copy.</string>
+    <string name="call_ringtone_add">Add from phone</string>
+    <string name="call_ringtone_adding">Adding…</string>
+    <string name="call_ringtone_remove">Remove %1$s</string>
+    <string name="call_ringtone_empty">With no ringtones in the list, the phone default plays.</string>
+    <string name="call_ringtone_add_error">Some files couldn\'t be added. Use audio files of up to %1$d MB.</string>
+    <string name="call_ringtone_limit">Your list is full (maximum: %1$d). Remove a ringtone to add another.</string>
+    <string name="call_ringtone_no_picker">No app on this phone can open audio files.</string>
 </resources>

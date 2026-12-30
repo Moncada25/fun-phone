@@ -8,7 +8,6 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,10 +39,16 @@ import androidx.core.content.IntentCompat
 import androidx.core.net.toUri
 import com.bookverse.contacts.domain.call.ContactRingtone
 import com.bookverse.contacts.domain.call.IncludedRingtone
+import com.bookverse.contacts.domain.call.PlaylistRingtone
 import com.bookverse.contacts.feature.contacts.R
+import com.bookverse.contacts.ui.screens.calls.RingtonePreview
+import com.bookverse.contacts.ui.screens.calls.descriptionRes
+import com.bookverse.contacts.ui.screens.calls.labelRes
+import com.bookverse.contacts.ui.screens.calls.rememberRingtonePreview
 import com.bookverse.contacts.ui.screens.settings.SettingsChoiceRow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.bookverse.contacts.core.ui.R as CoreUiR
 
 internal fun Uri?.toContactRingtone(): ContactRingtone = ContactRingtone.fromStoredValue(this?.toString())
 
@@ -51,10 +56,10 @@ internal fun ContactRingtone.toUri(): Uri? = toStoredValue()?.toUri()
 
 @Composable
 internal fun contactRingtoneLabel(ringtone: ContactRingtone): String = when (ringtone) {
-    ContactRingtone.Default -> stringResource(R.string.contact_ringtone_default)
+    ContactRingtone.Default -> stringResource(CoreUiR.string.contact_ringtone_default)
     ContactRingtone.Silent -> stringResource(R.string.contact_ringtone_silent)
-    is ContactRingtone.Included -> stringResource(ringtone.ringtone.labelRes())
-    is ContactRingtone.Custom -> ringtoneTitle(ringtone) ?: stringResource(R.string.ringtone)
+    is ContactRingtone.Included -> stringResource(ringtone.ringtone.labelRes)
+    is ContactRingtone.Custom -> ringtoneTitle(ringtone) ?: stringResource(CoreUiR.string.ringtone)
 }
 
 @Composable
@@ -89,7 +94,7 @@ internal fun ContactRingtoneSheet(
     }
 
     ButtonSheetScaffold(
-        title = stringResource(if (choosingIncluded) R.string.contact_ringtone_included else R.string.ringtone),
+        title = stringResource(if (choosingIncluded) CoreUiR.string.contact_ringtone_included else CoreUiR.string.ringtone),
         subtitle = if (choosingIncluded) null else stringResource(R.string.contact_ringtone_description),
         navigationIcon = if (choosingIncluded) {
             { SheetBackButton(onClick = ::returnToOptions) }
@@ -119,7 +124,7 @@ internal fun ContactRingtoneSheet(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             SettingsChoiceRow(
-                label = stringResource(R.string.contact_ringtone_default),
+                label = stringResource(CoreUiR.string.contact_ringtone_default),
                 supportingText = ringtoneTitle(ContactRingtone.Default),
                 selected = selected == ContactRingtone.Default,
                 onClick = { select(ContactRingtone.Default) },
@@ -137,7 +142,7 @@ internal fun ContactRingtoneSheet(
                 leadingContent = { RingtoneOptionIcon(Icons.Outlined.LibraryMusic) },
             )
             SettingsChoiceRow(
-                label = stringResource(R.string.contact_ringtone_included),
+                label = stringResource(CoreUiR.string.contact_ringtone_included),
                 supportingText = if (selected is ContactRingtone.Included) {
                     contactRingtoneLabel(selected)
                 } else {
@@ -170,9 +175,9 @@ private fun IncludedRingtoneList(
             IncludedRingtoneRow(
                 ringtone = ringtone,
                 selected = ringtone == selected,
-                playing = ringtone == preview.playing,
+                playing = PlaylistRingtone.Included(ringtone) == preview.playing,
                 onSelect = { onSelected(ringtone) },
-                onTogglePreview = { preview.toggle(ringtone) },
+                onTogglePreview = { preview.toggle(PlaylistRingtone.Included(ringtone)) },
             )
         }
     }
@@ -186,11 +191,11 @@ private fun IncludedRingtoneRow(
     onSelect: () -> Unit,
     onTogglePreview: () -> Unit,
 ) {
-    val name = stringResource(ringtone.labelRes())
+    val name = stringResource(ringtone.labelRes)
     Row(verticalAlignment = Alignment.CenterVertically) {
         SettingsChoiceRow(
             label = name,
-            supportingText = stringResource(ringtone.descriptionRes()),
+            supportingText = stringResource(ringtone.descriptionRes),
             selected = selected,
             onClick = onSelect,
             modifier = Modifier.weight(1f),
@@ -199,36 +204,12 @@ private fun IncludedRingtoneRow(
             Icon(
                 imageVector = if (playing) Icons.Outlined.StopCircle else Icons.Outlined.PlayCircle,
                 contentDescription = stringResource(
-                    if (playing) R.string.contact_ringtone_stop else R.string.contact_ringtone_play,
+                    if (playing) CoreUiR.string.contact_ringtone_stop else CoreUiR.string.contact_ringtone_play,
                     name,
                 ),
             )
         }
     }
-}
-
-@StringRes
-private fun IncludedRingtone.labelRes(): Int = when (this) {
-    IncludedRingtone.DAWN -> R.string.contact_ringtone_dawn
-    IncludedRingtone.FOREST -> R.string.contact_ringtone_forest
-    IncludedRingtone.CRYSTAL -> R.string.contact_ringtone_crystal
-    IncludedRingtone.NEON -> R.string.contact_ringtone_neon
-    IncludedRingtone.BREEZE -> R.string.contact_ringtone_breeze
-    IncludedRingtone.CLASSIC -> R.string.contact_ringtone_classic
-    IncludedRingtone.PULSE -> R.string.contact_ringtone_pulse
-    IncludedRingtone.FIESTA -> R.string.contact_ringtone_fiesta
-}
-
-@StringRes
-private fun IncludedRingtone.descriptionRes(): Int = when (this) {
-    IncludedRingtone.DAWN -> R.string.contact_ringtone_dawn_description
-    IncludedRingtone.FOREST -> R.string.contact_ringtone_forest_description
-    IncludedRingtone.CRYSTAL -> R.string.contact_ringtone_crystal_description
-    IncludedRingtone.NEON -> R.string.contact_ringtone_neon_description
-    IncludedRingtone.BREEZE -> R.string.contact_ringtone_breeze_description
-    IncludedRingtone.CLASSIC -> R.string.contact_ringtone_classic_description
-    IncludedRingtone.PULSE -> R.string.contact_ringtone_pulse_description
-    IncludedRingtone.FIESTA -> R.string.contact_ringtone_fiesta_description
 }
 
 @Composable

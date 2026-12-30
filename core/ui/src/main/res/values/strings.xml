@@ -483,4 +483,25 @@
     <string name="call_background_contour">Contour lines</string>
     <string name="call_background_group_colors">Colors</string>
     <string name="call_background_group_scenes">Scenes</string>
+    <string name="ringtone">Ringtone</string>
+    <string name="contact_ringtone_default">Phone default</string>
+    <string name="contact_ringtone_included">Fun Phone ringtones</string>
+    <string name="contact_ringtone_play">Play %1$s</string>
+    <string name="contact_ringtone_stop">Stop %1$s</string>
+    <string name="contact_ringtone_dawn">Dawn</string>
+    <string name="contact_ringtone_forest">Forest</string>
+    <string name="contact_ringtone_crystal">Crystal</string>
+    <string name="contact_ringtone_neon">Neon lights</string>
+    <string name="contact_ringtone_breeze">Breeze</string>
+    <string name="contact_ringtone_classic">Classic</string>
+    <string name="contact_ringtone_pulse">Pulse</string>
+    <string name="contact_ringtone_fiesta">Party</string>
+    <string name="contact_ringtone_dawn_description">Warm kalimba</string>
+    <string name="contact_ringtone_forest_description">Lively marimba</string>
+    <string name="contact_ringtone_crystal_description">Glass bells</string>
+    <string name="contact_ringtone_neon_description">Synth and drums</string>
+    <string name="contact_ringtone_breeze_description">Soft electric piano</string>
+    <string name="contact_ringtone_classic_description">Telephone bell</string>
+    <string name="contact_ringtone_pulse_description">Clean and discreet</string>
+    <string name="contact_ringtone_fiesta_description">Marimba and congas</string>
 </resources>
