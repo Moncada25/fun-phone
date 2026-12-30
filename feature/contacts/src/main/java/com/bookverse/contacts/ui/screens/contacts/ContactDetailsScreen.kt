@@ -893,7 +893,7 @@ fun ContactDetailsScreen(
                             contactsViewModel.shareContactCard(contact, context, includePhoto = false)
                         }
                     },
-                    onCopyToSim = onCopyToSim?.let { copy ->
+                    onCopyToSim = onCopyToSim?.takeIf { contact.phones.isNotEmpty() }?.let { copy ->
                         { runPhoneAction { number -> copy(contact.name, number) } }
                     },
                     onDismiss = { showShareOptionsDialog = false },

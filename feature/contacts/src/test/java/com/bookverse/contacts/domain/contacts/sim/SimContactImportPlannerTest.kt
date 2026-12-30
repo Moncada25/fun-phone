@@ -55,13 +55,28 @@ class SimContactImportPlannerTest {
 
     @Test
     fun simAccountsAreRecognizedByTypeOrBySystemList() {
-        listOf("vnd.sec.contact.sim2", "com.android.contacts.sim", "com.vendor.usim", "com.vendor.SIM_card").forEach {
+        listOf("vnd.sec.contact.sim2", "com.android.contacts.sim", "com.vendor.usim", "com.vendor.SIM_card", "com.motorola.ServiceDialingNumbers").forEach {
             assertTrue(it, SimContactImportPlanner.isSimAccount(it, emptySet()))
         }
         listOf("com.google", "com.simple.contacts", "org.simplex.chat").forEach {
             assertFalse(it, SimContactImportPlanner.isSimAccount(it, emptySet()))
         }
         assertTrue(SimContactImportPlanner.isSimAccount("vendor.card", setOf("vendor.card")))
+    }
+
+    @Test
+    fun simAccountsAreNotADestinationForImportedContacts() {
+        val google = ContactAccount("user@example.com", "com.google")
+        val serviceNumbers = ContactAccount("SIM1", "com.motorola.ServiceDialingNumbers")
+        val vendor = ContactAccount("Card", "vendor.card")
+
+        assertEquals(
+            listOf(ContactAccount.LOCAL_ACCOUNT, google),
+            SimContactImportPlanner.importAccounts(
+                listOf(ContactAccount.LOCAL_ACCOUNT, google, serviceNumbers, vendor),
+                setOf("vendor.card"),
+            ),
+        )
     }
 
     private fun phoneContact(name: String, number: String, account: ContactAccount) =

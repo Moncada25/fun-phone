@@ -13,7 +13,7 @@ data class SimContactImportPlan(
 )
 
 object SimContactImportPlanner {
-    private val simToken = Regex("u?sim(card)?\\d*|icc")
+    private val simToken = Regex("u?sim(card)?\\d*|icc|servicedialingnumbers")
     private val tokenSeparator = Regex("[^a-z0-9]+")
 
     fun plan(
@@ -40,6 +40,9 @@ object SimContactImportPlanner {
             val accounts = contact.accounts.orEmpty()
             accounts.isNotEmpty() && accounts.all { isSimAccount(it.type, simAccountTypes) }
         }
+
+    fun importAccounts(accounts: List<ContactAccount>, simAccountTypes: Set<String>): List<ContactAccount> =
+        accounts.filterNot { isSimAccount(it.type, simAccountTypes) }
 
     fun isSimAccount(type: String, simAccountTypes: Set<String>): Boolean =
         type in simAccountTypes || type.lowercase().split(tokenSeparator).any(simToken::matches)

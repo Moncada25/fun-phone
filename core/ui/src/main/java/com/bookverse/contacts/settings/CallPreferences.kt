@@ -8,6 +8,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.bookverse.contacts.domain.call.CallBackgroundChoice
+import com.bookverse.contacts.domain.call.CallRingtone
+import com.bookverse.contacts.domain.call.CallRingtoneSettings
 import com.bookverse.contacts.domain.call.CallScreeningOption
 import com.bookverse.contacts.domain.call.CallScreeningSettings
 import com.bookverse.contacts.domain.call.ContactRingtone
@@ -35,6 +37,7 @@ object CallPreferences {
 
     private val quickRepliesKey = stringPreferencesKey("reject_quick_replies")
     private val callBackgroundKey = stringPreferencesKey("call_background")
+    private val callRingtoneKey = stringPreferencesKey("call_ringtone")
     private val randomRingtoneKey = booleanPreferencesKey("call_ringtone_random")
     private val includedRingtonesKey = stringSetPreferencesKey("call_ringtone_included")
     private val ownRingtonesKey = stringPreferencesKey("call_ringtone_own")
@@ -67,22 +70,26 @@ object CallPreferences {
         }
     }
 
-    fun ringtonePlaylist(context: Context): Flow<RingtonePlaylist> =
+    fun callRingtoneSettings(context: Context): Flow<CallRingtoneSettings> =
         AppDataStore.getDataStore(context.applicationContext).data
-            .map(::ringtonePlaylistFrom)
+            .map(::callRingtoneSettingsFrom)
             .distinctUntilChanged()
 
-    suspend fun nextRandomRingtone(context: Context, contactRingtone: ContactRingtone): PlaylistRingtone? {
+    suspend fun ringtoneForCall(context: Context, contactRingtone: ContactRingtone): CallRingtone {
         val prefs = AppDataStore.getDataStore(context.applicationContext).data.first()
-        return RingtonePlaylistPolicy.next(ringtonePlaylistFrom(prefs), contactRingtone, prefs[lastRingtoneKey])
+        return RingtonePlaylistPolicy.forCall(callRingtoneSettingsFrom(prefs), contactRingtone, prefs[lastRingtoneKey])
     }
 
     suspend fun setLastRandomRingtone(context: Context, ringtone: PlaylistRingtone) {
         AppDataStore.getDataStore(context.applicationContext).edit { it[lastRingtoneKey] = ringtone.key }
     }
 
-    suspend fun setRandomRingtone(context: Context, enabled: Boolean) {
-        AppDataStore.getDataStore(context.applicationContext).edit { it[randomRingtoneKey] = enabled }
+    suspend fun setCallRingtone(context: Context, ringtone: ContactRingtone) {
+        AppDataStore.getDataStore(context.applicationContext).edit { prefs -> applyCallRingtone(prefs, ringtone) }
+    }
+
+    suspend fun setRandomRingtone(context: Context) {
+        AppDataStore.getDataStore(context.applicationContext).edit(::applyRandomRingtone)
     }
 
     suspend fun setIncludedRingtone(context: Context, ringtone: IncludedRingtone, playable: Boolean) {
@@ -105,16 +112,29 @@ object CallPreferences {
         }
     }
 
+    internal fun applyCallRingtone(prefs: MutablePreferences, ringtone: ContactRingtone) {
+        prefs[randomRingtoneKey] = false
+        val stored = ringtone.toStoredValue()
+        if (stored == null) prefs.remove(callRingtoneKey) else prefs[callRingtoneKey] = stored
+    }
+
+    internal fun applyRandomRingtone(prefs: MutablePreferences) {
+        prefs[randomRingtoneKey] = true
+    }
+
     internal fun applyIncludedRingtone(prefs: MutablePreferences, ringtone: IncludedRingtone, playable: Boolean) {
         val included = RingtonePlaylistPolicy.decodeIncluded(prefs[includedRingtonesKey])
         prefs[includedRingtonesKey] =
             RingtonePlaylistPolicy.encodeIncluded(if (playable) included + ringtone else included - ringtone)
     }
 
-    internal fun ringtonePlaylistFrom(prefs: Preferences) = RingtonePlaylist(
+    internal fun callRingtoneSettingsFrom(prefs: Preferences) = CallRingtoneSettings(
         random = prefs[randomRingtoneKey] ?: false,
-        included = RingtonePlaylistPolicy.decodeIncluded(prefs[includedRingtonesKey]),
-        own = RingtonePlaylistPolicy.decodeOwn(prefs[ownRingtonesKey]),
+        fixed = ContactRingtone.fromStoredValue(prefs[callRingtoneKey]),
+        playlist = RingtonePlaylist(
+            included = RingtonePlaylistPolicy.decodeIncluded(prefs[includedRingtonesKey]),
+            own = RingtonePlaylistPolicy.decodeOwn(prefs[ownRingtonesKey]),
+        ),
     )
 
     fun simPreference(context: Context): Flow<SimPreference> =

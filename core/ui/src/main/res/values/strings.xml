@@ -486,6 +486,13 @@
     <string name="ringtone">Ringtone</string>
     <string name="contact_ringtone_default">Phone default</string>
     <string name="contact_ringtone_included">Fun Phone ringtones</string>
+    <string name="select_ringtone">Select ringtone</string>
+    <string name="contact_ringtone_choose">Choose from phone</string>
+    <string name="contact_ringtone_choose_description">Sounds saved on this phone</string>
+    <string name="contact_ringtone_silent">Silent</string>
+    <string name="contact_ringtone_silent_description">The phone only vibrates</string>
+    <string name="contact_ringtone_included_description">Original sounds you can preview</string>
+    <string name="call_ringtone_no_picker">No app on this phone can open audio files.</string>
     <string name="contact_ringtone_play">Play %1$s</string>
     <string name="contact_ringtone_stop">Stop %1$s</string>
     <string name="contact_ringtone_dawn">Dawn</string>

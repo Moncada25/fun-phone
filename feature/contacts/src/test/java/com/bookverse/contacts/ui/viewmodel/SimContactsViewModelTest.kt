@@ -35,6 +35,8 @@ class SimContactsViewModelTest {
     private val phonebook = FakePhonebook()
     private val inserted = mutableListOf<Contact>()
     private var insertSucceeds = true
+    private var phoneContacts = emptyList<Contact>()
+    private var phoneContactsReadable = true
     private lateinit var viewModel: SimContactsViewModel
 
     private val state get() = viewModel.uiState.value
@@ -44,6 +46,7 @@ class SimContactsViewModelTest {
         Dispatchers.setMain(dispatcher)
         viewModel = SimContactsViewModel(
             phonebook = phonebook,
+            readPhoneContacts = { if (phoneContactsReadable) phoneContacts else error("unreadable") },
             insertContact = { contact, _ ->
                 if (insertSucceeds) inserted += contact
                 insertSucceeds
@@ -103,7 +106,7 @@ class SimContactsViewModelTest {
     @Test
     fun importReportsSkippedAndFailedContacts() = runTest(dispatcher) {
         phonebook.records[1] = mutableListOf(ana, beto)
-        viewModel.onPhoneContactsChanged(listOf(Contact("Ana", listOf(ContactPhone("3001234567", null)))))
+        phoneContacts = listOf(Contact("Ana", listOf(ContactPhone("3001234567", null))))
         load()
         var refreshed = 0
 
@@ -118,6 +121,49 @@ class SimContactsViewModelTest {
         assertEquals(VCardImportSummary(0, 0, 1), state.importSummary)
         assertEquals(1, refreshed)
         assertNull(state.work)
+    }
+
+    @Test
+    fun importingAgainBeforeTheListRefreshesAddsNoDuplicates() = runTest(dispatcher) {
+        phonebook.records[1] = mutableListOf(ana)
+        load()
+
+        viewModel.import(listOf(ana), account) {}
+        advanceUntilIdle()
+        phoneContacts = inserted.toList()
+        viewModel.import(listOf(ana), account) {}
+        advanceUntilIdle()
+
+        assertEquals(VCardImportSummary(0, 1, 0), state.importSummary)
+        assertEquals(1, inserted.size)
+    }
+
+    @Test
+    fun importUsesTheKnownContactsWhenThePhoneCannotBeRead() = runTest(dispatcher) {
+        phonebook.records[1] = mutableListOf(ana)
+        viewModel.onPhoneContactsChanged(listOf(Contact("Ana", listOf(ContactPhone("3001234567", null)))))
+        phoneContactsReadable = false
+        load()
+
+        viewModel.import(listOf(ana), account) {}
+        advanceUntilIdle()
+
+        assertEquals(VCardImportSummary(0, 1, 0), state.importSummary)
+    }
+
+    @Test
+    fun switchingSimsClearsTheErrorOfTheOtherCard() = runTest(dispatcher) {
+        load()
+        viewModel.openNewContact("Ana", "300")
+        phonebook.nextResult = SimWriteResult.SIM_FULL
+        viewModel.save("Ana", "300")
+        advanceUntilIdle()
+
+        viewModel.selectCard(simTwo)
+        advanceUntilIdle()
+
+        assertNotNull(state.form)
+        assertNull(state.form?.error)
     }
 
     @Test

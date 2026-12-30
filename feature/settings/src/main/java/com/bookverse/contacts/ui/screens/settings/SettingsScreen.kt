@@ -570,7 +570,7 @@ fun SettingsScreen(
             stringResource(callAnswerStyleLabelRes(callAnswerStyle)),
             callBackgroundLabel(callSettings.callBackground),
         ),
-        callRingtoneValue = callRingtoneLabel(callSettings.ringtonePlaylist),
+        callRingtoneValue = callRingtoneLabel(callSettings.callRingtone),
         speedDialValue = speedDialValue,
         quickRepliesValue = stringResource(
             if (callSettings.quickReplies == null) R.string.quick_replies_default else R.string.quick_replies_custom,

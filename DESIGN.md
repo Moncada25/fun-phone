@@ -660,7 +660,8 @@ ejemplo, así que no se mantiene una copia aparte.
   propia opción, como los fondos de Fun Phone, y Atrás vuelve a las opciones. Cada fila tiene un botón que
   reproduce una vuelta por el canal multimedia (`RingtonePreview`, compartido con Ajustes). Se guardan como `android.resource` con el nombre del
   recurso; no renombrar esos archivos.
-- El tono general se elige en `CallRingtoneSheet`, en Ajustes: predeterminado del teléfono o aleatorio. La
+- El tono general se elige en `CallRingtoneSheet`, en Ajustes, con las mismas opciones que un contacto más
+  aleatorio. Las dos hojas usan `RingtoneSheet` de `:core:ui`; la de Ajustes sigue abierta al elegir. La
   lista del aleatorio son los tonos de Fun Phone marcados y los del usuario, y solo aparece con esa opción
   activa. El tono o el silencio de un contacto siempre gana al general. No se repite el tono anterior si hay
   otro (`RingtonePlaylistPolicy`); con la lista vacía o un archivo dañado suena el predeterminado. Los errores

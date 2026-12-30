@@ -3,21 +3,13 @@ package com.bookverse.contacts.ui.screens.settings
 import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.PhoneAndroid
-import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.Shuffle
-import androidx.compose.material.icons.outlined.StopCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -35,9 +27,10 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.bookverse.contacts.domain.call.CallRingtoneSettings
+import com.bookverse.contacts.domain.call.ContactRingtone
 import com.bookverse.contacts.domain.call.IncludedRingtone
 import com.bookverse.contacts.domain.call.PlaylistRingtone
-import com.bookverse.contacts.domain.call.RingtonePlaylist
 import com.bookverse.contacts.domain.call.RingtonePlaylistPolicy
 import com.bookverse.contacts.feature.settings.R
 import com.bookverse.contacts.settings.OwnRingtoneStore
@@ -46,6 +39,9 @@ import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.CheckboxListRow
 import com.bookverse.contacts.ui.components.GroupedCard
 import com.bookverse.contacts.ui.components.ListRow
+import com.bookverse.contacts.ui.components.RingtonePreviewButton
+import com.bookverse.contacts.ui.components.RingtoneSheet
+import com.bookverse.contacts.ui.components.contactRingtoneLabel
 import com.bookverse.contacts.ui.screens.calls.RingtonePreview
 import com.bookverse.contacts.ui.screens.calls.descriptionRes
 import com.bookverse.contacts.ui.screens.calls.labelRes
@@ -75,10 +71,11 @@ internal fun CallRingtoneSettings(
         }
     }
     CallRingtoneSheet(
-        playlist = state.ringtonePlaylist,
+        settings = state.callRingtone,
         adding = state.addingRingtones,
         problem = problem,
-        onRandomChanged = viewModel::setRandomRingtone,
+        onSelected = viewModel::setCallRingtone,
+        onRandomSelected = viewModel::setRandomRingtone,
         onIncludedChanged = viewModel::setIncludedRingtone,
         onAdd = {
             problem = try {
@@ -95,87 +92,62 @@ internal fun CallRingtoneSettings(
 
 @Composable
 internal fun CallRingtoneSheet(
-    playlist: RingtonePlaylist,
+    settings: CallRingtoneSettings,
     adding: Boolean,
     problem: RingtoneProblem?,
-    onRandomChanged: (Boolean) -> Unit,
+    onSelected: (ContactRingtone) -> Unit,
+    onRandomSelected: () -> Unit,
     onIncludedChanged: (IncludedRingtone, Boolean) -> Unit,
     onAdd: () -> Unit,
     onRemove: (PlaylistRingtone.Own) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val preview = rememberRingtonePreview()
-    SettingsSheetScaffold(
-        title = stringResource(CoreUiR.string.ringtone),
+    val playlist = settings.playlist
+    RingtoneSheet(
         subtitle = stringResource(R.string.call_ringtone_description),
+        selected = settings.fixed.takeUnless { settings.random },
+        onSelected = onSelected,
         onDismiss = onDismiss,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f, fill = false)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            RingtoneModeOptions(
-                random = playlist.random,
-                onRandomChanged = { random ->
+        preview = preview,
+        moreOptions = {
+            SettingsChoiceRow(
+                label = stringResource(R.string.call_ringtone_random),
+                supportingText = stringResource(R.string.call_ringtone_random_description),
+                selected = settings.random,
+                onClick = {
                     preview.stop()
-                    onRandomChanged(random)
+                    onRandomSelected()
+                },
+                modifier = Modifier.testTag(CALL_RINGTONE_RANDOM_TAG),
+                leadingContent = { Icon(imageVector = Icons.Outlined.Shuffle, contentDescription = null) },
+            )
+        },
+    ) {
+        if (settings.random) {
+            if (playlist.ringtones.isEmpty()) {
+                RingtoneNote(text = stringResource(R.string.call_ringtone_empty))
+            }
+            IncludedRingtones(
+                included = playlist.included,
+                preview = preview,
+                onIncludedChanged = onIncludedChanged,
+            )
+            OwnRingtones(
+                own = playlist.own,
+                adding = adding,
+                problem = problem,
+                preview = preview,
+                onAdd = {
+                    preview.stop()
+                    onAdd()
+                },
+                onRemove = { ringtone ->
+                    if (preview.playing == ringtone) preview.stop()
+                    onRemove(ringtone)
                 },
             )
-            if (playlist.random) {
-                if (playlist.ringtones.isEmpty()) {
-                    RingtoneNote(text = stringResource(R.string.call_ringtone_empty))
-                }
-                IncludedRingtones(
-                    included = playlist.included,
-                    preview = preview,
-                    onIncludedChanged = onIncludedChanged,
-                )
-                OwnRingtones(
-                    own = playlist.own,
-                    adding = adding,
-                    problem = problem,
-                    preview = preview,
-                    onAdd = {
-                        preview.stop()
-                        onAdd()
-                    },
-                    onRemove = { ringtone ->
-                        if (preview.playing == ringtone) preview.stop()
-                        onRemove(ringtone)
-                    },
-                )
-            }
         }
-    }
-}
-
-@Composable
-private fun RingtoneModeOptions(random: Boolean, onRandomChanged: (Boolean) -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectableGroup(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        SettingsChoiceRow(
-            label = stringResource(CoreUiR.string.contact_ringtone_default),
-            supportingText = stringResource(R.string.call_ringtone_default_description),
-            selected = !random,
-            onClick = { onRandomChanged(false) },
-            modifier = Modifier.testTag(CALL_RINGTONE_DEFAULT_TAG),
-            leadingContent = { Icon(imageVector = Icons.Outlined.PhoneAndroid, contentDescription = null) },
-        )
-        SettingsChoiceRow(
-            label = stringResource(R.string.call_ringtone_random),
-            supportingText = stringResource(R.string.call_ringtone_random_description),
-            selected = random,
-            onClick = { onRandomChanged(true) },
-            modifier = Modifier.testTag(CALL_RINGTONE_RANDOM_TAG),
-            leadingContent = { Icon(imageVector = Icons.Outlined.Shuffle, contentDescription = null) },
-        )
     }
 }
 
@@ -268,20 +240,6 @@ private fun OwnRingtones(
 }
 
 @Composable
-private fun RingtonePreviewButton(ringtone: PlaylistRingtone, name: String, preview: RingtonePreview) {
-    val playing = preview.playing == ringtone
-    IconButton(onClick = { preview.toggle(ringtone) }) {
-        Icon(
-            imageVector = if (playing) Icons.Outlined.StopCircle else Icons.Outlined.PlayCircle,
-            contentDescription = stringResource(
-                if (playing) CoreUiR.string.contact_ringtone_stop else CoreUiR.string.contact_ringtone_play,
-                name,
-            ),
-        )
-    }
-}
-
-@Composable
 private fun RingtoneNote(text: String, isError: Boolean = false) {
     Text(
         text = text,
@@ -299,21 +257,20 @@ private fun ringtoneProblemText(problem: RingtoneProblem): String = when (proble
         stringResource(R.string.call_ringtone_add_error, OwnRingtoneStore.MAX_SOURCE_MEGABYTES)
     RingtoneProblem.LIMIT_REACHED ->
         stringResource(R.string.call_ringtone_limit, RingtonePlaylistPolicy.MAX_OWN_RINGTONES)
-    RingtoneProblem.NO_PICKER -> stringResource(R.string.call_ringtone_no_picker)
+    RingtoneProblem.NO_PICKER -> stringResource(CoreUiR.string.call_ringtone_no_picker)
 }
 
 @Composable
-internal fun callRingtoneLabel(playlist: RingtonePlaylist): String = if (playlist.random) {
-    stringResource(R.string.call_ringtone_random_value, playlist.ringtones.size)
+internal fun callRingtoneLabel(settings: CallRingtoneSettings): String = if (settings.random) {
+    stringResource(R.string.call_ringtone_random_value, settings.playlist.ringtones.size)
 } else {
-    stringResource(CoreUiR.string.contact_ringtone_default)
+    contactRingtoneLabel(settings.fixed)
 }
 
 internal fun includedRingtoneTag(ringtone: IncludedRingtone): String = "call_ringtone_${ringtone.name}"
 
 internal fun removeOwnRingtoneTag(ringtone: PlaylistRingtone.Own): String = "call_ringtone_remove_${ringtone.id}"
 
-internal const val CALL_RINGTONE_DEFAULT_TAG = "call_ringtone_default"
 internal const val CALL_RINGTONE_RANDOM_TAG = "call_ringtone_random"
 internal const val CALL_RINGTONE_ADD_TAG = "call_ringtone_add"
 private val RINGTONE_DIVIDER_INSET = 16.dp

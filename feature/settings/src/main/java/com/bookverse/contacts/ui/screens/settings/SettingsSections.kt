@@ -276,6 +276,8 @@ internal fun buildSettingsSections(
                         stringResource(R.string.call_ringtone_random),
                         stringResource(R.string.call_ringtone_own_title),
                         stringResource(CoreUiR.string.contact_ringtone_included),
+                        stringResource(CoreUiR.string.contact_ringtone_choose),
+                        stringResource(CoreUiR.string.contact_ringtone_silent),
                     ),
                 ),
             )

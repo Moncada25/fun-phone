@@ -58,6 +58,7 @@ data class SimContactsUiState(
 
 class SimContactsViewModel(
     private val phonebook: SimPhonebook,
+    private val readPhoneContacts: suspend () -> List<Contact>,
     private val insertContact: suspend (Contact, ContactAccount) -> Boolean,
     private val workerDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
@@ -68,7 +69,8 @@ class SimContactsViewModel(
     val messages: Flow<UiMessage> = messageChannel.messages
 
     private val phoneContacts = MutableStateFlow<List<Contact>>(emptyList())
-    private val simAccountTypes = MutableStateFlow<Set<String>>(emptySet())
+    private val _simAccountTypes = MutableStateFlow<Set<String>>(emptySet())
+    val simAccountTypes: StateFlow<Set<String>> = _simAccountTypes.asStateFlow()
     private var loadJob: Job? = null
 
     fun load() {
@@ -77,7 +79,7 @@ class SimContactsViewModel(
             _uiState.update { state ->
                 if (state.status == SimContactsStatus.READY) state else state.copy(status = SimContactsStatus.LOADING)
             }
-            simAccountTypes.value = phonebook.accountTypes()
+            _simAccountTypes.value = phonebook.accountTypes()
             val cards = phonebook.cards()
             if (cards.isNullOrEmpty()) {
                 val status = if (cards == null) SimContactsStatus.ERROR else SimContactsStatus.NO_SIM
@@ -101,6 +103,7 @@ class SimContactsViewModel(
                     contacts = emptyList(),
                     storedOnPhone = emptySet(),
                     selectedIds = emptySet(),
+                    form = it.form?.copy(error = null),
                 )
             }
             showCard(state.cards, card)
@@ -201,7 +204,7 @@ class SimContactsViewModel(
     fun import(contacts: List<SimContact>, account: ContactAccount, onImported: () -> Unit) {
         if (contacts.isEmpty()) return
         launchWork(SimContactsWork.IMPORTING) {
-            val plan = SimContactImportPlanner.plan(contacts, realPhoneContacts(), account)
+            val plan = SimContactImportPlanner.plan(contacts, currentPhoneContacts(), account)
             var imported = 0
             for (contact in plan.toImport) {
                 if (insertSafely(contact, account)) imported++
@@ -245,14 +248,25 @@ class SimContactsViewModel(
     private suspend fun reload(card: SimCard) = showCard(_uiState.value.cards, card)
 
     private fun refreshStoredOnPhone() {
-        val phone = realPhoneContacts()
+        val phone = withoutSimOnlyContacts(phoneContacts.value)
         _uiState.update { state ->
             state.copy(storedOnPhone = SimContactImportPlanner.storedOnPhone(state.contacts, phone))
         }
     }
 
-    private fun realPhoneContacts(): List<Contact> =
-        SimContactImportPlanner.withoutSimOnlyContacts(phoneContacts.value, simAccountTypes.value)
+    private suspend fun currentPhoneContacts(): List<Contact> {
+        val contacts = try {
+            readPhoneContacts()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            phoneContacts.value
+        }
+        return withoutSimOnlyContacts(contacts)
+    }
+
+    private fun withoutSimOnlyContacts(contacts: List<Contact>): List<Contact> =
+        SimContactImportPlanner.withoutSimOnlyContacts(contacts, simAccountTypes.value)
 
     private fun launchWork(work: SimContactsWork, block: suspend (SimCard) -> Unit) {
         val state = _uiState.value

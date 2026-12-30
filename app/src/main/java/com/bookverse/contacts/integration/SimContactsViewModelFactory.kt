@@ -18,6 +18,7 @@ class SimContactsViewModelFactory(
         @Suppress("UNCHECKED_CAST")
         return SimContactsViewModel(
             phonebook = SimPhonebooks.create(context),
+            readPhoneContacts = contactRepository::getContacts,
             insertContact = { contact, account ->
                 contactRepository.insertContact(contact, account, favorite = null)
             },

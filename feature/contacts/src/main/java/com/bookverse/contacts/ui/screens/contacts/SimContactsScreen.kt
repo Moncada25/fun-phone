@@ -47,6 +47,7 @@ import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.model.ContactAccount
 import com.bookverse.contacts.domain.contacts.sim.SimCard
 import com.bookverse.contacts.domain.contacts.sim.SimContact
+import com.bookverse.contacts.domain.contacts.sim.SimContactImportPlanner
 import com.bookverse.contacts.domain.contacts.sim.SimContactInputPolicy
 import com.bookverse.contacts.domain.contacts.sim.SimWriteResult
 import com.bookverse.contacts.domain.contacts.vcard.VCardImportSummary
@@ -97,7 +98,11 @@ fun SimContactsScreen(
     val state by simContactsViewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = rememberAppSnackbarState()
     val scrollBehavior = rememberAppBarScrollBehavior { state.selectedIds.isEmpty() }
-    val accountPrompt = rememberContactAccountPrompt(accounts, appSettingsViewModel)
+    val simAccountTypes by simContactsViewModel.simAccountTypes.collectAsStateWithLifecycle()
+    val importAccounts = remember(accounts, simAccountTypes) {
+        SimContactImportPlanner.importAccounts(accounts, simAccountTypes)
+    }
+    val accountPrompt = rememberContactAccountPrompt(importAccounts, appSettingsViewModel)
     var pendingDelete by remember { mutableStateOf<List<SimContact>>(emptyList()) }
     val selecting = state.selectedIds.isNotEmpty()
     val selectedContacts = state.contacts.filter { it.id in state.selectedIds }
@@ -116,7 +121,7 @@ fun SimContactsScreen(
     LaunchedEffect(Unit) { simContactsViewModel.load() }
     LaunchedEffect(phoneContacts) { simContactsViewModel.onPhoneContactsChanged(phoneContacts) }
     UiMessageEffect(simContactsViewModel.messages, snackbar)
-    ContactAccountPromptSheet(accountPrompt, accounts, appSettingsViewModel)
+    ContactAccountPromptSheet(accountPrompt, importAccounts, appSettingsViewModel)
 
     BackHandler { if (selecting) simContactsViewModel.clearSelection() else leave() }
 

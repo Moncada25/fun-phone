@@ -559,8 +559,7 @@
     <string name="call_background_image">Dein Bild</string>
     <string name="call_background_image_description">Wähle ein Foto aus deiner Galerie.</string>
     <string name="call_background_image_error">Dieses Bild konnte nicht verwendet werden. Versuche ein anderes.</string>
-    <string name="call_ringtone_description">Ton für eingehende Anrufe. Ein für einen Kontakt gewählter Klingelton hat immer Vorrang.</string>
-    <string name="call_ringtone_default_description">Alle Anrufe klingen gleich</string>
+    <string name="call_ringtone_description">Gilt für alle Anrufe, außer von Kontakten, die bereits einen eigenen Klingelton haben.</string>
     <string name="call_ringtone_random">Zufällig</string>
     <string name="call_ringtone_random_description">Jeder Anruf spielt einen anderen Klingelton aus deiner Liste</string>
     <string name="call_ringtone_random_value">Zufällig (%1$d)</string>
@@ -573,6 +572,5 @@
     <string name="call_ringtone_empty">Ist die Liste leer, erklingt der Standardton des Telefons.</string>
     <string name="call_ringtone_add_error">Einige Dateien konnten nicht hinzugefügt werden. Verwende Audiodateien bis %1$d MB.</string>
     <string name="call_ringtone_limit">Deine Liste ist voll (maximal: %1$d). Entferne einen Klingelton, um einen anderen hinzuzufügen.</string>
-    <string name="call_ringtone_no_picker">Keine App auf diesem Telefon kann Audiodateien öffnen.</string>
     <string name="sim_contacts_description">Kontakte auf deiner SIM-Karte importieren, speichern, bearbeiten oder löschen</string>
 </resources>

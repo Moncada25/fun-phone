@@ -84,11 +84,14 @@ fun CallStateBanner(
     accentColor: Color,
     callContactLookup: CallContactLookup,
     onNavigate: (UiCall) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    callScreenOpening: Boolean = false,
 ) {
     val activeCall by DefaultCallRepository.activeCall.collectAsStateWithLifecycle()
 
-    val shouldHide = currentSecondaryScreen == SecondaryScreen.IN_CALL || currentSecondaryScreen == SecondaryScreen.INCOMING_CALL
+    val shouldHide = callScreenOpening ||
+        currentSecondaryScreen == SecondaryScreen.IN_CALL ||
+        currentSecondaryScreen == SecondaryScreen.INCOMING_CALL
 
     val nonNullCall = activeCall
     if (shouldHide || nonNullCall == null || nonNullCall.state == CallState.DISCONNECTED) {

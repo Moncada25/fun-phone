@@ -21,13 +21,24 @@ sealed interface PlaylistRingtone {
 
 @Immutable
 data class RingtonePlaylist(
-    val random: Boolean = false,
     val included: Set<IncludedRingtone> = IncludedRingtone.entries.toSet(),
     val own: List<PlaylistRingtone.Own> = emptyList(),
 ) {
     val ringtones: List<PlaylistRingtone>
         get() = IncludedRingtone.entries.filter(included::contains).map(PlaylistRingtone::Included) + own
 }
+
+@Immutable
+data class CallRingtoneSettings(
+    val random: Boolean = false,
+    val fixed: ContactRingtone = ContactRingtone.Default,
+    val playlist: RingtonePlaylist = RingtonePlaylist(),
+)
+
+data class CallRingtone(
+    val chosen: ContactRingtone = ContactRingtone.Default,
+    val random: PlaylistRingtone? = null,
+)
 
 object RingtonePlaylistPolicy {
     const val MAX_OWN_RINGTONES = 20
@@ -36,13 +47,18 @@ object RingtonePlaylistPolicy {
     private const val NAME_FIELD = "name"
     private val validId = Regex("[A-Za-z0-9-]+")
 
-    fun next(
-        playlist: RingtonePlaylist,
+    fun forCall(
+        settings: CallRingtoneSettings,
         contactRingtone: ContactRingtone,
         lastPlayedKey: String?,
         random: Random = Random.Default,
-    ): PlaylistRingtone? {
-        if (!playlist.random || contactRingtone != ContactRingtone.Default) return null
+    ): CallRingtone = when {
+        contactRingtone != ContactRingtone.Default -> CallRingtone(contactRingtone)
+        settings.random -> CallRingtone(random = next(settings.playlist, lastPlayedKey, random))
+        else -> CallRingtone(settings.fixed)
+    }
+
+    private fun next(playlist: RingtonePlaylist, lastPlayedKey: String?, random: Random): PlaylistRingtone? {
         val ringtones = playlist.ringtones
         return ringtones.filter { it.key != lastPlayedKey }.ifEmpty { ringtones }.randomOrNull(random)
     }

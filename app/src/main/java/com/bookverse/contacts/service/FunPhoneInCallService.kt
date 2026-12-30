@@ -25,6 +25,7 @@ import com.bookverse.contacts.data.repository.RecentOperationsRepository
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
 import com.bookverse.contacts.domain.call.AudioRoute
+import com.bookverse.contacts.domain.call.CallRingtone
 import com.bookverse.contacts.domain.call.CallState
 import com.bookverse.contacts.domain.call.ContactRingtone
 import com.bookverse.contacts.domain.call.IncomingCallDisplay
@@ -450,8 +451,8 @@ class FunPhoneInCallService : InCallService() {
             val telecomName = withContext(Dispatchers.Main) { knownCallerName(id) }
             val caller = awaitCallerWithinDeadline(callerLookup, CALLER_LOOKUP_DEADLINE_MILLIS)
             val contactRingtone = ContactRingtone.fromStoredValue(caller?.ringtone?.toString())
-            val randomRingtone = readIncomingCallSetting(fallback = null) {
-                CallPreferences.nextRandomRingtone(applicationContext, contactRingtone)
+            val ringtone = readIncomingCallSetting(fallback = CallRingtone(contactRingtone)) {
+                CallPreferences.ringtoneForCall(applicationContext, contactRingtone)
             }
             withContext(Dispatchers.Main) {
                 caller?.let { applyCallerName(call, id, it.name) }
@@ -460,8 +461,7 @@ class FunPhoneInCallService : InCallService() {
                     number = number,
                     displayName = telecomName ?: caller?.name,
                     fullScreen = fullScreen,
-                    contactRingtone = contactRingtone,
-                    randomRingtone = randomRingtone,
+                    ringtone = ringtone,
                 )
             }
 
@@ -592,8 +592,7 @@ class FunPhoneInCallService : InCallService() {
         number: String,
         displayName: String?,
         fullScreen: Boolean,
-        contactRingtone: ContactRingtone,
-        randomRingtone: PlaylistRingtone?,
+        ringtone: CallRingtone,
     ) {
         if (!isStillRinging(id)) return
         val callWaiting = DefaultCallRepository.calls.value.any { other ->
@@ -604,8 +603,7 @@ class FunPhoneInCallService : InCallService() {
             callId = id,
             callWaiting = callWaiting,
             silenced = SilencedCalls.consume(number),
-            contactRingtone = contactRingtone,
-            randomRingtone = randomRingtone,
+            ringtone = ringtone,
             onRandomRingtonePlayed = ::rememberRandomRingtone,
         )
         val keyguardManager = getSystemService(KeyguardManager::class.java)

@@ -47,7 +47,6 @@ import com.bookverse.contacts.data.notes.RecordingData
 import com.bookverse.contacts.data.notes.ReminderData
 import com.bookverse.contacts.domain.call.CallContactLookup
 import com.bookverse.contacts.domain.call.CallState
-import com.bookverse.contacts.domain.call.IncomingCallDisplay
 import com.bookverse.contacts.integration.NotesViewModelFactory
 import com.bookverse.contacts.integration.PasswordsViewModelFactory
 import com.bookverse.contacts.integration.ExpensesViewModelFactory
@@ -60,6 +59,8 @@ import com.bookverse.contacts.settings.Fonts
 import com.bookverse.contacts.ui.auth.PasswordAuthDialogs
 import com.bookverse.contacts.ui.auth.rememberPasswordAuthState
 import com.bookverse.contacts.ui.components.CallStateBanner
+import com.bookverse.contacts.ui.screens.calls.IncomingCallTurn
+import com.bookverse.contacts.ui.screens.calls.rememberIncomingCallTurn
 import com.bookverse.contacts.ui.components.StatusBarProtection
 import com.bookverse.contacts.ui.navigation.HomeShortcutDestination
 import com.bookverse.contacts.ui.navigation.MainTabsScaffold
@@ -388,18 +389,13 @@ fun MainScreen(
         )
     }
 
-    LaunchedEffect(
-        activeCall?.id,
-        activeCall?.state,
-        incomingCallDisplay,
-        secondaryScreen
-    ) {
+    val incomingCallTurn = rememberIncomingCallTurn(activeCall, incomingCallDisplay)
+    LaunchedEffect(activeCall?.id, incomingCallTurn, secondaryScreen) {
         if (
-            incomingCallDisplay == IncomingCallDisplay.FULL_SCREEN &&
-            activeCall?.state == CallState.RINGING &&
+            incomingCallTurn == IncomingCallTurn.APP &&
             secondaryScreen != SecondaryScreen.INCOMING_CALL
         ) {
-            pendingIncomingId = activeCall.id
+            pendingIncomingId = activeCall?.id
             navigationViewModel.openSecondary(SecondaryScreen.INCOMING_CALL)
         }
     }
@@ -631,6 +627,7 @@ fun MainScreen(
                             currentSecondaryScreen = secondaryScreen,
                             accentColor = accentColor,
                             callContactLookup = callContactLookup,
+                            callScreenOpening = incomingCallTurn == IncomingCallTurn.CALL_SCREEN,
                             onNavigate = { call ->
                                 if (call.state == CallState.DISCONNECTED) return@CallStateBanner
                                 // The user explicitly asked to return to the call, so a prior
