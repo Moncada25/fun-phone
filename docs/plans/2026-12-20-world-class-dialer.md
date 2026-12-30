@@ -13,10 +13,10 @@ fases estén implementadas y validadas en dispositivo.
 
 | Fase | Código | Qué falta |
 | --- | --- | --- |
-| 1. Evidencia de llamadas reales | No aplica | La pasada manual completa sobre la build final (hoja en `TELECOM_REGRESSION_MATRIX.md`) |
+| 1. Evidencia de llamadas reales | Cuatro arreglos en el PR | Pasan UPG, M03, M04 y M07 a M10 en el Moto. Faltan M01, el resto de APP, M02 y M06 (el Moto no tiene saldo) y M05 (hace falta una segunda línea) |
 | 2. Emulador en CI | En `main` (#126) | Segundo emulador API 29 |
 | 3. Documentos con una sola fuente | En el PR | Nada |
-| 4 y 5. Telecom en `:feature:calls` | En el PR | Filas UPG, TEL-M02, M03, M04, M08 y M09 |
+| 4 y 5. Telecom en `:feature:calls` | En el PR | Fila TEL-M02 |
 | 6 y 7. Historial, bloqueo e importación con su ViewModel | En el PR | Fila APP |
 | 8. Lista de contactos rápida | En el PR | Fila APP y la cifra en un teléfono |
 | 9 y 10. Notas por llamada | Descartadas | Nada |
@@ -598,6 +598,18 @@ con un tipo propio en lugar de «desconocido»: es local, sin permisos nuevos y 
   - `ContactsViewModel` queda en 1.208 líneas y el techo del guard baja con él; en `main` son 1.684.
   - La hoja manual incluye en M02, M03, M04, M10 y APP lo que cambió `main`: pantalla de llamada
     saliente, fondo fijo al contestar, tonos y contactos de la SIM.
+- **La pasada manual en el Moto encontró cuatro fallos, ya corregidos** (fase 1, 2026-12-30). Los cuatro
+  estaban también en `main`:
+  - El seguimiento T6 se confirma: con No molestar, `AudioManager.ringerMode` dice silencio aunque el
+    timbre siga en normal, y Fun Phone callaba también a los contactos permitidos. `DoNotDisturbAccess`
+    pregunta a Android con `matchesCallFilter` si deja pasar la llamada y entonces usa el modo real
+    del timbre. La API existe desde Android 13; en Android 10 a 12 no cambia nada.
+  - Con una perdida sin ver, Motorola agrupaba los avisos y escondía «Colgar» y «Silenciar». Las
+    notificaciones de llamada entrante y en curso tienen ahora su propio grupo.
+  - El teclado solo comparaba números, aunque este plan y la ficha de la tienda daban por hecha la
+    búsqueda T9 por nombre. Corregido el mismo día en el PR.
+  - Al colgar aparecía «Conectando…». `InCallUiState.callSeen` recuerda que la llamada existió y la
+    pantalla dice «Llamada finalizada».
 
 ## Fuera de alcance (seguimiento)
 
@@ -617,3 +629,5 @@ con un tipo propio en lugar de «desconocido»: es local, sin permisos nuevos y 
 - Mostrar en el historial las filas `VOICEMAIL_TYPE` con un tipo propio en lugar de «desconocido»
   (resultado de la fase 12).
 - Resaltar en la lista el contacto abierto en el panel de detalle (fase 11).
+- «Actividad reciente» en la ficha del contacto solo relee las llamadas cuando no hay ninguna
+  cargada, así que no muestra las últimas hasta abrir Historial. Ya pasaba en `main`.
