@@ -1,5 +1,9 @@
 package com.bookverse.contacts.ui.screens.contacts
 
+import com.bookverse.contacts.ui.components.ConfirmDialog
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.material.icons.outlined.PhoneAndroid
 import android.telephony.PhoneNumberUtils
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -264,4 +268,24 @@ internal fun normalizeContactDetailsPhone(raw: String?): String? {
     if (!normalized.isNullOrBlank()) return normalized
     val digitsOnly = raw.replace("[^0-9+]".toRegex(), "")
     return digitsOnly.takeIf { it.isNotBlank() }
+}
+
+@Composable
+internal fun SaveSimContactRow(onClick: () -> Unit) {
+    DetailRow(
+        icon = rememberVectorPainter(Icons.Outlined.PhoneAndroid),
+        headline = stringResource(R.string.sim_contact_save_to_phone),
+        supporting = stringResource(R.string.sim_contact_save_to_phone_hint),
+        onClick = onClick,
+    )
+}
+
+@Composable
+internal fun DeleteSimContactDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    ConfirmDialog(
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
+        title = stringResource(R.string.sim_contact_delete),
+        message = pluralStringResource(R.plurals.sim_contacts_delete_message, 1, 1),
+    )
 }

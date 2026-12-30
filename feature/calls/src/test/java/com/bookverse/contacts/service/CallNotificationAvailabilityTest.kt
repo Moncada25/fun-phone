@@ -109,16 +109,24 @@ class CallNotificationAvailabilityTest {
     }
 
     @Test
-    fun shouldOpenTheInCallScreen_whenAnOutgoingCallStartsInTheBackground() {
+    fun shouldOpenTheCallScreen_whenAnOutgoingCallStartsInTheBackground() {
+        listOf(true, false).forEach { callScreenVisible ->
+            assertEquals(CallSurface.OUTGOING_CALL_SCREEN, outgoingSurface(callScreenVisible = callScreenVisible))
+        }
+    }
+
+    @Test
+    fun shouldOpenTheCallScreen_forAnOutgoingCallEvenWithoutNotifications() {
         assertEquals(
-            CallSurface.IN_APP_ONGOING,
-            resolveCallSurface(
-                state = CallState.DIALING,
-                appInForeground = false,
-                notificationAvailability = availability(),
-                outgoingCallStarting = true,
-            ),
+            CallSurface.OUTGOING_CALL_SCREEN,
+            outgoingSurface(availability = availability(permissionGranted = false)),
         )
+    }
+
+    @Test
+    fun shouldKeepAnOutgoingCallInTheApp_whenTheAppShowsIt() {
+        assertEquals(CallSurface.IN_APP_ONGOING, outgoingSurface(appInForeground = true))
+        assertEquals(CallSurface.IN_APP_ONGOING, outgoingSurface(appShowsOutgoingCalls = true))
     }
 
     @Test
@@ -152,6 +160,20 @@ class CallNotificationAvailabilityTest {
             }
         }
     }
+
+    private fun outgoingSurface(
+        appInForeground: Boolean = false,
+        appShowsOutgoingCalls: Boolean = appInForeground,
+        callScreenVisible: Boolean = false,
+        availability: CallNotificationAvailability = availability(),
+    ) = resolveCallSurface(
+        state = CallState.DIALING,
+        appInForeground = appInForeground,
+        notificationAvailability = availability,
+        outgoingCallStarting = true,
+        callScreenVisible = callScreenVisible,
+        appShowsOutgoingCalls = appShowsOutgoingCalls,
+    )
 
     private fun availability(
         permissionGranted: Boolean = true,

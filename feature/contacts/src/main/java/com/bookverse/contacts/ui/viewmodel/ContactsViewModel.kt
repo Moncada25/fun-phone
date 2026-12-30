@@ -1,15 +1,17 @@
 package com.bookverse.contacts.ui.viewmodel
 
+import com.bookverse.contacts.domain.call.ContactRingtone
+import com.bookverse.contacts.domain.call.ResolvedCallBackground
 import com.bookverse.contacts.feature.contacts.R
+import com.bookverse.contacts.ui.components.toContactRingtone
+import com.bookverse.contacts.ui.components.toUri
 import com.bookverse.contacts.ui.screens.history.CallHistoryDirectory
 import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
-import androidx.annotation.StringRes
 import androidx.core.content.FileProvider
-import androidx.core.graphics.createBitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.bookverse.contacts.data.contacts.ContactRecycleBin
@@ -19,7 +21,11 @@ import com.bookverse.contacts.data.model.ContactPhone
 import com.bookverse.contacts.data.repository.ContactCacheRepository
 import com.bookverse.contacts.data.repository.BlockedNumbersStore
 import com.bookverse.contacts.data.repository.ContactBlockState
+import com.bookverse.contacts.data.repository.ContactOptionResult
 import com.bookverse.contacts.data.repository.ContactRepository
+import com.bookverse.contacts.data.sim.SimContactDirectory
+import com.bookverse.contacts.domain.contacts.sim.SimContactPolicy
+import com.bookverse.contacts.utils.contactQrBitmap
 import com.bookverse.contacts.data.repository.ContactVCardRepository
 import com.bookverse.contacts.data.repository.InCallBackgroundChange
 import com.bookverse.contacts.data.repository.IncomingCallBackgroundChange
@@ -39,11 +45,6 @@ import com.bookverse.contacts.utils.ContactUtils
 import com.bookverse.contacts.utils.applyEditableFields
 import com.bookverse.contacts.utils.ImageProcessor
 import com.bookverse.contacts.utils.PreparedContactPhoto
-import com.google.gson.GsonBuilder
-import com.google.zxing.BarcodeFormat
-import com.google.zxing.EncodeHintType
-import com.google.zxing.qrcode.QRCodeWriter
-import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import contacts.core.Contacts
 import contacts.core.entities.EmailEntity
 import contacts.core.entities.EventEntity
@@ -74,7 +75,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
-import java.util.EnumMap
 import kotlin.time.Duration.Companion.milliseconds
 
 sealed interface ContactSaveResult {
@@ -97,6 +97,7 @@ class ContactsViewModel(
     private val contactUsageRepository: ContactUsageRepository,
     private val funnelTelemetry: FunnelTelemetry,
     private val refreshWidgets: () -> Unit,
+    simContactDirectory: SimContactDirectory,
 ) : AndroidViewModel(application), CallHistoryDirectory {
 
     private val application = getApplication<Application>()
@@ -108,7 +109,8 @@ class ContactsViewModel(
     private fun localizedContext(): Context = LocaleController.localizedContext(application)
 
     private val _contacts = MutableStateFlow<List<Contact>>(emptyList())
-    override val contacts: StateFlow<List<Contact>> = _contacts.asStateFlow()
+    val phoneContacts: StateFlow<List<Contact>> = _contacts.asStateFlow()
+    override val contacts: StateFlow<List<Contact>> get() = sim.contacts
 
     private val _profile = MutableStateFlow<Contact?>(null)
     override val profile: StateFlow<Contact?> = _profile.asStateFlow()
@@ -150,6 +152,16 @@ class ContactsViewModel(
         currentContacts = { _contacts.value },
         setImporting = { importing -> _isImporting.value = importing },
         onContactsImported = ::loadContacts,
+    )
+
+    val sim = ContactSimCoordinator(
+        directory = simContactDirectory,
+        scope = viewModelScope,
+        phoneContacts = _contacts,
+        onSaved = { messageRes, type ->
+            pendingSnackbarStore.enqueue(listOf(ContactSnackEvent(localizedContext().getString(messageRes), type)))
+        },
+        onDeleted = uiMessages::send,
     )
 
     fun consumePendingSnackbarEvents(events: List<ContactSnackEvent>) {
@@ -545,10 +557,10 @@ class ContactsViewModel(
         contactMediaCoordinator.loadContactPhotoFullSize(uri)
 
     suspend fun getSipAddresses(contactId: String): List<String> = contactRepository.getSipAddresses(contactId)
-    suspend fun getIncomingCallBackgroundUri(contactId: String): Uri? = contactMediaCoordinator.getIncomingCallBackgroundUri(contactId)
+    suspend fun getIncomingCallBackground(contactId: String): ResolvedCallBackground<Uri>? = contactMediaCoordinator.getIncomingCallBackground(contactId)
     fun updateIncomingCallBackground(contactId: String, change: IncomingCallBackgroundChange, onResult: (Boolean) -> Unit) =
         contactMediaCoordinator.updateIncomingCallBackground(contactId, change, onResult)
-    suspend fun getInCallBackgroundUri(contactId: String): Uri? = contactMediaCoordinator.getInCallBackgroundUri(contactId)
+    suspend fun getInCallBackground(contactId: String): ResolvedCallBackground<Uri>? = contactMediaCoordinator.getInCallBackground(contactId)
     fun updateInCallBackground(contactId: String, change: InCallBackgroundChange, onResult: (Boolean) -> Unit) =
         contactMediaCoordinator.updateInCallBackground(contactId, change, onResult)
 
@@ -624,8 +636,13 @@ class ContactsViewModel(
         errorMessage: String? = null,
         onResult: ((Boolean) -> Unit)? = null
     ) {
-        val toDelete = _selectedContacts.value
-        if (toDelete.isEmpty()) return
+        val (simIds, phoneIds) = _selectedContacts.value.partition(SimContactPolicy::isSimContactId)
+        sim.delete(simIds.toSet())
+        val toDelete = phoneIds.toSet()
+        if (toDelete.isEmpty()) {
+            clearContactSelection()
+            return
+        }
 
         val previousContacts = _contacts.value
         val remaining = previousContacts.filterNot { toDelete.contains(it.id) }
@@ -694,61 +711,36 @@ class ContactsViewModel(
 
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val contactsApi = Contacts(application)
-                val contact = contactsApi
-                    .query()
-                    .where { Contact.Id equalTo contactId }
-                    .find()
-                    .firstOrNull()
-
-                if (contact == null) {
-                    showFavoriteUpdateError(contactId, previousContact, R.string.contact_edit_not_found)
-                    return@launch
-                }
-
-                val updateResult = contactsApi
-                    .update()
-                    .contacts(
-                        contact.mutableCopy {
-                            setOptions {
-                                starred = isFavorite
-                            }
+                val result = contactRepository.setFavorite(contactId, isFavorite)
+                val persisted = result == ContactOptionResult.SAVED &&
+                    refreshContactsFromSource().firstOrNull { it.id == contactId }?.isFavorite == isFavorite
+                if (persisted) {
+                    withContext(Dispatchers.Main) {
+                        if (message.isNotEmpty()) {
+                            _snackbarEvents.tryEmit(ContactSnackEvent(message, SnackbarType.Success))
                         }
-                    )
-                    .deleteBlanks(true)
-                    .commit()
-
-                if (updateResult.isSuccessful) {
-                    val refreshedContacts = refreshContactsFromSource()
-                    val persistedFavorite = refreshedContacts.firstOrNull {
-                        it.id == contactId
-                    }?.isFavorite
-
-                    if (persistedFavorite == isFavorite) {
-                        withContext(Dispatchers.Main) {
-                            if (message.isNotEmpty()) {
-                                _snackbarEvents.tryEmit(ContactSnackEvent(message, SnackbarType.Success))
-                            }
-                            onPersisted()
-                            refreshWidgets()
-                        }
-                    } else {
-                        showFavoriteUpdateError(contactId, previousContact)
+                        onPersisted()
+                        refreshWidgets()
                     }
                 } else {
-                    showFavoriteUpdateError(contactId, previousContact)
+                    showContactUpdateError(contactId, previousContact, result)
                 }
             } catch (_: Exception) {
-                showFavoriteUpdateError(contactId, previousContact)
+                showContactUpdateError(contactId, previousContact)
             }
         }
     }
 
-    private suspend fun showFavoriteUpdateError(
+    private suspend fun showContactUpdateError(
         contactId: String,
         previousContact: Contact,
-        @StringRes messageRes: Int = R.string.contact_update_error,
+        result: ContactOptionResult = ContactOptionResult.FAILED,
     ) {
+        val messageRes = if (result == ContactOptionResult.NOT_FOUND) {
+            R.string.contact_edit_not_found
+        } else {
+            R.string.contact_update_error
+        }
         withContext(Dispatchers.Main) {
             _contacts.value = _contacts.value.map { contact ->
                 if (contact.id == contactId) previousContact else contact
@@ -759,6 +751,24 @@ class ContactsViewModel(
                     kind = SnackbarType.Error
                 )
             )
+        }
+    }
+
+    fun setRingtone(contactId: String, ringtone: ContactRingtone) {
+        val previousContact = _contacts.value.firstOrNull { it.id == contactId } ?: return
+        if (previousContact.ringtone.toContactRingtone() == ringtone) return
+
+        _contacts.value = _contacts.value.map { contact ->
+            if (contact.id == contactId) contact.copy(ringtone = ringtone.toUri()) else contact
+        }
+
+        viewModelScope.launch {
+            val result = contactRepository.setRingtone(contactId, ringtone)
+            if (result == ContactOptionResult.SAVED) {
+                loadContacts()
+            } else {
+                showContactUpdateError(contactId, previousContact, result)
+            }
         }
     }
 
@@ -787,13 +797,13 @@ class ContactsViewModel(
     }
 
     override suspend fun findContactByPhoneNumber(phoneNumber: String): Contact? {
-        val allContacts = ArrayList(contacts.value)
+        val allContacts = ArrayList(sim.currentContacts())
         profile.value?.let { allContacts.add(0, it) }
         return contactRepository.findContactByPhoneNumber(allContacts, phoneNumber)
     }
 
     fun findContactById(contactId: String): Contact? {
-        return contacts.value.find { it.id == contactId }
+        return sim.currentContacts().find { it.id == contactId }
     }
 
     fun findContactByPhones(phones: List<ContactPhone>): Contact? {
@@ -802,7 +812,7 @@ class ContactsViewModel(
             ContactInputPolicy.normalizePhoneForLookup(it.number)
         }.toSet()
         if (targets.isEmpty()) return null
-        return contacts.value.firstOrNull { candidate ->
+        return sim.currentContacts().firstOrNull { candidate ->
             candidate.phones.any {
                 ContactInputPolicy.normalizePhoneForLookup(it.number) in targets
             }
@@ -936,38 +946,7 @@ class ContactsViewModel(
     ): Bitmap? {
         return withContext(Dispatchers.IO) {
             try {
-                val sanitizedContact = ContactInputPolicy.sanitize(contact)
-                val contactMap = mutableMapOf<String, Any?>()
-                contactMap["name"] = sanitizedContact.name
-                contactMap["phones"] = sanitizedContact.phones
-                contactMap["birthday"] = sanitizedContact.birthday
-                contactMap["email"] = sanitizedContact.email
-                contactMap["company"] = sanitizedContact.company
-                contactMap["isFavorite"] = sanitizedContact.isFavorite
-                contactMap["socialMedia"] = sanitizedContact.socialMedia
-                contactMap["remotePhotoUri"] = null
-                val gson = GsonBuilder().create()
-                val contactJson = ContactUtils.CONTACT_OBJECT + gson.toJson(contactMap)
-                val hints = EnumMap<EncodeHintType, Any>(EncodeHintType::class.java)
-                hints[EncodeHintType.MARGIN] = 1
-                hints[EncodeHintType.ERROR_CORRECTION] = ErrorCorrectionLevel.H
-                hints[EncodeHintType.CHARACTER_SET] = "UTF-8"
-                val writer = QRCodeWriter()
-                val bitMatrix =
-                    writer.encode(contactJson, BarcodeFormat.QR_CODE, 512, 512, hints)
-                val width = bitMatrix.width
-                val height = bitMatrix.height
-                val pixels = IntArray(width * height)
-                for (y in 0 until height) {
-                    for (x in 0 until width) {
-                        pixels[y * width + x] =
-                            if (bitMatrix[x, y]) android.graphics.Color.BLACK else android.graphics.Color.WHITE
-                    }
-                }
-
-                val bitmap = createBitmap(width, height)
-                bitmap.setPixels(pixels, 0, width, 0, 0, width, height)
-                bitmap
+                contactQrBitmap(ContactInputPolicy.sanitize(contact))
             } catch (_: Exception) {
                 DiagnosticLog.error(DiagnosticEvent.CONTACT_QR_GENERATION_FAILED)
                 null

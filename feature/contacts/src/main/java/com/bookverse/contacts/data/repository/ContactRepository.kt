@@ -2,6 +2,8 @@ package com.bookverse.contacts.data.repository
 
 import android.Manifest
 import android.content.ContentResolver
+import android.content.ContentUris
+import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
 import android.os.Build
@@ -13,6 +15,8 @@ import com.bookverse.contacts.data.model.ContactAccount
 import com.bookverse.contacts.data.model.ContactPhone
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
+import com.bookverse.contacts.domain.call.ContactRingtone
+import com.bookverse.contacts.domain.call.ResolvedCallBackground
 import com.bookverse.contacts.domain.contacts.BlockedNumberMatchPolicy
 import com.bookverse.contacts.domain.contacts.ContactAccountPolicy
 import com.bookverse.contacts.domain.contacts.ContactSyncAdapter
@@ -20,6 +24,7 @@ import com.bookverse.contacts.domain.contacts.ContactsReadPolicy
 import com.bookverse.contacts.utils.ContactUtils
 import com.bookverse.contacts.utils.ImageProcessor
 import com.bookverse.contacts.utils.PermissionUtils
+import contacts.core.entities.PhoneEntity
 import contacts.core.Contacts
 import contacts.core.ContactsFields
 import contacts.core.Fields
@@ -49,6 +54,7 @@ import contacts.core.util.setOptions
 import contacts.core.util.setOrganization
 import contacts.core.util.sipAddresses
 import contacts.core.util.websiteList
+import com.bookverse.contacts.data.sim.SimContactDirectory
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -60,7 +66,10 @@ import java.util.Locale
 
 private const val MIN_DIGIT_MATCH = 7
 
-class ContactRepository(private val context: Context) {
+class ContactRepository(
+    private val context: Context,
+    private val simContacts: SimContactDirectory? = null,
+) {
     private val contactPhotoStore = ContactPhotoStore(context)
     private val incomingCallBackgroundStore = IncomingCallBackgroundStore(context)
     private val inCallBackgroundStore = InCallBackgroundStore(context)
@@ -217,7 +226,9 @@ class ContactRepository(private val context: Context) {
             return@withContext null
         }
         try {
-            queryPhoneLookup(number) ?: querySavedNumbers(number)
+            queryPhoneLookup(number)
+                ?: querySavedNumbers(number)
+                ?: simContacts?.let { findContactByPhoneNumber(it.contacts(), number) }
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
@@ -237,6 +248,9 @@ class ContactRepository(private val context: Context) {
                 ContactsContract.PhoneLookup.DISPLAY_NAME,
                 ContactsContract.PhoneLookup.LOOKUP_KEY,
                 ContactsContract.PhoneLookup.PHOTO_URI,
+                ContactsContract.PhoneLookup.NUMBER,
+                ContactsContract.PhoneLookup.TYPE,
+                ContactsContract.PhoneLookup.CUSTOM_RINGTONE,
             ),
             null,
             null,
@@ -248,7 +262,9 @@ class ContactRepository(private val context: Context) {
                 displayName = cursor.getString(1),
                 lookupKey = cursor.getString(2),
                 providerPhotoUri = cursor.getString(3),
-                number = number,
+                number = cursor.getString(4)?.takeIf(String::isNotBlank) ?: number,
+                phoneType = savedPhoneType(cursor.getInt(5)),
+                ringtone = cursor.getString(6),
             )
         }
     }
@@ -264,6 +280,8 @@ class ContactRepository(private val context: Context) {
                 ContactsContract.CommonDataKinds.Phone.LOOKUP_KEY,
                 ContactsContract.CommonDataKinds.Phone.PHOTO_URI,
                 ContactsContract.CommonDataKinds.Phone.NUMBER,
+                ContactsContract.CommonDataKinds.Phone.TYPE,
+                ContactsContract.CommonDataKinds.Phone.CUSTOM_RINGTONE,
             ),
             null,
             null,
@@ -282,7 +300,9 @@ class ContactRepository(private val context: Context) {
                         displayName = cursor.getString(1),
                         lookupKey = cursor.getString(2),
                         providerPhotoUri = cursor.getString(3),
-                        number = number,
+                        number = savedNumber,
+                        phoneType = savedPhoneType(cursor.getInt(5)),
+                        ringtone = cursor.getString(6),
                     )
                 }
             }
@@ -296,15 +316,56 @@ class ContactRepository(private val context: Context) {
         lookupKey: String?,
         providerPhotoUri: String?,
         number: String,
+        phoneType: PhoneEntity.Type,
+        ringtone: String?,
     ): Contact = Contact(
         id = contactId.toString(),
         name = displayName?.takeIf(String::isNotBlank) ?: context.getString(CoreUiR.string.unknown),
-        phones = listOf(ContactPhone(number, null)),
+        phones = listOf(ContactPhone(number, phoneType)),
         photoUri = contactPhotoStore.resolveContactPhoto(
             lookupKey = lookupKey,
             providerUri = providerPhotoUri?.takeIf(String::isNotBlank)?.let(Uri::parse),
         ),
+        ringtone = ringtone?.let(Uri::parse),
     )
+
+    private fun savedPhoneType(providerType: Int): PhoneEntity.Type = when (providerType) {
+        ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE -> PhoneEntity.Type.MOBILE
+        ContactsContract.CommonDataKinds.Phone.TYPE_WORK -> PhoneEntity.Type.WORK
+        ContactsContract.CommonDataKinds.Phone.TYPE_HOME -> PhoneEntity.Type.HOME
+        ContactsContract.CommonDataKinds.Phone.TYPE_MAIN -> PhoneEntity.Type.MAIN
+        else -> PhoneEntity.Type.OTHER
+    }
+
+    suspend fun setFavorite(contactId: String, isFavorite: Boolean): ContactOptionResult =
+        updateContactOption(contactId) {
+            put(ContactsContract.Contacts.STARRED, if (isFavorite) 1 else 0)
+        }
+
+    suspend fun setRingtone(contactId: String, ringtone: ContactRingtone): ContactOptionResult =
+        updateContactOption(contactId) {
+            put(ContactsContract.Contacts.CUSTOM_RINGTONE, ringtone.toStoredValue())
+        }
+
+    private suspend fun updateContactOption(
+        contactId: String,
+        fillValues: ContentValues.() -> Unit,
+    ): ContactOptionResult = withContext(Dispatchers.IO) {
+        val providerId = contactId.toLongOrNull() ?: return@withContext ContactOptionResult.NOT_FOUND
+        val updatedRows = runCatching {
+            context.contentResolver.update(
+                ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, providerId),
+                ContentValues().apply(fillValues),
+                null,
+                null,
+            )
+        }.getOrNull()
+        when (updatedRows) {
+            null -> ContactOptionResult.FAILED
+            0 -> ContactOptionResult.NOT_FOUND
+            else -> ContactOptionResult.SAVED
+        }
+    }
 
     suspend fun blockContact(contact: Contact): Boolean = withContext(Dispatchers.IO) {
         val candidates = contact.blockCandidates()
@@ -603,7 +664,7 @@ class ContactRepository(private val context: Context) {
         return ContactAccountPolicy.resolveWritable(preferred, writable)
     }
 
-    suspend fun getIncomingCallBackgroundUri(contactId: String): Uri? =
+    suspend fun getIncomingCallBackground(contactId: String): ResolvedCallBackground<Uri>? =
         withContext(Dispatchers.IO) {
             try {
                 val lookupKey = findLookupKey(contactId) ?: return@withContext null
@@ -639,6 +700,9 @@ class ContactRepository(private val context: Context) {
 
                 is IncomingCallBackgroundChange.Replace ->
                     incomingCallBackgroundStore.replace(lookupKey, change.sourceUri)
+
+                is IncomingCallBackgroundChange.UsePreset ->
+                    incomingCallBackgroundStore.replace(lookupKey, change.preset)
             }
         } catch (error: CancellationException) {
             throw error
@@ -647,7 +711,7 @@ class ContactRepository(private val context: Context) {
         }
     }
 
-    suspend fun getInCallBackgroundUri(contactId: String): Uri? =
+    suspend fun getInCallBackground(contactId: String): ResolvedCallBackground<Uri>? =
         withContext(Dispatchers.IO) {
             try {
                 val lookupKey = findLookupKey(contactId) ?: return@withContext null
@@ -683,6 +747,9 @@ class ContactRepository(private val context: Context) {
 
                 is InCallBackgroundChange.Replace ->
                     inCallBackgroundStore.replace(lookupKey, change.sourceUri)
+
+                is InCallBackgroundChange.UsePreset ->
+                    inCallBackgroundStore.replace(lookupKey, change.preset)
             }
         } catch (error: CancellationException) {
             throw error
@@ -885,6 +952,12 @@ class ContactRepository(private val context: Context) {
         val normalized = normalizeForComparison(rawNumber)
         return BlockedNumberMatchPolicy.keys(rawNumber, normalized)
     }
+}
+
+enum class ContactOptionResult {
+    SAVED,
+    NOT_FOUND,
+    FAILED,
 }
 
 enum class ContactInsertResult {

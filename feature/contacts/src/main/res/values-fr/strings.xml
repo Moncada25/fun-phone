@@ -89,8 +89,7 @@
     <string name="contact_form_add_photo">Ajouter une photo</string>
     <string name="contact_form_change_photo">Changer la photo</string>
     <string name="select_birthday">Choisir un anniversaire</string>
-    <string name="ringtone">Sonnerie</string>
-    <string name="select_ringtone">Choisir la sonnerie</string>
+    <string name="contact_ringtone_description">Son joué quand ce contact appelle</string>
     <string name="send_sms">Envoyer un SMS</string>
     <string name="send_email">Envoyer un e-mail</string>
     <string name="add_profile_success">Profil créé avec succès</string>
@@ -122,9 +121,10 @@
     <string name="creating_qr">Création du QR</string>
     <string name="choose_from_gallery">Choisir dans la galerie</string>
     <string name="take_photo">Prendre une photo</string>
+    <string name="call_background_app_presets">Arrière-plans de Fun Phone</string>
     <string name="contact_photo_save_warning">Le contact a été enregistré, mais sa photo n’a pas pu être mise à jour.</string>
     <string name="incoming_call_background_title">Arrière-plan des appels entrants</string>
-    <string name="incoming_call_background_description">S’affiche uniquement lorsque ce contact vous appelle.</string>
+    <string name="incoming_call_background_description">S’affiche lorsque ce contact vous appelle. Si vous ne choisissez pas d’arrière-plan des appels en cours, celui-ci est utilisé pendant tout l’appel.</string>
     <string name="incoming_call_background_configured">Arrière-plan sélectionné</string>
     <string name="incoming_call_background_not_configured">Aucun arrière-plan sélectionné</string>
     <string name="incoming_call_background_remove">Supprimer l’arrière-plan d’appel</string>
@@ -133,7 +133,7 @@
     <string name="incoming_call_background_too_large">Le contact a été enregistré, mais l’arrière-plan d’appel entrant dépasse 50 Mo.</string>
     <string name="incoming_call_background_invalid">Le contact a été enregistré, mais l’arrière-plan d’appel entrant sélectionné n’est pas une image valide.</string>
     <string name="in_call_background_title">Arrière-plan des appels en cours</string>
-    <string name="in_call_background_description">S’affiche uniquement pendant l’appel en cours avec ce contact.</string>
+    <string name="in_call_background_description">S’affiche pendant les appels avec ce contact, y compris ceux que vous passez. Si vous ne choisissez pas d’arrière-plan des appels entrants, celui-ci est utilisé pendant tout l’appel.</string>
     <string name="in_call_background_configured">Arrière-plan sélectionné</string>
     <string name="in_call_background_not_configured">Aucun arrière-plan sélectionné</string>
     <string name="in_call_background_remove">Supprimer l’arrière-plan d’appel</string>
@@ -288,6 +288,7 @@
     <string name="contact_sort_first_name">Prénom</string>
     <string name="contact_sort_last_name">Nom de famille</string>
     <string name="contact_sort_recently_added">Ajoutés récemment</string>
+    <string name="contact_sort_account">Compte</string>
     <plurals name="contact_recycle_bin_empty_description">
         <item quantity="one">Les contacts supprimés restent ici pendant %1$d jour pour que vous puissiez les restaurer.</item>
         <item quantity="many">Les contacts supprimés restent ici pendant %1$d jours pour que vous puissiez les restaurer.</item>
@@ -312,4 +313,50 @@
     <string name="contact_action_favorite">Favori</string>
     <string name="contact_action_remove_favorite">Retirer des favoris</string>
     <string name="favorite_undo">Annuler</string>
+    <string name="sim_contact_copy">Copier sur la carte SIM</string>
+    <string name="sim_contact_delete">Supprimer de la SIM</string>
+    <string name="sim_contact_form_hint">La SIM n\'enregistre qu\'un nom et un numéro.</string>
+    <string name="sim_contact_save_to_phone">Enregistrer sur le téléphone</string>
+    <string name="sim_contact_save_to_phone_hint">Pour ajouter une photo, un e-mail, une sonnerie et plus</string>
+    <string name="sim_contact_name_limit">Longueur maximale : %1$d. Les accents et symboles peuvent prendre plus de place.</string>
+    <string name="sim_contact_name_too_long">Ce nom est trop long pour la SIM. Le maximum est %1$d, ou moins avec des accents ou symboles.</string>
+    <string name="sim_contact_name_unsupported">Ce téléphone ne peut pas enregistrer ces caractères sur la SIM. Essayez avec des lettres simples.</string>
+    <string name="sim_contact_number_invalid">Saisissez un numéro de téléphone</string>
+    <string name="sim_contact_number_too_long">Ce numéro est trop long pour la SIM</string>
+    <string name="sim_contact_sim_full">La SIM est pleine. Supprimez-en un contact et réessayez.</string>
+    <string name="sim_contact_changed">La SIM a changé entre-temps. La liste a été mise à jour.</string>
+    <string name="sim_contact_save_failed">Enregistrement impossible sur la SIM. Certaines cartes ne le permettent pas.</string>
+    <string name="sim_contact_added">Contact enregistré sur la SIM</string>
+    <string name="sim_contact_updated">Contact de la SIM modifié</string>
+    <string name="sim_contact_on_phone">Déjà sur votre téléphone</string>
+    <string name="sim_contacts_import_selected">Importer la sélection</string>
+    <string name="sim_contacts_loading">Lecture de la SIM…</string>
+    <string name="sim_contacts_no_sim_title">Aucun contact SIM disponible</string>
+    <string name="sim_contacts_no_sim_description">Vérifiez que la SIM est insérée et déverrouillée. Certaines eSIM ne peuvent pas enregistrer de contacts.</string>
+    <string name="sim_contacts_error_title">Impossible de lire la SIM</string>
+    <string name="sim_contacts_error_description">Vérifiez la SIM et l\'autorisation des contacts, puis réessayez.</string>
+    <string name="sim_contacts_empty_title">La SIM ne contient aucun contact</string>
+    <string name="sim_contacts_empty_description">Pour en enregistrer un, créez un contact et choisissez la SIM comme compte.</string>
+    <string name="sim_contacts_usage">Espace utilisé : %1$d sur %2$d</string>
+    <string name="sim_contacts_import_result_title">Importation de la SIM terminée</string>
+    <plurals name="sim_contacts_import_action">
+        <item quantity="one">Importer %1$d contact sur le téléphone</item>
+        <item quantity="many">Importer %1$d contacts sur le téléphone</item>
+        <item quantity="other">Importer %1$d contacts sur le téléphone</item>
+    </plurals>
+    <plurals name="sim_contacts_delete_message">
+        <item quantity="one">Supprimer %1$d contact de la SIM ? Cette action est irréversible.</item>
+        <item quantity="many">Supprimer %1$d contacts de la SIM ? Cette action est irréversible.</item>
+        <item quantity="other">Supprimer %1$d contacts de la SIM ? Cette action est irréversible.</item>
+    </plurals>
+    <plurals name="sim_contacts_deleted">
+        <item quantity="one">%1$d contact supprimé de la SIM</item>
+        <item quantity="many">%1$d contacts supprimés de la SIM</item>
+        <item quantity="other">%1$d contacts supprimés de la SIM</item>
+    </plurals>
+    <plurals name="sim_contacts_delete_failed">
+        <item quantity="one">Impossible de supprimer %1$d contact de la SIM</item>
+        <item quantity="many">Impossible de supprimer %1$d contacts de la SIM</item>
+        <item quantity="other">Impossible de supprimer %1$d contacts de la SIM</item>
+    </plurals>
 </resources>

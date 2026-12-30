@@ -1,0 +1,3 @@
+• Anrufe: Beim Annehmen bleibt der Hintergrund stehen, statt kurz zu verschwinden.
+• Anrufhintergründe: Hat ein Kontakt nur einen Hintergrund, gilt er für den ganzen Anruf, auch wenn du anrufst.
+• Ersteinrichtung: Fun Phone wird mit einer Aktion aktiviert. Du kannst auch nur deine Kontakte nutzen, ohne die Telefon-App zu wechseln.

@@ -1,6 +1,7 @@
 package com.bookverse.contacts.domain.contacts
 
 import com.bookverse.contacts.data.model.Contact
+import com.bookverse.contacts.data.model.ContactAccount
 import com.bookverse.contacts.data.model.ContactPhone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -132,6 +133,33 @@ class ContactSortPolicyTest {
                 .map { group -> group.label to group.contacts.map { it.id } },
         )
         assertTrue(ContactSortPolicy.sections(recent, ContactSortOrder.RECENTLY_ADDED).isEmpty())
+    }
+
+    @Test
+    fun accountOrderGroupsEachContactUnderItsFirstAccount() {
+        val google = ContactAccount("user@example.com", "com.google")
+        val sim = ContactAccount("sim:1", "com.bookverse.contacts.sim", "SIM 1")
+        val contacts = listOf(
+            contact("1", "Zoe").copy(accounts = listOf(google)),
+            contact("2", "Ana").copy(accounts = listOf(sim)),
+            contact("3", "Bea").copy(accounts = listOf(google, ContactAccount.LOCAL_ACCOUNT)),
+            contact("4", "Policía"),
+            contact("5", "Carlos").copy(accounts = listOf(google)),
+        )
+        val labels = mapOf(ContactAccount.LOCAL_ACCOUNT.name to "Device", google.name to google.name, sim.name to "SIM 1")
+
+        val sorted = ContactSortPolicy.sort(contacts, ContactSortOrder.ACCOUNT, spanish)
+
+        assertEquals(
+            listOf(
+                "Device" to listOf("3"),
+                "user@example.com" to listOf("5", "1"),
+                "SIM 1" to listOf("2"),
+                "System" to listOf("4"),
+            ),
+            ContactSortPolicy.accountSections(sorted, labels, "System")
+                .map { group -> group.label to group.contacts.map { it.id } },
+        )
     }
 
     @Test

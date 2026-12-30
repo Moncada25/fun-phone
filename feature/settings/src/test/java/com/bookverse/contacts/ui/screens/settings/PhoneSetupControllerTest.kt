@@ -16,6 +16,16 @@ class PhoneSetupControllerTest {
     }
 
     @Test
+    fun contactsCanBeRequestedAloneOnlyWhileFunPhoneIsNotThePhoneApp() {
+        val declined = PhoneSetupController(status(defaultDialer = false, contacts = false))
+        assertTrue(declined.beginRequest(PhoneStatusRequirement.CONTACTS))
+        assertFalse(declined.beginRequest(PhoneStatusRequirement.DEFAULT_DIALER))
+
+        val alreadyGranted = PhoneSetupController(status(defaultDialer = false))
+        assertFalse(alreadyGranted.beginRequest(PhoneStatusRequirement.CONTACTS))
+    }
+
+    @Test
     fun alreadyGrantedRoleDoesNotStartAnotherRequest() {
         val controller = PhoneSetupController(status(history = false))
         assertFalse(controller.beginRequest(PhoneStatusRequirement.DEFAULT_DIALER))

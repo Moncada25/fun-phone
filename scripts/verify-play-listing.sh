@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+LC_ALL=C.UTF-8
+
 listing="${1:-PLAY_STORE_LISTING.md}"
 locales=(English Español Deutsch Français Português)
 

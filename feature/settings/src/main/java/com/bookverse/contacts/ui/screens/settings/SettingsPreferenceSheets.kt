@@ -37,6 +37,7 @@ internal enum class SettingsSheet {
     DEFAULT_ACCOUNT,
     BLOCKED_NUMBERS,
     CALL_APPEARANCE,
+    CALL_RINGTONE,
     CALL_OPTIONS,
     CONTACTS_BACKUP,
     CALL_SIM,

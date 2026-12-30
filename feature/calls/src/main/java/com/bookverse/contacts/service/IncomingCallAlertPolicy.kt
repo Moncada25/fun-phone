@@ -1,6 +1,9 @@
 package com.bookverse.contacts.service
 
 import com.bookverse.contacts.utils.AppVisibility
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 internal object IncomingCallAlertPolicy {
     const val SCREEN_DEADLINE_MILLIS = 1_500L
@@ -18,8 +21,14 @@ internal object IncomingCallAlertPolicy {
 }
 
 object IncomingCallScreenVisibility {
-    @Volatile
-    var isVisible: Boolean = false
+    private val _visible = MutableStateFlow(false)
+    val visible: StateFlow<Boolean> = _visible.asStateFlow()
+
+    var isVisible: Boolean
+        get() = _visible.value
+        set(value) {
+            _visible.value = value
+        }
 
     val isAnyCallScreenInFront: Boolean
         get() = isVisible || AppVisibility.isForeground

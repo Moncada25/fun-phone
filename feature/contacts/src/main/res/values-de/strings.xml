@@ -89,8 +89,7 @@
     <string name="contact_form_add_photo">Foto hinzufügen</string>
     <string name="contact_form_change_photo">Foto ändern</string>
     <string name="select_birthday">Geburtstag auswählen</string>
-    <string name="ringtone">Klingelton</string>
-    <string name="select_ringtone">Klingelton wählen</string>
+    <string name="contact_ringtone_description">Ton, der bei Anrufen dieses Kontakts erklingt</string>
     <string name="send_sms">SMS senden</string>
     <string name="send_email">E-Mail senden</string>
     <string name="add_profile_success">Profil erfolgreich erstellt</string>
@@ -121,9 +120,10 @@
     <string name="creating_qr">QR wird erstellt</string>
     <string name="choose_from_gallery">Aus Galerie wählen</string>
     <string name="take_photo">Foto aufnehmen</string>
+    <string name="call_background_app_presets">Hintergründe von Fun Phone</string>
     <string name="contact_photo_save_warning">Der Kontakt wurde gespeichert, aber sein Foto konnte nicht aktualisiert werden.</string>
     <string name="incoming_call_background_title">Hintergrund für eingehende Anrufe</string>
-    <string name="incoming_call_background_description">Wird nur angezeigt, wenn dieser Kontakt anruft.</string>
+    <string name="incoming_call_background_description">Wird angezeigt, wenn dieser Kontakt anruft. Ohne Hintergrund für laufende Anrufe wird dieser für den ganzen Anruf verwendet.</string>
     <string name="incoming_call_background_configured">Hintergrund ausgewählt</string>
     <string name="incoming_call_background_not_configured">Kein Hintergrund ausgewählt</string>
     <string name="incoming_call_background_remove">Anrufhintergrund entfernen</string>
@@ -132,7 +132,7 @@
     <string name="incoming_call_background_too_large">Der Kontakt wurde gespeichert, aber der Hintergrund für eingehende Anrufe ist größer als 50 MB.</string>
     <string name="incoming_call_background_invalid">Der Kontakt wurde gespeichert, aber der ausgewählte Hintergrund für eingehende Anrufe ist kein gültiges Bild.</string>
     <string name="in_call_background_title">Hintergrund für laufende Anrufe</string>
-    <string name="in_call_background_description">Wird nur während des laufenden Anrufs mit diesem Kontakt angezeigt.</string>
+    <string name="in_call_background_description">Wird während Anrufen mit diesem Kontakt angezeigt, auch wenn du anrufst. Ohne Hintergrund für eingehende Anrufe wird dieser für den ganzen Anruf verwendet.</string>
     <string name="in_call_background_configured">Hintergrund ausgewählt</string>
     <string name="in_call_background_not_configured">Kein Hintergrund ausgewählt</string>
     <string name="in_call_background_remove">Anrufhintergrund entfernen</string>
@@ -278,6 +278,7 @@
     <string name="contact_sort_first_name">Vorname</string>
     <string name="contact_sort_last_name">Nachname</string>
     <string name="contact_sort_recently_added">Zuletzt hinzugefügt</string>
+    <string name="contact_sort_account">Konto</string>
     <plurals name="contact_recycle_bin_empty_description">
         <item quantity="one">Gelöschte Kontakte bleiben %1$d Tag hier, damit du sie wiederherstellen kannst.</item>
         <item quantity="other">Gelöschte Kontakte bleiben %1$d Tage hier, damit du sie wiederherstellen kannst.</item>
@@ -299,4 +300,46 @@
     <string name="contact_action_favorite">Favorit</string>
     <string name="contact_action_remove_favorite">Aus Favoriten entfernen</string>
     <string name="favorite_undo">Rückgängig</string>
+    <string name="sim_contact_copy">Auf die SIM-Karte kopieren</string>
+    <string name="sim_contact_delete">Von der SIM löschen</string>
+    <string name="sim_contact_form_hint">Die SIM speichert nur einen Namen und eine Nummer.</string>
+    <string name="sim_contact_save_to_phone">Auf dem Telefon speichern</string>
+    <string name="sim_contact_save_to_phone_hint">Um Foto, E-Mail, Klingelton und mehr hinzuzufügen</string>
+    <string name="sim_contact_name_limit">Maximale Länge: %1$d. Umlaute und Symbole können mehr Platz brauchen.</string>
+    <string name="sim_contact_name_too_long">Der Name ist zu lang für die SIM. Das Maximum ist %1$d, mit Umlauten oder Symbolen weniger.</string>
+    <string name="sim_contact_name_unsupported">Dieses Telefon kann diese Zeichen nicht auf der SIM speichern. Versuche es mit einfachen Buchstaben.</string>
+    <string name="sim_contact_number_invalid">Gib eine Telefonnummer ein</string>
+    <string name="sim_contact_number_too_long">Die Nummer ist zu lang für die SIM</string>
+    <string name="sim_contact_sim_full">Die SIM ist voll. Lösche einen Kontakt darauf und versuche es erneut.</string>
+    <string name="sim_contact_changed">Die SIM wurde inzwischen geändert. Die Liste wurde aktualisiert.</string>
+    <string name="sim_contact_save_failed">Speichern auf der SIM nicht möglich. Manche SIM-Karten erlauben es nicht.</string>
+    <string name="sim_contact_added">Kontakt auf der SIM gespeichert</string>
+    <string name="sim_contact_updated">SIM-Kontakt aktualisiert</string>
+    <string name="sim_contact_on_phone">Bereits auf deinem Telefon</string>
+    <string name="sim_contacts_import_selected">Ausgewählte importieren</string>
+    <string name="sim_contacts_loading">SIM wird gelesen…</string>
+    <string name="sim_contacts_no_sim_title">Keine SIM-Kontakte verfügbar</string>
+    <string name="sim_contacts_no_sim_description">Prüfe, ob die SIM eingelegt und entsperrt ist. Manche eSIMs können keine Kontakte speichern.</string>
+    <string name="sim_contacts_error_title">SIM konnte nicht gelesen werden</string>
+    <string name="sim_contacts_error_description">Prüfe die SIM und die Kontaktberechtigung und versuche es erneut.</string>
+    <string name="sim_contacts_empty_title">Die SIM enthält keine Kontakte</string>
+    <string name="sim_contacts_empty_description">Erstelle dafür einen Kontakt und wähle die SIM als Konto.</string>
+    <string name="sim_contacts_usage">Belegter Platz: %1$d von %2$d</string>
+    <string name="sim_contacts_import_result_title">SIM-Import abgeschlossen</string>
+    <plurals name="sim_contacts_import_action">
+        <item quantity="one">%1$d Kontakt aufs Telefon importieren</item>
+        <item quantity="other">%1$d Kontakte aufs Telefon importieren</item>
+    </plurals>
+    <plurals name="sim_contacts_delete_message">
+        <item quantity="one">%1$d Kontakt von der SIM löschen? Das kann nicht rückgängig gemacht werden.</item>
+        <item quantity="other">%1$d Kontakte von der SIM löschen? Das kann nicht rückgängig gemacht werden.</item>
+    </plurals>
+    <plurals name="sim_contacts_deleted">
+        <item quantity="one">%1$d Kontakt von der SIM gelöscht</item>
+        <item quantity="other">%1$d Kontakte von der SIM gelöscht</item>
+    </plurals>
+    <plurals name="sim_contacts_delete_failed">
+        <item quantity="one">%1$d Kontakt konnte nicht von der SIM gelöscht werden</item>
+        <item quantity="other">%1$d Kontakte konnten nicht von der SIM gelöscht werden</item>
+    </plurals>
 </resources>

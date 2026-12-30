@@ -86,6 +86,16 @@ class CallScreenViewModelTest {
     }
 
     @Test
+    fun anOutgoingCallGoesStraightToTheInCallScreenAndClosesWhenItEnds() {
+        update("a", CallState.DIALING)
+        val viewModel = open("a")
+        assertEquals(CallScreen.InCall("a"), viewModel.screen.value)
+
+        update("a", CallState.DISCONNECTED)
+        assertEquals(CallScreen.Closed, viewModel.screen.value)
+    }
+
+    @Test
     fun withoutACallIdItFollowsTheLiveCall() {
         update("a", CallState.RINGING)
 

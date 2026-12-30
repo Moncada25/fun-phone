@@ -5,6 +5,30 @@ el manifest, los documentos y los workflows. Nada se ejecutó en dispositivo. El
 recomendaciones de esa revisión: primero probar lo que ya existe, después automatizar esa prueba,
 después reordenar el código para que cambie con menos riesgo, y solo al final añadir funciones.
 
+## Estado al 2026-12-30
+
+El código del plan está terminado en el PR #128, al día con `main` (3.22.20 más lo pendiente de
+publicar). Nada de esto ha salido en una versión: el mantenedor decidió publicarlo cuando todas las
+fases estén implementadas y validadas en dispositivo.
+
+| Fase | Código | Qué falta |
+| --- | --- | --- |
+| 1. Evidencia de llamadas reales | No aplica | La pasada manual completa sobre la build final (hoja en `TELECOM_REGRESSION_MATRIX.md`) |
+| 2. Emulador en CI | En `main` (#126) | Segundo emulador API 29 |
+| 3. Documentos con una sola fuente | En el PR | Nada |
+| 4 y 5. Telecom en `:feature:calls` | En el PR | Filas UPG, TEL-M02, M03, M04, M08 y M09 |
+| 6 y 7. Historial, bloqueo e importación con su ViewModel | En el PR | Fila APP |
+| 8. Lista de contactos rápida | En el PR | Fila APP y la cifra en un teléfono |
+| 9 y 10. Notas por llamada | Descartadas | Nada |
+| 11. Tablets y plegables | En el PR | Revisión en un plegable real, si hay acceso |
+| 12. Buzón de voz visual | Investigación cerrada: no seguir | Nada; comprobar OMTP con la SIM propia es opcional |
+
+Orden propuesto para cerrar: CI en verde en el PR, pasar la hoja en el Moto con la build del PR,
+corregir lo que falle, fusionar y preparar la versión. El PR no se fusiona antes de la pasada
+manual porque las versiones salen de `main` casi a diario y se llevarían el traslado de Telecom sin
+probar. El emulador API 29 y los seguimientos no bloquean la versión. Mientras el PR siga abierto,
+cada cambio de `main` en llamadas o contactos obliga a repetir la fusión y a revisar la hoja.
+
 ## Punto de partida
 
 | Tema | Hecho comprobado en el repositorio |
@@ -71,7 +95,7 @@ después reordenar el código para que cambie con menos riesgo, y solo al final 
 ### Fase 1: hay evidencia de llamadas reales en dos teléfonos
 
 - [ ] Contratos: hoja de ejecución de TEL-M01–M10 con el resultado esperado por fila, lista para
-  rellenar; fila nueva en «Evidence record» por dispositivo; estado de «Required OS/OEM release
+  rellenar (hecha y revisada el 2026-12-30); fila nueva en «Evidence record» por dispositivo; estado de «Required OS/OEM release
   rows» actualizado; el seguimiento T6 de la auditoría (timbre con No molestar y contactos
   destacados) se añade como observación de TEL-M03.
 - [ ] Files: `TELECOM_REGRESSION_MATRIX.md`; correcciones en `app/.../service/` solo si una fila
@@ -555,7 +579,25 @@ con un tipo propio en lugar de «desconocido»: es local, sin permisos nuevos y 
   `addRecentOperation` de `ContactsViewModel`. La hoja de TEL-M03, M04 y M08 sigue los ajustes
   actuales (ventana emergente o pantalla completa, mantener pulsado). El fallo de `instrumented.yml`
   en `3c9ebb20` tiene el patrón de foco perdido que #132 corrige ocultando los diálogos de error del
-  emulador; lo confirma la siguiente ejecución.
+  emulador; lo confirmó la ejecución siguiente, en verde en `8a844c0e`.
+- **El PR #128 incorpora `main` hasta 3.22.20 y lo pendiente de publicar** (2026-12-30): trece
+  commits, casi todos en llamadas y contactos (#151 a #163). Lo que hubo que adaptar:
+  - `IncomingCallTurn` y su test, que nacieron en `:app`, pasan a `:feature:calls`; son públicos el
+    enum y `rememberIncomingCallTurn`, que usa `MainScreen`.
+  - `CallDependencies` gana `contactRepository` y `refreshSimContacts()`: `main` hizo que los
+    servicios de llamada usaran el repositorio del contenedor para ver los contactos de la SIM.
+  - `InCallNavigator` pregunta por `AppEntryPoints.isMainActivity(context)` en lugar de importar
+    `MainActivity`.
+  - **El historial conserva los nombres de la SIM** (#162): `main` los resolvía en
+    `ContactsViewModel`, que ya no lleva el historial. `CachedHistoryContactNames` une los contactos
+    en caché con los de la SIM, y `HistoryContactNames.changes` recarga los nombres cuando cambian,
+    con un test nuevo en `CallHistoryViewModelTest`.
+  - **El panel de detalle en tablet recibe las acciones de SIM** (#162): sin pasarlas,
+    «Guardar en el teléfono» no hacía nada y «Copiar a la SIM» no aparecía. No lo detecta ningún
+    test: los parámetros tienen valor por defecto.
+  - `ContactsViewModel` queda en 1.208 líneas y el techo del guard baja con él; en `main` son 1.684.
+  - La hoja manual incluye en M02, M03, M04, M10 y APP lo que cambió `main`: pantalla de llamada
+    saliente, fondo fijo al contestar, tonos y contactos de la SIM.
 
 ## Fuera de alcance (seguimiento)
 
@@ -572,3 +614,6 @@ con un tipo propio en lugar de «desconocido»: es local, sin permisos nuevos y 
   y registro de operaciones.
 - `verify-quality-contract.sh` hace `grep` sobre `core/ui/.../SelectBottomSheet.kt`, que no existe:
   imprime un error y sigue. Es anterior a este plan.
+- Mostrar en el historial las filas `VOICEMAIL_TYPE` con un tipo propio en lugar de «desconocido»
+  (resultado de la fase 12).
+- Resaltar en la lista el contacto abierto en el panel de detalle (fase 11).

@@ -1,0 +1,3 @@
+• Llamadas salientes: al llamar desde otra app, un widget o la ficha de un contacto, la pantalla de llamada se abre de inmediato, sin notificación ni pantalla gris antes.
+• Llamadas: al colgar ya no parpadea un pequeño aviso de llamada.
+• Ajustes: mira cómo se ven las animaciones de pantalla antes de elegir una.

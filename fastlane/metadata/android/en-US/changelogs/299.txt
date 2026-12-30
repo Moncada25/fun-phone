@@ -1,0 +1,3 @@
+• Calls: the background stays still when you answer instead of disappearing for a moment.
+• Call backgrounds: a contact with a single background uses it for the whole call, including calls you make.
+• First setup: activating Fun Phone takes one action, and you can use only your contacts without changing your phone app.

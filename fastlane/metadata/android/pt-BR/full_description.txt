@@ -1,17 +1,29 @@
-Um app de telefone rápido e privado para Android: discador e contatos no mesmo lugar, sem anúncios, sem análises e sem cadastro.
+Um app de telefone para cada chamada ficar do jeito que você quer: discador, contatos e tela de chamada no mesmo lugar, sem anúncios, sem análises e sem cadastro. É de código aberto (open source).
+
+Suas chamadas, com seu estilo
+• Fundos de chamada: 18 cores e cenas incluídas, ou sua própria foto
+• Um fundo diferente para cada pessoa que você escolher
+• Atenda com uma barra, deslizando para cima ou com um círculo
+• Três estilos para o app inteiro: Moderno, Minimalista ou Retrô
 
 Chamadas
 • Busca T9 por nome ou número
 • Favoritos, recentes e chamadas perdidas à vista
-• Telas claras para chamadas recebidas e em andamento; atenda deslizando ou com botões
+• Telas claras para chamadas recebidas e em andamento
 • Escolha um chip padrão ou decida a cada chamada
 • Filtro de spam no próprio aparelho: bloqueie números ocultos ou fora dos seus contatos e reconheça números bloqueados com ou sem o código do país
-• Fundo de chamada personalizado para quem você escolher
 
 Contatos
 • Atalhos para ligar, enviar mensagem, WhatsApp, e-mail ou favoritar
 • Etiquetas, união de duplicados e lixeira para recuperar contatos excluídos
 • Importação e exportação vCard e arquivo de backup criptografado
+
+Do seu jeito
+• Tema claro ou escuro: AMOLED, cinza escuro ou escuro suave
+• Cores de destaque, fontes e tamanho do texto ajustável
+• Widgets de favoritos, chamadas recentes, notas e gastos
+• Rótulos e navegação pensados para o TalkBack e outros serviços de acessibilidade
+• Bloqueio do app inteiro com PIN ou biometria
 
 Ferramentas opcionais: ative só o que você usa
 • Notas, listas de tarefas, lembretes e notas de voz, organizadas em pastas
@@ -21,14 +33,8 @@ Ferramentas opcionais: ative só o que você usa
 • Pomodoro, calendário menstrual, calendário de feriados e pintura
 • Arcade retrô com recordes e placar: Sudoku, Campo minado, 2048, Cobrinha, Breakout, Jogo da memória, Forca, Jogo da velha, Quebra-cabeça e Fun Bird
 
-Do seu jeito
-• Estilo Moderno, Minimalista ou Retro
-• Tema claro ou escuro: AMOLED, cinza escuro ou escuro suave
-• Cores de destaque, fontes e tamanho do texto ajustável
-• Widgets de favoritos, chamadas recentes, notas e gastos
-• Rótulos e navegação pensados para o TalkBack e outros serviços de acessibilidade
-• Bloqueio do app inteiro com PIN ou biometria
-
 Privado por natureza: contatos, chamadas, notas e senhas são processados no aparelho. Contas conectadas, como o Google, podem sincronizar contatos conforme suas próprias configurações. Só duas funções opcionais usam a internet: o calendário de feriados consulta o Nager.Date com o país e o ano escolhidos, após sua aprovação, e a prévia de sites ou redes sociais carrega o site que você abre, que recebe a solicitação conforme sua própria política. As ferramentas de voz usam o provedor de voz do Android, que pode precisar de conexão.
+
+Código aberto: qualquer pessoa pode ler o código, relatar um problema ou sugerir uma melhoria em github.com/Moncada25/fun-phone
 
 Para começar, abra Status do dispositivo após instalar, conceda as permissões e escolha o Fun Phone como app de telefone padrão. Alguns recursos dependem do aparelho e da versão do Android.

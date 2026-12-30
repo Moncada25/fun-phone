@@ -47,6 +47,13 @@ class CallHistoryViewModel(
                 _uiState.update { it.copy(localOperations = operations, hasMore = hasMore()) }
             }
         }
+        viewModelScope.launch { contactNames.changes.collect { reloadNames() } }
+        refresh()
+    }
+
+    private fun reloadNames() {
+        if (_uiState.value.callLogs.isEmpty() && refreshJob?.isActive != true) return
+        refreshJob?.cancel()
         refresh()
     }
 

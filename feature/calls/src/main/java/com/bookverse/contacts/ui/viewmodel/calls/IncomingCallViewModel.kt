@@ -27,6 +27,7 @@ class IncomingCallViewModel(
     private val contactResolver = CallContactResolver(viewModelScope)
     val contact: StateFlow<CallContactPresentation?> = contactResolver.contact
     val contactPhoto: StateFlow<Bitmap?> = contactResolver.photo
+    val contactSettled: StateFlow<Boolean> = contactResolver.settled
 
     init {
         viewModelScope.launch {

@@ -7,12 +7,17 @@ import com.bookverse.contacts.data.model.RecentOperation
 import com.bookverse.contacts.data.repository.ContactCacheRepository
 import com.bookverse.contacts.data.repository.ContactRepository
 import com.bookverse.contacts.data.repository.RecentOperationsRepository
+import com.bookverse.contacts.data.sim.SimContactDirectory
 import com.bookverse.contacts.domain.contacts.ContactInputPolicy
+import com.bookverse.contacts.domain.contacts.sim.SimContactPolicy
 import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.ui.screens.history.HistoryContactNames
 import com.bookverse.contacts.ui.screens.history.LocalHistorySource
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 
 class RepositoryLocalHistorySource(
     private val repository: RecentOperationsRepository,
@@ -28,13 +33,25 @@ class CachedHistoryContactNames(
     context: Context,
     private val contactRepository: ContactRepository,
     private val contactCacheRepository: ContactCacheRepository,
+    private val simContactDirectory: SimContactDirectory,
 ) : HistoryContactNames {
     private val appContext = context.applicationContext
+
+    override val changes: Flow<Unit> = simContactDirectory.state
+        .map { it.contacts }
+        .distinctUntilChanged()
+        .drop(1)
+        .map { }
 
     override suspend fun resolve(numbers: Collection<String>): Map<String, Contact> {
         val snapshot = buildList {
             contactCacheRepository.observeCachedProfile().first()?.let(::add)
-            addAll(contactCacheRepository.observeCachedContacts().first())
+            addAll(
+                SimContactPolicy.merge(
+                    phoneContacts = contactCacheRepository.observeCachedContacts().first(),
+                    simContacts = simContactDirectory.state.value.contacts,
+                ),
+            )
         }
         val cache = mutableMapOf<String, Contact?>()
         return numbers.mapNotNull { number ->

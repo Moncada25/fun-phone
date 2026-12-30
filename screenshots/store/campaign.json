@@ -1,12 +1,12 @@
 {
-  "version": 4,
+  "version": 5,
   "capture": {
     "package": "com.bookverse.contacts.community.benchmark",
     "activity": "com.bookverse.contacts.benchmark.StorePreviewActivity",
     "device": "Pixel 9 Pro emulator (1280x2856)",
     "api": 37,
-    "date": "2026-12-09",
-    "appBaselineCommit": "c33aa802",
+    "date": "2026-12-26",
+    "appBaselineCommit": "8638747b",
     "data": "fictional names, notes, accounts and amounts; contact photos are Unsplash-licensed portraits listed in CREDITS.md",
     "chrome": "normalized fixture status bar; no personal notifications"
   },
@@ -28,7 +28,7 @@
     ],
     "webUi": {
       "favorites": "favorites",
-      "contacts": "style-modern",
+      "call": "call",
       "dialer": "dialer",
       "tools": "tools",
       "settings": "settings",
@@ -69,8 +69,150 @@
       "scene": "call",
       "style": "MODERN",
       "dark": true,
+      "darkStyle": "AMOLED",
+      "accent": "blue",
+      "callBackground": "PEAKS"
+    },
+    {
+      "id": "call-aurora",
+      "scene": "call",
+      "style": "MODERN",
+      "dark": true,
+      "darkStyle": "AMOLED",
+      "accent": "purple",
+      "callBackground": "AURORA"
+    },
+    {
+      "id": "backgrounds",
+      "scene": "settings",
+      "style": "MODERN",
+      "dark": true,
       "darkStyle": "DIM",
-      "accent": "purple"
+      "accent": "purple",
+      "callBackground": "PEAKS",
+      "actions": [
+        {
+          "text": "string:calls_section"
+        },
+        {
+          "text": "string:call_appearance_title"
+        },
+        {
+          "swipe": [
+            0.5,
+            0.7,
+            0.5,
+            0.2
+          ]
+        },
+        {
+          "swipe": [
+            0.5,
+            0.7,
+            0.5,
+            0.2
+          ]
+        },
+        {
+          "swipe": [
+            0.5,
+            0.7,
+            0.5,
+            0.2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spam-filter",
+      "scene": "settings",
+      "style": "MODERN",
+      "dark": false,
+      "darkStyle": "AMOLED",
+      "accent": "teal",
+      "protections": true,
+      "actions": [
+        {
+          "text": "string:calls_section"
+        },
+        {
+          "text": "string:spam_filter_title"
+        }
+      ]
+    },
+    {
+      "id": "welcome",
+      "scene": "welcome",
+      "style": "MODERN",
+      "dark": true,
+      "darkStyle": "DARK_GRAY",
+      "accent": "green",
+      "actions": [
+        {
+          "swipe": [
+            0.5,
+            0.7,
+            0.5,
+            0.511
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custom-colors",
+      "scene": "settings",
+      "style": "MINIMAL",
+      "dark": true,
+      "darkStyle": "DARK_GRAY",
+      "accent": "purple",
+      "actions": [
+        {
+          "text": "string:appearance"
+        },
+        {
+          "text": "string:accent_color"
+        },
+        {
+          "swipe": [
+            0.5,
+            0.75,
+            0.5,
+            0.4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custom-animations",
+      "scene": "settings",
+      "style": "MODERN",
+      "dark": false,
+      "darkStyle": "AMOLED",
+      "accent": "blue",
+      "actions": [
+        {
+          "text": "string:appearance"
+        },
+        {
+          "text": "string:animations_settings_title"
+        }
+      ]
+    },
+    {
+      "id": "custom-fonts",
+      "scene": "settings",
+      "style": "RETRO",
+      "dark": false,
+      "darkStyle": "AMOLED",
+      "accent": "red",
+      "actions": [
+        {
+          "text": "string:appearance"
+        },
+        {
+          "text": "string:font_type"
+        }
+      ]
     },
     {
       "id": "notes",
@@ -169,65 +311,317 @@
       "dark": true,
       "darkStyle": "AMOLED",
       "accent": "blue"
+    },
+    {
+      "id": "call-sunset",
+      "scene": "call",
+      "style": "MODERN",
+      "dark": true,
+      "darkStyle": "AMOLED",
+      "accent": "orange",
+      "locales": [
+        "es",
+        "en"
+      ],
+      "callBackground": "SUNSET",
+      "caller": "alex"
+    },
+    {
+      "id": "call-lagoon",
+      "scene": "call",
+      "style": "MODERN",
+      "dark": true,
+      "darkStyle": "AMOLED",
+      "accent": "teal",
+      "locales": [
+        "es",
+        "en"
+      ],
+      "callBackground": "LAGOON",
+      "caller": "leo"
+    },
+    {
+      "id": "call-starry",
+      "scene": "call",
+      "style": "MODERN",
+      "dark": true,
+      "darkStyle": "AMOLED",
+      "accent": "indigo",
+      "locales": [
+        "es",
+        "en"
+      ],
+      "callBackground": "STARRY",
+      "caller": "marco"
+    },
+    {
+      "id": "call-reply",
+      "scene": "call",
+      "style": "MODERN",
+      "dark": true,
+      "darkStyle": "DIM",
+      "accent": "purple",
+      "locales": [
+        "es",
+        "en"
+      ],
+      "callBackground": "PLUM",
+      "actions": [
+        {
+          "text": "string:reject_with_message"
+        }
+      ]
+    },
+    {
+      "id": "custom-icons",
+      "scene": "settings",
+      "style": "MODERN",
+      "dark": false,
+      "darkStyle": "AMOLED",
+      "accent": "blue",
+      "locales": [
+        "es",
+        "en"
+      ],
+      "actions": [
+        {
+          "text": "string:appearance"
+        },
+        {
+          "text": "string:launcher_icon_title"
+        },
+        {
+          "swipe": [
+            0.5,
+            0.7,
+            0.5,
+            0.57
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qr",
+      "scene": "qr",
+      "style": "MODERN",
+      "dark": true,
+      "darkStyle": "AMOLED",
+      "accent": "teal",
+      "locales": [
+        "es",
+        "en"
+      ],
+      "actions": [
+        {
+          "text": "string:qr_generator_hint"
+        },
+        {
+          "input": "https://github.com/Moncada25/fun-phone"
+        },
+        {
+          "text": "string:qr_generator_button"
+        }
+      ]
     }
   ],
   "slides": [
     {
-      "id": "01-dialer",
-      "scene": "dialer",
+      "id": "01-call",
+      "scene": "call",
       "layout": "full",
       "theme": {
-        "bg": "#E4E8ED",
+        "bg": "#DDE6F0",
         "ink": "#1C1B19",
-        "accent": "#2F69AC"
+        "accent": "#2C5F96"
       },
-      "appearance": "MODERN · light · blue",
+      "appearance": "MODERN · dark (AMOLED) · Peaks background",
       "headline": {
         "es": [
-          "Marca mejor.",
-          "Llama más rápido."
+          "Cada llamada,",
+          "con tu estilo."
         ],
         "en": [
-          "Dial smarter.",
-          "Call faster."
+          "Every call,",
+          "your style."
         ],
         "de": [
-          "Schneller wählen.",
-          "Einfach anrufen."
+          "Jeder Anruf,",
+          "dein Stil."
         ],
         "fr": [
-          "Composez vite.",
-          "Appelez mieux."
+          "Chaque appel,",
+          "votre style."
         ],
         "pt": [
-          "Disque melhor.",
-          "Ligue mais rápido."
+          "Cada chamada,",
+          "com seu estilo."
         ]
       },
       "subtitle": {
-        "es": "Nombre y prefijo del país mientras escribes.",
-        "en": "See the name and country code as you type.",
-        "de": "Name und Ländervorwahl schon beim Tippen.",
-        "fr": "Le nom et l'indicatif s'affichent pendant la saisie.",
-        "pt": "Nome e código do país enquanto você digita."
+        "es": "Pon un fondo distinto a cada persona.",
+        "en": "Give each person their own background.",
+        "de": "Ein eigener Hintergrund für jede Person.",
+        "fr": "Un fond différent pour chaque personne.",
+        "pt": "Um fundo diferente para cada pessoa."
       },
       "label": {
-        "es": "Teclado",
-        "en": "Dialer",
-        "de": "Wähltastatur",
-        "fr": "Composeur",
-        "pt": "Discador"
+        "es": "Llamadas",
+        "en": "Calls",
+        "de": "Anrufe",
+        "fr": "Appels",
+        "pt": "Chamadas"
       },
       "alt": {
-        "es": "Marcador de Fun Phone con teclas grandes, prefijo del país y el contacto ficticio coincidente.",
-        "en": "Fun Phone dialer with large keys, the country calling code and the matching fictional contact.",
-        "de": "Fun Phone Wähltastatur mit großen Tasten, Ländervorwahl und dem passenden fiktiven Kontakt.",
-        "fr": "Clavier Fun Phone avec de grandes touches, l'indicatif du pays et le contact fictif correspondant.",
-        "pt": "Discador do Fun Phone com teclas grandes, código do país e o contato fictício correspondente."
+        "es": "Llamada entrante ficticia en Fun Phone con la foto del contacto sobre un fondo de montañas.",
+        "en": "Fictional incoming call in Fun Phone with the contact photo over a mountain background.",
+        "de": "Fiktiver eingehender Anruf in Fun Phone mit Kontaktfoto vor einem Berghintergrund.",
+        "fr": "Appel entrant fictif dans Fun Phone avec la photo du contact sur un fond de montagnes.",
+        "pt": "Chamada recebida fictícia no Fun Phone com a foto do contato sobre um fundo de montanhas."
       }
     },
     {
-      "id": "02-favorites",
+      "id": "02-backgrounds",
+      "scene": "backgrounds",
+      "layout": "pair",
+      "theme": {
+        "bg": "#E7E3EE",
+        "ink": "#1C1B19",
+        "accent": "#6548A8"
+      },
+      "appearance": "MODERN · dark (dim) · purple, Aurora call behind",
+      "headline": {
+        "es": [
+          "Fondos para",
+          "tus llamadas."
+        ],
+        "en": [
+          "Backgrounds for",
+          "your calls."
+        ],
+        "de": [
+          "Hintergründe für",
+          "deine Anrufe."
+        ],
+        "fr": [
+          "Des fonds pour",
+          "vos appels."
+        ],
+        "pt": [
+          "Fundos para",
+          "suas chamadas."
+        ]
+      },
+      "subtitle": {
+        "es": "18 colores y escenas, o tu propia foto.",
+        "en": "18 colors and scenes, or your own photo.",
+        "de": "18 Farben und Szenen oder dein eigenes Foto.",
+        "fr": "18 couleurs et décors, ou votre propre photo.",
+        "pt": "18 cores e cenas, ou sua própria foto."
+      },
+      "label": {
+        "es": "Fondos",
+        "en": "Backgrounds",
+        "de": "Hintergründe",
+        "fr": "Fonds",
+        "pt": "Fundos"
+      },
+      "alt": {
+        "es": "Cuadrícula de fondos de llamada de Fun Phone junto a una llamada ficticia con el fondo Aurora.",
+        "en": "Fun Phone call background grid next to a fictional call with the Aurora background.",
+        "de": "Auswahl der Anrufhintergründe in Fun Phone neben einem fiktiven Anruf mit dem Hintergrund Aurora.",
+        "fr": "Grille des fonds d’appel Fun Phone à côté d’un appel fictif avec le fond Aurore.",
+        "pt": "Grade de fundos de chamada do Fun Phone ao lado de uma chamada fictícia com o fundo Aurora."
+      },
+      "paired": "call-aurora"
+    },
+    {
+      "id": "03-personalization",
+      "scene": "custom-animations",
+      "layout": "trio",
+      "theme": {
+        "bg": "#ECE8E1",
+        "ink": "#1C1B19",
+        "accent": "#A34A2A"
+      },
+      "appearance": "MINIMAL dark purple · MODERN light blue · RETRO light red",
+      "headline": {
+        "es": [
+          "Personalízala",
+          "a tu gusto."
+        ],
+        "en": [
+          "Customize it",
+          "your way."
+        ],
+        "de": [
+          "Gestalte sie,",
+          "wie du willst."
+        ],
+        "fr": [
+          "Personnalisez-la",
+          "à votre goût."
+        ],
+        "pt": [
+          "Personalize",
+          "do seu jeito."
+        ]
+      },
+      "subtitle": {
+        "es": "Colores, iconos, estilos, temas y fuentes.",
+        "en": "Colors, icons, styles, themes and fonts.",
+        "de": "Farben, Icons, Stile, Designs und Schriften.",
+        "fr": "Couleurs, icônes, styles, thèmes et polices.",
+        "pt": "Cores, ícones, estilos, temas e fontes."
+      },
+      "label": {
+        "es": "Personalización",
+        "en": "Personalization",
+        "de": "Personalisierung",
+        "fr": "Personnalisation",
+        "pt": "Personalização"
+      },
+      "alt": {
+        "es": "Colores de acento, animaciones y tipografías de Fun Phone en los estilos Minimalista, Moderno y Retro.",
+        "en": "Fun Phone accent colors, animations and fonts in the Minimal, Modern and Retro styles.",
+        "de": "Akzentfarben, Animationen und Schriften von Fun Phone in den Stilen Minimalistisch, Modern und Retro.",
+        "fr": "Couleurs d’accent, animations et polices Fun Phone dans les styles Minimaliste, Moderne et Rétro.",
+        "pt": "Cores de destaque, animações e fontes do Fun Phone nos estilos Minimalista, Moderno e Retrô."
+      },
+      "trio": [
+        "custom-colors",
+        "custom-animations",
+        "custom-fonts"
+      ],
+      "captions": {
+        "es": [
+          "Minimalista",
+          "Moderno",
+          "Retro"
+        ],
+        "en": [
+          "Minimal",
+          "Modern",
+          "Retro"
+        ],
+        "de": [
+          "Minimalistisch",
+          "Modern",
+          "Retro"
+        ],
+        "fr": [
+          "Minimaliste",
+          "Moderne",
+          "Rétro"
+        ],
+        "pt": [
+          "Minimalista",
+          "Moderno",
+          "Retrô"
+        ]
+      }
+    },
+    {
+      "id": "04-favorites",
       "scene": "favorites",
       "layout": "full",
       "theme": {
@@ -281,171 +675,63 @@
       }
     },
     {
-      "id": "03-calls",
-      "scene": "call",
+      "id": "05-dialer",
+      "scene": "dialer",
       "layout": "full",
       "theme": {
-        "bg": "#E7E3EE",
+        "bg": "#E4E8ED",
         "ink": "#1C1B19",
-        "accent": "#6548A8"
+        "accent": "#2F69AC"
       },
-      "appearance": "MODERN · dark (dim) · purple",
+      "appearance": "MODERN · light · blue",
       "headline": {
         "es": [
-          "Contesta, rechaza",
-          "o responde."
+          "Marca mejor.",
+          "Llama más rápido."
         ],
         "en": [
-          "Answer, decline",
-          "or reply."
+          "Dial smarter.",
+          "Call faster."
         ],
         "de": [
-          "Annehmen, ablehnen",
-          "oder antworten."
+          "Schneller wählen.",
+          "Einfach anrufen."
         ],
         "fr": [
-          "Répondez, refusez",
-          "ou écrivez."
+          "Composez vite.",
+          "Appelez mieux."
         ],
         "pt": [
-          "Atenda, recuse",
-          "ou responda."
+          "Disque melhor.",
+          "Ligue mais rápido."
         ]
       },
       "subtitle": {
-        "es": "Envía un mensaje rápido si no puedes atender.",
-        "en": "Send a quick message when you can't pick up.",
-        "de": "Schick eine kurze Nachricht, wenn es gerade nicht passt.",
-        "fr": "Un message rapide quand vous ne pouvez pas décrocher.",
-        "pt": "Envie uma mensagem rápida quando não puder atender."
+        "es": "Nombre y prefijo del país mientras escribes.",
+        "en": "See the name and country code as you type.",
+        "de": "Name und Ländervorwahl schon beim Tippen.",
+        "fr": "Le nom et l'indicatif s'affichent pendant la saisie.",
+        "pt": "Nome e código do país enquanto você digita."
       },
       "label": {
-        "es": "Llamadas",
-        "en": "Calls",
-        "de": "Anrufe",
-        "fr": "Appels",
-        "pt": "Chamadas"
+        "es": "Teclado",
+        "en": "Dialer",
+        "de": "Wähltastatur",
+        "fr": "Composeur",
+        "pt": "Discador"
       },
       "alt": {
-        "es": "Llamada entrante ficticia en Fun Phone con las opciones de contestar, rechazar o responder con un mensaje.",
-        "en": "Fictional incoming call in Fun Phone with answer, reject and reply-with-message options.",
-        "de": "Fiktiver eingehender Anruf in Fun Phone mit Annehmen, Ablehnen und Antwort per Nachricht.",
-        "fr": "Appel entrant fictif dans Fun Phone avec les options répondre, refuser ou répondre par message.",
-        "pt": "Chamada recebida fictícia no Fun Phone com as opções atender, recusar ou responder com mensagem."
+        "es": "Marcador de Fun Phone con teclas grandes, prefijo del país y el contacto ficticio coincidente.",
+        "en": "Fun Phone dialer with large keys, the country calling code and the matching fictional contact.",
+        "de": "Fun Phone Wähltastatur mit großen Tasten, Ländervorwahl und dem passenden fiktiven Kontakt.",
+        "fr": "Clavier Fun Phone avec de grandes touches, l'indicatif du pays et le contact fictif correspondant.",
+        "pt": "Discador do Fun Phone com teclas grandes, código do país e o contato fictício correspondente."
       }
     },
     {
-      "id": "04-notes",
-      "scene": "notes",
-      "layout": "bleed",
-      "theme": {
-        "bg": "#F4E8D8",
-        "ink": "#1C1B19",
-        "accent": "#B8581A"
-      },
-      "appearance": "MODERN · light · orange",
-      "headline": {
-        "es": [
-          "Notas siempre",
-          "en orden."
-        ],
-        "en": [
-          "Notes that",
-          "stay organized."
-        ],
-        "de": [
-          "Notizen,",
-          "immer sortiert."
-        ],
-        "fr": [
-          "Des notes",
-          "bien rangées."
-        ],
-        "pt": [
-          "Notas sempre",
-          "em ordem."
-        ]
-      },
-      "subtitle": {
-        "es": "Etiquetas, listas y recordatorios que se repiten.",
-        "en": "Tags, checklists and repeating reminders.",
-        "de": "Tags, Checklisten und wiederkehrende Erinnerungen.",
-        "fr": "Étiquettes, listes et rappels récurrents.",
-        "pt": "Etiquetas, listas e lembretes recorrentes."
-      },
-      "label": {
-        "es": "Notas",
-        "en": "Notes",
-        "de": "Notizen",
-        "fr": "Notes",
-        "pt": "Notas"
-      },
-      "alt": {
-        "es": "Notas de Fun Phone con etiquetas de colores, una lista y un recordatorio semanal.",
-        "en": "Fun Phone notes with colored tags, a checklist and a weekly reminder.",
-        "de": "Fun Phone Notizen mit farbigen Tags, einer Checkliste und einer wöchentlichen Erinnerung.",
-        "fr": "Notes Fun Phone avec des étiquettes colorées, une liste et un rappel hebdomadaire.",
-        "pt": "Notas do Fun Phone com etiquetas coloridas, uma lista e um lembrete semanal."
-      }
-    },
-    {
-      "id": "05-vault",
-      "scene": "vault",
-      "layout": "bleed",
-      "theme": {
-        "bg": "#1F2621",
-        "ink": "#F2EFE8",
-        "accent": "#9CC9A3"
-      },
-      "appearance": "MODERN · dark (gray) · green",
-      "headline": {
-        "es": [
-          "Contraseñas y",
-          "códigos 2FA."
-        ],
-        "en": [
-          "Passwords and",
-          "2-step codes."
-        ],
-        "de": [
-          "Passwörter und",
-          "2FA-Codes."
-        ],
-        "fr": [
-          "Mots de passe",
-          "et codes 2FA."
-        ],
-        "pt": [
-          "Senhas e",
-          "códigos 2FA."
-        ]
-      },
-      "subtitle": {
-        "es": "Una bóveda cifrada que no sale de tu teléfono.",
-        "en": "An encrypted vault that stays on your phone.",
-        "de": "Ein verschlüsselter Tresor, der auf deinem Handy bleibt.",
-        "fr": "Un coffre chiffré qui reste sur votre téléphone.",
-        "pt": "Um cofre criptografado que fica no seu telefone."
-      },
-      "label": {
-        "es": "Bóveda",
-        "en": "Vault",
-        "de": "Tresor",
-        "fr": "Coffre",
-        "pt": "Cofre"
-      },
-      "alt": {
-        "es": "Bóveda de contraseñas de Fun Phone con cuentas ficticias y un código temporal de dos pasos.",
-        "en": "Fun Phone password vault with fictional accounts and a time-based two-step code.",
-        "de": "Fun Phone Passworttresor mit fiktiven Konten und einem zeitbasierten 2FA-Code.",
-        "fr": "Coffre de mots de passe Fun Phone avec des comptes fictifs et un code temporaire à deux facteurs.",
-        "pt": "Cofre de senhas do Fun Phone com contas fictícias e um código temporário de duas etapas."
-      }
-    },
-    {
-      "id": "06-expenses",
-      "scene": "expenses",
-      "layout": "bleed",
+      "id": "06-spam-filter",
+      "scene": "spam-filter",
+      "layout": "full",
       "theme": {
         "bg": "#DFEAE6",
         "ink": "#1C1B19",
@@ -454,86 +740,140 @@
       "appearance": "MODERN · light · teal",
       "headline": {
         "es": [
-          "Tu año",
-          "en números."
+          "Menos llamadas",
+          "que no quieres."
         ],
         "en": [
-          "Your year",
-          "in numbers."
+          "Fewer calls",
+          "you don’t want."
         ],
         "de": [
-          "Dein Jahr",
-          "in Zahlen."
+          "Weniger Anrufe,",
+          "die du nicht willst."
         ],
         "fr": [
-          "Votre année",
-          "en chiffres."
+          "Moins d’appels",
+          "indésirables."
         ],
         "pt": [
-          "Seu ano",
-          "em números."
+          "Menos chamadas",
+          "indesejadas."
         ]
       },
       "subtitle": {
-        "es": "Ingresos, gastos y presupuestos de un vistazo.",
-        "en": "Income, spending and budgets at a glance.",
-        "de": "Einnahmen, Ausgaben und Budgets auf einen Blick.",
-        "fr": "Revenus, dépenses et budgets en un coup d'œil.",
-        "pt": "Receitas, gastos e orçamentos num relance."
+        "es": "Un filtro que funciona en tu teléfono.",
+        "en": "A filter that runs on your phone.",
+        "de": "Ein Filter direkt auf deinem Handy.",
+        "fr": "Un filtre qui agit sur votre téléphone.",
+        "pt": "Um filtro que funciona no seu telefone."
       },
       "label": {
-        "es": "Gastos",
-        "en": "Expenses",
-        "de": "Ausgaben",
-        "fr": "Dépenses",
-        "pt": "Gastos"
+        "es": "Filtro de llamadas",
+        "en": "Call filter",
+        "de": "Anruffilter",
+        "fr": "Filtre d’appels",
+        "pt": "Filtro de chamadas"
       },
       "alt": {
-        "es": "Resumen anual de gastos de Fun Phone con importes ficticios y totales por mes.",
-        "en": "Fun Phone yearly expense summary with fictional amounts and monthly totals.",
-        "de": "Fun Phone Jahresübersicht der Ausgaben mit fiktiven Beträgen und Monatssummen.",
-        "fr": "Bilan annuel des dépenses Fun Phone avec des montants fictifs et des totaux mensuels.",
-        "pt": "Resumo anual de gastos do Fun Phone com valores fictícios e totais por mês."
+        "es": "Filtro de spam de Fun Phone con reglas para números bloqueados, ocultos y suplantados.",
+        "en": "Fun Phone spam filter with rules for blocked, hidden and spoofed numbers.",
+        "de": "Fun Phone Spamfilter mit Regeln für blockierte, unterdrückte und gefälschte Nummern.",
+        "fr": "Filtre antispam Fun Phone avec des règles pour les numéros bloqués, masqués et usurpés.",
+        "pt": "Filtro de spam do Fun Phone com regras para números bloqueados, ocultos e falsificados."
       }
     },
     {
-      "id": "07-tools",
-      "scene": "tools",
-      "layout": "pair",
+      "id": "07-privacy",
+      "scene": "welcome",
+      "layout": "full",
+      "theme": {
+        "bg": "#1F2621",
+        "ink": "#F2EFE8",
+        "accent": "#9CC9A3"
+      },
+      "appearance": "MODERN · dark (gray) · green, welcome screen",
+      "headline": {
+        "es": [
+          "Privacidad",
+          "real."
+        ],
+        "en": [
+          "Real",
+          "privacy."
+        ],
+        "de": [
+          "Echte",
+          "Privatsphäre."
+        ],
+        "fr": [
+          "Une vraie",
+          "confidentialité."
+        ],
+        "pt": [
+          "Privacidade",
+          "de verdade."
+        ]
+      },
+      "subtitle": {
+        "es": "Open source, sin anuncios y sin cuentas.",
+        "en": "Open source, no ads and no account.",
+        "de": "Open Source, ohne Werbung und ohne Konto.",
+        "fr": "Open source, sans pub et sans compte.",
+        "pt": "Open source, sem anúncios e sem conta."
+      },
+      "label": {
+        "es": "Privacidad",
+        "en": "Privacy",
+        "de": "Datenschutz",
+        "fr": "Confidentialité",
+        "pt": "Privacidade"
+      },
+      "alt": {
+        "es": "Pantalla de bienvenida de Fun Phone que explica que los contactos y las llamadas se quedan en el dispositivo.",
+        "en": "Fun Phone welcome screen explaining that contacts and calls stay on the device.",
+        "de": "Willkommensbildschirm von Fun Phone mit dem Hinweis, dass Kontakte und Anrufe auf dem Gerät bleiben.",
+        "fr": "Écran d’accueil Fun Phone expliquant que les contacts et les appels restent sur l’appareil.",
+        "pt": "Tela de boas-vindas do Fun Phone explicando que os contatos e as chamadas ficam no aparelho."
+      }
+    },
+    {
+      "id": "08-tools",
+      "scene": "notes",
+      "layout": "trio",
       "theme": {
         "bg": "#F2E8D0",
         "ink": "#1C1B19",
         "accent": "#9A6A0C"
       },
-      "appearance": "MODERN · dark (AMOLED) · amber",
+      "appearance": "MODERN dark green · MODERN light orange · MODERN dark amber",
       "headline": {
         "es": [
-          "Herramientas y",
-          "juegos incluidos."
+          "Herramientas, solo",
+          "si las quieres."
         ],
         "en": [
-          "Tools and games",
-          "built in."
+          "Extra tools, only",
+          "if you want."
         ],
         "de": [
-          "Tools und Spiele",
-          "inklusive."
+          "Extra-Tools, nur",
+          "wenn du willst."
         ],
         "fr": [
-          "Outils et jeux",
-          "intégrés."
+          "Des outils, seulement",
+          "si vous voulez."
         ],
         "pt": [
-          "Ferramentas e",
-          "jogos incluídos."
+          "Ferramentas, só",
+          "se você quiser."
         ]
       },
       "subtitle": {
-        "es": "QR, voz, calendario, dibujo y minijuegos.",
-        "en": "QR, voice, calendar, paint and mini games.",
-        "de": "QR, Sprache, Kalender, Zeichnen und Minispiele.",
-        "fr": "QR, voix, calendrier, dessin et mini-jeux.",
-        "pt": "QR, voz, calendário, desenho e minijogos."
+        "es": "Notas, contraseñas, gastos y juegos.",
+        "en": "Notes, passwords, expenses and games.",
+        "de": "Notizen, Passwörter, Ausgaben und Spiele.",
+        "fr": "Notes, mots de passe, dépenses et jeux.",
+        "pt": "Notas, senhas, gastos e jogos."
       },
       "label": {
         "es": "Herramientas",
@@ -543,16 +883,148 @@
         "pt": "Ferramentas"
       },
       "alt": {
-        "es": "Lista de herramientas de Fun Phone junto a la galería de minijuegos, en modo oscuro.",
-        "en": "Fun Phone tools list next to the mini games gallery, in dark mode.",
-        "de": "Fun Phone Tool-Liste neben der Minispiel-Galerie im Dunkelmodus.",
-        "fr": "Liste des outils Fun Phone à côté de la galerie de mini-jeux, en mode sombre.",
-        "pt": "Lista de ferramentas do Fun Phone ao lado da galeria de minijogos, no modo escuro."
+        "es": "Bóveda, notas y juegos de Fun Phone con contenido ficticio.",
+        "en": "Fun Phone vault, notes and games with fictional content.",
+        "de": "Tresor, Notizen und Spiele von Fun Phone mit fiktiven Inhalten.",
+        "fr": "Coffre, notes et jeux Fun Phone avec du contenu fictif.",
+        "pt": "Cofre, notas e jogos do Fun Phone com conteúdo fictício."
       },
-      "paired": "games"
+      "trio": [
+        "vault",
+        "notes",
+        "games"
+      ],
+      "captions": {
+        "es": [
+          "Bóveda",
+          "Notas",
+          "Juegos"
+        ],
+        "en": [
+          "Vault",
+          "Notes",
+          "Games"
+        ],
+        "de": [
+          "Tresor",
+          "Notizen",
+          "Spiele"
+        ],
+        "fr": [
+          "Coffre",
+          "Notes",
+          "Jeux"
+        ],
+        "pt": [
+          "Cofre",
+          "Notas",
+          "Jogos"
+        ]
+      }
+    }
+  ],
+  "feature": {
+    "scenes": [
+      "call",
+      "favorites"
+    ],
+    "theme": {
+      "bg": "#DDE6F0",
+      "ink": "#1C1B19",
+      "accent": "#2C5F96"
+    },
+    "subtitle": {
+      "es": "Teléfono y contactos sin anuncios, con fondos de llamada.",
+      "en": "Phone and contacts with no ads, plus call backgrounds.",
+      "de": "Telefon und Kontakte ohne Werbung, mit Anrufhintergründen.",
+      "fr": "Téléphone et contacts sans pub, avec des fonds d’appel.",
+      "pt": "Telefone e contatos sem anúncios, com fundos de chamada."
+    }
+  },
+  "webSlides": [
+    {
+      "id": "09-callers",
+      "scene": "call-lagoon",
+      "layout": "trio",
+      "theme": {
+        "bg": "#E3E7F1",
+        "ink": "#1C1B19",
+        "accent": "#3F55A5"
+      },
+      "headline": {
+        "es": [
+          "Un fondo",
+          "para cada quien."
+        ],
+        "en": [
+          "A background",
+          "for everyone."
+        ]
+      },
+      "subtitle": {
+        "es": "Sabes quién llama antes de leer el nombre.",
+        "en": "Know who is calling before you read the name."
+      },
+      "label": {
+        "es": "Tus contactos",
+        "en": "Your people"
+      },
+      "alt": {
+        "es": "Tres llamadas ficticias en Fun Phone, cada una con su propio fondo.",
+        "en": "Three fictional calls in Fun Phone, each with its own background."
+      },
+      "trio": [
+        "call-sunset",
+        "call-lagoon",
+        "call-starry"
+      ],
+      "captions": {
+        "es": [
+          "Atardecer",
+          "Laguna",
+          "Noche estrellada"
+        ],
+        "en": [
+          "Sunset",
+          "Lagoon",
+          "Starry night"
+        ]
+      }
     },
     {
-      "id": "08-styles",
+      "id": "10-reply",
+      "scene": "call-reply",
+      "layout": "full",
+      "theme": {
+        "bg": "#EBE1EC",
+        "ink": "#1C1B19",
+        "accent": "#7A3E86"
+      },
+      "headline": {
+        "es": [
+          "¿No puedes hablar?",
+          "Responde."
+        ],
+        "en": [
+          "Can't talk?",
+          "Reply."
+        ]
+      },
+      "subtitle": {
+        "es": "Rechaza con un mensaje listo o escribe el tuyo.",
+        "en": "Decline with a ready message or write your own."
+      },
+      "label": {
+        "es": "Respuestas rápidas",
+        "en": "Quick replies"
+      },
+      "alt": {
+        "es": "Llamada ficticia en Fun Phone con respuestas rápidas para rechazar con un mensaje.",
+        "en": "Fictional call in Fun Phone with quick replies to decline with a message."
+      }
+    },
+    {
+      "id": "11-styles",
       "scene": "style-modern",
       "layout": "trio",
       "theme": {
@@ -560,7 +1032,6 @@
         "ink": "#1C1B19",
         "accent": "#5A544C"
       },
-      "appearance": "MODERN light blue · MINIMAL dark purple · RETRO light red",
       "headline": {
         "es": [
           "Tres estilos.",
@@ -569,40 +1040,19 @@
         "en": [
           "Three styles.",
           "All yours."
-        ],
-        "de": [
-          "Drei Stile.",
-          "Ganz deins."
-        ],
-        "fr": [
-          "Trois styles.",
-          "À votre image."
-        ],
-        "pt": [
-          "Três estilos.",
-          "Do seu jeito."
         ]
       },
       "subtitle": {
         "es": "Moderno, Minimalista o Retro, en claro u oscuro.",
-        "en": "Modern, Minimal or Retro, in light or dark.",
-        "de": "Modern, Minimalistisch oder Retro – hell oder dunkel.",
-        "fr": "Moderne, Minimaliste ou Rétro, en clair ou en sombre.",
-        "pt": "Moderno, Minimalista ou Retrô, no claro ou no escuro."
+        "en": "Modern, Minimal or Retro, in light or dark."
       },
       "label": {
         "es": "Personalización",
-        "en": "Personalization",
-        "de": "Personalisierung",
-        "fr": "Personnalisation",
-        "pt": "Personalização"
+        "en": "Personalization"
       },
       "alt": {
         "es": "La misma lista de contactos ficticios de Fun Phone en los estilos Moderno, Minimalista y Retro.",
-        "en": "The same fictional Fun Phone contact list in the Modern, Minimal and Retro styles.",
-        "de": "Dieselbe fiktive Fun Phone Kontaktliste in den Stilen Modern, Minimalistisch und Retro.",
-        "fr": "La même liste de contacts fictifs Fun Phone dans les styles Moderne, Minimaliste et Rétro.",
-        "pt": "A mesma lista de contatos fictícios do Fun Phone nos estilos Moderno, Minimalista e Retrô."
+        "en": "The same fictional Fun Phone contact list in the Modern, Minimal and Retro styles."
       },
       "trio": [
         "style-minimal",
@@ -619,41 +1069,201 @@
           "Minimal",
           "Modern",
           "Retro"
-        ],
-        "de": [
-          "Minimalistisch",
-          "Modern",
-          "Retro"
-        ],
-        "fr": [
-          "Minimaliste",
-          "Moderne",
-          "Rétro"
-        ],
-        "pt": [
-          "Minimalista",
-          "Moderno",
-          "Retrô"
         ]
       }
-    }
-  ],
-  "feature": {
-    "scenes": [
-      "dialer",
-      "favorites"
-    ],
-    "theme": {
-      "bg": "#ECE8E1",
-      "ink": "#1C1B19",
-      "accent": "#2F69AC"
     },
-    "subtitle": {
-      "es": "Teléfono, contactos, notas y bóveda en una sola app.",
-      "en": "Dialer, contacts, notes and vault in one app.",
-      "de": "Telefon, Kontakte, Notizen und Tresor in einer App.",
-      "fr": "Téléphone, contacts, notes et coffre dans une seule app.",
-      "pt": "Telefone, contatos, notas e cofre em um só app."
+    {
+      "id": "12-icons",
+      "scene": "custom-icons",
+      "layout": "full",
+      "theme": {
+        "bg": "#DDE6F0",
+        "ink": "#1C1B19",
+        "accent": "#2C5F96"
+      },
+      "headline": {
+        "es": [
+          "Cambia hasta",
+          "el icono."
+        ],
+        "en": [
+          "Change even",
+          "the icon."
+        ]
+      },
+      "subtitle": {
+        "es": "13 iconos para tu pantalla de inicio.",
+        "en": "13 icons for your home screen."
+      },
+      "label": {
+        "es": "Iconos",
+        "en": "App icons"
+      },
+      "alt": {
+        "es": "Lista de iconos disponibles para Fun Phone.",
+        "en": "List of icons available for Fun Phone."
+      }
+    },
+    {
+      "id": "13-notes",
+      "scene": "notes",
+      "layout": "bleed",
+      "theme": {
+        "bg": "#F4E8D8",
+        "ink": "#1C1B19",
+        "accent": "#B8581A"
+      },
+      "headline": {
+        "es": [
+          "Notas siempre",
+          "en orden."
+        ],
+        "en": [
+          "Notes that",
+          "stay organized."
+        ]
+      },
+      "subtitle": {
+        "es": "Etiquetas, listas y recordatorios que se repiten.",
+        "en": "Tags, checklists and repeating reminders."
+      },
+      "label": {
+        "es": "Notas",
+        "en": "Notes"
+      },
+      "alt": {
+        "es": "Notas de Fun Phone con etiquetas de colores, una lista y un recordatorio semanal.",
+        "en": "Fun Phone notes with colored tags, a checklist and a weekly reminder."
+      }
+    },
+    {
+      "id": "14-vault",
+      "scene": "vault",
+      "layout": "bleed",
+      "theme": {
+        "bg": "#1F2621",
+        "ink": "#F2EFE8",
+        "accent": "#9CC9A3"
+      },
+      "headline": {
+        "es": [
+          "Contraseñas y",
+          "códigos 2FA."
+        ],
+        "en": [
+          "Passwords and",
+          "2-step codes."
+        ]
+      },
+      "subtitle": {
+        "es": "Una bóveda cifrada que no sale de tu teléfono.",
+        "en": "An encrypted vault that stays on your phone."
+      },
+      "label": {
+        "es": "Bóveda",
+        "en": "Vault"
+      },
+      "alt": {
+        "es": "Bóveda de contraseñas de Fun Phone con cuentas ficticias y un código temporal de dos pasos.",
+        "en": "Fun Phone password vault with fictional accounts and a time-based two-step code."
+      }
+    },
+    {
+      "id": "15-expenses",
+      "scene": "expenses",
+      "layout": "bleed",
+      "theme": {
+        "bg": "#DFEAE6",
+        "ink": "#1C1B19",
+        "accent": "#25786C"
+      },
+      "headline": {
+        "es": [
+          "Tu año",
+          "en números."
+        ],
+        "en": [
+          "Your year",
+          "in numbers."
+        ]
+      },
+      "subtitle": {
+        "es": "Ingresos, gastos y presupuestos de un vistazo.",
+        "en": "Income, spending and budgets at a glance."
+      },
+      "label": {
+        "es": "Gastos",
+        "en": "Expenses"
+      },
+      "alt": {
+        "es": "Resumen anual de gastos de Fun Phone con importes ficticios y totales por mes.",
+        "en": "Fun Phone yearly expense summary with fictional amounts and monthly totals."
+      }
+    },
+    {
+      "id": "16-tools-games",
+      "scene": "tools",
+      "layout": "pair",
+      "theme": {
+        "bg": "#F2E8D0",
+        "ink": "#1C1B19",
+        "accent": "#9A6A0C"
+      },
+      "headline": {
+        "es": [
+          "Herramientas y",
+          "juegos incluidos."
+        ],
+        "en": [
+          "Tools and games",
+          "built in."
+        ]
+      },
+      "subtitle": {
+        "es": "QR, voz, calendario, dibujo y minijuegos.",
+        "en": "QR, voice, calendar, paint and mini games."
+      },
+      "label": {
+        "es": "Herramientas",
+        "en": "Tools"
+      },
+      "alt": {
+        "es": "Lista de herramientas de Fun Phone junto a la galería de minijuegos, en modo oscuro.",
+        "en": "Fun Phone tools list next to the mini games gallery, in dark mode."
+      },
+      "paired": "games"
+    },
+    {
+      "id": "17-qr",
+      "scene": "qr",
+      "layout": "full",
+      "theme": {
+        "bg": "#1E2A2B",
+        "ink": "#F2EFE8",
+        "accent": "#8CCBC4"
+      },
+      "headline": {
+        "es": [
+          "Crea un QR",
+          "en segundos."
+        ],
+        "en": [
+          "Create a QR",
+          "in seconds."
+        ]
+      },
+      "subtitle": {
+        "es": "Enlaces, Wi-Fi, contactos y más.",
+        "en": "Links, Wi-Fi, contacts and more."
+      },
+      "label": {
+        "es": "Códigos QR",
+        "en": "QR codes"
+      },
+      "alt": {
+        "es": "Generador de códigos QR de Fun Phone en modo oscuro.",
+        "en": "Fun Phone QR code generator in dark mode."
+      }
     }
-  }
+  ]
 }

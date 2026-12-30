@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.feature.contacts.R
 import com.bookverse.contacts.settings.Country
+import com.bookverse.contacts.ui.components.ContactDraft
 import com.bookverse.contacts.ui.components.ContactFormScreen
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.ContactsViewModel
@@ -22,7 +23,8 @@ fun CreateContactScreen(
     country: Country?,
     appSettingsViewModel: AppSettingsViewModel = viewModel(),
     contactsViewModel: ContactsViewModel = viewModel(),
-    contactTagViewModel: ContactTagViewModel? = null
+    contactTagViewModel: ContactTagViewModel? = null,
+    draft: ContactDraft = ContactDraft(),
 ) {
     ContactFormScreen(
         stringResource(R.string.add_contact_title),
@@ -33,6 +35,7 @@ fun CreateContactScreen(
         contactsViewModel = contactsViewModel,
         successMessage = stringResource(CoreUiR.string.add_contact_success),
         country = country,
-        contactTagViewModel = contactTagViewModel
+        contactTagViewModel = contactTagViewModel,
+        draft = draft,
     )
 }

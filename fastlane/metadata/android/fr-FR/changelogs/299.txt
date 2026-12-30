@@ -1,0 +1,3 @@
+• Appels : quand vous répondez, le fond reste en place au lieu de disparaître un instant.
+• Fonds d’appel : un contact avec un seul fond l’utilise pendant tout l’appel, y compris ceux que vous passez.
+• Première configuration : une seule action active Fun Phone, et vous pouvez utiliser seulement vos contacts sans changer d’appli Téléphone.

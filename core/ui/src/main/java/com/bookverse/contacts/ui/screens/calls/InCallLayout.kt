@@ -99,6 +99,7 @@ fun InCallLayout(
     keypad: @Composable (palette: CallPalette, keySize: Dp) -> Unit = { _, _ -> },
     backgroundPreset: CallBackgroundPreset? = null,
     nameAtTop: Boolean = false,
+    drawBackdrop: Boolean = true,
 ) {
     var backgroundLoadFailed by remember(backgroundUri) { mutableStateOf(false) }
     val hasBackground = backgroundUri != null && !backgroundLoadFailed
@@ -107,11 +108,13 @@ fun InCallLayout(
     CallSystemBars(overBackground = overBackground)
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        CallBackdrop(
-            imageUri = backgroundUri?.takeIf { hasBackground },
-            onImageFailed = { backgroundLoadFailed = true },
-            preset = backgroundPreset,
-        )
+        if (drawBackdrop) {
+            CallBackdrop(
+                imageUri = backgroundUri?.takeIf { hasBackground },
+                onImageFailed = { backgroundLoadFailed = true },
+                preset = backgroundPreset,
+            )
+        }
         val landscape = maxWidth > maxHeight
         val fontScale = LocalDensity.current.fontScale
         val compact = landscape || maxHeight < 640.dp || fontScale >= 1.5f

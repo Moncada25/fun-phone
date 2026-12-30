@@ -20,14 +20,21 @@ class CallContactResolver(private val scope: CoroutineScope) {
     private val _photo = MutableStateFlow<Bitmap?>(null)
     val photo: StateFlow<Bitmap?> = _photo.asStateFlow()
 
+    private val _settled = MutableStateFlow(false)
+    val settled: StateFlow<Boolean> = _settled.asStateFlow()
+
     private var job: Job? = null
 
     fun resolve(number: String?, lookup: CallContactLookup) {
-        if (number.isNullOrBlank()) return
+        if (number.isNullOrBlank()) {
+            if (_number.value == null) _settled.value = true
+            return
+        }
         if (number == _number.value) {
             if (_contact.value != null || job?.isActive == true) return
         } else {
             _number.value = number
+            _settled.value = false
             _contact.value = null
             _photo.value = null
         }
@@ -35,6 +42,7 @@ class CallContactResolver(private val scope: CoroutineScope) {
         job = scope.launch {
             val found = lookup.findByPhoneNumber(number)
             _contact.value = found
+            _settled.value = true
             _photo.value = found?.photoUri?.let { lookup.loadPhoto(it) }
         }
     }
@@ -42,6 +50,7 @@ class CallContactResolver(private val scope: CoroutineScope) {
     fun reset() {
         job?.cancel()
         job = null
+        _settled.value = false
         _number.value = null
         _contact.value = null
         _photo.value = null

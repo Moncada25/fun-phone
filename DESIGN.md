@@ -75,9 +75,11 @@ contexto correcto y ofrecer una salida clara.
 El onboarding tiene dos pasos: una bienvenida breve y una configuración guiada. La bienvenida
 explica que las herramientas son opcionales y conserva los presets de herramientas (incluido el
 modo personalizado) para elegirlas desde el primer uso; la misma selección permanece disponible
-en Ajustes. La configuración incluye el acceso de alarmas exactas que necesitan los recordatorios
-de cumpleaños, junto con el rol de teléfono, notificaciones y permisos de llamadas. Cada acción se
-inicia con una pulsación explícita; si se pospone, la misma capacidad se recupera desde Estado del
+en Ajustes. La configuración pide un solo paso, el rol de teléfono, y explica qué activa y qué lista
+de accesos puede mostrar Android; solo enumera los permisos que falten después. Quien no quiera
+cambiar su app de teléfono puede usar solo sus contactos. Las alarmas exactas no se piden aquí: los
+recordatorios de cumpleaños las ofrecen en la ficha del contacto. Cada acción se inicia con una
+pulsación explícita; si se pospone, la misma capacidad se recupera desde Estado del
 teléfono sin ocultar los contactos ni mostrar un diálogo automático al entrar en la pantalla
 principal.
 
@@ -439,7 +441,8 @@ no consume desplazamientos del formulario. `AppBarStateRegistry` conserva solo o
 y listas por ruta/carpeta; nunca guarda contenido de formularios. Las cuatro pestañas conservan
 sus estados al volver desde un detalle. `MainTabPagerSync` coordina el toque y el swipe con el
 indicador del dock. Las transiciones conservan sus tipos, invierten la dirección al volver y
-respetan la velocidad elegida y la escala de animaciones del sistema.
+respetan la velocidad elegida y la escala de animaciones del sistema. La vista previa de
+Ajustes › Animaciones reproduce esas mismas transiciones (`ScreenTransitions` en `:core:ui`).
 
 El dock tiene márgenes de 16 dp, ancho máximo de 560 dp, forma de cápsula y altura según el texto.
 `LiquidGlassSurface` reutiliza el backdrop con blur de 10 dp, reflejos direccionales y sombra discreta.
@@ -664,9 +667,31 @@ ejemplo, así que no se mantiene una copia aparte.
 - `callPalette` define un solo juego de roles: sobre el tema, los controles son
   `surfaceContainerHighest` y el estado activo `primaryContainer`; sobre la imagen de fondo de un
   contacto, todo pasa a blanco sobre un scrim y el activo se invierte (blanco con icono negro).
+- `CallBackdropHost` dibuja el fondo una sola vez, debajo de la pantalla entrante y la activa: al
+  contestar solo se funden textos y controles. Un fondo nuevo reemplaza al anterior cuando su imagen
+  ya cargó, nunca pasa por el fondo liso. Si un contacto tiene un solo fondo, entrante o en curso, se
+  usa en toda la llamada (`CallBackgroundPolicy.forWholeCall`). El fondo de un contacto puede ser una
+  imagen o uno de los incluidos, y siempre gana al general.
+- Los contactos de la SIM salen en la lista con `SimBadge` y su propia fila en el sheet de cuentas. Usan el
+  mismo formulario con solo nombre y un número; lo que la SIM no guarda se ofrece con «Guardar en el teléfono».
+  Si el contacto también está en el teléfono, se muestra una sola vez (`SimContactPolicy.merge`).
+- El tono de un contacto se elige en `ContactRingtoneSheet`: predeterminado del teléfono, un sonido del
+  teléfono, un tono de Fun Phone o silencio, que solo vibra. El formulario lo guarda con el resto; la ficha del contacto lo
+  guarda al elegir. Si el sonido ya no puede reproducirse, suena el predeterminado.
+- Los tonos incluidos son `IncludedRingtone` con su OGG en `res/raw` de `:core:ui`. Se abren desde su
+  propia opción, como los fondos de Fun Phone, y Atrás vuelve a las opciones. Cada fila tiene un botón que
+  reproduce una vuelta por el canal multimedia (`RingtonePreview`, compartido con Ajustes). Se guardan como `android.resource` con el nombre del
+  recurso; no renombrar esos archivos.
+- El tono general se elige en `CallRingtoneSheet`, en Ajustes, con las mismas opciones que un contacto más
+  aleatorio. Las dos hojas usan `RingtoneSheet` de `:core:ui`; la de Ajustes sigue abierta al elegir. La
+  lista del aleatorio son los tonos de Fun Phone marcados y los del usuario, y solo aparece con esa opción
+  activa. El tono o el silencio de un contacto siempre gana al general. No se repite el tono anterior si hay
+  otro (`RingtonePlaylistPolicy`); con la lista vacía o un archivo dañado suena el predeterminado. Los errores
+  al agregar se muestran dentro de la hoja, porque un snackbar quedaría detrás.
 - Los fondos incluidos son datos: `CallBackgroundPreset.art` describe degradado, halos y siluetas en
   coordenadas relativas. `CallBackgroundArtwork` los dibuja en la llamada y `CallBackgroundThumbnail`,
-  una sola vez en un bitmap, en la cuadrícula de Ajustes. La luz va arriba y la franja de controles
+  una sola vez en un bitmap, en `CallBackgroundPresetPicker`, la cuadrícula que comparten Ajustes y el
+  formulario de contacto. La luz va arriba y la franja de controles
   queda oscura. `CallBackgroundArtTest` exige 4.5:1 para el texto secundario en toda la pantalla y
   3:1 para los iconos de contestar y rechazar, en vertical, horizontal y tablet; un fondo nuevo se
   ajusta hasta pasarla. Los halos son una sola imagen teñida y estirada, y un degradado lleva como

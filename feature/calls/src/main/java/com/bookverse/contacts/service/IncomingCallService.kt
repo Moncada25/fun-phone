@@ -17,7 +17,6 @@ import androidx.core.app.ServiceCompat
 import androidx.core.graphics.drawable.IconCompat
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.settings.LocaleController
-import com.bookverse.contacts.data.repository.ContactRepository
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
 import com.bookverse.contacts.domain.call.CallState
@@ -162,7 +161,7 @@ class IncomingCallService : Service() {
         if (prefilledAvatar == null || prefilledName == null) {
             serviceScope.launch {
                 try {
-                    val contact = ContactRepository(applicationContext).findContactByPhoneNumber(number)
+                    val contact = callDependencies.contactRepository.findContactByPhoneNumber(number)
                     if (contact == null && prefilledName == null) return@launch
                     val avatarBitmap = prefilledAvatar ?: contact?.photoUri?.let {
                         ContactUtils.uriToThumbnail(it, applicationContext)

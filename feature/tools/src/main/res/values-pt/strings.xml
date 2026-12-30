@@ -240,7 +240,7 @@
     <string name="tools_preset_everything">Tudo</string>
     <string name="tools_preset_everything_description">Mostre todas as ferramentas disponíveis.</string>
     <string name="tools_preset_custom">Personalizado</string>
-    <string name="tools_preset_custom_description">Você escolheu quais ferramentas mostrar.</string>
+    <string name="tools_preset_custom_description">Escolha quais ferramentas mostrar.</string>
     <string name="holiday_event_start">Início: %1$s</string>
     <string name="holiday_event_end">Fim: %1$s</string>
     <string name="holiday_event_description">Descrição:</string>

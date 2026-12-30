@@ -236,7 +236,7 @@
     <string name="tools_preset_everything">Everything</string>
     <string name="tools_preset_everything_description">Show every available tool.</string>
     <string name="tools_preset_custom">Custom</string>
-    <string name="tools_preset_custom_description">You chose which tools to show.</string>
+    <string name="tools_preset_custom_description">Choose which tools to show.</string>
     <string name="cd_undo">Undo</string>
     <string name="holiday_event_start">Start: %1$s</string>
     <string name="holiday_event_end">End: %1$s</string>

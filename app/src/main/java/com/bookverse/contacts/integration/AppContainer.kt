@@ -11,6 +11,8 @@ import com.bookverse.contacts.data.repository.ContactRepository
 import com.bookverse.contacts.data.repository.DataStoreGameStatsRepository
 import com.bookverse.contacts.data.repository.HolidaysRepository
 import com.bookverse.contacts.data.repository.RepositoryBlockedNumbersGateway
+import com.bookverse.contacts.data.sim.SimContactDirectory
+import com.bookverse.contacts.data.sim.SimPhonebooks
 import com.bookverse.contacts.domain.telemetry.FunnelTelemetry
 import com.bookverse.contacts.domain.holidays.CalendarEventSource
 import com.bookverse.contacts.domain.holidays.HolidayPreferences
@@ -43,11 +45,15 @@ class AppContainer(
 
     val callRepository: CallRepository = DefaultCallRepository
     val settingsStore: AppSettingsStore = DataStoreAppSettingsStore
-    val contactRepository: ContactRepository by lazy { ContactRepository(appContext) }
+    private val simPhonebook by lazy { SimPhonebooks.create(appContext) }
+    val simContactDirectory by lazy { SimContactDirectory(simPhonebook) }
+    val contactRepository: ContactRepository by lazy { ContactRepository(appContext, simContactDirectory) }
     val contactRecycleBin: ContactRecycleBin by lazy {
         ContactRecycleBinRepository(appContext, contactRepository)
     }
-    val callContactLookupFactory: CallContactLookupFactory by lazy { CallContactLookupFactory() }
+    val callContactLookupFactory: CallContactLookupFactory by lazy {
+        CallContactLookupFactory(contactRepository)
+    }
     val missedCallContactLookup: MissedCallContactLookup by lazy {
         RepositoryMissedCallContactLookup(contactRepository)
     }
@@ -71,7 +77,14 @@ class AppContainer(
         BlockedNumbersStore(RepositoryBlockedNumbersGateway(contactRepository, ContactCacheRepository(appContext)))
     }
     val contactsViewModelFactory by lazy {
-        ContactsViewModelFactory(application, contactRepository, contactRecycleBin, funnelTelemetry, blockedNumbersStore)
+        ContactsViewModelFactory(
+            application,
+            contactRepository,
+            contactRecycleBin,
+            funnelTelemetry,
+            blockedNumbersStore,
+            simContactDirectory,
+        )
     }
     val blockedNumbersViewModelFactory by lazy {
         BlockedNumbersViewModelFactory(application, blockedNumbersStore)
@@ -80,10 +93,13 @@ class AppContainer(
         ContactImportViewModelFactory(application, contactRepository)
     }
     val callHistoryViewModelFactory by lazy {
-        CallHistoryViewModelFactory(application, contactRepository)
+        CallHistoryViewModelFactory(application, contactRepository, simContactDirectory)
     }
     val contactRecycleBinViewModelFactory by lazy {
         ContactRecycleBinViewModelFactory(contactRecycleBin)
+    }
+    val simContactsViewModelFactory by lazy {
+        SimContactsViewModelFactory(simPhonebook, contactRepository)
     }
     val contactTagViewModelFactory by lazy {
         ContactTagViewModelFactory(appContext)

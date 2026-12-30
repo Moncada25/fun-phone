@@ -25,7 +25,8 @@ fun UpdateContactScreen(
     contactToEdit: Contact,
     appSettingsViewModel: AppSettingsViewModel = viewModel(),
     contactsViewModel: ContactsViewModel = viewModel(),
-    contactTagViewModel: ContactTagViewModel? = null
+    contactTagViewModel: ContactTagViewModel? = null,
+    onSaveToPhone: ((Contact) -> Unit)? = null,
 ) {
     var profileContact by remember { mutableStateOf<Contact?>(null) }
 
@@ -59,6 +60,7 @@ fun UpdateContactScreen(
         successMessage = stringResource(R.string.edit_contact_success),
         isProfileEdit = isProfileEdit,
         country = detectedCountry,
-        contactTagViewModel = contactTagViewModel
+        contactTagViewModel = contactTagViewModel,
+        onSaveToPhone = onSaveToPhone,
     )
 }

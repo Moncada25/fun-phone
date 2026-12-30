@@ -12,5 +12,7 @@ object AppEntryPoints {
 
     fun mainActivityIntent(context: Context): Intent = Intent().setClassName(context, MAIN_ACTIVITY)
 
+    fun isMainActivity(context: Context): Boolean = context.javaClass.name == MAIN_ACTIVITY
+
     fun contactDetailIntent(context: Context): Intent = Intent().setClassName(context, CONTACT_DETAIL_ACTIVITY)
 }

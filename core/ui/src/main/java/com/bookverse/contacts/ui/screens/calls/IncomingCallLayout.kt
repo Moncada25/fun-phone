@@ -118,6 +118,7 @@ fun IncomingCallLayout(
     photoUri: Uri? = null,
     backgroundPreset: CallBackgroundPreset? = null,
     appearance: IncomingCallAppearance = IncomingCallAppearance(),
+    drawBackdrop: Boolean = true,
 ) {
     var backgroundLoadFailed by remember(backgroundUri) { mutableStateOf(false) }
     val hasBackgroundImage = backgroundUri != null && !backgroundLoadFailed
@@ -126,11 +127,13 @@ fun IncomingCallLayout(
     CallSystemBars(overBackground = hasIncomingCallBackground)
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        CallBackdrop(
-            imageUri = backgroundUri?.takeIf { hasBackgroundImage },
-            onImageFailed = { backgroundLoadFailed = true },
-            preset = backgroundPreset,
-        )
+        if (drawBackdrop) {
+            CallBackdrop(
+                imageUri = backgroundUri?.takeIf { hasBackgroundImage },
+                onImageFailed = { backgroundLoadFailed = true },
+                preset = backgroundPreset,
+            )
+        }
 
         val compactHeight = maxHeight < 600.dp || LocalDensity.current.fontScale >= 1.5f
         val horizontalPadding = if (maxWidth < 360.dp) 16.dp else 24.dp

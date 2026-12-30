@@ -49,4 +49,5 @@ enum class SecondaryScreen {
     TAG_MANAGER,
     DUPLICATE_CONTACTS,
     CONTACT_RECYCLE_BIN,
+    SIM_CONTACTS,
 }

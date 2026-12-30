@@ -41,7 +41,7 @@ data class ToolsOrderConfig(
         val hasVisibleTool = allToolIds().any { it !in updated }
         return copy(
             hiddenItems = updated,
-            toolsMenuHidden = toolsMenuHidden || !hasVisibleTool
+            toolsMenuHidden = (hidden && toolsMenuHidden) || !hasVisibleTool
         )
     }
 

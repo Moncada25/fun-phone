@@ -33,16 +33,16 @@ import com.bookverse.contacts.ui.components.SwitchListRow
 import com.bookverse.contacts.ui.screens.settings.SettingsChoiceRow
 
 @Composable
-fun SimSelectionHost() {
+fun SimSelectionHost(acceptsNewCalls: Boolean = true) {
     val context = LocalContext.current
     val request by SimSelectionCoordinator.pending.collectAsStateWithLifecycle()
 
-    DisposableEffect(Unit) {
-        SimSelectionCoordinator.attachHost()
-        onDispose { SimSelectionCoordinator.detachHost() }
+    DisposableEffect(acceptsNewCalls) {
+        if (acceptsNewCalls) SimSelectionCoordinator.attachHost()
+        onDispose { if (acceptsNewCalls) SimSelectionCoordinator.detachHost() }
     }
 
-    val current = request ?: return
+    val current = request?.takeIf { acceptsNewCalls || it.callId != null } ?: return
     SimSelectionSheet(
         number = current.number,
         accounts = current.accounts,

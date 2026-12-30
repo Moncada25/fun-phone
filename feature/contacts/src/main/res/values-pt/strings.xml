@@ -89,8 +89,7 @@
     <string name="contact_form_add_photo">Adicionar foto</string>
     <string name="contact_form_change_photo">Alterar foto</string>
     <string name="select_birthday">Selecionar aniversário</string>
-    <string name="ringtone">Toque</string>
-    <string name="select_ringtone">Selecionar toque</string>
+    <string name="contact_ringtone_description">Som que toca quando este contato liga</string>
     <string name="send_sms">Enviar SMS</string>
     <string name="send_email">Enviar e-mail</string>
     <string name="add_profile_success">Perfil criado com sucesso</string>
@@ -122,9 +121,10 @@
     <string name="creating_qr">Criando QR</string>
     <string name="choose_from_gallery">Escolher da galeria</string>
     <string name="take_photo">Tirar foto</string>
+    <string name="call_background_app_presets">Fundos do Fun Phone</string>
     <string name="contact_photo_save_warning">O contato foi salvo, mas não foi possível atualizar a foto.</string>
     <string name="incoming_call_background_title">Fundo de chamada recebida</string>
-    <string name="incoming_call_background_description">É exibido apenas quando este contato liga para você.</string>
+    <string name="incoming_call_background_description">É exibido quando este contato liga para você. Se você não escolher um fundo de chamada em curso, este será usado em toda a chamada.</string>
     <string name="incoming_call_background_configured">Fundo selecionado</string>
     <string name="incoming_call_background_not_configured">Nenhum fundo selecionado</string>
     <string name="incoming_call_background_remove">Remover fundo da chamada</string>
@@ -133,7 +133,7 @@
     <string name="incoming_call_background_too_large">O contato foi salvo, mas o fundo da chamada recebida excede 50 MB.</string>
     <string name="incoming_call_background_invalid">O contato foi salvo, mas o fundo de chamada recebida selecionado não é uma imagem válida.</string>
     <string name="in_call_background_title">Fundo de chamada em curso</string>
-    <string name="in_call_background_description">É exibido apenas durante a chamada em curso com este contato.</string>
+    <string name="in_call_background_description">É exibido durante as chamadas com este contato, inclusive as que você faz. Se você não escolher um fundo de chamada recebida, este será usado em toda a chamada.</string>
     <string name="in_call_background_configured">Fundo selecionado</string>
     <string name="in_call_background_not_configured">Nenhum fundo selecionado</string>
     <string name="in_call_background_remove">Remover fundo da chamada</string>
@@ -288,6 +288,7 @@
     <string name="contact_sort_first_name">Nome</string>
     <string name="contact_sort_last_name">Sobrenome</string>
     <string name="contact_sort_recently_added">Adicionados recentemente</string>
+    <string name="contact_sort_account">Conta</string>
     <plurals name="contact_recycle_bin_empty_description">
         <item quantity="one">Os contatos excluídos ficam aqui por %1$d dia para que você possa restaurá-los.</item>
         <item quantity="many">Os contatos excluídos ficam aqui por %1$d dias para que você possa restaurá-los.</item>
@@ -312,4 +313,50 @@
     <string name="contact_action_favorite">Favorito</string>
     <string name="contact_action_remove_favorite">Remover dos favoritos</string>
     <string name="favorite_undo">Desfazer</string>
+    <string name="sim_contact_copy">Copiar para o cartão SIM</string>
+    <string name="sim_contact_delete">Excluir do SIM</string>
+    <string name="sim_contact_form_hint">O SIM só guarda um nome e um número.</string>
+    <string name="sim_contact_save_to_phone">Salvar no telefone</string>
+    <string name="sim_contact_save_to_phone_hint">Para adicionar foto, e-mail, toque e mais</string>
+    <string name="sim_contact_name_limit">Tamanho máximo: %1$d. Acentos e símbolos podem ocupar mais espaço.</string>
+    <string name="sim_contact_name_too_long">O nome é longo demais para o SIM. O máximo é %1$d, ou menos com acentos ou símbolos.</string>
+    <string name="sim_contact_name_unsupported">Este telefone não consegue salvar esses caracteres no SIM. Tente letras simples.</string>
+    <string name="sim_contact_number_invalid">Digite um número de telefone</string>
+    <string name="sim_contact_number_too_long">O número é longo demais para o SIM</string>
+    <string name="sim_contact_sim_full">O SIM está cheio. Exclua um contato dele e tente novamente.</string>
+    <string name="sim_contact_changed">O SIM mudou nesse meio-tempo. A lista foi atualizada.</string>
+    <string name="sim_contact_save_failed">Não foi possível salvar no SIM. Alguns cartões não permitem.</string>
+    <string name="sim_contact_added">Contato salvo no SIM</string>
+    <string name="sim_contact_updated">Contato do SIM atualizado</string>
+    <string name="sim_contact_on_phone">Já está no seu telefone</string>
+    <string name="sim_contacts_import_selected">Importar selecionados</string>
+    <string name="sim_contacts_loading">Lendo o SIM…</string>
+    <string name="sim_contacts_no_sim_title">Nenhum contato do SIM disponível</string>
+    <string name="sim_contacts_no_sim_description">Verifique se o SIM está inserido e desbloqueado. Alguns eSIMs não podem guardar contatos.</string>
+    <string name="sim_contacts_error_title">Não foi possível ler o SIM</string>
+    <string name="sim_contacts_error_description">Verifique o SIM e a permissão de contatos e tente novamente.</string>
+    <string name="sim_contacts_empty_title">O SIM não tem contatos</string>
+    <string name="sim_contacts_empty_description">Para salvar um, crie um contato e escolha o SIM como conta.</string>
+    <string name="sim_contacts_usage">Espaço usado: %1$d de %2$d</string>
+    <string name="sim_contacts_import_result_title">Importação do SIM concluída</string>
+    <plurals name="sim_contacts_import_action">
+        <item quantity="one">Importar %1$d contato para o telefone</item>
+        <item quantity="many">Importar %1$d contatos para o telefone</item>
+        <item quantity="other">Importar %1$d contatos para o telefone</item>
+    </plurals>
+    <plurals name="sim_contacts_delete_message">
+        <item quantity="one">Excluir %1$d contato do SIM? Não é possível desfazer.</item>
+        <item quantity="many">Excluir %1$d contatos do SIM? Não é possível desfazer.</item>
+        <item quantity="other">Excluir %1$d contatos do SIM? Não é possível desfazer.</item>
+    </plurals>
+    <plurals name="sim_contacts_deleted">
+        <item quantity="one">%1$d contato excluído do SIM</item>
+        <item quantity="many">%1$d contatos excluídos do SIM</item>
+        <item quantity="other">%1$d contatos excluídos do SIM</item>
+    </plurals>
+    <plurals name="sim_contacts_delete_failed">
+        <item quantity="one">Não foi possível excluir %1$d contato do SIM</item>
+        <item quantity="many">Não foi possível excluir %1$d contatos do SIM</item>
+        <item quantity="other">Não foi possível excluir %1$d contatos do SIM</item>
+    </plurals>
 </resources>

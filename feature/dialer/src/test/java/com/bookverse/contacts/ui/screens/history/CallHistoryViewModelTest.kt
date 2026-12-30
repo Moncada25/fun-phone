@@ -8,6 +8,7 @@ import com.bookverse.contacts.data.model.RecentType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -125,6 +126,20 @@ class CallHistoryViewModelTest {
     }
 
     @Test
+    fun loadedCallsGetTheNamesThatAppearLater() = runTest(dispatcher) {
+        val names = FakeNames(emptyMap())
+        val viewModel = viewModel(FakeCallLog(entry(1, "5550101", 100)), names = names)
+        advanceUntilIdle()
+        assertEquals(UNKNOWN, viewModel.uiState.value.callLogs.single().contact.name)
+
+        names.known = mapOf("5550101" to contact("sim:1:1", "Ana SIM"))
+        names.changes.emit(Unit)
+        advanceUntilIdle()
+
+        assertEquals("Ana SIM", viewModel.uiState.value.callLogs.single().contact.name)
+    }
+
+    @Test
     fun withoutCallLogPermissionOnlyLocalHistoryShows() = runTest(dispatcher) {
         val callLog = FakeCallLog(entry(1, "5550101", 100)).apply { readable = false }
         val viewModel = viewModel(callLog, local = FakeLocalHistory(listOf(local(1, 50))))
@@ -206,7 +221,8 @@ class CallHistoryViewModelTest {
         }
     }
 
-    private class FakeNames(private val known: Map<String, Contact>) : HistoryContactNames {
+    private class FakeNames(var known: Map<String, Contact>) : HistoryContactNames {
+        override val changes = MutableSharedFlow<Unit>()
         val requested = mutableListOf<Set<String>>()
 
         override suspend fun resolve(numbers: Collection<String>): Map<String, Contact> {

@@ -117,7 +117,7 @@ fun FavoritesScreen(
 ) {
     val accentColor = MaterialTheme.colorScheme.primary
     val textColor = MaterialTheme.colorScheme.onBackground
-    val contacts by contactsViewModel.contacts.collectAsStateWithLifecycle()
+    val contacts by contactsViewModel.phoneContacts.collectAsStateWithLifecycle()
     val columns by appSettingsViewModel.favoritesColumns.collectAsStateWithLifecycle()
     val cardShapeMode by appSettingsViewModel.favoritesCardShape.collectAsStateWithLifecycle()
     val sortOrder by appSettingsViewModel.favoritesSortOrder.collectAsStateWithLifecycle()

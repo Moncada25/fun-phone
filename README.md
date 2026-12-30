@@ -57,11 +57,11 @@
   <a href="https://moncada25.github.io/fun-phone-web/#video">▶ Watch the 38-second tour</a>
 </p>
 
-| Dialer | Favorites | Calls | Notes |
+| Calls | Backgrounds | Personalization | Favorites |
 |:---:|:---:|:---:|:---:|
-| <img src="screenshots/store/en/01-dialer.jpg" width="180" alt="Dialer"> | <img src="screenshots/store/en/02-favorites.jpg" width="180" alt="Favorites"> | <img src="screenshots/store/en/03-calls.jpg" width="180" alt="Incoming call"> | <img src="screenshots/store/en/04-notes.jpg" width="180" alt="Notes"> |
-| **Vault** | **Expenses** | **Tools** | **Styles** |
-| <img src="screenshots/store/en/05-vault.jpg" width="180" alt="Password vault"> | <img src="screenshots/store/en/06-expenses.jpg" width="180" alt="Expenses"> | <img src="screenshots/store/en/07-tools.jpg" width="180" alt="Tools and games"> | <img src="screenshots/store/en/08-styles.jpg" width="180" alt="Visual styles"> |
+| <img src="screenshots/store/en/01-call.jpg" width="180" alt="Incoming call with a background"> | <img src="screenshots/store/en/02-backgrounds.jpg" width="180" alt="Call backgrounds"> | <img src="screenshots/store/en/03-personalization.jpg" width="180" alt="Personalization"> | <img src="screenshots/store/en/04-favorites.jpg" width="180" alt="Favorites"> |
+| **Dialer** | **Spam filter** | **Privacy** | **Tools** |
+| <img src="screenshots/store/en/05-dialer.jpg" width="180" alt="Dialer"> | <img src="screenshots/store/en/06-spam-filter.jpg" width="180" alt="Spam filter"> | <img src="screenshots/store/en/07-privacy.jpg" width="180" alt="Privacy and app lock"> | <img src="screenshots/store/en/08-tools.jpg" width="180" alt="Vault, notes and games"> |
 
 All screenshots use fictional demo data; contact photos are [Unsplash portraits](screenshots/store/CREDITS.md).
 

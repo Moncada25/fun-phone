@@ -1,0 +1,3 @@
+• Chamadas: ao atender, o fundo fica parado em vez de sumir por um instante.
+• Fundos de chamada: um contato com um só fundo usa esse fundo na chamada toda, inclusive nas que você faz.
+• Configuração inicial: ativar o Fun Phone é uma única ação, e dá para usar só seus contatos sem trocar seu app de telefone.

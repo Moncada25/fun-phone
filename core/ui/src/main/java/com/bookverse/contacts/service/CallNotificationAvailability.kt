@@ -43,6 +43,7 @@ enum class CallSurface {
     IN_APP_INCOMING,
     IN_APP_ONGOING,
     CALL_SCREEN,
+    OUTGOING_CALL_SCREEN,
     INCOMING_NOTIFICATION,
     ONGOING_NOTIFICATION,
     NONE,
@@ -54,6 +55,7 @@ fun resolveCallSurface(
     notificationAvailability: CallNotificationAvailability,
     outgoingCallStarting: Boolean = false,
     callScreenVisible: Boolean = false,
+    appShowsOutgoingCalls: Boolean = appInForeground,
 ): CallSurface = when (state) {
     CallState.RINGING -> when {
         appInForeground -> CallSurface.IN_APP_INCOMING
@@ -62,7 +64,8 @@ fun resolveCallSurface(
     }
 
     CallState.DIALING, CallState.ACTIVE, CallState.ON_HOLD -> when {
-        outgoingCallStarting && state == CallState.DIALING -> CallSurface.IN_APP_ONGOING
+        outgoingCallStarting && state == CallState.DIALING ->
+            if (appShowsOutgoingCalls) CallSurface.IN_APP_ONGOING else CallSurface.OUTGOING_CALL_SCREEN
         callScreenVisible -> CallSurface.CALL_SCREEN
         appInForeground -> CallSurface.IN_APP_ONGOING
         notificationAvailability.canShowOngoing -> CallSurface.ONGOING_NOTIFICATION

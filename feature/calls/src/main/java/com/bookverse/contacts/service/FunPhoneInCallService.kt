@@ -21,19 +21,22 @@ import com.bookverse.contacts.data.model.ContactPhone
 import com.bookverse.contacts.data.model.RecentOperation
 import com.bookverse.contacts.data.model.RecentType
 import com.bookverse.contacts.data.repository.BlockedNumberLookup
-import com.bookverse.contacts.data.repository.ContactRepository
 import com.bookverse.contacts.data.repository.RecentOperationsRepository
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
 import com.bookverse.contacts.domain.call.AudioRoute
+import com.bookverse.contacts.domain.call.CallRingtone
 import com.bookverse.contacts.domain.call.CallState
+import com.bookverse.contacts.domain.call.ContactRingtone
 import com.bookverse.contacts.domain.call.IncomingCallDisplay
+import com.bookverse.contacts.domain.call.PlaylistRingtone
 import com.bookverse.contacts.domain.call.SimDecision
 import com.bookverse.contacts.domain.call.SimPreference
 import com.bookverse.contacts.domain.call.SimSelectionPolicy
 import com.bookverse.contacts.domain.call.UiCall
 import com.bookverse.contacts.settings.CallPreferences
 import com.bookverse.contacts.utils.AppVisibility
+import com.bookverse.contacts.utils.InCallNavigator
 import com.bookverse.contacts.utils.PermissionUtils
 import contacts.core.entities.PhoneEntity
 import android.graphics.Bitmap
@@ -58,6 +61,7 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
     private val incomingCallIds = mutableSetOf<String>()
     private val handledIncomingCallIds = mutableSetOf<String>()
     private val startedOutgoingCallIds = mutableSetOf<String>()
+    private var openingCallScreenFor: String? = null
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     @Volatile
@@ -108,30 +112,7 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
                     val outgoingCallStarting = ui.state == CallState.DIALING && startedOutgoingCallIds.add(id)
                     if (outgoingCallStarting) resolveOutgoingCaller(call, id, number)
 
-                    when (
-                        resolveCallSurface(
-                            state = ui.state,
-                            appInForeground = AppVisibility.isForeground,
-                            notificationAvailability = CallNotificationManager.availability(
-                                this@FunPhoneInCallService,
-                            ),
-                            outgoingCallStarting = outgoingCallStarting,
-                            callScreenVisible = IncomingCallScreenVisibility.isVisible,
-                        )
-                    ) {
-                        CallSurface.IN_APP_ONGOING -> startInCallActivity(id, number)
-                        CallSurface.ONGOING_NOTIFICATION -> {
-                            DiagnosticLog.debug(DiagnosticEvent.CALL_ONGOING_NOTIFICATION_SHOWN)
-                            CallNotificationManager.showOngoing(
-                                this@FunPhoneInCallService,
-                                id,
-                                number,
-                            )
-                        }
-                        CallSurface.NONE ->
-                            DiagnosticLog.warning(DiagnosticEvent.CALL_ONGOING_NOTIFICATION_UNAVAILABLE)
-                        else -> Unit
-                    }
+                    showCallSurface(id, number, ui.state, outgoingCallStarting)
                 }
 
                 Call.STATE_DISCONNECTED -> {
@@ -224,6 +205,7 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
     override fun onCreate() {
         super.onCreate()
         CallController.attach(this)
+        serviceScope.launch { callDependencies.refreshSimContacts() }
     }
 
     override fun onDestroy() {
@@ -263,15 +245,42 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
         }
         @SuppressLint("MissingPermission")
         callback.onStateChanged(call, currentState)
-        if (currentState != Call.STATE_RINGING) {
-            val id = callId(call)
-            val number = call.details.handle?.schemeSpecificPart ?: ""
-            if (!IncomingCallScreenVisibility.isAnyCallScreenInFront) {
-                val shown = CallNotificationManager.showOngoing(this, id, number)
-                if (!shown) {
-                    DiagnosticLog.warning(DiagnosticEvent.CALL_ONGOING_NOTIFICATION_UNAVAILABLE)
-                }
+    }
+
+    private fun showCallSurface(id: String, number: String, state: CallState, outgoingCallStarting: Boolean) {
+        val anotherCallIsOngoing = DefaultCallRepository.calls.value.any { other ->
+            other.id != id && other.state != CallState.RINGING && other.state != CallState.DISCONNECTED
+        }
+        val surface = resolveCallSurface(
+            state = state,
+            appInForeground = AppVisibility.isForeground,
+            notificationAvailability = CallNotificationManager.availability(this),
+            outgoingCallStarting = outgoingCallStarting,
+            callScreenVisible = IncomingCallScreenVisibility.isVisible,
+            appShowsOutgoingCalls = AppVisibility.isForeground ||
+                InCallNavigator.wasRequestedRecently() ||
+                anotherCallIsOngoing,
+        )
+        if (outgoingCallStarting) waitForCallScreen(id)
+        when (surface) {
+            CallSurface.IN_APP_ONGOING -> startInCallActivity(id, number)
+            CallSurface.OUTGOING_CALL_SCREEN -> startIncomingCallActivity(id, number)
+            CallSurface.ONGOING_NOTIFICATION -> if (openingCallScreenFor == null) {
+                DiagnosticLog.debug(DiagnosticEvent.CALL_ONGOING_NOTIFICATION_SHOWN)
+                CallNotificationManager.showOngoing(this, id, number)
             }
+            CallSurface.NONE -> DiagnosticLog.warning(DiagnosticEvent.CALL_ONGOING_NOTIFICATION_UNAVAILABLE)
+            else -> Unit
+        }
+    }
+
+    private fun waitForCallScreen(id: String) {
+        openingCallScreenFor = id
+        serviceScope.launch(Dispatchers.Main) {
+            delay(IncomingCallAlertPolicy.SCREEN_DEADLINE_MILLIS)
+            if (openingCallScreenFor != id) return@launch
+            openingCallScreenFor = null
+            updateOngoingNotificationAfterCallEnded(this@FunPhoneInCallService, endedCallId = null)
         }
     }
 
@@ -301,7 +310,12 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
         DefaultCallRepository.setAudioRoute(resolvedRoute)
         CallController.onSystemAudioStateChanged(resolvedRoute, audioState.isMuted)
         val activeCall = DefaultCallRepository.activeCall.value
-        if (!IncomingCallScreenVisibility.isAnyCallScreenInFront && activeCall != null && activeCall.state != CallState.RINGING) {
+        if (
+            openingCallScreenFor == null &&
+            !IncomingCallScreenVisibility.isAnyCallScreenInFront &&
+            activeCall != null &&
+            activeCall.state != CallState.RINGING
+        ) {
             CallNotificationManager.showOngoing(this, activeCall.id, activeCall.number)
         }
     }
@@ -404,7 +418,7 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
                     call.phoneAccountSelected(selectedHandle, false)
                 } else {
                     SimSelectionCoordinator.requestForExistingCall(id, number, accounts)
-                    startInCallActivity(id, number)
+                    showCallSurface(id, number, CallState.DIALING, outgoingCallStarting = true)
                 }
             }
         }
@@ -431,14 +445,14 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
                 return@launch
             }
 
-            val fullScreen = readIncomingCallSetting {
+            val fullScreen = readIncomingCallSetting(fallback = false) {
                 AppSettingsViewModel.incomingCallDisplay(applicationContext) == IncomingCallDisplay.FULL_SCREEN
             }
             val telecomName = withContext(Dispatchers.Main) { knownCallerName(id) }
-            val caller = if (telecomName == null) {
-                awaitCallerWithinDeadline(callerLookup, CALLER_NAME_DEADLINE_MILLIS)
-            } else {
-                null
+            val caller = awaitCallerWithinDeadline(callerLookup, CALLER_LOOKUP_DEADLINE_MILLIS)
+            val contactRingtone = ContactRingtone.fromStoredValue(caller?.ringtone?.toString())
+            val ringtone = readIncomingCallSetting(fallback = CallRingtone(contactRingtone)) {
+                CallPreferences.ringtoneForCall(applicationContext, contactRingtone)
             }
             withContext(Dispatchers.Main) {
                 caller?.let { applyCallerName(call, id, it.name) }
@@ -447,6 +461,7 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
                     number = number,
                     displayName = telecomName ?: caller?.name,
                     fullScreen = fullScreen,
+                    ringtone = ringtone,
                 )
             }
 
@@ -454,12 +469,18 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
         }
     }
 
-    private suspend fun readIncomingCallSetting(read: suspend () -> Boolean): Boolean = try {
-        withTimeoutOrNull(INCOMING_SETTING_TIMEOUT_MILLIS) { read() } ?: false
+    private suspend fun <T> readIncomingCallSetting(fallback: T, read: suspend () -> T): T = try {
+        withTimeoutOrNull(INCOMING_SETTING_TIMEOUT_MILLIS) { read() } ?: fallback
     } catch (cancellation: CancellationException) {
         throw cancellation
     } catch (_: Exception) {
-        false
+        fallback
+    }
+
+    private fun rememberRandomRingtone(ringtone: PlaylistRingtone) {
+        serviceScope.launch {
+            runCatching { CallPreferences.setLastRandomRingtone(applicationContext, ringtone) }
+        }
     }
 
     @RequiresApi(Build.VERSION_CODES.R)
@@ -474,7 +495,7 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
         }
 
         try {
-            val contactForLog = ContactRepository(applicationContext).findContactByPhoneNumber(number)
+            val contactForLog = callDependencies.contactRepository.findContactByPhoneNumber(number)
                 ?: createPlaceholderContact(number)
             RecentOperationsRepository(applicationContext).addRecentOperation(
                 RecentOperation(
@@ -497,7 +518,7 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
     }
 
     private suspend fun findCaller(number: String): Contact? = try {
-        ContactRepository(applicationContext).findContactByPhoneNumber(number)
+        callDependencies.contactRepository.findContactByPhoneNumber(number)
     } catch (cancellation: CancellationException) {
         throw cancellation
     } catch (_: Exception) {
@@ -571,12 +592,20 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
         number: String,
         displayName: String?,
         fullScreen: Boolean,
+        ringtone: CallRingtone,
     ) {
         if (!isStillRinging(id)) return
         val callWaiting = DefaultCallRepository.calls.value.any { other ->
             other.id != id && other.state != CallState.RINGING && other.state != CallState.DISCONNECTED
         }
-        CallRinger.start(this, id, callWaiting, silenced = SilencedCalls.consume(number))
+        CallRinger.start(
+            context = this,
+            callId = id,
+            callWaiting = callWaiting,
+            silenced = SilencedCalls.consume(number),
+            ringtone = ringtone,
+            onRandomRingtonePlayed = ::rememberRandomRingtone,
+        )
         val keyguardManager = getSystemService(KeyguardManager::class.java)
         val deviceLocked = keyguardManager?.isKeyguardLocked == true
         val quiet = IncomingCallAlertPolicy.startsQuiet(fullScreen, deviceLocked)
@@ -653,7 +682,7 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
 
     private companion object {
         const val BLOCKED_LOOKUP_TIMEOUT_MILLIS = 1_000L
-        const val CALLER_NAME_DEADLINE_MILLIS = 300L
+        const val CALLER_LOOKUP_DEADLINE_MILLIS = 300L
         const val INCOMING_SETTING_TIMEOUT_MILLIS = 1_000L
         const val CALL_AVATAR_SIZE = 196
     }

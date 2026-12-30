@@ -1,0 +1,3 @@
+• Ringtones: a contact's own ringtone now plays when they call. Choose a sound from your phone, silent or one of eight new Fun Phone ringtones.
+• Call backgrounds: give each contact one of the 18 included backgrounds, for incoming and ongoing calls.
+• Favorites: adding or removing a favorite no longer erases its ringtone.

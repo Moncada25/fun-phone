@@ -2,6 +2,9 @@ package com.bookverse.contacts.ui.screens.contacts
 
 import com.bookverse.contacts.ui.blocking.NumberBlocking
 import kotlinx.coroutines.flow.merge
+import com.bookverse.contacts.ui.components.ContactRingtoneSheet
+import com.bookverse.contacts.ui.components.contactRingtoneLabel
+import com.bookverse.contacts.ui.components.toContactRingtone
 import com.bookverse.contacts.ui.components.localizedDateFormat
 import com.bookverse.contacts.ui.components.DATE_SKELETON_MONTH_DAY
 import com.bookverse.contacts.utils.ContactDisplay
@@ -9,7 +12,6 @@ import com.bookverse.contacts.feature.contacts.R
 import com.bookverse.contacts.utils.PhoneActionLauncher
 import com.bookverse.contacts.ui.theme.SecondaryTextAlpha
 import android.graphics.Bitmap
-import android.media.RingtoneManager
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -31,10 +33,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContactPage
 import androidx.compose.material.icons.filled.HideImage
 import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.automirrored.outlined.StickyNote2
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
@@ -61,6 +61,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -101,6 +102,7 @@ import com.bookverse.contacts.ui.components.getPhoneTypeLabel
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.settings.LocaleController
+import com.bookverse.contacts.domain.contacts.sim.SimContactPolicy
 import com.bookverse.contacts.ui.viewmodel.ContactsViewModel
 import com.bookverse.contacts.ui.screens.history.CallHistoryStore
 import com.bookverse.contacts.utils.ContactUtils
@@ -129,7 +131,9 @@ fun ContactDetailsScreen(
     contactsViewModel: ContactsViewModel,
     history: CallHistoryStore,
     blocking: NumberBlocking,
-    contactTagViewModel: com.bookverse.contacts.ui.viewmodel.ContactTagViewModel? = null
+    contactTagViewModel: com.bookverse.contacts.ui.viewmodel.ContactTagViewModel? = null,
+    onCopyToSim: ((name: String, number: String) -> Unit)? = null,
+    onSaveToPhone: (Contact) -> Unit = {},
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -196,6 +200,7 @@ fun ContactDetailsScreen(
     }
 
     val isFavorite = contact.isFavorite
+    val isSimContact = SimContactPolicy.isSimContact(contact)
     val contactAccounts = remember(contact.accounts) {
         contact.accounts.orEmpty().filterNot {
             it.name in ContactAccount.ACCOUNTS_BLACKLIST
@@ -232,6 +237,7 @@ fun ContactDetailsScreen(
     var showConfirmDeleteHistory by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var showRingtoneSheet by rememberSaveable { mutableStateOf(false) }
     var showPhoneSelectionDialog by remember { mutableStateOf(false) }
     var showAccountsDialog by remember(contact.id, contactAccounts) { mutableStateOf(false) }
     var phoneAction by remember { mutableStateOf<(String) -> Unit>({}) }
@@ -344,7 +350,6 @@ fun ContactDetailsScreen(
             val companyCopied = stringResource(R.string.company_copied)
             val websiteCopied = stringResource(R.string.website_copied)
             val websiteFallback = stringResource(CoreUiR.string.website)
-            val ringtoneFallback = stringResource(R.string.ringtone)
             val locale = LocaleController.effectiveLocale(context)
 
             fun copyValue(value: String, message: String) {
@@ -375,16 +380,8 @@ fun ContactDetailsScreen(
             val contactCompany = contact.company?.takeIf { it.isNotBlank() }
             val contactNotes = contact.notes?.takeIf { it.isNotBlank() }
             val contactBirthday = contact.birthday
-            val hasRingtone = contact.ringtone.toString() != "null"
-            val ringtoneName = if (hasRingtone) {
-                remember(contact.ringtone) {
-                    runCatching {
-                        RingtoneManager.getRingtone(context, contact.ringtone)?.getTitle(context)
-                    }.getOrNull()
-                } ?: ringtoneFallback
-            } else {
-                null
-            }
+            val contactRingtone = contact.ringtone.toContactRingtone()
+            val canChooseRingtone = contact.id.isNotBlank() && !isSimContact
 
             val callIcon = rememberVectorPainter(Icons.Outlined.Call)
             val messageIcon = rememberVectorPainter(Icons.AutoMirrored.Outlined.Message)
@@ -492,16 +489,18 @@ fun ContactDetailsScreen(
                                     },
                                 )
                             }
-                            ContactQuickAction(
-                                icon = favoriteIcon,
-                                label = stringResource(R.string.contact_action_favorite),
-                                contentDescription = favoriteDescription,
-                                selected = isFavorite,
-                                modifier = Modifier.weight(1f),
-                                onClick = {
-                                    contactsViewModel.toggleFavorite(contact.id, favoriteMessage)
-                                },
-                            )
+                            if (!isSimContact) {
+                                ContactQuickAction(
+                                    icon = favoriteIcon,
+                                    label = stringResource(R.string.contact_action_favorite),
+                                    contentDescription = favoriteDescription,
+                                    selected = isFavorite,
+                                    modifier = Modifier.weight(1f),
+                                    onClick = {
+                                        contactsViewModel.toggleFavorite(contact.id, favoriteMessage)
+                                    },
+                                )
+                            }
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                     }
@@ -563,7 +562,7 @@ fun ContactDetailsScreen(
                     }
                 }
 
-                if (contactCompany != null || contactBirthday != null || contactNotes != null || hasRingtone) {
+                if (contactCompany != null || contactBirthday != null || contactNotes != null || canChooseRingtone) {
                     item(key = "about") {
                         Column {
                             DetailSectionDivider()
@@ -598,12 +597,13 @@ fun ContactDetailsScreen(
                                     supporting = stringResource(CoreUiR.string.notes_title),
                                 )
                             }
-                            if (ringtoneName != null) {
+                            if (canChooseRingtone) {
                                 DetailRow(
                                     icon = ringtoneIcon,
-                                    headline = ringtoneName,
-                                    supporting = ringtoneFallback,
+                                    headline = contactRingtoneLabel(contactRingtone),
+                                    supporting = stringResource(CoreUiR.string.ringtone),
                                     headlineMaxLines = 1,
+                                    onClick = { showRingtoneSheet = true },
                                 )
                             }
                         }
@@ -703,6 +703,7 @@ fun ContactDetailsScreen(
                 item(key = "actions") {
                     Column {
                         DetailSectionDivider()
+                        if (isSimContact) SaveSimContactRow(onClick = { onSaveToPhone(contact) })
                         DetailRow(
                             icon = shareIcon,
                             headline = stringResource(CoreUiR.string.share),
@@ -741,7 +742,7 @@ fun ContactDetailsScreen(
                         }
                         DetailRow(
                             icon = deleteIcon,
-                            headline = stringResource(CoreUiR.string.delete),
+                            headline = stringResource(if (isSimContact) R.string.sim_contact_delete else CoreUiR.string.delete),
                             headlineColor = MaterialTheme.colorScheme.error,
                             iconTint = MaterialTheme.colorScheme.error,
                             onClick = { showDeleteDialog = true },
@@ -791,7 +792,20 @@ fun ContactDetailsScreen(
                 }
             }
 
-            if (showDeleteDialog) {
+            if (showRingtoneSheet) {
+                ContactRingtoneSheet(
+                    selected = contactRingtone,
+                    onSelected = { contactsViewModel.setRingtone(contact.id, it) },
+                    onDismiss = { showRingtoneSheet = false },
+                )
+            }
+
+            if (showDeleteDialog && isSimContact) {
+                DeleteSimContactDialog(
+                    onConfirm = { contactsViewModel.sim.delete(setOf(contact.id)) { deleted -> if (deleted) onBackClick() } },
+                    onDismiss = { showDeleteDialog = false },
+                )
+            } else if (showDeleteDialog) {
                 ConfirmDialog(
                     onConfirm = {
                         contactsViewModel.deleteContact(
@@ -876,41 +890,26 @@ fun ContactDetailsScreen(
             }
 
             if (showShareOptionsDialog) {
-                OptionsDialog(
-                    title = stringResource(R.string.share_contact),
-                    options = listOf(
-                        stringResource(R.string.share_qr),
-                        stringResource(R.string.share_vcard)
-                    ),
-                    icons = listOf(Icons.Default.QrCode2, Icons.Default.ContactPage),
-                    onOptionSelected = { index ->
-                        showShareOptionsDialog = false
-                        when (index) {
-                            0 -> {
-                                coroutineScope.launch {
-                                    qrBitmap = contactsViewModel.shareContactQR(contact)
-                                    if (qrBitmap != null) {
-                                        showQrDialog = true
-                                    }
-                                }
-                            }
-
-                            1 -> {
-                                if (contact.photoUri != null) {
-                                    showVCardPhotoChoiceDialog = true
-                                } else {
-                                    contactsViewModel.shareContactCard(
-                                        contact,
-                                        context,
-                                        includePhoto = false
-                                    )
-                                }
+                ContactShareOptionsDialog(
+                    onShareQr = {
+                        coroutineScope.launch {
+                            qrBitmap = contactsViewModel.shareContactQR(contact)
+                            if (qrBitmap != null) {
+                                showQrDialog = true
                             }
                         }
                     },
-                    onDismiss = {
-                        showShareOptionsDialog = false
+                    onShareVCard = {
+                        if (contact.photoUri != null) {
+                            showVCardPhotoChoiceDialog = true
+                        } else {
+                            contactsViewModel.shareContactCard(contact, context, includePhoto = false)
+                        }
+                    }.takeUnless { isSimContact },
+                    onCopyToSim = onCopyToSim?.takeIf { contact.phones.isNotEmpty() && !isSimContact }?.let { copy ->
+                        { runPhoneAction { number -> copy(contact.name, number) } }
                     },
+                    onDismiss = { showShareOptionsDialog = false },
                 )
             }
 

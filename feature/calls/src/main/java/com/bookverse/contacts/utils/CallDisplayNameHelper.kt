@@ -7,7 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import com.bookverse.contacts.data.repository.ContactRepository
+import com.bookverse.contacts.service.callDependencies
 import com.bookverse.contacts.domain.call.UiCall
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -20,7 +20,7 @@ fun rememberCallDisplayName(activeCall: UiCall?): String {
     LaunchedEffect(activeCall) {
         if (activeCall != null) {
             displayName = withContext(Dispatchers.IO) {
-                val contact = ContactRepository(context.applicationContext)
+                val contact = context.callDependencies.contactRepository
                     .findContactByPhoneNumber(activeCall.number)
                 contact?.name ?: activeCall.number
             }

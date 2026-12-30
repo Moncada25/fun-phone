@@ -10,6 +10,7 @@ import com.bookverse.contacts.data.repository.ContactRepository
 import com.bookverse.contacts.data.repository.ContactVCardRepository
 import com.bookverse.contacts.data.repository.ProfileRepository
 import com.bookverse.contacts.data.repository.RecentOperationsRepository
+import com.bookverse.contacts.data.sim.SimContactDirectory
 import com.bookverse.contacts.repository.ContactUsageRepository
 import com.bookverse.contacts.domain.telemetry.FunnelTelemetry
 import com.bookverse.contacts.ui.viewmodel.ContactsViewModel
@@ -21,6 +22,7 @@ class ContactsViewModelFactory(
     private val contactRecycleBin: ContactRecycleBin,
     private val funnelTelemetry: FunnelTelemetry,
     private val blockedNumbersStore: BlockedNumbersStore,
+    private val simContactDirectory: SimContactDirectory,
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         require(modelClass.isAssignableFrom(ContactsViewModel::class.java)) {
@@ -39,6 +41,7 @@ class ContactsViewModelFactory(
             contactUsageRepository = ContactUsageRepository(application),
             funnelTelemetry = funnelTelemetry,
             refreshWidgets = { WidgetUpdateHelper.updateAllWidgets(application) },
+            simContactDirectory = simContactDirectory,
         ) as T
     }
 }

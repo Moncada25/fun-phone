@@ -36,6 +36,12 @@ data class PhoneStatusUiState(
     val allRequirementsGranted: Boolean
         get() = coreRequirementsGranted && hasExactAlarmsPermission
 
+    val nextCoreRequirement: PhoneStatusRequirement?
+        get() = nextRequirement.takeIf { it != PhoneStatusRequirement.EXACT_ALARMS }
+
+    val canUseContactsOnly: Boolean
+        get() = !isDefaultDialer && !hasContactsPermission
+
     val nextRequirement: PhoneStatusRequirement?
         get() = resolveNextPhoneStatusRequirement(
             isDefaultDialer = isDefaultDialer,

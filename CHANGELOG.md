@@ -7,8 +7,72 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Calls: a Ringtone setting for every call: the phone default, a sound from the phone, a Fun Phone
+  ringtone, silent or random. Random plays a different ringtone on each call, from the Fun Phone
+  ringtones you mark and up to 20 songs or sounds of your own. A ringtone chosen for a contact always
+  comes first.
+- Contacts: the contacts on the SIM card appear in the contact list and in the count by account, marked as
+  SIM. A contact that is also on the phone appears once. They can be searched, called, edited and deleted
+  like the others, with the name and number a SIM can store, and saved to the phone to add the rest.
+- Contacts: a new contact can be saved on the SIM card, and an existing one copied to it.
+- Calls: the caller's name also shows when the contact is only on the SIM card.
+- Contacts: Import from the SIM, in Settings, copies its contacts to the phone or an account, skipping the
+  ones already there.
+- Contacts: sort by account groups the list by where each contact is saved.
+- With two SIM cards, Android 12 or newer shows both; Android 10 and 11 use the default one.
+
+### Fixed
+- Calls: with Full screen, an incoming call opens its screen once while Fun Phone is open. Before, the app
+  showed a banner and its own call screen, and then the call screen opened again on top.
+  When the call ends, the app stays on the screen where you left it.
+
+## [3.22.20] - 2026-12-29
+
+### Added
+- Contacts: the 18 included call backgrounds can be chosen for each contact, for incoming and ongoing calls.
+- Contacts: eight original Fun Phone ringtones for each contact, with a preview.
+- Contacts: the ringtone opens its own sheet with the phone default, a sound from the phone, a Fun Phone
+  ringtone or silent. It can be changed from the contact's details without editing the contact.
+
+### Fixed
+- Calls: a contact's own ringtone now plays when they call. Before, every call used the phone's
+  default ringtone. If the chosen sound no longer exists, the default one plays.
+- Contacts: adding or removing a favorite no longer erases the contact's ringtone.
+
+## [3.22.19] - 2026-12-26
+
+### Added
+- First run: "Use only my contacts" grants contacts without changing the phone app. Device Status offers it too.
+
+### Changed
+- First run: setup is now one step, making Fun Phone the phone app, and explains the access list Android may show first.
+- First run: Custom is always one of the tool choices and opens the tool list; the separate menu switch is gone.
+- First run: exact-alarm access is no longer requested. The birthday badge in contact details and Device Status still offer it.
+- Contacts: a contact with only an incoming or only an ongoing call background uses it for the whole
+  call, including calls you make. With both, each one stays in its place.
+
+### Fixed
+- Turning on a tool shows the tools menu again if it was hidden.
+- Contacts load whenever their permission is granted, even if phone setup is unfinished.
+- Calls: the background no longer disappears for a moment when a call is answered. It stays still
+  while the buttons and texts change.
+- Outgoing calls: a call started from outside Fun Phone opens with its background already in place.
+
+## [3.22.18] - 2026-12-26
+
+### Added
+- Settings: Animations has a preview that plays the selected transition and speed on sample screens.
+
 ### Changed
 - Settings: Surprise effect is now called Easter egg. Your chosen effect stays the same.
+
+### Fixed
+- Outgoing calls: a call started from another app, a widget or a contact card opens straight on the
+  call screen, without loading the whole app or showing a notification first. The notification only
+  appears if the call screen cannot open or you leave it.
+- Calls: hanging up keeps the call screen until the call ends, so the floating call banner no longer
+  flashes.
 
 ## [3.22.17] - 2026-12-25
 

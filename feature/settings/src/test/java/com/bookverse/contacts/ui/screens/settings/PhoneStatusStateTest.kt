@@ -35,6 +35,14 @@ class PhoneStatusStateTest {
         assertTrue(state.coreRequirementsGranted)
         assertFalse(state.allRequirementsGranted)
         assertEquals(PhoneStatusRequirement.EXACT_ALARMS, state.nextRequirement)
+        assertNull(state.nextCoreRequirement)
+    }
+
+    @Test
+    fun contactsOnlyIsOfferedUntilContactsOrTheRoleAreGranted() {
+        assertTrue(phoneStatus(isDefaultDialer = false, hasContactsPermission = false).canUseContactsOnly)
+        assertFalse(phoneStatus(isDefaultDialer = false).canUseContactsOnly)
+        assertFalse(phoneStatus(hasContactsPermission = false).canUseContactsOnly)
     }
 
     @Test

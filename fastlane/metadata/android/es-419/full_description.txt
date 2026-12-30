@@ -1,17 +1,29 @@
-Una app de teléfono rápida y privada para Android: marcador y contactos en un solo lugar, sin anuncios, sin analítica y sin registros.
+Una app de teléfono para que cada llamada se vea como tú quieres: marcador, contactos y pantalla de llamada en un solo lugar, sin anuncios, sin analítica y sin registros. Es de código abierto (open source).
+
+Tus llamadas, con tu estilo
+• Fondos de llamada: 18 colores y escenas incluidos, o tu propia foto
+• Un fondo distinto para cada persona que elijas
+• Contesta con una barra, deslizando hacia arriba o con un círculo
+• Tres estilos para toda la app: Moderno, Minimalista o Retro
 
 Llamadas
 • Búsqueda T9 por nombre o número
 • Favoritos, recientes y llamadas perdidas a la vista
-• Pantallas claras de llamada entrante y activa; contesta deslizando o con botones
+• Pantallas claras de llamada entrante y activa
 • Elige una SIM predeterminada o decide en cada llamada
 • Filtro de spam en tu dispositivo: bloquea números ocultos o que no están en tus contactos, y reconoce números bloqueados con o sin código de país
-• Fondo de llamada personalizado para quien tú elijas
 
 Contactos
 • Accesos rápidos para llamar, escribir, WhatsApp, correo o favorito
 • Etiquetas, fusión de duplicados y papelera para recuperar contactos borrados
 • Importación y exportación vCard, y copia de seguridad cifrada
+
+A tu manera
+• Tema claro u oscuro: AMOLED, gris oscuro o atenuado
+• Colores de acento, fuentes y tamaño de texto ajustable
+• Widgets de favoritos, llamadas recientes, notas y gastos
+• Etiquetas y navegación pensadas para TalkBack y otros servicios de accesibilidad
+• Bloqueo de toda la app con PIN o biometría
 
 Herramientas opcionales: activa solo las que uses
 • Notas, listas, recordatorios y notas de voz, organizadas en carpetas
@@ -21,14 +33,8 @@ Herramientas opcionales: activa solo las que uses
 • Pomodoro, calendario menstrual, calendario de festivos y pintura
 • Arcade retro con récords y tabla de puntajes: Sudoku, Buscaminas, 2048, Serpiente, Romper Bloques, Cartas de Memoria, Ahorcadito, Tres en Línea, Rompecabezas y Fun Bird
 
-A tu manera
-• Estilo Moderno, Minimalista o Retro
-• Tema claro u oscuro: AMOLED, gris oscuro o atenuado
-• Colores de acento, fuentes y tamaño de texto ajustable
-• Widgets de favoritos, llamadas recientes, notas y gastos
-• Etiquetas y navegación pensadas para TalkBack y otros servicios de accesibilidad
-• Bloqueo de toda la app con PIN o biometría
-
 Privada por diseño: los contactos, llamadas, notas y contraseñas se procesan en tu dispositivo. Las cuentas que conectes, como Google, pueden sincronizar contactos según sus propios ajustes. Solo dos funciones opcionales usan internet: el calendario de festivos consulta a Nager.Date el país y el año que elijas, tras tu aprobación, y la vista previa de sitios web o redes sociales carga el sitio que abres, que recibe la solicitud según su propia política. Las herramientas de voz usan el proveedor de voz de Android, que puede necesitar conexión.
+
+Código abierto: cualquiera puede leer el código, reportar un problema o proponer una mejora en github.com/Moncada25/fun-phone
 
 Para empezar, abre Estado del Dispositivo después de instalar, concede los permisos y elige Fun Phone como app de teléfono predeterminada. Algunas funciones dependen de tu dispositivo y de la versión de Android.

@@ -30,6 +30,8 @@ interface LocalHistorySource {
 }
 
 interface HistoryContactNames {
+    val changes: Flow<Unit>
+
     suspend fun resolve(numbers: Collection<String>): Map<String, Contact>
 
     fun unknownName(): String
