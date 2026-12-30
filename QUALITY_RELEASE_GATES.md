@@ -104,10 +104,10 @@ not an open FP-201 acceptance criterion.
 | UI-08 | neutral-first accent hierarchy | palette contrast tests across every configured seed and four surface schemes; source guard prevents raw seed collection and prop drilling through shared UI | representative light/AMOLED/dark-gray/dim screenshots with light, yellow, orange, dark-purple and blue-gray accents |
 
 `.github/workflows/instrumented.yml` runs `connectedCommunityDebugAndroidTest connectedDebugAndroidTest`
-and the incoming-call smoke on an Android 15 emulator for every push to `main`, for pull requests
+and the incoming-call smoke on an Android 15 and an Android 10 emulator, one job each, for every push to `main`, for pull requests
 that touch the call code, the manifest, the database or `release.properties`, and on demand. Each run
 leaves a summary on its page (tests per module, failed tests, emulator build and smoke result) and an
-`instrumented-evidence` artifact with the test reports, kept for 7 days; a failed smoke adds its
+`instrumented-evidence-android-<version>` artifact with the test reports, kept for 7 days; a failed smoke adds its
 Telecom, notification and logcat dumps, which only hold the synthetic call. It is not a required
 check. Before release, also run both tasks on the reference Android 15 device and the
 Android 17 emulator. Record device model, build fingerprint, test report, and sanitized screenshots.

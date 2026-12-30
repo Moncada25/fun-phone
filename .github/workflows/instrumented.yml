@@ -26,8 +26,17 @@ concurrency:
 
 jobs:
   emulator:
+    name: emulator (Android ${{ matrix.android }})
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - android: 15
+            api-level: 35
+          - android: 10
+            api-level: 29
 
     steps:
     - name: Checkout code
@@ -57,10 +66,10 @@ jobs:
         ./gradlew :app:assembleCommunityDebug :app:assembleCommunityDebugAndroidTest
         assembleDebugAndroidTest --stacktrace
 
-    - name: Run instrumented tests and the incoming-call smoke on Android 15
+    - name: Run instrumented tests and the incoming-call smoke on Android ${{ matrix.android }}
       uses: reactivecircus/android-emulator-runner@v2
       with:
-        api-level: 35
+        api-level: ${{ matrix.api-level }}
         target: google_apis
         arch: x86_64
         profile: pixel_7
@@ -76,7 +85,7 @@ jobs:
       uses: actions/upload-artifact@v7
       if: ${{ always() }}
       with:
-        name: instrumented-evidence
+        name: instrumented-evidence-android-${{ matrix.android }}
         path: |
           **/build/reports/androidTests/connected/
           **/build/outputs/androidTest-results/connected/
