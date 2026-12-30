@@ -352,6 +352,7 @@
     <string name="onboarding_status_unavailable">Indisponível neste dispositivo</string>
     <string name="onboarding_denied_help">Você pode tentar novamente ou continuar e configurar depois.</string>
     <string name="onboarding_blocked_help">O Android não mostra mais esta solicitação. Altere o acesso nas configurações ou continue por enquanto.</string>
+    <string name="onboarding_restricted_help">Se o Android bloqueou isso, é porque você instalou o Fun Phone fora de uma loja de apps. Para permitir:\n1. Toque em “Abrir configurações”.\n2. Abra o menu ⋮ no topo e escolha “Permitir configurações restritas”.\n3. Volte e tente novamente.</string>
     <string name="onboarding_unavailable_help">O Android não conseguiu abrir esta ação. Tente novamente ou continue sem ela.</string>
     <string name="onboarding_allow_default">Usar Fun Phone para chamadas</string>
     <string name="onboarding_allow_notifications">Permitir avisos de chamadas</string>

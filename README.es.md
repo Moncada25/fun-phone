@@ -124,6 +124,18 @@ Todas las capturas usan datos de demostración ficticios; las fotos de contactos
 Las versiones de Google Play y community se instalan una al lado de la otra y no comparten datos.
 Usa la copia de seguridad de la app para pasar tus datos de una a otra.
 
+### Si Android bloquea Fun Phone como app de teléfono
+
+En Android 15 y versiones posteriores, incluido GrapheneOS, Android puede negar el rol de app de
+teléfono a las apps instaladas fuera de una tienda. Para permitirlo:
+
+1. Intenta una vez poner Fun Phone como app de teléfono. La opción del paso 3 solo aparece después de
+   que Android muestre "A la app se le negó el acceso".
+2. Abre Ajustes de Android → Apps → Fun Phone.
+3. Abre el menú ⋮ de arriba a la derecha, elige **Permitir configuración restringida** (o **Permitir
+   ajustes restringidos**) y confirma con tu bloqueo de pantalla.
+4. Vuelve a Fun Phone y elígela otra vez como app de teléfono.
+
 ### Verifica el APK community
 
 El APK community de GitHub Releases está firmado con este certificado (SHA-256):

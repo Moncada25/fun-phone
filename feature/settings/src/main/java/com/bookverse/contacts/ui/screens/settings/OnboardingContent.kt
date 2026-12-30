@@ -606,10 +606,11 @@ private fun SetupRequirementRow(requirement: PhoneStatusRequirement, state: Phon
                         color = colors.onSurfaceVariant,
                         modifier = Modifier.padding(top = 4.dp),
                     )
-                    if (outcome == SetupOutcome.DENIED || outcome == SetupOutcome.BLOCKED || outcome == SetupOutcome.UNAVAILABLE) {
+                    if (outcome != SetupOutcome.PENDING && outcome != SetupOutcome.GRANTED) {
                         Text(
                             stringResource(when (outcome) {
                                 SetupOutcome.BLOCKED -> R.string.onboarding_blocked_help
+                                SetupOutcome.RESTRICTED -> R.string.onboarding_restricted_help
                                 SetupOutcome.UNAVAILABLE -> R.string.onboarding_unavailable_help
                                 else -> R.string.onboarding_denied_help
                             }),
@@ -656,7 +657,7 @@ private fun requirementIcon(requirement: PhoneStatusRequirement): ImageVector = 
 internal fun setupOutcomeRes(outcome: SetupOutcome): Int = when (outcome) {
     SetupOutcome.GRANTED -> R.string.onboarding_status_ready
     SetupOutcome.PENDING -> R.string.onboarding_status_pending
-    SetupOutcome.DENIED -> R.string.onboarding_status_denied
+    SetupOutcome.DENIED, SetupOutcome.RESTRICTED -> R.string.onboarding_status_denied
     SetupOutcome.BLOCKED -> R.string.onboarding_status_blocked
     SetupOutcome.UNAVAILABLE -> R.string.onboarding_status_unavailable
 }
@@ -668,7 +669,8 @@ internal fun setupActionLabel(
     notificationsRequireSettings: Boolean = false,
 ): String = stringResource(
     when {
-        outcome == SetupOutcome.BLOCKED || (requirement == PhoneStatusRequirement.NOTIFICATIONS && notificationsRequireSettings) -> CoreUiR.string.open_settings
+        outcome == SetupOutcome.BLOCKED || outcome == SetupOutcome.RESTRICTED ||
+            (requirement == PhoneStatusRequirement.NOTIFICATIONS && notificationsRequireSettings) -> CoreUiR.string.open_settings
         outcome == SetupOutcome.UNAVAILABLE || outcome == SetupOutcome.DENIED -> R.string.onboarding_retry
         else -> when (requirement) {
             PhoneStatusRequirement.DEFAULT_DIALER -> R.string.onboarding_allow_default

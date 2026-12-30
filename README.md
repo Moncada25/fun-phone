@@ -124,6 +124,18 @@ All screenshots use fictional demo data; contact photos are [Unsplash portraits]
 The Google Play and community builds install side by side and don't share data. Use the in-app
 backup to move your data between them.
 
+### If Android blocks Fun Phone as your phone app
+
+On Android 15 and newer, including GrapheneOS, Android can deny the phone app role to apps installed
+outside an app store. To allow it:
+
+1. Try to set Fun Phone as the phone app once. The option in step 3 only appears after Android
+   shows "App was denied access".
+2. Open Android Settings → Apps → Fun Phone.
+3. Open the ⋮ menu at the top right, choose **Allow restricted settings** and confirm with your
+   screen lock.
+4. Go back to Fun Phone and set it as the phone app again.
+
 ### Verify the community APK
 
 The community APK on GitHub Releases is signed with this certificate (SHA-256):

@@ -100,7 +100,7 @@ internal fun rememberPhoneSetupActions(): PhoneSetupActions {
 
     val dialerLauncher = rememberDefaultDialerLauncher(
         onSuccess = { finish(PhoneStatusRequirement.DEFAULT_DIALER, SetupOutcome.GRANTED) },
-        onFailure = { finish(PhoneStatusRequirement.DEFAULT_DIALER, SetupOutcome.DENIED) },
+        onFailure = { finish(PhoneStatusRequirement.DEFAULT_DIALER, readDialerRoleDenialOutcome(context)) },
         showToast = false,
     )
 
@@ -114,6 +114,9 @@ internal fun rememberPhoneSetupActions(): PhoneSetupActions {
         if (controller.beginRequest(requirement)) {
             try {
                 when {
+                    controller.uiState.outcome(requirement) == SetupOutcome.RESTRICTED -> {
+                        PermissionUtils.openAppSettings(context)
+                    }
                     requirement == PhoneStatusRequirement.DEFAULT_DIALER -> {
                         val roleAvailable =
                             activity?.getSystemService(RoleManager::class.java)?.isRoleAvailable(RoleManager.ROLE_DIALER) == true
