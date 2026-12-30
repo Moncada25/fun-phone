@@ -13,7 +13,7 @@ import androidx.core.graphics.drawable.IconCompat
 import com.bookverse.contacts.MainActivity
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.settings.LocaleController
-import com.bookverse.contacts.data.repository.ContactRepository
+import com.bookverse.contacts.App
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
 import com.bookverse.contacts.domain.call.AudioRoute
@@ -140,7 +140,7 @@ class OngoingCallService : Service() {
     }
 
     private suspend fun refreshContactNotification(callId: String, number: String) {
-        val contact = ContactRepository(applicationContext).findContactByPhoneNumber(number)
+        val contact = (application as App).container.contactRepository.findContactByPhoneNumber(number)
         val avatarBitmap = withContext(Dispatchers.IO) {
             contact?.photoUri?.let { ContactUtils.uriToThumbnail(it, applicationContext) }
         }

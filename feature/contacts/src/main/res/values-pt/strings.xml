@@ -288,6 +288,7 @@
     <string name="contact_sort_first_name">Nome</string>
     <string name="contact_sort_last_name">Sobrenome</string>
     <string name="contact_sort_recently_added">Adicionados recentemente</string>
+    <string name="contact_sort_account">Conta</string>
     <plurals name="contact_recycle_bin_empty_description">
         <item quantity="one">Os contatos excluídos ficam aqui por %1$d dia para que você possa restaurá-los.</item>
         <item quantity="many">Os contatos excluídos ficam aqui por %1$d dias para que você possa restaurá-los.</item>
@@ -313,10 +314,10 @@
     <string name="contact_action_remove_favorite">Remover dos favoritos</string>
     <string name="favorite_undo">Desfazer</string>
     <string name="sim_contact_copy">Copiar para o cartão SIM</string>
-    <string name="sim_contact_add">Adicionar contato ao SIM</string>
-    <string name="sim_contact_edit">Editar contato do SIM</string>
     <string name="sim_contact_delete">Excluir do SIM</string>
     <string name="sim_contact_form_hint">O SIM só guarda um nome e um número.</string>
+    <string name="sim_contact_save_to_phone">Salvar no telefone</string>
+    <string name="sim_contact_save_to_phone_hint">Para adicionar foto, e-mail, toque e mais</string>
     <string name="sim_contact_name_limit">Tamanho máximo: %1$d. Acentos e símbolos podem ocupar mais espaço.</string>
     <string name="sim_contact_name_too_long">O nome é longo demais para o SIM. O máximo é %1$d, ou menos com acentos ou símbolos.</string>
     <string name="sim_contact_name_unsupported">Este telefone não consegue salvar esses caracteres no SIM. Tente letras simples.</string>
@@ -335,10 +336,9 @@
     <string name="sim_contacts_error_title">Não foi possível ler o SIM</string>
     <string name="sim_contacts_error_description">Verifique o SIM e a permissão de contatos e tente novamente.</string>
     <string name="sim_contacts_empty_title">O SIM não tem contatos</string>
-    <string name="sim_contacts_empty_description">Você pode salvar nele um nome e um número.</string>
+    <string name="sim_contacts_empty_description">Para salvar um, crie um contato e escolha o SIM como conta.</string>
     <string name="sim_contacts_usage">Espaço usado: %1$d de %2$d</string>
     <string name="sim_contacts_import_result_title">Importação do SIM concluída</string>
-    <string name="sim_contacts_delete_title">Excluir do SIM</string>
     <plurals name="sim_contacts_import_action">
         <item quantity="one">Importar %1$d contato para o telefone</item>
         <item quantity="many">Importar %1$d contatos para o telefone</item>

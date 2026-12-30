@@ -511,5 +511,5 @@
     <string name="contact_ringtone_classic_description">Telephone bell</string>
     <string name="contact_ringtone_pulse_description">Clean and discreet</string>
     <string name="contact_ringtone_fiesta_description">Marimba and congas</string>
-    <string name="sim_contacts_title">SIM contacts</string>
+    <string name="sim_contacts_title">Import from the SIM</string>
 </resources>

@@ -14,13 +14,13 @@ import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
 import androidx.annotation.RequiresApi
 import androidx.core.os.BundleCompat
+import com.bookverse.contacts.App
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.model.ContactPhone
 import com.bookverse.contacts.data.model.RecentOperation
 import com.bookverse.contacts.data.model.RecentType
 import com.bookverse.contacts.data.repository.BlockedNumberLookup
-import com.bookverse.contacts.data.repository.ContactRepository
 import com.bookverse.contacts.data.repository.RecentOperationsRepository
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
@@ -64,6 +64,7 @@ class FunPhoneInCallService : InCallService() {
     private val startedOutgoingCallIds = mutableSetOf<String>()
     private var openingCallScreenFor: String? = null
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val appContainer by lazy { (application as App).container }
 
     @Volatile
     private var availableEndpoints: List<CallEndpoint> = emptyList()
@@ -206,6 +207,7 @@ class FunPhoneInCallService : InCallService() {
     override fun onCreate() {
         super.onCreate()
         CallController.attach(this)
+        serviceScope.launch { appContainer.simContactDirectory.refresh() }
     }
 
     override fun onDestroy() {
@@ -495,7 +497,7 @@ class FunPhoneInCallService : InCallService() {
         }
 
         try {
-            val contactForLog = ContactRepository(applicationContext).findContactByPhoneNumber(number)
+            val contactForLog = appContainer.contactRepository.findContactByPhoneNumber(number)
                 ?: createPlaceholderContact(number)
             RecentOperationsRepository(applicationContext).addRecentOperation(
                 RecentOperation(
@@ -518,7 +520,7 @@ class FunPhoneInCallService : InCallService() {
     }
 
     private suspend fun findCaller(number: String): Contact? = try {
-        ContactRepository(applicationContext).findContactByPhoneNumber(number)
+        appContainer.contactRepository.findContactByPhoneNumber(number)
     } catch (cancellation: CancellationException) {
         throw cancellation
     } catch (_: Exception) {

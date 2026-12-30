@@ -100,6 +100,7 @@ import com.bookverse.contacts.ui.components.getPhoneTypeLabel
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.settings.LocaleController
+import com.bookverse.contacts.domain.contacts.sim.SimContactPolicy
 import com.bookverse.contacts.ui.viewmodel.ContactsViewModel
 import com.bookverse.contacts.utils.ContactUtils
 import com.bookverse.contacts.utils.VibrationUtils
@@ -127,6 +128,7 @@ fun ContactDetailsScreen(
     contactsViewModel: ContactsViewModel,
     contactTagViewModel: com.bookverse.contacts.ui.viewmodel.ContactTagViewModel? = null,
     onCopyToSim: ((name: String, number: String) -> Unit)? = null,
+    onSaveToPhone: (Contact) -> Unit = {},
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -193,6 +195,7 @@ fun ContactDetailsScreen(
     }
 
     val isFavorite = contact.isFavorite
+    val isSimContact = SimContactPolicy.isSimContact(contact)
     val contactAccounts = remember(contact.accounts) {
         contact.accounts.orEmpty().filterNot {
             it.name in ContactAccount.ACCOUNTS_BLACKLIST
@@ -376,7 +379,7 @@ fun ContactDetailsScreen(
             val contactNotes = contact.notes?.takeIf { it.isNotBlank() }
             val contactBirthday = contact.birthday
             val contactRingtone = contact.ringtone.toContactRingtone()
-            val canChooseRingtone = contact.id.isNotBlank()
+            val canChooseRingtone = contact.id.isNotBlank() && !isSimContact
 
             val callIcon = rememberVectorPainter(Icons.Outlined.Call)
             val messageIcon = rememberVectorPainter(Icons.AutoMirrored.Outlined.Message)
@@ -484,16 +487,18 @@ fun ContactDetailsScreen(
                                     },
                                 )
                             }
-                            ContactQuickAction(
-                                icon = favoriteIcon,
-                                label = stringResource(R.string.contact_action_favorite),
-                                contentDescription = favoriteDescription,
-                                selected = isFavorite,
-                                modifier = Modifier.weight(1f),
-                                onClick = {
-                                    contactsViewModel.toggleFavorite(contact.id, favoriteMessage)
-                                },
-                            )
+                            if (!isSimContact) {
+                                ContactQuickAction(
+                                    icon = favoriteIcon,
+                                    label = stringResource(R.string.contact_action_favorite),
+                                    contentDescription = favoriteDescription,
+                                    selected = isFavorite,
+                                    modifier = Modifier.weight(1f),
+                                    onClick = {
+                                        contactsViewModel.toggleFavorite(contact.id, favoriteMessage)
+                                    },
+                                )
+                            }
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                     }
@@ -696,6 +701,7 @@ fun ContactDetailsScreen(
                 item(key = "actions") {
                     Column {
                         DetailSectionDivider()
+                        if (isSimContact) SaveSimContactRow(onClick = { onSaveToPhone(contact) })
                         DetailRow(
                             icon = shareIcon,
                             headline = stringResource(CoreUiR.string.share),
@@ -734,7 +740,7 @@ fun ContactDetailsScreen(
                         }
                         DetailRow(
                             icon = deleteIcon,
-                            headline = stringResource(CoreUiR.string.delete),
+                            headline = stringResource(if (isSimContact) R.string.sim_contact_delete else CoreUiR.string.delete),
                             headlineColor = MaterialTheme.colorScheme.error,
                             iconTint = MaterialTheme.colorScheme.error,
                             onClick = { showDeleteDialog = true },
@@ -792,7 +798,12 @@ fun ContactDetailsScreen(
                 )
             }
 
-            if (showDeleteDialog) {
+            if (showDeleteDialog && isSimContact) {
+                DeleteSimContactDialog(
+                    onConfirm = { contactsViewModel.sim.delete(setOf(contact.id)) { deleted -> if (deleted) onBackClick() } },
+                    onDismiss = { showDeleteDialog = false },
+                )
+            } else if (showDeleteDialog) {
                 ConfirmDialog(
                     onConfirm = {
                         contactsViewModel.deleteContact(
@@ -892,8 +903,8 @@ fun ContactDetailsScreen(
                         } else {
                             contactsViewModel.shareContactCard(contact, context, includePhoto = false)
                         }
-                    },
-                    onCopyToSim = onCopyToSim?.takeIf { contact.phones.isNotEmpty() }?.let { copy ->
+                    }.takeUnless { isSimContact },
+                    onCopyToSim = onCopyToSim?.takeIf { contact.phones.isNotEmpty() && !isSimContact }?.let { copy ->
                         { runPhoneAction { number -> copy(contact.name, number) } }
                     },
                     onDismiss = { showShareOptionsDialog = false },

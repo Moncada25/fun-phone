@@ -584,5 +584,5 @@
     <string name="call_ringtone_empty">With no ringtones in the list, the phone default plays.</string>
     <string name="call_ringtone_add_error">Some files couldn\'t be added. Use audio files of up to %1$d MB.</string>
     <string name="call_ringtone_limit">Your list is full (maximum: %1$d). Remove a ringtone to add another.</string>
-    <string name="sim_contacts_description">Import, save, edit or delete the contacts on your SIM card</string>
+    <string name="sim_contacts_description">Copy the contacts on your SIM card to the phone or an account</string>
 </resources>

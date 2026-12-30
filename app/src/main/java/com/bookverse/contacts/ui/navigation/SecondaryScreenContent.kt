@@ -39,6 +39,8 @@ import com.bookverse.contacts.ui.screens.contacts.CreateProfileScreen
 import com.bookverse.contacts.ui.screens.dialer.DialerScreen
 import com.bookverse.contacts.ui.screens.contacts.ContactRecycleBinScreen
 import com.bookverse.contacts.ui.screens.contacts.DuplicateContactsScreen
+import com.bookverse.contacts.ui.components.ContactDraft
+import com.bookverse.contacts.domain.contacts.ContactNamePolicy
 import com.bookverse.contacts.ui.screens.contacts.SimContactsScreen
 import com.bookverse.contacts.ui.screens.contacts.FavoritesReorderScreen
 import com.bookverse.contacts.ui.screens.contacts.ProfileScreen
@@ -103,6 +105,8 @@ fun SecondaryScreenContent(
     onSelectedContactChange: (Contact?) -> Unit,
     contactBeingEdited: Contact?,
     onContactBeingEditedChange: (Contact?) -> Unit,
+    contactDraft: ContactDraft,
+    onContactDraftChange: (ContactDraft) -> Unit,
     addContactPhone: String,
     onAddContactPhoneChange: (String) -> Unit,
     addContactCountry: Country?,
@@ -126,6 +130,16 @@ fun SecondaryScreenContent(
     onFontChange: (() -> Unit)?
 ) {
     val appContainer = (LocalContext.current.applicationContext as App).container
+    val createContactFrom = { draft: ContactDraft, number: String ->
+        onContactDraftChange(draft)
+        onAddContactPhoneChange(number)
+        onAddContactCountryChange(null)
+        navigationViewModel.openSecondary(SecondaryScreen.ADD_CONTACT)
+    }
+    val saveSimContactToPhone = { contact: Contact ->
+        val name = contact.name.takeIf { ContactNamePolicy.hasRealName(contact) }.orEmpty()
+        createContactFrom(ContactDraft(name), contact.phones.firstOrNull()?.number.orEmpty())
+    }
     when (screen) {
         SecondaryScreen.SETTINGS -> {
             val backupContext = LocalContext.current
@@ -166,9 +180,7 @@ fun SecondaryScreenContent(
         )
 
         SecondaryScreen.DETAIL -> selectedContact?.let { contact ->
-            val simContactsViewModel: SimContactsViewModel = viewModel(
-                factory = appContainer.simContactsViewModelFactory,
-            )
+            val simState by contactsViewModel.sim.state.collectAsStateWithLifecycle()
             ContactDetailsScreen(
                 phoneActions = PhoneActions,
                 contact = contact,
@@ -180,10 +192,10 @@ fun SecondaryScreenContent(
                     navigationViewModel.openSecondary(SecondaryScreen.UPDATE_CONTACT)
                     onContactBeingEditedChange(contactToEdit)
                 },
-                onCopyToSim = { name, number ->
-                    simContactsViewModel.openNewContact(name, number)
-                    navigationViewModel.openSecondary(SecondaryScreen.SIM_CONTACTS)
+                onCopyToSim = simState.accounts.firstOrNull()?.let { account ->
+                    { name, number -> createContactFrom(ContactDraft(name, account), number) }
                 },
+                onSaveToPhone = saveSimContactToPhone,
             )
         }
 
@@ -486,9 +498,15 @@ fun SecondaryScreenContent(
                 navigationViewModel.replaceSecondary(SecondaryScreen.DETAIL)
                 onContactBeingEditedChange(null)
                 onAddContactPhoneChange("")
+                onContactDraftChange(ContactDraft())
             },
-            onBackClick = { navigationViewModel.navigateBack() },
+            onBackClick = {
+                navigationViewModel.navigateBack()
+                onAddContactPhoneChange("")
+                onContactDraftChange(ContactDraft())
+            },
             phoneNumber = addContactPhone,
+            draft = contactDraft,
             country = addContactCountry,
             appSettingsViewModel = appSettingsViewModel,
             contactsViewModel = contactsViewModel,
@@ -517,7 +535,8 @@ fun SecondaryScreenContent(
                 contactToEdit = contact,
                 appSettingsViewModel = appSettingsViewModel,
                 contactsViewModel = contactsViewModel,
-                contactTagViewModel = contactTagViewModel
+                contactTagViewModel = contactTagViewModel,
+                onSaveToPhone = saveSimContactToPhone,
             )
         }
 
@@ -652,7 +671,7 @@ fun SecondaryScreenContent(
                     .container
                     .duplicateContactsViewModelFactory,
             )
-            val contacts = contactsViewModel.contacts.collectAsStateWithLifecycle().value
+            val contacts = contactsViewModel.phoneContacts.collectAsStateWithLifecycle().value
 
             DuplicateContactsScreen(
                 contacts = contacts,
@@ -678,7 +697,7 @@ fun SecondaryScreenContent(
             val simContactsViewModel: SimContactsViewModel = viewModel(
                 factory = appContainer.simContactsViewModelFactory,
             )
-            val contacts by contactsViewModel.contacts.collectAsStateWithLifecycle()
+            val contacts by contactsViewModel.phoneContacts.collectAsStateWithLifecycle()
             val accounts by contactsViewModel.accounts.collectAsStateWithLifecycle()
 
             SimContactsScreen(

@@ -179,7 +179,7 @@ fun SettingsScreen(
     var activeSheet by rememberSaveable { mutableStateOf<SettingsSheet?>(null) }
     val dismissSheet = { activeSheet = null }
     val coroutineScope = rememberCoroutineScope()
-    val contacts by contactsViewModel.contacts.collectAsStateWithLifecycle()
+    val contacts by contactsViewModel.phoneContacts.collectAsStateWithLifecycle()
     val accounts by contactsViewModel.accounts.collectAsStateWithLifecycle()
     val isImporting by contactsViewModel.isImporting.collectAsStateWithLifecycle()
     val importResult by contactsViewModel.importResult.collectAsStateWithLifecycle()

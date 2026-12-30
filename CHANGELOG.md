@@ -12,10 +12,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ringtone, silent or random. Random plays a different ringtone on each call, from the Fun Phone
   ringtones you mark and up to 20 songs or sounds of your own. A ringtone chosen for a contact always
   comes first.
-- Contacts: SIM contacts, in Settings, reads the contacts on the SIM card and imports them to the phone or
-  an account, skipping the ones already there. You can also save, edit and delete contacts on the SIM.
-- Contacts: a contact can be copied to the SIM card from its share options.
-- With two SIM cards, Android 12 or newer lets you choose which one to use; Android 10 and 11 use the default one.
+- Contacts: the contacts on the SIM card appear in the contact list and in the count by account, marked as
+  SIM. A contact that is also on the phone appears once. They can be searched, called, edited and deleted
+  like the others, with the name and number a SIM can store, and saved to the phone to add the rest.
+- Contacts: a new contact can be saved on the SIM card, and an existing one copied to it.
+- Calls: the caller's name also shows when the contact is only on the SIM card.
+- Contacts: Import from the SIM, in Settings, copies its contacts to the phone or an account, skipping the
+  ones already there.
+- Contacts: sort by account groups the list by where each contact is saved.
+- With two SIM cards, Android 12 or newer shows both; Android 10 and 11 use the default one.
 
 ### Fixed
 - Calls: with Full screen, an incoming call opens its screen once while Fun Phone is open. Before, the app

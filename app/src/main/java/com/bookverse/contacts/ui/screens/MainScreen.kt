@@ -59,6 +59,7 @@ import com.bookverse.contacts.settings.Fonts
 import com.bookverse.contacts.ui.auth.PasswordAuthDialogs
 import com.bookverse.contacts.ui.auth.rememberPasswordAuthState
 import com.bookverse.contacts.ui.components.CallStateBanner
+import com.bookverse.contacts.ui.components.ContactDraft
 import com.bookverse.contacts.ui.screens.calls.IncomingCallTurn
 import com.bookverse.contacts.ui.screens.calls.rememberIncomingCallTurn
 import com.bookverse.contacts.ui.components.StatusBarProtection
@@ -186,6 +187,7 @@ fun MainScreen(
     var editedContactId by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedContact by remember { mutableStateOf<Contact?>(null) }
     var addContactPhone by remember { mutableStateOf("") }
+    var contactDraft by remember { mutableStateOf(ContactDraft()) }
     var addContactCountry by remember { mutableStateOf<Country?>(null) }
     var contactBeingEdited by remember { mutableStateOf<Contact?>(null) }
     val dialerPhoneNumber = navState.dialerNumber
@@ -581,6 +583,8 @@ fun MainScreen(
                                     onSelectedContactChange = { selectedContact = it; selectedContactId = it?.id },
                                     contactBeingEdited = contactBeingEdited,
                                     onContactBeingEditedChange = { contactBeingEdited = it; editedContactId = it?.id },
+                                    contactDraft = contactDraft,
+                                    onContactDraftChange = { contactDraft = it },
                                     addContactPhone = addContactPhone,
                                     onAddContactPhoneChange = { addContactPhone = it },
                                     addContactCountry = addContactCountry,

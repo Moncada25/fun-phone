@@ -6,6 +6,7 @@ object SimContactInputPolicy {
     const val UNSUPPORTED_NAME_LENGTH = -1
     private const val GSM_SYMBOLS = " @£${'$'}¥_!\"#¤%&'()*+,-./:;<=>?¡§¿"
     private const val GSM_LETTERS = "èéùìòÇØøÅåΔΦΓΛΩΠΨΣΘΞÆæßÉÄÖÑÜäöñüà"
+    private const val SERVICE_NUMBER_SYMBOLS = "+*#"
     private const val DIALABLE_SYMBOLS = "*#,;"
 
     fun normalizeName(name: String): String = name.trim().replace(Regex("\\s+"), " ")
@@ -30,6 +31,12 @@ object SimContactInputPolicy {
                 char in DIALABLE_SYMBOLS -> append(char)
             }
         }
+    }
+
+    fun numberWithCountry(number: String, countryCode: String?): String {
+        val clean = normalizeNumber(number)
+        val code = countryCode?.filter(Char::isDigit).orEmpty()
+        return if (code.isEmpty() || clean.any { it in SERVICE_NUMBER_SYMBOLS }) clean else "+$code${clean.removePrefix(code)}"
     }
 
     fun check(

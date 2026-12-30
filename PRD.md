@@ -117,7 +117,7 @@ repository/data boundaries across feature and core Gradle modules.
 - **CD-008**: Operate offline through Room-based caches (populated by `ContactSyncWorker`) and degraded “limited mode” when contacts permission is missing.
 - **CD-009**: Surface Phone Status diagnostics including default dialer request, permission checks, and quick links to OS settings.
 - **CD-010**: Find duplicate contacts locally (with ignorable pairs) and keep deleted contacts in a recoverable recycle bin.
-- **CD-011**: Read, import, save, edit and delete the contacts stored on the SIM card, choosing the SIM on Android 12+ and using the default one on Android 10 and 11.
+- **CD-011**: Show the contacts stored on the SIM card in the contact list, the dialer and calls, once when they are also on the phone; create, edit and delete them from the regular contact form, and import them in bulk from Settings. Every SIM is used on Android 12+ and the default one on Android 10 and 11.
 
 ### 3.2 Notes & Reminders (NR)
 - **NR-001**: Compose editor with rich text, headings, locked mode, checklist support, images, folders, tags, global search, and archived states.

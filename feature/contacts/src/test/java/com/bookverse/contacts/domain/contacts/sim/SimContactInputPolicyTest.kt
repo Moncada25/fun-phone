@@ -61,4 +61,12 @@ class SimContactInputPolicyTest {
 
     private fun check(name: String, number: String) =
         SimContactInputPolicy.check(card, name, number) { null }
+
+    @Test
+    fun theCountryCodeIsAddedOnlyToNumbersThatNeedIt() {
+        assertEquals("+573005550199", SimContactInputPolicy.numberWithCountry("300 555-0199", "+57"))
+        assertEquals("+13005550199", SimContactInputPolicy.numberWithCountry("+1 300 555 0199", "57"))
+        assertEquals("*611", SimContactInputPolicy.numberWithCountry("*611", "57"))
+        assertEquals("3005550199", SimContactInputPolicy.numberWithCountry("3005550199", null))
+    }
 }

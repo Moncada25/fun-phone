@@ -572,5 +572,5 @@
     <string name="call_ringtone_empty">Ist die Liste leer, erklingt der Standardton des Telefons.</string>
     <string name="call_ringtone_add_error">Einige Dateien konnten nicht hinzugefügt werden. Verwende Audiodateien bis %1$d MB.</string>
     <string name="call_ringtone_limit">Deine Liste ist voll (maximal: %1$d). Entferne einen Klingelton, um einen anderen hinzuzufügen.</string>
-    <string name="sim_contacts_description">Kontakte auf deiner SIM-Karte importieren, speichern, bearbeiten oder löschen</string>
+    <string name="sim_contacts_description">Kopiere die Kontakte deiner SIM-Karte auf das Telefon oder in ein Konto</string>
 </resources>

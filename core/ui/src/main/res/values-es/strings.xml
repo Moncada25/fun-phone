@@ -498,5 +498,5 @@
     <string name="contact_ringtone_classic_description">Campana de teléfono</string>
     <string name="contact_ringtone_pulse_description">Limpio y discreto</string>
     <string name="contact_ringtone_fiesta_description">Marimba y congas</string>
-    <string name="sim_contacts_title">Contactos de la SIM</string>
+    <string name="sim_contacts_title">Importar de la SIM</string>
 </resources>

@@ -8,6 +8,8 @@ import com.bookverse.contacts.data.repository.ContactRecycleBinRepository
 import com.bookverse.contacts.data.repository.ContactRepository
 import com.bookverse.contacts.data.repository.DataStoreGameStatsRepository
 import com.bookverse.contacts.data.repository.HolidaysRepository
+import com.bookverse.contacts.data.sim.SimContactDirectory
+import com.bookverse.contacts.data.sim.SimPhonebooks
 import com.bookverse.contacts.domain.telemetry.FunnelTelemetry
 import com.bookverse.contacts.domain.holidays.CalendarEventSource
 import com.bookverse.contacts.domain.holidays.HolidayPreferences
@@ -40,7 +42,9 @@ class AppContainer(
 
     val callRepository: CallRepository = DefaultCallRepository
     val settingsStore: AppSettingsStore = DataStoreAppSettingsStore
-    val contactRepository: ContactRepository by lazy { ContactRepository(appContext) }
+    private val simPhonebook by lazy { SimPhonebooks.create(appContext) }
+    val simContactDirectory by lazy { SimContactDirectory(simPhonebook) }
+    val contactRepository: ContactRepository by lazy { ContactRepository(appContext, simContactDirectory) }
     val contactRecycleBin: ContactRecycleBin by lazy {
         ContactRecycleBinRepository(appContext, contactRepository)
     }
@@ -67,13 +71,19 @@ class AppContainer(
         AppSettingsViewModelFactory(settingsStore)
     }
     val contactsViewModelFactory by lazy {
-        ContactsViewModelFactory(application, contactRepository, contactRecycleBin, funnelTelemetry)
+        ContactsViewModelFactory(
+            application,
+            contactRepository,
+            contactRecycleBin,
+            funnelTelemetry,
+            simContactDirectory,
+        )
     }
     val contactRecycleBinViewModelFactory by lazy {
         ContactRecycleBinViewModelFactory(contactRecycleBin)
     }
     val simContactsViewModelFactory by lazy {
-        SimContactsViewModelFactory(appContext, contactRepository)
+        SimContactsViewModelFactory(simPhonebook, contactRepository)
     }
     val contactTagViewModelFactory by lazy {
         ContactTagViewModelFactory(appContext)

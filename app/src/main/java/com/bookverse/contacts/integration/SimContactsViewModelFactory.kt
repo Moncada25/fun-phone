@@ -1,14 +1,13 @@
 package com.bookverse.contacts.integration
 
-import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.bookverse.contacts.data.repository.ContactRepository
-import com.bookverse.contacts.data.sim.SimPhonebooks
+import com.bookverse.contacts.domain.contacts.sim.SimPhonebook
 import com.bookverse.contacts.ui.viewmodel.SimContactsViewModel
 
 class SimContactsViewModelFactory(
-    private val context: Context,
+    private val phonebook: SimPhonebook,
     private val contactRepository: ContactRepository,
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -17,7 +16,7 @@ class SimContactsViewModelFactory(
         }
         @Suppress("UNCHECKED_CAST")
         return SimContactsViewModel(
-            phonebook = SimPhonebooks.create(context),
+            phonebook = phonebook,
             readPhoneContacts = contactRepository::getContacts,
             insertContact = { contact, account ->
                 contactRepository.insertContact(contact, account, favorite = null)

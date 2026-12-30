@@ -578,5 +578,5 @@
     <string name="call_ringtone_empty">Si la lista está vacía, suena el predeterminado del teléfono.</string>
     <string name="call_ringtone_add_error">Algunos archivos no se pudieron agregar. Usa archivos de audio de hasta %1$d MB.</string>
     <string name="call_ringtone_limit">Tu lista está llena (máximo: %1$d). Quita un tono para agregar otro.</string>
-    <string name="sim_contacts_description">Importa, guarda, edita o elimina los contactos de tu tarjeta SIM</string>
+    <string name="sim_contacts_description">Copia los contactos de tu tarjeta SIM al teléfono o a una cuenta</string>
 </resources>

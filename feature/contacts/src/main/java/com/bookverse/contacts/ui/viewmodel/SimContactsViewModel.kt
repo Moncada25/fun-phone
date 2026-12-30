@@ -8,19 +8,12 @@ import com.bookverse.contacts.data.model.ContactAccount
 import com.bookverse.contacts.domain.contacts.sim.SimCard
 import com.bookverse.contacts.domain.contacts.sim.SimContact
 import com.bookverse.contacts.domain.contacts.sim.SimContactImportPlanner
-import com.bookverse.contacts.domain.contacts.sim.SimContactInputPolicy
 import com.bookverse.contacts.domain.contacts.sim.SimPhonebook
-import com.bookverse.contacts.domain.contacts.sim.SimWriteResult
 import com.bookverse.contacts.domain.contacts.vcard.VCardImportSummary
-import com.bookverse.contacts.feature.contacts.R
-import com.bookverse.contacts.ui.components.SnackbarType
-import com.bookverse.contacts.ui.feedback.UiMessage
-import com.bookverse.contacts.ui.feedback.UiMessageChannel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,16 +23,6 @@ import kotlinx.coroutines.withContext
 
 enum class SimContactsStatus { LOADING, READY, NO_SIM, ERROR }
 
-enum class SimContactsWork { IMPORTING, SAVING, DELETING }
-
-@Immutable
-data class SimContactForm(
-    val original: SimContact? = null,
-    val initialName: String = "",
-    val initialNumber: String = "",
-    val error: SimWriteResult? = null,
-)
-
 @Immutable
 data class SimContactsUiState(
     val status: SimContactsStatus = SimContactsStatus.LOADING,
@@ -48,8 +31,7 @@ data class SimContactsUiState(
     val contacts: List<SimContact> = emptyList(),
     val storedOnPhone: Set<Long> = emptySet(),
     val selectedIds: Set<Long> = emptySet(),
-    val work: SimContactsWork? = null,
-    val form: SimContactForm? = null,
+    val importing: Boolean = false,
     val importSummary: VCardImportSummary? = null,
 ) {
     val pendingImport: List<SimContact>
@@ -64,9 +46,6 @@ class SimContactsViewModel(
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(SimContactsUiState())
     val uiState: StateFlow<SimContactsUiState> = _uiState.asStateFlow()
-
-    private val messageChannel = UiMessageChannel()
-    val messages: Flow<UiMessage> = messageChannel.messages
 
     private val phoneContacts = MutableStateFlow<List<Contact>>(emptyList())
     private val _simAccountTypes = MutableStateFlow<Set<String>>(emptySet())
@@ -93,7 +72,7 @@ class SimContactsViewModel(
 
     fun selectCard(card: SimCard) {
         val state = _uiState.value
-        if (state.work != null || state.selectedCard == card) return
+        if (state.importing || state.selectedCard == card) return
         loadJob?.cancel()
         loadJob = viewModelScope.launch(workerDispatcher) {
             _uiState.update {
@@ -103,7 +82,6 @@ class SimContactsViewModel(
                     contacts = emptyList(),
                     storedOnPhone = emptySet(),
                     selectedIds = emptySet(),
-                    form = it.form?.copy(error = null),
                 )
             }
             showCard(state.cards, card)
@@ -128,82 +106,11 @@ class SimContactsViewModel(
 
     fun clearSelection() = _uiState.update { it.copy(selectedIds = emptySet()) }
 
-    fun openNewContact(name: String = "", number: String = "") = _uiState.update {
-        it.copy(form = SimContactForm(initialName = name, initialNumber = number))
-    }
-
-    fun openContact(contact: SimContact) = _uiState.update {
-        it.copy(
-            form = SimContactForm(
-                original = contact,
-                initialName = contact.name,
-                initialNumber = contact.number,
-            ),
-        )
-    }
-
-    fun closeForm() = _uiState.update { it.copy(form = null) }
-
-    fun clearFormError() = _uiState.update { state ->
-        if (state.form?.error == null) state else state.copy(form = state.form.copy(error = null))
-    }
-
     fun clearImportSummary() = _uiState.update { it.copy(importSummary = null) }
-
-    fun save(name: String, number: String) {
-        val form = _uiState.value.form ?: return
-        launchWork(SimContactsWork.SAVING) { card ->
-            val cleanName = SimContactInputPolicy.normalizeName(name)
-            val cleanNumber = SimContactInputPolicy.normalizeNumber(number)
-            val result = if (form.original == null) {
-                phonebook.insert(card, cleanName, cleanNumber)
-            } else {
-                phonebook.update(card, form.original, cleanName, cleanNumber)
-            }
-            when (result) {
-                SimWriteResult.SAVED -> finishSave(
-                    card,
-                    if (form.original == null) R.string.sim_contact_added else R.string.sim_contact_updated,
-                    SnackbarType.Success,
-                )
-
-                SimWriteResult.CONTACT_CHANGED -> finishSave(
-                    card,
-                    R.string.sim_contact_changed,
-                    SnackbarType.Error,
-                )
-
-                else -> _uiState.update { state -> state.copy(form = state.form?.copy(error = result)) }
-            }
-        }
-    }
-
-    private suspend fun finishSave(card: SimCard, messageRes: Int, type: SnackbarType) {
-        closeForm()
-        messageChannel.send(messageRes, type)
-        reload(card)
-    }
-
-    fun delete(contacts: List<SimContact>) {
-        if (contacts.isEmpty()) return
-        launchWork(SimContactsWork.DELETING) { card ->
-            val deleted = contacts.count { phonebook.delete(card, it) == SimWriteResult.SAVED }
-            val failed = contacts.size - deleted
-            _uiState.update { it.copy(selectedIds = emptySet()) }
-            messageChannel.send(
-                if (failed == 0) {
-                    UiMessage.plural(R.plurals.sim_contacts_deleted, deleted, SnackbarType.Success)
-                } else {
-                    UiMessage.plural(R.plurals.sim_contacts_delete_failed, failed, SnackbarType.Error)
-                },
-            )
-            reload(card)
-        }
-    }
 
     fun import(contacts: List<SimContact>, account: ContactAccount, onImported: () -> Unit) {
         if (contacts.isEmpty()) return
-        launchWork(SimContactsWork.IMPORTING) {
+        launchImport {
             val plan = SimContactImportPlanner.plan(contacts, currentPhoneContacts(), account)
             var imported = 0
             for (contact in plan.toImport) {
@@ -245,8 +152,6 @@ class SimContactsViewModel(
         refreshStoredOnPhone()
     }
 
-    private suspend fun reload(card: SimCard) = showCard(_uiState.value.cards, card)
-
     private fun refreshStoredOnPhone() {
         val phone = withoutSimOnlyContacts(phoneContacts.value)
         _uiState.update { state ->
@@ -268,16 +173,15 @@ class SimContactsViewModel(
     private fun withoutSimOnlyContacts(contacts: List<Contact>): List<Contact> =
         SimContactImportPlanner.withoutSimOnlyContacts(contacts, simAccountTypes.value)
 
-    private fun launchWork(work: SimContactsWork, block: suspend (SimCard) -> Unit) {
+    private fun launchImport(block: suspend () -> Unit) {
         val state = _uiState.value
-        val card = state.selectedCard ?: return
-        if (state.work != null || state.status != SimContactsStatus.READY) return
-        _uiState.update { it.copy(work = work) }
+        if (state.importing || state.status != SimContactsStatus.READY) return
+        _uiState.update { it.copy(importing = true) }
         viewModelScope.launch(workerDispatcher) {
             try {
-                block(card)
+                block()
             } finally {
-                _uiState.update { it.copy(work = null) }
+                _uiState.update { it.copy(importing = false) }
             }
         }
     }

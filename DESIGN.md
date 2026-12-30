@@ -653,6 +653,9 @@ ejemplo, así que no se mantiene una copia aparte.
   ya cargó, nunca pasa por el fondo liso. Si un contacto tiene un solo fondo, entrante o en curso, se
   usa en toda la llamada (`CallBackgroundPolicy.forWholeCall`). El fondo de un contacto puede ser una
   imagen o uno de los incluidos, y siempre gana al general.
+- Los contactos de la SIM salen en la lista con `SimBadge` y su propia fila en el sheet de cuentas. Usan el
+  mismo formulario con solo nombre y un número; lo que la SIM no guarda se ofrece con «Guardar en el teléfono».
+  Si el contacto también está en el teléfono, se muestra una sola vez (`SimContactPolicy.merge`).
 - El tono de un contacto se elige en `ContactRingtoneSheet`: predeterminado del teléfono, un sonido del
   teléfono, un tono de Fun Phone o silencio, que solo vibra. El formulario lo guarda con el resto; la ficha del contacto lo
   guarda al elegir. Si el sonido ya no puede reproducirse, suena el predeterminado.

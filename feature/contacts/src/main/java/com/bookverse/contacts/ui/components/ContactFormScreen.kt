@@ -105,6 +105,13 @@ import com.bookverse.contacts.ui.viewmodel.ContactSaveResult
 import com.bookverse.contacts.ui.viewmodel.ContactTagViewModel
 import com.bookverse.contacts.ui.viewmodel.ContactsViewModel
 import com.bookverse.contacts.utils.ContactDisplay
+import androidx.compose.material.icons.filled.SimCard
+import com.bookverse.contacts.data.sim.SimSaveResult
+import com.bookverse.contacts.domain.contacts.ContactNamePolicy
+import com.bookverse.contacts.domain.contacts.sim.SimContactImportPlanner
+import com.bookverse.contacts.domain.contacts.sim.SimContactInputPolicy
+import com.bookverse.contacts.domain.contacts.sim.SimContactPolicy
+import com.bookverse.contacts.domain.contacts.sim.SimWriteResult
 import com.bookverse.contacts.utils.ContactUtils.isValidEmail
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Tags
@@ -128,17 +135,26 @@ fun ContactFormScreen(
     contactsViewModel: ContactsViewModel,
     successMessage: String,
     isProfileEdit: Boolean = false,
-    contactTagViewModel: ContactTagViewModel? = null
+    contactTagViewModel: ContactTagViewModel? = null,
+    draft: ContactDraft = ContactDraft(),
+    onSaveToPhone: ((Contact) -> Unit)? = null,
 ) {
     val backgroundColor = MaterialTheme.colorScheme.background
     val isEditMode = contactToEdit != null
     val callAnswerStyle by appSettingsViewModel.callAnswerStyle.collectAsStateWithLifecycle()
     val incomingCallAppearance by appSettingsViewModel.incomingCallAppearance.collectAsStateWithLifecycle()
-    val accounts by contactsViewModel.accounts.collectAsStateWithLifecycle()
+    val knownAccounts by contactsViewModel.accounts.collectAsStateWithLifecycle()
+    val accounts = remember(knownAccounts) { SimContactImportPlanner.importAccounts(knownAccounts, emptySet()) }
+    val simState by contactsViewModel.sim.state.collectAsStateWithLifecycle()
+    val initialName = remember {
+        contactToEdit?.let { contact ->
+            contact.name.takeUnless { SimContactPolicy.isSimContact(contact) && !ContactNamePolicy.hasRealName(contact) }.orEmpty()
+        } ?: draft.name
+    }
 
     val formKey = rememberSaveable { "form_${contactToEdit?.id ?: "new"}_${System.currentTimeMillis()}" }
 
-    var name by rememberSaveable(formKey) { mutableStateOf(contactToEdit?.name ?: "") }
+    var name by rememberSaveable(formKey) { mutableStateOf(initialName) }
     var nameEdited by rememberSaveable(formKey) { mutableStateOf(isEditMode) }
     var email by rememberSaveable(formKey) { mutableStateOf(contactToEdit?.email ?: "") }
     var company by rememberSaveable(formKey) { mutableStateOf(contactToEdit?.company ?: "") }
@@ -146,22 +162,9 @@ fun ContactFormScreen(
     var selectedCountry by rememberSaveable(formKey, stateSaver = CountryDraftSaver) { mutableStateOf(country) }
     val initialPhones = remember(formKey) {
         if (contactToEdit?.phones?.isNotEmpty() == true) {
-            contactToEdit.phones.map { phone ->
-                val detectedCountry = Countries.detectCountryFromPhoneNumber(phone.number)
-                if (detectedCountry != null) {
-                    phone.copy(
-                        number = Countries.removeCountryCodeFromPhoneNumber(
-                            phone.number,
-                            detectedCountry
-                        ),
-                        countryCode = detectedCountry.code
-                    )
-                } else {
-                    phone.copy(countryCode = phone.countryCode)
-                }
-            }
+            contactToEdit.phones.map(::splitCountryCode)
         } else if (!phoneNumber.isNullOrBlank()) {
-            listOf(ContactPhone(phoneNumber, PhoneEntity.Type.MOBILE, country?.code))
+            listOf(splitCountryCode(ContactPhone(phoneNumber, PhoneEntity.Type.MOBILE, country?.code)))
         } else {
             emptyList()
         }
@@ -221,8 +224,14 @@ fun ContactFormScreen(
     var photoUri by rememberSaveable(formKey) { mutableStateOf(contactToEdit?.photoUri) }
     var photoUpdateKey by rememberSaveable(formKey) { mutableIntStateOf(0) }
     val defaultContactAccount by appSettingsViewModel.defaultContactAccount.collectAsStateWithLifecycle()
-    var selectedAccount by rememberSaveable(formKey) { mutableStateOf(defaultContactAccount) }
-    var accountPicked by rememberSaveable(formKey) { mutableStateOf(false) }
+    var selectedAccount by rememberSaveable(formKey) { mutableStateOf(draft.account ?: defaultContactAccount) }
+    var accountPicked by rememberSaveable(formKey) { mutableStateOf(draft.account != null) }
+    val simAccount = if (isEditMode) {
+        contactToEdit.accounts?.firstOrNull().takeIf { SimContactPolicy.isSimContact(contactToEdit) }
+    } else {
+        selectedAccount.takeIf(SimContactPolicy::isSimAccount)
+    }
+    var simError by rememberSaveable(formKey, simAccount) { mutableStateOf<SimWriteResult?>(null) }
     val accountPrompt = rememberContactAccountPrompt(accounts, appSettingsViewModel)
     var showSheet by rememberSaveable(formKey) { mutableStateOf(false) }
     var showIncomingCallBackgroundSheet by rememberSaveable(formKey) { mutableStateOf(false) }
@@ -331,7 +340,7 @@ fun ContactFormScreen(
 
     val initialSnapshot = remember(formKey) {
         ContactFormSnapshot(
-            name = contactToEdit?.name ?: "",
+            name = initialName,
             email = contactToEdit?.email ?: "",
             company = contactToEdit?.company ?: "",
             notes = contactToEdit?.notes ?: "",
@@ -396,8 +405,11 @@ fun ContactFormScreen(
         }
     }
 
-    val readyToSave by remember {
+    val readyToSave by remember(simAccount != null) {
         derivedStateOf {
+            if (simAccount != null) {
+                return@derivedStateOf !isSaving && phones.firstOrNull()?.number.orEmpty().any(Char::isDigit)
+            }
             !isSaving && name.isNotBlank() && phones.isNotEmpty() &&
                     phones.all { it.number.isNotBlank() } &&
                     (email.isEmpty() || email.isValidEmail())
@@ -407,6 +419,24 @@ fun ContactFormScreen(
     BackHandler(onBack = ::requestCancel)
 
     val scrollBehavior = rememberAppBarScrollBehavior(expandable = false)
+
+    fun saveToSim(account: ContactAccount) {
+        val phone = phones.firstOrNull() ?: return
+        isSaving = true
+        contactsViewModel.sim.save(
+            contactId = contactToEdit?.id,
+            account = account,
+            name = name,
+            number = SimContactInputPolicy.numberWithCountry(phone.number, phone.countryCode),
+        ) { result ->
+            isSaving = false
+            when (result) {
+                is SimSaveResult.Saved -> onSave(result.contact)
+                is SimSaveResult.Rejected ->
+                    if (result.reason == SimWriteResult.CONTACT_CHANGED) cancelForm() else simError = result.reason
+            }
+        }
+    }
 
     fun save(account: ContactAccount) {
         val localUri = photoUri
@@ -586,7 +616,7 @@ fun ContactFormScreen(
                     .imePadding(),
                 contentPadding = PaddingValues(top = 16.dp, bottom = 128.dp),
             ) {
-                item(key = "identity_${formKey}_$photoUpdateKey") {
+                if (simAccount == null) item(key = "identity_${formKey}_$photoUpdateKey") {
                     Column(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -616,13 +646,19 @@ fun ContactFormScreen(
                         ContactFormFieldRow(icon = personIcon) {
                             TextField(
                                 value = name,
-                                isError = nameEdited && name.isBlank(),
+                                isError = if (simAccount != null) {
+                                    simError == SimWriteResult.NAME_TOO_LONG || simError == SimWriteResult.NAME_UNSUPPORTED
+                                } else {
+                                    nameEdited && name.isBlank()
+                                },
                                 onValueChange = {
                                     name = it
                                     nameEdited = true
+                                    simError = null
                                 },
                                 label = stringResource(R.string.name_placeholder),
                                 imeAction = ImeAction.Next,
+                                supportingText = simAccount?.let { simNameSupportingText(simState.card(it), simError) },
                                 modifier = Modifier.fillMaxWidth(),
                             )
                         }
@@ -633,15 +669,18 @@ fun ContactFormScreen(
                                 onPhonesChange = { newPhones ->
                                     updatePhoneCountries(newPhones)
                                     phones = newPhones
+                                    simError = null
                                 },
                                 countrySelected = selectedCountry,
                                 onCountrySelected = { newCountry ->
                                     selectedCountry = newCountry
-                                }
+                                },
+                                singleNumber = simAccount != null,
+                                errorText = simNumberErrorRes(simError)?.let { stringResource(it) },
                             )
                         }
 
-                        ContactFormFieldRow(icon = emailIcon) {
+                        if (simAccount == null) ContactFormFieldRow(icon = emailIcon) {
                             TextField(
                                 value = email,
                                 isError = email.isNotBlank() && !email.isValidEmail(),
@@ -653,7 +692,7 @@ fun ContactFormScreen(
                             )
                         }
 
-                        ContactFormFieldRow(icon = companyIcon) {
+                        if (simAccount == null) ContactFormFieldRow(icon = companyIcon) {
                             TextField(
                                 value = company,
                                 onValueChange = { company = it },
@@ -664,7 +703,16 @@ fun ContactFormScreen(
                     }
                 }
 
-                item(key = "personal_$formKey") {
+                if (simAccount != null) {
+                    item(key = "sim_$formKey") {
+                        SimContactFormNote(
+                            error = simError,
+                            onSaveToPhone = contactToEdit?.let { contact -> onSaveToPhone?.let { { it(contact) } } },
+                        )
+                    }
+                }
+
+                if (simAccount == null) item(key = "personal_$formKey") {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         DetailSectionDivider()
                         DetailSectionHeader(stringResource(R.string.contact_form_section_personal_details))
@@ -706,7 +754,7 @@ fun ContactFormScreen(
                     }
                 }
 
-                if (!isProfileEdit) {
+                if (!isProfileEdit && simAccount == null) {
                     item(key = "preferences_$formKey") {
                         Column(modifier = Modifier.fillMaxWidth()) {
                             DetailSectionDivider()
@@ -826,7 +874,9 @@ fun ContactFormScreen(
                     AppButton(
                         text = stringResource(CoreUiR.string.save),
                         onClick = {
-                            if (isEditMode || isProfileEdit || accountPicked) {
+                            if (simAccount != null) {
+                                saveToSim(simAccount)
+                            } else if (isEditMode || isProfileEdit || accountPicked) {
                                 save(selectedAccount)
                             } else {
                                 accountPrompt.withAccount { account ->
@@ -1006,9 +1056,10 @@ fun ContactFormScreen(
             ContactAccountPromptSheet(accountPrompt, accounts, appSettingsViewModel)
 
             if (showAccountSelector) {
+                val destinations = accounts + simState.accounts
                 OptionsDialog(
                     title = stringResource(CoreUiR.string.account),
-                    options = accounts.map { account ->
+                    options = destinations.map { account ->
                         if (account.isLocal) {
                             stringResource(CoreUiR.string.local_account)
                         } else {
@@ -1016,7 +1067,7 @@ fun ContactFormScreen(
                         }
                     },
                     onOptionSelected = { index ->
-                        selectedAccount = accounts[index]
+                        selectedAccount = destinations[index]
                         accountPicked = true
                         showAccountSelector = false
                     },
@@ -1054,6 +1105,14 @@ fun ContactFormScreen(
             }
         }
     }
+}
+
+private fun splitCountryCode(phone: ContactPhone): ContactPhone {
+    val country = Countries.detectCountryFromPhoneNumber(phone.number) ?: return phone
+    return phone.copy(
+        number = Countries.removeCountryCodeFromPhoneNumber(phone.number, country),
+        countryCode = country.code,
+    )
 }
 
 private fun incomingCallPreviewPhoneTypeLabel(type: PhoneEntity.Type?): Int = when (type) {
@@ -1219,5 +1278,6 @@ internal fun IncomingCallBackgroundField(
 private fun getAccountIcon(accountType: String) = when (accountType) {
     "com.google" -> Icons.Default.Android
     "com.android.local" -> Icons.Outlined.PhoneAndroid
+    SimContactPolicy.ACCOUNT_TYPE -> Icons.Default.SimCard
     else -> Icons.Outlined.AccountCircle
 }

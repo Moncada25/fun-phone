@@ -12,6 +12,7 @@ internal fun ContactSortOrder.labelRes(): Int = when (this) {
     ContactSortOrder.FIRST_NAME -> R.string.contact_sort_first_name
     ContactSortOrder.LAST_NAME -> R.string.contact_sort_last_name
     ContactSortOrder.RECENTLY_ADDED -> R.string.contact_sort_recently_added
+    ContactSortOrder.ACCOUNT -> R.string.contact_sort_account
 }
 
 @Composable

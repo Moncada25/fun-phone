@@ -10,7 +10,13 @@ data class SimCard(
     val capacity: Int? = null,
     val nameMaxLength: Int? = null,
     val numberMaxLength: Int? = null,
-)
+) {
+    val label: String
+        get() {
+            val slot = "SIM ${slotIndex + 1}"
+            return if (carrierName == null || carrierName == slot) slot else "$slot · $carrierName"
+        }
+}
 
 @Immutable
 data class SimContact(

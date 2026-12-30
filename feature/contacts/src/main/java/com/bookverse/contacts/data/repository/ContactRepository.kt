@@ -53,6 +53,7 @@ import contacts.core.util.setOptions
 import contacts.core.util.setOrganization
 import contacts.core.util.sipAddresses
 import contacts.core.util.websiteList
+import com.bookverse.contacts.data.sim.SimContactDirectory
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -64,7 +65,10 @@ import java.util.Locale
 
 private const val MIN_DIGIT_MATCH = 7
 
-class ContactRepository(private val context: Context) {
+class ContactRepository(
+    private val context: Context,
+    private val simContacts: SimContactDirectory? = null,
+) {
     private val contactPhotoStore = ContactPhotoStore(context)
     private val incomingCallBackgroundStore = IncomingCallBackgroundStore(context)
     private val inCallBackgroundStore = InCallBackgroundStore(context)
@@ -216,7 +220,9 @@ class ContactRepository(private val context: Context) {
             return@withContext null
         }
         try {
-            queryPhoneLookup(number) ?: querySavedNumbers(number)
+            queryPhoneLookup(number)
+                ?: querySavedNumbers(number)
+                ?: simContacts?.let { findContactByPhoneNumber(it.contacts(), number) }
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {

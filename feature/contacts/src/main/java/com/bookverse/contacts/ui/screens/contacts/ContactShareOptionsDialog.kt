@@ -12,29 +12,22 @@ import com.bookverse.contacts.ui.components.OptionsDialog
 @Composable
 internal fun ContactShareOptionsDialog(
     onShareQr: () -> Unit,
-    onShareVCard: () -> Unit,
+    onShareVCard: (() -> Unit)?,
     onCopyToSim: (() -> Unit)?,
     onDismiss: () -> Unit,
 ) {
+    val options = listOfNotNull(
+        Triple(stringResource(R.string.share_qr), Icons.Default.QrCode2, onShareQr),
+        onShareVCard?.let { Triple(stringResource(R.string.share_vcard), Icons.Default.ContactPage, it) },
+        onCopyToSim?.let { Triple(stringResource(R.string.sim_contact_copy), Icons.Default.SimCard, it) },
+    )
     OptionsDialog(
         title = stringResource(R.string.share_contact),
-        options = listOfNotNull(
-            stringResource(R.string.share_qr),
-            stringResource(R.string.share_vcard),
-            onCopyToSim?.let { stringResource(R.string.sim_contact_copy) },
-        ),
-        icons = listOfNotNull(
-            Icons.Default.QrCode2,
-            Icons.Default.ContactPage,
-            onCopyToSim?.let { Icons.Default.SimCard },
-        ),
+        options = options.map { it.first },
+        icons = options.map { it.second },
         onOptionSelected = { index ->
             onDismiss()
-            when (index) {
-                0 -> onShareQr()
-                1 -> onShareVCard()
-                2 -> onCopyToSim?.invoke()
-            }
+            options[index].third()
         },
         onDismiss = onDismiss,
     )

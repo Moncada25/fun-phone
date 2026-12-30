@@ -24,7 +24,7 @@ object ContactSortPolicy {
                 .thenByDescending { it.id.toLongOrNull() ?: Long.MIN_VALUE },
         )
 
-        ContactSortOrder.FIRST_NAME, ContactSortOrder.LAST_NAME -> {
+        ContactSortOrder.FIRST_NAME, ContactSortOrder.LAST_NAME, ContactSortOrder.ACCOUNT -> {
             val collator = Collator.getInstance(locale).apply {
                 strength = Collator.SECONDARY
                 decomposition = Collator.CANONICAL_DECOMPOSITION
@@ -51,6 +51,20 @@ object ContactSortPolicy {
     fun sections(sortedContacts: List<Contact>, order: ContactSortOrder): List<ContactGroup> {
         if (order == ContactSortOrder.RECENTLY_ADDED) return emptyList()
         return groupContactsAlphabetically(sortedContacts) { contact -> sectionLabel(contact, order) }
+    }
+
+    fun accountSections(
+        sortedContacts: List<Contact>,
+        accountLabels: Map<String, String>,
+        otherLabel: String,
+    ): List<ContactGroup> {
+        val byAccount = sortedContacts.groupBy { contact ->
+            val names = contact.accounts.orEmpty().map { it.name }.toSet()
+            accountLabels.keys.firstOrNull(names::contains)
+        }
+        return (accountLabels.keys + null).mapNotNull { name ->
+            byAccount[name]?.let { contacts -> ContactGroup(accountLabels[name] ?: otherLabel, contacts) }
+        }
     }
 
     fun sectionLabel(contact: Contact, order: ContactSortOrder): String {
