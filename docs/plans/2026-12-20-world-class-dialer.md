@@ -13,8 +13,8 @@ fases estén implementadas y validadas en dispositivo.
 
 | Fase | Código | Qué falta |
 | --- | --- | --- |
-| 1. Evidencia de llamadas reales | Cuatro arreglos en el PR | Pasan UPG, M01 a M05, M07 a M10 y APP en el Moto. De M06 falta que un menú telefónico reconozca una tecla |
-| 2. Emulador en CI | En `main` (#126); el de API 29, en el PR | Que la suite pase en Android 10 |
+| 1. Evidencia de llamadas reales | Cuatro arreglos en el PR | Hoja completa en el Moto el 2026-12-30: pasan UPG, M01 a M10 y APP |
+| 2. Emulador en CI | En `main` (#126); el de API 29, en el PR y en verde | Nada |
 | 3. Documentos con una sola fuente | En el PR | Nada |
 | 4 y 5. Telecom en `:feature:calls` | En el PR | Nada |
 | 6 y 7. Historial, bloqueo e importación con su ViewModel | En el PR | Nada |
@@ -23,10 +23,10 @@ fases estén implementadas y validadas en dispositivo.
 | 11. Tablets y plegables | En el PR | Revisión en un plegable real, si hay acceso |
 | 12. Buzón de voz visual | Investigación cerrada: no seguir | Nada; comprobar OMTP con la SIM propia es opcional |
 
-Orden propuesto para cerrar: CI en verde en el PR, pasar la hoja en el Moto con la build del PR,
-corregir lo que falle, fusionar y preparar la versión. El PR no se fusiona antes de la pasada
+Orden propuesto para cerrar: CI en verde en el PR, pasar la hoja en el Moto con la build del PR y
+corregir lo que falle (las tres cosas, hechas el 2026-12-30); quedan fusionar y preparar la versión. El PR no se fusiona antes de la pasada
 manual porque las versiones salen de `main` casi a diario y se llevarían el traslado de Telecom sin
-probar. El emulador API 29 y los seguimientos no bloquean la versión. Mientras el PR siga abierto,
+probar. Los seguimientos no bloquean la versión. Mientras el PR siga abierto,
 cada cambio de `main` en llamadas o contactos obliga a repetir la fusión y a revisar la hoja.
 
 ## Punto de partida
@@ -125,7 +125,8 @@ implementar»). No hay Pixel: esa fila sigue `PLANNED`.
 - [x] Tests: el propio job; un test instrumentado que hoy sea inestable se corrige, no se desactiva.
 - [x] Validation: documentación y harness (`./scripts/check.sh --guards`).
 - [x] Validation: tres ejecuciones verdes seguidas del workflow antes de dar la fase por terminada.
-- [ ] Seguimiento dentro de la fase, cuando el job sea estable: segundo emulador API 29.
+- [x] Seguimiento dentro de la fase, cuando el job sea estable: segundo emulador API 29
+  (2026-12-30: en verde en `438a13bf`, con 374 tests y el smoke de llamada).
 
 ### Fase 3: los documentos dicen lo mismo que el código
 
