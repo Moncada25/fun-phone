@@ -43,6 +43,38 @@ class CallRingerTest {
     }
 
     @Test
+    fun usesThePhoneRingerMode_whenDoNotDisturbLetsTheCallThrough() {
+        assertEquals(
+            AudioManager.RINGER_MODE_NORMAL,
+            resolveRingerMode(
+                reportedMode = AudioManager.RINGER_MODE_SILENT,
+                phoneMode = AudioManager.RINGER_MODE_NORMAL,
+                allowedInDoNotDisturb = true,
+            ),
+        )
+        assertEquals(
+            AudioManager.RINGER_MODE_VIBRATE,
+            resolveRingerMode(
+                reportedMode = AudioManager.RINGER_MODE_SILENT,
+                phoneMode = AudioManager.RINGER_MODE_VIBRATE,
+                allowedInDoNotDisturb = true,
+            ),
+        )
+    }
+
+    @Test
+    fun keepsTheReportedRingerMode_whenDoNotDisturbDoesNotLetTheCallThrough() {
+        assertEquals(
+            AudioManager.RINGER_MODE_SILENT,
+            resolveRingerMode(
+                reportedMode = AudioManager.RINGER_MODE_SILENT,
+                phoneMode = AudioManager.RINGER_MODE_NORMAL,
+                allowedInDoNotDisturb = false,
+            ),
+        )
+    }
+
+    @Test
     fun playsWaitingToneOnly_duringAnotherCall() {
         assertEquals(
             RingerOutputs(playRingtone = false, vibrate = false, playWaitingTone = true),

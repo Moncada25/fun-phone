@@ -428,6 +428,7 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
     private fun handleIncomingCall(call: Call, id: String, number: String) {
         serviceScope.launch {
             val callerLookup = async { findCaller(number) }
+            val doNotDisturbCheck = serviceScope.async { DoNotDisturbAccess.letsThrough(applicationContext, number) }
             val blocked = try {
                 isBlockedWithinDeadline(serviceScope, BLOCKED_LOOKUP_TIMEOUT_MILLIS) {
                     BlockedNumberLookup.isBlocked(applicationContext, number)
@@ -454,6 +455,7 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
             val ringtone = readIncomingCallSetting(fallback = CallRingtone(contactRingtone)) {
                 CallPreferences.ringtoneForCall(applicationContext, contactRingtone)
             }
+            val allowedInDoNotDisturb = readIncomingCallSetting(fallback = false) { doNotDisturbCheck.await() }
             withContext(Dispatchers.Main) {
                 caller?.let { applyCallerName(call, id, it.name) }
                 presentIncomingCall(
@@ -462,6 +464,7 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
                     displayName = telecomName ?: caller?.name,
                     fullScreen = fullScreen,
                     ringtone = ringtone,
+                    allowedInDoNotDisturb = allowedInDoNotDisturb,
                 )
             }
 
@@ -593,6 +596,7 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
         displayName: String?,
         fullScreen: Boolean,
         ringtone: CallRingtone,
+        allowedInDoNotDisturb: Boolean,
     ) {
         if (!isStillRinging(id)) return
         val callWaiting = DefaultCallRepository.calls.value.any { other ->
@@ -604,6 +608,7 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
             callWaiting = callWaiting,
             silenced = SilencedCalls.consume(number),
             ringtone = ringtone,
+            allowedInDoNotDisturb = allowedInDoNotDisturb,
             onRandomRingtonePlayed = ::rememberRandomRingtone,
         )
         val keyguardManager = getSystemService(KeyguardManager::class.java)

@@ -12,6 +12,7 @@ import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import android.provider.Settings
 import androidx.core.net.toUri
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
@@ -26,6 +27,9 @@ internal data class RingerOutputs(
     val vibrate: Boolean,
     val playWaitingTone: Boolean,
 )
+
+internal fun resolveRingerMode(reportedMode: Int, phoneMode: Int, allowedInDoNotDisturb: Boolean): Int =
+    if (allowedInDoNotDisturb) phoneMode else reportedMode
 
 internal fun resolveRingerOutputs(
     ringerMode: Int,
@@ -103,14 +107,20 @@ object CallRinger {
         callWaiting: Boolean,
         silenced: Boolean = false,
         ringtone: CallRingtone = CallRingtone(),
+        allowedInDoNotDisturb: Boolean = false,
         onRandomRingtonePlayed: (PlaylistRingtone) -> Unit = {},
     ) {
         if (!tracker.onRinging(callId)) return
         if (silenced) tracker.silence()
         val appContext = context.applicationContext
         val audioManager = appContext.getSystemService(AudioManager::class.java)
+        val reportedMode = audioManager?.ringerMode ?: AudioManager.RINGER_MODE_NORMAL
         val outputs = resolveRingerOutputs(
-            ringerMode = audioManager?.ringerMode ?: AudioManager.RINGER_MODE_NORMAL,
+            ringerMode = resolveRingerMode(
+                reportedMode = reportedMode,
+                phoneMode = Settings.Global.getInt(appContext.contentResolver, Settings.Global.MODE_RINGER, reportedMode),
+                allowedInDoNotDisturb = allowedInDoNotDisturb,
+            ),
             ringVolume = audioManager?.getStreamVolume(AudioManager.STREAM_RING) ?: 0,
             callWaiting = callWaiting,
             silenced = silenced,
