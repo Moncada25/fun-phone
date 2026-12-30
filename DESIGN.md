@@ -658,8 +658,13 @@ ejemplo, así que no se mantiene una copia aparte.
   guarda al elegir. Si el sonido ya no puede reproducirse, suena el predeterminado.
 - Los tonos incluidos son `IncludedRingtone` con su OGG en `res/raw` de `:core:ui`. Se abren desde su
   propia opción, como los fondos de Fun Phone, y Atrás vuelve a las opciones. Cada fila tiene un botón que
-  reproduce una vuelta por el canal multimedia. Se guardan como `android.resource` con el nombre del
+  reproduce una vuelta por el canal multimedia (`RingtonePreview`, compartido con Ajustes). Se guardan como `android.resource` con el nombre del
   recurso; no renombrar esos archivos.
+- El tono general se elige en `CallRingtoneSheet`, en Ajustes: predeterminado del teléfono o aleatorio. La
+  lista del aleatorio son los tonos de Fun Phone marcados y los del usuario, y solo aparece con esa opción
+  activa. El tono o el silencio de un contacto siempre gana al general. No se repite el tono anterior si hay
+  otro (`RingtonePlaylistPolicy`); con la lista vacía o un archivo dañado suena el predeterminado. Los errores
+  al agregar se muestran dentro de la hoja, porque un snackbar quedaría detrás.
 - Los fondos incluidos son datos: `CallBackgroundPreset.art` describe degradado, halos y siluetas en
   coordenadas relativas. `CallBackgroundArtwork` los dibuja en la llamada y `CallBackgroundThumbnail`,
   una sola vez en un bitmap, en `CallBackgroundPresetPicker`, la cuadrícula que comparten Ajustes y el

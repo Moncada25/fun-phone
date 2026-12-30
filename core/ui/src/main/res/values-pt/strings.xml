@@ -421,5 +421,26 @@
     <string name="call_background_contour">Relevo</string>
     <string name="call_background_group_colors">Cores</string>
     <string name="call_background_group_scenes">Cenas</string>
+    <string name="ringtone">Toque</string>
+    <string name="contact_ringtone_default">Padrão do telefone</string>
+    <string name="contact_ringtone_included">Toques do Fun Phone</string>
+    <string name="contact_ringtone_play">Ouvir %1$s</string>
+    <string name="contact_ringtone_stop">Parar %1$s</string>
+    <string name="contact_ringtone_dawn">Aurora</string>
+    <string name="contact_ringtone_forest">Bosque</string>
+    <string name="contact_ringtone_crystal">Cristal</string>
+    <string name="contact_ringtone_neon">Neon</string>
+    <string name="contact_ringtone_breeze">Brisa</string>
+    <string name="contact_ringtone_classic">Clássico</string>
+    <string name="contact_ringtone_pulse">Pulso</string>
+    <string name="contact_ringtone_fiesta">Festa</string>
+    <string name="contact_ringtone_dawn_description">Kalimba acolhedora</string>
+    <string name="contact_ringtone_forest_description">Marimba animada</string>
+    <string name="contact_ringtone_crystal_description">Sinos de vidro</string>
+    <string name="contact_ringtone_neon_description">Sintetizador e bateria</string>
+    <string name="contact_ringtone_breeze_description">Piano elétrico suave</string>
+    <string name="contact_ringtone_classic_description">Campainha de telefone</string>
+    <string name="contact_ringtone_pulse_description">Limpo e discreto</string>
+    <string name="contact_ringtone_fiesta_description">Marimba e congas</string>
     <string name="sim_contacts_title">Contatos do SIM</string>
 </resources>

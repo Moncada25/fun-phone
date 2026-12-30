@@ -17,6 +17,7 @@ import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
 import com.bookverse.contacts.domain.call.ContactRingtone
 import com.bookverse.contacts.domain.call.IncludedRingtone
+import com.bookverse.contacts.domain.call.PlaylistRingtone
 import com.bookverse.contacts.ui.screens.calls.playbackUri
 
 internal data class RingerOutputs(
@@ -50,10 +51,12 @@ internal fun <T : Any> firstPlayingRingtone(
     playIncludedRingtone: (IncludedRingtone) -> T?,
     playContactRingtone: (String) -> T?,
     playDefaultRingtone: () -> T?,
+    playRandomRingtone: () -> T? = { null },
 ): T? = when (contactRingtone) {
     is ContactRingtone.Included -> playIncludedRingtone(contactRingtone.ringtone)
     is ContactRingtone.Custom -> playContactRingtone(contactRingtone.uri)
-    ContactRingtone.Default, ContactRingtone.Silent -> null
+    ContactRingtone.Default -> playRandomRingtone()
+    ContactRingtone.Silent -> null
 } ?: playDefaultRingtone()
 
 internal class RingingCallTracker {
@@ -99,6 +102,8 @@ object CallRinger {
         callWaiting: Boolean,
         silenced: Boolean = false,
         contactRingtone: ContactRingtone = ContactRingtone.Default,
+        randomRingtone: PlaylistRingtone? = null,
+        onRandomRingtonePlayed: (PlaylistRingtone) -> Unit = {},
     ) {
         if (!tracker.onRinging(callId)) return
         if (silenced) tracker.silence()
@@ -111,7 +116,9 @@ object CallRinger {
             silenced = silenced,
             contactRingtone = contactRingtone,
         )
-        if (outputs.playRingtone) playRingtone(appContext, contactRingtone)
+        if (outputs.playRingtone) {
+            playRingtone(appContext, contactRingtone, randomRingtone, onRandomRingtonePlayed)
+        }
         if (outputs.vibrate) vibrate(appContext)
         if (outputs.playWaitingTone) playWaitingTone()
         DiagnosticLog.debug(DiagnosticEvent.CALL_RINGER_STARTED)
@@ -148,12 +155,22 @@ object CallRinger {
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .build()
 
-    private fun playRingtone(context: Context, contactRingtone: ContactRingtone) {
+    private fun playRingtone(
+        context: Context,
+        contactRingtone: ContactRingtone,
+        randomRingtone: PlaylistRingtone?,
+        onRandomRingtonePlayed: (PlaylistRingtone) -> Unit,
+    ) {
         ringtone = firstPlayingRingtone(
             contactRingtone = contactRingtone,
             playIncludedRingtone = { startLoopingOrStop(context, it.playbackUri(context.packageName)) },
             playContactRingtone = { uri -> startLoopingOrStop(context, uri.toUri()) },
             playDefaultRingtone = { startLooping(context, defaultRingtoneUri(context)) },
+            playRandomRingtone = {
+                randomRingtone?.let { random ->
+                    startLoopingOrStop(context, random.playbackUri(context))?.also { onRandomRingtonePlayed(random) }
+                }
+            },
         )
         if (ringtone == null) DiagnosticLog.error(DiagnosticEvent.CALL_RINGER_FAILED)
     }

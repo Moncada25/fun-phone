@@ -125,6 +125,34 @@ class CallRingerTest {
     }
 
     @Test
+    fun playsTheRandomRingtone_whenTheContactHasNone() {
+        assertEquals("random", firstPlayingWithRandom(ContactRingtone.Default) { "random" })
+    }
+
+    @Test
+    fun keepsTheContactRingtone_whenRandomRingtonesAreOn() {
+        val custom = ContactRingtone.Custom("content://synthetic/ringtone")
+        val included = ContactRingtone.Included(IncludedRingtone.NEON, "com.bookverse.contacts")
+
+        assertEquals("content://synthetic/ringtone", firstPlayingWithRandom(custom) { "random" })
+        assertEquals("NEON", firstPlayingWithRandom(included) { "random" })
+    }
+
+    @Test
+    fun fallsBackToTheDefaultRingtone_whenTheRandomOneCannotPlay() {
+        assertEquals("default", firstPlayingWithRandom(ContactRingtone.Default) { null })
+    }
+
+    private fun firstPlayingWithRandom(contactRingtone: ContactRingtone, playRandom: () -> String?): String? =
+        firstPlayingRingtone(
+            contactRingtone = contactRingtone,
+            playIncludedRingtone = { ringtone -> ringtone.name },
+            playContactRingtone = { uri -> uri },
+            playDefaultRingtone = { "default" },
+            playRandomRingtone = playRandom,
+        )
+
+    @Test
     fun reportsNothingPlaying_whenNoRingtoneCanPlay() {
         assertNull(
             firstPlayingRingtone<String>(

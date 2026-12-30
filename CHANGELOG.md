@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Calls: a Ringtone setting for every call. Random plays a different ringtone on each call, from the
+  Fun Phone ringtones you mark and up to 20 songs or sounds of your own. A ringtone chosen for a
+  contact always comes first.
 - Contacts: SIM contacts, in Settings, reads the contacts on the SIM card and imports them to the phone or
   an account, skipping the ones already there. You can also save, edit and delete contacts on the SIM.
 - Contacts: a contact can be copied to the SIM card from its share options.

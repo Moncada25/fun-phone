@@ -565,5 +565,20 @@
     <string name="call_background_image">Tu imagen</string>
     <string name="call_background_image_description">Elige una foto de tu galería.</string>
     <string name="call_background_image_error">No se pudo usar esa imagen. Prueba con otra.</string>
+    <string name="call_ringtone_description">Sonido de las llamadas entrantes. El tono elegido para un contacto siempre tiene prioridad.</string>
+    <string name="call_ringtone_default_description">Todas las llamadas suenan igual</string>
+    <string name="call_ringtone_random">Aleatorio</string>
+    <string name="call_ringtone_random_description">Cada llamada usa un tono distinto de tu lista</string>
+    <string name="call_ringtone_random_value">Aleatorio (%1$d)</string>
+    <string name="call_ringtone_included_hint">Marca los que pueden sonar</string>
+    <string name="call_ringtone_own_title">Tus tonos</string>
+    <string name="call_ringtone_own_description">Canciones o sonidos de tu teléfono (máximo: %1$d). Fun Phone guarda su propia copia.</string>
+    <string name="call_ringtone_add">Agregar del teléfono</string>
+    <string name="call_ringtone_adding">Agregando…</string>
+    <string name="call_ringtone_remove">Quitar %1$s</string>
+    <string name="call_ringtone_empty">Si la lista está vacía, suena el predeterminado del teléfono.</string>
+    <string name="call_ringtone_add_error">Algunos archivos no se pudieron agregar. Usa archivos de audio de hasta %1$d MB.</string>
+    <string name="call_ringtone_limit">Tu lista está llena (máximo: %1$d). Quita un tono para agregar otro.</string>
+    <string name="call_ringtone_no_picker">Ninguna app de este teléfono puede abrir archivos de audio.</string>
     <string name="sim_contacts_description">Importa, guarda, edita o elimina los contactos de tu tarjeta SIM</string>
 </resources>
