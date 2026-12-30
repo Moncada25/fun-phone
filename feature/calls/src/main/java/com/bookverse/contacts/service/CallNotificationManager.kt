@@ -41,6 +41,8 @@ internal suspend fun resolveMissedCallDisplayName(
     } ?: number
 
 object CallNotificationManager {
+    const val INCOMING_GROUP_KEY = "incoming_call"
+    const val ONGOING_GROUP_KEY = "ongoing_call"
     private const val MISSED_CHANNEL_ID = "missed_call_channel"
     private val notificationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 

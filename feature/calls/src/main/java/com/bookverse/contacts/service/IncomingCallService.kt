@@ -316,6 +316,7 @@ class IncomingCallService : Service() {
 
         return NotificationCompat.Builder(this, channelId)
             .setSmallIcon(R.drawable.ic_received_call)
+            .setGroup(CallNotificationManager.INCOMING_GROUP_KEY)
             .setAutoCancel(false)
             .setOngoing(true)
             .setOnlyAlertOnce(!alertAgain)

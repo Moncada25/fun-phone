@@ -240,6 +240,7 @@ class OngoingCallService : Service() {
 
         return NotificationCompat.Builder(this, CallNotificationChannels.ONGOING_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_widget_call)
+            .setGroup(CallNotificationManager.ONGOING_GROUP_KEY)
             .setContentTitle(displayName)
             .setContentText(localized.getString(R.string.call_in_progress))
             .setCategory(Notification.CATEGORY_CALL)
