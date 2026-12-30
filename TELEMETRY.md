@@ -4,7 +4,12 @@ Fun Phone 3.18.0+ sends no analytics or telemetry in either Play or Community bu
 
 The code keeps a small `Telemetry` interface so product events remain decoupled from UI code, but
 both release containers bind it to `NoOpTelemetry`. No event, identifier, contact value, phone
-number, call metadata, free-form text, or device information leaves the app.
+number, call metadata, free-form text, or device information leaves the app through it.
+
+This policy covers Fun Phone's own code. The Play distribution also includes Google ML Kit for QR
+scanning, and [Google states](https://developers.google.com/ml-kit/android-data-disclosure) that the SDK sends it
+diagnostic and usage metrics. The Community distribution doesn't include it. See PLAY-002 in
+[PRIVACY_DATA_FLOW.md](PRIVACY_DATA_FLOW.md).
 
 Release verification:
 

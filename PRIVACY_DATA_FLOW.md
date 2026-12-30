@@ -1,7 +1,9 @@
 # Privacy and data-flow audit
 
-**Audited target:** working tree based on 3.19.6 (code 259); updated 2026-11-03, not a Play publication claim
-**Model:** local-first dialer with two user-initiated third-party network flows
+**Audited target:** working tree based on 3.19.6 (code 259), not a Play publication claim
+**Last updated:** 2026-12-30, to add the ML Kit flow (PLAY-002) of the Play distribution
+**Model:** local-first dialer with two user-initiated third-party network flows in its own code, plus the
+metrics that Google ML Kit sends from the Play distribution
 
 ## Distribution boundary
 
@@ -9,7 +11,8 @@
 |---|---:|---:|
 | Internet permission | Yes | Yes |
 | Firebase / Google Services | No | No |
-| Analytics / crash reporting / ads | No | No |
+| Analytics / crash reporting / ads added by Fun Phone | No | No |
+| Metrics sent by a bundled library | No | Yes, Google ML Kit (PLAY-002) |
 | Cloud photo upload | No | No |
 | Play In-App Review client | No | Yes |
 
@@ -29,6 +32,7 @@
 | SYSTEM-001 | User activates speech recognition or synthesis | Android sends audio/text to the speech provider configured by the user | Provider policy applies; Fun Phone keeps only the returned text or generated local file |
 | SYSTEM-002 | User connects and selects calendars to view events | Calendar data is read from Android Calendar Provider; synchronization remains handled by the account provider configured on the device. The sync button only asks Android (`ContentResolver.requestSync`) to run that account's own sync now, and the agenda reloads when the provider changes | Controlled by READ_CALENDAR and the selected calendars; Fun Phone makes no direct calendar network request and never copies contact birthdays into calendar events |
 | PLAY-001 | Eligible user reaches the post-call review moment | Google Play may display its native review card | Fun Phone stores only local date/version of the request; it cannot see rating, text, or completion |
+| PLAY-002 | The Play distribution uses its QR scanner, built on Google ML Kit | Images are processed on-device. According to [Google's disclosure](https://developers.google.com/ml-kit/android-data-disclosure), the SDK sends Google device and app information, a per-installation identifier, and performance and usage metrics. The merged Play manifest includes its `com.google.android.datatransport` components | Google's policy applies, and its documentation describes no way to turn it off. The traffic has not been measured here. The community distribution uses ZXing and has none of these components |
 | TRANSFER-001 | User starts local device transfer | Data is exchanged only through Android's user-authorized nearby/system transport | Explicit action; receiving/sending device controls the session. The Keystore-wrapped vault key files (`crypto_manager_prefs`, legacy `secure_prefs`) are excluded because their hardware key never leaves the device; transferred vault rows are restored from the encrypted vault backup |
 | NETWORK-001 | User accepts the disclosure and opens/refreshes Public Holidays | HTTPS request to `date.nager.at` with selected country/year; the service necessarily receives IP and request metadata | In-memory response cache for 7–30 days; Nager.Date policy controls server-side handling |
 | NETWORK-002 | User taps Load preview in the social preview for a profile, an HTTPS website or a free-text web search | HTTPS URL is loaded in the embedded WebView; the selected site (Google for free-text searches) receives the URL, IP, cookies and request metadata under its own policy | User-triggered only: nothing loads on an empty query or while typing; cookies, web storage and cache are cleared when the preview closes; no contacts, calls or app database content is added to the request |
@@ -82,7 +86,8 @@ compatibility but are never fetched.
   starts, once they are 24 hours old. A Canvas reminder
   notification shows only the reminder message, never document text. Voice clips and the reminder
   travel only in the encrypted full backup, not in the plain notes export.
-- Room stays at 30; encryption keys, vault ciphertext and backup formats are unchanged.
+- That work package did not change Room, encryption keys, vault ciphertext or backup formats. The current
+  Room version is the one in `AppDatabase.kt`.
 - Returning from the vault's document picker requires a new authenticated session before its URI
   is processed. Pending picker state contains metadata only; a locked vault cannot export an empty
   list as if it were a valid backup. A subsequent lock cancels the active transfer.

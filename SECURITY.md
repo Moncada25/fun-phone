@@ -1,104 +1,58 @@
-# Política de Seguridad / Security Policy
+# Security policy
 
-## Versiones soportadas / Supported Versions
+**English** · [Español](SECURITY.es.md)
 
-| Versión | Soportada |
-|---------|-----------|
-| 3.x.x  | ✅ Sí     |
-| < 3.0   | ❌ No     |
+## Report a vulnerability
 
----
+**Please don't open a public issue for a security problem.** Write to
+**santiago.moncada.dev@gmail.com** with:
 
-## Español
+- what the problem is and what someone could do with it;
+- the steps to reproduce it;
+- the Fun Phone version, whether it comes from Google Play or GitHub, and your Android version and device;
+- how to contact you and whether you want credit, if you like.
 
-### Reportar una vulnerabilidad
+Use fictional data. Don't send real contacts, passwords or backups.
 
-Si descubres una vulnerabilidad de seguridad en Fun Phone, por favor repórtala de forma responsable.
+## What to expect
 
-**⚠️ NO abras un issue público para vulnerabilidades de seguridad.**
+| Step | When |
+|---|---|
+| We confirm that we received the report | Within 48 hours |
+| We tell you our assessment | Within 7 days |
+| We publish the fix | In a new release, as soon as it is ready |
+| We credit you in the changelog and release notes | With the release, if you want it |
 
-#### Cómo reportar
+Please give us time to publish the fix before you share the details.
 
-1. Envía un email a: **santiago.moncada.dev@gmail.com**
-2. Incluye:
-   - Descripción detallada de la vulnerabilidad
-   - Pasos para reproducirla
-   - Impacto potencial
-   - Versión de Fun Phone afectada
-   - Tu información de contacto (opcional)
+## Supported versions
 
-#### Qué esperar
+| Version | Supported |
+|---|---|
+| 3.x | Yes. Fixes ship in a new release, so check first that the problem is in the [latest version](https://github.com/Moncada25/fun-phone/releases/latest) |
+| Earlier than 3.0 | No |
 
-- **Confirmación**: Recibirás una confirmación dentro de **48 horas**.
-- **Evaluación**: Evaluaremos la vulnerabilidad dentro de **7 días**.
-- **Resolución**: Trabajaremos en una corrección y la publicaremos en un release de seguridad.
-- **Crédito**: Si lo deseas, te daremos crédito en el CHANGELOG y release notes.
-
-#### Alcance
-
-Las siguientes áreas son de especial interés:
-
-| Área | Prioridad |
-|------|-----------|
-| **Vault de contraseñas** (Tink encryption) | 🔴 Crítica |
-| **Autenticación biométrica** | 🔴 Crítica |
-| **Backups cifrados y bloqueo de la app** | 🔴 Crítica |
-| **Almacenamiento de datos sensibles** | 🟡 Alta |
-| **Permisos de Android** | 🟡 Alta |
-| **Comunicaciones de red** | 🟡 Alta |
-| **Servicios de llamadas (InCallService)** | 🟠 Media |
-
-#### Fuera de alcance
-
-- Vulnerabilidades en dependencias de terceros (reportar directamente al proveedor)
-- Ataques que requieren acceso físico al dispositivo desbloqueado
-- Ataques de ingeniería social
-- Denegación de servicio (DoS)
-
----
-
-## English
-
-### Reporting a Vulnerability
-
-If you discover a security vulnerability in Fun Phone, please report it responsibly.
-
-**⚠️ DO NOT open a public issue for security vulnerabilities.**
-
-#### How to report
-
-1. Send an email to: **santiago.moncada.dev@gmail.com**
-2. Include:
-   - Detailed description of the vulnerability
-   - Steps to reproduce
-   - Potential impact
-   - Affected Fun Phone version
-   - Your contact information (optional)
-
-#### What to expect
-
-- **Acknowledgment**: You will receive confirmation within **48 hours**.
-- **Assessment**: We will evaluate the vulnerability within **7 days**.
-- **Resolution**: We will work on a fix and publish it in a security release.
-- **Credit**: If desired, we will credit you in the CHANGELOG and release notes.
-
-#### Scope
-
-The following areas are of special interest:
+## Scope
 
 | Area | Priority |
-|------|----------|
-| **Password vault** (Tink encryption) | 🔴 Critical |
-| **Biometric authentication** | 🔴 Critical |
-| **Encrypted backups and app lock** | 🔴 Critical |
-| **Sensitive data storage** | 🟡 High |
-| **Android permissions** | 🟡 High |
-| **Network communications** | 🟡 High |
-| **Call services (InCallService)** | 🟠 Medium |
+|---|---|
+| Password vault, its encryption and its autofill | Critical |
+| PIN and biometric access, app lock and encrypted backups | Critical |
+| Storage of sensitive data | High |
+| Android permissions and exported components | High |
+| Network connections | High |
+| Call services and call screening | Medium |
 
-#### Out of scope
+Out of scope:
 
-- Vulnerabilities in third-party dependencies (report directly to the vendor)
-- Attacks requiring physical access to an unlocked device
-- Social engineering attacks
-- Denial of service (DoS)
+- vulnerabilities in third-party dependencies, which should be reported to their maintainers. Do tell us if
+  the way Fun Phone uses one makes it exploitable;
+- attacks that need physical access to an unlocked phone;
+- social engineering;
+- denial of service.
+
+## Check your download
+
+Install Fun Phone only from [Google Play](https://play.google.com/store/apps/details?id=com.bookverse.contacts)
+or [GitHub Releases](https://github.com/Moncada25/fun-phone/releases). The [README](README.md#download)
+explains how to verify the signature of the community APK.

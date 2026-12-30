@@ -1,7 +1,8 @@
 # Google Play Data Safety — release worksheet
 
-**Target:** Play 3.18.0 (code 244)
-**Answer model:** no developer collection; two user-initiated third-party network flows to review
+**Target:** the AAB being submitted; first written for Play 3.18.0 (code 244)
+**Answer model:** no developer collection; two user-initiated third-party network flows and the ML Kit SDK
+to review
 
 This worksheet supports the Play Console declaration; the submitted form must be checked against
 the signed AAB and current Google Play definitions before rollout.
@@ -32,7 +33,11 @@ the signed AAB and current Google Play definitions before rollout.
 - The user-requested social/web preview loads the selected HTTPS URL in an embedded WebView. The
   selected site may observe the URL, IP address and request metadata; classify this flow under the
   current Google definitions before submission.
-- Before form publication, upload the exact 3.18.0 AAB and confirm production no longer serves a
+- **To review:** the Play distribution includes Google ML Kit for QR scanning. According to
+  [Google's disclosure](https://developers.google.com/ml-kit/android-data-disclosure), the SDK sends Google
+  device and app information, a per-installation identifier, and performance and usage metrics. Google Play
+  asks developers to declare the data that their SDKs collect, so check this flow against the submitted form.
+- Before form publication, upload the exact AAB and confirm production no longer serves a
   Firebase-enabled version to eligible devices. Do not rely on this worksheet for an older build.
 
 ## Release gate

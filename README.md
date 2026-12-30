@@ -5,8 +5,9 @@
 <h1 align="center">Fun Phone</h1>
 
 <p align="center">
-  <b>A private, customizable dialer for Android.</b><br>
-  Calls and contacts first, with optional notes, an encrypted password vault, expenses, QR tools and 10 mini games.
+  <b>Every call, your style.</b><br>
+  The open source phone app for Android: dialer, contacts and call screen in one place,<br>
+  with no ads, no account and no developer cloud.
 </p>
 
 <p align="center">
@@ -14,13 +15,15 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Moncada25/fun-phone/actions/workflows/android.yml"><img src="https://github.com/Moncada25/fun-phone/actions/workflows/android.yml/badge.svg" alt="Android CI"></a>
   <a href="https://github.com/Moncada25/fun-phone/releases/latest"><img src="https://img.shields.io/github/v/release/Moncada25/fun-phone?label=release" alt="Latest release"></a>
+  <a href="https://github.com/Moncada25/fun-phone/actions/workflows/android.yml"><img src="https://github.com/Moncada25/fun-phone/actions/workflows/android.yml/badge.svg" alt="Android CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="License: GPL-3.0-or-later"></a>
-  <img src="https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white" alt="Android 10+">
-  <img src="https://img.shields.io/badge/Kotlin-2.3-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin 2.3">
-  <img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white" alt="Jetpack Compose and Material 3">
-  <img src="https://img.shields.io/badge/ads%20%26%20analytics-none-6f42c1" alt="No ads or analytics">
+  <img src="https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white" alt="Android 10 or newer">
+  <img src="https://img.shields.io/badge/languages-5-6f42c1" alt="Available in 5 languages">
+</p>
+
+<p align="center">
+  <a href="https://moncada25.github.io/fun-phone-web/#video"><img src="docs/media/promo-en.jpg" width="760" alt="Watch the Fun Phone video: every call, your style"></a>
 </p>
 
 <p align="center">
@@ -30,170 +33,177 @@
 </p>
 
 <p align="center">
-  <a href="https://origintech.live/products/fun-phone" target="_blank"><img src="https://origintech.live/badge.svg" alt="Fun Phone — featured on Origin Tech" width="200" height="44"></a>
-</p>
-
-<p align="center">
-  <img src="docs/media/dialer-en.gif" width="200" alt="Typing digits in the dialer finds Emma Wilson, then the call screen turns on the speaker">
-  <img src="docs/media/vault-en.gif" width="200" alt="Unlocking the password vault with a PIN and showing a two-step code">
-  <img src="docs/media/styles-en.gif" width="200" alt="Favorites in the Modern style, light and dark, then in the Minimal and Retro styles">
-  <img src="docs/media/games-en.gif" width="200" alt="Scrolling through the 10 mini games">
+  <a href="https://moncada25.github.io/fun-phone-web/">Website</a> ·
+  <a href="docs/USER_GUIDE.md">User guide</a> ·
+  <a href="CHANGELOG.md">What's new</a> ·
+  <a href="docs/README.md">Documentation</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
 ---
 
-## Why Fun Phone
-
-- **Private by design.** No ads, no analytics, no account and no developer cloud. Your contacts, notes and passwords stay on your phone.
-- **A real phone app.** Fun Phone can replace the default dialer: T9 search, favorites, recents, call screening and in-call controls.
-- **Only what you want.** Every extra tool can be shown or hidden, so the app stays as simple as you like.
-- **Yours to shape.** Three visual styles, accent colors, 25+ fonts, text size, dark mode and adaptive glass effects.
-- **Free software.** GPL-3.0-or-later, with a community build that contains no Google libraries and builds reproducibly.
-
-## Screenshots
+## See it in action
 
 <p align="center">
-  <a href="https://moncada25.github.io/fun-phone-web/#video"><img src="docs/media/promo-en.jpg" width="560" alt="Fun Phone promo video: a private dialer for Android"></a><br>
-  <a href="https://moncada25.github.io/fun-phone-web/#video">▶ Watch the 38-second tour</a>
+  <img src="docs/media/tour-calls-en.webp" width="158" alt="Incoming calls, each with its own background, and the slider that answers">
+  <img src="docs/media/tour-dialer-en.webp" width="158" alt="Typing 3662 on the keypad spells Emma and finds the contact">
+  <img src="docs/media/tour-favorites-en.webp" width="158" alt="Holding a favorite fans out four actions around the photo">
+  <img src="docs/media/tour-spam-en.webp" width="158" alt="The spam filter blocks calls that match the rules you turn on">
+  <img src="docs/media/tour-styles-en.webp" width="158" alt="Three visual styles, 33 accent colors and 13 app icons">
 </p>
 
-| Calls | Backgrounds | Personalization | Favorites |
-|:---:|:---:|:---:|:---:|
-| <img src="screenshots/store/en/01-call.jpg" width="180" alt="Incoming call with a background"> | <img src="screenshots/store/en/02-backgrounds.jpg" width="180" alt="Call backgrounds"> | <img src="screenshots/store/en/03-personalization.jpg" width="180" alt="Personalization"> | <img src="screenshots/store/en/04-favorites.jpg" width="180" alt="Favorites"> |
-| **Dialer** | **Spam filter** | **Privacy** | **Tools** |
-| <img src="screenshots/store/en/05-dialer.jpg" width="180" alt="Dialer"> | <img src="screenshots/store/en/06-spam-filter.jpg" width="180" alt="Spam filter"> | <img src="screenshots/store/en/07-privacy.jpg" width="180" alt="Privacy and app lock"> | <img src="screenshots/store/en/08-tools.jpg" width="180" alt="Vault, notes and games"> |
+The [website](https://moncada25.github.io/fun-phone-web/) has an interactive tour, the 30-second
+video and a page for each feature. More images are in [Screenshots](#screenshots).
 
-All screenshots use fictional demo data; contact photos are [Unsplash portraits](screenshots/store/CREDITS.md).
+## Why Fun Phone
+
+- **It is a real phone app.** It replaces the default dialer, with its own call screen, history,
+  contacts, call screening and SIM selection.
+- **Every person gets a look and a sound.** Choose from 18 backgrounds and 8 original ringtones, or
+  use your own photos and songs.
+- **It stays as simple as you want.** Ten extra tools are optional. Turn on only the ones you use.
+- **Your data stays with you.** No account, no ads and no developer server. See exactly
+  [what goes online](#privacy).
+- **You can check all of it.** The code is GPL-3.0-or-later, and the community APK has no Google
+  libraries and can be reproduced from its tag.
 
 ## Features
 
-<details open>
-<summary><b>Calls and contacts</b></summary>
+| | What you get |
+|---|---|
+| **Calls** | Five ways to answer, pop-up or full screen, quick replies, hold, merge, keypad tones, speaker and Bluetooth |
+| **Backgrounds and ringtones** | 18 built-in backgrounds or your photo, 8 original ringtones, random ringtones, all of it for everyone or per contact |
+| **Dialer** | T9 search by name or number, speed dial, country hints and dual SIM |
+| **Contacts** | Favorites with quick actions, tags, duplicates, recycle bin, SIM card contacts, vCard, JSON and QR |
+| **Spam filter** | Rules for hidden, spoofed, lookalike, blocked and unknown numbers, applied on the phone |
+| **Tools** | Notes, password vault, expenses, QR codes, voice, calendar, Pomodoro, cycle calendar, paint and 10 mini games |
+| **Style** | Modern, Minimalist and Retro styles, light and three dark themes, 33 accent colors, 25+ fonts and 13 app icons |
+| **Everywhere** | Four home screen widgets, app shortcuts, and side navigation on tablets and foldables |
+| **Backup and lock** | One encrypted backup file that you keep, app lock and per-section lock |
 
-- Default dialer with T9 search, favorites, recents and missed calls.
-- Call screening and spam filtering on the device, blocked numbers and reply with a message.
-- SIM choice, conference calls, hold, keypad tones, speaker and Bluetooth audio routing.
-- Contacts from your Android accounts, with an alphabetical index, tags and favorites.
-- vCard and JSON import/export, a duplicates finder, a recycle bin and contact QR codes.
+The app is available in English, Spanish, German, French and Portuguese, with labels and navigation
+built for TalkBack. The [user guide](docs/USER_GUIDE.md) explains each feature.
 
-</details>
+## Screenshots
 
-<details>
-<summary><b>Optional tools</b></summary>
+| Calls | Backgrounds | Personalization | Favorites |
+|:---:|:---:|:---:|:---:|
+| <img src="screenshots/store/en/01-call.jpg" width="180" alt="Incoming call from Emma Wilson over a mountain background"> | <img src="screenshots/store/en/02-backgrounds.jpg" width="180" alt="Choosing a call background from the grid of colors and scenes"> | <img src="screenshots/store/en/03-personalization.jpg" width="180" alt="Accent color, animation and font settings in the three styles"> | <img src="screenshots/store/en/04-favorites.jpg" width="180" alt="Favorites shown as a grid of photos"> |
+| **Dialer** | **Spam filter** | **Privacy** | **Tools** |
+| <img src="screenshots/store/en/05-dialer.jpg" width="180" alt="The dialer finding a contact as the number is typed"> | <img src="screenshots/store/en/06-spam-filter.jpg" width="180" alt="Spam filter rules with their switches"> | <img src="screenshots/store/en/07-privacy.jpg" width="180" alt="First-run screen with the choice of optional tools"> | <img src="screenshots/store/en/08-tools.jpg" width="180" alt="Password vault, notes and games"> |
 
-- **Notes:** rich text, checklists, tags, images, global search, repeating reminders, voice recordings and a home screen widget.
-- **Password vault:** encrypted with Tink and the Android Keystore, unlocked with PIN or biometrics, with a generator, two-step (TOTP) codes, reused-password warnings and system autofill.
-- **Expenses:** transactions, budgets, monthly and yearly views, filters and CSV export.
-- **QR:** scanner and generator, including Wi-Fi codes and reading from the gallery.
-- **Voice:** speech to text and text to speech with your Android voices.
-- **Calendar:** public holidays (optional, on request), contact birthdays and events from your device calendars.
-- **Also:** Pomodoro timer, cycle tracking, a paint studio and 10 mini games (Fun Bird, Snake, Minesweeper, 2048, Puzzle, Tic Tac Toe, Hangman, Breakout, Sudoku and Memory Cards).
-
-</details>
-
-<details>
-<summary><b>Customization and accessibility</b></summary>
-
-- Modern, Minimal and Retro styles, in light and dark.
-- Accent colors, 25+ fonts, text size, animations and vibration patterns.
-- Adaptive glass effects that match your phone's performance.
-- Labels and navigation designed for TalkBack and other accessibility services.
-- Available in English, Spanish, German, French and Portuguese.
-
-</details>
-
-<details>
-<summary><b>Your data</b></summary>
-
-- Encrypted full backup that you export and keep, plus an app lock.
-- Home screen widgets for favorites, recent calls, notes and expenses.
-- App shortcuts for favorites, recents and the dialer.
-
-</details>
+All images use fictional demo data. Contact photos are
+[Unsplash portraits](screenshots/store/CREDITS.md).
 
 ## Download
 
-| | Google Play | GitHub Releases | F-Droid |
-|---|---|---|---|
-| Package | `com.bookverse.contacts` | `com.bookverse.contacts.community` | `com.bookverse.contacts.community` |
-| Google libraries | ML Kit (QR) and In-App Review | None | None |
-| QR scanner | ML Kit | ZXing | ZXing |
-| Updates | Google Play | [Obtainium](https://github.com/ImranR98/Obtainium) or manual | F-Droid client |
-| Status | Available | Available | Planned for early 2027 |
+| | Google Play | GitHub Releases |
+|---|---|---|
+| Package | `com.bookverse.contacts` | `com.bookverse.contacts.community` |
+| Google libraries | ML Kit (QR scanner) and In-App Review | None |
+| QR scanner | ML Kit | ZXing |
+| Updates | Google Play | [Obtainium](https://github.com/ImranR98/Obtainium) or by hand |
 
-The Google Play and community builds install side by side and don't share data. Use the in-app
-backup to move your data between them.
+Both need Android 10 or newer and have the same features. They install side by side and don't share
+data, so use the [in-app backups](docs/USER_GUIDE.md#backup-and-restore) to move between them. F-Droid
+is planned for early 2027.
 
-### Verify the community APK
+**First steps:** open the app, tap **Use Fun Phone for calls** and accept the Android request. To
+keep your current phone app, choose **Use only my contacts**. **Device Status** in Settings shows
+anything that is still missing.
 
-The community APK on GitHub Releases is signed with this certificate (SHA-256):
+<details>
+<summary><b>Verify the community APK</b></summary>
 
-```
+The APK on GitHub Releases is signed with this certificate (SHA-256):
+
+```text
 caf15843b5efc692ff6dec15e989d2fb32946dfc089453dfc6d31edf242b7151
 ```
 
-Check it with [AppVerifier](https://github.com/soupslurpr/AppVerifier) or `apksigner verify --print-certs`.
+Check it with [AppVerifier](https://github.com/soupslurpr/AppVerifier) or with:
+
+```bash
+apksigner verify --print-certs fun-phone-community-*.apk
+```
+
 The build is reproducible: building the release tag gives the same APK, byte for byte, once the
-signature is applied. See [RELEASING.md](RELEASING.md).
+signature is applied. [RELEASING.md](RELEASING.md) describes the process.
+
+</details>
 
 ## Privacy
 
-Fun Phone has no ads, analytics, telemetry, account or developer cloud. It makes only two network
-connections, and only when you ask for them:
+Fun Phone has no ads, account or developer cloud, and it sends nothing to the developer. Its own
+code goes online for two optional features, and only when you ask:
 
-1. **Public holidays** from [Nager.Date](https://date.nager.at), for the country and year you choose, after you approve it.
-2. **Link previews** of a website or social profile you open.
+1. **Public holidays** sends the country and year you choose to [Nager.Date](https://date.nager.at),
+   after you approve it.
+2. **Link previews** load the website or social profile you open, which then sees your IP address
+   and the request.
 
-Details: [PRIVACY.md](PRIVACY.md), [PRIVACY_DATA_FLOW.md](PRIVACY_DATA_FLOW.md) and [TELEMETRY.md](TELEMETRY.md).
+Some features rely on software outside Fun Phone:
+
+- **QR scanner, Google Play version only.** It uses Google ML Kit. Images are processed on the phone,
+  but [Google states](https://developers.google.com/ml-kit/android-data-disclosure) that ML Kit sends
+  it diagnostic and usage metrics. The community version uses ZXing and has no Google libraries.
+- **Voice tools** use the speech provider set in Android, which may need a connection.
+- **Contacts** may sync through accounts you add to Android, such as Google, under their settings.
+
+Read more in the [privacy policy](PRIVACY.md) and the [data flow audit](PRIVACY_DATA_FLOW.md).
 
 ## Build from source
 
-You need JDK 25 and the Android SDK (API 37).
+You need JDK 25 and the Android SDK (API 37). No account, key or Google service file is required.
 
 ```bash
 git clone https://github.com/Moncada25/fun-phone.git
 cd fun-phone
-./gradlew assembleCommunityDebug
+./gradlew installCommunityDebug
 ```
 
-The project is split into Gradle modules:
+The app is written in Kotlin with Jetpack Compose and Material 3, and split into feature and core
+Gradle modules. Continue with:
 
-| Module | Contents |
-|---|---|
-| `:app` | The application: navigation, `AppContainer` (manual dependency injection), call screens, Telecom services, autofill and the manifest. |
-| `:core:*` | `common`, `database` (Room), `datastore`, `designsystem` (theme and generic components), `security` (Tink, PIN and app lock) and `ui` (shared strings and components). |
-| `:feature:*` | `contacts`, `dialer`, `notes`, `vault`, `expenses`, `qr`, `tools`, `games`, `settings` and `widgets`, each with its own screens, ViewModels and translated strings. |
-| `:baselineprofile` | Baseline Profile generator and macrobenchmarks. |
-
-Shared Gradle setup lives in the convention plugins under `build-logic/`. Architecture, Gradle
-tasks, quality checks and CI are described in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). Release
-signing is in [SETUP.md](SETUP.md).
+- [SETUP.md](SETUP.md): prepare your machine, choose a build and fix common problems.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): modules, layers and how a call reaches the screen.
+- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): commands, tests, quality checks and CI.
 
 ## Contributing
 
-Bug reports, ideas, translations and pull requests are welcome.
+Bug reports, ideas, translations, documentation and code are all welcome, in English or Spanish.
 
-- Read [CONTRIBUTING.md](CONTRIBUTING.md), including its policy on AI-assisted contributions.
-- Report bugs and request features with the [issue templates](https://github.com/Moncada25/fun-phone/issues/new/choose).
-- Ask questions and share ideas in [Discussions](https://github.com/Moncada25/fun-phone/discussions).
-- Follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+- New here? Look for [good first issues](https://github.com/Moncada25/fun-phone/labels/good%20first%20issue)
+  and read [CONTRIBUTING.md](CONTRIBUTING.md), which also covers AI-assisted contributions.
+- Found a bug or have an idea? [Open an issue](https://github.com/Moncada25/fun-phone/issues/new/choose).
+- Have a question? See [SUPPORT.md](SUPPORT.md) or ask in
+  [Discussions](https://github.com/Moncada25/fun-phone/discussions).
+- Found a vulnerability? Report it privately, as [SECURITY.md](SECURITY.md) explains.
 
-## Security
+Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-Please report vulnerabilities privately as described in [SECURITY.md](SECURITY.md). Don't open a
-public issue for them.
+## Support the project
+
+Star the repository, share the app or leave a review on
+[Google Play](https://play.google.com/store/apps/details?id=com.bookverse.contacts). You can also
+fund its development through [GitHub Sponsors](https://github.com/sponsors/Moncada25).
+
+<p align="center">
+  <a href="https://origintech.live/products/fun-phone"><img src="https://origintech.live/badge.svg" alt="Fun Phone, featured on Origin Tech" width="200" height="44"></a>
+</p>
 
 ## License and trademark
 
 Fun Phone is free software under the [GNU General Public License v3.0 or later](LICENSE)
 (`GPL-3.0-or-later`). Copyright © 2026 Bookverse.
 
-The license doesn't grant rights to the "Fun Phone" name, logo or icon. Modified versions must use a
-different name, icon and `applicationId`. Unmodified redistributions, such as F-Droid or Obtainium,
-may keep the original name. See [TRADEMARK.md](TRADEMARK.md).
+The license doesn't cover the "Fun Phone" name, logo or icon. A modified version needs its own name,
+icon and `applicationId`. Unmodified copies, such as those on F-Droid or Obtainium, may keep the
+original ones. See [TRADEMARK.md](TRADEMARK.md).
 
 ## Acknowledgements
 
-Fun Phone is built by Santiago Moncada (Bookverse) on top of great open source work, including
-Jetpack Compose, Room, DataStore, CameraX, ZXing, Tink, Coil and
-[Contacts, Reborn](https://github.com/vestrel00/contacts-android).
+Fun Phone is built by Santiago Moncada (Bookverse) on top of open source work that includes Jetpack
+Compose, Room, DataStore, CameraX, ZXing, Tink, Coil, Haze and
+[Contacts, Reborn](https://github.com/vestrel00/contacts-android). Thanks to everyone who reports
+problems, suggests ideas and tests new versions.

@@ -1,0 +1,36 @@
+name: Feature request / Propuesta de función
+description: Suggest an improvement. / Propón una mejora.
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in English or Spanish. Fun Phone doesn't add ads, tracking or remote accounts.
+
+        Escribe en español o en inglés. Fun Phone no añade anuncios, rastreo ni cuentas remotas.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do that you can't do today? / ¿Qué quieres hacer que hoy no puedes?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: How would you like it to work? / ¿Cómo te gustaría que funcionara?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and examples / Alternativas y ejemplos
+      description: Optional. Another app, a sketch or a workaround. / Opcional. Otra app, un boceto o una solución temporal.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send it / Antes de enviarla
+      options:
+        - label: I searched the existing issues. / Busqué en los issues existentes.
+          required: true
+        - label: I can help build it. / Puedo ayudar a desarrollarla.
