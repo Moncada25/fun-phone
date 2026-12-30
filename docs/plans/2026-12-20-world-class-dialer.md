@@ -13,12 +13,12 @@ fases estén implementadas y validadas en dispositivo.
 
 | Fase | Código | Qué falta |
 | --- | --- | --- |
-| 1. Evidencia de llamadas reales | Cuatro arreglos en el PR | Pasan UPG, M03, M04 y M07 a M10 en el Moto. Faltan M01, el resto de APP, M02 y M06 (el Moto no tiene saldo) y M05 (hace falta una segunda línea) |
-| 2. Emulador en CI | En `main` (#126) | Segundo emulador API 29 |
+| 1. Evidencia de llamadas reales | Cuatro arreglos en el PR | Pasan UPG, M01 a M05, M07 a M10 y APP en el Moto. De M06 falta que un menú telefónico reconozca una tecla |
+| 2. Emulador en CI | En `main` (#126); el de API 29, en el PR | Que la suite pase en Android 10 |
 | 3. Documentos con una sola fuente | En el PR | Nada |
-| 4 y 5. Telecom en `:feature:calls` | En el PR | Fila TEL-M02 |
-| 6 y 7. Historial, bloqueo e importación con su ViewModel | En el PR | Fila APP |
-| 8. Lista de contactos rápida | En el PR | Fila APP y la cifra en un teléfono |
+| 4 y 5. Telecom en `:feature:calls` | En el PR | Nada |
+| 6 y 7. Historial, bloqueo e importación con su ViewModel | En el PR | Nada |
+| 8. Lista de contactos rápida | En el PR | La cifra en un teléfono |
 | 9 y 10. Notas por llamada | Descartadas | Nada |
 | 11. Tablets y plegables | En el PR | Revisión en un plegable real, si hay acceso |
 | 12. Buzón de voz visual | Investigación cerrada: no seguir | Nada; comprobar OMTP con la SIM propia es opcional |
@@ -628,6 +628,8 @@ con un tipo propio en lugar de «desconocido»: es local, sin permisos nuevos y 
   imprime un error y sigue. Es anterior a este plan.
 - Mostrar en el historial las filas `VOICEMAIL_TYPE` con un tipo propio en lugar de «desconocido»
   (resultado de la fase 12).
+- Llamar desde Contactos de Google abre el teclado con el número puesto en lugar de llamar: esa app
+  manda `ACTION_CALL` directamente a Fun Phone. Ya pasaba en `main`.
 - Resaltar en la lista el contacto abierto en el panel de detalle (fase 11).
 - «Actividad reciente» en la ficha del contacto solo relee las llamadas cuando no hay ninguna
   cargada, así que no muestra las últimas hasta abrir Historial. Ya pasaba en `main`.
