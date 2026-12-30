@@ -61,6 +61,18 @@ class ZxingQrReaderTest {
     }
 
     @Test
+    fun readsInvertedCodesFromCameraFrames() {
+        val matrix = encode(TOTP)
+        val luminance = ByteArray(size * size) { index ->
+            if (matrix[index % size, index / size]) WHITE else BLACK
+        }
+
+        val decoded = ZxingQrReader(tryHarder = false).decodeLuminance(luminance, size, size, size, size)
+
+        assertEquals(TOTP, decoded?.rawValue)
+    }
+
+    @Test
     fun returnsNullWhenNoCodeIsPresent() {
         val blank = IntArray(size * size) { WHITE_ARGB }
 
@@ -77,6 +89,7 @@ class ZxingQrReaderTest {
             VCARD to false,
             TOTP to false,
             "Meeting:5pm" to false,
+            "v1.2:stable" to false,
         )
 
         expectations.forEach { (content, isUrl) ->

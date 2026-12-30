@@ -11,7 +11,7 @@ enum class QRContentType {
 }
 
 object QRContentClassifier {
-    private val anySchemePattern = Regex("^[A-Za-z][A-Za-z0-9+.-]*:")
+    private val schemeWithAuthorityPattern = Regex("^[A-Za-z][A-Za-z0-9+.-]*://")
     private val hierarchicalSchemePattern = Regex("^[A-Za-z][A-Za-z0-9+.-]*://\\S+$")
     private val opaqueSchemePattern = Regex("^([A-Za-z][A-Za-z0-9+.-]*):\\S.*$")
     private val opaqueSchemes = setOf(
@@ -55,7 +55,7 @@ object QRContentClassifier {
 
         return when (classify(value, detectedAsUrl)) {
             QRContentType.WEB_URL -> {
-                if (anySchemePattern.containsMatchIn(value)) value else "https://$value"
+                if (schemeWithAuthorityPattern.containsMatchIn(value)) value else "https://$value"
             }
 
             QRContentType.APP_DEEP_LINK,

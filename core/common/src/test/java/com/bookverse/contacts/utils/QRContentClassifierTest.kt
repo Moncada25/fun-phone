@@ -66,6 +66,18 @@ class QRContentClassifierTest {
     }
 
     @Test
+    fun shouldAddASchemeToAWebAddressWithAPort() {
+        assertEquals(
+            "https://example.com:8080/activate",
+            QRContentClassifier.normalizeForOpening("example.com:8080/activate"),
+        )
+        assertEquals(
+            "http://example.com:8080/activate",
+            QRContentClassifier.normalizeForOpening("http://example.com:8080/activate"),
+        )
+    }
+
+    @Test
     fun shouldUseTheReaderUrlHintForSchemelessUrl() {
         assertEquals(
             QRContentType.WEB_URL,

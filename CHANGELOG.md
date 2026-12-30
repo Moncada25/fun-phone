@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - QR: the Google Play version now reads QR codes with ZXing, like the community one, for the scanner, the
   gallery and the two-step codes of the password vault. Both versions read long and tilted codes better
-  than ZXing did before.
+  than ZXing did before, and the camera also reads light codes on a dark background.
 
 ### Removed
 - ML Kit, the Google library that read QR codes in the Google Play version. According to Google, it sends
@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - QR: text with a colon, such as "Meeting:5pm", is no longer offered as a link in the community version.
+- QR: web addresses with a port and no scheme, such as "example.com:8080", now open in the browser.
 
 ## [3.23.0] - 2026-12-30
 

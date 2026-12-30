@@ -31,7 +31,7 @@ class ZxingQrReader(tryHarder: Boolean) {
         dataHeight: Int,
         width: Int,
         height: Int,
-        tryInverted: Boolean = false,
+        tryInverted: Boolean = true,
     ): DecodedQrCode? = decode(
         PlanarYUVLuminanceSource(data, dataWidth, dataHeight, 0, 0, width, height, false),
         tryInverted,
@@ -69,7 +69,9 @@ class ZxingQrReader(tryHarder: Boolean) {
     private fun Result.isWebAddress(): Boolean {
         if (ResultParser.parseResult(this).type != ParsedResultType.URI) return false
         val beforeColon = text.substringBefore(':', missingDelimiterValue = "").lowercase()
-        return beforeColon.isEmpty() || beforeColon in WEB_SCHEMES || '.' in beforeColon
+        return beforeColon.isEmpty() ||
+            beforeColon in WEB_SCHEMES ||
+            ('.' in beforeColon && STARTS_WITH_PORT.containsMatchIn(text.substringAfter(':')))
     }
 
     private fun LuminanceSource.halved(): LuminanceSource {
@@ -93,5 +95,6 @@ class ZxingQrReader(tryHarder: Boolean) {
 
     private companion object {
         val WEB_SCHEMES = setOf("http", "https")
+        val STARTS_WITH_PORT = Regex("^\\d{1,5}(?:[/?#]|$)")
     }
 }
