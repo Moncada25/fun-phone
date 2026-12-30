@@ -69,6 +69,27 @@ class InCallViewModelTest {
     }
 
     @Test
+    fun state_hangingUp_keepsTheCallAsSeen() = runBlocking {
+        val callId = "test-call-seen"
+        val vm = InCallViewModel(callId, DefaultCallRepository)
+        awaitCollect()
+        assertEquals(false, vm.uiState.value.callSeen)
+
+        DefaultCallRepository.upsert(callId, makeCall(callId, CallState.ACTIVE))
+        awaitCollect()
+        DefaultCallRepository.upsert(callId, makeCall(callId, CallState.DISCONNECTED))
+        awaitCollect()
+
+        assertNull(vm.activeCall.value)
+        assertEquals(true, vm.uiState.value.callSeen)
+
+        DefaultCallRepository.remove(callId)
+        awaitCollect()
+
+        assertEquals(true, vm.uiState.value.callSeen)
+    }
+
+    @Test
     fun state_emitOnMuteChange_doesNotResetDuration() = runBlocking {
         val callId = "test-call-2"
         val connectTime = System.currentTimeMillis() - 10000

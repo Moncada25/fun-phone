@@ -179,7 +179,7 @@ fun InCallScreen(
         isConference = isConference,
         participantNames = participantNames,
         numberLabel = numberLabel,
-        status = CallPresentationPolicy.status(active, duration),
+        status = CallPresentationPolicy.status(active, duration, callSeen = uiState.callSeen),
         routeLabel = audioLabel.takeIf { audioRoute != AudioRoute.EARPIECE },
         routeIcon = audioRouteIcon(audioRoute),
     )

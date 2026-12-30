@@ -30,6 +30,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlin.time.Duration.Companion.milliseconds
 
 data class InCallUiState(
+    val callSeen: Boolean = false,
     val callEnded: Boolean = false,
     val isAudioToggling: Boolean = false
 )
@@ -118,7 +119,7 @@ class InCallViewModel(
             return
         }
 
-        _uiState.value = _uiState.value.copy(callEnded = ended)
+        _uiState.value = _uiState.value.copy(callSeen = _uiState.value.callSeen || isTargetCall, callEnded = ended)
         startOrRestartTimer(currentCall)
     }
 
