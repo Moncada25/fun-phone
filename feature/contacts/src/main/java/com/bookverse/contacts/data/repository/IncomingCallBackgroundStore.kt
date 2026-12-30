@@ -101,7 +101,7 @@ internal class IncomingCallBackgroundStore(context: Context) {
             val result = write(temporary)
             if (result == IncomingCallBackgroundUpdateResult.Success) {
                 moveReplacing(temporary, destination)
-                destination.setLastModified(maxOf(System.currentTimeMillis(), previousTimestamp + 1L))
+                StoredMediaVersion.stamp(destination, previousTimestamp)
             }
             result
         } catch (error: CancellationException) {
@@ -131,7 +131,7 @@ internal class IncomingCallBackgroundStore(context: Context) {
             } else {
                 val previousTimestamp = destination.lastModified()
                 moveReplacing(source, destination)
-                destination.setLastModified(maxOf(System.currentTimeMillis(), previousTimestamp + 1L))
+                StoredMediaVersion.stamp(destination, previousTimestamp)
             }
             true
         }.getOrDefault(false)

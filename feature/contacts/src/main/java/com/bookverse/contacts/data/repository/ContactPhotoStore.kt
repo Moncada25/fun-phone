@@ -64,7 +64,7 @@ internal class ContactPhotoStore(context: Context) {
                 val destination = File(directory, "$newBaseName.${source.extension}")
                 val previousTimestamp = existing?.lastModified() ?: 0L
                 moveReplacing(source, destination)
-                destination.setLastModified(maxOf(System.currentTimeMillis(), previousTimestamp + 1L))
+                StoredMediaVersion.stamp(destination, previousTimestamp)
                 filesFor(newBaseName)
                     .filter { it != destination }
                     .forEach(File::delete)
@@ -129,8 +129,7 @@ internal class ContactPhotoStore(context: Context) {
                     stream.fd.sync()
                 }
                 moveReplacing(temporary, destination)
-                val versionTimestamp = maxOf(System.currentTimeMillis(), previousTimestamp + 1L)
-                destination.setLastModified(versionTimestamp)
+                StoredMediaVersion.stamp(destination, previousTimestamp)
                 filesFor(baseName)
                     .filter { it != destination }
                     .forEach(File::delete)
