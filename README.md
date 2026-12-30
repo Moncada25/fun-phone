@@ -100,8 +100,7 @@ All images use fictional demo data. Contact photos are
 | | Google Play | GitHub Releases |
 |---|---|---|
 | Package | `com.bookverse.contacts` | `com.bookverse.contacts.community` |
-| Google libraries | ML Kit (QR scanner) and In-App Review | None |
-| QR scanner | ML Kit | ZXing |
+| Google libraries | In-App Review | None |
 | Updates | Google Play | [Obtainium](https://github.com/ImranR98/Obtainium) or by hand |
 
 Both need Android 10 or newer and have the same features. They install side by side and don't share
@@ -144,9 +143,9 @@ code goes online for two optional features, and only when you ask:
 
 Some features rely on software outside Fun Phone:
 
-- **QR scanner, Google Play version only.** It uses Google ML Kit. Images are processed on the phone,
-  but [Google states](https://developers.google.com/ml-kit/android-data-disclosure) that ML Kit sends
-  it diagnostic and usage metrics. The community version uses ZXing and has no Google libraries.
+- **QR scanner, Google Play versions up to 3.23.0.** They use Google ML Kit. Images are processed on the
+  phone, but [Google states](https://developers.google.com/ml-kit/android-data-disclosure) that ML Kit
+  sends it diagnostic and usage metrics. Later versions use ZXing, as the community version does.
 - **Voice tools** use the speech provider set in Android, which may need a connection.
 - **Contacts** may sync through accounts you add to Android, such as Google, under their settings.
 

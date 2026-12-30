@@ -33,7 +33,7 @@ To contribute, clone your fork instead. To build the APK without installing it, 
 | Flavor | Package | What it adds |
 |---|---|---|
 | `community` | `com.bookverse.contacts.community` | Nothing: no Google libraries. Use it to contribute |
-| `play` | `com.bookverse.contacts` | ML Kit for the QR scanner and Google Play In-App Review |
+| `play` | `com.bookverse.contacts` | Google Play In-App Review |
 
 Debug builds add `.debug` to the package, so they install next to the published app and never touch its data.
 Neither flavor uses Firebase or needs a `google-services.json` file.

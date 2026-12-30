@@ -59,17 +59,21 @@ private class ZxingQrCodeDecoder : QrCodeDecoder {
 
     private fun readBitmap(source: Bitmap): DecodedQrCode? {
         val largest = max(source.width, source.height)
-        val bitmap = if (largest > MAX_BITMAP_DIMENSION) {
-            val ratio = MAX_BITMAP_DIMENSION.toFloat() / largest
-            source.scale(
-                (source.width * ratio).toInt().coerceAtLeast(1),
-                (source.height * ratio).toInt().coerceAtLeast(1),
-            )
-        } else {
-            source
+        if (largest > MAX_BITMAP_DIMENSION) {
+            return decodePixels(source.scaledBy(MAX_BITMAP_DIMENSION.toFloat() / largest))
         }
+        return decodePixels(source)
+            ?: if (largest <= MAX_BITMAP_DIMENSION / 2) decodePixels(source.scaledBy(2f)) else null
+    }
+
+    private fun decodePixels(bitmap: Bitmap): DecodedQrCode? {
         val pixels = IntArray(bitmap.width * bitmap.height)
         bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
         return bitmapReader.decodeArgb(pixels, bitmap.width, bitmap.height)
     }
+
+    private fun Bitmap.scaledBy(ratio: Float): Bitmap = scale(
+        (width * ratio).toInt().coerceAtLeast(1),
+        (height * ratio).toInt().coerceAtLeast(1),
+    )
 }

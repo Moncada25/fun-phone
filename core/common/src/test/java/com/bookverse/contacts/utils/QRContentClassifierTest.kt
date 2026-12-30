@@ -66,7 +66,7 @@ class QRContentClassifierTest {
     }
 
     @Test
-    fun shouldUseMlKitUrlHintForSchemelessUrl() {
+    fun shouldUseTheReaderUrlHintForSchemelessUrl() {
         assertEquals(
             QRContentType.WEB_URL,
             QRContentClassifier.classify("activate.example", detectedAsUrl = true),

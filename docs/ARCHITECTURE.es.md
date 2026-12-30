@@ -143,12 +143,11 @@ los flujos de datos.
 
 | | `community` | `play` |
 |---|---|---|
-| Lector QR | ZXing | Google ML Kit |
 | Reseña dentro de la app | No | Google Play In-App Review |
 | Se publica en | GitHub Releases | Google Play |
 
-Las diferencias están en los source sets `community` y `play` de `:app` y `:feature:qr`. El resto del código es el
-mismo.
+Las diferencias están en los source sets `community` y `play` de `:app`. El resto del código es el mismo,
+incluido el lector QR, que usa ZXing.
 
 ## Sigue leyendo
 

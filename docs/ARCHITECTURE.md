@@ -142,12 +142,11 @@ Cloud backup is turned off. [PRIVACY_DATA_FLOW.md](../PRIVACY_DATA_FLOW.md) list
 
 | | `community` | `play` |
 |---|---|---|
-| QR scanner | ZXing | Google ML Kit |
 | In-app review | No | Google Play In-App Review |
 | Published on | GitHub Releases | Google Play |
 
-The differences live in the `community` and `play` source sets of `:app` and `:feature:qr`. The rest of the code
-is the same.
+The differences live in the `community` and `play` source sets of `:app`. The rest of the code is the same,
+including the QR scanner, which uses ZXing.
 
 ## Keep reading
 

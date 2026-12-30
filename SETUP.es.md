@@ -33,7 +33,7 @@ Para contribuir, clona tu fork. Para compilar el APK sin instalarlo, usa
 | Flavor | Paquete | Qué añade |
 |---|---|---|
 | `community` | `com.bookverse.contacts.community` | Nada: sin librerías de Google. Úsalo para contribuir |
-| `play` | `com.bookverse.contacts` | ML Kit para el lector QR y Google Play In-App Review |
+| `play` | `com.bookverse.contacts` | Google Play In-App Review |
 
 Los builds debug añaden `.debug` al paquete, así que se instalan junto a la app publicada y nunca tocan sus
 datos. Ningún flavor usa Firebase ni necesita un archivo `google-services.json`.

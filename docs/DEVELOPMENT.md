@@ -60,7 +60,7 @@ Scripts in `scripts/` that fail when a project rule breaks. Each failure names t
 | `verify-localization.sh` | All five languages have the same strings, plurals and placeholders |
 | `verify-telecom-contract.sh` | The manifest declarations that make the app a dialer |
 | `verify-feature-boundaries.sh` | Features don't depend on each other without permission |
-| `verify-zero-collection.sh` | Only approved network paths, with no Firebase, ads or advertising ID |
+| `verify-zero-collection.sh` | Only approved network paths, with no Firebase, ML Kit, ads or advertising ID |
 | `verify-quality-contract.sh` | Critical tests exist and large files don't grow |
 | `verify-accent-color-contract.sh` | The accent color is used as the design system says |
 | `verify-lint-ratchet.sh` | Zero lint errors and a maximum number of warnings |
