@@ -1,4 +1,4 @@
-package com.bookverse.contacts.ui.screens.expenses
+package com.bookverse.contacts.testing
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable

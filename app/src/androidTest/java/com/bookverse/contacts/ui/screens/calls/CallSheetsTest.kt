@@ -13,6 +13,7 @@ import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.domain.call.SimAccount
 import com.bookverse.contacts.testing.ComposeTestContent
 import com.bookverse.contacts.testing.ComposeTestHostActivity
+import com.bookverse.contacts.testing.WithoutKeyboard
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -104,7 +105,7 @@ class CallSheetsTest {
     private fun showRejectSheet(onSend: (String) -> Unit, replies: List<String>? = null) {
         composeRule.runOnUiThread {
             ComposeTestContent.show {
-                MaterialTheme {
+                WithoutKeyboard {
                     RejectWithMessageSheet(replies = replies, onSend = onSend, onDismiss = {})
                 }
             }
