@@ -22,6 +22,9 @@ import com.bookverse.contacts.domain.backup.BackupPassphraseException
 import com.bookverse.contacts.domain.passwords.PasswordImportResult
 import com.bookverse.contacts.domain.passwords.PasswordVaultFile
 import com.bookverse.contacts.domain.passwords.PasswordVaultFileEmptyException
+import com.bookverse.contacts.domain.passwords.imports.PasswordFileException
+import com.bookverse.contacts.domain.passwords.imports.PasswordFileProblem
+import com.bookverse.contacts.domain.passwords.imports.PasswordImportPreview
 import com.bookverse.contacts.feature.vault.R
 import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.feedback.UiMessage
@@ -46,6 +49,11 @@ data class PasswordBackupActions(
     val importNeedsPassphrase: Boolean = false,
     val submitImportPassphrase: (CharArray) -> Unit = { it.fill('\u0000') },
     val cancelImport: () -> Unit = {},
+    val importPreview: PasswordImportPreview? = null,
+    val confirmImport: () -> Unit = {},
+    val importProblem: PasswordFileProblem? = null,
+    val importDone: PasswordImportResult? = null,
+    val dismissImportNotice: () -> Unit = {},
     val messages: Flow<UiMessage> = emptyFlow(),
 )
 
@@ -66,6 +74,10 @@ fun rememberPasswordBackupActions(
     var mode by rememberSaveable { mutableStateOf(TransferMode.IMPORT) }
     var encryptedImportUri by rememberSaveable { mutableStateOf<String?>(null) }
     var encryptedExportUri by rememberSaveable { mutableStateOf<String?>(null) }
+    var previewUri by rememberSaveable { mutableStateOf<String?>(null) }
+    val importPreview by passwords.importPreview.collectAsStateWithLifecycle()
+    var importProblem by remember { mutableStateOf<PasswordFileProblem?>(null) }
+    var importDone by remember { mutableStateOf<PasswordImportResult?>(null) }
     var transferJob by remember { mutableStateOf<Job?>(null) }
     val messageChannel = remember { UiMessageChannel() }
     val messages = messageChannel.messages
@@ -76,6 +88,17 @@ fun rememberPasswordBackupActions(
 
     fun notifyError(@StringRes messageRes: Int) {
         notify(UiMessage(messageRes = messageRes, type = SnackbarType.Error))
+    }
+
+    suspend fun showPreview(uri: Uri, text: String, encryptedFile: Boolean) {
+        val file = PasswordJsonUtils.readPasswordFile(context, text)
+        previewUri = uri.toString()
+        passwords.previewImport(file, encryptedFile)
+    }
+
+    fun discardPreview() {
+        previewUri = null
+        passwords.cancelImport()
     }
 
     fun discardEncryptedExport() {
@@ -102,9 +125,15 @@ fun rememberPasswordBackupActions(
             if (!active || !enabled) {
                 pendingUri = null
                 encryptedImportUri = null
+                discardPreview()
                 discardEncryptedExport()
             }
             return@LaunchedEffect
+        }
+        if (pendingUri == null && previewUri != null && passwords.importPreview.value == null) {
+            mode = TransferMode.IMPORT
+            pendingUri = previewUri
+            previewUri = null
         }
         val uri = pendingUri?.let(Uri::parse) ?: return@LaunchedEffect
         if (!settings.protectedSessionUnlocked.value) return@LaunchedEffect
@@ -116,9 +145,7 @@ fun rememberPasswordBackupActions(
                 when (currentMode) {
                     TransferMode.IMPORT -> when (val content = PasswordJsonUtils.inspectBackup(context, uri)) {
                         PasswordVaultFile.Content.Encrypted -> encryptedImportUri = uri.toString()
-                        is PasswordVaultFile.Content.PlainJson -> importResultMessage(
-                            PasswordJsonUtils.importPasswordsJson(context, content.json, passwords),
-                        )?.let(::notify)
+                        is PasswordVaultFile.Content.PlainText -> showPreview(uri, content.text, encryptedFile = false)
                     }
                     TransferMode.EXPORT_PLAIN -> {
                         val saved = PasswordJsonUtils.exportPasswords(
@@ -132,6 +159,8 @@ fun rememberPasswordBackupActions(
                 }
             } catch (error: CancellationException) {
                 throw error
+            } catch (error: PasswordFileException) {
+                importProblem = error.problem
             } catch (_: Exception) {
                 val isImport = currentMode == TransferMode.IMPORT
                 notifyError(if (isImport) R.string.passwords_json_import_error else R.string.passwords_json_saved_error)
@@ -186,8 +215,7 @@ fun rememberPasswordBackupActions(
                 transferJob = scope.launch {
                     try {
                         val json = PasswordJsonUtils.readEncryptedBackup(context, uri, passphrase)
-                        importResultMessage(PasswordJsonUtils.importPasswordsJson(context, json, passwords))
-                            ?.let(::notify)
+                        showPreview(uri, json, encryptedFile = true)
                     } catch (error: CancellationException) {
                         throw error
                     } catch (error: Exception) {
@@ -204,24 +232,51 @@ fun rememberPasswordBackupActions(
                 }
             }
         },
-        cancelImport = { encryptedImportUri = null },
+        cancelImport = {
+            encryptedImportUri = null
+            discardPreview()
+        },
+        importPreview = importPreview.takeIf { active && unlocked && enabled },
+        confirmImport = {
+            val remindsToDeleteFile = importPreview?.remindsToDeleteFile == true
+            previewUri = null
+            transferJob = scope.launch {
+                try {
+                    val result = passwords.confirmImport()
+                    if (result != null && remindsToDeleteFile) {
+                        importDone = result
+                    } else if (result != null) {
+                        notify(importResultMessage(result))
+                    }
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    notifyError(R.string.passwords_json_import_error)
+                }
+            }
+        },
+        importProblem = importProblem,
+        importDone = importDone,
+        dismissImportNotice = {
+            importProblem = null
+            importDone = null
+        },
         messages = messages,
     )
 }
 
-private fun importResultMessage(result: PasswordImportResult?): UiMessage? = when {
-    result == null -> UiMessage(R.string.passwords_json_import_error, type = SnackbarType.Error)
-    result.skipped > 0 -> UiMessage(
+private fun importResultMessage(result: PasswordImportResult): UiMessage = if (result.skipped > 0) {
+    UiMessage(
         R.string.passwords_json_import_summary,
         args = listOf(result.imported, result.skipped),
-        type = if (result.imported > 0) SnackbarType.Success else SnackbarType.Info,
+        type = SnackbarType.Success,
     )
-    result.imported > 0 -> UiMessage.plural(
+} else {
+    UiMessage.plural(
         R.plurals.passwords_json_import_success,
         quantity = result.imported,
         type = SnackbarType.Success,
     )
-    else -> null
 }
 
 private fun exportResultMessage(saved: Boolean): UiMessage = if (saved) {

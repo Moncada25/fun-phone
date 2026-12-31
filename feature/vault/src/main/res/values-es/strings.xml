@@ -148,4 +148,40 @@
     <string name="passwords_sort_name">Alfabético</string>
     <string name="passwords_sort_modified">Fecha de modificación</string>
     <string name="passwords_sort_created">Fecha de creación</string>
+    <string name="passwords_import_action">Importar</string>
+    <string name="passwords_import_intro_title">Importar contraseñas</string>
+    <string name="passwords_import_intro_message">Puedes abrir:\n• Una exportación de Fun Phone\n• El CSV de Chrome y otros navegadores\n• El CSV o el JSON sin cifrar de Bitwarden\n• El CSV o el XML de KeePass y KeePassXC\n\nLas bases de datos de KeePass (.kdbx) no se pueden abrir: expórtalas antes a CSV o XML. Revisarás la lista antes de guardar nada.</string>
+    <string name="passwords_import_choose_file">Elegir archivo</string>
+    <string name="passwords_import_preview_title">Revisa antes de guardar</string>
+    <string name="passwords_import_source_fun_phone">Archivo de Fun Phone</string>
+    <string name="passwords_import_source_browser">Archivo de Chrome u otro navegador</string>
+    <string name="passwords_import_source_bitwarden">Archivo de Bitwarden</string>
+    <string name="passwords_import_source_keepass">Archivo de KeePass</string>
+    <plurals name="passwords_import_to_add">
+        <item quantity="one">%1$d se añadirá</item>
+        <item quantity="many">%1$d se añadirán</item>
+        <item quantity="other">%1$d se añadirán</item>
+    </plurals>
+    <plurals name="passwords_import_existing">
+        <item quantity="one">%1$d ya está en la bóveda</item>
+        <item quantity="many">%1$d ya están en la bóveda</item>
+        <item quantity="other">%1$d ya están en la bóveda</item>
+    </plurals>
+    <plurals name="passwords_import_omitted">
+        <item quantity="one">%1$d se omitirá</item>
+        <item quantity="many">%1$d se omitirán</item>
+        <item quantity="other">%1$d se omitirán</item>
+    </plurals>
+    <string name="passwords_import_section_open">Desplegado</string>
+    <string name="passwords_import_section_closed">Plegado</string>
+    <string name="passwords_import_unnamed">Sin nombre</string>
+    <string name="passwords_import_reason_incomplete">No tiene nombre o contraseña</string>
+    <string name="passwords_import_reason_not_a_login">Nota segura, tarjeta o identidad</string>
+    <string name="passwords_import_reason_recycle_bin">Estaba en la papelera</string>
+    <string name="passwords_import_delete_file">El archivo que exportaste tiene tus contraseñas en texto plano. Bórralo al terminar, también de la papelera y de cualquier computador donde dejaste una copia.</string>
+    <string name="passwords_import_confirm">Añadir a la bóveda</string>
+    <string name="passwords_import_problem_title">Este archivo no se puede importar</string>
+    <string name="passwords_import_unknown_format">No es una exportación de Fun Phone, un archivo de un navegador o de Bitwarden, ni un CSV o XML de KeePass.</string>
+    <string name="passwords_import_keepass_database">Es una base de datos de KeePass (.kdbx) y Fun Phone no puede abrirla. En KeePass o KeePassXC, expórtala a CSV o XML e importa ese archivo.</string>
+    <string name="passwords_import_bitwarden_encrypted">Esta exportación de Bitwarden está cifrada. En Bitwarden, exporta otra vez y elige .json o .csv sin cifrar.</string>
 </resources>

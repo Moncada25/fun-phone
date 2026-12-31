@@ -117,6 +117,23 @@ to be visible.
 | **Paint** | Eight brushes, shapes, text, blur and collages | Saves to your gallery |
 | **Games** | Fun Bird, Snake, Minesweeper, 2048, Puzzle, Tic Tac Toe, Hangman, Breakout, Sudoku and Memory Cards | They work offline and keep your records |
 
+### Import passwords from another app
+
+In **Passwords**, open the round button and choose **Import**. You can open these files:
+
+| Comes from | File |
+|---|---|
+| Chrome and other browsers | CSV |
+| Bitwarden | CSV, or JSON without encryption |
+| KeePass and KeePassXC | CSV or XML. Databases (.kdbx) can't be opened, so export them first |
+| Fun Phone | Its own encrypted or JSON file |
+
+Before saving, you see what will be added, what is already in the vault and what is left out, such as cards
+or entries without a password. Notes, folders, addresses and two-step codes come along.
+
+These files hold your passwords as plain text, except the encrypted one from Fun Phone. Delete them when you
+finish, also from the trash.
+
 ## Personalization
 
 In **Settings > Personalization**:

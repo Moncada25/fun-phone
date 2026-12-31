@@ -289,7 +289,7 @@ class AppBackupManager(
         }
         val candidates = vault.credentials.map { it.copy(id = 0, folderId = it.folderId?.let(folderIds::get)) }
         val plan = PasswordImportPolicy.plan(passwordStore.getAllForBackup(), candidates)
-        plan.toImport.forEach { passwordStore.importCredential(it) }
+        passwordStore.importCredentials(plan.toImport)
         return plan.toImport.size
     }
 

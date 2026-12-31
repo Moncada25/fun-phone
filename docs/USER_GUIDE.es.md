@@ -123,6 +123,23 @@ herramienta tiene que estar visible.
 | **Pintar** | Ocho pinceles, formas, texto, desenfoque y collages | Guarda en tu galería |
 | **Juegos** | Fun Bird, Snake, Buscaminas, 2048, Rompecabezas, Tres en línea, Ahorcado, Breakout, Sudoku y Cartas de memoria | Funcionan sin conexión y guardan tus récords |
 
+### Importar contraseñas de otra app
+
+En **Contraseñas**, abre el botón redondo y elige **Importar**. Puedes abrir estos archivos:
+
+| Viene de | Archivo |
+|---|---|
+| Chrome y otros navegadores | CSV |
+| Bitwarden | CSV, o JSON sin cifrar |
+| KeePass y KeePassXC | CSV o XML. Las bases de datos (.kdbx) no se pueden abrir: expórtalas antes |
+| Fun Phone | Su propio archivo cifrado o JSON |
+
+Antes de guardar ves lo que se añadirá, lo que ya está en la bóveda y lo que se omite, como las tarjetas o las
+entradas sin contraseña. También llegan las notas, las carpetas, las direcciones y los códigos de dos pasos.
+
+Estos archivos tienen tus contraseñas en texto plano, salvo el cifrado de Fun Phone. Bórralos al terminar,
+también de la papelera.
+
 ## Personalización
 
 En **Ajustes > Personalización**:

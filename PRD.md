@@ -143,6 +143,7 @@ repository/data boundaries across feature and core Gradle modules.
 - **PV-004**: Support search/filter across decrypted data with diacritic-insensitive matching and throttled updates.
 - **PV-005**: Allow secure JSON share/export with FileProvider (no plaintext storage on disk).
 - **PV-006**: Organize entries in folders with a recycle bin, generate TOTP two-step codes, and fill credentials through Android autofill after authentication.
+- **PV-007**: Import credentials from browser CSV, Bitwarden CSV or unencrypted JSON, and KeePass CSV or XML, with a review of what is added, already stored and left out before saving.
 
 ### 3.4 Voice & Audio Utilities (VA)
 - **VA-001**: Provide speech-to-text through the user's configured Android speech provider with partial results, auto-stop timers, and permission rationale flows.

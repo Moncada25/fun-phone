@@ -145,4 +145,37 @@
     <string name="passwords_sort_name">Alphabetical</string>
     <string name="passwords_sort_modified">Date modified</string>
     <string name="passwords_sort_created">Date created</string>
+    <string name="passwords_import_action">Import</string>
+    <string name="passwords_import_intro_title">Import passwords</string>
+    <string name="passwords_import_intro_message">You can open:\n• A Fun Phone export\n• The CSV of Chrome and other browsers\n• The CSV or unencrypted JSON of Bitwarden\n• The CSV or XML of KeePass and KeePassXC\n\nKeePass databases (.kdbx) can\'t be opened: export them to CSV or XML first. You will review the list before anything is saved.</string>
+    <string name="passwords_import_choose_file">Choose file</string>
+    <string name="passwords_import_preview_title">Review before saving</string>
+    <string name="passwords_import_source_fun_phone">Fun Phone file</string>
+    <string name="passwords_import_source_browser">File from Chrome or another browser</string>
+    <string name="passwords_import_source_bitwarden">Bitwarden file</string>
+    <string name="passwords_import_source_keepass">KeePass file</string>
+    <plurals name="passwords_import_to_add">
+        <item quantity="one">%1$d will be added</item>
+        <item quantity="other">%1$d will be added</item>
+    </plurals>
+    <plurals name="passwords_import_existing">
+        <item quantity="one">%1$d is already in the vault</item>
+        <item quantity="other">%1$d are already in the vault</item>
+    </plurals>
+    <plurals name="passwords_import_omitted">
+        <item quantity="one">%1$d will be left out</item>
+        <item quantity="other">%1$d will be left out</item>
+    </plurals>
+    <string name="passwords_import_section_open">Expanded</string>
+    <string name="passwords_import_section_closed">Collapsed</string>
+    <string name="passwords_import_unnamed">No name</string>
+    <string name="passwords_import_reason_incomplete">Has no name or password</string>
+    <string name="passwords_import_reason_not_a_login">Secure note, card or identity</string>
+    <string name="passwords_import_reason_recycle_bin">It was in the recycle bin</string>
+    <string name="passwords_import_delete_file">The file you exported holds your passwords as plain text. Delete it when you finish, also from the trash and from any computer where you left a copy.</string>
+    <string name="passwords_import_confirm">Add to vault</string>
+    <string name="passwords_import_problem_title">This file can\'t be imported</string>
+    <string name="passwords_import_unknown_format">It isn\'t a Fun Phone export, a browser or Bitwarden file, or a KeePass CSV or XML.</string>
+    <string name="passwords_import_keepass_database">This is a KeePass database (.kdbx), which Fun Phone can\'t open. In KeePass or KeePassXC, export it to CSV or XML and import that file.</string>
+    <string name="passwords_import_bitwarden_encrypted">This Bitwarden export is encrypted. In Bitwarden, export again and choose .json or .csv without encryption.</string>
 </resources>

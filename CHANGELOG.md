@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   tools. Notes, passwords and other tools goes straight to the tools, without asking for permissions or
   changing your phone app. Everything sets up the phone and shows every tool.
 - Tools: the tab can show a grid instead of a list, and the tools can be dragged in either view.
+- Passwords: import from Chrome and other browsers (CSV), Bitwarden (CSV or unencrypted JSON) and KeePass or
+  KeePassXC (CSV or XML), with folders, notes, addresses and two-step codes. Before saving, a review shows what
+  will be added, what the vault already has and what is left out. KeePass databases (.kdbx) can't be opened: the
+  app says how to export them.
 
 ### Changed
 - Tools: the Phone + organize preset now shows passwords and expenses. People who already use it keep the

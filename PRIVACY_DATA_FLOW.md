@@ -66,6 +66,10 @@ The version after 3.23.0 replaces it with ZXing and removes the SDK and its `dat
 - Password and protected-note editor drafts put ciphertext, not clear text, in saved state.
   Protected windows prevent capture/recents exposure. Password copies are marked sensitive;
   cleanup after 30s is best effort while the process is alive and Android permits clipboard access.
+- Password import reads the file picked in Android's file picker on device. The parsed entries stay in memory
+  behind the vault lock, are discarded when it locks and never reach logs, error messages or saved state, which
+  keeps only the file address. Nothing is written until the user confirms the review. The picked file is not
+  copied or deleted: the app reminds the user to delete it.
 - Expense quick capture can dictate one line through the system speech activity
   (`RecognizerIntent`, offline preferred). It falls under SYSTEM-001: Fun Phone keeps only the
   returned text, which fills the form and is never logged; the app requests no microphone access

@@ -7,14 +7,20 @@ import com.bookverse.contacts.data.password.PasswordCredential
 import com.bookverse.contacts.data.password.PasswordFolder
 import com.bookverse.contacts.data.password.PasswordStore
 import com.bookverse.contacts.data.password.VaultHealth
+import com.bookverse.contacts.domain.passwords.PasswordImportResult
 import com.bookverse.contacts.domain.passwords.PasswordReusePolicy
+import com.bookverse.contacts.domain.passwords.imports.ImportCandidate
+import com.bookverse.contacts.domain.passwords.imports.ParsedPasswordFile
+import com.bookverse.contacts.domain.passwords.imports.PasswordImportPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 enum class PasswordOp { CREATED, UPDATED, FAILED, UNREADABLE_REMOVED }
 
@@ -45,6 +51,9 @@ class PasswordsViewModel(
     val loadFailed = _loadFailed.asStateFlow()
     private val _vaultHealth = MutableStateFlow(VaultHealth())
     val vaultHealth = _vaultHealth.asStateFlow()
+
+    private val _importPreview = MutableStateFlow<PasswordImportPreview?>(null)
+    val importPreview = _importPreview.asStateFlow()
 
     fun unlock() {
         if (sessionJob?.isActive == true) return
@@ -97,6 +106,7 @@ class PasswordsViewModel(
         _search.value = ""
         store.setSearch("")
         _operation.value = null
+        _importPreview.value = null
     }
 
     private fun clearReuseState() {
@@ -189,13 +199,35 @@ class PasswordsViewModel(
         return store.getFoldersForBackup()
     }
 
-    suspend fun importFolder(folder: PasswordFolder): Long {
-        check(isUnlocked)
-        return store.insertFolder(folder)
+    suspend fun previewImport(file: ParsedPasswordFile, encryptedFile: Boolean) {
+        val stored = getAllForBackup()
+        val preview = withContext(Dispatchers.Default) { PasswordImportPreview.of(file, stored, encryptedFile) }
+        if (isUnlocked) _importPreview.value = preview
     }
 
-    suspend fun importCredential(credential: PasswordCredential) {
-        check(isUnlocked)
-        store.importCredential(credential)
+    fun cancelImport() {
+        _importPreview.value = null
     }
+
+    suspend fun confirmImport(): PasswordImportResult? {
+        check(isUnlocked)
+        val preview = _importPreview.value ?: return null
+        _importPreview.value = null
+        val folderIds = store.getFoldersForBackup()
+            .associate { folderKey(it.name) to it.id }
+            .toMutableMap()
+        val named = preview.candidates.mapNotNull(ImportCandidate::folderName).map { PasswordFolder(name = it) }
+        for (folder in preview.folders + named) {
+            val key = folderKey(folder.name)
+            if (key !in folderIds) folderIds[key] = store.insertFolder(folder.copy(id = 0))
+        }
+        store.importCredentials(
+            preview.candidates.map { candidate ->
+                candidate.credential.copy(folderId = candidate.folderName?.let { folderIds[folderKey(it)] })
+            },
+        )
+        return PasswordImportResult(imported = preview.candidates.size, skipped = preview.existing.size)
+    }
+
+    private fun folderKey(name: String): String = name.trim().lowercase()
 }

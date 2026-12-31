@@ -4,6 +4,12 @@ import com.bookverse.contacts.data.password.PasswordCredential
 import com.bookverse.contacts.data.password.PasswordFolder
 import com.bookverse.contacts.data.password.PasswordStore
 import com.bookverse.contacts.data.password.VaultHealth
+import com.bookverse.contacts.domain.passwords.PasswordImportResult
+import com.bookverse.contacts.domain.passwords.imports.ImportCandidate
+import com.bookverse.contacts.domain.passwords.imports.OmittedEntry
+import com.bookverse.contacts.domain.passwords.imports.OmittedReason
+import com.bookverse.contacts.domain.passwords.imports.ParsedPasswordFile
+import com.bookverse.contacts.domain.passwords.imports.PasswordFileSource
 import com.bookverse.contacts.security.VaultKeyUnavailableException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -174,6 +180,53 @@ class PasswordsViewModelTest {
         assertEquals(VaultHealth(), viewModel.vaultHealth.value)
     }
 
+    @Test
+    fun importWaitsForConfirmationAndReusesFolders() = runTest(dispatcher) {
+        val store = FakePasswordStore()
+        store.rows.value = listOf(credential(42))
+        store.folders.value = listOf(PasswordFolder(id = 7, name = "Work"))
+        val viewModel = PasswordsViewModel(store).also { it.unlock() }
+        val fresh = credential(0).copy(name = "Mail")
+        val file = ParsedPasswordFile(
+            source = PasswordFileSource.BITWARDEN,
+            candidates = listOf(
+                ImportCandidate(credential(0), "Work"),
+                ImportCandidate(fresh, " work "),
+                ImportCandidate(fresh.copy(name = "Shop"), "Home"),
+            ),
+            omitted = listOf(OmittedEntry("Card", OmittedReason.NOT_A_LOGIN)),
+        )
+
+        viewModel.previewImport(file, encryptedFile = false)
+
+        val preview = checkNotNull(viewModel.importPreview.value)
+        assertEquals(listOf("Mail", "Shop"), preview.toAdd.map { it.name })
+        assertEquals(listOf("Bank"), preview.existing.map { it.name })
+        assertEquals(1, preview.omitted.size)
+        assertEquals(emptyList<PasswordCredential>(), store.imported)
+
+        assertEquals(PasswordImportResult(imported = 2, skipped = 1), viewModel.confirmImport())
+        assertEquals(listOf(7L, 1L), store.imported.map { it.folderId })
+        assertEquals(listOf("Home"), store.insertedFolders.map { it.name })
+        assertNull(viewModel.importPreview.value)
+        assertNull(viewModel.confirmImport())
+        viewModel.lock()
+    }
+
+    @Test
+    fun lockingTheVaultDiscardsThePendingImport() = runTest(dispatcher) {
+        val store = FakePasswordStore()
+        val viewModel = PasswordsViewModel(store).also { it.unlock() }
+        val file = ParsedPasswordFile(PasswordFileSource.BROWSER, listOf(ImportCandidate(credential(0))))
+        viewModel.previewImport(file, encryptedFile = false)
+
+        viewModel.lock()
+
+        assertNull(viewModel.importPreview.value)
+        org.junit.Assert.assertTrue(runCatching { viewModel.confirmImport() }.isFailure)
+        assertEquals(emptyList<PasswordCredential>(), store.imported)
+    }
+
     private fun credential(id: Long) = PasswordCredential(
         id = id,
         name = "Bank",
@@ -239,7 +292,17 @@ class PasswordsViewModelTest {
             permanentlyDeletedId = id
         }
 
-        override suspend fun insertFolder(folder: PasswordFolder): Long = 1L
+        val imported = mutableListOf<PasswordCredential>()
+        val insertedFolders = mutableListOf<PasswordFolder>()
+
+        override suspend fun importCredentials(credentials: List<PasswordCredential>) {
+            imported += credentials
+        }
+
+        override suspend fun insertFolder(folder: PasswordFolder): Long {
+            insertedFolders += folder
+            return 1L
+        }
 
         override suspend fun updateFolder(folder: PasswordFolder) {
             updatedFolder = folder
