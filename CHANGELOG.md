@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.23.1] - 2026-12-31
+
 ### Added
 - First run and Device Status: when Android 15 or newer may have blocked the phone app role because Fun Phone was
   installed outside an app store, they show the steps to allow it and open Fun Phone's Android settings.

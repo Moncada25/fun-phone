@@ -1,0 +1,7 @@
+• Senhas: importe do Chrome, Bitwarden ou KeePass.
+• Backup: agora com seus contatos, e automático se você ativar.
+• Filtro de spam: bloqueie por prefixo ou país e escolha o horário.
+• Chamadas: vire o celular para silenciar ou crie um lembrete para retornar.
+• Notas: compartilhe texto de outros apps.
+• Ferramentas: veja em grade.
+• QR: novo leitor, sem Google ML Kit.
