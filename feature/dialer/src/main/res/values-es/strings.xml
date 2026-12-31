@@ -38,4 +38,5 @@
     <string name="keypad_key_pound">Almohadilla</string>
     <string name="keypad_action_call_voicemail">Llamar al buzón de voz</string>
     <string name="keypad_action_speed_dial">Marcación rápida %1$d</string>
+    <string name="history_remind_call_back">Recordarme devolver la llamada</string>
 </resources>

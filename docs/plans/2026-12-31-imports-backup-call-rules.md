@@ -49,6 +49,8 @@ de red ni agrega dependencias nuevas al catálogo.
 - **La rotación solo borra archivos propios**: el nombre lleva una marca de esta instalación, así que
   las copias manuales y las de otro teléfono en la misma carpeta se quedan.
 - **La bóveda se incluye solo si el usuario lo activa** tras autenticarse, apagado por defecto.
+- **Una copia sin notas se restaura sin error**, y los errores salen delante de la hoja: ambos fallos ya
+  existían y con los contactos en la copia iban a verse más.
 - **Aviso** en una notificación y en Ajustes si se pierde la carpeta, la frase o falla la copia.
 
 ### Llamadas
@@ -60,6 +62,8 @@ de red ni agrega dependencias nuevas al catálogo.
 - **Voltear para silenciar vive en `CallRinger`**: el sensor se registra al sonar y se suelta en el
   mismo punto que el tono. Exige ver antes el teléfono en otra posición: si ya estaba boca abajo, la
   llamada suena.
+- **El volteo se detecta con el acelerómetro y un filtro propio**, no con el sensor de gravedad: en el emulador
+  ese sensor no reaccionó al giro, y no todos los teléfonos lo tienen. El filtro absorbe la vibración del timbre.
 - **Devolver llamada** abre el formulario de recordatorio de Notas ya relleno, desde la hoja del
   historial y desde la notificación de perdida. La notificación del recordatorio no cambia.
 - El filtro, el horario y los prefijos se guardan en DataStore, junto a las reglas actuales.
@@ -87,12 +91,12 @@ de red ni agrega dependencias nuevas al catálogo.
 - [x] Docs: `PRIVACY_DATA_FLOW.md`, `PRIVACY.md`/`.es.md`, `SECURITY`, `PLAY_DATA_SAFETY.md`, guías
 
 ### Phase 4: reglas de llamadas, volteo y devolver llamada
-- [ ] Contracts: `CallPrefixPolicy`, `CallScreeningSchedulePolicy`, `FlipToSilencePolicy`,
+- [x] Contracts: `CallPrefixPolicy`, `CallScreeningSchedulePolicy`, `FlipToSilencePolicy`,
       `CallBackReminderPolicy`
-- [ ] Files: `:core:ui` `domain/call/`, `CallPreferences`; `:feature:calls` `CallRinger`, servicio de
+- [x] Files: `:core:ui` `domain/call/`, `CallPreferences`; `:feature:calls` `CallRinger`, servicio de
       filtro y notificación de perdidas; `:feature:dialer` historial; `:feature:settings` hojas
-- [ ] Tests: cada política, preferencias y petición de la notificación
-- [ ] Validation: `verify-telecom-contract.sh`, unit tests, `TELECOM_REGRESSION_MATRIX.md`
+- [x] Tests: cada política, preferencias y petición de la notificación
+- [x] Validation: `verify-telecom-contract.sh`, unit tests, `TELECOM_REGRESSION_MATRIX.md`
 
 ## Manual checks
 - Llamadas reales: prefijo con y sin código de país, horario activo e inactivo, volteo con pantalla

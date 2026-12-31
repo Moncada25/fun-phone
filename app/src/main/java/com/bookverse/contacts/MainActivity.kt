@@ -143,6 +143,7 @@ class MainActivity : LocalizedAppCompatActivity() {
     private var openPomodoro by mutableStateOf(false)
     private var openNotesList by mutableStateOf(false)
     private var openNoteId by mutableStateOf<Long?>(null)
+    private var callBackReminderNumber by mutableStateOf<String?>(null)
 
     private var lockScreenModeEnabled = false
     private var leftCallSurfaceWhileLocked = false
@@ -421,6 +422,8 @@ class MainActivity : LocalizedAppCompatActivity() {
                                         onNoteOpenConsumed = { openNoteId = null },
                                         openNotesList = openNotesList,
                                         onNotesListConsumed = { openNotesList = false },
+                                        callBackReminderNumber = callBackReminderNumber,
+                                        onCallBackReminderConsumed = { callBackReminderNumber = null },
                                     )
                                     val lockScopedCall by DefaultCallRepository.activeCall.collectAsStateWithLifecycle()
                                     val vaultShortcutEnabled by settingsViewModel.passwordManagerEnabled.collectAsStateWithLifecycle()
@@ -602,6 +605,10 @@ class MainActivity : LocalizedAppCompatActivity() {
                 CallNotificationManager.clearMissedCalls(this)
                 runCatching { PhoneActions.openSmsApp(this, request.number) }
             }
+            is MissedCallRequest.Remind -> {
+                CallNotificationManager.clearMissedCalls(this)
+                callBackReminderNumber = request.number
+            }
         }
     }
 
@@ -663,7 +670,7 @@ class MainActivity : LocalizedAppCompatActivity() {
     private fun hasPendingExternalEntry(): Boolean =
         openFavoritesShortcut || openContactDetailsShortcut || homeShortcutDestination != null ||
             openIncoming || openInCall || openAddCall || openRecents || openPomodoro ||
-            openNotesList || openNoteId != null
+            openNotesList || openNoteId != null || callBackReminderNumber != null
 
     private fun checkOnboardingStatus() {
         val prefs = getSharedPreferences("onboarding", MODE_PRIVATE)

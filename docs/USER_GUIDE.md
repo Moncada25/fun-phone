@@ -46,8 +46,12 @@ These options are in **Settings > Calls**.
 - **Quick replies:** decline with a message. You can edit the list.
 - **During a call:** mute, keypad, speaker, Bluetooth, hold, add a call and merge calls.
 - **SIM for calls:** always use one SIM or choose it for each call. It depends on the phone and carrier.
+- **Turn over to silence:** in **Call options**, off by default. Turning the phone face down stops the ringing
+  without declining the call. If the phone was already face down, it rings as usual.
 
-**History** shows recent, missed and filtered calls.
+**History** shows recent, missed and filtered calls. Tap one and choose **Remind me to call back** to create a
+reminder with the person and the number filled in. A missed call notification has the same option. You choose
+the time, and when you open the reminder you can call from it.
 
 ## Backgrounds and ringtones
 
@@ -89,11 +93,16 @@ is looked up online.
 |---|---|
 | Blocked numbers in any format | A blocked number, with or without its country code |
 | Hidden numbers | Calls that hide their caller ID |
+| Numbers by prefix or country | Numbers that start with the digits you choose, with or without the country code. Your contacts and emergency numbers still ring |
 | Spoofed numbers | Calls that fail your carrier's verification, where the carrier supports it |
 | Numbers that look like yours | Numbers almost identical to the ones in your profile. Your contacts still ring |
 | Numbers not in contacts | Unknown numbers. You can let them ring silently, or allow numbers you called recently and repeated calls |
 
 Filtered calls don't ring and appear in History as blocked.
+
+**Filter hours** makes the rules act only at certain times, with up to four time ranges and the days of each
+one. A range can end the next day, such as from 10 PM to 7 AM. The hours follow the time zone of the phone.
+Outside them every call rings, except the numbers in your blocked list, which Android always blocks.
 
 ## Tools
 

@@ -181,12 +181,34 @@ class CallSettingsSheetsTest {
         assertEquals(SimPreference.Account("telephony#2"), selected.get())
     }
 
+    @Test
+    fun prefixRuleOpensItsListWhenItIsEmptyAndTogglesWhenItIsNot() {
+        val toggled = AtomicReference<Pair<CallScreeningOption, Boolean>>()
+        val opened = AtomicBoolean(false)
+        showScreeningSheet(
+            settings = CallScreeningSettings(),
+            onToggle = { rule, enabled -> toggled.set(rule to enabled) },
+            onOpenPrefixes = { opened.set(true) },
+        )
+        composeRule.onNodeWithTag(SPAM_RULE_PREFIXES_TAG).performScrollTo().assertIsOff().performClick()
+        assertTrue(opened.get())
+        assertEquals(null, toggled.get())
+
+        showScreeningSheet(
+            settings = CallScreeningSettings(blockPrefixes = true, blockedPrefixes = listOf("+44")),
+            onToggle = { rule, enabled -> toggled.set(rule to enabled) },
+        )
+        composeRule.onNodeWithTag(SPAM_RULE_PREFIXES_TAG).performScrollTo().assertIsOn().performClick()
+        assertEquals(CallScreeningOption.BLOCK_PREFIXES to false, toggled.get())
+    }
+
     private fun showScreeningSheet(
         settings: CallScreeningSettings,
         roleActive: Boolean = true,
         hasProfileNumber: Boolean = true,
         onToggle: (CallScreeningOption, Boolean) -> Unit = { _, _ -> },
         onRequestRole: () -> Unit = {},
+        onOpenPrefixes: () -> Unit = {},
     ) {
         testContent.show {
             MaterialTheme {
@@ -197,6 +219,8 @@ class CallSettingsSheetsTest {
                     hasProfileNumber = hasProfileNumber,
                     onOptionChanged = onToggle,
                     onRequestRole = onRequestRole,
+                    onOpenPrefixes = onOpenPrefixes,
+                    onOpenSchedule = {},
                     onDismiss = {},
                 )
             }

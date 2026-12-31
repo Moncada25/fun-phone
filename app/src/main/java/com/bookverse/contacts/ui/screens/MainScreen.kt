@@ -4,6 +4,11 @@ import com.bookverse.contacts.ui.viewmodel.ContactImportViewModel
 import com.bookverse.contacts.ui.viewmodel.BlockedNumbersViewModel
 import com.bookverse.contacts.ui.screens.history.CallHistoryStore
 import android.os.SystemClock
+import com.bookverse.contacts.core.ui.R as CoreUiR
+import com.bookverse.contacts.domain.call.CallBackReminderPolicy
+import com.bookverse.contacts.ui.navigation.ReminderDraft
+import com.bookverse.contacts.ui.navigation.ReminderDraftSaver
+import kotlinx.coroutines.CancellationException
 import com.bookverse.contacts.domain.expenses.PendingSharedExpense
 import com.bookverse.contacts.domain.notes.PendingSharedNote
 import com.bookverse.contacts.ui.navigation.SharedNoteSaver
@@ -137,6 +142,8 @@ fun MainScreen(
     onNoteOpenConsumed: () -> Unit = {},
     openNotesList: Boolean = false,
     onNotesListConsumed: () -> Unit = {},
+    callBackReminderNumber: String? = null,
+    onCallBackReminderConsumed: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -236,6 +243,30 @@ fun MainScreen(
     }
     var editReminderData by remember { mutableStateOf<Pair<Note?, ReminderData?>?>(null) }
     var newReminderDate by rememberSaveable { mutableStateOf<Long?>(null) }
+    var callBackDraft by rememberSaveable(stateSaver = ReminderDraftSaver) { mutableStateOf(null) }
+    fun remindToCallBack(number: String, name: String) {
+        editReminderData = null to null
+        editorNoteId = null
+        newReminderDate = null
+        callBackDraft = ReminderDraft(
+            title = resources.getString(CoreUiR.string.call_back_reminder_title, name.ifBlank { number }),
+            message = number,
+            date = CallBackReminderPolicy.suggestedTime(System.currentTimeMillis()),
+        )
+        navigationViewModel.openSecondary(SecondaryScreen.REMINDER)
+    }
+    LaunchedEffect(callBackReminderNumber) {
+        val number = callBackReminderNumber ?: return@LaunchedEffect
+        val caller = try {
+            (app as App).container.contactRepository.findContactByPhoneNumber(number)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            null
+        }
+        remindToCallBack(number, caller?.name.orEmpty())
+        onCallBackReminderConsumed()
+    }
     var editRecordingData by remember { mutableStateOf<Pair<Note?, RecordingData?>?>(null) }
     var pendingLockedNote by remember { mutableStateOf<Note?>(null) }
     val widgetNoteScope = rememberCoroutineScope()
@@ -604,6 +635,7 @@ fun MainScreen(
                                         navigationViewModel.openSecondary(SecondaryScreen.ADD_CONTACT)
                                     },
                                     onDialerPhoneNumberChange = navigationViewModel::setDialerNumber,
+                                    onRemindToCallBack = ::remindToCallBack,
                                     floatingActionButton = {
                                         val listState = listStateProvider()
                                         val gridState = gridStateProvider()
@@ -676,12 +708,14 @@ fun MainScreen(
                                     onSharedNoteLoaded = { sharedNote = sharedNote?.copy(text = "", shortened = false) },
                                     noteEditorHandle = noteEditorHandle,
                                     editReminderData = editReminderData,
-                                    onEditReminderDataChange = { editReminderData = it; newReminderDate = null; editorNoteId = it?.first?.id?.takeIf { id -> id > 0 } },
+                                    onEditReminderDataChange = { editReminderData = it; newReminderDate = null; callBackDraft = null; editorNoteId = it?.first?.id?.takeIf { id -> id > 0 } },
                                     newReminderDate = newReminderDate,
+                                    callBackDraft = callBackDraft,
                                     onCreateReminderForDate = { date ->
                                         editReminderData = null to null
                                         editorNoteId = null
                                         newReminderDate = date
+                                        callBackDraft = null
                                         navigationViewModel.openSecondary(SecondaryScreen.REMINDER)
                                     },
                                     onOpenNote = { noteId ->

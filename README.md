@@ -75,11 +75,11 @@ video and a page for each feature. More images are in [Screenshots](#screenshots
 | **Backgrounds and ringtones** | 18 built-in backgrounds or your photo, 8 original ringtones, random ringtones, all of it for everyone or per contact |
 | **Dialer** | T9 search by name or number, speed dial, country hints and dual SIM |
 | **Contacts** | Favorites with quick actions, tags, duplicates, recycle bin, SIM card contacts, vCard, JSON and QR |
-| **Spam filter** | Rules for hidden, spoofed, lookalike, blocked and unknown numbers, applied on the phone |
+| **Spam filter** | Rules for hidden, spoofed, lookalike, blocked and unknown numbers, prefixes and countries, with their own hours, applied on the phone |
 | **Tools** | Notes, password vault, expenses, QR codes, voice, calendar, Pomodoro, cycle calendar, paint and 10 mini games |
 | **Style** | Modern, Minimalist and Retro styles, light and three dark themes, 33 accent colors, 25+ fonts and 13 app icons |
 | **Everywhere** | Four home screen widgets, app shortcuts, and side navigation on tablets and foldables |
-| **Backup and lock** | One encrypted backup file that you keep, app lock and per-section lock |
+| **Backup and lock** | One encrypted backup file that you keep, by hand or automatic, app lock and per-section lock |
 
 The app is available in English, Spanish, German, French and Portuguese, with labels and navigation
 built for TalkBack. The [user guide](docs/USER_GUIDE.md) explains each feature.

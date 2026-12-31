@@ -288,4 +288,5 @@
     <string name="note_shared_text_shortened">The text was too long, so only the first part is here</string>
     <string name="note_shared_save_title">Save this note?</string>
     <string name="note_shared_save_message">The text you shared isn\'t saved in Notes yet.</string>
+    <string name="reminder_call_number">Call %1$s</string>
 </resources>

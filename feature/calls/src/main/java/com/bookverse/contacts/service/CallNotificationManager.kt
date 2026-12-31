@@ -22,6 +22,7 @@ import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.ui.navigation.INTERNAL_NOTIFICATION_ENTRY_CLASS_NAME
 import com.bookverse.contacts.ui.navigation.MISSED_CALL_ACTION_CALL
 import com.bookverse.contacts.ui.navigation.MISSED_CALL_ACTION_MESSAGE
+import com.bookverse.contacts.ui.navigation.MISSED_CALL_ACTION_REMIND
 import com.bookverse.contacts.utils.PermissionUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -254,6 +255,16 @@ object CallNotificationManager {
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
                 ),
             )
+            builder.addAction(
+                0,
+                localizedContext.getString(R.string.missed_call_action_remind),
+                PendingIntent.getActivity(
+                    context,
+                    0,
+                    missedCallActivityIntent(context, tag, number, MISSED_ACTION_REMIND),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                ),
+            )
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             builder.setCategory(Notification.CATEGORY_MISSED_CALL)
@@ -289,6 +300,7 @@ object CallNotificationManager {
     const val EXTRA_MISSED_CALL_NUMBER = "missed_call_number"
     const val MISSED_ACTION_CALL = MISSED_CALL_ACTION_CALL
     const val MISSED_ACTION_MESSAGE = MISSED_CALL_ACTION_MESSAGE
+    const val MISSED_ACTION_REMIND = MISSED_CALL_ACTION_REMIND
     private const val MISSED_NOTIFICATION_ID = 6000
     private const val MISSED_TAG_PREFIX = "missed:"
     private const val MISSED_SUMMARY_TAG = "missed:summary"

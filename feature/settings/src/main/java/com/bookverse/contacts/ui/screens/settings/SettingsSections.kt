@@ -37,6 +37,7 @@ import com.composables.icons.lucide.AArrowUp
 import com.composables.icons.lucide.AlignJustify
 import com.composables.icons.lucide.ArchiveRestore
 import com.composables.icons.lucide.BadgeInfo
+import com.composables.icons.lucide.BellOff
 import com.composables.icons.lucide.CalendarClock
 import com.composables.icons.lucide.DatabaseBackup
 import com.composables.icons.lucide.Download
@@ -89,6 +90,7 @@ internal data class SettingsSectionsState(
     val incomingGoldRingEnabled: Boolean,
     val incomingNameAtTopEnabled: Boolean,
     val answerWithVolumeUpEnabled: Boolean,
+    val flipToSilenceEnabled: Boolean?,
     val declineWithVolumeDownEnabled: Boolean,
     val dtmfTonesEnabled: Boolean,
     val passwordAuthEnabled: Boolean,
@@ -150,6 +152,7 @@ internal data class SettingsSectionsActions(
     val onSaveSettings: () -> Unit,
     val onRestoreSettings: () -> Unit,
     val onProtectionBackup: () -> Unit,
+    val onFlipToSilenceChanged: (Boolean) -> Unit,
     val onAutoBackup: () -> Unit,
     val onStartupScreen: () -> Unit,
     val onLanguage: () -> Unit,
@@ -400,6 +403,9 @@ internal fun callOptionItems(
             ),
         ),
     )
+    state.flipToSilenceEnabled?.let { enabled ->
+        add(SettingsItemModel("flip_to_silence", Lucide.BellOff, stringResource(R.string.flip_to_silence_title), stringResource(R.string.flip_to_silence_description), {}, toggle = SettingsToggleModel(enabled, actions.onFlipToSilenceChanged)))
+    }
     add(SettingsItemModel("dtmf", Lucide.Volume2, stringResource(R.string.dtmf_tones_title), stringResource(R.string.dtmf_tones_description), {}, toggle = SettingsToggleModel(state.dtmfTonesEnabled, actions.onDtmfTonesChanged)))
 }
 

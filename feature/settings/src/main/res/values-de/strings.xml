@@ -614,4 +614,35 @@
     <string name="auto_backup_folder_unavailable">Fun Phone hat den Zugriff auf den Ordner verloren. Wähle ihn in den Einstellungen unter Sicherung neu.</string>
     <string name="auto_backup_passphrase_unavailable">Fun Phone kann die gespeicherte Passphrase nicht lesen. Gib sie in der automatischen Sicherung neu ein.</string>
     <string name="auto_backup_failed">Die letzte Kopie konnte nicht gespeichert werden. Fun Phone versucht es erneut.</string>
+    <string name="spam_filter_prefixes_rule_title">Nummern nach Vorwahl oder Land</string>
+    <string name="spam_filter_prefixes_rule_description">Blockiert Anrufe, die mit den gewählten Ziffern beginnen. Deine Kontakte klingeln immer.</string>
+    <string name="spam_filter_prefixes_manage">Blockierte Vorwahlen und Länder</string>
+    <string name="spam_filter_prefixes_none">Noch keine</string>
+    <string name="spam_filter_prefixes_title">Vorwahlen und Länder</string>
+    <string name="spam_filter_prefixes_subtitle">Sie gelten mit und ohne deine Landesvorwahl. Deine Kontakte und Notrufnummern klingeln immer.</string>
+    <string name="spam_filter_prefix_label">Vorwahl</string>
+    <string name="spam_filter_prefix_help">Zum Beispiel 601 für ein Gebiet oder +44 für ein Land</string>
+    <string name="spam_filter_prefix_repeated">Diese Vorwahl steht schon auf der Liste</string>
+    <string name="spam_filter_prefix_own_country">Das ist dein eigenes Land: Alle lokalen Nummern außerhalb deiner Kontakte werden blockiert</string>
+    <string name="spam_filter_prefixes_full">Die Liste ist voll. Entferne eine Vorwahl, um eine neue hinzuzufügen.</string>
+    <string name="spam_filter_prefix_choose_country">Land</string>
+    <string name="spam_filter_prefix_add">Blockieren</string>
+    <string name="spam_filter_prefix_remove">Vorwahl %1$s entfernen</string>
+    <string name="spam_filter_schedule_title">Filterzeiten</string>
+    <string name="spam_filter_schedule_subtitle">Wähle, wann die Regeln gelten. Außerhalb dieser Zeiten klingelt jeder Anruf.</string>
+    <string name="spam_filter_schedule_always">Immer</string>
+    <plurals name="spam_filter_schedule_ranges">
+        <item quantity="one">%1$d Zeitraum</item>
+        <item quantity="other">%1$d Zeiträume</item>
+    </plurals>
+    <string name="spam_filter_schedule_enable">Nur zu bestimmten Zeiten</string>
+    <string name="spam_filter_schedule_enable_description">Wenn aus, ist der Filter immer aktiv</string>
+    <string name="spam_filter_schedule_from">Von</string>
+    <string name="spam_filter_schedule_to">Bis</string>
+    <string name="spam_filter_schedule_next_day">Am nächsten Tag</string>
+    <string name="spam_filter_schedule_add">Weiteren Zeitraum hinzufügen</string>
+    <string name="spam_filter_schedule_remove">Diesen Zeitraum entfernen</string>
+    <string name="spam_filter_schedule_note">Die Zeiten richten sich nach der Zeitzone des Telefons. Android blockiert die Nummern deiner Sperrliste immer.</string>
+    <string name="flip_to_silence_title">Umdrehen zum Stummschalten</string>
+    <string name="flip_to_silence_description">Mit dem Display nach unten verstummt das Klingeln. Der Anruf wird nicht abgelehnt.</string>
 </resources>

@@ -127,6 +127,7 @@ fun SecondaryScreenContent(
     editReminderData: Pair<Note?, ReminderData?>?,
     onEditReminderDataChange: (Pair<Note?, ReminderData?>?) -> Unit,
     newReminderDate: Long?,
+    callBackDraft: ReminderDraft?,
     onCreateReminderForDate: (Long) -> Unit,
     onOpenNote: (Long) -> Unit,
     editRecordingData: Pair<Note?, RecordingData?>?,
@@ -376,22 +377,30 @@ fun SecondaryScreenContent(
         }
 
         SecondaryScreen.REMINDER -> {
-            val calendarDate = newReminderDate?.takeIf { editReminderData?.first == null }
-            ReminderScreen(
-                note = editReminderData?.first,
-                reminderData = editReminderData?.second,
-                initialDate = calendarDate,
-                onSave = { note, reminderData ->
-                    notesViewModel.addNoteWithReminder(note, reminderData)
-                    if (calendarDate != null) {
-                        navigationViewModel.navigateBack()
-                    } else {
-                        navigationViewModel.replaceSecondary(SecondaryScreen.NOTES)
-                    }
-                },
-                onCancel = { navigationViewModel.navigateBack() },
-                appSettingsViewModel = appSettingsViewModel
-            )
+            val isNew = editReminderData?.first == null
+            val calendarDate = newReminderDate?.takeIf { isNew }
+            val callBack = callBackDraft?.takeIf { isNew }
+            val context = LocalContext.current
+            key(callBack) {
+                ReminderScreen(
+                    note = editReminderData?.first,
+                    reminderData = editReminderData?.second,
+                    initialDate = callBack?.date ?: calendarDate,
+                    initialTitle = callBack?.title.orEmpty(),
+                    initialMessage = callBack?.message.orEmpty(),
+                    onCallNumber = { number -> PhoneActions.callPhoneNumber(context, number) },
+                    onSave = { note, reminderData ->
+                        notesViewModel.addNoteWithReminder(note, reminderData)
+                        if (calendarDate != null || callBack != null) {
+                            navigationViewModel.navigateBack()
+                        } else {
+                            navigationViewModel.replaceSecondary(SecondaryScreen.NOTES)
+                        }
+                    },
+                    onCancel = { navigationViewModel.navigateBack() },
+                    appSettingsViewModel = appSettingsViewModel
+                )
+            }
         }
 
         SecondaryScreen.RECORDING -> RecordingScreen(

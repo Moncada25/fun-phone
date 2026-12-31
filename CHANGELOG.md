@@ -28,6 +28,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Backup: automatic backup, off by default. Choose a folder, how often and how many copies to keep. Settings show
   the last copy and its result, and a notification tells you if Fun Phone loses access to the folder. Passwords
   are included only if you turn that on.
+- Spam filter: block numbers by prefix or country, with or without the country code. Contacts and emergency
+  numbers always ring.
+- Spam filter: filter hours. The rules can act only at the hours and days you choose, also past midnight.
+- Calls: turn the phone face down to silence an incoming call, off by default. The call is not declined.
+- History and missed calls: Remind me opens a reminder with the person and the number already filled in. When you
+  open that reminder, you can call from it.
 
 ### Changed
 - Tools: the Phone + organize preset now shows passwords and expenses. People who already use it keep the

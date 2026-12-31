@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 enum class CallScreeningOption {
     BLOCK_LISTED,
     BLOCK_HIDDEN,
+    BLOCK_PREFIXES,
     BLOCK_FAILED_VERIFICATION,
     BLOCK_NEIGHBOR_NUMBERS,
     BLOCK_NOT_IN_CONTACTS,
@@ -23,6 +24,9 @@ data class CallScreeningSettings(
     val silenceNumbersNotInContacts: Boolean = false,
     val allowRecentlyDialed: Boolean = false,
     val allowRepeatedCalls: Boolean = false,
+    val blockPrefixes: Boolean = false,
+    val blockedPrefixes: List<String> = emptyList(),
+    val schedule: CallScreeningSchedule = CallScreeningSchedule(),
 ) {
     val anyRuleEnabled: Boolean
         get() = enabledRuleCount > 0
@@ -34,11 +38,16 @@ data class CallScreeningSettings(
             blockNumbersNotInContacts,
             blockFailedVerification,
             blockNeighborNumbers,
+            blocksByPrefix,
         ).count { it }
+
+    val blocksByPrefix: Boolean
+        get() = blockPrefixes && blockedPrefixes.isNotEmpty()
 
     fun isEnabled(option: CallScreeningOption): Boolean = when (option) {
         CallScreeningOption.BLOCK_LISTED -> blockListedNumbers
         CallScreeningOption.BLOCK_HIDDEN -> blockHiddenNumbers
+        CallScreeningOption.BLOCK_PREFIXES -> blockPrefixes
         CallScreeningOption.BLOCK_FAILED_VERIFICATION -> blockFailedVerification
         CallScreeningOption.BLOCK_NEIGHBOR_NUMBERS -> blockNeighborNumbers
         CallScreeningOption.BLOCK_NOT_IN_CONTACTS -> blockNumbersNotInContacts
@@ -58,6 +67,7 @@ enum class CallScreeningVerdict {
     ALLOW,
     BLOCK_LISTED,
     BLOCK_HIDDEN,
+    BLOCK_PREFIX,
     BLOCK_FAILED_VERIFICATION,
     BLOCK_NEIGHBOR_NUMBER,
     BLOCK_NOT_IN_CONTACTS,
@@ -91,8 +101,10 @@ object CallScreeningPolicy {
         wasRecentlyDialed: (String) -> Boolean = { false },
         isRepeatedCall: (String) -> Boolean = { false },
         resemblesOwnNumber: (String) -> Boolean = { false },
+        matchesBlockedPrefix: (String) -> Boolean = { false },
+        isWithinSchedule: Boolean = true,
     ): CallScreeningVerdict {
-        if (!isIncoming || !settings.anyRuleEnabled) return CallScreeningVerdict.ALLOW
+        if (!isIncoming || !settings.anyRuleEnabled || !isWithinSchedule) return CallScreeningVerdict.ALLOW
         if (isHiddenNumber(number, presentationAllowed)) {
             return if (settings.blockHiddenNumbers) {
                 CallScreeningVerdict.BLOCK_HIDDEN
@@ -104,10 +116,13 @@ object CallScreeningPolicy {
         if (settings.blockListedNumbers && isOnBlockedList(visibleNumber)) {
             return CallScreeningVerdict.BLOCK_LISTED
         }
+        val inContacts by lazy { isInContacts(visibleNumber) }
+        if (settings.blocksByPrefix && matchesBlockedPrefix(visibleNumber) && inContacts == false) {
+            return CallScreeningVerdict.BLOCK_PREFIX
+        }
         if (settings.blockFailedVerification && verification == CallerVerification.FAILED) {
             return CallScreeningVerdict.BLOCK_FAILED_VERIFICATION
         }
-        val inContacts by lazy { isInContacts(visibleNumber) }
         if (settings.blockNeighborNumbers && inContacts != true && resemblesOwnNumber(visibleNumber)) {
             return CallScreeningVerdict.BLOCK_NEIGHBOR_NUMBER
         }

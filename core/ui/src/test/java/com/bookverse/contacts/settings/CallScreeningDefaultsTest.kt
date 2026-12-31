@@ -2,6 +2,8 @@ package com.bookverse.contacts.settings
 
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import com.bookverse.contacts.domain.call.CallScreeningOption
+import com.bookverse.contacts.domain.call.CallScreeningSchedule
+import com.bookverse.contacts.domain.call.ScreeningWindow
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -37,5 +39,30 @@ class CallScreeningDefaultsTest {
         set(CallScreeningOption.BLOCK_NOT_IN_CONTACTS, false)
 
         assertEquals(false to false, exceptions())
+    }
+
+    @Test
+    fun theFirstPrefixTurnsTheRuleOnAndLaterOnesRespectTheChoice() {
+        CallPreferences.applyAddPrefix(prefs, "00 44")
+        assertEquals(listOf("+44"), CallPreferences.screeningSettingsFrom(prefs).blockedPrefixes)
+        assertEquals(true, CallPreferences.screeningSettingsFrom(prefs).blocksByPrefix)
+
+        set(CallScreeningOption.BLOCK_PREFIXES, false)
+        CallPreferences.applyAddPrefix(prefs, "601")
+        CallPreferences.applyAddPrefix(prefs, "not a prefix")
+
+        val settings = CallPreferences.screeningSettingsFrom(prefs)
+        assertEquals(listOf("+44", "601"), settings.blockedPrefixes)
+        assertEquals(false, settings.blocksByPrefix)
+    }
+
+    @Test
+    fun theScheduleIsOffByDefaultAndIsStoredWhole() {
+        assertEquals(CallScreeningSchedule(), CallPreferences.screeningSettingsFrom(prefs).schedule)
+        val schedule = CallScreeningSchedule(enabled = true, windows = listOf(ScreeningWindow()))
+
+        CallPreferences.applySchedule(prefs, schedule)
+
+        assertEquals(schedule, CallPreferences.screeningSettingsFrom(prefs).schedule)
     }
 }

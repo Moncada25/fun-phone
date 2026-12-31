@@ -621,4 +621,36 @@
     <string name="auto_backup_folder_unavailable">Fun Phone n\'a plus accès au dossier. Choisissez-le à nouveau dans les réglages, section Sauvegarde.</string>
     <string name="auto_backup_passphrase_unavailable">Fun Phone ne peut pas lire la phrase enregistrée. Saisissez-la à nouveau dans la sauvegarde automatique.</string>
     <string name="auto_backup_failed">La dernière copie n\'a pas pu être enregistrée. Fun Phone réessaiera.</string>
+    <string name="spam_filter_prefixes_rule_title">Numéros par préfixe ou pays</string>
+    <string name="spam_filter_prefixes_rule_description">Bloque les appels qui commencent par les chiffres choisis. Vos contacts sonnent toujours.</string>
+    <string name="spam_filter_prefixes_manage">Préfixes et pays bloqués</string>
+    <string name="spam_filter_prefixes_none">Aucun pour l\'instant</string>
+    <string name="spam_filter_prefixes_title">Préfixes et pays</string>
+    <string name="spam_filter_prefixes_subtitle">Ils s\'appliquent avec ou sans l\'indicatif de votre pays. Vos contacts et les numéros d\'urgence sonnent toujours.</string>
+    <string name="spam_filter_prefix_label">Préfixe</string>
+    <string name="spam_filter_prefix_help">Par exemple, 601 pour une zone ou +44 pour un pays</string>
+    <string name="spam_filter_prefix_repeated">Ce préfixe est déjà dans la liste</string>
+    <string name="spam_filter_prefix_own_country">C\'est votre propre pays : tous les numéros locaux hors contacts seront bloqués</string>
+    <string name="spam_filter_prefixes_full">La liste est pleine. Retirez un préfixe pour en ajouter un autre.</string>
+    <string name="spam_filter_prefix_choose_country">Pays</string>
+    <string name="spam_filter_prefix_add">Bloquer</string>
+    <string name="spam_filter_prefix_remove">Retirer le préfixe %1$s</string>
+    <string name="spam_filter_schedule_title">Horaires du filtre</string>
+    <string name="spam_filter_schedule_subtitle">Choisissez quand les règles agissent. En dehors de ces heures, tous les appels sonnent.</string>
+    <string name="spam_filter_schedule_always">Toujours</string>
+    <plurals name="spam_filter_schedule_ranges">
+        <item quantity="one">%1$d plage horaire</item>
+        <item quantity="many">%1$d plages horaires</item>
+        <item quantity="other">%1$d plages horaires</item>
+    </plurals>
+    <string name="spam_filter_schedule_enable">Seulement à certaines heures</string>
+    <string name="spam_filter_schedule_enable_description">Si désactivé, le filtre agit toujours</string>
+    <string name="spam_filter_schedule_from">De</string>
+    <string name="spam_filter_schedule_to">Jusqu\'à</string>
+    <string name="spam_filter_schedule_next_day">Le lendemain</string>
+    <string name="spam_filter_schedule_add">Ajouter une plage horaire</string>
+    <string name="spam_filter_schedule_remove">Retirer cette plage</string>
+    <string name="spam_filter_schedule_note">Les heures suivent le fuseau horaire du téléphone. Android bloque toujours les numéros de votre liste de blocage.</string>
+    <string name="flip_to_silence_title">Retourner pour couper la sonnerie</string>
+    <string name="flip_to_silence_description">Poser le téléphone face contre table arrête la sonnerie. L\'appel n\'est pas refusé.</string>
 </resources>

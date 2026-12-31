@@ -287,4 +287,5 @@
     <string name="note_shared_text_shortened">Der Text war zu lang, hier steht nur der erste Teil</string>
     <string name="note_shared_save_title">Diese Notiz speichern?</string>
     <string name="note_shared_save_message">Der geteilte Text ist noch nicht in den Notizen gespeichert.</string>
+    <string name="reminder_call_number">%1$s anrufen</string>
 </resources>

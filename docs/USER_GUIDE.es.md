@@ -48,8 +48,12 @@ Estas opciones están en **Ajustes > Llamadas**.
   combinarlas.
 - **SIM para llamadas:** usa siempre una SIM o elígela en cada llamada. Depende del teléfono y del
   operador.
+- **Voltear para silenciar:** en **Opciones de llamada**, apagado por defecto. Al poner el teléfono boca abajo
+  deja de sonar sin rechazar la llamada. Si ya estaba boca abajo, suena como siempre.
 
-**Historial** muestra las llamadas recientes, perdidas y filtradas.
+**Historial** muestra las llamadas recientes, perdidas y filtradas. Toca una y elige **Recordarme devolver la
+llamada** para crear un recordatorio con la persona y el número ya escritos. La notificación de una llamada
+perdida tiene la misma opción. Tú eliges la hora, y al abrir el recordatorio puedes llamar desde ahí.
 
 ## Fondos y tonos
 
@@ -95,11 +99,17 @@ ningún número se consulta en internet.
 |---|---|
 | Números bloqueados en cualquier formato | Un número bloqueado, con o sin su prefijo de país |
 | Números ocultos | Llamadas que ocultan su número |
+| Números por prefijo o país | Números que empiezan con los dígitos que elijas, con o sin el código de país. Tus contactos y los números de emergencia siguen sonando |
 | Números suplantados | Llamadas que no superan la verificación del operador, donde esté disponible |
 | Números parecidos al tuyo | Números casi idénticos a los de tu perfil. Tus contactos siguen sonando |
 | Números que no están en contactos | Números desconocidos. Puedes dejar que suenen en silencio, o permitir los que llamaste hace poco y las llamadas repetidas |
 
 Las llamadas filtradas no suenan y aparecen en el Historial como bloqueadas.
+
+**Horario del filtro** hace que las reglas actúen solo a ciertas horas, con hasta cuatro tramos y los días de
+cada uno. Un tramo puede terminar al día siguiente, como de 10 p. m. a 7 a. m. El horario sigue la zona horaria
+del teléfono. Fuera de él suenan todas las llamadas, salvo los números de tu lista de bloqueados, que Android
+bloquea siempre.
 
 ## Herramientas
 

@@ -603,6 +603,7 @@ fun SettingsScreen(
         incomingGoldRingEnabled = incomingCallAppearance.goldRing,
         incomingNameAtTopEnabled = incomingCallAppearance.nameAtTop,
         answerWithVolumeUpEnabled = answerWithVolumeUpEnabled,
+        flipToSilenceEnabled = callSettings.flipToSilence.takeIf { callSettings.flipToSilenceAvailable },
         declineWithVolumeDownEnabled = declineWithVolumeDownEnabled,
         dtmfTonesEnabled = dtmfTonesEnabled == "enabled",
         passwordAuthEnabled = passwordAuthMethod != null,
@@ -719,6 +720,7 @@ fun SettingsScreen(
         onStartupScreen = { activeSheet = SettingsSheet.STARTUP_SCREEN },
         onLanguage = { activeSheet = SettingsSheet.LANGUAGE },
         onAbout = onNavigateToAbout,
+        onFlipToSilenceChanged = callSettingsViewModel::setFlipToSilence,
         onProtectionBackup = { showProtectionBackup = true },
         onAutoBackup = { showAutoBackup = true },
     )
@@ -1070,7 +1072,25 @@ fun SettingsScreen(
             hasProfileNumber = callSettings.hasProfileNumber,
             onOptionChanged = callSettingsViewModel::setScreeningOption,
             onRequestRole = requestCallScreeningRole,
+            onOpenPrefixes = { activeSheet = SettingsSheet.SPAM_PREFIXES },
+            onOpenSchedule = { activeSheet = SettingsSheet.SPAM_SCHEDULE },
             onDismiss = dismissSheet,
+        )
+    }
+    if (activeSheet == SettingsSheet.SPAM_PREFIXES) {
+        CallPrefixesSheet(
+            prefixes = callSettings.screeningSettings.blockedPrefixes,
+            homeCallingCode = callSettings.homeCallingCode,
+            onAdd = callSettingsViewModel::addBlockedPrefix,
+            onRemove = callSettingsViewModel::removeBlockedPrefix,
+            onDismiss = { activeSheet = SettingsSheet.SPAM_FILTER },
+        )
+    }
+    if (activeSheet == SettingsSheet.SPAM_SCHEDULE) {
+        CallScheduleSheet(
+            schedule = callSettings.screeningSettings.schedule,
+            onScheduleChange = callSettingsViewModel::setScreeningSchedule,
+            onDismiss = { activeSheet = SettingsSheet.SPAM_FILTER },
         )
     }
     if (activeSheet == SettingsSheet.HOME_SHORTCUTS) {

@@ -43,6 +43,8 @@ internal enum class SettingsSheet {
     CONTACTS_BACKUP,
     CALL_SIM,
     SPAM_FILTER,
+    SPAM_PREFIXES,
+    SPAM_SCHEDULE,
     SPEED_DIAL,
     QUICK_REPLIES,
     HOME_SHORTCUTS,
