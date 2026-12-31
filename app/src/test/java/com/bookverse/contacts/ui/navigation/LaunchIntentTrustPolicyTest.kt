@@ -69,6 +69,14 @@ class LaunchIntentTrustPolicyTest {
             MissedCallRequest.Message("+573001112233"),
             resolveMissedCallRequest(true, true, MISSED_CALL_ACTION_MESSAGE, "+573001112233"),
         )
+        assertEquals(
+            MissedCallRequest.Remind("+573001112233"),
+            resolveMissedCallRequest(true, true, MISSED_CALL_ACTION_REMIND, "+573001112233"),
+        )
+        assertEquals(
+            MissedCallRequest.Ignore,
+            resolveMissedCallRequest(false, true, MISSED_CALL_ACTION_REMIND, "+573001112233"),
+        )
     }
 
     @Test

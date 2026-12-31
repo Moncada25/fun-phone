@@ -5,7 +5,6 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import com.bookverse.contacts.ui.navigation.NavigationItem
 import com.bookverse.contacts.ui.navigation.DialerLaunchRequest
-import com.bookverse.contacts.domain.navigation.StartupDestinationPolicy
 import com.bookverse.contacts.utils.SecondaryScreen
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -56,24 +55,11 @@ class NavigationViewModel(
     )
     val uiState: StateFlow<NavigationUiState> = _uiState.asStateFlow()
 
-    fun setInitialRoute(route: String, secondaryScreen: SecondaryScreen? = null) {
+    fun setInitialRoute(route: String) {
         if (!initialRouteApplied && route in validMainTabs) {
             initialRouteApplied = true
-            updateState { state ->
-                val onTab = state.copy(currentScreen = route, mainTabRoute = route)
-                if (secondaryScreen == null || state.secondaryScreen != null) onTab
-                else onTab.withStack(listOf(secondaryScreen), NavigationDirection.FORWARD, animate = false)
-            }
+            updateState { it.copy(currentScreen = route, mainTabRoute = route) }
         }
-    }
-
-    fun showMainTab(route: String) {
-        updateState { state ->
-            val onlyStartupTool = state.secondaryBackStack.singleOrNull()
-                ?.let(StartupDestinationPolicy::isStartupTool) == true
-            if (onlyStartupTool) state.withStack(emptyList(), NavigationDirection.BACK, animate = false) else state
-        }
-        navigateTo(route)
     }
 
     fun navigateTo(screen: String) {

@@ -38,4 +38,5 @@
     <string name="keypad_key_pound">Dièse</string>
     <string name="keypad_action_call_voicemail">Appeler la messagerie vocale</string>
     <string name="keypad_action_speed_dial">Numérotation rapide %1$d</string>
+    <string name="history_remind_call_back">Me rappeler de rappeler</string>
 </resources>

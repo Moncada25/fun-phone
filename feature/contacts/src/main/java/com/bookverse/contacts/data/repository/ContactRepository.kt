@@ -137,7 +137,13 @@ class ContactRepository(
 
     suspend fun getFavoriteContacts(): List<Contact> = loadListContacts(favoritesOnly = true)
 
-    private suspend fun loadListContacts(favoritesOnly: Boolean): List<Contact> = withContext(Dispatchers.IO) {
+    suspend fun getContactsForBackup(): List<Contact> =
+        loadListContacts(favoritesOnly = false, includeWithoutNumber = true)
+
+    private suspend fun loadListContacts(
+        favoritesOnly: Boolean,
+        includeWithoutNumber: Boolean = false,
+    ): List<Contact> = withContext(Dispatchers.IO) {
         val contactsApi = Contacts(context)
         val canReadContacts = PermissionUtils.hasPermission(context, Manifest.permission.READ_CONTACTS)
         val allContactsRaw = ContactsReadPolicy.readIfGranted(canReadContacts) {
@@ -164,7 +170,7 @@ class ContactRepository(
                     contact.copy(isBlocked = isContactBlocked(contact, blockedNumbers))
                 }
             }.getOrNull()
-        }.filter { it.phones.isNotEmpty() && it.phones.any { phone -> phone.number.isNotEmpty() } }
+        }.filter { includeWithoutNumber || it.phones.any { phone -> phone.number.isNotEmpty() } }
         mappedContacts
     }
 

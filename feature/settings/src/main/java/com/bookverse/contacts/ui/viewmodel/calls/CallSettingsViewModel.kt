@@ -10,6 +10,8 @@ import com.bookverse.contacts.domain.call.RingtonePlaylistPolicy
 import com.bookverse.contacts.settings.GlobalCallBackgroundStore
 import com.bookverse.contacts.settings.OwnRingtoneStore
 import android.app.Application
+import android.hardware.Sensor
+import android.hardware.SensorManager
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
@@ -17,6 +19,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.bookverse.contacts.data.repository.ProfilePhoneNumbers
 import com.bookverse.contacts.domain.call.CallScreeningOption
+import com.bookverse.contacts.domain.call.CallScreeningSchedule
 import com.bookverse.contacts.domain.call.CallScreeningSettings
 import com.bookverse.contacts.domain.call.SimAccount
 import com.bookverse.contacts.domain.call.SimPreference
@@ -24,6 +27,7 @@ import com.bookverse.contacts.domain.call.SimSelectionPolicy
 import com.bookverse.contacts.service.CallScreeningRole
 import com.bookverse.contacts.service.PhoneAccountDirectory
 import com.bookverse.contacts.settings.CallPreferences
+import com.bookverse.contacts.settings.Countries
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -45,6 +49,9 @@ data class CallSettingsUiState(
     val callBackground: CallBackgroundChoice = CallBackgroundChoice.None,
     val callRingtone: CallRingtoneSettings = CallRingtoneSettings(),
     val addingRingtones: Boolean = false,
+    val homeCallingCode: String? = null,
+    val flipToSilence: Boolean = false,
+    val flipToSilenceAvailable: Boolean = false,
 ) {
     val hasMultipleSims: Boolean
         get() = simAccounts.size > 1
@@ -87,7 +94,28 @@ class CallSettingsViewModel(application: Application) : AndroidViewModel(applica
                 _uiState.update { it.copy(callRingtone = settings) }
             }
         }
+        viewModelScope.launch {
+            CallPreferences.flipToSilence(application).collect { enabled ->
+                _uiState.update { it.copy(flipToSilence = enabled) }
+            }
+        }
         refreshDeviceState()
+    }
+
+    fun addBlockedPrefix(prefix: String) {
+        viewModelScope.launch { CallPreferences.addBlockedPrefix(getApplication(), prefix) }
+    }
+
+    fun removeBlockedPrefix(prefix: String) {
+        viewModelScope.launch { CallPreferences.removeBlockedPrefix(getApplication(), prefix) }
+    }
+
+    fun setScreeningSchedule(schedule: CallScreeningSchedule) {
+        viewModelScope.launch { CallPreferences.setScreeningSchedule(getApplication(), schedule) }
+    }
+
+    fun setFlipToSilence(enabled: Boolean) {
+        viewModelScope.launch { CallPreferences.setFlipToSilence(getApplication(), enabled) }
     }
 
     fun setCallRingtone(ringtone: ContactRingtone) {
@@ -164,6 +192,9 @@ class CallSettingsViewModel(application: Application) : AndroidViewModel(applica
             val hasProfileNumber = withContext(Dispatchers.IO) {
                 ProfilePhoneNumbers.read(context).isNotEmpty()
             }
+            val homeCallingCode = withContext(Dispatchers.IO) { Countries.getDefaultCountry(context)?.code }
+            val hasMotionSensor = context.getSystemService(SensorManager::class.java)
+                ?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null
             val roleActive = CallScreeningRole.isActive(context)
             val roleAvailable = CallScreeningRole.isRoleAvailable(context)
             _uiState.update {
@@ -172,6 +203,8 @@ class CallSettingsViewModel(application: Application) : AndroidViewModel(applica
                     screeningRoleActive = roleActive,
                     screeningRoleAvailable = roleAvailable,
                     hasProfileNumber = hasProfileNumber,
+                    homeCallingCode = homeCallingCode,
+                    flipToSilenceAvailable = hasMotionSensor,
                 )
             }
         }

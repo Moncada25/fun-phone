@@ -207,61 +207,6 @@ class NavigationViewModelTest {
     }
 
     @Test
-    fun aStartupToolOpensOnceOverItsTabWithoutATransition() {
-        val viewModel = NavigationViewModel(SavedStateHandle())
-        viewModel.setInitialRoute(NavigationItem.Extras.route, SecondaryScreen.NOTES)
-
-        assertEquals(SecondaryScreen.NOTES, viewModel.uiState.value.secondaryScreen)
-        assertEquals(NavigationItem.Extras.route, viewModel.uiState.value.currentScreen)
-        assertFalse(viewModel.uiState.value.animateTransition)
-
-        viewModel.navigateBack()
-        viewModel.setInitialRoute(NavigationItem.Extras.route, SecondaryScreen.NOTES)
-        assertNull(viewModel.uiState.value.secondaryScreen)
-    }
-
-    @Test
-    fun aStartupToolNeverCoversThePhoneLinkOrTheCallThatOpenedTheApp() {
-        val linked = NavigationViewModel(SavedStateHandle())
-        linked.handleInitialDialerLaunch(DialerLaunchRequest("+15550123456"))
-        linked.setInitialRoute(NavigationItem.Extras.route, SecondaryScreen.NOTES)
-        assertEquals(listOf(SecondaryScreen.DIALER), linked.uiState.value.secondaryBackStack)
-
-        val calling = NavigationViewModel(SavedStateHandle())
-        calling.showCallSurface(SecondaryScreen.IN_CALL)
-        calling.setInitialRoute(NavigationItem.Extras.route, SecondaryScreen.PASSWORD_LIST)
-        assertEquals(listOf(SecondaryScreen.IN_CALL), calling.uiState.value.secondaryBackStack)
-    }
-
-    @Test
-    fun aClosedStartupToolStaysClosedAfterRecreation() {
-        val saved = SavedStateHandle()
-        NavigationViewModel(saved).apply {
-            setInitialRoute(NavigationItem.Extras.route, SecondaryScreen.NOTES)
-            navigateBack()
-        }
-        val restored = NavigationViewModel(saved)
-        restored.setInitialRoute(NavigationItem.Extras.route, SecondaryScreen.NOTES)
-        assertNull(restored.uiState.value.secondaryScreen)
-    }
-
-    @Test
-    fun aWidgetShowsItsTabOverTheStartupToolButKeepsAnOpenEditor() {
-        val atStartup = NavigationViewModel(SavedStateHandle())
-        atStartup.setInitialRoute(NavigationItem.Extras.route, SecondaryScreen.NOTES)
-        atStartup.showMainTab(NavigationItem.Favorites.route)
-        assertNull(atStartup.uiState.value.secondaryScreen)
-        assertEquals(NavigationItem.Favorites.route, atStartup.uiState.value.currentScreen)
-
-        val editing = NavigationViewModel(SavedStateHandle())
-        editing.setInitialRoute(NavigationItem.Extras.route, SecondaryScreen.NOTES)
-        editing.openSecondary(SecondaryScreen.NOTE)
-        editing.showMainTab(NavigationItem.Favorites.route)
-        assertEquals(SecondaryScreen.NOTE, editing.uiState.value.secondaryScreen)
-        assertEquals(NavigationItem.Favorites.route, editing.uiState.value.mainTabRoute)
-    }
-
-    @Test
     fun invalidInitialRouteDoesNotReplaceContacts() {
         val viewModel = NavigationViewModel(SavedStateHandle())
 

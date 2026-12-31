@@ -8,19 +8,25 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.core.content.FileProvider
 import com.bookverse.contacts.data.password.PasswordCredential
 import com.bookverse.contacts.data.password.PasswordFolder
-import com.bookverse.contacts.domain.passwords.PasswordImportPolicy
 import com.bookverse.contacts.domain.passwords.Totp
-import com.bookverse.contacts.domain.passwords.PasswordImportResult
 import com.bookverse.contacts.domain.passwords.PasswordVaultFile
 import com.bookverse.contacts.domain.passwords.SharedCredentialFiles
+import com.bookverse.contacts.domain.passwords.imports.ExternalPasswordFile
+import com.bookverse.contacts.domain.passwords.imports.ImportCandidate
+import com.bookverse.contacts.domain.passwords.imports.OmittedEntry
+import com.bookverse.contacts.domain.passwords.imports.OmittedReason
+import com.bookverse.contacts.domain.passwords.imports.ParsedPasswordFile
+import com.bookverse.contacts.domain.passwords.imports.PasswordFileException
+import com.bookverse.contacts.domain.passwords.imports.PasswordFileProblem
+import com.bookverse.contacts.domain.passwords.imports.PasswordFileSource
 import com.bookverse.contacts.feature.vault.R
 import com.bookverse.contacts.security.CryptoManager
-import com.bookverse.contacts.ui.viewmodel.PasswordsViewModel
 import com.google.gson.GsonBuilder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 import org.json.JSONTokener
 import java.io.FileOutputStream
@@ -174,106 +180,75 @@ object PasswordJsonUtils {
         uri: Uri,
     ): Boolean = exportPasswords(context, credentials, emptyList(), uri)
 
-    suspend fun importPasswordsJson(
-        context: Context,
-        json: String,
-        viewModel: PasswordsViewModel,
-    ): PasswordImportResult? =
+    suspend fun readPasswordFile(context: Context, text: String): ParsedPasswordFile =
         withContext(Dispatchers.IO) {
-            try {
-                val root = JSONTokener(json).nextValue()
-                val credentialsArray = when (root) {
-                    is JSONArray -> root
-                    is JSONObject -> root.optJSONArray("credentials")
-                    else -> null
-                } ?: throw IllegalArgumentException("Missing credentials")
-
-                val folderMapping = mutableMapOf<Long, Long>()
-                if (root is JSONObject) {
-                    val existingFolders = viewModel.getFoldersForBackup().toMutableList()
-                    val foldersArray = root.optJSONArray("folders") ?: JSONArray()
-                    for (index in 0 until foldersArray.length()) {
-                        val item = foldersArray.optJSONObject(index) ?: continue
-                        val oldId = item.optLong("id", -1L)
-                        val name = item.optString("name").trim()
-                        if (oldId < 0 || name.isBlank()) continue
-                        val existing = existingFolders.firstOrNull {
-                            it.name.equals(name, ignoreCase = true)
-                        }
-                        val newId = existing?.id ?: viewModel.importFolder(
-                            PasswordFolder(
-                                name = name,
-                                description = item.optNullableString("description"),
-                                colorHex = item.optString("colorHex", "#90CAF9"),
-                                createdAt = item.optLong("createdAt", System.currentTimeMillis()),
-                            ),
-                        ).also { id ->
-                            existingFolders += PasswordFolder(
-                                id = id,
-                                name = name,
-                                description = item.optNullableString("description"),
-                                colorHex = item.optString("colorHex", "#90CAF9"),
-                                createdAt = item.optLong("createdAt", System.currentTimeMillis()),
-                            )
-                        }
-                        folderMapping[oldId] = newId
-                    }
-                }
-
-                val candidates = mutableListOf<PasswordCredential>()
-                for (index in 0 until credentialsArray.length()) {
-                    val item = credentialsArray.optJSONObject(index) ?: continue
-                    val name = item.optString("name").trim()
-                    val username = item.optString("username")
-                    val storedPassword = item.optString("password")
-
-                    val password = if (storedPassword.isNotEmpty()) {
-                        try {
-                            val encryptedBytes = Base64.decode(storedPassword, Base64.NO_WRAP)
-                            val decryptedBytes = CryptoManager.decrypt(context, encryptedBytes)
-                            decryptedBytes?.let { String(it, Charsets.UTF_8) } ?: storedPassword
-                        } catch (error: CancellationException) {
-                            throw error
-                        } catch (_: Exception) {
-                            storedPassword
-                        }
-                    } else {
-                        ""
-                    }
-
-                    if (name.isBlank()) continue
-                    val notes = item.optNullableString("note")
-                    val updatedAt = item.optLong("updatedAt", System.currentTimeMillis())
-                    val createdAt = item.optLong("createdAt", updatedAt)
-                    val oldFolderId = if (item.has("folderId") && !item.isNull("folderId")) {
-                        item.optLong("folderId")
-                    } else {
-                        null
-                    }
-                    candidates += PasswordCredential(
-                        id = 0,
-                        name = name,
-                        username = username,
-                        password = password,
-                        note = notes,
-                        updatedAt = updatedAt,
-                        createdAt = createdAt,
-                        folderId = oldFolderId?.let { folderMapping[it] },
-                        url = item.optNullableString("url"),
-                        totp = item.optNullableString("totp")
-                            ?.let(Totp::parse)
-                            ?.let(Totp::toUri),
-                    )
-                }
-                val plan = PasswordImportPolicy.plan(viewModel.getAllForBackup(), candidates)
-                plan.toImport.forEach { viewModel.importCredential(it) }
-                PasswordImportResult(imported = plan.toImport.size, skipped = plan.skipped)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (_: Exception) {
-                null
-            }
+            ExternalPasswordFile.parse(text, System.currentTimeMillis()) ?: readFunPhoneJson(context, text)
         }
+
+    private fun readFunPhoneJson(context: Context, json: String): ParsedPasswordFile {
+        val root = try {
+            JSONTokener(json).nextValue()
+        } catch (_: JSONException) {
+            null
+        }
+        val credentials = when (root) {
+            is JSONArray -> root
+            is JSONObject -> root.optJSONArray("credentials")
+            else -> null
+        } ?: throw PasswordFileException(PasswordFileProblem.UNKNOWN_FORMAT)
+        val folders = (root as? JSONObject)?.optJSONArray("folders").objects().mapNotNull { item ->
+            val name = item.optString("name").trim()
+            val id = item.optLong("id", -1L)
+            if (id < 0 || name.isBlank()) return@mapNotNull null
+            PasswordFolder(
+                id = id,
+                name = name,
+                description = item.optNullableString("description"),
+                colorHex = item.optString("colorHex", "#90CAF9"),
+                createdAt = item.optLong("createdAt", System.currentTimeMillis()),
+            )
+        }
+        val folderNames = folders.associate { it.id to it.name }
+        val (named, unnamed) = credentials.objects().partition { it.optString("name").isNotBlank() }
+        return ParsedPasswordFile(
+            source = PasswordFileSource.FUN_PHONE,
+            candidates = named.map { item ->
+                ImportCandidate(
+                    credential = credentialFrom(context, item),
+                    folderName = item.takeUnless { it.isNull("folderId") }?.let { folderNames[it.optLong("folderId")] },
+                )
+            },
+            omitted = unnamed.map { OmittedEntry(it.optString("username"), OmittedReason.INCOMPLETE) },
+            folders = folders,
+        )
+    }
+
+    private fun credentialFrom(context: Context, item: JSONObject): PasswordCredential {
+        val updatedAt = item.optLong("updatedAt", System.currentTimeMillis())
+        return PasswordCredential(
+            name = item.optString("name").trim(),
+            username = item.optString("username"),
+            password = readableSecret(context, item.optString("password")),
+            note = item.optNullableString("note"),
+            updatedAt = updatedAt,
+            createdAt = item.optLong("createdAt", updatedAt),
+            url = item.optNullableString("url"),
+            totp = item.optNullableString("totp")?.let(Totp::parse)?.let(Totp::toUri),
+        )
+    }
+
+    private fun readableSecret(context: Context, stored: String): String {
+        if (stored.isEmpty()) return ""
+        return try {
+            CryptoManager.decrypt(context, Base64.decode(stored, Base64.NO_WRAP))
+                ?.toString(Charsets.UTF_8) ?: stored
+        } catch (_: Exception) {
+            stored
+        }
+    }
+
+    private fun JSONArray?.objects(): List<JSONObject> =
+        if (this == null) emptyList() else (0 until length()).mapNotNull(::optJSONObject)
 
     private fun JSONObject.optNullableString(key: String): String? {
         if (!has(key) || isNull(key)) return null

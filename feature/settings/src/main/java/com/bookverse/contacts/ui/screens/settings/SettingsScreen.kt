@@ -478,7 +478,16 @@ fun SettingsScreen(
         onDismiss = { showProtectionBackup = false },
         appSettingsViewModel = appSettingsViewModel,
         passwordAuthState = passwordAuthState,
-        onMessage = { message, type -> snackbar.show(message = message, type = type) },
+    )
+    var showAutoBackup by rememberSaveable { mutableStateOf(false) }
+    val autoBackupViewModel = rememberAutoBackupViewModel()
+    val autoBackupState by autoBackupViewModel.uiState.collectAsStateWithLifecycle()
+    AutoBackupHost(
+        visible = showAutoBackup,
+        onDismiss = { showAutoBackup = false },
+        viewModel = autoBackupViewModel,
+        appSettingsViewModel = appSettingsViewModel,
+        passwordAuthState = passwordAuthState,
     )
     val passwordAuthMethod by appSettingsViewModel.passwordAuthMethod.collectAsStateWithLifecycle()
     val passwordManagerEnabled by appSettingsViewModel.passwordManagerEnabled.collectAsStateWithLifecycle()
@@ -487,7 +496,7 @@ fun SettingsScreen(
         onMessage = { message, type -> snackbar.show(message = message, type = type) },
     )
     val toolsOrder by appSettingsViewModel.toolsOrder.collectAsStateWithLifecycle()
-    val effectiveStartupScreen = StartupDestinationPolicy.effectiveScreen(startupScreen, toolsOrder, passwordManagerEnabled)
+    val effectiveStartupScreen = StartupDestinationPolicy.effectiveTab(startupScreen, toolsOrder)
 
     val hasContactsPermission = PermissionUtils.hasContactsPermission(context)
 
@@ -571,6 +580,7 @@ fun SettingsScreen(
         surpriseEffectValue = stringResource(surpriseEffectLabelRes(surpriseEffect)),
         vibrationValue = vibrationLabel(vibrationPattern, vibrationDuration),
         defaultAccountValue = defaultAccountValue,
+        autoBackupValue = autoBackupValue(autoBackupState),
         blockedNumbersValue = blockedNumbersValue,
         callSimVisible = callSettings.hasMultipleSims,
         callSimValue = callSimValue,
@@ -593,6 +603,7 @@ fun SettingsScreen(
         incomingGoldRingEnabled = incomingCallAppearance.goldRing,
         incomingNameAtTopEnabled = incomingCallAppearance.nameAtTop,
         answerWithVolumeUpEnabled = answerWithVolumeUpEnabled,
+        flipToSilenceEnabled = callSettings.flipToSilence.takeIf { callSettings.flipToSilenceAvailable },
         declineWithVolumeDownEnabled = declineWithVolumeDownEnabled,
         dtmfTonesEnabled = dtmfTonesEnabled == "enabled",
         passwordAuthEnabled = passwordAuthMethod != null,
@@ -709,7 +720,9 @@ fun SettingsScreen(
         onStartupScreen = { activeSheet = SettingsSheet.STARTUP_SCREEN },
         onLanguage = { activeSheet = SettingsSheet.LANGUAGE },
         onAbout = onNavigateToAbout,
+        onFlipToSilenceChanged = callSettingsViewModel::setFlipToSilence,
         onProtectionBackup = { showProtectionBackup = true },
+        onAutoBackup = { showAutoBackup = true },
     )
     val settingsSections = buildSettingsSections(state = sectionsState, actions = sectionsActions)
     val filteredSettings = filterSettingsItems(settingsSections, search)
@@ -913,7 +926,7 @@ fun SettingsScreen(
             accentBarStyle = accentBarStyle,
             appLanguage = appLanguage,
             startupScreen = effectiveStartupScreen,
-            startupScreenOptions = StartupDestinationPolicy.options(toolsOrder, passwordManagerEnabled),
+            startupScreenOptions = StartupDestinationPolicy.options(toolsOrder),
             fontScale = fontScale,
             listDensity = listDensity,
             glassEffects = glassEffects,
@@ -1059,7 +1072,25 @@ fun SettingsScreen(
             hasProfileNumber = callSettings.hasProfileNumber,
             onOptionChanged = callSettingsViewModel::setScreeningOption,
             onRequestRole = requestCallScreeningRole,
+            onOpenPrefixes = { activeSheet = SettingsSheet.SPAM_PREFIXES },
+            onOpenSchedule = { activeSheet = SettingsSheet.SPAM_SCHEDULE },
             onDismiss = dismissSheet,
+        )
+    }
+    if (activeSheet == SettingsSheet.SPAM_PREFIXES) {
+        CallPrefixesSheet(
+            prefixes = callSettings.screeningSettings.blockedPrefixes,
+            homeCallingCode = callSettings.homeCallingCode,
+            onAdd = callSettingsViewModel::addBlockedPrefix,
+            onRemove = callSettingsViewModel::removeBlockedPrefix,
+            onDismiss = { activeSheet = SettingsSheet.SPAM_FILTER },
+        )
+    }
+    if (activeSheet == SettingsSheet.SPAM_SCHEDULE) {
+        CallScheduleSheet(
+            schedule = callSettings.screeningSettings.schedule,
+            onScheduleChange = callSettingsViewModel::setScreeningSchedule,
+            onDismiss = { activeSheet = SettingsSheet.SPAM_FILTER },
         )
     }
     if (activeSheet == SettingsSheet.HOME_SHORTCUTS) {

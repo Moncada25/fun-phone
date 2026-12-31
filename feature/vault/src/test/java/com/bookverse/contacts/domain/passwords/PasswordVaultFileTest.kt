@@ -39,13 +39,13 @@ class PasswordVaultFileTest {
     @Test
     fun inspectReturnsLegacyJsonUnchanged() {
         val content = PasswordVaultFile.inspect(ByteArrayInputStream(json.toByteArray()))
-        assertEquals(PasswordVaultFile.Content.PlainJson(json), content)
+        assertEquals(PasswordVaultFile.Content.PlainText(json), content)
     }
 
     @Test
     fun inspectHandlesLegacyArrayAndShortFiles() {
-        assertEquals(PasswordVaultFile.Content.PlainJson("[]"), PasswordVaultFile.inspect(ByteArrayInputStream("[]".toByteArray())))
-        assertEquals(PasswordVaultFile.Content.PlainJson(""), PasswordVaultFile.inspect(ByteArrayInputStream(ByteArray(0))))
+        assertEquals(PasswordVaultFile.Content.PlainText("[]"), PasswordVaultFile.inspect(ByteArrayInputStream("[]".toByteArray())))
+        assertEquals(PasswordVaultFile.Content.PlainText(""), PasswordVaultFile.inspect(ByteArrayInputStream(ByteArray(0))))
     }
 
     @Test

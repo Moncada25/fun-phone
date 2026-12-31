@@ -38,4 +38,5 @@
     <string name="keypad_key_pound">Raute</string>
     <string name="keypad_action_call_voicemail">Mailbox anrufen</string>
     <string name="keypad_action_speed_dial">Kurzwahl %1$d</string>
+    <string name="history_remind_call_back">An Rückruf erinnern</string>
 </resources>

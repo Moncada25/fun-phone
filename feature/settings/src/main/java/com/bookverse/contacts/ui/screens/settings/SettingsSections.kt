@@ -37,6 +37,8 @@ import com.composables.icons.lucide.AArrowUp
 import com.composables.icons.lucide.AlignJustify
 import com.composables.icons.lucide.ArchiveRestore
 import com.composables.icons.lucide.BadgeInfo
+import com.composables.icons.lucide.BellOff
+import com.composables.icons.lucide.CalendarClock
 import com.composables.icons.lucide.DatabaseBackup
 import com.composables.icons.lucide.Download
 import com.composables.icons.lucide.FileInput
@@ -71,6 +73,7 @@ internal data class SettingsSectionsState(
     val surpriseEffectValue: String,
     val vibrationValue: String,
     val defaultAccountValue: String,
+    val autoBackupValue: String,
     val blockedNumbersValue: String,
     val callAppearanceValue: String,
     val callRingtoneValue: String,
@@ -87,6 +90,7 @@ internal data class SettingsSectionsState(
     val incomingGoldRingEnabled: Boolean,
     val incomingNameAtTopEnabled: Boolean,
     val answerWithVolumeUpEnabled: Boolean,
+    val flipToSilenceEnabled: Boolean?,
     val declineWithVolumeDownEnabled: Boolean,
     val dtmfTonesEnabled: Boolean,
     val passwordAuthEnabled: Boolean,
@@ -148,6 +152,8 @@ internal data class SettingsSectionsActions(
     val onSaveSettings: () -> Unit,
     val onRestoreSettings: () -> Unit,
     val onProtectionBackup: () -> Unit,
+    val onFlipToSilenceChanged: (Boolean) -> Unit,
+    val onAutoBackup: () -> Unit,
     val onStartupScreen: () -> Unit,
     val onLanguage: () -> Unit,
     val onAbout: () -> Unit,
@@ -336,6 +342,7 @@ internal fun buildSettingsSections(
             SettingsItemModel("save_settings", Lucide.Download, stringResource(R.string.save_settings_title), stringResource(R.string.save_settings_description), actions.onSaveSettings),
             SettingsItemModel("restore_settings", Lucide.Upload, stringResource(R.string.restore_settings_title), stringResource(R.string.restore_settings_description), actions.onRestoreSettings),
             SettingsItemModel("protection_backup", Lucide.DatabaseBackup, stringResource(R.string.full_backup_title), stringResource(R.string.protection_backup_description), actions.onProtectionBackup),
+            SettingsItemModel("auto_backup", Lucide.CalendarClock, stringResource(R.string.auto_backup_title), stringResource(R.string.auto_backup_description), actions.onAutoBackup, state.autoBackupValue),
         ),
     ),
     SettingsSectionModel(
@@ -396,6 +403,9 @@ internal fun callOptionItems(
             ),
         ),
     )
+    state.flipToSilenceEnabled?.let { enabled ->
+        add(SettingsItemModel("flip_to_silence", Lucide.BellOff, stringResource(R.string.flip_to_silence_title), stringResource(R.string.flip_to_silence_description), {}, toggle = SettingsToggleModel(enabled, actions.onFlipToSilenceChanged)))
+    }
     add(SettingsItemModel("dtmf", Lucide.Volume2, stringResource(R.string.dtmf_tones_title), stringResource(R.string.dtmf_tones_description), {}, toggle = SettingsToggleModel(state.dtmfTonesEnabled, actions.onDtmfTonesChanged)))
 }
 

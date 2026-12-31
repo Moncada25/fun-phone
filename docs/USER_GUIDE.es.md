@@ -48,8 +48,12 @@ Estas opciones están en **Ajustes > Llamadas**.
   combinarlas.
 - **SIM para llamadas:** usa siempre una SIM o elígela en cada llamada. Depende del teléfono y del
   operador.
+- **Voltear para silenciar:** en **Opciones de llamada**, apagado por defecto. Al poner el teléfono boca abajo
+  deja de sonar sin rechazar la llamada. Si ya estaba boca abajo, suena como siempre.
 
-**Historial** muestra las llamadas recientes, perdidas y filtradas.
+**Historial** muestra las llamadas recientes, perdidas y filtradas. Toca una y elige **Recordarme devolver la
+llamada** para crear un recordatorio con la persona y el número ya escritos. La notificación de una llamada
+perdida tiene la misma opción. Tú eliges la hora, y al abrir el recordatorio puedes llamar desde ahí.
 
 ## Fondos y tonos
 
@@ -95,11 +99,17 @@ ningún número se consulta en internet.
 |---|---|
 | Números bloqueados en cualquier formato | Un número bloqueado, con o sin su prefijo de país |
 | Números ocultos | Llamadas que ocultan su número |
+| Números por prefijo o país | Números que empiezan con los dígitos que elijas, con o sin el código de país. Tus contactos y los números de emergencia siguen sonando |
 | Números suplantados | Llamadas que no superan la verificación del operador, donde esté disponible |
 | Números parecidos al tuyo | Números casi idénticos a los de tu perfil. Tus contactos siguen sonando |
 | Números que no están en contactos | Números desconocidos. Puedes dejar que suenen en silencio, o permitir los que llamaste hace poco y las llamadas repetidas |
 
 Las llamadas filtradas no suenan y aparecen en el Historial como bloqueadas.
+
+**Horario del filtro** hace que las reglas actúen solo a ciertas horas, con hasta cuatro tramos y los días de
+cada uno. Un tramo puede terminar al día siguiente, como de 10 p. m. a 7 a. m. El horario sigue la zona horaria
+del teléfono. Fuera de él suenan todas las llamadas, salvo los números de tu lista de bloqueados, que Android
+bloquea siempre.
 
 ## Herramientas
 
@@ -107,8 +117,7 @@ Todas son opcionales. En **Ajustes > Herramientas > Opciones de herramientas** e
 lista o cuadrícula. **Orden de herramientas**, en el mismo lugar, las acomoda y muestra u oculta cada una. Para
 quitar toda la pestaña, elige el preset **Teléfono esencial** o apaga **Mostrar menú de herramientas** en **Ajustes > Herramientas**.
 
-Para abrir la app en Notas o en Contraseñas, elígelo en **Ajustes > General > Pantalla inicial**. La
-herramienta tiene que estar visible.
+Para abrir una herramienta directo desde tu pantalla de inicio, agrégala en **Ajustes > Accesos directos y widgets**.
 
 | Herramienta | Qué hace | Conviene saber |
 |---|---|---|
@@ -122,6 +131,28 @@ herramienta tiene que estar visible.
 | **Calendario menstrual** | Fases estimadas del ciclo | Son estimaciones educativas, no consejo médico. Se guardan solo en el teléfono |
 | **Pintar** | Ocho pinceles, formas, texto, desenfoque y collages | Guarda en tu galería |
 | **Juegos** | Fun Bird, Snake, Buscaminas, 2048, Rompecabezas, Tres en línea, Ahorcado, Breakout, Sudoku y Cartas de memoria | Funcionan sin conexión y guardan tus récords |
+
+### Enviar texto a Notas desde otra app
+
+En cualquier app, elige **Compartir** y después **Nota nueva**. Fun Phone abre una nota con ese texto, y con el
+asunto como título si lo hay. No se guarda hasta que tú lo decidas: si vuelves atrás, la app pregunta antes.
+
+### Importar contraseñas de otra app
+
+En **Contraseñas**, abre el botón redondo y elige **Importar**. Puedes abrir estos archivos:
+
+| Viene de | Archivo |
+|---|---|
+| Chrome y otros navegadores | CSV |
+| Bitwarden | CSV, o JSON sin cifrar |
+| KeePass y KeePassXC | CSV o XML. Las bases de datos (.kdbx) no se pueden abrir: expórtalas antes |
+| Fun Phone | Su propio archivo cifrado o JSON |
+
+Antes de guardar ves lo que se añadirá, lo que ya está en la bóveda y lo que se omite, como las tarjetas o las
+entradas sin contraseña. También llegan las notas, las carpetas, las direcciones y los códigos de dos pasos.
+
+Estos archivos tienen tus contraseñas en texto plano, salvo el cifrado de Fun Phone. Bórralos al terminar,
+también de la papelera.
 
 ## Personalización
 
@@ -150,13 +181,33 @@ Nada se respalda en internet. Tú creas los archivos y eliges dónde guardarlos,
 
 | Respaldo | Contiene | Formato |
 |---|---|---|
-| **Respaldo completo** | Contraseñas, notas, recordatorios, grabaciones, gastos, historial de QR, estadísticas de juegos y datos del ciclo | Un archivo cifrado con tu frase |
+| **Respaldo completo** | Contactos, contraseñas, notas, recordatorios, grabaciones, gastos, historial de QR, estadísticas de juegos y datos del ciclo | Un archivo cifrado con tu frase |
 | **Contactos** | Tus contactos | vCard o JSON, sin cifrar |
 | **Configuración** | Los ajustes de la app | JSON, sin cifrar |
 
 Guarda bien la frase: nadie puede recuperarla por ti. Para llevar todo a otro teléfono, o pasar de la
-versión de Google Play a la community, usa los tres. Las contraseñas se incluyen solo si el gestor de
-contraseñas está activado.
+versión de Google Play a la community, usa el respaldo completo y el de configuración. Las contraseñas se
+incluyen solo si el gestor de contraseñas está activado. Las fotos y los tonos de los contactos no se incluyen.
+Al restaurar se añaden los contactos que no tienes y los demás quedan como están. También se incluyen los
+contactos sin número, como los que solo tienen correo.
+
+### Copia automática
+
+En **Ajustes > Copia de seguridad y restauración > Copia automática** puedes dejar que Fun Phone guarde el
+respaldo completo cada día, semana o mes. Está apagada hasta que la actives:
+
+1. Elige una frase. Fun Phone la conserva cifrada en el teléfono para hacer las copias y la borra cuando
+   apagas la opción.
+2. Elige una carpeta. Fun Phone solo puede escribir ahí, y nunca se conecta a internet.
+
+También decides cuántas copias se conservan. Fun Phone solo borra sus propias copias antiguas de este teléfono.
+Las contraseñas quedan fuera si no activas **Incluir contraseñas**. La misma pantalla muestra la fecha y el
+resultado de la última copia, y una notificación te avisa si Fun Phone pierde el acceso a la carpeta.
+
+Si Fun Phone no puede leer tus contactos, guarda lo demás, te avisa y conserva las copias que sí los tienen. Las
+copias sin contactos tienen su propio límite, el mismo número que elegiste.
+
+Una carpeta del mismo teléfono se pierde con él. Copia los archivos a otro lugar de vez en cuando.
 
 ## Bloqueos
 

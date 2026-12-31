@@ -163,7 +163,7 @@ class DuplicateDetector {
         private val whitespaceRuns = "\\s+".toRegex()
         private const val PHONE_BUCKET_DIGITS = 7
 
-        internal fun normalizeName(name: String): String =
+        fun normalizeName(name: String): String =
             Normalizer.normalize(name.trim(), Normalizer.Form.NFD)
                 .replace(combiningMarks, "")
                 .replace(whitespaceRuns, " ")

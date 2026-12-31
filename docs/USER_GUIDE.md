@@ -46,8 +46,12 @@ These options are in **Settings > Calls**.
 - **Quick replies:** decline with a message. You can edit the list.
 - **During a call:** mute, keypad, speaker, Bluetooth, hold, add a call and merge calls.
 - **SIM for calls:** always use one SIM or choose it for each call. It depends on the phone and carrier.
+- **Turn over to silence:** in **Call options**, off by default. Turning the phone face down stops the ringing
+  without declining the call. If the phone was already face down, it rings as usual.
 
-**History** shows recent, missed and filtered calls.
+**History** shows recent, missed and filtered calls. Tap one and choose **Remind me to call back** to create a
+reminder with the person and the number filled in. A missed call notification has the same option. You choose
+the time, and when you open the reminder you can call from it.
 
 ## Backgrounds and ringtones
 
@@ -89,11 +93,16 @@ is looked up online.
 |---|---|
 | Blocked numbers in any format | A blocked number, with or without its country code |
 | Hidden numbers | Calls that hide their caller ID |
+| Numbers by prefix or country | Numbers that start with the digits you choose, with or without the country code. Your contacts and emergency numbers still ring |
 | Spoofed numbers | Calls that fail your carrier's verification, where the carrier supports it |
 | Numbers that look like yours | Numbers almost identical to the ones in your profile. Your contacts still ring |
 | Numbers not in contacts | Unknown numbers. You can let them ring silently, or allow numbers you called recently and repeated calls |
 
 Filtered calls don't ring and appear in History as blocked.
+
+**Filter hours** makes the rules act only at certain times, with up to four time ranges and the days of each
+one. A range can end the next day, such as from 10 PM to 7 AM. The hours follow the time zone of the phone.
+Outside them every call rings, except the numbers in your blocked list, which Android always blocks.
 
 ## Tools
 
@@ -101,8 +110,7 @@ Every tool is optional. In **Settings > Tools > Tool options** you choose a pres
 **Tool Order**, in the same place, arranges the tools and shows or hides each one. To remove the
 whole tab, choose the **Essential phone** preset or turn off **Show tools menu** in **Settings > Tools**.
 
-To open the app in Notes or Passwords, choose it in **Settings > General > Startup screen**. The tool has
-to be visible.
+To open a tool straight from your home screen, add it in **Settings > Shortcuts & widgets**.
 
 | Tool | What it does | Good to know |
 |---|---|---|
@@ -116,6 +124,28 @@ to be visible.
 | **Cycle calendar** | Estimated phases of the menstrual cycle | Educational estimates, not medical advice. Stored only on the phone |
 | **Paint** | Eight brushes, shapes, text, blur and collages | Saves to your gallery |
 | **Games** | Fun Bird, Snake, Minesweeper, 2048, Puzzle, Tic Tac Toe, Hangman, Breakout, Sudoku and Memory Cards | They work offline and keep your records |
+
+### Send text to Notes from another app
+
+In any app, choose **Share** and then **New note**. Fun Phone opens a note with that text, and with the subject
+as its title when there is one. It isn't saved until you say so: if you go back, the app asks first.
+
+### Import passwords from another app
+
+In **Passwords**, open the round button and choose **Import**. You can open these files:
+
+| Comes from | File |
+|---|---|
+| Chrome and other browsers | CSV |
+| Bitwarden | CSV, or JSON without encryption |
+| KeePass and KeePassXC | CSV or XML. Databases (.kdbx) can't be opened, so export them first |
+| Fun Phone | Its own encrypted or JSON file |
+
+Before saving, you see what will be added, what is already in the vault and what is left out, such as cards
+or entries without a password. Notes, folders, addresses and two-step codes come along.
+
+These files hold your passwords as plain text, except the encrypted one from Fun Phone. Delete them when you
+finish, also from the trash.
 
 ## Personalization
 
@@ -144,13 +174,33 @@ Nothing is backed up online. You create the files and choose where to keep them,
 
 | Backup | Contains | Format |
 |---|---|---|
-| **Full backup** | Passwords, notes, reminders, recordings, expenses, QR history, game statistics and cycle data | One file encrypted with your passphrase |
+| **Full backup** | Contacts, passwords, notes, reminders, recordings, expenses, QR history, game statistics and cycle data | One file encrypted with your passphrase |
 | **Contacts** | Your contacts | vCard or JSON, not encrypted |
 | **Settings** | App settings | JSON, not encrypted |
 
 Keep the passphrase safe: nobody can recover it for you. To move everything to another phone, or from
-the Google Play version to the community version, use all three. Passwords are included only while the
-password manager is turned on.
+the Google Play version to the community version, use the full backup and the settings one. Passwords are
+included only while the password manager is turned on. Contact photos and ringtones are not included.
+Restoring adds the contacts you don't have yet and leaves the others as they are. Contacts without a number,
+such as those with only an email, are included too.
+
+### Automatic backup
+
+In **Settings > Backup & restore > Automatic backup** you can let Fun Phone save the full backup every day,
+week or month. It is off until you turn it on:
+
+1. Choose a passphrase. Fun Phone keeps it encrypted on the phone to make the copies, and erases it when you
+   turn this off.
+2. Choose a folder. Fun Phone can only write there, and never goes online.
+
+You also decide how many copies to keep. Fun Phone deletes only its own old copies from this phone. Passwords
+stay out unless you turn on **Include passwords**. The same screen shows the date and result of the last copy,
+and a notification tells you if Fun Phone loses access to the folder.
+
+If Fun Phone can't read your contacts, it still saves the rest, warns you and keeps the copies that have them.
+Those copies without contacts have their own limit, the same number you chose.
+
+A folder on the same phone is lost with the phone. Copy the files somewhere else from time to time.
 
 ## Locks
 

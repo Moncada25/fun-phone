@@ -500,4 +500,7 @@
     <string name="contact_ringtone_pulse_description">Limpio y discreto</string>
     <string name="contact_ringtone_fiesta_description">Marimba y congas</string>
     <string name="sim_contacts_title">Importar de la SIM</string>
+    <string name="share_add_note">Nota nueva</string>
+    <string name="missed_call_action_remind">Recordarme</string>
+    <string name="call_back_reminder_title">Devolver la llamada a %1$s</string>
 </resources>

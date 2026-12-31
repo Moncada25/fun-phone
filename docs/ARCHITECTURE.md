@@ -128,13 +128,13 @@ The emulator can't prove audio, Bluetooth, dual SIM or lock screen behavior. Cha
 | Settings and game records | DataStore |
 | Passwords | Room, encrypted with Tink. The Android Keystore protects the key |
 | Call backgrounds, ringtones and recordings | Private files of the app |
-| Full backup | A file encrypted with the user's passphrase, saved where they choose |
+| Full backup | A file encrypted with the user's passphrase, saved where they choose. The automatic one keeps that passphrase encrypted with the same key as the passwords |
 
 Cloud backup is turned off. [PRIVACY_DATA_FLOW.md](../PRIVACY_DATA_FLOW.md) lists every data flow.
 
 ## Background work
 
-- **WorkManager** runs lasting work, such as refreshing cached contacts.
+- **WorkManager** runs lasting work, such as refreshing cached contacts and the automatic backup.
 - **AlarmManager** delivers reminders at their time, and a boot receiver schedules them again after a restart.
 - **Foreground services** keep calls and the Pomodoro timer active.
 

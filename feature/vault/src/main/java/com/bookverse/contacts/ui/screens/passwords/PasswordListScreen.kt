@@ -190,6 +190,7 @@ fun PasswordListScreen(
     var showStrengthSheet by remember { mutableStateOf(false) }
     var showExportWarning by rememberSaveable { mutableStateOf(false) }
     var showExportChoice by rememberSaveable { mutableStateOf(false) }
+    var showImportIntro by rememberSaveable { mutableStateOf(false) }
     val userCopiedStr = stringResource(R.string.user_copied)
     val passCopyStr = stringResource(R.string.password_copy_text)
     val totpCopiedStr = stringResource(R.string.password_totp_copied)
@@ -380,10 +381,10 @@ fun PasswordListScreen(
         contentOverlay = { padding ->
             val floatingActions = listOf(
                 FloatingOptionItem(
-                    label = stringResource(CoreUiR.string.restore),
+                    label = stringResource(R.string.passwords_import_action),
                     icon = Icons.Default.RestorePage
                 ) {
-                    backupActions.importBackup()
+                    showImportIntro = true
                 },
                 FloatingOptionItem(
                     label = stringResource(CoreUiR.string.action_export_short),
@@ -604,6 +605,36 @@ fun PasswordListScreen(
             onDismiss = backupActions.cancelImport,
             onSubmit = backupActions.submitImportPassphrase,
         )
+    }
+
+    if (showImportIntro) {
+        ConfirmDialog(
+            onDismiss = { showImportIntro = false },
+            onConfirm = {
+                showImportIntro = false
+                backupActions.importBackup()
+            },
+            title = stringResource(R.string.passwords_import_intro_title),
+            message = stringResource(R.string.passwords_import_intro_message),
+            confirmButtonLabel = stringResource(R.string.passwords_import_choose_file),
+            isDestructive = false,
+        )
+    }
+
+    backupActions.importPreview?.let { preview ->
+        PasswordImportPreviewSheet(
+            preview = preview,
+            onConfirm = backupActions.confirmImport,
+            onDismiss = backupActions.cancelImport,
+        )
+    }
+
+    backupActions.importProblem?.let { problem ->
+        PasswordFileProblemDialog(problem = problem, onDismiss = backupActions.dismissImportNotice)
+    }
+
+    backupActions.importDone?.let { result ->
+        PasswordImportDoneDialog(result = result, onDismiss = backupActions.dismissImportNotice)
     }
 
     if (showExportWarning) {

@@ -186,6 +186,10 @@ class PasswordRepositoryTest {
             return stored.id
         }
 
+        override suspend fun insertAll(entities: List<PasswordEntity>) {
+            entities.forEach { insert(it) }
+        }
+
         override suspend fun update(entity: PasswordEntity) {
             rows.value = rows.value.map { if (it.id == entity.id) entity else it }
         }

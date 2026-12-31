@@ -10,16 +10,20 @@ import android.telecom.Call
 import android.telecom.CallScreeningService
 import android.telecom.Connection
 import android.telecom.TelecomManager
+import android.telephony.TelephonyManager
 import com.bookverse.contacts.data.repository.BlockedNumberLookup
 import com.bookverse.contacts.data.repository.ProfilePhoneNumbers
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
+import com.bookverse.contacts.domain.call.CallPrefixPolicy
 import com.bookverse.contacts.domain.call.CallScreeningPolicy
+import com.bookverse.contacts.domain.call.CallScreeningSchedulePolicy
 import com.bookverse.contacts.domain.call.CallScreeningVerdict
 import com.bookverse.contacts.domain.call.CallerVerification
 import com.bookverse.contacts.domain.call.NeighborNumberPolicy
 import com.bookverse.contacts.domain.contacts.BlockedNumberMatchPolicy
 import com.bookverse.contacts.settings.CallPreferences
+import com.bookverse.contacts.settings.Countries
 import com.bookverse.contacts.utils.PermissionUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,6 +31,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import java.time.ZonedDateTime
 
 class FunPhoneCallScreeningService : CallScreeningService() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -78,6 +83,12 @@ class FunPhoneCallScreeningService : CallScreeningService() {
             resemblesOwnNumber = { number ->
                 NeighborNumberPolicy.resemblesOwnNumber(number, ProfilePhoneNumbers.read(applicationContext))
             },
+            matchesBlockedPrefix = { number ->
+                val homeCallingCode = Countries.getDefaultCountry(applicationContext)?.code
+                CallPrefixPolicy.matches(settings.blockedPrefixes, number, homeCallingCode) &&
+                    !isEmergencyNumber(number)
+            },
+            isWithinSchedule = CallScreeningSchedulePolicy.isActive(settings.schedule, ZonedDateTime.now()),
         )
     }
 
@@ -106,6 +117,14 @@ class FunPhoneCallScreeningService : CallScreeningService() {
         } catch (_: RuntimeException) {
             DiagnosticLog.warning(DiagnosticEvent.CALL_SCREENING_FAILED)
         }
+    }
+
+    private fun isEmergencyNumber(number: String): Boolean = try {
+        getSystemService(TelephonyManager::class.java)?.isEmergencyNumber(number) == true
+    } catch (_: IllegalStateException) {
+        false
+    } catch (_: UnsupportedOperationException) {
+        false
     }
 
     private fun callerVerification(callDetails: Call.Details): CallerVerification =

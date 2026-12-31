@@ -2,6 +2,7 @@ package com.bookverse.contacts.domain.passwords
 
 import com.bookverse.contacts.domain.backup.BackupArchive
 import com.bookverse.contacts.domain.backup.BackupFormatException
+import com.bookverse.contacts.domain.passwords.imports.PasswordFileText
 import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
@@ -16,7 +17,7 @@ object PasswordVaultFile {
     private const val MAX_JSON_BYTES = 64L * 1024 * 1024
 
     sealed interface Content {
-        data class PlainJson(val json: String) : Content
+        data class PlainText(val text: String) : Content
         data object Encrypted : Content
     }
 
@@ -37,7 +38,7 @@ object PasswordVaultFile {
         val prefix = readUpTo(buffered, BackupArchive.MAGIC_SIZE)
         if (BackupArchive.hasMagic(prefix)) return Content.Encrypted
         buffered.reset()
-        return Content.PlainJson(readLimited(buffered).toString(Charsets.UTF_8))
+        return Content.PlainText(PasswordFileText.decode(readLimited(buffered)))
     }
 
     fun readJson(input: InputStream, passphrase: CharArray): String {

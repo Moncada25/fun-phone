@@ -293,4 +293,8 @@
     <string name="notes_sort_modified">Date de modification</string>
     <string name="notes_sort_created">Date de création</string>
     <string name="notes_sort_title">Titre</string>
+    <string name="note_shared_text_shortened">Le texte était trop long : seule la première partie est ici</string>
+    <string name="note_shared_save_title">Enregistrer cette note ?</string>
+    <string name="note_shared_save_message">Le texte partagé n\'est pas encore enregistré dans les notes.</string>
+    <string name="reminder_call_number">Appeler le %1$s</string>
 </resources>

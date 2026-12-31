@@ -10,7 +10,10 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.bookverse.contacts.domain.call.CallBackgroundChoice
 import com.bookverse.contacts.domain.call.CallRingtone
 import com.bookverse.contacts.domain.call.CallRingtoneSettings
+import com.bookverse.contacts.domain.call.CallPrefixPolicy
 import com.bookverse.contacts.domain.call.CallScreeningOption
+import com.bookverse.contacts.domain.call.CallScreeningSchedule
+import com.bookverse.contacts.domain.call.CallScreeningSchedulePolicy
 import com.bookverse.contacts.domain.call.CallScreeningSettings
 import com.bookverse.contacts.domain.call.ContactRingtone
 import com.bookverse.contacts.domain.call.IncludedRingtone
@@ -34,6 +37,12 @@ object CallPreferences {
     private val silenceNotInContactsKey = booleanPreferencesKey("call_screening_silence_not_in_contacts")
     private val allowRecentlyDialedKey = booleanPreferencesKey("call_screening_allow_recently_dialed")
     private val allowRepeatedCallsKey = booleanPreferencesKey("call_screening_allow_repeated_calls")
+
+    private val blockPrefixesKey = booleanPreferencesKey("call_screening_prefixes_enabled")
+    private val prefixesKey = stringSetPreferencesKey("call_screening_prefixes")
+    private val scheduleEnabledKey = booleanPreferencesKey("call_screening_schedule_enabled")
+    private val scheduleWindowsKey = stringPreferencesKey("call_screening_schedule_windows")
+    private val flipToSilenceKey = booleanPreferencesKey("call_flip_to_silence")
 
     private val quickRepliesKey = stringPreferencesKey("reject_quick_replies")
     private val callBackgroundKey = stringPreferencesKey("call_background")
@@ -165,6 +174,42 @@ object CallPreferences {
         }
     }
 
+    suspend fun addBlockedPrefix(context: Context, prefix: String) {
+        AppDataStore.getDataStore(context.applicationContext).edit { prefs -> applyAddPrefix(prefs, prefix) }
+    }
+
+    suspend fun removeBlockedPrefix(context: Context, prefix: String) {
+        AppDataStore.getDataStore(context.applicationContext).edit { prefs ->
+            prefs[prefixesKey] = CallPrefixPolicy.decode(prefs[prefixesKey]).toSet() - prefix
+        }
+    }
+
+    suspend fun setScreeningSchedule(context: Context, schedule: CallScreeningSchedule) {
+        AppDataStore.getDataStore(context.applicationContext).edit { prefs -> applySchedule(prefs, schedule) }
+    }
+
+    fun flipToSilence(context: Context): Flow<Boolean> =
+        AppDataStore.getDataStore(context.applicationContext).data
+            .map { prefs -> prefs[flipToSilenceKey] ?: false }
+            .distinctUntilChanged()
+
+    suspend fun setFlipToSilence(context: Context, enabled: Boolean) {
+        AppDataStore.getDataStore(context.applicationContext).edit { it[flipToSilenceKey] = enabled }
+    }
+
+    internal fun applyAddPrefix(prefs: MutablePreferences, prefix: String) {
+        val normalized = CallPrefixPolicy.normalize(prefix) ?: return
+        val current = CallPrefixPolicy.decode(prefs[prefixesKey])
+        if (current.size >= CallPrefixPolicy.MAX_PREFIXES) return
+        if (current.isEmpty()) prefs[blockPrefixesKey] = true
+        prefs[prefixesKey] = current.toSet() + normalized
+    }
+
+    internal fun applySchedule(prefs: MutablePreferences, schedule: CallScreeningSchedule) {
+        prefs[scheduleEnabledKey] = schedule.enabled
+        prefs[scheduleWindowsKey] = CallScreeningSchedulePolicy.encode(schedule)
+    }
+
     internal fun applyScreeningOption(prefs: MutablePreferences, option: CallScreeningOption, enabled: Boolean) {
         prefs[keyFor(option)] = enabled
         if (option == CallScreeningOption.BLOCK_NOT_IN_CONTACTS && enabled) {
@@ -176,6 +221,7 @@ object CallPreferences {
     private fun keyFor(option: CallScreeningOption): Preferences.Key<Boolean> = when (option) {
         CallScreeningOption.BLOCK_LISTED -> blockListedKey
         CallScreeningOption.BLOCK_HIDDEN -> blockHiddenKey
+        CallScreeningOption.BLOCK_PREFIXES -> blockPrefixesKey
         CallScreeningOption.BLOCK_FAILED_VERIFICATION -> blockFailedVerificationKey
         CallScreeningOption.BLOCK_NEIGHBOR_NUMBERS -> blockNeighborNumbersKey
         CallScreeningOption.BLOCK_NOT_IN_CONTACTS -> blockNotInContactsKey
@@ -193,5 +239,11 @@ object CallPreferences {
         silenceNumbersNotInContacts = prefs[silenceNotInContactsKey] ?: false,
         allowRecentlyDialed = prefs[allowRecentlyDialedKey] ?: false,
         allowRepeatedCalls = prefs[allowRepeatedCallsKey] ?: false,
+        blockPrefixes = prefs[blockPrefixesKey] ?: false,
+        blockedPrefixes = CallPrefixPolicy.decode(prefs[prefixesKey]),
+        schedule = CallScreeningSchedule(
+            enabled = prefs[scheduleEnabledKey] ?: false,
+            windows = CallScreeningSchedulePolicy.decodeWindows(prefs[scheduleWindowsKey]),
+        ),
     )
 }

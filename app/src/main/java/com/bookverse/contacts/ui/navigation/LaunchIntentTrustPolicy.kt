@@ -5,6 +5,7 @@ internal sealed interface MissedCallRequest {
     data object ClearOnly : MissedCallRequest
     data class Call(val number: String) : MissedCallRequest
     data class Message(val number: String) : MissedCallRequest
+    data class Remind(val number: String) : MissedCallRequest
 }
 
 internal fun isInternalNotificationEntry(
@@ -24,6 +25,7 @@ internal fun resolveMissedCallRequest(
     number.isNullOrBlank() -> MissedCallRequest.ClearOnly
     action == MISSED_CALL_ACTION_CALL -> MissedCallRequest.Call(number)
     action == MISSED_CALL_ACTION_MESSAGE -> MissedCallRequest.Message(number)
+    action == MISSED_CALL_ACTION_REMIND -> MissedCallRequest.Remind(number)
     else -> MissedCallRequest.ClearOnly
 }
 

@@ -149,4 +149,20 @@ class WorkspaceBackupRoundTripTest {
         )
         assertNull(runBlocking { target.noteDao().getReminderDataForNote(note.id) })
     }
+
+    @Test
+    fun fullBackup_withoutNotesRestoresNothingAndDoesNotFail() {
+        runBlocking {
+            ZipOutputStream(zipFile.outputStream()).use { zip ->
+                NotesBackupUtils.writeBackupEntries(context, target.noteDao(), zip, "notes/", true)
+            }
+        }
+
+        val summary = runBlocking {
+            NotesBackupUtils.importFromZipFile(context, target.noteDao(), zipFile, "notes/", true, allowEmpty = true)
+        }
+
+        assertEquals(0, summary.notes + summary.checklists)
+        assertTrue(target.noteDao().getAllNotesSync().isEmpty())
+    }
 }

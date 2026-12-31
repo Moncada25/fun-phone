@@ -4,6 +4,12 @@ Investigación del 2026-12-31 sobre 3.23.0, hecha por lectura del código. Nada 
 dispositivo. Ninguna fase cambia el esquema Room, el manifest, los permisos, las dependencias ni las
 rutas de red. Estado: las tres fases implementadas; falta la comprobación en un teléfono.
 
+> **Cambio del 2026-12-31, decidido por el mantenedor antes de publicar:** la pantalla inicial vuelve a
+> elegir solo entre las pestañas de la barra de navegación. Ofrecer Notas y Contraseñas obligaría a
+> ofrecer todas las herramientas, y los accesos directos ya abren cada una. Se retiró lo que la fase 1
+> añadió para abrir una herramienta al iniciar; un valor guardado que no es una pestaña abre Contactos.
+> Lo que sigue describe el plan original.
+
 ## Problema
 
 Quien instala la app para guardar notas o contraseñas ve hoy una bienvenida que solo habla de
@@ -201,10 +207,6 @@ desde la pestaña y desde Ajustes, el orden en cuadrícula y una llamada entrant
   después desde Estado del teléfono.
 - [ ] Actualización desde 3.23.0 con datos: mismas herramientas, misma pantalla inicial y sin
   bienvenida.
-- [ ] Con Notas como inicio: llamada entrante, llamada saliente desde un enlace `tel:`, widget de
-  favoritos, nota desde una notificación y acceso directo a Contraseñas. Ninguno queda tapado.
-- [ ] Con Contraseñas como inicio y el bloqueo de la app activo: no aparecen dos solicitudes a la vez ni
-  se ve contenido antes de autenticar. Si aparecen, la bóveda espera a que se quite el bloqueo.
 - [ ] TalkBack anuncia la pregunta, las opciones y cuál está elegida.
 
 La comprobación con llamadas reales y con instalación limpia la hace el mantenedor en su teléfono.

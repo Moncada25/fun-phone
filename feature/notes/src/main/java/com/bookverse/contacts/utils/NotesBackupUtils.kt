@@ -226,6 +226,7 @@ object NotesBackupUtils {
         file: File,
         prefix: String = "",
         restoreWorkspaceMedia: Boolean = false,
+        allowEmpty: Boolean = false,
     ): ImportSummary = withContext(Dispatchers.IO) {
         val importedNotes = mutableListOf<ParsedNote>()
         val importedChecklists = mutableListOf<ParsedChecklist>()
@@ -284,7 +285,7 @@ object NotesBackupUtils {
                 ?.let { decodeWorkspacesBackup(zip.readEntryAsString(it), restoreWorkspaceMedia) }
                 .orEmpty()
 
-            if (importedNotes.isEmpty() && importedChecklists.isEmpty() && workspaces.isEmpty()) {
+            if (!allowEmpty && importedNotes.isEmpty() && importedChecklists.isEmpty() && workspaces.isEmpty()) {
                 throw IllegalArgumentException("No importable notes found in backup")
             }
 
