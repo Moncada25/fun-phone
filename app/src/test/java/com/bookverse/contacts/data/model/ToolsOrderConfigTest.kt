@@ -28,6 +28,25 @@ class ToolsOrderConfigTest {
     }
 
     @Test
+    fun organizeShowsPasswordsAndExpensesAndHidesLeisure() {
+        val config = ToolsOrderConfig.default().applyPreset(ToolsPreset.PHONE_AND_ORGANIZE)
+
+        assertEquals(setOf("games", "paint", "menstrual_calendar"), config.hiddenItems.toSet())
+        assertEquals(ToolsPreset.PHONE_AND_ORGANIZE, config.matchingPreset())
+    }
+
+    @Test
+    fun theOrganizePresetSavedBeforeKeepsItsToolsAndShowsAsCustom() {
+        val hiddenBefore = listOf("expense_manager", "games", "paint", "passwords", "menstrual_calendar")
+        val saved = ToolsOrderConfig.default().copy(hiddenItems = hiddenBefore, toolsMenuHidden = false)
+
+        val restored = requireNotNull(ToolsOrderConfig.fromJson(saved.toJson()))
+
+        assertEquals(hiddenBefore, restored.hiddenItems)
+        assertNull(restored.matchingPreset())
+    }
+
+    @Test
     fun shouldShowEveryToolWhenApplyingEverythingPreset() {
         val config = ToolsOrderConfig.default()
 

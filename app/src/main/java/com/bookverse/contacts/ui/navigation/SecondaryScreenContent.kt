@@ -91,6 +91,7 @@ import com.bookverse.contacts.ui.viewmodel.SimContactsViewModel
 fun SecondaryScreenContent(
     screen: SecondaryScreen?,
     settingsListState: LazyListState,
+    onOpenToolsOptions: () -> Unit,
     navigationViewModel: NavigationViewModel,
     appSettingsViewModel: AppSettingsViewModel,
     contactsViewModel: ContactsViewModel,
@@ -167,7 +168,7 @@ fun SecondaryScreenContent(
                 onNavigateToDuplicateContacts = { navigationViewModel.openSecondary(SecondaryScreen.DUPLICATE_CONTACTS) },
                 onNavigateToContactRecycleBin = { navigationViewModel.openSecondary(SecondaryScreen.CONTACT_RECYCLE_BIN) },
                 onNavigateToSimContacts = { navigationViewModel.openSecondary(SecondaryScreen.SIM_CONTACTS) },
-                onNavigateToToolsReorder = { navigationViewModel.openSecondary(SecondaryScreen.TOOLS_ORDER) }
+                onOpenToolsOptions = onOpenToolsOptions,
             )
         }
 
@@ -217,7 +218,6 @@ fun SecondaryScreenContent(
         SecondaryScreen.TOOLS_ORDER -> com.bookverse.contacts.ui.screens.tools.ToolsReorderScreen(
             appSettingsViewModel = appSettingsViewModel,
             onBackClick = { navigationViewModel.navigateBack() },
-            onPresetSelected = { preset -> appContainer.funnelTelemetry.toolsPresetSelected(preset) },
         )
 
         SecondaryScreen.GAMES -> GamesScreen(

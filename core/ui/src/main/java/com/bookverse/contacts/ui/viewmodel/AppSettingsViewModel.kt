@@ -21,6 +21,7 @@ import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.data.model.AppSettingsBackup
 import com.bookverse.contacts.data.model.PasswordsSortOrder
 import com.bookverse.contacts.data.model.PasswordsViewMode
+import com.bookverse.contacts.data.model.ToolsViewMode
 import com.bookverse.contacts.data.model.ContactAccount
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
@@ -173,6 +174,7 @@ class AppSettingsViewModel(
     private val noteFoldersOrderKey = stringPreferencesKey("note_folders_order")
     private val passwordFoldersOrderKey = stringPreferencesKey("password_folders_order")
     private val passwordsViewModeKey = stringPreferencesKey("passwords_view_mode")
+    private val toolsViewModeKey = stringPreferencesKey("tools_view_mode")
     private val passwordsSortOrderKey = stringPreferencesKey("passwords_sort_order")
     private val startupScreenKey = stringPreferencesKey("startup_screen")
     private val callAnswerStyleKey = stringPreferencesKey("call_answer_style")
@@ -285,6 +287,9 @@ class AppSettingsViewModel(
 
     private val _passwordsViewMode = MutableStateFlow(PasswordsViewMode.LIST)
     val passwordsViewMode: StateFlow<PasswordsViewMode> = _passwordsViewMode.asStateFlow()
+
+    private val _toolsViewMode = MutableStateFlow(ToolsViewMode.LIST)
+    val toolsViewMode: StateFlow<ToolsViewMode> = _toolsViewMode.asStateFlow()
 
     private val _passwordsSortOrder = MutableStateFlow(PasswordsSortOrder.NAME)
     val passwordsSortOrder: StateFlow<PasswordsSortOrder> = _passwordsSortOrder.asStateFlow()
@@ -733,6 +738,13 @@ class AppSettingsViewModel(
         }
     }
 
+    fun setToolsViewMode(context: Context, mode: ToolsViewMode) {
+        _toolsViewMode.value = mode
+        viewModelScope.launch {
+            settingsStore.dataStore(context).edit { prefs -> prefs[toolsViewModeKey] = mode.name }
+        }
+    }
+
     fun setPasswordsSortOrder(context: Context, order: PasswordsSortOrder) {
         _passwordsSortOrder.value = order
         viewModelScope.launch {
@@ -951,6 +963,7 @@ class AppSettingsViewModel(
                 ?.mapNotNull { it.toLongOrNull() }
                 ?: emptyList()
             _passwordsViewMode.value = PasswordsViewMode.fromName(prefs[passwordsViewModeKey])
+            _toolsViewMode.value = ToolsViewMode.fromName(prefs[toolsViewModeKey])
             _passwordsSortOrder.value = PasswordsSortOrder.fromName(prefs[passwordsSortOrderKey])
             val storedPasswordFoldersOrder = prefs[passwordFoldersOrderKey]
             _passwordFoldersOrder.value = storedPasswordFoldersOrder
@@ -1034,6 +1047,7 @@ class AppSettingsViewModel(
             declineWithVolumeDown = _declineWithVolumeDownEnabled.value,
             fontScale = _fontScale.value,
             listDensity = _listDensity.value.name,
+            toolsViewMode = _toolsViewMode.value.name,
             surpriseEffect = _surpriseEffect.value.name,
             navigationLabelMode = _navigationLabelMode.value.name,
             dockIconAnimations = _dockIconAnimations.value,
@@ -1109,6 +1123,7 @@ class AppSettingsViewModel(
                     prefs[darkModeStyleKey] = DarkModeStyle.fromName(backup.darkModeStyle).name
                     prefs[fontScaleKey] = backup.fontScale.toString()
                     prefs[listDensityKey] = backup.listDensity
+                    prefs[toolsViewModeKey] = backup.toolsViewMode
                     prefs[surpriseEffectKey] = SurpriseEffect.fromName(backup.surpriseEffect).name
                     prefs[navigationLabelModeKey] = importedNavigationLabelMode.name
                     prefs[dockIconAnimationsKey] = backup.dockIconAnimations
@@ -1169,6 +1184,7 @@ class AppSettingsViewModel(
                 _declineWithVolumeDownEnabled.value = backup.declineWithVolumeDown
                 _fontScale.value = backup.fontScale
                 _listDensity.value = ListDensity.fromName(backup.listDensity)
+                _toolsViewMode.value = ToolsViewMode.fromName(backup.toolsViewMode)
                 _surpriseEffect.value = SurpriseEffect.fromName(backup.surpriseEffect)
                 _navigationLabelMode.value = importedNavigationLabelMode
                 _dockIconAnimations.value = backup.dockIconAnimations

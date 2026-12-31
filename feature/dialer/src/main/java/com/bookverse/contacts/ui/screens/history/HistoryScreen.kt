@@ -134,6 +134,7 @@ fun HistoryScreen(
     onDialerPhoneNumberChange: (String) -> Unit,
     onContactClick: ((Contact) -> Unit)? = null,
     isLimitedMode: Boolean = false,
+    onChooseTools: () -> Unit = {},
     listState: LazyListState
 ) {
     val context = LocalContext.current
@@ -501,7 +502,7 @@ fun HistoryScreen(
                 if (isLimitedMode && !(accentBarStyle == AccentBarStyle.MODERN && isSearchActive)) {
                     PermissionBanner(
                         onReviewPhoneStatus = { onOpenSecondary(SecondaryScreen.PHONE_STATUS) },
-                        onChooseTools = { onOpenSecondary(SecondaryScreen.TOOLS_ORDER) },
+                        onChooseTools = onChooseTools,
                     )
                 }
                 AnimatedVisibility(

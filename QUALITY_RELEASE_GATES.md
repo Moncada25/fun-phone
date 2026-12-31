@@ -94,12 +94,12 @@ not an open FP-201 acceptance criterion.
 
 | ID | Flow | Deterministic check | Device evidence required |
 | --- | --- | --- | --- |
-| UI-01 | onboarding and limited mode | two-step and setup-controller tests; skip, denial, exact-alarm recovery, saved-state, contrast and large-text Compose tests | first-install system permission/role/exact-alarm deny and retry |
+| UI-01 | onboarding and limited mode | purpose, step and setup-controller tests; tools path without system requests; skip, denial, exact-alarm recovery, saved-state, contrast and large-text Compose tests | first-install system permission/role/exact-alarm deny and retry |
 | UI-02 | main tabs and tools visibility | single-state/saved-state tests; selected-tab/click/hidden-tools Compose semantics | physical rotation and process-death |
 | UI-03 | dialer search and input | search/index/limit plus edit/action policy tests; native paste/selection replacement; ContactsProvider-backed result UI dispatches the exact number through an explicit call seam | physical system call-role handoff |
 | UI-04 | contact create/edit/delete | repository/ViewModel tests; emulator-only Compose + real ContactsProvider create/edit/delete with scoped cleanup | physical permission and UI regression with owner-managed data |
 | UI-05 | call history search/delete/block | history projection/search tests; emulator-only local Room search/selection/delete with scoped cleanup; blocked-list empty/confirm UI tests | real CallLog provider rows and empty state |
-| UI-06 | tools presets | `ToolsOrderConfigTest`, `ToolsPresetSelectorTest` at compact width/200% font | Settings and limited-mode tool-customization entry points |
+| UI-06 | tools presets | `ToolsOrderConfigTest`, `ToolsPresetSelectorTest` at compact width/200% font, `ToolsOptionsSheetTest`, `StartupDestinationPolicyTest` | Settings and limited-mode tool-customization entry points |
 | UI-07 | protected-section unlock | vault ViewModel tests; PIN success/invalid/cancel and biometric state success/cancel/lockout UI tests; biometric terminal-error policy JVM tests | real system biometric prompt success/cancel and lockout |
 | UI-08 | neutral-first accent hierarchy | palette contrast tests across every configured seed and four surface schemes; source guard prevents raw seed collection and prop drilling through shared UI | representative light/AMOLED/dark-gray/dim screenshots with light, yellow, orange, dark-purple and blue-gray accents |
 

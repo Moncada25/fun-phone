@@ -301,7 +301,7 @@
     <!-- Tools Visibility -->
     <string name="tools_menu_visible_title">Mostrar menú de herramientas</string>
     <string name="tools_menu_visible_description">Activa o desactiva la pestaña de herramientas en la barra de navegación</string>
-    <string name="tools_customize_title">Personalizar herramientas</string>
+    <string name="tools_customize_title">Opciones de herramientas</string>
 
     <!-- Onboarding Steps -->
 

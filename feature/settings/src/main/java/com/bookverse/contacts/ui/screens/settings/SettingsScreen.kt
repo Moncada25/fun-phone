@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.screens.settings
 
+import com.bookverse.contacts.domain.navigation.StartupDestinationPolicy
 import com.bookverse.contacts.ui.viewmodel.BlockedNumbersViewModel
 import com.bookverse.contacts.ui.viewmodel.ContactImportViewModel
 import androidx.activity.result.PickVisualMediaRequest
@@ -146,7 +147,7 @@ fun SettingsScreen(
     onNavigateToDuplicateContacts: () -> Unit = {},
     onNavigateToContactRecycleBin: () -> Unit = {},
     onNavigateToSimContacts: () -> Unit = {},
-    onNavigateToToolsReorder: () -> Unit = {}
+    onOpenToolsOptions: () -> Unit = {}
 ) {
     val backgroundColor = MaterialTheme.colorScheme.background
     val context = LocalContext.current
@@ -486,6 +487,7 @@ fun SettingsScreen(
         onMessage = { message, type -> snackbar.show(message = message, type = type) },
     )
     val toolsOrder by appSettingsViewModel.toolsOrder.collectAsStateWithLifecycle()
+    val effectiveStartupScreen = StartupDestinationPolicy.effectiveScreen(startupScreen, toolsOrder, passwordManagerEnabled)
 
     val hasContactsPermission = PermissionUtils.hasContactsPermission(context)
 
@@ -583,7 +585,7 @@ fun SettingsScreen(
         quickRepliesValue = stringResource(
             if (callSettings.quickReplies == null) R.string.quick_replies_default else R.string.quick_replies_custom,
         ),
-        startupScreenValue = stringResource(startupScreenLabelRes(startupScreen)),
+        startupScreenValue = stringResource(startupScreenLabelRes(effectiveStartupScreen)),
         languageValue = stringResource(appLanguage.labelRes),
         toolsMenuVisible = !toolsOrder.toolsMenuHidden,
         incomingCallDisplay = incomingCallDisplay,
@@ -611,7 +613,7 @@ fun SettingsScreen(
         onSurpriseEffect = { activeSheet = SettingsSheet.SURPRISE_EFFECT },
         onVibration = { activeSheet = SettingsSheet.VIBRATION },
         onToolsMenuVisibleChanged = { visible -> appSettingsViewModel.setToolsMenuHidden(context, !visible) },
-        onCustomizeTools = onNavigateToToolsReorder,
+        onCustomizeTools = onOpenToolsOptions,
         onProfile = onNavigateToProfile,
         onDefaultAccount = { activeSheet = SettingsSheet.DEFAULT_ACCOUNT },
         onTagManager = onNavigateToTagManager,
@@ -910,7 +912,8 @@ fun SettingsScreen(
             darkModeStyle = darkModeStyle,
             accentBarStyle = accentBarStyle,
             appLanguage = appLanguage,
-            startupScreen = startupScreen,
+            startupScreen = effectiveStartupScreen,
+            startupScreenOptions = StartupDestinationPolicy.options(toolsOrder, passwordManagerEnabled),
             fontScale = fontScale,
             listDensity = listDensity,
             glassEffects = glassEffects,

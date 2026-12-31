@@ -57,6 +57,8 @@ fun MainTabsScaffold(
     onNavigateToProfile: () -> Unit,
     onCreateContact: () -> Unit,
     onDialerPhoneNumberChange: (String) -> Unit,
+    onBack: () -> Unit,
+    onOpenToolsOptions: () -> Unit,
     floatingActionButton: @Composable () -> Unit = {},
     detailPane: (@Composable () -> Unit)? = null,
     widthClass: WindowWidthClass = currentWindowWidthClass(),
@@ -126,7 +128,7 @@ fun MainTabsScaffold(
                     gridState = favoritesGridState,
                     isLimitedMode = isLimitedMode && !hasContactsAccess,
                     onReviewPhoneStatus = { navigationViewModel.openSecondary(SecondaryScreen.PHONE_STATUS) },
-                    onChooseTools = { navigationViewModel.openSecondary(SecondaryScreen.TOOLS_ORDER) },
+                    onChooseTools = onOpenToolsOptions,
                 )
 
                 1 -> listWithDetail { ContactListScreen(
@@ -140,7 +142,7 @@ fun MainTabsScaffold(
                     onCreateContact = { onCreateContact() },
                     onNavigateToSettings = { navigationViewModel.openSecondary(SecondaryScreen.SETTINGS) },
                     onReviewPhoneStatus = { navigationViewModel.openSecondary(SecondaryScreen.PHONE_STATUS) },
-                    onChooseTools = { navigationViewModel.openSecondary(SecondaryScreen.TOOLS_ORDER) },
+                    onChooseTools = onOpenToolsOptions,
                 ) }
 
                 2 -> listWithDetail { HistoryScreen(
@@ -148,6 +150,7 @@ fun MainTabsScaffold(
                     history = historyStore,
                     blocking = blockedNumbersViewModel,
                     onOpenSecondary = { navigationViewModel.openSecondary(it) },
+                    onChooseTools = onOpenToolsOptions,
                     phoneActions = PhoneActions,
                     onDialerPhoneNumberChange = onDialerPhoneNumberChange,
                     onContactClick = {
@@ -160,7 +163,7 @@ fun MainTabsScaffold(
                 ) }
 
                 3 -> ToolsScreen(
-                    onBackClick = { navigationViewModel.navigateTo(NavigationItem.Favorites.route) },
+                    onBackClick = onBack,
                     onNavigateToSettings = { navigationViewModel.openSecondary(SecondaryScreen.SETTINGS) },
                     onNavigateToGames = { navigationViewModel.openSecondary(SecondaryScreen.GAMES) },
                     onNavigateToNotes = { navigationViewModel.openSecondary(SecondaryScreen.NOTES) },
@@ -181,7 +184,7 @@ fun MainTabsScaffold(
                     onNavigateToPaint = { navigationViewModel.openSecondary(SecondaryScreen.PAINT) },
                     onNavigateToPasswords = { navigationViewModel.openSecondary(SecondaryScreen.PASSWORD_LIST) },
                     onNavigateToExpenseManager = { navigationViewModel.openSecondary(SecondaryScreen.EXPENSES) },
-                    onNavigateToToolsReorder = { navigationViewModel.openSecondary(SecondaryScreen.TOOLS_ORDER) },
+                    onOpenOptions = onOpenToolsOptions,
                     onNavigateToPomodoro = { navigationViewModel.openSecondary(SecondaryScreen.POMODORO) },
                     listState = extrasListState
                 )

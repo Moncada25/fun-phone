@@ -20,8 +20,8 @@ fun OnboardingFlowScreen(
     val flowController = rememberOnboardingFlowController()
     val setup = rememberPhoneSetupActions()
     val toolsOrder by settingsViewModel.toolsOrder.collectAsStateWithLifecycle()
-    val passwordManagerEnabled by settingsViewModel.passwordManagerEnabled.collectAsStateWithLifecycle()
     val step = flowController.uiState.currentStep
+    val purpose = flowController.uiState.purpose
 
     BackHandler(enabled = step == OnboardingStep.PHONE_SETUP) {
         flowController.moveTo(OnboardingStep.WELCOME)
@@ -29,7 +29,11 @@ fun OnboardingFlowScreen(
 
     var contactsOnly by rememberSaveable { mutableStateOf(false) }
     val hasContacts = setup.controller.uiState.phoneStatus.hasContactsPermission
-    fun finish() = onFinish(!readPhoneStatus(context).coreRequirementsGranted, false)
+    fun finish() {
+        settingsViewModel.setToolsOrder(context, toolsOrder.applyPreset(purpose.preset))
+        settingsViewModel.setStartupScreen(context, purpose.startupScreen)
+        onFinish(!readPhoneStatus(context).coreRequirementsGranted, false)
+    }
     LaunchedEffect(contactsOnly, hasContacts) {
         if (contactsOnly && hasContacts) finish()
     }
@@ -37,7 +41,9 @@ fun OnboardingFlowScreen(
     OnboardingContent(
         step = step,
         setupState = setup.controller.uiState,
-        onNext = { flowController.moveTo(OnboardingStep.PHONE_SETUP) },
+        onNext = {
+            if (purpose.needsPhoneSetup) flowController.moveTo(OnboardingStep.PHONE_SETUP) else finish()
+        },
         onBack = { flowController.moveTo(OnboardingStep.WELCOME) },
         onRequest = { requirement ->
             contactsOnly = false
@@ -48,13 +54,7 @@ fun OnboardingFlowScreen(
             setup.request(PhoneStatusRequirement.CONTACTS)
         },
         onFinish = ::finish,
-        toolsOrder = toolsOrder,
-        passwordManagerEnabled = passwordManagerEnabled,
-        onPresetSelected = { preset ->
-            settingsViewModel.setToolsOrder(context, toolsOrder.applyPreset(preset))
-        },
-        onToolHiddenChanged = { toolId, hidden ->
-            settingsViewModel.setToolHidden(context, toolId, hidden)
-        },
+        purpose = purpose,
+        onPurposeSelected = flowController::choose,
     )
 }

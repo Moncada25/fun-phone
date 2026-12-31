@@ -7,7 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Settings: Startup screen can open the app in Notes or in Passwords when those tools are visible. Calls,
+  phone links, widgets, shortcuts and notifications still open first. Back goes to Tools and then exits.
+- First run: the welcome asks what you want Fun Phone for. Phone and contacts works as before, without extra
+  tools. Notes, passwords and other tools goes straight to the tools, without asking for permissions or
+  changing your phone app. Everything sets up the phone and shows every tool.
+- Tools: the tab can show a grid instead of a list, and the tools can be dragged in either view.
+
 ### Changed
+- Tools: the Phone + organize preset now shows passwords and expenses. People who already use it keep the
+  tools they had, listed as Custom.
+- First run: the tool presets moved from the welcome to Settings.
+- Tools: the view, the presets and the tab switch are now in a Tool options sheet. Tool Order is its own screen,
+  only for arranging the tools and choosing which ones to show.
+- Tools: when the app starts in Tools, Back exits from there instead of going to Favorites first. If the Tools
+  tab is hidden, the app starts in Contacts.
+- App lock: with the app lock on, the password vault asks for its own unlock only after the app is unlocked.
 - QR: the Google Play version now reads QR codes with ZXing, like the community one, for the scanner, the
   gallery and the two-step codes of the password vault. Both versions read long and tilted codes better
   than ZXing did before, and the camera also reads light codes on a dark background.

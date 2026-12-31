@@ -25,6 +25,23 @@ class AppearanceBackupTest {
     }
 
     @Test
+    fun aToolAsStartupScreenSurvivesExport() {
+        listOf("notes", "passwords").forEach { screen ->
+            assertEquals(screen, AppSettingsBackup.fromJson(backup().copy(startupScreen = screen).toJson())?.startupScreen)
+        }
+    }
+
+    @Test
+    fun theToolsGridSurvivesExportAndOldBackupsUseTheList() {
+        val original = backup().copy(toolsViewMode = "GRID")
+        assertEquals(original, AppSettingsBackup.fromJson(original.toJson()))
+
+        val json = JsonParser.parseString(original.toJson()).asJsonObject
+        json.remove("toolsViewMode")
+        assertEquals("LIST", AppSettingsBackup.fromJson(json.toString())?.toolsViewMode)
+    }
+
+    @Test
     fun oldBackupsKeepTheirExplicitStyleAndDefaultMissingDarkVariant() {
         val json = JsonParser.parseString(backup().copy(accentBarStyle = "MINIMAL").toJson()).asJsonObject
         json.remove("darkModeStyle")

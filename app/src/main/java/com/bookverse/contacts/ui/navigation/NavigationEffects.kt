@@ -53,7 +53,7 @@ fun NavigationEffects(
 
     LaunchedEffect(openFavorites, openContactDetails, contactId, contacts) {
         if (openFavorites && !openContactDetails) {
-            navigationViewModel.navigateTo(NavigationItem.Favorites.route)
+            navigationViewModel.showMainTab(NavigationItem.Favorites.route)
             onFavoriteShortcutConsumed()
         } else if (openContactDetails && contactId != null) {
             if (contacts.isEmpty()) {
@@ -64,7 +64,7 @@ fun NavigationEffects(
                 onSelectedContactChange(contact)
                 navigationViewModel.openSecondary(SecondaryScreen.DETAIL)
             } else {
-                navigationViewModel.navigateTo(NavigationItem.Favorites.route)
+                navigationViewModel.showMainTab(NavigationItem.Favorites.route)
             }
             onContactShortcutConsumed()
         }

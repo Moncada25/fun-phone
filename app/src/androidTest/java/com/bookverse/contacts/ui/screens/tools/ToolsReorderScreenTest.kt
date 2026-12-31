@@ -22,6 +22,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.test.platform.app.InstrumentationRegistry
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.data.model.ToolsPreset
+import com.bookverse.contacts.data.model.ToolsViewMode
 import com.bookverse.contacts.settings.AppSettingsStore
 import com.bookverse.contacts.ui.components.AppBarStateRegistry
 import com.bookverse.contacts.ui.components.LocalAppBarRoute
@@ -80,7 +81,7 @@ class ToolsReorderScreenTest {
     fun draggingReordersToolsWithoutMovingTheHeader() {
         showEveryTool()
         showScreen()
-        list.performScrollToIndex(3)
+        list.performScrollToIndex(1)
         val before = settings.toolsOrder.value.items
         val notes = compose.onNodeWithText(text(R.string.notes_title))
         val expense = compose.onNodeWithText(text(R.string.expense_manager_item_title))
@@ -104,7 +105,7 @@ class ToolsReorderScreenTest {
     fun theDraggedToolStaysUnderTheFingerAndIsSavedOnDrop() {
         showEveryTool()
         showScreen()
-        list.performScrollToIndex(3)
+        list.performScrollToIndex(1)
         val before = settings.toolsOrder.value.items
         val notes = compose.onNodeWithText(text(R.string.notes_title), useUnmergedTree = true)
         val expense = compose.onNodeWithText(text(R.string.expense_manager_item_title), useUnmergedTree = true)
@@ -132,11 +133,35 @@ class ToolsReorderScreenTest {
     }
 
     @Test
+    fun theGridKeepsReordering() {
+        showEveryTool()
+        compose.runOnUiThread { settings.setToolsViewMode(context, ToolsViewMode.GRID) }
+        showScreen()
+        list.performScrollToIndex(1)
+        val before = settings.toolsOrder.value.items
+        val notes = compose.onNodeWithText(text(R.string.notes_title))
+        val expense = compose.onNodeWithText(text(R.string.expense_manager_item_title))
+        val distance = expense.fetchSemanticsNode().boundsInRoot.center - notes.fetchSemanticsNode().boundsInRoot.center
+        notes.performTouchInput {
+            down(center)
+            advanceEventTime(700)
+            moveBy(Offset(1f, 1f))
+            moveBy(distance, delayMillis = 150)
+        }
+        notes.performTouchInput { up() }
+        compose.runOnIdle {
+            val after = settings.toolsOrder.value.items
+            assertEquals(before.toSet(), after.toSet())
+            assertTrue(after.indexOf("notes") > after.indexOf("expense_manager"))
+        }
+    }
+
+    @Test
     fun openingOrLiftingWithoutMovingDoesNotSaveTheOrder() {
         showEveryTool()
         val saved = compose.runOnIdle { store.data.value }
         showScreen()
-        list.performScrollToIndex(3)
+        list.performScrollToIndex(1)
         compose.onNodeWithText(text(R.string.notes_title)).performTouchInput {
             down(center)
             advanceEventTime(700)
@@ -151,7 +176,7 @@ class ToolsReorderScreenTest {
         showEveryTool()
         compose.runOnUiThread { settings.setToolHidden(context, "notes", true) }
         showScreen()
-        list.performScrollToIndex(3)
+        list.performScrollToIndex(1)
         val before = settings.toolsOrder.value.items
         compose.onNodeWithText(text(R.string.notes_title)).performTouchInput {
             down(center)
@@ -198,7 +223,7 @@ class ToolsReorderScreenTest {
                     LocalAppBarRoute provides "tools-order",
                     LocalBackdropAllowed provides false,
                 ) {
-                    ToolsReorderScreen(settings, {}, {})
+                    ToolsReorderScreen(settings, {})
                 }
             }
         }

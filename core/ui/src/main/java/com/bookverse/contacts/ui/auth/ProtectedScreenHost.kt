@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -27,10 +28,14 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bookverse.contacts.core.ui.R
+import com.bookverse.contacts.security.AppLockPolicy
+import com.bookverse.contacts.security.AppLockSession
+import com.bookverse.contacts.security.AppLockSettings
 import com.bookverse.contacts.ui.components.EmptyState
 import com.bookverse.contacts.ui.components.StateAction
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.utils.SecondaryScreen
+import kotlinx.coroutines.flow.map
 
 /** Owns the visibility boundary; state restoration cannot bypass authentication. */
 @Composable
@@ -69,8 +74,12 @@ fun ProtectedScreenHost(
             if (sensitive && window != null) SecureWindows.release(window)
         }
     }
-    LaunchedEffect(sensitive, unlocked) {
-        if (sensitive && !unlocked && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+    val appLockEnabledFlow = remember(context) { AppLockSettings.enabled(context).map<Boolean, Boolean?> { it } }
+    val appLockEnabled by appLockEnabledFlow.collectAsStateWithLifecycle(null, minActiveState = Lifecycle.State.CREATED)
+    val appLocked by AppLockSession.locked.collectAsStateWithLifecycle(minActiveState = Lifecycle.State.CREATED)
+    val waitsForAppLock = AppLockPolicy.holdsOtherPrompts(appLockEnabled, appLocked)
+    LaunchedEffect(sensitive, unlocked, waitsForAppLock) {
+        if (sensitive && !unlocked && !waitsForAppLock && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
             passwordAuthState.handleProtectedAction(if (vault) enabled else true, authMethod) {}
         }
     }

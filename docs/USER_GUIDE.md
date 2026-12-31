@@ -24,9 +24,10 @@ the [changelog](../CHANGELOG.md).
 
 1. Install Fun Phone from one of the [download options](../README.md#download). It needs Android 10
    or newer.
-2. Choose which optional tools you want: **Essential phone**, **Phone + organize**, **Everything** or
-   your own selection. You can change this later.
-3. Tap **Use Fun Phone for calls** and accept the Android request. If you prefer to keep your current
+2. Choose what you want Fun Phone for: **Phone and contacts**, **Notes, passwords and other tools** or
+   **Everything**. The second one takes you straight to the tools, without asking for permissions. You can
+   change this later.
+3. For calls, tap **Use Fun Phone for calls** and accept the Android request. If you prefer to keep your current
    phone app, choose **Use only my contacts**.
 
 **Settings > General > Device Status** lists what is ready and what is missing, and takes you to each
@@ -96,7 +97,11 @@ Filtered calls don't ring and appear in History as blocked.
 
 ## Tools
 
-Every tool is optional. Show, hide and reorder them in **Settings > Tools**.
+Every tool is optional. In **Settings > Tools > Tool options** you choose a preset and a list or grid view.
+**Tool Order**, in the same place, arranges the tools and shows or hides each one.
+
+To open the app in Notes or Passwords, choose it in **Settings > General > Startup screen**. The tool has
+to be visible.
 
 | Tool | What it does | Good to know |
 |---|---|---|

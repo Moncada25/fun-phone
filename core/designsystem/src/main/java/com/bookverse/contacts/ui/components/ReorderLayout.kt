@@ -19,11 +19,14 @@ internal interface ReorderLayout {
     suspend fun scrollBy(pixels: Float)
 }
 
-internal class GridReorderLayout(private val state: LazyGridState) : ReorderLayout {
+internal class GridReorderLayout(
+    private val state: LazyGridState,
+    private val leadingItems: Int = 0,
+) : ReorderLayout {
     override val viewportHeight: Float
         get() = state.layoutInfo.viewportSize.height.toFloat()
     override val firstVisibleIndex: Int
-        get() = state.firstVisibleItemIndex
+        get() = state.firstVisibleItemIndex - leadingItems
 
     override fun visibleItems(): List<ReorderItem> {
         val info = state.layoutInfo
@@ -31,7 +34,7 @@ internal class GridReorderLayout(private val state: LazyGridState) : ReorderLayo
             (item.key as? String)?.let { key ->
                 ReorderItem(
                     key = key,
-                    index = item.index,
+                    index = item.index - leadingItems,
                     topLeft = Offset(item.offset.x.toFloat(), (item.offset.y - info.viewportStartOffset).toFloat()),
                     size = Size(item.size.width.toFloat(), item.size.height.toFloat()),
                 )
@@ -50,7 +53,9 @@ internal class GridReorderLayout(private val state: LazyGridState) : ReorderLayo
         state.requestScrollToItem(state.firstVisibleItemIndex, state.firstVisibleItemScrollOffset)
 
     override suspend fun scrollBy(pixels: Float) {
-        state.scrollBy(pixels)
+        val firstTop = visibleItems().firstOrNull { it.index == 0 }?.topLeft?.y
+        val hasHeader = leadingItems > 0 && firstTop != null
+        state.scrollBy(if (hasHeader) pixels.coerceAtLeast(firstTop.coerceAtMost(0f)) else pixels)
     }
 }
 
