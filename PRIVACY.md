@@ -11,8 +11,8 @@
 - Fun Phone has no ads, account, Firebase or developer cloud.
 - The developer doesn't collect, sell or receive your contacts, calls or personal content.
 - Fun Phone's own code goes online for two optional features, and only when you ask.
-- The QR scanner in the Google Play version uses a Google library that sends technical metrics to Google. The
-  community version has no Google libraries.
+- QR codes are read on the phone. Google Play versions up to 3.23.0 use a Google library for it that sends
+  technical metrics to Google. Later versions don't include it. The community version has no Google libraries.
 
 ## What stays on your phone
 
@@ -42,9 +42,10 @@ connections use HTTPS.
 
 ## Software from other providers
 
-- **Google ML Kit, only in the Google Play version.** The QR scanner processes images on the phone. According to
-  [Google's disclosure](https://developers.google.com/ml-kit/android-data-disclosure), ML Kit sends Google device
-  and app information, an identifier for the installation, and performance and usage metrics.
+- **Google ML Kit, only in Google Play versions up to 3.23.0.** Their QR scanner processes images on the phone.
+  According to [Google's disclosure](https://developers.google.com/ml-kit/android-data-disclosure), ML Kit sends
+  Google device and app information, an identifier for the installation, and performance and usage metrics. Later
+  versions read QR codes with ZXing, which sends nothing. Update the app to remove ML Kit.
 - **Google Play In-App Review, only in the Google Play version.** Google Play shows the review card. Fun Phone
   doesn't know whether you left a review or what it says.
 - **Speech.** Dictation and reading aloud use the speech provider set in Android, which may process audio or text

@@ -422,7 +422,6 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.compose)
     implementation(libs.androidx.camera.view)
-    add("playImplementation", libs.google.mlkit.barcode.scanning)
     implementation(libs.google.guava)
     implementation(libs.google.gson)
     add("playImplementation", libs.google.play.review)

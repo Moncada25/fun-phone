@@ -120,7 +120,7 @@ Límites del stack:
   integraciones o áreas legacy que ya lo usan.
 - WorkManager persiste y reconcilia trabajo durable; AlarmManager entrega eventos temporales. No
   intercambiar sus responsabilidades sin revisar recordatorios y boot recovery.
-- Contacts Provider, Telecom, CalendarContract, CameraX, ML Kit, ZXing y servicios de voz como
+- Contacts Provider, Telecom, CalendarContract, CameraX, ZXing y servicios de voz como
   integraciones de plataforma.
 - Dos rutas de red directas y opcionales: festivos públicos mediante HTTPS hacia Nager.Date y el
   preview social/web que pide el usuario.

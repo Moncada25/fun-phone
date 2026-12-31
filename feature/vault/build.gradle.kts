@@ -4,10 +4,6 @@ plugins {
 
 android {
     namespace = "com.bookverse.contacts.feature.vault"
-
-    defaultConfig {
-        missingDimensionStrategy("distribution", "community", "play")
-    }
 }
 
 dependencies {

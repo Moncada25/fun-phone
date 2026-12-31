@@ -40,6 +40,15 @@ if grep -Eqi 'firebase-(analytics|auth|storage|appcheck|crashlytics)|google-serv
   exit 1
 fi
 
+google_telemetry_pattern='ml[-_]?kit|datatransport|transport-(api|runtime|backend-cct)|play-services-code-scanner'
+for evidence in "$merged_manifest" "$dependency_report"; do
+  if matches="$(grep -Ei "$google_telemetry_pattern" "$evidence")"; then
+    echo "Play release contains ML Kit or the Google datatransport client, which send usage metrics to Google:"
+    echo "$matches"
+    exit 1
+  fi
+done
+
 if grep -Eqi 'logging-interceptor' "$dependency_report"; then
   echo "Play release runtime contains an HTTP logging interceptor."
   exit 1
@@ -68,4 +77,4 @@ if ! grep -Eq 'https://date\.nager\.at/api/v3' "$expected_network_source"; then
   exit 1
 fi
 
-echo "Privacy-boundary guard passed: approved holidays and social-media preview network access, no Firebase, ads, or telemetry."
+echo "Privacy-boundary guard passed: approved holidays and social-media preview network access, no Firebase, ML Kit, ads, or telemetry."

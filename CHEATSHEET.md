@@ -83,7 +83,7 @@ adb shell settings put system font_scale 1.3
 
 ```bash
 ./gradlew :app:dependencies --configuration communityDebugRuntimeClasspath
-./gradlew :app:dependencyInsight --configuration playReleaseRuntimeClasspath --dependency mlkit
+./gradlew :app:dependencyInsight --configuration playReleaseRuntimeClasspath --dependency com.google.android.play:review
 ```
 
 ## Commands that delete data

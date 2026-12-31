@@ -61,7 +61,7 @@ seguir.
 | `verify-localization.sh` | Los cinco idiomas tienen las mismas strings, plurales y placeholders |
 | `verify-telecom-contract.sh` | Las declaraciones del manifest que hacen de la app un marcador |
 | `verify-feature-boundaries.sh` | Las features no dependen unas de otras sin permiso |
-| `verify-zero-collection.sh` | Solo rutas de red aprobadas, sin Firebase, anuncios ni ID de publicidad |
+| `verify-zero-collection.sh` | Solo rutas de red aprobadas, sin Firebase, ML Kit, anuncios ni ID de publicidad |
 | `verify-quality-contract.sh` | Los tests críticos existen y los archivos grandes no crecen |
 | `verify-accent-color-contract.sh` | El color de acento se usa como indica el sistema de diseño |
 | `verify-lint-ratchet.sh` | Cero errores de lint y un máximo de avisos |

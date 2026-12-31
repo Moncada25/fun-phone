@@ -101,8 +101,7 @@ Todas las imágenes usan datos ficticios. Las fotos de los contactos son
 | | Google Play | GitHub Releases |
 |---|---|---|
 | Paquete | `com.bookverse.contacts` | `com.bookverse.contacts.community` |
-| Librerías de Google | ML Kit (lector QR) e In-App Review | Ninguna |
-| Lector QR | ML Kit | ZXing |
+| Librerías de Google | In-App Review | Ninguna |
 | Actualizaciones | Google Play | [Obtainium](https://github.com/ImranR98/Obtainium) o a mano |
 
 Ambas necesitan Android 10 o superior y tienen las mismas funciones. Se pueden instalar a la vez y no
@@ -146,10 +145,10 @@ propio código se conecta a internet para dos funciones opcionales, y solo cuand
 
 Algunas funciones dependen de software ajeno a Fun Phone:
 
-- **Lector QR, solo en la versión de Google Play.** Usa Google ML Kit. Las imágenes se procesan en el
-  teléfono, pero [Google indica](https://developers.google.com/ml-kit/android-data-disclosure) que ML
-  Kit le envía métricas de diagnóstico y uso. La versión community usa ZXing y no tiene librerías de
-  Google.
+- **Lector QR, en las versiones de Google Play hasta la 3.23.0.** Usan Google ML Kit. Las imágenes se
+  procesan en el teléfono, pero [Google indica](https://developers.google.com/ml-kit/android-data-disclosure)
+  que ML Kit le envía métricas de diagnóstico y uso. Las versiones posteriores usan ZXing, igual que la
+  versión community.
 - **Las herramientas de voz** usan el proveedor de voz configurado en Android, que puede necesitar
   conexión.
 - **Los contactos** pueden sincronizarse con las cuentas que añadas a Android, como Google, según sus

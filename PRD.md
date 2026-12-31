@@ -30,8 +30,8 @@ repository/data boundaries across feature and core Gradle modules.
 - Keep both distributions free of telemetry, Firebase, advertising and developer-operated cloud services.
 
 ### 1.3 Current Capabilities
-- Two distributions: `play` (ML Kit QR scanning and the native In-App Review client) and `community`
-  (ZXing QR scanning, no Google libraries). They install side by side and do not share data.
+- Two distributions: `play` (adds the native In-App Review client) and `community` (no Google
+  libraries). They install side by side and do not share data.
 - Two-step onboarding: a concise welcome with contact/call benefits, followed by guided phone setup.
   Setup asks for one step, the default phone role, and explains the access list Android may show;
   only permissions still missing afterwards are listed. People who keep their phone app can use only
@@ -148,7 +148,7 @@ repository/data boundaries across feature and core Gradle modules.
 - **VA-003**: Generate shareable transcripts, save snippets back into notes, and respect microphone permission state.
 
 ### 3.5 QR & Sharing Tools (QR)
-- **QR-001**: CameraX-powered scanner (ML Kit in `play`, ZXing in `community`) with pinch-to-zoom, tap-to-focus, torch toggle, and overlay instructions.
+- **QR-001**: CameraX-powered scanner that decodes with ZXing, with pinch-to-zoom, tap-to-focus, torch toggle, and overlay instructions.
 - **QR-002**: Decode Wi-Fi payloads, URLs, plain text, vCard/JSON contact exports, and convert to actionable flows (create contact, open link, copy).
 - **QR-003**: Import QR images from the gallery and process offline.
 - **QR-004**: Generator supporting contact, Wi-Fi, URL, and free-form text payloads with Compose previews, color accents, and save/share actions.
@@ -224,8 +224,8 @@ repository/data boundaries across feature and core Gradle modules.
 
 ### 4.3 Key Libraries & Integrations
 - Versions live in `gradle/libs.versions.toml`; this document does not duplicate them.
-- AndroidX Contacts, CameraX, ZXing (both flavors for generation, `community` for scanning) and ML Kit barcode scanning (`play` only).
-- No Firebase, remote authentication, analytics, advertising or crash-reporting SDKs. ML Kit (`play` only) sends Google its own diagnostic and usage metrics; see `PRIVACY_DATA_FLOW.md`, PLAY-002.
+- AndroidX Contacts, CameraX and ZXing (QR generation and scanning).
+- No Firebase, remote authentication, analytics, advertising or crash-reporting SDKs. `play` included ML Kit up to 3.23.0; see `PRIVACY_DATA_FLOW.md`, PLAY-002.
 - Compose BOM, Material 3, Lifecycle Runtime Compose, Glance for app widgets, and Haze for glass effects.
 - Coil (base + SVG), Konfetti Compose, Lucide icons, RichEditor Compose, uCrop.
 - Gson, Guava, AndroidX WorkManager and AlarmManager; HTTPS holiday lookup and a user-requested social/web preview are the only direct network boundaries.
@@ -333,7 +333,7 @@ repository/data boundaries across feature and core Gradle modules.
 ### 7.2 Third-Party & Cloud Services
 - No developer cloud, Firebase, remote accounts or telemetry.
 - Nager.Date HTTPS API for authorized public holidays; HTTPS social/web sites only inside the requested preview.
-- CameraX, ML Kit barcode scanning (`play`) and ZXing.
+- CameraX and ZXing.
 - Android Speech Services (SpeechRecognizer + TextToSpeech).
 - Coil for image loading/caching, uCrop for photo editing.
 - Google Play In-App Review (`play` only).
@@ -399,7 +399,7 @@ repository/data boundaries across feature and core Gradle modules.
 - Flavors `community` (`.community` suffix) and `play`; build types `debug` (`.debug` suffix, non-minified), `release` (minify + shrink resources) and isolated, non-publishable `benchmark`.
 - Release signing credentials resolved from env vars, `keystore.properties`, `local.properties` or `gradle.properties`; guard tasks fail immediately when signing is incomplete.
 - Gradle helpers: `getApk`, `preparePlayStoreArtifacts`, `packagePlayReleaseNativeSymbols` for Play Console uploads.
-- Proguard/R8 rules maintained for Compose, ML Kit and legacy Tink compatibility.
+- Proguard/R8 rules maintained for Compose and legacy Tink compatibility.
 
 ### 10.2 Release Strategy
 - Progressive releases follow [FUN_PHONE_PROGRESSIVE_RELEASE_SPEC.md](FUN_PHONE_PROGRESSIVE_RELEASE_SPEC.md) and [RELEASING.md](RELEASING.md): a new release starts only after its predecessor's Play validation is complete.
@@ -464,7 +464,7 @@ Source of truth: `app/src/main/AndroidManifest.xml`.
 ### B. Third-Party Libraries & Services
 - Jetpack Compose, Material 3, Glance.
 - Room, DataStore, WorkManager, AlarmManager helpers, Kotlin Coroutines.
-- Play-only ML Kit barcode scanning and native In-App Review; no Firebase, analytics, advertisements or crash-reporting SDKs.
+- Play-only native In-App Review; no Firebase, analytics, advertisements or crash-reporting SDKs.
 - CameraX and ZXing.
 - Bounded HTTPS platform adapters, Gson and Guava.
 - Coil (base + SVG), uCrop, Contacts-Android, Konfetti, Lucide icons, RichEditor Compose, Haze.
