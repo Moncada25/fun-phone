@@ -11,8 +11,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - First run and Device Status: when Android 15 or newer may have blocked the phone app role because Fun Phone was
   installed outside an app store, they show the steps to allow it and open Fun Phone's Android settings.
 - The user guide and the GitHub release notes explain the same steps.
-- Settings: Startup screen can open the app in Notes or in Passwords when those tools are visible. Calls,
-  phone links, widgets, shortcuts and notifications still open first. Back goes to Tools and then exits.
 - First run: the welcome asks what you want Fun Phone for. Phone and contacts works as before, without extra
   tools. Notes, passwords and other tools goes straight to the tools, without asking for permissions or
   changing your phone app. Everything sets up the phone and shows every tool.
@@ -22,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   will be added, what the vault already has and what is left out. KeePass databases (.kdbx) can't be opened: the
   app says how to export them.
 - Notes: other apps can share text to Fun Phone with New note. It opens a note with that text, and the subject as
-  its title, that you review and save. It also opens over the startup screen.
+  its title, that you review and save.
 - Backup: the full backup now includes contacts, also the ones without a number, but not their photos or ringtones. Restoring adds only the ones
   you don't have. Earlier backups still open.
 - Backup: automatic backup, off by default. Choose a folder, how often and how many copies to keep. Settings show

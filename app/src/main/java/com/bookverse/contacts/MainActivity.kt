@@ -293,9 +293,9 @@ class MainActivity : LocalizedAppCompatActivity() {
             val startupScreen by settingsViewModel.startupScreen.collectAsStateWithLifecycle()
             LaunchedEffect(startupScreen, isDataLoaded, hasCompletedOnboarding, openRecents) {
                 if (isDataLoaded && hasCompletedOnboarding) {
-                    applyStartupDestination(startupScreen)
+                    applyStartupTab(startupScreen)
                     if (openRecents) {
-                        navigationViewModel.showMainTab(NavigationItem.Recents.route)
+                        navigationViewModel.navigateTo(NavigationItem.Recents.route)
                         openRecents = false
                     }
                 }
@@ -366,7 +366,7 @@ class MainActivity : LocalizedAppCompatActivity() {
                                     OnboardingFlowScreen(onFinish = { limited, reviewPhoneStatus ->
                                         isLimitedMode = limited
                                         hasContactsAccess = PermissionUtils.hasContactsPermission(this@MainActivity)
-                                        applyStartupDestination(settingsViewModel.startupScreen.value)
+                                        applyStartupTab(settingsViewModel.startupScreen.value)
                                         hasCompletedOnboarding = true
                                         saveOnboardingCompleted()
                                         if (reviewPhoneStatus) {
@@ -653,24 +653,11 @@ class MainActivity : LocalizedAppCompatActivity() {
             }
     }
 
-    private fun applyStartupDestination(startupScreen: String) {
-        val destination = StartupDestinationPolicy.destination(
-            StartupDestinationPolicy.effectiveScreen(
-                startupScreen = startupScreen,
-                toolsOrder = settingsViewModel.toolsOrder.value,
-                passwordManagerEnabled = settingsViewModel.passwordManagerEnabled.value,
-            ),
-        )
+    private fun applyStartupTab(startupScreen: String) {
         navigationViewModel.setInitialRoute(
-            route = destination.tab,
-            secondaryScreen = destination.secondaryScreen.takeUnless { hasPendingExternalEntry() },
+            StartupDestinationPolicy.effectiveTab(startupScreen, settingsViewModel.toolsOrder.value),
         )
     }
-
-    private fun hasPendingExternalEntry(): Boolean =
-        openFavoritesShortcut || openContactDetailsShortcut || homeShortcutDestination != null ||
-            openIncoming || openInCall || openAddCall || openRecents || openPomodoro ||
-            openNotesList || openNoteId != null || callBackReminderNumber != null
 
     private fun checkOnboardingStatus() {
         val prefs = getSharedPreferences("onboarding", MODE_PRIVATE)

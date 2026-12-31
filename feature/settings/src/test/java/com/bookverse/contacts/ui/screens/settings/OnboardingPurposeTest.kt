@@ -8,10 +8,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class OnboardingPurposeTest {
-    private fun opensOn(purpose: OnboardingPurpose): String = StartupDestinationPolicy.effectiveScreen(
+    private fun opensOn(purpose: OnboardingPurpose): String = StartupDestinationPolicy.effectiveTab(
         startupScreen = purpose.startupScreen,
         toolsOrder = ToolsOrderConfig.default().applyPreset(purpose.preset),
-        passwordManagerEnabled = true,
     )
 
     @Test

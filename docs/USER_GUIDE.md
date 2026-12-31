@@ -110,8 +110,7 @@ Every tool is optional. In **Settings > Tools > Tool options** you choose a pres
 **Tool Order**, in the same place, arranges the tools and shows or hides each one. To remove the
 whole tab, choose the **Essential phone** preset or turn off **Show tools menu** in **Settings > Tools**.
 
-To open the app in Notes or Passwords, choose it in **Settings > General > Startup screen**. The tool has
-to be visible.
+To open a tool straight from your home screen, add it in **Settings > Shortcuts & widgets**.
 
 | Tool | What it does | Good to know |
 |---|---|---|

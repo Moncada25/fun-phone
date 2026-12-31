@@ -496,7 +496,7 @@ fun SettingsScreen(
         onMessage = { message, type -> snackbar.show(message = message, type = type) },
     )
     val toolsOrder by appSettingsViewModel.toolsOrder.collectAsStateWithLifecycle()
-    val effectiveStartupScreen = StartupDestinationPolicy.effectiveScreen(startupScreen, toolsOrder, passwordManagerEnabled)
+    val effectiveStartupScreen = StartupDestinationPolicy.effectiveTab(startupScreen, toolsOrder)
 
     val hasContactsPermission = PermissionUtils.hasContactsPermission(context)
 
@@ -926,7 +926,7 @@ fun SettingsScreen(
             accentBarStyle = accentBarStyle,
             appLanguage = appLanguage,
             startupScreen = effectiveStartupScreen,
-            startupScreenOptions = StartupDestinationPolicy.options(toolsOrder, passwordManagerEnabled),
+            startupScreenOptions = StartupDestinationPolicy.options(toolsOrder),
             fontScale = fontScale,
             listDensity = listDensity,
             glassEffects = glassEffects,

@@ -39,7 +39,7 @@ repository/data boundaries across feature and core Gradle modules.
   only permissions still missing afterwards are listed. People who keep their phone app can use only
   their contacts. Each requirement is requested only after an explicit tap; users can continue immediately
   in limited mode and recover through Device Status. Tool presets, custom visibility and the startup
-  screen (a tab, Notes or Passwords) stay in Settings.
+  screen (one of the navigation bar tabs) stay in Settings.
 - Limited-mode guidance links to Device Status and tool customization without automatically
   requesting access or changing tool visibility. Setup is reconciled on return from Android Settings
   and Device Status, including notification channels, exact-alarm access for birthday reminders,

@@ -519,10 +519,8 @@ fun MainScreen(
     )
 
     val startupScreen by appSettingsViewModel.startupScreen.collectAsStateWithLifecycle()
-    val backHomeTab = remember(startupScreen, toolsOrder, passwordManagerEnabled) {
-        StartupDestinationPolicy.backHomeTab(
-            StartupDestinationPolicy.effectiveScreen(startupScreen, toolsOrder, passwordManagerEnabled),
-        )
+    val backHomeTab = remember(startupScreen, toolsOrder) {
+        StartupDestinationPolicy.backHomeTab(StartupDestinationPolicy.effectiveTab(startupScreen, toolsOrder))
     }
     var showToolsOptions by rememberSaveable { mutableStateOf(false) }
     val handleBack: () -> Unit = {
