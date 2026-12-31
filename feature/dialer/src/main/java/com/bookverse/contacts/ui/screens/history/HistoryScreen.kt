@@ -838,7 +838,7 @@ fun HistoryScreen(
                 if (onRemindToCallBack != null && !primaryNumber.isNullOrBlank()) {
                     HistoryRemindAction {
                         showBottomSheet = false
-                        onRemindToCallBack(primaryNumber, contact.name)
+                        onRemindToCallBack(primaryNumber, savedContactName(contact))
                     }
                 }
                 Spacer(modifier = Modifier.height(12.dp))

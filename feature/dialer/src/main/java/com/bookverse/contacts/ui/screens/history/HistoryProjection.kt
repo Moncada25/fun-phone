@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.screens.history
 
+import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.model.RecentOperation
 import com.bookverse.contacts.data.model.RecentType
 
@@ -57,6 +58,8 @@ private fun RecentOperation.matchesHistoryQuery(query: String): Boolean {
             contact.phones.any { it.number.filter(Char::isDigit).contains(digits) }
         )
 }
+
+internal fun savedContactName(contact: Contact): String = if (contact.id.isBlank()) "" else contact.name
 
 private fun recentContactIdentity(operation: RecentOperation): String {
     val contact = operation.contact
