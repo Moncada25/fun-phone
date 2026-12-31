@@ -101,6 +101,19 @@ class PasswordImportPolicyTest {
         assertEquals(2, intoVaultWithTwo.skipped)
     }
 
+    @Test
+    fun matchesByWebsiteOnlyWhenAsked() {
+        val vault = listOf(credential("My shop", id = 1, url = "https://www.shop.example/account"))
+        val sameSite = credential("shop.example", url = "https://shop.example/login")
+        val otherPassword = credential("shop.example", password = "changed", url = "https://shop.example")
+        val incoming = listOf(sameSite, otherPassword)
+
+        assertEquals(incoming, PasswordImportPolicy.plan(vault, incoming).toImport)
+        val byWebsite = PasswordImportPolicy.plan(vault, incoming, matchByWebsite = true)
+        assertEquals(listOf(otherPassword), byWebsite.toImport)
+        assertEquals(listOf(sameSite), byWebsite.existing)
+    }
+
     private fun credential(
         name: String,
         username: String = "user",
@@ -110,6 +123,7 @@ class PasswordImportPolicyTest {
         folderId: Long? = null,
         updatedAt: Long = 2,
         isDeleted: Boolean = false,
+        url: String? = null,
     ) = PasswordCredential(
         id = id,
         name = name,
@@ -120,5 +134,6 @@ class PasswordImportPolicyTest {
         createdAt = 1,
         folderId = folderId,
         isDeleted = isDeleted,
+        url = url,
     )
 }

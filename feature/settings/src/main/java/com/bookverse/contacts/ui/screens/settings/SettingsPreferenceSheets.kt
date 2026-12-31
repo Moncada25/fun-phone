@@ -1,6 +1,5 @@
 package com.bookverse.contacts.ui.screens.settings
 
-import com.bookverse.contacts.domain.navigation.StartupDestinationPolicy
 import com.bookverse.contacts.feature.settings.R
 import kotlin.math.roundToInt
 import androidx.annotation.StringRes
@@ -43,6 +42,8 @@ internal enum class SettingsSheet {
     CONTACTS_BACKUP,
     CALL_SIM,
     SPAM_FILTER,
+    SPAM_PREFIXES,
+    SPAM_SCHEDULE,
     SPEED_DIAL,
     QUICK_REPLIES,
     HOME_SHORTCUTS,
@@ -292,8 +293,6 @@ internal fun startupScreenLabelRes(screen: String): Int = when (screen) {
     "contacts" -> CoreUiR.string.tab_contacts
     "history" -> CoreUiR.string.tab_history
     "extras" -> CoreUiR.string.tab_extras
-    StartupDestinationPolicy.NOTES -> CoreUiR.string.notes_title
-    StartupDestinationPolicy.PASSWORDS -> CoreUiR.string.passwords_title
     else -> CoreUiR.string.tab_contacts
 }
 

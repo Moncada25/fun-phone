@@ -49,6 +49,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -456,6 +457,9 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
                 CallPreferences.ringtoneForCall(applicationContext, contactRingtone)
             }
             val allowedInDoNotDisturb = readIncomingCallSetting(fallback = false) { doNotDisturbCheck.await() }
+            val flipToSilence = readIncomingCallSetting(fallback = false) {
+                CallPreferences.flipToSilence(applicationContext).first()
+            }
             withContext(Dispatchers.Main) {
                 caller?.let { applyCallerName(call, id, it.name) }
                 presentIncomingCall(
@@ -465,6 +469,7 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
                     fullScreen = fullScreen,
                     ringtone = ringtone,
                     allowedInDoNotDisturb = allowedInDoNotDisturb,
+                    flipToSilence = flipToSilence,
                 )
             }
 
@@ -597,6 +602,7 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
         fullScreen: Boolean,
         ringtone: CallRingtone,
         allowedInDoNotDisturb: Boolean,
+        flipToSilence: Boolean,
     ) {
         if (!isStillRinging(id)) return
         val callWaiting = DefaultCallRepository.calls.value.any { other ->
@@ -609,6 +615,7 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
             silenced = SilencedCalls.consume(number),
             ringtone = ringtone,
             allowedInDoNotDisturb = allowedInDoNotDisturb,
+            flipToSilence = flipToSilence,
             onRandomRingtonePlayed = ::rememberRandomRingtone,
         )
         val keyguardManager = getSystemService(KeyguardManager::class.java)

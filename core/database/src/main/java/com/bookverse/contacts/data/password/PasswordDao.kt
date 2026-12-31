@@ -25,6 +25,9 @@ interface PasswordDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(entity: PasswordEntity): Long
 
+    @Insert
+    suspend fun insertAll(entities: List<PasswordEntity>)
+
     @Update
     suspend fun update(entity: PasswordEntity)
 

@@ -24,6 +24,8 @@ the signed AAB and current Google Play definitions before rollout.
   Android backup, and Google Play's native review flow act only after user/system action and under
   their own policies. Verify their treatment against the current Data Safety help text during form
   submission.
+- The automatic backup writes an encrypted file to a folder that the user picks and sends nothing to the developer. If
+  that folder belongs to a syncing app, the transfer is made by that app after the user chose it.
 - Play In-App Review does not expose rating, review text, or completion status to Fun Phone. The app
   stores only local eligibility and cooldown state.
 - After explicit in-app approval, the holidays tool sends the selected country and year to

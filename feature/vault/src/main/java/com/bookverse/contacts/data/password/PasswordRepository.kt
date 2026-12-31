@@ -149,30 +149,26 @@ class PasswordRepository(
     }
 
     override suspend fun importCredential(credential: PasswordCredential) {
+        importCredentials(listOf(credential))
+    }
+
+    override suspend fun importCredentials(credentials: List<PasswordCredential>) = withContext(Dispatchers.IO) {
         val now = System.currentTimeMillis()
-        val createdAt = credential.createdAt.takeIf { it > 0L } ?: now
-        write(credential, createdAt = createdAt, updatedAt = credential.updatedAt.takeIf { it > 0L } ?: createdAt)
+        dao.insertAll(
+            credentials.map { credential ->
+                val createdAt = credential.createdAt.takeIf { it > 0L } ?: now
+                encrypted(
+                    credential = credential.copy(id = 0),
+                    createdAt = createdAt,
+                    updatedAt = credential.updatedAt.takeIf { it > 0L } ?: createdAt,
+                )
+            },
+        )
     }
 
     private suspend fun write(credential: PasswordCredential, createdAt: Long, updatedAt: Long) {
         withContext(Dispatchers.IO) {
-            val entity = PasswordEntity(
-                id = credential.id,
-                name = credential.name,
-                usernameEnc = cipher.encrypt(credential.username.toByteArray()),
-                passwordEnc = cipher.encrypt(credential.password.toByteArray()),
-                notesEnc = cipher.encrypt(credential.note?.toByteArray()),
-                updatedAt = updatedAt,
-                createdAt = createdAt,
-                folderId = credential.folderId,
-                isDeleted = credential.isDeleted,
-                urlEnc = cipher.encrypt(
-                    credential.url?.takeIf { it.isNotBlank() }?.toByteArray(),
-                ),
-                totpEnc = cipher.encrypt(
-                    credential.totp?.takeIf { it.isNotBlank() }?.toByteArray(),
-                ),
-            )
+            val entity = encrypted(credential, createdAt, updatedAt)
             if (credential.id == 0L) {
                 dao.insert(entity)
             } else {
@@ -180,6 +176,24 @@ class PasswordRepository(
             }
         }
     }
+
+    private fun encrypted(credential: PasswordCredential, createdAt: Long, updatedAt: Long) = PasswordEntity(
+        id = credential.id,
+        name = credential.name,
+        usernameEnc = cipher.encrypt(credential.username.toByteArray()),
+        passwordEnc = cipher.encrypt(credential.password.toByteArray()),
+        notesEnc = cipher.encrypt(credential.note?.toByteArray()),
+        updatedAt = updatedAt,
+        createdAt = createdAt,
+        folderId = credential.folderId,
+        isDeleted = credential.isDeleted,
+        urlEnc = cipher.encrypt(
+            credential.url?.takeIf { it.isNotBlank() }?.toByteArray(),
+        ),
+        totpEnc = cipher.encrypt(
+            credential.totp?.takeIf { it.isNotBlank() }?.toByteArray(),
+        ),
+    )
 
     override suspend fun markAsDeleted(id: Long) = withContext(Dispatchers.IO) {
         dao.markAsDeleted(id)

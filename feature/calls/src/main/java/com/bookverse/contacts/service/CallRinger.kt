@@ -51,6 +51,9 @@ internal fun resolveRingerOutputs(
     )
 }
 
+internal fun listensForFlip(outputs: RingerOutputs, flipToSilence: Boolean): Boolean =
+    flipToSilence && (outputs.playRingtone || outputs.vibrate)
+
 internal fun <T : Any> firstPlayingRingtone(
     chosenRingtone: ContactRingtone,
     playIncludedRingtone: (IncludedRingtone) -> T?,
@@ -99,6 +102,7 @@ object CallRinger {
     private var ringtone: Ringtone? = null
     private var vibrator: Vibrator? = null
     private var toneGenerator: ToneGenerator? = null
+    private var flipSensor: FlipToSilenceSensor? = null
 
     @Synchronized
     fun start(
@@ -108,6 +112,7 @@ object CallRinger {
         silenced: Boolean = false,
         ringtone: CallRingtone = CallRingtone(),
         allowedInDoNotDisturb: Boolean = false,
+        flipToSilence: Boolean = false,
         onRandomRingtonePlayed: (PlaylistRingtone) -> Unit = {},
     ) {
         if (!tracker.onRinging(callId)) return
@@ -131,6 +136,9 @@ object CallRinger {
         }
         if (outputs.vibrate) vibrate(appContext)
         if (outputs.playWaitingTone) playWaitingTone()
+        if (listensForFlip(outputs, flipToSilence)) {
+            flipSensor = FlipToSilenceSensor(appContext, onFaceDown = ::silence).also { it.start() }
+        }
         DiagnosticLog.debug(DiagnosticEvent.CALL_RINGER_STARTED)
     }
 
@@ -234,6 +242,8 @@ object CallRinger {
     }
 
     private fun release() {
+        flipSensor?.stop()
+        flipSensor = null
         runCatching { ringtone?.stop() }
         ringtone = null
         runCatching { vibrator?.cancel() }

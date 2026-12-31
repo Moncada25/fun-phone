@@ -451,4 +451,7 @@
     <string name="contact_ringtone_pulse_description">Limpo e discreto</string>
     <string name="contact_ringtone_fiesta_description">Marimba e congas</string>
     <string name="sim_contacts_title">Importar do SIM</string>
+    <string name="share_add_note">Nova nota</string>
+    <string name="missed_call_action_remind">Lembrar-me</string>
+    <string name="call_back_reminder_title">Retornar a ligação de %1$s</string>
 </resources>

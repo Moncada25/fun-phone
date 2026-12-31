@@ -128,6 +128,12 @@ class HistoryProjectionTest {
         assertEquals(listOf(11L), allIds.callLogIds)
     }
 
+    @Test
+    fun onlyASavedContactGivesItsNameToAReminder() {
+        assertEquals("a", savedContactName(recent(id = 1, contactId = "a", date = 1).contact))
+        assertEquals("", savedContactName(recent(id = 2, contactId = "", date = 1).contact))
+    }
+
     private fun recent(
         id: Long,
         contactId: String,

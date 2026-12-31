@@ -513,4 +513,7 @@
     <string name="contact_ringtone_pulse_description">Clean and discreet</string>
     <string name="contact_ringtone_fiesta_description">Marimba and congas</string>
     <string name="sim_contacts_title">Import from the SIM</string>
+    <string name="share_add_note">New note</string>
+    <string name="missed_call_action_remind">Remind me</string>
+    <string name="call_back_reminder_title">Call back %1$s</string>
 </resources>

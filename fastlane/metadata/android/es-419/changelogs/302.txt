@@ -1,0 +1,7 @@
+• Contraseñas: impórtalas de Chrome, Bitwarden o KeePass.
+• Copias: ahora con tus contactos, y automáticas si las activas.
+• Filtro de spam: bloquea por prefijo o país y elige su horario.
+• Llamadas: voltea el teléfono para silenciar o crea un recordatorio para devolverla.
+• Notas: comparte texto desde otras apps.
+• Herramientas: míralas en cuadrícula.
+• QR: lector nuevo, sin Google ML Kit.

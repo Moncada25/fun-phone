@@ -23,6 +23,8 @@ class CallScreeningPolicyTest {
         recentlyDialed: Boolean = false,
         repeatedCall: Boolean = false,
         resemblesOwn: Boolean = false,
+        matchesPrefix: Boolean = false,
+        isWithinSchedule: Boolean = true,
     ) = CallScreeningPolicy.screen(
         settings = settings,
         isIncoming = isIncoming,
@@ -34,6 +36,8 @@ class CallScreeningPolicyTest {
         wasRecentlyDialed = { recentlyDialed },
         isRepeatedCall = { repeatedCall },
         resemblesOwnNumber = { resemblesOwn },
+        matchesBlockedPrefix = { matchesPrefix },
+        isWithinSchedule = isWithinSchedule,
     )
 
     @Test
@@ -338,6 +342,31 @@ class CallScreeningPolicyTest {
     }
 
     @Test
+    fun aPrefixBlocksOnlyNumbersKnownToBeOutsideTheContacts() {
+        val prefixes = CallScreeningSettings(blockPrefixes = true, blockedPrefixes = listOf("+44"))
+
+        assertEquals(CallScreeningVerdict.BLOCK_PREFIX, screen(prefixes, inContacts = false, matchesPrefix = true))
+        assertEquals(CallScreeningVerdict.ALLOW, screen(prefixes, inContacts = true, matchesPrefix = true))
+        assertEquals(CallScreeningVerdict.ALLOW, screen(prefixes, inContacts = null, matchesPrefix = true))
+        assertEquals(CallScreeningVerdict.ALLOW, screen(prefixes, inContacts = false, matchesPrefix = false))
+        assertTrue(CallScreeningVerdict.BLOCK_PREFIX.blocksCall)
+        assertEquals(1, prefixes.enabledRuleCount)
+        assertFalse(prefixes.copy(blockedPrefixes = emptyList()).anyRuleEnabled)
+    }
+
+    @Test
+    fun outsideTheScheduleNoRuleActs() {
+        assertEquals(
+            CallScreeningVerdict.ALLOW,
+            screen(allRules, onBlockedList = true, inContacts = false, isWithinSchedule = false),
+        )
+        assertEquals(
+            CallScreeningVerdict.ALLOW,
+            screen(allRules, number = null, presentationAllowed = false, isWithinSchedule = false),
+        )
+    }
+
+    @Test
     fun everyOptionMapsToItsOwnSetting() {
         CallScreeningOption.entries.forEach { option ->
             val enabled = CallScreeningOption.entries
@@ -350,6 +379,7 @@ class CallScreeningPolicyTest {
     private fun CallScreeningSettings.withOption(option: CallScreeningOption) = when (option) {
         CallScreeningOption.BLOCK_LISTED -> copy(blockListedNumbers = true)
         CallScreeningOption.BLOCK_HIDDEN -> copy(blockHiddenNumbers = true)
+        CallScreeningOption.BLOCK_PREFIXES -> copy(blockPrefixes = true)
         CallScreeningOption.BLOCK_FAILED_VERIFICATION -> copy(blockFailedVerification = true)
         CallScreeningOption.BLOCK_NEIGHBOR_NUMBERS -> copy(blockNeighborNumbers = true)
         CallScreeningOption.BLOCK_NOT_IN_CONTACTS -> copy(blockNumbersNotInContacts = true)

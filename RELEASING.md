@@ -119,7 +119,17 @@ apksigner verify --print-certs build/release/vX.Y.Z/fun-phone-community-X.Y.Z.ap
 
 ## 4. Publish
 
-1. **GitHub.** Review `build/release/vX.Y.Z/github-release-notes.md`, then:
+The Play build reaches the beta testers first. GitHub and Play production follow once the beta is good.
+
+1. **Google Play, internal testing.** In Play Console, open Internal testing, create a release, upload
+   `build/release/vX.Y.Z/fun-phone-play-X.Y.Z.aab` and paste the notes from
+   `fastlane/metadata/android/<locale>/changelogs/<VERSION_CODE>.txt`. Upload `mapping.txt` and the
+   native symbols if Play Console asks for them. The track takes up to 100 testers, and each one joins
+   with the link in its Testers tab. If the beta finds a problem, fix it in a new patch release: Play
+   does not accept the same `VERSION_CODE` twice.
+2. **Google Play, production.** Promote that same release from Internal testing to Production, without
+   building or uploading another AAB.
+3. **GitHub.** Review `build/release/vX.Y.Z/github-release-notes.md`, then:
 
    ```bash
    gh release create vX.Y.Z build/release/vX.Y.Z/fun-phone-community-X.Y.Z.apk \
@@ -129,11 +139,7 @@ apksigner verify --print-certs build/release/vX.Y.Z/fun-phone-community-X.Y.Z.ap
 
    The asset name must stay `fun-phone-community-X.Y.Z.apk`: F-Droid's `Binaries` URL and
    Obtainium depend on it.
-2. **Google Play.** In Play Console, create a release, upload
-   `build/release/vX.Y.Z/fun-phone-play-X.Y.Z.aab` and paste the notes from
-   `fastlane/metadata/android/<locale>/changelogs/<VERSION_CODE>.txt`. Upload `mapping.txt` and the
-   native symbols if Play Console asks for them.
-3. **F-Droid.** Once the app is listed, nothing to do. Its build server picks up the new tag and
+4. **F-Droid.** Once the app is listed, nothing to do. Its build server picks up the new tag and
    publishes the GitHub signature once its own build matches.
 
 ## If something goes wrong

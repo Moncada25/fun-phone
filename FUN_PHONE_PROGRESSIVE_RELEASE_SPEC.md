@@ -107,7 +107,9 @@ one work package.
 - [ ] Merge the PR into `main`.
 - [ ] Repeat for additional work packages without changing the Play version metadata.
 - [ ] Freeze the grouped Play candidate and assign its final version metadata.
-- [ ] Generate the signed AAB, publish directly to 100% in Play, and validate the delivered build.
+- [ ] Generate the signed AAB, publish it to Internal testing in Play, and validate the delivered build with the
+  beta testers.
+- [ ] Promote the same AAB to production.
 - [ ] Update this specification and `CHANGELOG.md` after the grouped Play release.
 
 There is no staged percentage rollout while the user base remains small. If a published build has a

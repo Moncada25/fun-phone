@@ -433,14 +433,14 @@ internal fun formatMinuteOfDay(minutes: Int): String {
     }
 }
 
-private fun minutesToTodayMillis(minutes: Int): Long = Calendar.getInstance().apply {
+internal fun minutesToTodayMillis(minutes: Int): Long = Calendar.getInstance().apply {
     set(Calendar.HOUR_OF_DAY, minutes / 60)
     set(Calendar.MINUTE, minutes % 60)
     set(Calendar.SECOND, 0)
     set(Calendar.MILLISECOND, 0)
 }.timeInMillis
 
-private fun millisToMinuteOfDay(millis: Long): Int = Calendar.getInstance().run {
+internal fun millisToMinuteOfDay(millis: Long): Int = Calendar.getInstance().run {
     timeInMillis = millis
     get(Calendar.HOUR_OF_DAY) * 60 + get(Calendar.MINUTE)
 }

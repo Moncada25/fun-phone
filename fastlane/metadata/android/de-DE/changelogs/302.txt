@@ -1,0 +1,7 @@
+• Passwörter: aus Chrome, Bitwarden oder KeePass importieren.
+• Backup: jetzt mit Kontakten, auf Wunsch automatisch.
+• Spamfilter: nach Vorwahl oder Land blockieren, mit eigenen Zeiten.
+• Anrufe: Telefon umdrehen zum Stummschalten oder an den Rückruf erinnern lassen.
+• Notizen: Text aus anderen Apps teilen.
+• Tools: als Raster anzeigen.
+• QR: neuer Leser ohne Google ML Kit.

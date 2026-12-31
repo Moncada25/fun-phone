@@ -36,9 +36,9 @@ class SettingsPreferencePolicyTest {
     @Test
     fun shouldGiveEveryOfferedStartupScreenADistinctLabel() {
         val everything = ToolsOrderConfig.default().applyPreset(ToolsPreset.EVERYTHING)
-        val options = StartupDestinationPolicy.options(everything, passwordManagerEnabled = true)
+        val options = StartupDestinationPolicy.options(everything)
 
-        assertEquals(listOf("favorites", "contacts", "history", "extras", "notes", "passwords"), options)
+        assertEquals(listOf("favorites", "contacts", "history", "extras"), options)
         assertEquals(options.size, options.map(::startupScreenLabelRes).toSet().size)
     }
 

@@ -4,7 +4,15 @@ import com.bookverse.contacts.ui.viewmodel.ContactImportViewModel
 import com.bookverse.contacts.ui.viewmodel.BlockedNumbersViewModel
 import com.bookverse.contacts.ui.screens.history.CallHistoryStore
 import android.os.SystemClock
+import com.bookverse.contacts.core.ui.R as CoreUiR
+import com.bookverse.contacts.domain.call.CallBackReminderPolicy
+import com.bookverse.contacts.ui.navigation.ReminderDraft
+import com.bookverse.contacts.ui.navigation.ReminderDraftSaver
+import kotlinx.coroutines.CancellationException
 import com.bookverse.contacts.domain.expenses.PendingSharedExpense
+import com.bookverse.contacts.domain.notes.PendingSharedNote
+import com.bookverse.contacts.ui.navigation.SharedNoteSaver
+import com.bookverse.contacts.ui.screens.notes.NoteEditorHandle
 import android.app.Application
 import android.app.Activity
 import android.widget.Toast
@@ -134,6 +142,8 @@ fun MainScreen(
     onNoteOpenConsumed: () -> Unit = {},
     openNotesList: Boolean = false,
     onNotesListConsumed: () -> Unit = {},
+    callBackReminderNumber: String? = null,
+    onCallBackReminderConsumed: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -225,11 +235,47 @@ fun MainScreen(
 
     var editorNoteId by rememberSaveable { mutableStateOf<Long?>(null) }
     var editNoteData by remember { mutableStateOf<Pair<Note?, List<ChecklistItem>>?>(null) }
+    var sharedNote by rememberSaveable(stateSaver = SharedNoteSaver) { mutableStateOf(null) }
+    val noteEditorHandle = remember { NoteEditorHandle() }
+    val noteOpen = SecondaryScreen.NOTE in navState.secondaryBackStack
+    LaunchedEffect(noteOpen) {
+        if (!noteOpen) sharedNote = null
+    }
     var editReminderData by remember { mutableStateOf<Pair<Note?, ReminderData?>?>(null) }
     var newReminderDate by rememberSaveable { mutableStateOf<Long?>(null) }
+    var callBackDraft by rememberSaveable(stateSaver = ReminderDraftSaver) { mutableStateOf(null) }
+    fun remindToCallBack(number: String, name: String) {
+        editReminderData = null to null
+        editorNoteId = null
+        newReminderDate = null
+        callBackDraft = ReminderDraft(
+            title = resources.getString(CoreUiR.string.call_back_reminder_title, name.ifBlank { number }),
+            message = number,
+            date = CallBackReminderPolicy.suggestedTime(System.currentTimeMillis()),
+        )
+        navigationViewModel.openSecondary(SecondaryScreen.REMINDER)
+    }
+    LaunchedEffect(callBackReminderNumber) {
+        val number = callBackReminderNumber ?: return@LaunchedEffect
+        val caller = try {
+            (app as App).container.contactRepository.findContactByPhoneNumber(number)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            null
+        }
+        remindToCallBack(number, caller?.name.orEmpty())
+        onCallBackReminderConsumed()
+    }
     var editRecordingData by remember { mutableStateOf<Pair<Note?, RecordingData?>?>(null) }
     var pendingLockedNote by remember { mutableStateOf<Note?>(null) }
     val widgetNoteScope = rememberCoroutineScope()
+
+    fun leaveSharedNote() {
+        if (sharedNote == null) return
+        noteEditorHandle.saveOpenNote()
+        sharedNote = null
+    }
 
     fun openNoteScreen(note: Note) {
         editorNoteId = note.id.takeIf { it > 0 }
@@ -260,6 +306,7 @@ fun MainScreen(
                             notesViewModel.getChecklistForNote(noteId)
                         }
                     } else emptyList()
+                    leaveSharedNote()
                     editNoteData = note to checklist
                     navigationViewModel.openSecondary(
                         if (note.isChecklist) SecondaryScreen.CHECKLIST else SecondaryScreen.NOTE
@@ -270,7 +317,8 @@ fun MainScreen(
     }
 
     val awaitingEditorReference = editorNoteId != null && when (secondaryScreen) {
-        SecondaryScreen.NOTE, SecondaryScreen.CHECKLIST, SecondaryScreen.WORKSPACE -> editNoteData == null
+        SecondaryScreen.NOTE -> editNoteData == null && sharedNote == null
+        SecondaryScreen.CHECKLIST, SecondaryScreen.WORKSPACE -> editNoteData == null
         SecondaryScreen.REMINDER -> editReminderData == null
         SecondaryScreen.RECORDING -> editRecordingData == null
         else -> false
@@ -317,6 +365,7 @@ fun MainScreen(
                         notesViewModel.getChecklistForNote(noteId)
                     }
                 } else emptyList()
+                leaveSharedNote()
                 editNoteData = note to checklist
                 navigationViewModel.openSecondary(
                     if (note.isChecklist) SecondaryScreen.CHECKLIST else SecondaryScreen.NOTE
@@ -417,8 +466,15 @@ fun MainScreen(
 
     LaunchedEffect(homeShortcutDestination) {
         if (homeShortcutDestination == HomeShortcutDestination.NEW_NOTE) {
+            leaveSharedNote()
             editorNoteId = null
             editNoteData = null to emptyList()
+        }
+        if (homeShortcutDestination == HomeShortcutDestination.SHARED_NOTE) {
+            PendingSharedNote.take()?.let { draft ->
+                noteEditorHandle.saveOpenNote()
+                sharedNote = draft
+            }
         }
         if (homeShortcutDestination == HomeShortcutDestination.NEW_EXPENSE) {
             expensesViewModel.requestNewTransaction(
@@ -463,10 +519,8 @@ fun MainScreen(
     )
 
     val startupScreen by appSettingsViewModel.startupScreen.collectAsStateWithLifecycle()
-    val backHomeTab = remember(startupScreen, toolsOrder, passwordManagerEnabled) {
-        StartupDestinationPolicy.backHomeTab(
-            StartupDestinationPolicy.effectiveScreen(startupScreen, toolsOrder, passwordManagerEnabled),
-        )
+    val backHomeTab = remember(startupScreen, toolsOrder) {
+        StartupDestinationPolicy.backHomeTab(StartupDestinationPolicy.effectiveTab(startupScreen, toolsOrder))
     }
     var showToolsOptions by rememberSaveable { mutableStateOf(false) }
     val handleBack: () -> Unit = {
@@ -579,6 +633,7 @@ fun MainScreen(
                                         navigationViewModel.openSecondary(SecondaryScreen.ADD_CONTACT)
                                     },
                                     onDialerPhoneNumberChange = navigationViewModel::setDialerNumber,
+                                    onRemindToCallBack = ::remindToCallBack,
                                     floatingActionButton = {
                                         val listState = listStateProvider()
                                         val gridState = gridStateProvider()
@@ -611,7 +666,7 @@ fun MainScreen(
                                     com.bookverse.contacts.ui.screens.notes.LocalNoteImagePicker provides noteImagePicker,
                                 ) { if (!awaitingEditorReference) com.bookverse.contacts.ui.auth.ProtectedScreenHost(
                                     screen = screen,
-                                    lockedNote = editNoteData?.first?.isLocked == true || editReminderData?.first?.isLocked == true || editRecordingData?.first?.isLocked == true,
+                                    lockedNote = (editNoteData?.first?.isLocked == true && !(screen == SecondaryScreen.NOTE && sharedNote != null)) || editReminderData?.first?.isLocked == true || editRecordingData?.first?.isLocked == true,
                                     settings = appSettingsViewModel,
                                     passwordAuthState = passwordAuthState,
                                     onLock = { passwordsViewModel.lock() },
@@ -647,13 +702,18 @@ fun MainScreen(
                                     onDialerPhoneNumberChange = navigationViewModel::setDialerNumber,
                                     editNoteData = editNoteData,
                                     onEditNoteDataChange = { editNoteData = it; editorNoteId = it?.first?.id?.takeIf { id -> id > 0 } },
+                                    sharedNote = sharedNote,
+                                    onSharedNoteLoaded = { sharedNote = sharedNote?.copy(text = "", shortened = false) },
+                                    noteEditorHandle = noteEditorHandle,
                                     editReminderData = editReminderData,
-                                    onEditReminderDataChange = { editReminderData = it; newReminderDate = null; editorNoteId = it?.first?.id?.takeIf { id -> id > 0 } },
+                                    onEditReminderDataChange = { editReminderData = it; newReminderDate = null; callBackDraft = null; editorNoteId = it?.first?.id?.takeIf { id -> id > 0 } },
                                     newReminderDate = newReminderDate,
+                                    callBackDraft = callBackDraft,
                                     onCreateReminderForDate = { date ->
                                         editReminderData = null to null
                                         editorNoteId = null
                                         newReminderDate = date
+                                        callBackDraft = null
                                         navigationViewModel.openSecondary(SecondaryScreen.REMINDER)
                                     },
                                     onOpenNote = { noteId ->

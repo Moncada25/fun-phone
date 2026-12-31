@@ -180,10 +180,11 @@ Artifacts in $out:
 $(cd "$out" && ls -1)
 
 Next manual steps:
-1. Review $notes, then publish the GitHub release:
-   gh release create $tag "$apk" -R $REPO_SLUG --verify-tag --title "Fun Phone $version" --notes-file "$notes"
-2. Upload $aab to Play Console (Production > Create new release) and paste the notes from
+1. Upload $aab to Play Console (Internal testing > Create new release) and paste the notes from
    fastlane/metadata/android/*/changelogs/$version_code.txt. Upload mapping.txt and the native
    symbols from $out if Play asks for them.
-3. F-Droid builds $tag on its own; nothing to upload there.
+2. When the beta is good, promote that release to Production.
+3. Review $notes, then publish the GitHub release:
+   gh release create $tag "$apk" -R $REPO_SLUG --verify-tag --title "Fun Phone $version" --notes-file "$notes"
+4. F-Droid builds $tag on its own; nothing to upload there.
 EOF

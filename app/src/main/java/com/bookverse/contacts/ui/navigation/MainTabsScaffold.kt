@@ -57,6 +57,7 @@ fun MainTabsScaffold(
     onNavigateToProfile: () -> Unit,
     onCreateContact: () -> Unit,
     onDialerPhoneNumberChange: (String) -> Unit,
+    onRemindToCallBack: (number: String, name: String) -> Unit,
     onBack: () -> Unit,
     onOpenToolsOptions: () -> Unit,
     floatingActionButton: @Composable () -> Unit = {},
@@ -153,6 +154,7 @@ fun MainTabsScaffold(
                     onChooseTools = onOpenToolsOptions,
                     phoneActions = PhoneActions,
                     onDialerPhoneNumberChange = onDialerPhoneNumberChange,
+                    onRemindToCallBack = onRemindToCallBack,
                     onContactClick = {
                         if (it.id == profileContact?.id) onNavigateToProfile() else onSelectContact(
                             it

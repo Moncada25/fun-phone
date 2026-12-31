@@ -1,0 +1,7 @@
+• Mots de passe : importez-les de Chrome, Bitwarden ou KeePass.
+• Sauvegarde : avec vos contacts, et automatique si vous l’activez.
+• Filtre anti-spam : par préfixe ou pays, aux heures choisies.
+• Appels : retournez le téléphone pour couper la sonnerie, ou créez un rappel.
+• Notes : partagez du texte depuis d’autres apps.
+• Outils : affichage en grille.
+• QR : nouveau lecteur, sans Google ML Kit.

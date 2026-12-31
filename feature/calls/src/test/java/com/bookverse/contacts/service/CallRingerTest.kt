@@ -259,4 +259,17 @@ class CallRingerTest {
         assertTrue(tracker.clear())
         assertFalse(tracker.isRinging)
     }
+
+    @Test
+    fun flipListensOnlyWhileTheOptionIsOnAndThePhoneIsAudibleOrVibrating() {
+        val ringing = RingerOutputs(playRingtone = true, vibrate = true, playWaitingTone = false)
+        val vibrating = ringing.copy(playRingtone = false)
+        val silent = RingerOutputs(playRingtone = false, vibrate = false, playWaitingTone = false)
+
+        assertTrue(listensForFlip(ringing, flipToSilence = true))
+        assertTrue(listensForFlip(vibrating, flipToSilence = true))
+        assertFalse(listensForFlip(ringing, flipToSilence = false))
+        assertFalse(listensForFlip(silent, flipToSilence = true))
+        assertFalse(listensForFlip(silent.copy(playWaitingTone = true), flipToSilence = true))
+    }
 }

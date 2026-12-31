@@ -2,6 +2,8 @@ package com.bookverse.contacts.integration
 
 import android.app.Activity
 import android.content.Context
+import com.bookverse.contacts.BuildConfig
+import com.bookverse.contacts.data.backup.AppBackupManager
 import com.bookverse.contacts.data.contacts.ContactRecycleBin
 import com.bookverse.contacts.data.repository.BlockedNumbersStore
 import com.bookverse.contacts.data.repository.CalendarRepository
@@ -65,6 +67,9 @@ class AppContainer(
     }
     val calendarEventSource: CalendarEventSource by lazy { CalendarRepository(appContext) }
     val gameStatsRepository by lazy { DataStoreGameStatsRepository.create(appContext) }
+    val appBackupManager by lazy {
+        AppBackupManager(appContext, gameStatsRepository, BuildConfig.VERSION_NAME, contactRepository)
+    }
     val holidayPreferences: HolidayPreferences by lazy {
         SharedPreferencesHolidayPreferences(appContext)
     }

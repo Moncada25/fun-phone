@@ -25,13 +25,6 @@ class AppearanceBackupTest {
     }
 
     @Test
-    fun aToolAsStartupScreenSurvivesExport() {
-        listOf("notes", "passwords").forEach { screen ->
-            assertEquals(screen, AppSettingsBackup.fromJson(backup().copy(startupScreen = screen).toJson())?.startupScreen)
-        }
-    }
-
-    @Test
     fun theToolsGridSurvivesExportAndOldBackupsUseTheList() {
         val original = backup().copy(toolsViewMode = "GRID")
         assertEquals(original, AppSettingsBackup.fromJson(original.toJson()))

@@ -26,6 +26,9 @@
 | LOCAL-005 | Modern chrome draws a translucent bar | Haze processes the visible background in transient on-device graphics layers | No disk output or network flow; layers leave composition with the screen. Notes, vault, expenses, cycle, calls, camera, voice and games use solid surfaces instead |
 | LOCAL-006 | User adds their own songs or sounds to the random ringtones | Only the audio files picked in Android's file picker are copied, with their file name, to app-private storage and played on-device for incoming calls. No media permission is requested | Remove each one from Settings > Calls > Ringtone, clear app data, or uninstall; they are excluded from exports and cloud backup |
 | LOCAL-007 | The app shows the contact list or a call, or the user saves a contact on the SIM | Names and numbers are read from the SIM card through Android's SIM phonebook provider and kept only in memory; imported contacts go to the account the user chose | Uses the contacts permissions already granted; the SIM changes only when the user saves, edits or deletes a contact on it |
+| LOCAL-008 | User creates a full backup, or turns on the automatic one | One file encrypted with the user's passphrase (PBKDF2-HMAC-SHA256 with 600,000 iterations, AES-GCM streaming) holds contacts, notes, reminders, recordings, expenses, QR history, game statistics, cycle data and, only when chosen, the vault. The automatic backup writes it from WorkManager to the folder granted in Android's folder picker. Fun Phone makes no network request for it; a provider that syncs that folder handles the encrypted file under its own policy | Off by default. Turning it off cancels the work, releases the folder and erases the stored passphrase; the copies already made stay in the folder until the user deletes them. Rotation deletes only automatic copies made by this installation |
+| LOCAL-009 | A call rings with Turn over to silence on | The accelerometer is read in memory to detect that the phone was turned face down | Off by default, needs no permission, is registered only while the phone rings or vibrates, and nothing is stored |
+| LOCAL-010 | A call arrives with filter prefixes or filter hours | The number is compared on-device with the prefixes and hours stored in the app settings | Remove each prefix or turn the rules off; nothing is looked up online |
 | SHARE-001 | User shares a contact/photo/export | A local `content://` URI is granted to the target selected in Android Sharesheet | Target app receives the selected file under its own policy |
 | EXTERNAL-001 | User opens a web/social/WhatsApp link | Android hands the URL/phone number to the selected external app | Fun Phone makes no direct web request |
 | SYSTEM-001 | User activates speech recognition or synthesis | Android sends audio/text to the speech provider configured by the user | Provider policy applies; Fun Phone keeps only the returned text or generated local file |
@@ -66,6 +69,19 @@ The version after 3.23.0 replaces it with ZXing and removes the SDK and its `dat
 - Password and protected-note editor drafts put ciphertext, not clear text, in saved state.
   Protected windows prevent capture/recents exposure. Password copies are marked sensitive;
   cleanup after 30s is best effort while the process is alive and Android permits clipboard access.
+- Password import reads the file picked in Android's file picker on device. The parsed entries stay in memory
+  behind the vault lock, are discarded when it locks and never reach logs, error messages or saved state, which
+  keeps only the file address. Nothing is written until the user confirms the review. The picked file is not
+  copied or deleted: the app reminds the user to delete it.
+- A scheduled backup can't ask for its passphrase, so the automatic backup stores it. The passphrase is encrypted with
+  `CryptoManager` (AES-GCM with the data key that an Android Keystore key wraps) and only the ciphertext reaches the
+  settings DataStore. It is stored in the same step that turns the option on: until
+  a usable folder is chosen it stays only in memory, and a setup that fails, is cancelled or loses its process stores
+  nothing. It is not part of the settings file, never reaches logs or saved state, and can't be decrypted
+  after a device transfer, which makes the app ask for it again. Someone who can already run code as the app could
+  use it, like the vault key; asking every time would not be automatic, and a key known only to the phone would make
+  the copies useless on another one. Including the vault, or changing the passphrase while it is included, asks for
+  the vault unlock first.
 - Expense quick capture can dictate one line through the system speech activity
   (`RecognizerIntent`, offline preferred). It falls under SYSTEM-001: Fun Phone keeps only the
   returned text, which fills the form and is never logged; the app requests no microphone access
@@ -78,6 +94,9 @@ The version after 3.23.0 replaces it with ZXing and removes the SDK and its `dat
   parsed on device to prefill the transaction form and dropped once consumed or after two
   minutes. It is never logged or written to saved state, and the form opens behind the sensitive
   sections lock.
+- Text shared to "New note" from another app is held in memory until the app opens, cut to 20,000 characters, and
+  fills a new note that is saved only when the user confirms it. Until then it lives in the note editor, whose
+  Android saved state keeps it across a recreation like any note being written. It is never logged.
 - Modern Notes, Password list and Expenses chrome renders a transient, local GPU backdrop of
   visible content. Authenticated content stays inside `ProtectedScreenHost` and its secure window;
   locking removes that content and its optical layer. Backgrounding drops the backdrop state.

@@ -39,7 +39,7 @@ repository/data boundaries across feature and core Gradle modules.
   only permissions still missing afterwards are listed. People who keep their phone app can use only
   their contacts. Each requirement is requested only after an explicit tap; users can continue immediately
   in limited mode and recover through Device Status. Tool presets, custom visibility and the startup
-  screen (a tab, Notes or Passwords) stay in Settings.
+  screen (one of the navigation bar tabs) stay in Settings.
 - Limited-mode guidance links to Device Status and tool customization without automatically
   requesting access or changing tool visibility. Setup is reconciled on return from Android Settings
   and Device Status, including notification channels, exact-alarm access for birthday reminders,
@@ -121,7 +121,7 @@ repository/data boundaries across feature and core Gradle modules.
 - **CD-004**: Provide call history merging Room `RecentOperation` entries with CallLog data, including swipe actions (call, block, share) and smart filters.
 - **CD-005**: Deliver Compose incoming/in-call surfaces with DTMF keypad, mute, hold, swap, conference, SIM choice, speaker/Bluetooth/wired routing, reply with a message, and proximity-based screen control.
 - **CD-006**: Support contact export/import through vCard intents, local JSON files with local photo references, and QR codes; enable batch share flows.
-- **CD-007**: Allow blocking/unblocking phone numbers via the platform blocked-number APIs with conflict detection and undo feedback, and screen incoming calls on the device (`FunPhoneCallScreeningService`) with user-configured spam filtering.
+- **CD-007**: Allow blocking/unblocking phone numbers via the platform blocked-number APIs with conflict detection and undo feedback, and screen incoming calls on the device (`FunPhoneCallScreeningService`) with user-configured spam filtering, including number prefixes and countries, and optional hours for the rules.
 - **CD-008**: Operate offline through Room-based caches (populated by `ContactSyncWorker`) and degraded “limited mode” when contacts permission is missing.
 - **CD-009**: Surface Phone Status diagnostics including default dialer request, permission checks, and quick links to OS settings.
 - **CD-010**: Find duplicate contacts locally (with ignorable pairs) and keep deleted contacts in a recoverable recycle bin.
@@ -135,6 +135,7 @@ repository/data boundaries across feature and core Gradle modules.
 - **NR-005**: Provide locking/unlock-all controls that respect biometric or PIN requirements configured in settings.
 - **NR-007**: Canvas notes (`Workspace` in code) combine rich text, to-dos, images, voice clips and one reminder as ordered blocks in a single document, with a floating format/insert bar, drag reordering, and full-backup support for their audio and reminder. The other note types are unchanged.
 - **NR-006**: Keep deleted notes in a recycle bin and offer a Quick Settings tile and widget for fast note capture.
+- **NR-007**: Receive plain text shared from other apps as a prefilled note, with the subject as its title, saved only after the user confirms.
 
 ### 3.3 Password Vault (PV)
 - **PV-001**: Encrypt credentials (`PasswordEntity`) with Tink + Android Keystore; decrypted values never persist outside memory.
@@ -143,6 +144,7 @@ repository/data boundaries across feature and core Gradle modules.
 - **PV-004**: Support search/filter across decrypted data with diacritic-insensitive matching and throttled updates.
 - **PV-005**: Allow secure JSON share/export with FileProvider (no plaintext storage on disk).
 - **PV-006**: Organize entries in folders with a recycle bin, generate TOTP two-step codes, and fill credentials through Android autofill after authentication.
+- **PV-007**: Import credentials from browser CSV, Bitwarden CSV or unencrypted JSON, and KeePass CSV or XML, with a review of what is added, already stored and left out before saving.
 
 ### 3.4 Voice & Audio Utilities (VA)
 - **VA-001**: Provide speech-to-text through the user's configured Android speech provider with partial results, auto-stop timers, and permission rationale flows.
@@ -185,7 +187,8 @@ repository/data boundaries across feature and core Gradle modules.
 ### 3.10 Cloud, Sync & Backup (CB)
 - **CB-001**: Keep startup offline; no remote account, App Check or Firebase runtime.
 - **CB-002**: Keep photos and exports local; cloud backup is disabled. Preserve Android-authorized local device transfer rules.
-- **CB-003**: Provide a passphrase-encrypted full-app backup (`AppBackupManager`, vault optional) plus manual exports for contacts, passwords, notes and expenses.
+- **CB-003**: Provide a passphrase-encrypted full-app backup (`AppBackupManager`, contacts included, vault optional) plus manual exports for contacts, passwords, notes and expenses.
+- **CB-004**: Offer an optional periodic backup to a folder picked with the system picker, with frequency, copies to keep, last result and a notice when the folder or the passphrase is no longer available. Off by default, offline, and with the vault left out unless the user includes it.
 - **CB-004**: Schedule `ContactSyncWorker` to refresh cached contacts every six hours (plus manual triggers) when permissions allow.
 - **CB-005**: Persist settings via DataStore and maintain boot receivers to reschedule reminders and widgets after device restarts.
 

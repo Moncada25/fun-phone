@@ -4,8 +4,6 @@ import com.bookverse.contacts.ui.viewmodel.ContactImportViewModel
 import com.bookverse.contacts.ui.viewmodel.BlockedNumbersViewModel
 import com.bookverse.contacts.ui.screens.history.CallHistoryStore
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import com.bookverse.contacts.data.backup.AppBackupManager
 import com.bookverse.contacts.BuildConfig
 import com.bookverse.contacts.utils.PhoneActions
 import android.annotation.SuppressLint
@@ -29,6 +27,8 @@ import com.bookverse.contacts.ui.screens.tools.MenstrualCalendarScreen
 import com.bookverse.contacts.ui.screens.settings.PhoneStatusScreen
 import com.bookverse.contacts.ui.screens.qr.QRGeneratorScreen
 import com.bookverse.contacts.ui.screens.qr.QRScannerScreen
+import com.bookverse.contacts.domain.notes.SharedNoteDraft
+import com.bookverse.contacts.ui.screens.notes.NoteEditorHandle
 import com.bookverse.contacts.utils.SecondaryScreen
 import com.bookverse.contacts.ui.screens.settings.SettingsScreen
 import com.bookverse.contacts.ui.screens.tools.PomodoroScreen
@@ -121,9 +121,13 @@ fun SecondaryScreenContent(
     onDialerPhoneNumberChange: (String) -> Unit,
     editNoteData: Pair<Note?, List<ChecklistItem>>?,
     onEditNoteDataChange: (Pair<Note?, List<ChecklistItem>>?) -> Unit,
+    sharedNote: SharedNoteDraft?,
+    onSharedNoteLoaded: () -> Unit,
+    noteEditorHandle: NoteEditorHandle,
     editReminderData: Pair<Note?, ReminderData?>?,
     onEditReminderDataChange: (Pair<Note?, ReminderData?>?) -> Unit,
     newReminderDate: Long?,
+    callBackDraft: ReminderDraft?,
     onCreateReminderForDate: (Long) -> Unit,
     onOpenNote: (Long) -> Unit,
     editRecordingData: Pair<Note?, RecordingData?>?,
@@ -147,14 +151,10 @@ fun SecondaryScreenContent(
     }
     when (screen) {
         SecondaryScreen.SETTINGS -> {
-            val backupContext = LocalContext.current
-            val appBackupManager = remember(backupContext) {
-                AppBackupManager(backupContext, appContainer.gameStatsRepository, BuildConfig.VERSION_NAME)
-            }
             SettingsScreen(
                 onBackClick = { navigationViewModel.navigateBack() },
                 appSettingsViewModel = appSettingsViewModel,
-                appBackupManager = appBackupManager,
+                appBackupManager = appContainer.appBackupManager,
                 onFontChange = onFontChange,
                 contactsViewModel = contactsViewModel,
                 blockedNumbersViewModel = blockedNumbersViewModel,
@@ -328,9 +328,12 @@ fun SecondaryScreenContent(
             appSettingsViewModel = appSettingsViewModel
         )
 
-        SecondaryScreen.NOTE -> key(editNoteData?.first?.id) {
+        SecondaryScreen.NOTE -> key(sharedNote?.id ?: editNoteData?.first?.id) {
             NoteScreen(
-                note = editNoteData?.first,
+                note = editNoteData?.first.takeIf { sharedNote == null },
+                draft = sharedNote,
+                onDraftLoaded = onSharedNoteLoaded,
+                editorHandle = noteEditorHandle,
                 onSave = { note ->
                     if (note.id == 0L) notesViewModel.addNoteWithChecklist(
                         note,
@@ -374,22 +377,30 @@ fun SecondaryScreenContent(
         }
 
         SecondaryScreen.REMINDER -> {
-            val calendarDate = newReminderDate?.takeIf { editReminderData?.first == null }
-            ReminderScreen(
-                note = editReminderData?.first,
-                reminderData = editReminderData?.second,
-                initialDate = calendarDate,
-                onSave = { note, reminderData ->
-                    notesViewModel.addNoteWithReminder(note, reminderData)
-                    if (calendarDate != null) {
-                        navigationViewModel.navigateBack()
-                    } else {
-                        navigationViewModel.replaceSecondary(SecondaryScreen.NOTES)
-                    }
-                },
-                onCancel = { navigationViewModel.navigateBack() },
-                appSettingsViewModel = appSettingsViewModel
-            )
+            val isNew = editReminderData?.first == null
+            val calendarDate = newReminderDate?.takeIf { isNew }
+            val callBack = callBackDraft?.takeIf { isNew }
+            val context = LocalContext.current
+            key(callBack) {
+                ReminderScreen(
+                    note = editReminderData?.first,
+                    reminderData = editReminderData?.second,
+                    initialDate = callBack?.date ?: calendarDate,
+                    initialTitle = callBack?.title.orEmpty(),
+                    initialMessage = callBack?.message.orEmpty(),
+                    onCallNumber = { number -> PhoneActions.callPhoneNumber(context, number) },
+                    onSave = { note, reminderData ->
+                        notesViewModel.addNoteWithReminder(note, reminderData)
+                        if (calendarDate != null || callBack != null) {
+                            navigationViewModel.navigateBack()
+                        } else {
+                            navigationViewModel.replaceSecondary(SecondaryScreen.NOTES)
+                        }
+                    },
+                    onCancel = { navigationViewModel.navigateBack() },
+                    appSettingsViewModel = appSettingsViewModel
+                )
+            }
         }
 
         SecondaryScreen.RECORDING -> RecordingScreen(

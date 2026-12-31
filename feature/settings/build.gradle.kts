@@ -28,6 +28,7 @@ dependencies {
     implementation(libs.konfetti.compose)
     implementation(libs.google.crypto.tink.android)
     implementation(libs.androidx.biometric)
+    implementation(libs.androidx.work.runtime.ktx)
 
     androidTestImplementation(libs.androidx.espresso.core)
     testImplementation(libs.junit)

@@ -7,16 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.23.1] - 2026-12-31
+
 ### Added
 - First run and Device Status: when Android 15 or newer may have blocked the phone app role because Fun Phone was
   installed outside an app store, they show the steps to allow it and open Fun Phone's Android settings.
 - The user guide and the GitHub release notes explain the same steps.
-- Settings: Startup screen can open the app in Notes or in Passwords when those tools are visible. Calls,
-  phone links, widgets, shortcuts and notifications still open first. Back goes to Tools and then exits.
 - First run: the welcome asks what you want Fun Phone for. Phone and contacts works as before, without extra
   tools. Notes, passwords and other tools goes straight to the tools, without asking for permissions or
   changing your phone app. Everything sets up the phone and shows every tool.
 - Tools: the tab can show a grid instead of a list, and the tools can be dragged in either view.
+- Passwords: import from Chrome and other browsers (CSV), Bitwarden (CSV or unencrypted JSON) and KeePass or
+  KeePassXC (CSV or XML), with folders, notes, addresses and two-step codes. Before saving, a review shows what
+  will be added, what the vault already has and what is left out. KeePass databases (.kdbx) can't be opened: the
+  app says how to export them.
+- Notes: other apps can share text to Fun Phone with New note. It opens a note with that text, and the subject as
+  its title, that you review and save.
+- Backup: the full backup now includes contacts, also the ones without a number, but not their photos or ringtones. Restoring adds only the ones
+  you don't have. Earlier backups still open.
+- Backup: automatic backup, off by default. Choose a folder, how often and how many copies to keep. Settings show
+  the last copy and its result, and a notification tells you if Fun Phone loses access to the folder or to your
+  contacts. A copy without contacts never replaces the ones that have them. Passwords
+  are included only if you turn that on.
+- Spam filter: block numbers by prefix or country, with or without the country code. Contacts and emergency
+  numbers always ring.
+- Spam filter: filter hours. The rules can act only at the hours and days you choose, also past midnight.
+- Calls: turn the phone face down to silence an incoming call, off by default. The call is not declined.
+- History and missed calls: Remind me opens a reminder with the person and the number already filled in. When you
+  open that reminder, you can call from it.
 
 ### Changed
 - Tools: the Phone + organize preset now shows passwords and expenses. People who already use it keep the
@@ -36,6 +54,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   device and app information, an installation identifier and usage metrics to Google.
 
 ### Fixed
+- Backup: restoring a full backup without notes no longer ends in an error after adding everything else.
+- Backup: errors such as a wrong passphrase now appear in front of the backup sheet instead of behind it.
 - QR: text with a colon, such as "Meeting:5pm", is no longer offered as a link in the community version.
 - QR: web addresses with a port and no scheme, such as "example.com:8080", now open in the browser.
 

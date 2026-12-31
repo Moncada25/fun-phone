@@ -1,7 +1,7 @@
 # Google Play listing source
 
 **Listing copy:** 3.22.17/297 behavior; local candidate, not saved in Play Console
-**Release notes candidate below:** 3.23.0 (301)
+**Release notes candidate below:** 3.23.1 (302)
 **Graphics candidate:** current 3.22.17/297 UI; not a Play publication claim
 **Primary markets:** English global and Spanish LATAM
 **Available app languages:** English, Spanish, Portuguese, French and German
@@ -13,7 +13,7 @@ Title: Fun Phone: Dialer & Contacts
 
 **Short description**
 
-Phone dialer and contacts, no ads: call backgrounds, T9 search, spam filter
+Phone dialer and contacts: call backgrounds, T9 search and spam filter
 
 **Long description**
 
@@ -262,47 +262,57 @@ Código aberto: qualquer pessoa pode ler o código, relatar um problema ou suger
 
 Para começar, abra Status do dispositivo após instalar, conceda as permissões e escolha o Fun Phone como app de telefone padrão. Alguns recursos dependem do aparelho e da versão do Android.
 
-## What's new — 3.23.0
+## What's new — 3.23.1
 
 ### English
 
-• SIM contacts: see, call, edit and save contacts on your SIM card, or import them to your phone.
-• Ringtones: choose one for all calls, or random with Fun Phone ringtones and your own songs.
-• Keypad: spell a name with the number keys to find a contact.
-• Tablets and foldables: side navigation, with contact details next to the list.
-• Fixes: on Android 13+, contacts allowed by Do Not Disturb now ring; full-screen calls open only once.
+• Passwords: import them from Chrome, Bitwarden or KeePass.
+• Backup: now with your contacts, and automatic if you turn it on.
+• Spam filter: block by prefix or country, and choose its hours.
+• Calls: turn the phone over to silence it, or get a reminder to call back.
+• Notes: share text from other apps.
+• Tools: see them in a grid.
+• QR: a new reader, without Google ML Kit.
 
 ### Español
 
-• Contactos de la SIM: míralos, llámalos, edítalos y guárdalos en la SIM, o impórtalos al teléfono.
-• Tonos: elige uno para todas las llamadas, o aleatorio con tonos de Fun Phone y tus canciones.
-• Teclado: escribe un nombre con los números para encontrar un contacto.
-• Tablets y plegables: menú lateral y detalle del contacto junto a la lista.
-• Arreglos: en Android 13+ suenan los contactos que No molestar permite; la pantalla completa se abre una sola vez.
+• Contraseñas: impórtalas de Chrome, Bitwarden o KeePass.
+• Copias: ahora con tus contactos, y automáticas si las activas.
+• Filtro de spam: bloquea por prefijo o país y elige su horario.
+• Llamadas: voltea el teléfono para silenciar o crea un recordatorio para devolverla.
+• Notas: comparte texto desde otras apps.
+• Herramientas: míralas en cuadrícula.
+• QR: lector nuevo, sin Google ML Kit.
 
 ### Deutsch
 
-• SIM-Kontakte: auf der SIM ansehen, anrufen, bearbeiten und speichern oder aufs Telefon importieren.
-• Klingeltöne: einer für alle Anrufe oder zufällig, auch mit eigenen Songs.
-• Wähltastatur: Namen mit den Zifferntasten eingeben und Kontakte finden.
-• Tablets und Foldables: seitliche Navigation, Kontaktdetails neben der Liste.
-• Behoben: Ab Android 13 klingeln bei „Bitte nicht stören“ erlaubte Kontakte; Vollbildanrufe öffnen sich nur einmal.
+• Passwörter: aus Chrome, Bitwarden oder KeePass importieren.
+• Backup: jetzt mit Kontakten, auf Wunsch automatisch.
+• Spamfilter: nach Vorwahl oder Land blockieren, mit eigenen Zeiten.
+• Anrufe: Telefon umdrehen zum Stummschalten oder an den Rückruf erinnern lassen.
+• Notizen: Text aus anderen Apps teilen.
+• Tools: als Raster anzeigen.
+• QR: neuer Leser ohne Google ML Kit.
 
 ### Français
 
-• Contacts SIM : affichez, appelez, modifiez et enregistrez-les sur la SIM, ou importez-les.
-• Sonneries : une pour tous les appels, ou aléatoire avec vos propres chansons.
-• Clavier : tapez un nom avec les chiffres pour trouver un contact.
-• Tablettes et pliables : menu latéral et détails à côté de la liste.
-• Corrections : sur Android 13+, les contacts autorisés par Ne pas déranger sonnent ; le plein écran s’ouvre une seule fois.
+• Mots de passe : importez-les de Chrome, Bitwarden ou KeePass.
+• Sauvegarde : avec vos contacts, et automatique si vous l’activez.
+• Filtre anti-spam : par préfixe ou pays, aux heures choisies.
+• Appels : retournez le téléphone pour couper la sonnerie, ou créez un rappel.
+• Notes : partagez du texte depuis d’autres apps.
+• Outils : affichage en grille.
+• QR : nouveau lecteur, sans Google ML Kit.
 
 ### Português
 
-• Contatos do SIM: veja, ligue, edite e salve no SIM, ou importe para o celular.
-• Toques: escolha um para todas as chamadas, ou aleatório com toques do Fun Phone e suas músicas.
-• Teclado: digite um nome com os números para achar um contato.
-• Tablets e dobráveis: menu lateral e detalhes do contato ao lado da lista.
-• Correções: no Android 13+, contatos permitidos pelo Não perturbe tocam; a tela cheia abre uma só vez.
+• Senhas: importe do Chrome, Bitwarden ou KeePass.
+• Backup: agora com seus contatos, e automático se você ativar.
+• Filtro de spam: bloqueie por prefixo ou país e escolha o horário.
+• Chamadas: vire o celular para silenciar ou crie um lembrete para retornar.
+• Notas: compartilhe texto de outros apps.
+• Ferramentas: veja em grade.
+• QR: novo leitor, sem Google ML Kit.
 
 ## Screenshot order
 

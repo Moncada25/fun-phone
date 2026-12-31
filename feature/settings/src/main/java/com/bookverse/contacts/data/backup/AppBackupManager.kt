@@ -1,6 +1,8 @@
 package com.bookverse.contacts.data.backup
 
+import com.bookverse.contacts.data.repository.ContactRepository
 import com.bookverse.contacts.data.repository.DataStoreGameStatsRepository
+import android.Manifest
 import android.content.Context
 import android.net.Uri
 import androidx.datastore.preferences.core.edit
@@ -11,6 +13,8 @@ import com.bookverse.contacts.data.expenses.ExpenseBudgetEntity
 import com.bookverse.contacts.data.expenses.ExpenseCategoryEntity
 import com.bookverse.contacts.data.expenses.ExpenseTransactionEntity
 import com.bookverse.contacts.data.expenses.ExpenseType
+import com.bookverse.contacts.data.model.Contact
+import com.bookverse.contacts.data.model.ContactAccount
 import com.bookverse.contacts.data.notes.Note
 import com.bookverse.contacts.data.notes.RecordingData
 import com.bookverse.contacts.data.notes.ReminderData
@@ -27,6 +31,8 @@ import com.bookverse.contacts.service.NotificationService
 import com.bookverse.contacts.settings.AppDataStore
 import com.bookverse.contacts.utils.PasswordJsonUtils
 import com.bookverse.contacts.utils.NotesBackupUtils
+import com.bookverse.contacts.utils.PermissionUtils
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -48,8 +54,10 @@ data class AppBackupSummary(
     val qrCodes: Int = 0,
     val includesVault: Boolean = false,
     val vaultSkipped: Boolean = false,
+    val contacts: Int = 0,
+    val contactsSkipped: Boolean = false,
 ) {
-    val total: Int get() = passwords + notes + reminders + recordings + transactions + qrCodes
+    val total: Int get() = passwords + notes + reminders + recordings + transactions + qrCodes + contacts
 
     companion object {
         fun vaultSkipped(archiveHasVault: Boolean, restoreVault: Boolean): Boolean = archiveHasVault && !restoreVault
@@ -60,6 +68,7 @@ class AppBackupManager(
     context: Context,
     private val gameStats: DataStoreGameStatsRepository,
     private val appVersion: String,
+    private val contactRepository: ContactRepository,
 ) {
     private val appContext = context.applicationContext
     private val database get() = AppDatabase.getInstance(appContext)
@@ -67,6 +76,8 @@ class AppBackupManager(
     private val menstrualStartKey = stringPreferencesKey("menstrual_start_date")
     private val menstrualCycleKey = intPreferencesKey("menstrual_cycle_length")
     private val menstrualLutealKey = intPreferencesKey("menstrual_luteal_length")
+    private val defaultAccountNameKey = stringPreferencesKey("default_account_name")
+    private val defaultAccountTypeKey = stringPreferencesKey("default_account_type")
 
     suspend fun export(uri: Uri, passphrase: CharArray, includeVault: Boolean): AppBackupSummary =
         withContext(Dispatchers.IO) {
@@ -79,6 +90,7 @@ class AppBackupManager(
             } else {
                 null
             }
+            val contacts = readContacts()
             val categories = expenseDao.getCategories()
             val transactions = expenseDao.getTransactionsForExport()
             val budgets = expenseDao.observeBudgets().first()
@@ -103,6 +115,7 @@ class AppBackupManager(
             }
             val sections = buildList {
                 if (vaultJson != null) add("passwords")
+                if (contacts != null) add("contacts")
                 addAll(listOf("notes", "reminders", "recordings", "expenses", "qr_history", "game_stats", "menstrual"))
             }
             var noteCount = 0
@@ -112,6 +125,7 @@ class AppBackupManager(
                 BackupArchive.open(stream, passphrase).use { zip ->
                     put(zip, BackupPayload.MANIFEST, BackupManifest(createdAt = System.currentTimeMillis(), appVersion = appVersion, sections = sections))
                     vaultJson?.let { BackupArchive.putEntry(zip, BackupPayload.PASSWORDS, it.first.toByteArray(Charsets.UTF_8)) }
+                    contacts?.let { put(zip, BackupPayload.CONTACTS, it) }
                     put(
                         zip,
                         BackupPayload.EXPENSES,
@@ -163,6 +177,8 @@ class AppBackupManager(
                 transactions = transactions.size,
                 qrCodes = qrItems.size,
                 includesVault = vaultJson != null,
+                contacts = contacts?.items.orEmpty().size,
+                contactsSkipped = contacts == null,
             )
         }
 
@@ -210,6 +226,8 @@ class AppBackupManager(
                 }
                 val vaultBytes = sections[BackupPayload.PASSWORDS]
                 val passwords = if (restoreVault && vaultBytes != null) restoreVault(vaultBytes) else 0
+                val contactsBackup = sections[BackupPayload.CONTACTS]?.let { decode(it, ContactsBackup::class.java) }
+                val contacts = contactsBackup?.let { restoreContacts(it) }
                 val transactions = sections[BackupPayload.EXPENSES]
                     ?.let { restoreExpenses(decode(it, ExpensesBackup::class.java)) } ?: 0
                 val qrCodes = sections[BackupPayload.QR_HISTORY]
@@ -232,6 +250,7 @@ class AppBackupManager(
                         notesZipFile,
                         BackupPayload.NOTES_PREFIX,
                         restoreWorkspaceMedia = true,
+                        allowEmpty = true,
                     )
                     summary.notes + summary.checklists
                 } else {
@@ -246,6 +265,8 @@ class AppBackupManager(
                     qrCodes = qrCodes,
                     includesVault = vaultBytes != null,
                     vaultSkipped = AppBackupSummary.vaultSkipped(vaultBytes != null, restoreVault),
+                    contacts = contacts ?: 0,
+                    contactsSkipped = contactsBackup != null && contacts == null,
                 )
             } finally {
                 staging.deleteRecursively()
@@ -273,6 +294,48 @@ class AppBackupManager(
         }
     }
 
+    fun canReadContacts(): Boolean = PermissionUtils.hasPermission(appContext, Manifest.permission.READ_CONTACTS)
+
+    private suspend fun readContacts(): ContactsBackup? {
+        if (!canReadContacts()) return null
+        val contacts = contactRepository.getContactsForBackup()
+        val emails = emailsOf(contacts)
+        return ContactsBackup(contacts.map { ContactsBackupMapper.toBackup(it, emails[it.id].orEmpty()) })
+    }
+
+    private suspend fun emailsOf(contacts: List<Contact>): Map<String, List<String>> =
+        contacts.mapNotNull { it.id.toLongOrNull() }
+            .chunked(EMAIL_LOOKUP_CHUNK)
+            .fold(emptyMap()) { found, ids -> found + contactRepository.getEmailAddresses(ids) }
+
+    private suspend fun restoreContacts(backup: ContactsBackup): Int? {
+        if (!PermissionUtils.hasContactsPermission(appContext)) return null
+        val account = contactRepository.resolveWritableAccount(listOf(defaultContactAccount()))
+        val existing = contactRepository.getContactsForBackup()
+        val missing = ContactsBackupMapper.missingContacts(backup, existing, account, emailsOf(existing))
+        return missing.count { draft ->
+            try {
+                contactRepository.insertContact(
+                    contact = draft.contact,
+                    account = account,
+                    favorite = draft.contact.isFavorite,
+                    additionalEmails = draft.additionalEmails,
+                )
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                false
+            }
+        }
+    }
+
+    private suspend fun defaultContactAccount(): ContactAccount {
+        val preferences = AppDataStore.getDataStore(appContext).data.first()
+        val name = preferences[defaultAccountNameKey] ?: return ContactAccount.LOCAL_ACCOUNT
+        val type = preferences[defaultAccountTypeKey] ?: return ContactAccount.LOCAL_ACCOUNT
+        return ContactAccount(name, type)
+    }
+
     private suspend fun restoreVault(bytes: ByteArray): Int {
         val vault = try {
             BackupPayload.decodeVault(bytes)
@@ -289,7 +352,7 @@ class AppBackupManager(
         }
         val candidates = vault.credentials.map { it.copy(id = 0, folderId = it.folderId?.let(folderIds::get)) }
         val plan = PasswordImportPolicy.plan(passwordStore.getAllForBackup(), candidates)
-        plan.toImport.forEach { passwordStore.importCredential(it) }
+        passwordStore.importCredentials(plan.toImport)
         return plan.toImport.size
     }
 
@@ -511,6 +574,7 @@ class AppBackupManager(
     )
 
     private companion object {
+        const val EMAIL_LOOKUP_CHUNK = 400
         const val MAX_JSON_ENTRY_BYTES = 64L * 1024 * 1024
         const val MAX_FILE_ENTRY_BYTES = 1024L * 1024 * 1024
         val JSON_SECTIONS = setOf(
@@ -522,6 +586,7 @@ class AppBackupManager(
             BackupPayload.MENSTRUAL,
             BackupPayload.REMINDERS,
             BackupPayload.RECORDINGS,
+            BackupPayload.CONTACTS,
         )
     }
 }

@@ -128,14 +128,14 @@ siguen la [matriz de regresión Telecom](../TELECOM_REGRESSION_MATRIX.md) (en in
 | Ajustes y récords de los juegos | DataStore |
 | Contraseñas | Room, cifradas con Tink. Android Keystore protege la clave |
 | Fondos de llamada, tonos y grabaciones | Archivos privados de la app |
-| Respaldo completo | Un archivo cifrado con la frase de la persona, guardado donde elija |
+| Respaldo completo | Un archivo cifrado con la frase de la persona, guardado donde elija. El automático conserva esa frase cifrada con la misma clave que las contraseñas |
 
 El respaldo en la nube está desactivado. [PRIVACY_DATA_FLOW.md](../PRIVACY_DATA_FLOW.md) (en inglés) enumera todos
 los flujos de datos.
 
 ## Trabajo en segundo plano
 
-- **WorkManager** ejecuta trabajo duradero, como actualizar los contactos en caché.
+- **WorkManager** ejecuta trabajo duradero, como actualizar los contactos en caché y la copia automática.
 - **AlarmManager** entrega los recordatorios a su hora, y un receiver los programa de nuevo tras un reinicio.
 - **Los servicios en primer plano** mantienen activas las llamadas y el Pomodoro.
 

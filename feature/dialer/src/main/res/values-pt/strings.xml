@@ -38,4 +38,5 @@
     <string name="keypad_key_pound">Cerquilha</string>
     <string name="keypad_action_call_voicemail">Ligar para a caixa postal</string>
     <string name="keypad_action_speed_dial">Discagem rápida %1$d</string>
+    <string name="history_remind_call_back">Lembrar-me de retornar</string>
 </resources>

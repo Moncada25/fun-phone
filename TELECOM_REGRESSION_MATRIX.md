@@ -43,11 +43,15 @@ app testing.
 | TEL-A12 | The call screen keeps an answered call, returns to it after a rejected second call, hands over to the app when another call is already there, and closes when no call is left | `CallScreenPolicyTest`, `CallScreenViewModelTest`, `CallNotificationAvailabilityTest` | `DONE` |
 | TEL-A13 | With Full screen, the app leaves an incoming call to the call screen and only shows it itself when that screen is not open after 1.5 seconds | `IncomingCallTurnPolicyTest`; what is seen on screen remains device-only TEL-M03 | `DONE` |
 | TEL-A14 | On Android 13+, a call that Do Not Disturb lets through rings with the phone's own ringer mode; any other call keeps the mode Android reports | `CallRingerTest`; the audible result remains device-only TEL-M03 | `DONE` |
+| TEL-A15 | A blocked prefix or country matches with and without the country code and the trunk zero, never blocks a contact, a number whose contact lookup failed or an emergency number | `CallPrefixPolicyTest`, `CallScreeningPolicyTest`, `CallScreeningDefaultsTest`; the emergency check reads the platform list and remains device-only TEL-M11 | `DONE` |
+| TEL-A16 | With filter hours on, the rules act only inside a range; a range that crosses midnight belongs to the day it starts and follows the current time zone, daylight saving included | `CallScreeningSchedulePolicyTest` | `DONE` |
+| TEL-A17 | Turning the phone face down silences the ringer once without rejecting the call; a phone already face down keeps ringing, and the sensor is registered only while a call rings or vibrates | `FlipToSilenceDetectorTest`, `CallRingerTest`; the real movement remains device-only TEL-M12 | `DONE` |
+| TEL-A18 | Remind me in the missed-call notification opens a prefilled reminder only from the app's own notification entry | `LaunchIntentTrustPolicyTest`, `CallBackReminderPolicyTest` | `DONE` |
 
 ## Manual scenario matrix
 
 Record `PASS`, `FAIL`, `BLOCKED`, or `N/A`, plus evidence in the device table. Every supported release
-must cover TEL-M01–TEL-M10 on the primary physical device. TEL-M05, TEL-M06, and TEL-M07 cannot be
+must cover TEL-M01–TEL-M10 on the primary physical device, and TEL-M11–TEL-M13 when the release changes those features. TEL-M05, TEL-M06, and TEL-M07 cannot be
 signed off without the matching hardware/carrier setup.
 
 | ID | Scenario | Required observation |
@@ -62,6 +66,9 @@ signed off without the matching hardware/carrier setup.
 | TEL-M08 | Full-screen incoming call while locked/backgrounded; with the phone unlocked over another app, once with Pop-up and once with Full screen, leaving the call screen with Home and turning the screen off while it rings | UI appears under allowed system policy; unlocked, only the chosen one appears, the pop-up returns after Home, and turning the screen off does not light it again; otherwise notification fallback is actionable. After answering, Home and Back leave the ongoing notification, tapping it opens the in-call screen in Fun Phone with no second call screen behind it, and Add call opens the keypad |
 | TEL-M09 | Notification answer/reject/end actions | Each action affects only the intended call and clears stale notifications |
 | TEL-M10 | Recents, contact name, missed-call fallback, and process return | Call log is correct; a saved contact's name is on the incoming screen and notification from the first frame, taken from Telecom's own contact name when the system provides it and from the app lookup otherwise; a contact saved only on the SIM shows its name too; unavailable or slow contact lookup falls back to number and the name fills in later; reopening shows no ghost call; reopening Fun Phone from the launcher or Recents during an active call, or placing a call from a contact's details or another app, shows the in-call screen directly, with no call log or tab frame first, and the number under the name from the first frame |
+| TEL-M11 | Spam filter by prefix or country and filter hours, with a real call from a number outside the contacts and one from a contact with the same prefix | The first is rejected and appears in History as blocked, also when the carrier delivers it without the country code; the contact rings; outside the filter hours both ring |
+| TEL-M12 | Turn over to silence with the screen on, off and locked, and with the phone already face down when the call arrives | Turning it over stops sound and vibration, the call keeps ringing for the caller and can still be answered; the phone that was already face down rings; with the option off nothing changes |
+| TEL-M13 | Remind me from a missed call and from History | The missed notification clears, the reminder opens with the name, the number and a time one hour later, nothing is saved until the user confirms, and the saved reminder arrives without extra buttons |
 
 ## Required OS/OEM release rows
 

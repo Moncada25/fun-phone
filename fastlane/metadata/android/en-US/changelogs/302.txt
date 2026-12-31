@@ -1,0 +1,7 @@
+• Passwords: import them from Chrome, Bitwarden or KeePass.
+• Backup: now with your contacts, and automatic if you turn it on.
+• Spam filter: block by prefix or country, and choose its hours.
+• Calls: turn the phone over to silence it, or get a reminder to call back.
+• Notes: share text from other apps.
+• Tools: see them in a grid.
+• QR: a new reader, without Google ML Kit.

@@ -76,11 +76,11 @@ de 30 segundos y una página para cada función. Hay más imágenes en [Capturas
 | **Fondos y tonos** | 18 fondos incluidos o tu foto, 8 tonos originales, tonos aleatorios, todo para cualquier llamada o por contacto |
 | **Marcador** | Búsqueda T9 por nombre o número, llamada rápida, indicador de país y doble SIM |
 | **Contactos** | Favoritos con acciones rápidas, etiquetas, duplicados, papelera, contactos de la SIM, vCard, JSON y QR |
-| **Filtro de spam** | Reglas para números ocultos, suplantados, parecidos al tuyo, bloqueados y desconocidos, aplicadas en el teléfono |
+| **Filtro de spam** | Reglas para números ocultos, suplantados, parecidos al tuyo, bloqueados y desconocidos, prefijos y países, con su propio horario, aplicadas en el teléfono |
 | **Herramientas** | Notas, bóveda de contraseñas, gastos, códigos QR, voz, calendario, Pomodoro, calendario menstrual, pintura y 10 minijuegos |
 | **Estilo** | Estilos Moderno, Minimalista y Retro, tema claro y tres oscuros, 33 colores de acento, más de 25 fuentes y 13 íconos |
 | **En todas partes** | Cuatro widgets, accesos directos y navegación lateral en tablets y plegables |
-| **Respaldo y bloqueo** | Un archivo de respaldo cifrado que guardas tú, bloqueo de la app y bloqueo por sección |
+| **Respaldo y bloqueo** | Un archivo de respaldo cifrado que guardas tú, a mano o automático, bloqueo de la app y bloqueo por sección |
 
 La app está en español, inglés, alemán, francés y portugués, con etiquetas y navegación pensadas para
 TalkBack. La [guía de uso](docs/USER_GUIDE.es.md) explica cada función.

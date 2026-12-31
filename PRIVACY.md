@@ -3,7 +3,7 @@
 **English** · [Español](PRIVACY.es.md)
 
 **Effective date:** 2026-11-03\
-**Last updated:** 2026-12-30\
+**Last updated:** 2026-12-31\
 **Applies to:** the Google Play and community versions of Fun Phone, 3.18.0 and later
 
 ## In short
@@ -25,6 +25,11 @@ and processed on the device. This includes:
   delete a contact on it.
 - **Vault and protected notes.** They lock when you leave the app or turn off the screen. Their drafts are
   encrypted and come back only after you unlock.
+- **Backups.** The full backup is a file encrypted with your passphrase, and it includes your contacts. If you turn on
+  the automatic backup, Fun Phone saves that file in the folder you choose, without going online. To do it alone, it
+  keeps your passphrase on the phone, encrypted with a key protected by the Android Keystore, and erases it when you
+  turn the option off. Passwords are included only if you ask for it. If the folder belongs to an app that syncs
+  files, that app may upload the encrypted file under its own policy.
 
 Android cloud backup is turned off for the app. Android's own transfer between devices, which you authorize, still
 works.

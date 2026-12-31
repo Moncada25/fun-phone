@@ -113,6 +113,8 @@ internal fun CallScreeningSheet(
     hasProfileNumber: Boolean,
     onOptionChanged: (CallScreeningOption, Boolean) -> Unit,
     onRequestRole: () -> Unit,
+    onOpenPrefixes: () -> Unit,
+    onOpenSchedule: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     SettingsSheetScaffold(
@@ -149,6 +151,21 @@ internal fun CallScreeningSheet(
                         checked = settings.blockHiddenNumbers,
                         onCheckedChange = { onOptionChanged(CallScreeningOption.BLOCK_HIDDEN, it) },
                         testTag = SPAM_RULE_HIDDEN_TAG,
+                    )
+                }
+                add {
+                    CallScreeningRuleRow(
+                        title = stringResource(R.string.spam_filter_prefixes_rule_title),
+                        description = stringResource(R.string.spam_filter_prefixes_rule_description),
+                        checked = settings.blocksByPrefix,
+                        onCheckedChange = { enabled ->
+                            if (enabled && settings.blockedPrefixes.isEmpty()) {
+                                onOpenPrefixes()
+                            } else {
+                                onOptionChanged(CallScreeningOption.BLOCK_PREFIXES, enabled)
+                            }
+                        },
+                        testTag = SPAM_RULE_PREFIXES_TAG,
                     )
                 }
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -195,6 +212,11 @@ internal fun CallScreeningSheet(
             if (settings.blockNumbersNotInContacts) {
                 UnknownCallerOptions(settings = settings, onOptionChanged = onOptionChanged)
             }
+            CallScreeningExtraRows(
+                settings = settings,
+                onOpenPrefixes = onOpenPrefixes,
+                onOpenSchedule = onOpenSchedule,
+            )
             Text(
                 text = stringResource(R.string.spam_filter_history_note),
                 style = MaterialTheme.typography.bodySmall,

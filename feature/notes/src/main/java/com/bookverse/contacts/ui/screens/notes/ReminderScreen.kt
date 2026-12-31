@@ -27,6 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.EventRepeat
@@ -79,6 +80,7 @@ import com.bookverse.contacts.data.notes.effectiveRepeatEvery
 import com.bookverse.contacts.data.notes.nextOccurrence
 import com.bookverse.contacts.data.notes.repeats
 import com.bookverse.contacts.feature.notes.R
+import com.bookverse.contacts.domain.call.CallBackReminderPolicy
 import com.bookverse.contacts.integration.NotesViewModelFactory
 import com.bookverse.contacts.service.NotificationService
 import com.bookverse.contacts.settings.LocaleController
@@ -114,6 +116,9 @@ fun ReminderScreen(
     note: Note?,
     reminderData: ReminderData? = null,
     initialDate: Long? = null,
+    initialTitle: String = "",
+    initialMessage: String = "",
+    onCallNumber: ((String) -> Unit)? = null,
     onSave: (Note, ReminderData) -> Unit,
     onCancel: () -> Unit,
     appSettingsViewModel: AppSettingsViewModel = viewModel()
@@ -147,8 +152,8 @@ fun ReminderScreen(
     }
 
     val draftSaveable = note?.isLocked != true
-    var title by rememberReminderDraftState(draftSaveable) { note?.title ?: "" }
-    var message by rememberReminderDraftState(draftSaveable) { reminderData?.message ?: "" }
+    var title by rememberReminderDraftState(draftSaveable) { note?.title ?: initialTitle }
+    var message by rememberReminderDraftState(draftSaveable) { reminderData?.message ?: initialMessage }
 
     var selectedDate by rememberReminderDraftState(draftSaveable) {
         reminderData?.date ?: initialDate ?: System.currentTimeMillis()
@@ -210,7 +215,7 @@ fun ReminderScreen(
             val index =
                 advanceNotificationOptions.indexOf(reminderData.advanceNotificationMinutes)
             if (index >= 0) index else 6
-        } else 2
+        } else if (initialMessage.isNotEmpty()) 0 else 2
     }
     var customAdvanceMinutes by rememberReminderDraftState(draftSaveable) {
         if (reminderData != null && !advanceNotificationOptions.contains(reminderData.advanceNotificationMinutes)) {
@@ -462,7 +467,7 @@ fun ReminderScreen(
     }
 
     LaunchedEffect(Unit) {
-        if (isNewReminder) {
+        if (isNewReminder && initialTitle.isEmpty()) {
             focusRequester.requestFocus()
         }
     }
@@ -647,6 +652,16 @@ fun ReminderScreen(
                 }
                 GroupedCardList(items = items)
                 Spacer(Modifier.height(16.dp))
+                val callBackNumber = CallBackReminderPolicy.numberIn(stableReminderData?.message)
+                if (callBackNumber != null && onCallNumber != null) {
+                    AppButton(
+                        text = stringResource(R.string.reminder_call_number, callBackNumber),
+                        onClick = { onCallNumber(callBackNumber) },
+                        modifier = Modifier.fillMaxWidth(),
+                        icon = Icons.Default.Call,
+                    )
+                    Spacer(Modifier.height(16.dp))
+                }
             } else {
                 Text(
                     text = stringResource(R.string.reminder_type),
