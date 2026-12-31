@@ -187,6 +187,16 @@ La [política de privacidad](../PRIVACY.es.md) explica qué ocurre con cada tipo
 **No aparecen las llamadas entrantes.** Abre **Estado del Dispositivo** y comprueba que Fun Phone sea la app
 de teléfono predeterminada y que las notificaciones estén permitidas.
 
+**Android bloquea Fun Phone como app de teléfono.** Android 15 y versiones posteriores, incluido
+GrapheneOS, pueden negar este rol a las apps instaladas fuera de una tienda. Para permitirlo:
+
+1. Intenta una vez poner Fun Phone como app de teléfono. La opción del paso 3 solo aparece después de que
+   Android muestre "A la app se le negó el acceso".
+2. Abre Ajustes de Android > Apps > Fun Phone.
+3. Abre el menú ⋮ de arriba a la derecha, elige **Permitir configuración restringida** (o **Permitir
+   ajustes restringidos**) y confirma con tu bloqueo de pantalla.
+4. Vuelve a Fun Phone y elígela otra vez como app de teléfono.
+
 **Un contacto no suena.** Revisa el tono del contacto, que puede estar en silencio, y después el filtro de
 spam y No molestar.
 

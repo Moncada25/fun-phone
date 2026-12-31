@@ -158,14 +158,20 @@ fun PhoneStatusScreen(
                                 state = stringResource(R.string.phone_status_state_ready)
                             )
                         } else {
+                            val nextOutcome = setup.controller.uiState.outcome(nextRequirement)
                             RequirementStatusCard(
                                 title = requirementTitle(nextRequirement),
                                 reason = requirementReason(nextRequirement),
-                                state = stringResource(setupOutcomeRes(setup.controller.uiState.outcome(nextRequirement))),
+                                state = stringResource(setupOutcomeRes(nextOutcome)),
+                                help = if (nextOutcome == SetupOutcome.RESTRICTED) {
+                                    stringResource(R.string.onboarding_restricted_help)
+                                } else {
+                                    null
+                                },
                                 action = {
                                     setup.request(nextRequirement)
                                 },
-                                actionLabel = setupActionLabel(nextRequirement, setup.controller.uiState.outcome(nextRequirement), uiState.notificationsRequireSettings),
+                                actionLabel = setupActionLabel(nextRequirement, nextOutcome, uiState.notificationsRequireSettings),
                                 actionEnabled = setup.controller.uiState.requesting == null,
                             )
                         }
@@ -254,6 +260,7 @@ private fun RequirementStatusCard(
     title: String,
     reason: String,
     state: String,
+    help: String? = null,
     action: (() -> Unit)? = null,
     actionLabel: String? = null,
     actionEnabled: Boolean = true,
@@ -284,6 +291,13 @@ private fun RequirementStatusCard(
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurface,
         )
+        if (help != null) {
+            Text(
+                text = help,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         if (action != null && actionLabel != null) {
             AppButton(
                 text = actionLabel,

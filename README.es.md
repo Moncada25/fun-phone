@@ -113,6 +113,9 @@ F-Droid está previsto para principios de 2027.
 Android. Si quieres conservar tu app de teléfono actual, elige **Usar solo mis contactos**. En Ajustes,
 **Estado del Dispositivo** muestra lo que falte por configurar.
 
+Si Android 15 o superior muestra "A la app se le negó el acceso" con la versión de GitHub, sigue
+[estos pasos](docs/USER_GUIDE.es.md#problemas-comunes) para permitirlo.
+
 <details>
 <summary><b>Verifica el APK community</b></summary>
 

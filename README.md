@@ -111,6 +111,9 @@ is planned for early 2027.
 keep your current phone app, choose **Use only my contacts**. **Device Status** in Settings shows
 anything that is still missing.
 
+If Android 15 or newer says "App was denied access" with the GitHub version, follow
+[these steps](docs/USER_GUIDE.md#common-problems) to allow it.
+
 <details>
 <summary><b>Verify the community APK</b></summary>
 

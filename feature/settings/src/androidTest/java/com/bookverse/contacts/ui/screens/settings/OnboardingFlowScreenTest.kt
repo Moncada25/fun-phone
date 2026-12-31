@@ -110,6 +110,20 @@ class OnboardingFlowScreenTest {
     }
 
     @Test
+    fun restrictedRoleExplainsHowToAllowItAndOpensSettings() {
+        val requests = AtomicInteger()
+        show {
+            Content(PhoneSetupUiState(
+                missingRole(),
+                outcomes = mapOf(PhoneStatusRequirement.DEFAULT_DIALER to SetupOutcome.RESTRICTED),
+            ), onRequest = { requests.incrementAndGet() })
+        }
+        node(R.string.onboarding_restricted_help).assertExists()
+        click(CoreUiR.string.open_settings)
+        assertEquals(1, requests.get())
+    }
+
+    @Test
     fun readyPhoneOffersEntryWithoutRequestingPermissions() {
         val finished = AtomicInteger()
         show { Content(PhoneSetupUiState(missingRole().copy(isDefaultDialer = true)), onFinish = { finished.incrementAndGet() }) }

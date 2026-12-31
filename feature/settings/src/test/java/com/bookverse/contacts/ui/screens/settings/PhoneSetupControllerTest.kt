@@ -132,6 +132,20 @@ class PhoneSetupControllerTest {
         assertEquals(SetupOutcome.GRANTED, controller.uiState.outcome(PhoneStatusRequirement.EXACT_ALARMS))
     }
 
+    @Test
+    fun restrictedRoleCanBeRetriedAfterReturningFromSettings() {
+        val controller = PhoneSetupController(status(defaultDialer = false))
+        controller.finishRequest(PhoneStatusRequirement.DEFAULT_DIALER, SetupOutcome.RESTRICTED, status(defaultDialer = false))
+        controller.onResume(status(defaultDialer = false))
+        assertEquals(SetupOutcome.RESTRICTED, controller.uiState.outcome(PhoneStatusRequirement.DEFAULT_DIALER))
+
+        assertTrue(controller.beginRequest(PhoneStatusRequirement.DEFAULT_DIALER))
+        controller.onResume(status(defaultDialer = false))
+
+        assertEquals(SetupOutcome.DENIED, controller.uiState.outcome(PhoneStatusRequirement.DEFAULT_DIALER))
+        assertTrue(controller.beginRequest(PhoneStatusRequirement.DEFAULT_DIALER))
+    }
+
     private fun status(
         defaultDialer: Boolean = true,
         notifications: Boolean = true,

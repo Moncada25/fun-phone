@@ -6,7 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
-internal enum class SetupOutcome { PENDING, GRANTED, DENIED, BLOCKED, UNAVAILABLE }
+internal enum class SetupOutcome { PENDING, GRANTED, DENIED, BLOCKED, RESTRICTED, UNAVAILABLE }
 
 @Immutable
 internal data class PhoneSetupUiState(
@@ -52,11 +52,14 @@ internal class PhoneSetupController(initialStatus: PhoneStatusUiState) {
 
     fun onResume(status: PhoneStatusUiState) {
         val pendingExternalSettings = uiState.requesting
+        val returnedFromSettings = pendingExternalSettings == PhoneStatusRequirement.EXACT_ALARMS ||
+            pendingExternalSettings?.let(uiState::outcome) == SetupOutcome.RESTRICTED
         val outcomes = if (
-            pendingExternalSettings == PhoneStatusRequirement.EXACT_ALARMS &&
-            !status.isGranted(PhoneStatusRequirement.EXACT_ALARMS)
+            pendingExternalSettings != null &&
+            returnedFromSettings &&
+            !status.isGranted(pendingExternalSettings)
         ) {
-            uiState.outcomes + (PhoneStatusRequirement.EXACT_ALARMS to SetupOutcome.DENIED)
+            uiState.outcomes + (pendingExternalSettings to SetupOutcome.DENIED)
         } else {
             uiState.outcomes
         }

@@ -181,6 +181,16 @@ The [privacy policy](../PRIVACY.md) explains what happens to each kind of data.
 **Incoming calls don't appear.** Open **Device Status**, check that Fun Phone is the default phone app
 and that notifications are allowed.
 
+**Android blocks Fun Phone as the phone app.** Android 15 and newer, including GrapheneOS, can deny this
+role to apps installed outside an app store. To allow it:
+
+1. Try to set Fun Phone as the phone app once. The option in step 3 only appears after Android shows
+   "App was denied access".
+2. Open Android Settings > Apps > Fun Phone.
+3. Open the ⋮ menu at the top right, choose **Allow restricted settings** and confirm with your screen
+   lock.
+4. Go back to Fun Phone and set it as the phone app again.
+
 **A contact doesn't ring.** Check the contact's own ringtone, which may be silent, then the spam filter
 and Do Not Disturb.
 

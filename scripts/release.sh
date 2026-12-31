@@ -157,6 +157,8 @@ cat > "$notes" <<EOF
 
 **Automatic updates:** add \`https://github.com/$REPO_SLUG\` to [Obtainium](https://github.com/ImranR98/Obtainium).
 
+**If Android says "App was denied access"** when you set Fun Phone as your phone app (Android 15 or newer, including GrapheneOS): open Android Settings → Apps → Fun Phone → ⋮ → **Allow restricted settings**, then try again. The option appears only after that message.
+
 **Verify the signature** (for example with AppVerifier or \`apksigner verify --print-certs\`):
 
 \`\`\`
