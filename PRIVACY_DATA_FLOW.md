@@ -1,7 +1,8 @@
 # Privacy and data-flow audit
 
-**Audited target:** working tree based on 3.19.6 (code 259); updated 2026-11-03, not a Play publication claim
-**Model:** local-first dialer with two user-initiated third-party network flows
+**Audited target:** working tree based on 3.19.6 (code 259), not a Play publication claim
+**Last updated:** 2026-12-30, to retire the ML Kit flow (PLAY-002), which Play versions up to 3.23.0 include
+**Model:** local-first dialer with two user-initiated third-party network flows in its own code
 
 ## Distribution boundary
 
@@ -9,7 +10,8 @@
 |---|---:|---:|
 | Internet permission | Yes | Yes |
 | Firebase / Google Services | No | No |
-| Analytics / crash reporting / ads | No | No |
+| Analytics / crash reporting / ads added by Fun Phone | No | No |
+| Metrics sent by a bundled library | No | No since the version after 3.23.0; up to 3.23.0, Google ML Kit (PLAY-002) |
 | Cloud photo upload | No | No |
 | Play In-App Review client | No | Yes |
 
@@ -19,14 +21,17 @@
 |---|---|---|---|
 | LOCAL-001 | Contacts and dialer use | Contacts, call log and role state are read through Android providers on-device | Controlled by Android permissions and source providers |
 | LOCAL-002 | Notes, passwords, settings, reminders and favorites | Stored only in app databases/preferences on-device | Clear app data, delete content, or uninstall |
-| LOCAL-003 | QR/barcode scan and generation | Camera frames and generated content are processed locally | Temporary frames are not stored unless the user saves/shares output |
+| LOCAL-003 | QR/barcode scan and generation | Camera frames, gallery images and generated content are processed locally, with ZXing in both distributions | Temporary frames are not stored unless the user saves/shares output |
 | LOCAL-004 | User assigns an incoming-call background to a contact | The original image is copied to app-private storage and displayed only when that contact calls | Replace/remove it from the contact form, delete the contact, clear app data, or uninstall; it is excluded from contact exports and cloud backup |
 | LOCAL-005 | Modern chrome draws a translucent bar | Haze processes the visible background in transient on-device graphics layers | No disk output or network flow; layers leave composition with the screen. Notes, vault, expenses, cycle, calls, camera, voice and games use solid surfaces instead |
+| LOCAL-006 | User adds their own songs or sounds to the random ringtones | Only the audio files picked in Android's file picker are copied, with their file name, to app-private storage and played on-device for incoming calls. No media permission is requested | Remove each one from Settings > Calls > Ringtone, clear app data, or uninstall; they are excluded from exports and cloud backup |
+| LOCAL-007 | The app shows the contact list or a call, or the user saves a contact on the SIM | Names and numbers are read from the SIM card through Android's SIM phonebook provider and kept only in memory; imported contacts go to the account the user chose | Uses the contacts permissions already granted; the SIM changes only when the user saves, edits or deletes a contact on it |
 | SHARE-001 | User shares a contact/photo/export | A local `content://` URI is granted to the target selected in Android Sharesheet | Target app receives the selected file under its own policy |
 | EXTERNAL-001 | User opens a web/social/WhatsApp link | Android hands the URL/phone number to the selected external app | Fun Phone makes no direct web request |
 | SYSTEM-001 | User activates speech recognition or synthesis | Android sends audio/text to the speech provider configured by the user | Provider policy applies; Fun Phone keeps only the returned text or generated local file |
 | SYSTEM-002 | User connects and selects calendars to view events | Calendar data is read from Android Calendar Provider; synchronization remains handled by the account provider configured on the device. The sync button only asks Android (`ContentResolver.requestSync`) to run that account's own sync now, and the agenda reloads when the provider changes | Controlled by READ_CALENDAR and the selected calendars; Fun Phone makes no direct calendar network request and never copies contact birthdays into calendar events |
 | PLAY-001 | Eligible user reaches the post-call review moment | Google Play may display its native review card | Fun Phone stores only local date/version of the request; it cannot see rating, text, or completion |
+| PLAY-002 (retired) | Play versions up to 3.23.0 use their QR scanner, built on Google ML Kit | Images are processed on-device. According to [Google's disclosure](https://developers.google.com/ml-kit/android-data-disclosure), the SDK sends Google device and app information, a per-installation identifier, and performance and usage metrics. The merged Play manifest of those versions includes its `com.google.android.datatransport` components | Google's policy applies, and its documentation describes no way to turn it off. The traffic was never measured here. Later Play versions scan with ZXing, as the community distribution always has, and include none of these components; updating the app removes them |
 | TRANSFER-001 | User starts local device transfer | Data is exchanged only through Android's user-authorized nearby/system transport | Explicit action; receiving/sending device controls the session. The Keystore-wrapped vault key files (`crypto_manager_prefs`, legacy `secure_prefs`) are excluded because their hardware key never leaves the device; transferred vault rows are restored from the encrypted vault backup |
 | NETWORK-001 | User accepts the disclosure and opens/refreshes Public Holidays | HTTPS request to `date.nager.at` with selected country/year; the service necessarily receives IP and request metadata | In-memory response cache for 7–30 days; Nager.Date policy controls server-side handling |
 | NETWORK-002 | User taps Load preview in the social preview for a profile, an HTTPS website or a free-text web search | HTTPS URL is loaded in the embedded WebView; the selected site (Google for free-text searches) receives the URL, IP, cookies and request metadata under its own policy | User-triggered only: nothing loads on an empty query or while typing; cookies, web storage and cache are cleared when the preview closes; no contacts, calls or app database content is added to the request |
@@ -39,11 +44,15 @@ preview is the explicit WebView network exception, while the public-holidays loo
 to `date.nager.at` after its disclosure. Legacy remote-photo fields can still be parsed for
 compatibility but are never fetched.
 
+Play versions up to 3.23.0 scan QR codes with Google ML Kit, which sends metrics to Google (PLAY-002).
+The version after 3.23.0 replaces it with ZXing and removes the SDK and its `datatransport` components.
+
 ## Acceptance evidence
 
 - Inspect `processPlayReleaseMainManifest` / merged manifest for required Internet/network-state
   permissions and absence of AD_ID.
-- Inspect `playReleaseRuntimeClasspath` for absence of Firebase and ad/analytics artifacts.
+- Inspect `playReleaseRuntimeClasspath` and the merged manifest for absence of Firebase, ML Kit,
+  Google `datatransport` and ad/analytics artifacts; `scripts/verify-zero-collection.sh` fails if they return.
 - Run network inspection on Android 10, 14 and 16; verify that only the accepted holidays flow
   reaches `date.nager.at` and that social/web traffic occurs only after the user selects the preview.
 - Re-audit on any permission, dependency, speech-provider, review-library, sharing, or backup change.
@@ -80,7 +89,8 @@ compatibility but are never fetched.
   starts, once they are 24 hours old. A Canvas reminder
   notification shows only the reminder message, never document text. Voice clips and the reminder
   travel only in the encrypted full backup, not in the plain notes export.
-- Room stays at 30; encryption keys, vault ciphertext and backup formats are unchanged.
+- That work package did not change Room, encryption keys, vault ciphertext or backup formats. The current
+  Room version is the one in `AppDatabase.kt`.
 - Returning from the vault's document picker requires a new authenticated session before its URI
   is processed. Pending picker state contains metadata only; a locked vault cannot export an empty
   list as if it were a valid backup. A subsequent lock cancels the active transfer.

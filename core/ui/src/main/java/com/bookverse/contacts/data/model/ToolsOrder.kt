@@ -120,10 +120,8 @@ data class ToolsOrderConfig(
         )
 
         private val phoneAndOrganizeHiddenToolIds = setOf(
-            "expense_manager",
             "games",
             "paint",
-            "passwords",
             "menstrual_calendar"
         )
 

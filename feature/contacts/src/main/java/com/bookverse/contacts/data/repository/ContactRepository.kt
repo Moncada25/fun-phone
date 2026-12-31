@@ -27,6 +27,7 @@ import com.bookverse.contacts.utils.PermissionUtils
 import contacts.core.entities.PhoneEntity
 import contacts.core.Contacts
 import contacts.core.ContactsFields
+import contacts.core.Fields
 import contacts.core.Insert
 import contacts.core.`in`
 import contacts.core.asc
@@ -53,6 +54,7 @@ import contacts.core.util.setOptions
 import contacts.core.util.setOrganization
 import contacts.core.util.sipAddresses
 import contacts.core.util.websiteList
+import com.bookverse.contacts.data.sim.SimContactDirectory
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -64,7 +66,10 @@ import java.util.Locale
 
 private const val MIN_DIGIT_MATCH = 7
 
-class ContactRepository(private val context: Context) {
+class ContactRepository(
+    private val context: Context,
+    private val simContacts: SimContactDirectory? = null,
+) {
     private val contactPhotoStore = ContactPhotoStore(context)
     private val incomingCallBackgroundStore = IncomingCallBackgroundStore(context)
     private val inCallBackgroundStore = InCallBackgroundStore(context)
@@ -128,11 +133,17 @@ class ContactRepository(private val context: Context) {
             .map { ContactSyncAdapter(it.accountType, it.supportsUploading()) }
     }.getOrElse { emptyList() }
 
-    suspend fun getContacts(): List<Contact> = withContext(Dispatchers.IO) {
+    suspend fun getContacts(): List<Contact> = loadListContacts(favoritesOnly = false)
+
+    suspend fun getFavoriteContacts(): List<Contact> = loadListContacts(favoritesOnly = true)
+
+    private suspend fun loadListContacts(favoritesOnly: Boolean): List<Contact> = withContext(Dispatchers.IO) {
         val contactsApi = Contacts(context)
         val canReadContacts = PermissionUtils.hasPermission(context, Manifest.permission.READ_CONTACTS)
         val allContactsRaw = ContactsReadPolicy.readIfGranted(canReadContacts) {
             contactsApi.query()
+                .include(CONTACT_LIST_FIELDS)
+                .apply { if (favoritesOnly) where(Fields.Contact.Options.Starred equalTo true) }
                 .orderBy(ContactsFields.DisplayNamePrimary.asc(ignoreCase = true))
                 .find()
         }
@@ -142,14 +153,13 @@ class ContactRepository(private val context: Context) {
         DiagnosticLog.debug(DiagnosticEvent.CONTACTS_LOADED)
         DiagnosticLog.debug(DiagnosticEvent.CONTACT_BLOCKED_NUMBERS_LOADED)
 
+        val resolvePhoto = contactPhotoStore.contactPhotoResolver()
+        val unknownName = context.getString(CoreUiR.string.unknown)
         val mappedContacts = allContactsRaw.mapNotNull { rawContact ->
             runCatching {
                 rawContact.toAppContact(
-                    unknownName = context.getString(CoreUiR.string.unknown),
-                    resolvedPhotoUri = contactPhotoStore.resolveContactPhoto(
-                        lookupKey = rawContact.lookupKey,
-                        providerUri = rawContact.photoUri,
-                    ),
+                    unknownName = unknownName,
+                    resolvedPhotoUri = resolvePhoto(rawContact.lookupKey, rawContact.photoUri),
                 ).let { contact ->
                     contact.copy(isBlocked = isContactBlocked(contact, blockedNumbers))
                 }
@@ -216,7 +226,9 @@ class ContactRepository(private val context: Context) {
             return@withContext null
         }
         try {
-            queryPhoneLookup(number) ?: querySavedNumbers(number)
+            queryPhoneLookup(number)
+                ?: querySavedNumbers(number)
+                ?: simContacts?.let { findContactByPhoneNumber(it.contacts(), number) }
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
@@ -988,6 +1000,24 @@ internal fun ContactsCoreContact.toAppContact(
 
     return contact
 }
+
+private val CONTACT_LIST_FIELDS = listOf(
+    Fields.Contact.LookupKey,
+    Fields.Contact.DisplayNamePrimary,
+    Fields.Contact.PhotoUri,
+    Fields.Contact.Options.Starred,
+    Fields.Contact.Options.CustomRingtone,
+    Fields.Phone.Type,
+    Fields.Phone.Label,
+    Fields.Phone.Number,
+    Fields.Phone.NormalizedNumber,
+    Fields.Email.Address,
+    Fields.Event.Type,
+    Fields.Event.Date,
+    Fields.Organization.Company,
+    Fields.Note.Note,
+    Fields.Website.Url,
+)
 
 private fun getPhonesFiltered(phones: List<Phone>): List<ContactPhone> {
     val distinctPhones = phones

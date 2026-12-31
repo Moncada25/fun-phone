@@ -1,0 +1,67 @@
+name: Bug report / Reporte de error
+description: Something doesn't work as expected. / Algo no funciona como debería.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in English or Spanish. Please remove real names, numbers and passwords from the text, screenshots and logs.
+
+        Escribe en español o en inglés. Quita los nombres, números y contraseñas reales del texto, las capturas y los logs.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened? / ¿Qué pasó?
+      description: Say what you expected and what you saw instead. / Di qué esperabas y qué viste en su lugar.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Pasos para reproducirlo
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Fun Phone version / Versión de Fun Phone
+      description: Settings > General > About. / Ajustes > General > Acerca de.
+      placeholder: X.Y.Z
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Where did you install it from? / ¿Desde dónde la instalaste?
+      options:
+        - Google Play
+        - GitHub or Obtainium / GitHub u Obtainium
+        - Built from source / Compilada desde el código
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone and Android version / Teléfono y versión de Android
+      placeholder: Pixel 9, Android 16
+    validations:
+      required: true
+  - type: dropdown
+    id: default-dialer
+    attributes:
+      label: Is Fun Phone your default phone app? / ¿Fun Phone es tu app de teléfono predeterminada?
+      options:
+        - Yes / Sí
+        - "No"
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots, logs or other details / Capturas, logs u otros detalles
+      description: Optional. / Opcional.

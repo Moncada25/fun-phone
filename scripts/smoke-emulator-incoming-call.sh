@@ -47,7 +47,10 @@ if ! adb -s "$serial" shell pm path "$app_id" >/dev/null 2>&1; then
 fi
 
 previous_dialer=$(adb -s "$serial" shell cmd role get-role-holders \
-    --user 0 android.app.role.DIALER | tr -d '\r' | head -1)
+    --user 0 android.app.role.DIALER 2>/dev/null | tr -d '\r' | head -1) || previous_dialer=""
+if [ -z "$previous_dialer" ] || ! adb -s "$serial" shell pm path "$previous_dialer" >/dev/null 2>&1; then
+    previous_dialer=$(adb -s "$serial" shell telecom get-default-dialer | tr -d '\r' | head -1) || previous_dialer=""
+fi
 
 restore_state() {
     adb -s "$serial" emu gsm cancel "$call_number" >/dev/null 2>&1 || true

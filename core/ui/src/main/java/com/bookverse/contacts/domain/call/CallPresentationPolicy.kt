@@ -18,7 +18,8 @@ object CallPresentationPolicy {
 
     private const val MIN_SUFFIX_DIGITS = 7
 
-    fun status(call: UiCall?, durationSec: Int): CallStatus = when {
+    fun status(call: UiCall?, durationSec: Int, callSeen: Boolean = false): CallStatus = when {
+        call == null && callSeen -> CallStatus.Ended
         call == null -> CallStatus.Connecting
         call.isOnHold || call.state == CallState.ON_HOLD -> CallStatus.OnHold
         call.state == CallState.ACTIVE -> CallStatus.Elapsed(durationSec.coerceAtLeast(0))

@@ -2,8 +2,15 @@ package com.bookverse.contacts.ui.viewmodel.calls
 
 import android.net.Uri
 import com.bookverse.contacts.domain.call.CallBackgroundChoice
+import com.bookverse.contacts.domain.call.CallRingtoneSettings
+import com.bookverse.contacts.domain.call.ContactRingtone
+import com.bookverse.contacts.domain.call.IncludedRingtone
+import com.bookverse.contacts.domain.call.PlaylistRingtone
+import com.bookverse.contacts.domain.call.RingtonePlaylistPolicy
 import com.bookverse.contacts.settings.GlobalCallBackgroundStore
+import com.bookverse.contacts.settings.OwnRingtoneStore
 import android.app.Application
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -21,10 +28,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+@Immutable
 data class CallSettingsUiState(
     val simAccounts: List<SimAccount> = emptyList(),
     val simPreference: SimPreference = SimPreference.AskEveryTime,
@@ -34,6 +43,8 @@ data class CallSettingsUiState(
     val hasProfileNumber: Boolean = false,
     val quickReplies: List<String>? = null,
     val callBackground: CallBackgroundChoice = CallBackgroundChoice.None,
+    val callRingtone: CallRingtoneSettings = CallRingtoneSettings(),
+    val addingRingtones: Boolean = false,
 ) {
     val hasMultipleSims: Boolean
         get() = simAccounts.size > 1
@@ -42,10 +53,13 @@ data class CallSettingsUiState(
         get() = SimSelectionPolicy.effectivePreference(simAccounts, simPreference)
 }
 
+enum class AddRingtonesResult { ADDED, SOME_INVALID, LIMIT_REACHED }
+
 class CallSettingsViewModel(application: Application) : AndroidViewModel(application) {
     private val _uiState = MutableStateFlow(CallSettingsUiState())
     val uiState: StateFlow<CallSettingsUiState> = _uiState.asStateFlow()
     private val callBackgroundStore = GlobalCallBackgroundStore(application)
+    private val ownRingtoneStore = OwnRingtoneStore(application)
 
     init {
         viewModelScope.launch {
@@ -68,7 +82,61 @@ class CallSettingsViewModel(application: Application) : AndroidViewModel(applica
                 _uiState.update { it.copy(callBackground = choice) }
             }
         }
+        viewModelScope.launch {
+            CallPreferences.callRingtoneSettings(application).collect { settings ->
+                _uiState.update { it.copy(callRingtone = settings) }
+            }
+        }
         refreshDeviceState()
+    }
+
+    fun setCallRingtone(ringtone: ContactRingtone) {
+        viewModelScope.launch { CallPreferences.setCallRingtone(getApplication(), ringtone) }
+    }
+
+    fun setRandomRingtone() {
+        viewModelScope.launch { CallPreferences.setRandomRingtone(getApplication()) }
+    }
+
+    fun setIncludedRingtone(ringtone: IncludedRingtone, playable: Boolean) {
+        viewModelScope.launch { CallPreferences.setIncludedRingtone(getApplication(), ringtone, playable) }
+    }
+
+    fun addOwnRingtones(sources: List<Uri>, fallbackName: String, onResult: (AddRingtonesResult) -> Unit) {
+        if (sources.isEmpty() || _uiState.value.addingRingtones) return
+        _uiState.update { it.copy(addingRingtones = true) }
+        viewModelScope.launch {
+            val result = try {
+                storeOwnRingtones(sources, fallbackName)
+            } finally {
+                _uiState.update { it.copy(addingRingtones = false) }
+            }
+            onResult(result)
+        }
+    }
+
+    private suspend fun storeOwnRingtones(sources: List<Uri>, fallbackName: String): AddRingtonesResult {
+        val context = getApplication<Application>()
+        val own = CallPreferences.callRingtoneSettings(context).first().playlist.own
+        ownRingtoneStore.removeAllExcept(own)
+        val accepted = sources.take(RingtonePlaylistPolicy.remainingSlots(own))
+        val added = accepted.count { source ->
+            val ringtone = ownRingtoneStore.add(source, fallbackName)
+            if (ringtone != null) CallPreferences.addOwnRingtone(context, ringtone)
+            ringtone != null
+        }
+        return when {
+            added < accepted.size -> AddRingtonesResult.SOME_INVALID
+            accepted.size < sources.size -> AddRingtonesResult.LIMIT_REACHED
+            else -> AddRingtonesResult.ADDED
+        }
+    }
+
+    fun removeOwnRingtone(ringtone: PlaylistRingtone.Own) {
+        viewModelScope.launch {
+            CallPreferences.removeOwnRingtone(getApplication(), ringtone)
+            ownRingtoneStore.remove(ringtone)
+        }
     }
 
     fun setQuickReplies(replies: List<String>?) {

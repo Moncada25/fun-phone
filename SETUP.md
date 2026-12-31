@@ -1,221 +1,88 @@
-# Guía de Configuración / Setup Guide
+# Set up your environment
 
-Esta guía te ayudará a configurar Fun Phone para desarrollo local.
+**English** · [Español](SETUP.es.md)
 
-This guide will help you set up Fun Phone for local development.
+From a clean machine to Fun Phone running on a device. For everyday commands, tests and CI, continue with
+[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
----
+## Requirements
 
-## Requisitos previos / Prerequisites
+| Tool | Version |
+|---|---|
+| JDK | 25 |
+| Android SDK | API 37 |
+| Android Studio (optional) | A recent stable version that supports the Android Gradle Plugin in [`gradle/libs.versions.toml`](gradle/libs.versions.toml) |
+| Device or emulator | Android 10 (API 29) or newer |
+| Gradle | The wrapper in the repository (`./gradlew`) |
 
-| Herramienta          | Versión mínima              |
-|----------------------|-----------------------------|
-| Android Studio       | Ladybug (2024.2) o superior |
-| JDK                  | 25                          |
-| Android SDK          | API 37 (compileSdk)         |
-| Dispositivo/Emulador | API 29+ (minSdk)            |
-| Git                  | 2.x                         |
+If you don't use Android Studio, tell Gradle where the SDK is with the `ANDROID_HOME` environment variable.
 
----
-
-## 1. Clonar el repositorio / Clone the repository
+## Build and install
 
 ```bash
-git clone https://github.com/TU_USUARIO/fun-phone.git
+git clone https://github.com/Moncada25/fun-phone.git
 cd fun-phone
+./gradlew installCommunityDebug
 ```
 
----
+To contribute, clone your fork instead. To build the APK without installing it, use
+`./gradlew assembleCommunityDebug`.
 
-## 2. Configurar Gradle Properties
+## Choose a build
 
-El repositorio incluye un `gradle.properties` seguro con memoria y opciones ordinarias. No agregues
-credenciales a ese archivo. Usa `gradle.properties.private`, `keystore.properties`,
-`local.properties` o variables de entorno para firma release.
+| Flavor | Package | What it adds |
+|---|---|---|
+| `community` | `com.bookverse.contacts.community` | Nothing: no Google libraries. Use it to contribute |
+| `play` | `com.bookverse.contacts` | Google Play In-App Review |
+
+Debug builds add `.debug` to the package, so they install next to the published app and never touch its data.
+Neither flavor uses Firebase or needs a `google-services.json` file.
+
+## Make it the phone app
+
+To test calls, open Fun Phone and tap **Use Fun Phone for calls**. You can also choose it in the Android
+settings, under the default phone app.
+
+An emulator can receive a simulated call:
+
+```bash
+./scripts/smoke-emulator-incoming-call.sh emulator-5554
+```
+
+Real audio, Bluetooth, dual SIM and lock screen behavior need a physical phone.
+[TELECOM_REGRESSION_MATRIX.md](TELECOM_REGRESSION_MATRIX.md) lists what to check.
+
+## Release signing
+
+You don't need this to contribute: debug builds sign themselves.
+
+Maintainers sign release builds with keys kept outside the repository. Copy the example file and fill in
+absolute paths:
 
 ```bash
 cp gradle.properties.example gradle.properties.private
 ```
 
-Para desarrollo (debug builds), los valores por defecto funcionan. Para release builds, configura
-el keystore en el `gradle.properties.private` ignorado, `keystore.properties` o `local.properties`:
+| Distribution | Properties |
+|---|---|
+| `play` | `RELEASE_STORE_FILE`, `RELEASE_KEY_ALIAS`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_PASSWORD` |
+| `community` | The same names, starting with `COMMUNITY_RELEASE_` |
 
-```properties
-RELEASE_STORE_FILE=path/to/your-release-key.jks
-RELEASE_KEY_ALIAS=your-key-alias
-RELEASE_STORE_PASSWORD=your-store-password
-RELEASE_KEY_PASSWORD=your-key-password
-```
+- Git ignores that file. Never commit keys or passwords, or add them to `gradle.properties`.
+- Environment variables with the same names also work and take priority.
+- Without the community properties, `assembleCommunityRelease` builds an unsigned APK, which is what F-Droid
+  needs.
+- Keep an encrypted copy of each key: every update must be signed with the same one.
 
-La distribución `community` se firma con una clave propia, distinta de la de Play, para los APK de
-GitHub Releases. Si faltan estas propiedades, `assembleCommunityRelease` genera un APK sin firmar,
-que es lo que necesita F-Droid para firmarlo con su propia clave:
+[RELEASING.md](RELEASING.md) covers the whole release process.
 
-```properties
-COMMUNITY_RELEASE_STORE_FILE=path/to/your-community-key.jks
-COMMUNITY_RELEASE_KEY_ALIAS=your-community-alias
-COMMUNITY_RELEASE_STORE_PASSWORD=your-community-store-password
-COMMUNITY_RELEASE_KEY_PASSWORD=your-community-key-password
-```
+## Claude Code in the cloud
 
-Guarda los keystores fuera del repositorio y con una copia cifrada: todas las actualizaciones deben
-firmarse con la misma clave.
+Cloud sessions run on Ubuntu 24.04 without the Android SDK. `scripts/cloud-setup.sh` installs JDK 25 and the
+SDK, with fixed checksums. In the environment settings on claude.ai/code:
 
-### Crear un keystore de desarrollo (opcional)
-
-```bash
-keytool -genkey -v -keystore debug-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias debug-alias
-```
-
----
-
-## 3. Elegir distribución
-
-`community` es la distribución predeterminada para contribuciones y se instala como
-`com.bookverse.contacts.community.debug`. No requiere una cuenta o backend externo.
-
-```bash
-./gradlew assembleCommunityDebug
-```
-
-`play` conserva el camino oficial de Google Play y añade únicamente el cliente de In-App Review.
-Tampoco usa Firebase, analítica, publicidad, almacenamiento remoto ni permiso de Internet. No se
-necesita `google-services.json`. Para un AAB de producción solo necesitas la configuración de firma
-release descrita arriba.
-
-Verifica ambas distribuciones:
-
-```bash
-./gradlew assembleCommunityDebug assemblePlayDebug
-./gradlew :app:dependencies --configuration playDebugRuntimeClasspath
-```
-
-La segunda salida no debe contener Firebase, Analytics, Auth, Storage, App Check, Crashlytics o SDKs
-publicitarios. Los archivos Firebase locales heredados están ignorados y no participan del build.
-
----
-
-## 4. Compilar y ejecutar / Build and Run
-
-### Community debug
-
-```bash
-./gradlew assembleCommunityDebug
-```
-
-### Instalar Community
-
-```bash
-./gradlew installCommunityDebug
-```
-
-Community usa nombre y `applicationId` distintos, por lo que puede convivir con Play.
-
-### Ejecutar tests
-
-```bash
-./gradlew testCommunityDebugUnitTest testDebugUnitTest   # Tests unitarios de todos los módulos
-./gradlew connectedCommunityDebugAndroidTest  # Tests instrumentados
-```
-
-### Medición de rendimiento local
-
-La variante `communityBenchmark` replica la optimización/minificación de release, usa un
-`applicationId` separado, firma debug únicamente para instalación local y permite profiling desde
-ADB. No reemplaza la app instalada y **nunca debe publicarse**.
-
-```bash
-./gradlew installCommunityBenchmark
-# Completa onboarding con datos vacíos/sintéticos y llega a la ruta principal.
-RELEASE_LIKE=true DEVICE_STABILIZED=true \
-  ./scripts/measure-core-performance.sh com.bookverse.contacts.community.benchmark
-```
-
-Declara `DEVICE_STABILIZED=true` solo después de reiniciar el dispositivo y estabilizarlo
-térmicamente. El colector rechaza paquetes depurables como evidencia release-like.
-
-### Verificar estilo
-
-```bash
-./gradlew lintCommunityDebug           # Android Lint: cero errores
-./scripts/verify-lint-ratchet.sh       # Cero errores y máximo de 393 warnings
-./scripts/verify-android-only.sh        # Guard Android-only
-```
-
----
-
-## 5. Configurar como Dialer predeterminado (opcional)
-
-Para probar funciones de llamada:
-
-1. Instala la app en el dispositivo.
-2. Ve a **Ajustes > Apps > Apps predeterminadas > App de teléfono**.
-3. Selecciona **Fun Phone**.
-
-> Esto es necesario para: gestión de llamadas, InCallService, notificaciones de llamadas perdidas.
-
----
-
-## 6. Permisos necesarios
-
-La app solicita permisos de forma contextual. Para testing completo, concede todos los permisos
-desde ajustes del dispositivo:
-
-- Contactos
-- Teléfono
-- Cámara
-- Micrófono
-- Calendario
-- Notificaciones
-- Almacenamiento (para backups)
-
----
-
-## 7. Estructura del proyecto
-
-```
-fun-phone/
-├── app/
-│   ├── src/main/java/com/bookverse/contacts/
-│   │   ├── App.kt                    # Application class
-│   │   ├── MainActivity.kt           # Entry point
-│   │   ├── data/                     # Data layer (Room, models, repos)
-│   │   ├── domain/                   # Domain models
-│   │   ├── repository/               # Repository implementations
-│   │   ├── security/                 # CryptoManager (Tink)
-│   │   ├── service/                  # Android services (calls, notifications)
-│   │   ├── settings/                 # Fonts, themes, transitions
-│   │   ├── ui/                       # Compose UI layer
-│   │   │   ├── screens/              # Feature screens
-│   │   │   ├── components/           # Reusable components
-│   │   │   ├── navigation/           # Navigation logic
-│   │   │   ├── viewmodel/            # ViewModels
-│   │   │   └── theme/                # Material 3 theming
-│   │   ├── utils/                    # Utility classes
-│   │   └── widget/                   # App widgets
-│   ├── src/main/res/                 # Resources
-│   └── schemas/                      # Room schema exports
-├── gradle/libs.versions.toml         # Version catalog
-├── CONTRIBUTING.md                   # Contribution guide
-├── LICENSE                           # GPL v3
-└── README.md                         # Project overview
-```
-
----
-
-## 8. Claude Code en la nube / Claude Code on the web
-
-Las sesiones de Claude Code en la nube (claude.ai/code o la app móvil de Claude) corren en una VM
-Ubuntu 24.04 x86_64 que trae JDK 21 y no trae Android SDK. `scripts/cloud-setup.sh` instala el
-JDK 25 (Temurin) y el Android SDK 37 con checksums fijos, para que Gradle compile y ejecute los
-tests JVM.
-
-Configura el entorno cloud del repositorio en claude.ai/code:
-
-1. **Setup script:** pega el contenido de `scripts/cloud-setup.sh` o súbelo con "Choose file". Se
-   ejecuta como root antes de cada sesión nueva, y el resultado queda en caché unos siete días.
-2. **Network access:** `Limited`, con "Allow package managers" activado y estos dominios en
-   "Allowed domains":
+1. **Setup script:** paste the contents of `scripts/cloud-setup.sh`.
+2. **Network access:** choose `Limited`, turn on "Allow package managers" and allow these domains:
 
    ```text
    dl.google.com
@@ -229,49 +96,23 @@ Configura el entorno cloud del repositorio en claude.ai/code:
    ANDROID_HOME=/opt/android-sdk
    ```
 
-Con esto funcionan los unit tests, `assembleCommunityDebug`, lint, ktlint y los scripts
-`verify-*`. No hay emulador, así que los tests instrumentados, la matriz Telecom y la validación
-en dispositivo siguen siendo locales. No subas keystores ni credenciales de firma al entorno
-cloud: las builds release solo se hacen en local.
+There is no emulator, so instrumented tests and call checks stay local. Never upload signing keys to that
+environment. When the JDK or SDK changes, update the version and checksum in the script and paste it again.
 
-Al actualizar el JDK o el SDK, cambia la versión y el checksum en el script y vuelve a pegarlo en
-el entorno.
+## Troubleshooting
 
----
+**"SDK location not found".** Open the project once in Android Studio, or set `ANDROID_HOME`.
 
-## Solución de problemas / Troubleshooting
+**Gradle reports an unsupported Java version.** Check that `java -version` shows 25. In Android Studio, choose
+that JDK in the Gradle settings.
 
-### Aparece una referencia heredada a `google-services.json`
+**"Release signing not configured".** You ran a release task. Use a debug build, or configure
+[release signing](#release-signing).
 
-Fun Phone 3.18.0+ no usa ese archivo. Verifica que estés en el código actual, limpia outputs con
-`./gradlew clean` y vuelve a compilar. No copies una configuración Firebase al proyecto.
+**Room reports a schema mismatch.** Raise the version in `AppDatabase`, build again to export the schema and
+include the new file from `core/database/schemas/`.
 
-### Error: "Release signing not configured"
+**The build runs out of memory.** Close other Gradle builds. The project asks for up to 3 GB for Gradle and 3 GB
+for Kotlin.
 
-Solo necesitas signing para release builds. Debug builds funcionan sin configuración.
-
-### Error: Room schema mismatch
-
-```bash
-./gradlew clean assembleCommunityDebug
-```
-
-Esto regenera los schemas de Room automáticamente.
-
-### Build lento
-
-Agrega a `gradle.properties`:
-
-```properties
-org.gradle.parallel=true
-org.gradle.daemon=true
-org.gradle.caching=true
-```
-
----
-
-## ¿Necesitas ayuda? / Need help?
-
-- 📖 Lee [CONTRIBUTING.md](CONTRIBUTING.md) para la guía de contribución
-- 🐛 Abre un [issue](../../issues) para reportar problemas
-- 🔒 Lee [SECURITY.md](SECURITY.md) para vulnerabilidades
+**Something else.** See [SUPPORT.md](SUPPORT.md).

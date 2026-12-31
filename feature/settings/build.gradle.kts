@@ -13,7 +13,6 @@ dependencies {
     implementation(project(":feature:games"))
     implementation(project(":feature:notes"))
     implementation(project(":feature:qr"))
-    implementation(project(":feature:tools"))
     implementation(project(":feature:vault"))
     implementation(project(":feature:widgets"))
     implementation(libs.androidx.core.ktx)
@@ -33,10 +32,4 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
-}
-
-android {
-    defaultConfig {
-        missingDimensionStrategy("distribution", "community", "play")
-    }
 }

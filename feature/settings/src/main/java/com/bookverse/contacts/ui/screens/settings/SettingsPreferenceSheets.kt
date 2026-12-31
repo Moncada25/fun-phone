@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.screens.settings
 
+import com.bookverse.contacts.domain.navigation.StartupDestinationPolicy
 import com.bookverse.contacts.feature.settings.R
 import kotlin.math.roundToInt
 import androidx.annotation.StringRes
@@ -37,6 +38,7 @@ internal enum class SettingsSheet {
     DEFAULT_ACCOUNT,
     BLOCKED_NUMBERS,
     CALL_APPEARANCE,
+    CALL_RINGTONE,
     CALL_OPTIONS,
     CONTACTS_BACKUP,
     CALL_SIM,
@@ -64,6 +66,7 @@ internal data class SettingsPreferenceSheetState(
     val accentBarStyle: AccentBarStyle,
     val appLanguage: AppLanguage,
     val startupScreen: String,
+    val startupScreenOptions: List<String>,
     val fontScale: Float,
     val listDensity: ListDensity,
     val glassEffects: GlassEffects,
@@ -176,7 +179,7 @@ internal fun SettingsPreferenceSheets(
 
         SettingsSheet.STARTUP_SCREEN -> SettingsSelectionSheet(
             title = stringResource(R.string.startup_screen_title),
-            options = STARTUP_SCREEN_OPTIONS,
+            options = state.startupScreenOptions,
             selectedOption = state.startupScreen,
             onSelected = onStartupScreenSelected,
             onDismiss = onDismiss,
@@ -289,6 +292,8 @@ internal fun startupScreenLabelRes(screen: String): Int = when (screen) {
     "contacts" -> CoreUiR.string.tab_contacts
     "history" -> CoreUiR.string.tab_history
     "extras" -> CoreUiR.string.tab_extras
+    StartupDestinationPolicy.NOTES -> CoreUiR.string.notes_title
+    StartupDestinationPolicy.PASSWORDS -> CoreUiR.string.passwords_title
     else -> CoreUiR.string.tab_contacts
 }
 
@@ -329,5 +334,3 @@ internal fun transitionTypeLabelRes(transition: TransitionType): Int = when (tra
 }
 
 internal fun fontScalePercent(scale: Float): Int = (scale * 100).roundToInt()
-
-private val STARTUP_SCREEN_OPTIONS = listOf("favorites", "contacts", "history", "extras")

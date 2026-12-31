@@ -10,7 +10,65 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - First run and Device Status: when Android 15 or newer may have blocked the phone app role because Fun Phone was
   installed outside an app store, they show the steps to allow it and open Fun Phone's Android settings.
-- README and GitHub release notes explain the same steps.
+- The user guide and the GitHub release notes explain the same steps.
+- Settings: Startup screen can open the app in Notes or in Passwords when those tools are visible. Calls,
+  phone links, widgets, shortcuts and notifications still open first. Back goes to Tools and then exits.
+- First run: the welcome asks what you want Fun Phone for. Phone and contacts works as before, without extra
+  tools. Notes, passwords and other tools goes straight to the tools, without asking for permissions or
+  changing your phone app. Everything sets up the phone and shows every tool.
+- Tools: the tab can show a grid instead of a list, and the tools can be dragged in either view.
+
+### Changed
+- Tools: the Phone + organize preset now shows passwords and expenses. People who already use it keep the
+  tools they had, listed as Custom.
+- First run: the tool presets moved from the welcome to Settings.
+- Tools: the view and the presets are now in a Tool options sheet. Tool Order is its own screen, only for
+  arranging the tools and choosing which ones to show.
+- Tools: when the app starts in Tools, Back exits from there instead of going to Favorites first. If the Tools
+  tab is hidden, the app starts in Contacts.
+- App lock: with the app lock on, the password vault asks for its own unlock only after the app is unlocked.
+- QR: the Google Play version now reads QR codes with ZXing, like the community one, for the scanner, the
+  gallery and the two-step codes of the password vault. Both versions read long and tilted codes better
+  than ZXing did before, and the camera also reads light codes on a dark background.
+
+### Removed
+- ML Kit, the Google library that read QR codes in the Google Play version. According to Google, it sends
+  device and app information, an installation identifier and usage metrics to Google.
+
+### Fixed
+- QR: text with a colon, such as "Meeting:5pm", is no longer offered as a link in the community version.
+- QR: web addresses with a port and no scheme, such as "example.com:8080", now open in the browser.
+
+## [3.23.0] - 2026-12-30
+
+### Added
+- Calls: a Ringtone setting for every call: the phone default, a sound from the phone, a Fun Phone
+  ringtone, silent or random. Random plays a different ringtone on each call, from the Fun Phone
+  ringtones you mark and up to 20 songs or sounds of your own. A ringtone chosen for a contact always
+  comes first.
+- Contacts: the contacts on the SIM card appear in the contact list and in the count by account, marked as
+  SIM. A contact that is also on the phone appears once. They can be searched, called, edited and deleted
+  like the others, with the name and number a SIM can store, and saved to the phone to add the rest.
+- Contacts: a new contact can be saved on the SIM card, and an existing one copied to it.
+- Calls: the caller's name also shows when the contact is only on the SIM card.
+- Contacts: Import from the SIM, in Settings, copies its contacts to the phone or an account, skipping the
+  ones already there.
+- Contacts: sort by account groups the list by where each contact is saved.
+- With two SIM cards, Android 12 or newer shows both; Android 10 and 11 use the default one.
+- Tablets and foldables: wide windows use side navigation instead of the bottom bar. The widest ones show
+  Contacts and History next to the contact's details, and the call screen keeps its controls together.
+
+### Fixed
+- Calls: on Android 13 or newer, contacts that Do Not Disturb lets through now ring and vibrate. Before,
+  Fun Phone stayed silent for everyone.
+- Calls: the notification of a call keeps its buttons in view when there is an unseen missed call.
+- Calls: hanging up shows Call ended instead of Connecting for a moment.
+- Calls: with Full screen, an incoming call opens its screen once while Fun Phone is open. Before, the app
+  showed a banner and its own call screen, and then the call screen opened again on top.
+  When the call ends, the app stays on the screen where you left it.
+- Contacts, Android 10: a photo or call background changed twice in the same second shows the new one.
+- Keypad: dialing the letters of a name finds the contact, as T9 search promised: 8378 finds Testing. It
+  works from the start of any word, with or without accents. Before, only phone numbers were searched.
 
 ## [3.22.20] - 2026-12-29
 

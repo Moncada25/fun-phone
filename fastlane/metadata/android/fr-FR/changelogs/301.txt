@@ -1,0 +1,5 @@
+• Contacts SIM : affichez, appelez, modifiez et enregistrez-les sur la SIM, ou importez-les.
+• Sonneries : une pour tous les appels, ou aléatoire avec vos propres chansons.
+• Clavier : tapez un nom avec les chiffres pour trouver un contact.
+• Tablettes et pliables : menu latéral et détails à côté de la liste.
+• Corrections : sur Android 13+, les contacts autorisés par Ne pas déranger sonnent ; le plein écran s’ouvre une seule fois.

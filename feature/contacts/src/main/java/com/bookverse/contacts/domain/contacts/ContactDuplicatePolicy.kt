@@ -30,6 +30,16 @@ object ContactDuplicatePolicy {
         return ContactDuplicatePlan(unique = unique, duplicates = duplicates)
     }
 
+    fun <T> alreadyStored(
+        existing: List<Contact>,
+        incoming: List<T>,
+        contactOf: (T) -> Contact,
+    ): List<T> {
+        val index = Index()
+        existing.forEach(index::add)
+        return incoming.filter { index.contains(contactOf(it)) }
+    }
+
     fun isDuplicate(candidate: Contact, existing: Contact): Boolean =
         Index().apply { add(existing) }.contains(candidate)
 

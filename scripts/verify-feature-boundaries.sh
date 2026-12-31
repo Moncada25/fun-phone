@@ -99,6 +99,24 @@ for path in dialer_roots:
                 f"dialer bypasses its contact lookup boundary ({imported})"
             )
 
+calls_module_forbidden = (
+    "App",
+    "MainActivity",
+    "integration",
+    "widget",
+    "security.autofill",
+)
+for root in source_roots:
+    if "feature/calls/" not in root.as_posix():
+        continue
+    for file, line_number, imported in imports_for(root):
+        if any(imported == prefix or imported.startswith(prefix + ".") for prefix in calls_module_forbidden):
+            failures.append(
+                f"{display(file)}:{line_number}: "
+                f"the calls module reaches into the app shell ({imported}); "
+                f"use AppEntryPoints or CallDependencies"
+            )
+
 call_state_banner = resolve("ui/components/CallStateBanner.kt")
 call_state_banner_forbidden = (
     "data.repository.ContactRepository",

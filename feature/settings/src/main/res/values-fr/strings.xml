@@ -294,7 +294,7 @@
     <string name="recent_calls_widget_card_description">Ajoutez le widget des appels récents pour rappeler depuis votre écran d\'accueil.</string>
     <string name="expenses_widget_card_description">Ajoutez le widget des dépenses pour suivre le budget du mois depuis votre écran d\'accueil.</string>
     <string name="theme_mode_label">Mode d\'affichage</string>
-    <string name="tools_customize_description">Réorganisez les outils et choisissez ceux à afficher</string>
+    <string name="tools_customize_description">Affichage, configurations et ordre des outils</string>
     <string name="tools_section_description">Configurez la visibilité et l\'ordre des outils supplémentaires</string>
     <string name="tools_section_title">Outils</string>
     <string name="phone_status_current_state">État actuel : %1$s</string>
@@ -320,10 +320,14 @@
         <item quantity="many">%d bloqués</item>
         <item quantity="other">%d bloqués</item>
     </plurals>
-    <string name="onboarding_welcome_title">Votre téléphone, en plus simple</string>
-    <string name="onboarding_welcome_subtitle">Un composeur et carnet de contacts épuré et privé, pensé pour le quotidien.</string>
-    <string name="onboarding_optional_tools_title">Outils facultatifs</string>
-    <string name="onboarding_optional_tools_description">Choisissez les extras affichés dans Fun Phone. Vous pourrez modifier ce choix dans les paramètres.</string>
+    <string name="onboarding_welcome_title">Privé, et à votre façon</string>
+    <string name="onboarding_purpose_title">À quoi va vous servir Fun Phone ?</string>
+    <string name="onboarding_purpose_phone">Téléphone et contacts</string>
+    <string name="onboarding_purpose_phone_description">Composeur, contacts et appels à votre style, sans outils supplémentaires.</string>
+    <string name="onboarding_purpose_tools">Notes, mots de passe et autres outils</string>
+    <string name="onboarding_purpose_tools_description">Gardez votre application Téléphone. Aucune autorisation requise pour commencer.</string>
+    <string name="onboarding_purpose_everything">Tout</string>
+    <string name="onboarding_purpose_everything_description">Téléphone, contacts et tous les outils.</string>
     <string name="onboarding_step_count">Étape %1$d sur %2$d</string>
     <string name="onboarding_role_title">Faites de Fun Phone votre appli Téléphone</string>
     <string name="onboarding_role_subtitle">Vous activez ainsi les appels, les contacts, l’historique et les notifications. Vous pouvez revenir en arrière à tout moment dans les réglages Android.</string>
@@ -492,9 +496,7 @@
     <string name="about_footer_legal">%1$s · Sous licence %2$s</string>
     <string name="onboarding_badge_open_source">Gratuit et open source</string>
     <string name="onboarding_value_private_title">Privé par conception</string>
-    <string name="onboarding_value_private_body">Vos contacts et appels restent sur votre appareil. Sans publicité ni analyse.</string>
-    <string name="onboarding_value_calls_title">Des appels plus fluides</string>
-    <string name="onboarding_value_calls_body">Un composeur rapide avec recherche T9, appels récents et double SIM.</string>
+    <string name="onboarding_value_private_body">Vos appels, notes et mots de passe restent sur votre appareil. Sans publicité ni analyse.</string>
     <string name="onboarding_value_personal_title">À votre image</string>
     <string name="onboarding_value_personal_body">Thèmes, polices et outils facultatifs à activer quand vous voulez.</string>
     <string name="onboarding_footer_note">Aucun compte requis. Vous pourrez tout modifier plus tard.</string>
@@ -566,4 +568,18 @@
     <string name="call_background_image">Votre image</string>
     <string name="call_background_image_description">Choisissez une photo de votre galerie.</string>
     <string name="call_background_image_error">Impossible d\'utiliser cette image. Essayez-en une autre.</string>
+    <string name="call_ringtone_description">S\'applique à tous les appels, sauf ceux des contacts qui ont déjà leur propre sonnerie.</string>
+    <string name="call_ringtone_random">Aléatoire</string>
+    <string name="call_ringtone_random_description">Chaque appel joue une sonnerie différente de votre liste</string>
+    <string name="call_ringtone_random_value">Aléatoire (%1$d)</string>
+    <string name="call_ringtone_included_hint">Cochez celles qui peuvent sonner</string>
+    <string name="call_ringtone_own_title">Vos sonneries</string>
+    <string name="call_ringtone_own_description">Chansons ou sons de votre téléphone (maximum : %1$d). Fun Phone garde sa propre copie.</string>
+    <string name="call_ringtone_add">Ajouter depuis le téléphone</string>
+    <string name="call_ringtone_adding">Ajout en cours…</string>
+    <string name="call_ringtone_remove">Retirer %1$s</string>
+    <string name="call_ringtone_empty">Si la liste est vide, la sonnerie du téléphone est utilisée.</string>
+    <string name="call_ringtone_add_error">Certains fichiers n\'ont pas pu être ajoutés. Utilisez des fichiers audio de %1$d Mo maximum.</string>
+    <string name="call_ringtone_limit">Votre liste est pleine (maximum : %1$d). Retirez une sonnerie pour en ajouter une autre.</string>
+    <string name="sim_contacts_description">Copiez les contacts de votre carte SIM sur le téléphone ou dans un compte</string>
 </resources>

@@ -164,12 +164,17 @@ fun rememberReorderState(
     onLift: () -> Unit,
     onMove: (from: Int, to: Int) -> Unit,
     onDrop: () -> Unit,
+    leadingItems: Int = 0,
+    canDrag: (String) -> Boolean = { true },
+    onBlocked: () -> Unit = {},
 ): ReorderState = rememberReorderState(
-    layout = remember(gridState) { GridReorderLayout(gridState) },
+    layout = remember(gridState, leadingItems) { GridReorderLayout(gridState, leadingItems) },
     indexOf = indexOf,
     onLift = onLift,
     onMove = onMove,
     onDrop = onDrop,
+    canDrag = canDrag,
+    onBlocked = onBlocked,
 )
 
 @Composable

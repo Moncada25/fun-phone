@@ -170,10 +170,12 @@ fun InCallLayout(
             modifier = Modifier
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing),
+            contentAlignment = Alignment.TopCenter,
         ) {
             if (landscape) {
                 Row(
                     modifier = Modifier
+                        .widthIn(max = IN_CALL_LANDSCAPE_MAX_WIDTH)
                         .fillMaxSize()
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -219,6 +221,7 @@ fun InCallLayout(
             } else {
                 Column(
                     modifier = Modifier
+                        .widthIn(max = IN_CALL_PORTRAIT_MAX_WIDTH)
                         .fillMaxSize()
                         .padding(horizontal = 20.dp)
                         .padding(top = 12.dp, bottom = if (compact) 12.dp else 28.dp),
@@ -246,6 +249,9 @@ fun InCallLayout(
         }
     }
 }
+
+internal val IN_CALL_PORTRAIT_MAX_WIDTH = 560.dp
+internal val IN_CALL_LANDSCAPE_MAX_WIDTH = 960.dp
 
 @Immutable
 data class InCallControlState(

@@ -1,91 +1,79 @@
-# Fun Phone Privacy Policy
+# Fun Phone privacy policy
 
-**Effective date:** 2026-11-03
-**Applies to:** Fun Phone Play and Community distributions, version 3.18.0 and later
+**English** · [Español](PRIVACY.es.md)
 
-## Español
+**Effective date:** 2026-11-03\
+**Last updated:** 2026-12-30\
+**Applies to:** the Google Play and community versions of Fun Phone, 3.18.0 and later
 
-Fun Phone es un marcador Android privado. La app no contiene Firebase, publicidad, analítica,
-telemetría, autenticación remota ni almacenamiento en la nube. Fun Phone no recopila, vende ni
-comparte contactos, llamadas ni contenido personal con el desarrollador.
+## In short
 
-Los contactos, favoritos, historial de llamadas, configuraciones, notas, contraseñas y demás
-contenido permanecen en el dispositivo y se procesan localmente. Los fondos personalizados de
-llamadas también se guardan en el almacenamiento privado local y no se incluyen en las exportaciones
-de contactos. Las fotos se comparten como archivos locales `content://` mediante Android Sharesheet;
-los JSON y códigos QR nunca publican una foto en un servidor.
+- Fun Phone has no ads, account, Firebase or developer cloud.
+- The developer doesn't collect, sell or receive your contacts, calls or personal content.
+- Fun Phone's own code goes online for two optional features, and only when you ask.
+- QR codes are read on the phone. Google Play versions up to 3.23.0 use a Google library for it that sends
+  technical metrics to Google. Later versions don't include it. The community version has no Google libraries.
 
-Fun Phone solicita únicamente permisos relacionados con las funciones que activa el usuario:
-contactos, teléfono, registro de llamadas, cámara, micrófono, calendario, notificaciones y alarmas.
-El backup cloud está desactivado mediante las reglas incluidas. Se conserva la transferencia local
-entre dispositivos autorizada por Android. El vault se bloquea al salir o apagar la pantalla; los
-borradores del vault y de notas protegidas usan cifrado y se restauran solo tras autenticar.
+## What stays on your phone
 
-La herramienta opcional de festivos solicita autorización dentro de la app antes de usar la red.
-Al aceptarla, Fun Phone realiza una solicitud HTTPS directa a `date.nager.at` con el país y año
-seleccionados. No incluye contactos, llamadas ni eventos del calendario. Como en cualquier conexión
-web, el servicio recibe necesariamente la dirección IP y metadatos técnicos de la solicitud y los
-trata según su propia política. La consulta solo ocurre al abrir o actualizar esta herramienta.
+Contacts, favorites, call history, settings, notes, passwords, expenses and the rest of your content are stored
+and processed on the device. This includes:
 
-La vista previa social/web es una excepción de red iniciada por el usuario: al abrir el preview, elegir una red social
-o introducir una URL HTTPS, Fun Phone carga esa dirección en un WebView integrado. El sitio elegido
-puede recibir la URL, la dirección IP, cookies y metadatos técnicos según su propia política. Fun Phone no
-envía contactos, llamadas ni otros datos de la app a esa vista.
+- **Call backgrounds and ringtones.** The photos and sounds you choose are copied to the app's private storage.
+  They are not part of contact exports.
+- **SIM card contacts.** They are read to show them in the app. The SIM changes only when you save, edit or
+  delete a contact on it.
+- **Vault and protected notes.** They lock when you leave the app or turn off the screen. Their drafts are
+  encrypted and come back only after you unlock.
 
-Otras acciones salen de Fun Phone: abrir un enlace o perfil social fuera de la vista previa entrega
-la URL a la aplicación que elija el usuario; reconocimiento y síntesis de voz son prestados por el
-proveedor configurado en Android; y Play In-App Review es mostrado por Google Play. Esos proveedores
-procesan la acción bajo sus propias políticas. Fun Phone no recibe el audio, la reseña ni el resultado
-de la reseña.
+Android cloud backup is turned off for the app. Android's own transfer between devices, which you authorize, still
+works.
 
-El usuario puede borrar datos desde Ajustes de Android, desinstalar la app, eliminar contactos o
-revocar permisos en cualquier momento. Para preguntas de privacidad, abre un issue en el
-repositorio público del proyecto una vez disponible o usa el canal de soporte indicado en Google
-Play.
+## What goes online
 
-## English
+| Feature | When | What is sent | Who receives it |
+|---|---|---|---|
+| Public holidays | After you accept the notice, when you open or refresh the tool | The country and year you choose | `date.nager.at` |
+| Social and web preview | When you load a profile, a search or a website | The address you request. The site may also use cookies | The site you choose, or Google for searches |
 
-Fun Phone is a private Android dialer. The app contains no Firebase, ads, analytics, telemetry,
-remote authentication, or cloud storage. Fun Phone does not collect, sell, or share contacts, calls,
-or personal content with the developer.
+As with any web connection, the service that answers also receives your IP address and technical data about the
+request, and handles them under its own policy. Fun Phone never adds contacts, calls or calendar events. Both
+connections use HTTPS.
 
-Contacts, favorites, call history, settings, notes, passwords, and other content remain on the
-device and are processed locally. Custom incoming-call backgrounds also remain in private local
-storage and are not included in contact exports. Photos are shared as local `content://` files
-through Android Sharesheet; JSON and QR exports never publish a photo to a server.
+## Software from other providers
 
-Fun Phone only requests permissions tied to features the user enables: contacts, phone, call log,
-camera, microphone, calendar, notifications, and alarms. Cloud backup is disabled by the app rules; Android-authorized local device transfer is retained.
-Protected surfaces lock on background/screen off. Vault and protected-note drafts use encryption
-and are restored only after authentication.
+- **Google ML Kit, only in Google Play versions up to 3.23.0.** Their QR scanner processes images on the phone.
+  According to [Google's disclosure](https://developers.google.com/ml-kit/android-data-disclosure), ML Kit sends
+  Google device and app information, an identifier for the installation, and performance and usage metrics. Later
+  versions read QR codes with ZXing, which sends nothing. Update the app to remove ML Kit.
+- **Google Play In-App Review, only in the Google Play version.** Google Play shows the review card. Fun Phone
+  doesn't know whether you left a review or what it says.
+- **Speech.** Dictation and reading aloud use the speech provider set in Android, which may process audio or text
+  online.
+- **Your accounts.** An account you add to Android, such as Google, may sync contacts and calendars under its own
+  settings.
+- **Links and sharing.** When you open a link or share a file, the app you choose receives it.
 
-The optional public-holidays tool requests in-app approval before it uses the network. After
-approval, Fun Phone sends a direct HTTPS request to `date.nager.at` containing the selected country
-and year. It never includes contacts, calls, or calendar entries. As with any web connection, the
-service necessarily receives the IP address and technical request metadata and processes them under
-its own policy. Requests occur only while opening or refreshing this tool.
+Each provider applies its own policy.
 
-The social/web preview is a user-initiated network exception: after the user opens the preview, chooses a social network
-or enters an HTTPS URL, Fun Phone loads that address in an embedded WebView. The selected site may
-receive the URL, IP address, cookies, and technical request metadata under its own policy. Fun Phone does not
-send contacts, calls, or other app data to the preview.
+## Permissions
 
-Some other user actions leave Fun Phone: opening a link or social profile outside the preview hands
-the URL to the app chosen by the user; speech recognition and synthesis are provided by the provider
-configured in Android; and Google Play renders the In-App Review flow. Those providers process the
-action under their own policies. Fun Phone does not receive the audio, the review, or whether a review
-was submitted.
+Fun Phone asks only for permissions tied to its features: contacts, phone, call log, camera, microphone, calendar,
+notifications and alarms. The [user guide](docs/USER_GUIDE.md#permissions) says what each one is for. You can deny
+or revoke them at any time.
 
-Users can clear app data in Android Settings, uninstall the app, delete contacts, or revoke
-permissions at any time. For privacy questions, open an issue in the public project repository once
-available or use the support channel shown on Google Play.
+## Your control
 
-## Verifiable implementation
+You can delete content in the app, clear its data in the Android settings or uninstall it. The developer has no
+copy to delete. Files you exported stay where you saved them.
 
-- Both distributions declare `INTERNET` and `ACCESS_NETWORK_STATE` for the disclosed, opt-in
-  Nager.Date holiday lookup and the user-requested HTTPS social/web preview.
-- Both distributions use local/no-op adapters for telemetry, integrity, and photo sharing.
-- The Play distribution contains only Google Play's In-App Review client; it contains no Firebase
-  runtime or Google Services configuration.
-- The detailed audit and release checks live in `PRIVACY_DATA_FLOW.md` and
-  `PLAY_DATA_SAFETY.md`.
+## Questions
+
+Open an [issue](https://github.com/Moncada25/fun-phone/issues) or write to santiago.moncada.dev@gmail.com. For
+security problems, follow [SECURITY.md](SECURITY.md).
+
+## How to check it
+
+The code is public. [PRIVACY_DATA_FLOW.md](PRIVACY_DATA_FLOW.md) lists each data flow, and
+[TELEMETRY.md](TELEMETRY.md) explains the policy on telemetry. `scripts/verify-zero-collection.sh` checks the
+network code, permissions and dependencies of the Google Play version.

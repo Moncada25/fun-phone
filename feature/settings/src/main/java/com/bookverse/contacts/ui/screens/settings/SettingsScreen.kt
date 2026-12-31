@@ -1,5 +1,8 @@
 package com.bookverse.contacts.ui.screens.settings
 
+import com.bookverse.contacts.domain.navigation.StartupDestinationPolicy
+import com.bookverse.contacts.ui.viewmodel.BlockedNumbersViewModel
+import com.bookverse.contacts.ui.viewmodel.ContactImportViewModel
 import androidx.activity.result.PickVisualMediaRequest
 import android.os.Build
 import com.bookverse.contacts.data.backup.AppBackupManager
@@ -9,7 +12,6 @@ import android.annotation.SuppressLint
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
-import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -53,15 +55,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
-import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -73,8 +67,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
@@ -132,7 +124,6 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import kotlin.math.roundToInt
 import com.bookverse.contacts.ui.components.StateViewSize
 import com.bookverse.contacts.ui.components.EmptyState
 
@@ -145,6 +136,8 @@ fun SettingsScreen(
     appBackupManager: AppBackupManager,
     onFontChange: (() -> Unit)? = null,
     contactsViewModel: ContactsViewModel,
+    blockedNumbersViewModel: BlockedNumbersViewModel,
+    contactImportViewModel: ContactImportViewModel,
     notesViewModel: NotesViewModel,
     listState: LazyListState,
     onNavigateToPhoneStatus: () -> Unit = {},
@@ -153,13 +146,16 @@ fun SettingsScreen(
     onNavigateToTagManager: () -> Unit = {},
     onNavigateToDuplicateContacts: () -> Unit = {},
     onNavigateToContactRecycleBin: () -> Unit = {},
-    onNavigateToToolsReorder: () -> Unit = {}
+    onNavigateToSimContacts: () -> Unit = {},
+    onOpenToolsOptions: () -> Unit = {}
 ) {
     val backgroundColor = MaterialTheme.colorScheme.background
     val context = LocalContext.current
     val resources = LocalResources.current
     val snackbar = rememberAppSnackbarState()
     UiMessageEffect(contactsViewModel.messages, snackbar)
+    UiMessageEffect(contactImportViewModel.messages, snackbar)
+    LaunchedEffect(Unit) { blockedNumbersViewModel.events.collect { snackbar.show(message = it.message, type = it.kind) } }
     val fontType by appSettingsViewModel.fontType.collectAsStateWithLifecycle()
     val animationSpeed by appSettingsViewModel.animationSpeed.collectAsStateWithLifecycle()
     val transitionType by appSettingsViewModel.transitionType.collectAsStateWithLifecycle()
@@ -190,11 +186,13 @@ fun SettingsScreen(
     var activeSheet by rememberSaveable { mutableStateOf<SettingsSheet?>(null) }
     val dismissSheet = { activeSheet = null }
     val coroutineScope = rememberCoroutineScope()
-    val contacts by contactsViewModel.contacts.collectAsStateWithLifecycle()
+    val contacts by contactsViewModel.phoneContacts.collectAsStateWithLifecycle()
     val accounts by contactsViewModel.accounts.collectAsStateWithLifecycle()
-    val isImporting by contactsViewModel.isImporting.collectAsStateWithLifecycle()
-    val importResult by contactsViewModel.importResult.collectAsStateWithLifecycle()
-    val blockedNumbers by contactsViewModel.blockedNumbers.collectAsStateWithLifecycle()
+    val isVCardImporting by contactsViewModel.isImporting.collectAsStateWithLifecycle()
+    val isJsonImporting by contactImportViewModel.isImporting.collectAsStateWithLifecycle()
+    val isImporting = isVCardImporting || isJsonImporting
+    val importResult by contactImportViewModel.importResult.collectAsStateWithLifecycle()
+    val blockedNumbers by blockedNumbersViewModel.blockedNumbers.collectAsStateWithLifecycle()
     val callSettingsViewModel: CallSettingsViewModel = viewModel(
         factory = CallSettingsViewModel.provideFactory(
             context.applicationContext as android.app.Application,
@@ -335,7 +333,7 @@ fun SettingsScreen(
     val restoreJsonLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) {
-                contactsViewModel.importContacts(uri, defaultAccount)
+                contactImportViewModel.importContacts(uri, defaultAccount)
             }
         }
     val vCardResult by contactsViewModel.vCard.result.collectAsStateWithLifecycle()
@@ -489,6 +487,7 @@ fun SettingsScreen(
         onMessage = { message, type -> snackbar.show(message = message, type = type) },
     )
     val toolsOrder by appSettingsViewModel.toolsOrder.collectAsStateWithLifecycle()
+    val effectiveStartupScreen = StartupDestinationPolicy.effectiveScreen(startupScreen, toolsOrder, passwordManagerEnabled)
 
     val hasContactsPermission = PermissionUtils.hasContactsPermission(context)
 
@@ -581,11 +580,12 @@ fun SettingsScreen(
             stringResource(callAnswerStyleLabelRes(callAnswerStyle)),
             callBackgroundLabel(callSettings.callBackground),
         ),
+        callRingtoneValue = callRingtoneLabel(callSettings.callRingtone),
         speedDialValue = speedDialValue,
         quickRepliesValue = stringResource(
             if (callSettings.quickReplies == null) R.string.quick_replies_default else R.string.quick_replies_custom,
         ),
-        startupScreenValue = stringResource(startupScreenLabelRes(startupScreen)),
+        startupScreenValue = stringResource(startupScreenLabelRes(effectiveStartupScreen)),
         languageValue = stringResource(appLanguage.labelRes),
         toolsMenuVisible = !toolsOrder.toolsMenuHidden,
         incomingCallDisplay = incomingCallDisplay,
@@ -613,13 +613,15 @@ fun SettingsScreen(
         onSurpriseEffect = { activeSheet = SettingsSheet.SURPRISE_EFFECT },
         onVibration = { activeSheet = SettingsSheet.VIBRATION },
         onToolsMenuVisibleChanged = { visible -> appSettingsViewModel.setToolsMenuHidden(context, !visible) },
-        onCustomizeTools = onNavigateToToolsReorder,
+        onCustomizeTools = onOpenToolsOptions,
         onProfile = onNavigateToProfile,
         onDefaultAccount = { activeSheet = SettingsSheet.DEFAULT_ACCOUNT },
         onTagManager = onNavigateToTagManager,
         onDuplicateContacts = onNavigateToDuplicateContacts,
+        onSimContacts = onNavigateToSimContacts,
         onBlockedNumbers = { activeSheet = SettingsSheet.BLOCKED_NUMBERS },
         onCallAppearance = { activeSheet = SettingsSheet.CALL_APPEARANCE },
+        onCallRingtone = { activeSheet = SettingsSheet.CALL_RINGTONE },
         onCallOptions = { activeSheet = SettingsSheet.CALL_OPTIONS },
         onCallSim = { activeSheet = SettingsSheet.CALL_SIM },
         onSpamFilter = { activeSheet = SettingsSheet.SPAM_FILTER },
@@ -862,8 +864,8 @@ fun SettingsScreen(
                 importResult ?: 0,
                 importResult ?: 0,
             ),
-            onDismiss = { contactsViewModel.clearImportResult() },
-            onButtonClick = { contactsViewModel.clearImportResult() },
+            onDismiss = { contactImportViewModel.clearImportResult() },
+            onButtonClick = { contactImportViewModel.clearImportResult() },
         )
     }
     ContactVCardResultHost(
@@ -910,7 +912,8 @@ fun SettingsScreen(
             darkModeStyle = darkModeStyle,
             accentBarStyle = accentBarStyle,
             appLanguage = appLanguage,
-            startupScreen = startupScreen,
+            startupScreen = effectiveStartupScreen,
+            startupScreenOptions = StartupDestinationPolicy.options(toolsOrder, passwordManagerEnabled),
             fontScale = fontScale,
             listDensity = listDensity,
             glassEffects = glassEffects,
@@ -974,13 +977,7 @@ fun SettingsScreen(
         },
     )
     if (activeSheet == SettingsSheet.BLOCKED_NUMBERS) {
-        BlockedNumbersSheet(
-            blockedNumbers = blockedNumbers,
-            onDismiss = dismissSheet,
-            onUnblockContact = contactsViewModel::unblockContact,
-            onUnblockNumber = contactsViewModel::unblockNumber,
-            onBlockNumber = contactsViewModel::blockNumber,
-        )
+        BlockedNumbersSheet(blocking = blockedNumbersViewModel, blockedNumbers = blockedNumbers, onDismiss = dismissSheet)
     }
     if (activeSheet == SettingsSheet.LAUNCHER_ICON) {
         LauncherIconSheet(
@@ -1020,6 +1017,9 @@ fun SettingsScreen(
             },
             onDismiss = dismissSheet,
         )
+    }
+    if (activeSheet == SettingsSheet.CALL_RINGTONE) {
+        CallRingtoneSettings(state = callSettings, viewModel = callSettingsViewModel, onDismiss = dismissSheet)
     }
     if (activeSheet == SettingsSheet.CALL_OPTIONS) {
         SettingsGroupSheet(
@@ -1163,43 +1163,3 @@ private data class ShortcutOption(
     val description: String,
     val icon: ImageVector
 )
-
-private fun createShortcutBitmap(
-    painter: Painter,
-    density: Density,
-    layoutDirection: LayoutDirection,
-    backgroundColor: Color,
-    iconColor: Color
-): Bitmap {
-    val sizePx = with(density) { 108.dp.toPx().roundToInt() }
-    val imageBitmap = ImageBitmap(sizePx, sizePx)
-    val canvas = Canvas(imageBitmap)
-    val drawScope = CanvasDrawScope()
-    val totalSize = Size(sizePx.toFloat(), sizePx.toFloat())
-    val iconSize = sizePx * 0.9f
-    val offset = (sizePx - iconSize) / 2f
-    drawScope.draw(
-        density = density,
-        layoutDirection = layoutDirection,
-        canvas = canvas,
-        size = totalSize
-    ) {
-        drawRoundRect(
-            color = backgroundColor,
-            size = totalSize,
-            cornerRadius = CornerRadius(sizePx * 0.22f, sizePx * 0.22f)
-        )
-        withTransform({
-            translate(left = offset, top = offset)
-        }) {
-            with(painter) {
-                draw(
-                    size = Size(iconSize, iconSize),
-                    alpha = 1f,
-                    colorFilter = ColorFilter.tint(iconColor)
-                )
-            }
-        }
-    }
-    return imageBitmap.asAndroidBitmap()
-}

@@ -72,10 +72,10 @@ flowchart TD
 Las superficies del sistema pueden entrar sin recorrer la navegación principal. Deben restaurar el
 contexto correcto y ofrecer una salida clara.
 
-El onboarding tiene dos pasos: una bienvenida breve y una configuración guiada. La bienvenida
-explica que las herramientas son opcionales y conserva los presets de herramientas (incluido el
-modo personalizado) para elegirlas desde el primer uso; la misma selección permanece disponible
-en Ajustes. La configuración pide un solo paso, el rol de teléfono, y explica qué activa y qué lista
+La bienvenida hace una sola pregunta: para qué se quiere la app. Teléfono y contactos viene elegido y,
+como Todo, sigue a una configuración guiada; Notas, contraseñas y otras herramientas entra directo a
+Herramientas, sin pedir permisos, y el indicador muestra un solo paso. La respuesta fija las herramientas visibles y la pantalla
+inicial al terminar, no al tocarla. Los presets y el modo personalizado se eligen en Ajustes. La configuración pide un solo paso, el rol de teléfono, y explica qué activa y qué lista
 de accesos puede mostrar Android; solo enumera los permisos que falten después. Quien no quiera
 cambiar su app de teléfono puede usar solo sus contactos. Las alarmas exactas no se piden aquí: los
 recordatorios de cumpleaños las ofrecen en la ficha del contacto. Cada acción se inicia con una
@@ -239,7 +239,7 @@ La expansión responde a la tarea de cada destino, no a la mera presencia de scr
 | Explorar: Contactos, Favoritos, Historial, Herramientas, catálogo de Juegos | Compacto inicial, expandible al tirar desde el inicio | Acercar título y acciones sin quitar espacio al recorrer contenido. |
 | Consultar: detalle de contacto, perfil, Ajustes, Estado del teléfono, Acerca de, gastos y calendarios | Compacto inicial, expandible | Mantener continuidad con las listas y facilitar el acceso a las acciones de consulta. |
 | Administrar listas: notas, contraseñas, carpetas, papeleras, etiquetas y duplicados | Compacto inicial, expandible; fijo durante búsqueda/selección cuando aplique | Recorrer colecciones conservando las acciones contextuales estables. |
-| Ordenar herramientas | Compacto inicial, expandible durante scroll; inmóvil durante el arrastre de una herramienta | Es también un catálogo largo de presets y visibilidad. El arrastre no debe desplazar los destinos de colocación. |
+| Ordenar herramientas | Compacto inicial, expandible durante scroll; inmóvil durante el arrastre de una herramienta | Es una lista larga con el interruptor de cada herramienta. El arrastre no debe desplazar los destinos de colocación. |
 | Crear/editar contacto o perfil, Nota, Checklist, contraseña, recordatorio y grabación | Compacto fijo | Priorizar campos, teclado, selección de texto y acciones de edición sin moverlos al cambiar de dirección. |
 | Ordenar favoritos | Compacto fijo | La tarea principal es colocar tarjetas en una cuadrícula; mantener referencias espaciales estables. |
 | Marcador, QR, voz, Pomodoro, Paint, collage y partidas | Compacto fijo | Reservar espacio y estabilidad para entrada, cámara, lienzo o controles interactivos. |
@@ -258,6 +258,12 @@ lista filtrada y sin duplicados.
 - Los formularios muestran labels persistentes, errores cercanos al campo y una acción de envío
   inequívoca.
 - El teclado, selección de texto y autofill no deben romper acciones nativas esperadas.
+- La pestaña Herramientas se ve en lista o en cuadrícula (`ToolsViewMode`, lista por defecto). La vista y
+  los presets se eligen en `ToolsOptionsSheet`, que se aloja en `MainScreen` porque también se abre desde
+  Ajustes y los avisos de permisos. El preset Teléfono esencial oculta la pestaña, igual que el interruptor de
+  Ajustes, y sale marcado siempre que esté oculta. El orden vive en su propia
+  pantalla, que usa la misma disposición para arrastrar; las columnas salen del ancho y del tamaño de letra
+  (`ToolsGridPolicy`), con una sola si la letra es muy grande.
 - Los grids deben responder al ancho disponible; el número configurable de columnas nunca puede
   producir targets ilegibles o inaccesibles.
 
@@ -314,6 +320,25 @@ modificada debe cumplir:
 - soporte de portrait, landscape y split screen sin perder acciones;
 - soporte de anchos compactos, medios de 600–839 dp y expandidos de 840 dp o más;
 - ausencia de contenido atrapado bajo system bars o fuera del viewport.
+
+`WindowWidthClass` (`:core:designsystem`) clasifica el ancho de la ventana con esos umbrales a
+partir de `LocalWindowInfo`, sin dependencias adaptativas externas. Las pestañas principales lo
+aplican así:
+
+- **Compacto (< 600 dp):** dock inferior y FAB de marcar, como en un teléfono.
+- **Medio (600–839 dp):** `MainTabNavigationRail` en el borde inicial sustituye al dock, con el FAB
+  de marcar en su cabecera; el contenido ocupa el resto. La barra lateral sigue las reglas de
+  labels del dock: Minimal y Retro siempre los muestran, el estilo Moderno según
+  `NavigationLabelMode`, y sin label el título es el `contentDescription`. El destino activo usa
+  `primaryContainer` como indicador.
+- **Expandido (≥ 840 dp):** además, Contactos e Historial muestran lista y detalle a la vez con
+  `ListDetailLayout` (42 % y 58 %, separados por un divisor). Tocar un contacto abre su detalle en
+  el panel derecho en vez de a pantalla completa; mientras no hay ninguno elegido,
+  `DetailPanePlaceholder` invita a elegir uno. Atrás cierra primero el detalle. Favoritos,
+  Herramientas y las pantallas secundarias siguen a pantalla completa.
+
+La pantalla de llamada centra su contenido con un ancho máximo de 560 dp en vertical y 960 dp en
+horizontal, para que los controles no se separen en una tablet.
 
 Las capturas de `screenshots/` ilustran la aplicación publicada, pero no son especificaciones
 normativas. El código, este sistema de diseño y los gates de calidad prevalecen si una captura queda
@@ -653,13 +678,22 @@ ejemplo, así que no se mantiene una copia aparte.
   ya cargó, nunca pasa por el fondo liso. Si un contacto tiene un solo fondo, entrante o en curso, se
   usa en toda la llamada (`CallBackgroundPolicy.forWholeCall`). El fondo de un contacto puede ser una
   imagen o uno de los incluidos, y siempre gana al general.
+- Los contactos de la SIM salen en la lista con `SimBadge` y su propia fila en el sheet de cuentas. Usan el
+  mismo formulario con solo nombre y un número; lo que la SIM no guarda se ofrece con «Guardar en el teléfono».
+  Si el contacto también está en el teléfono, se muestra una sola vez (`SimContactPolicy.merge`).
 - El tono de un contacto se elige en `ContactRingtoneSheet`: predeterminado del teléfono, un sonido del
   teléfono, un tono de Fun Phone o silencio, que solo vibra. El formulario lo guarda con el resto; la ficha del contacto lo
   guarda al elegir. Si el sonido ya no puede reproducirse, suena el predeterminado.
 - Los tonos incluidos son `IncludedRingtone` con su OGG en `res/raw` de `:core:ui`. Se abren desde su
   propia opción, como los fondos de Fun Phone, y Atrás vuelve a las opciones. Cada fila tiene un botón que
-  reproduce una vuelta por el canal multimedia. Se guardan como `android.resource` con el nombre del
+  reproduce una vuelta por el canal multimedia (`RingtonePreview`, compartido con Ajustes). Se guardan como `android.resource` con el nombre del
   recurso; no renombrar esos archivos.
+- El tono general se elige en `CallRingtoneSheet`, en Ajustes, con las mismas opciones que un contacto más
+  aleatorio. Las dos hojas usan `RingtoneSheet` de `:core:ui`; la de Ajustes sigue abierta al elegir. La
+  lista del aleatorio son los tonos de Fun Phone marcados y los del usuario, y solo aparece con esa opción
+  activa. El tono o el silencio de un contacto siempre gana al general. No se repite el tono anterior si hay
+  otro (`RingtonePlaylistPolicy`); con la lista vacía o un archivo dañado suena el predeterminado. Los errores
+  al agregar se muestran dentro de la hoja, porque un snackbar quedaría detrás.
 - Los fondos incluidos son datos: `CallBackgroundPreset.art` describe degradado, halos y siluetas en
   coordenadas relativas. `CallBackgroundArtwork` los dibuja en la llamada y `CallBackgroundThumbnail`,
   una sola vez en un bitmap, en `CallBackgroundPresetPicker`, la cuadrícula que comparten Ajustes y el

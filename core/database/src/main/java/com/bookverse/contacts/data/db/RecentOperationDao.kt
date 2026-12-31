@@ -13,6 +13,9 @@ interface RecentOperationDao {
     @Query("SELECT * FROM recent_operations ORDER BY date DESC")
     fun getLocalOperations(): Flow<List<RecentOperation>>
 
+    @Query("SELECT * FROM recent_operations ORDER BY date DESC LIMIT :limit")
+    fun observeLatestOperations(limit: Int): Flow<List<RecentOperation>>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOperation(operation: RecentOperation)
 

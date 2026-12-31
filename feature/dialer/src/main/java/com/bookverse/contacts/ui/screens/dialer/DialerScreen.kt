@@ -52,6 +52,7 @@ import com.bookverse.contacts.settings.AppDataStore
 import com.bookverse.contacts.ui.theme.AccentBarStyle
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.utils.VibrationUtils
+import com.bookverse.contacts.ui.screens.history.CallHistoryStore
 import contacts.core.entities.PhoneEntity
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
@@ -64,6 +65,7 @@ fun DialerScreen(
     onBack: () -> Unit,
     appSettingsViewModel: AppSettingsViewModel = viewModel(),
     directory: DialerDirectory,
+    history: CallHistoryStore,
     phoneNumber: String,
     onPhoneNumberChange: (String) -> Unit,
     onAddContactClick: (String, Country?) -> Unit = { _, _ -> },
@@ -97,8 +99,7 @@ fun DialerScreen(
     val vibrationDuration by appSettingsViewModel.vibrationDuration.collectAsStateWithLifecycle()
     val vibrationPattern by appSettingsViewModel.vibrationPattern.collectAsStateWithLifecycle()
     val profileContact = directory.profile.collectAsStateWithLifecycle().value
-    val localRecents by directory.localOperations.collectAsStateWithLifecycle()
-    val callLogRecents by directory.callLogs.collectAsStateWithLifecycle()
+    val historyState by history.uiState.collectAsStateWithLifecycle()
     val topUsedContacts by directory.topUsedContacts.collectAsStateWithLifecycle(initialValue = emptyList())
     val speedDialContacts by appSettingsViewModel.speedDialContacts.collectAsStateWithLifecycle()
 
@@ -154,12 +155,8 @@ fun DialerScreen(
 
     val allContacts by directory.contacts.collectAsStateWithLifecycle()
 
-    val smartSuggestions = remember(localRecents, callLogRecents, topUsedContacts) {
-        buildSmartSuggestions(
-            localRecents = localRecents,
-            callLogRecents = callLogRecents,
-            topUsedContacts = topUsedContacts
-        )
+    val smartSuggestions = remember(historyState.localOperations, historyState.callLogs, topUsedContacts) {
+        buildSmartSuggestions(historyState.localOperations, historyState.callLogs, topUsedContacts)
     }
 
     val suggestionEntries = remember(smartSuggestions) {
@@ -346,7 +343,7 @@ fun DialerScreen(
     fun openWhatsApp(targetNumber: String) {
         coroutineScope.launch {
             val contact = directory.findContactByPhoneNumber(targetNumber)
-            directory.addRecentOperation(
+            history.addOperation(
                 contact ?: Contact(
                     name = unknownTitle,
                     phones = listOf(
@@ -407,7 +404,7 @@ fun DialerScreen(
             lastDialedNumber = sanitizeDialerInput(storedNumber)
         }
 
-        directory.fetchAllRecentOperations()
+        history.refresh()
     }
 
     LaunchedEffect(phoneNumber) {

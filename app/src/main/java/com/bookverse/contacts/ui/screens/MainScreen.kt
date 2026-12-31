@@ -1,5 +1,8 @@
 package com.bookverse.contacts.ui.screens
 
+import com.bookverse.contacts.ui.viewmodel.ContactImportViewModel
+import com.bookverse.contacts.ui.viewmodel.BlockedNumbersViewModel
+import com.bookverse.contacts.ui.screens.history.CallHistoryStore
 import android.os.SystemClock
 import com.bookverse.contacts.domain.expenses.PendingSharedExpense
 import android.app.Application
@@ -36,10 +39,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.bookverse.contacts.App
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.ui.components.DialerFloatingActionButton
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.domain.contacts.ContactInputPolicy
+import com.bookverse.contacts.domain.navigation.StartupDestinationPolicy
 import com.bookverse.contacts.data.notes.ChecklistItem
 import com.bookverse.contacts.data.notes.Note
 import com.bookverse.contacts.data.notes.NoteLookup
@@ -47,7 +52,6 @@ import com.bookverse.contacts.data.notes.RecordingData
 import com.bookverse.contacts.data.notes.ReminderData
 import com.bookverse.contacts.domain.call.CallContactLookup
 import com.bookverse.contacts.domain.call.CallState
-import com.bookverse.contacts.domain.call.IncomingCallDisplay
 import com.bookverse.contacts.integration.NotesViewModelFactory
 import com.bookverse.contacts.integration.PasswordsViewModelFactory
 import com.bookverse.contacts.integration.ExpensesViewModelFactory
@@ -60,14 +64,21 @@ import com.bookverse.contacts.settings.Fonts
 import com.bookverse.contacts.ui.auth.PasswordAuthDialogs
 import com.bookverse.contacts.ui.auth.rememberPasswordAuthState
 import com.bookverse.contacts.ui.components.CallStateBanner
+import com.bookverse.contacts.ui.components.ContactDraft
+import com.bookverse.contacts.ui.screens.calls.IncomingCallTurn
+import com.bookverse.contacts.ui.screens.calls.rememberIncomingCallTurn
 import com.bookverse.contacts.ui.components.StatusBarProtection
+import com.bookverse.contacts.ui.layout.currentWindowWidthClass
+import com.bookverse.contacts.ui.navigation.ContactDetailPane
 import com.bookverse.contacts.ui.navigation.HomeShortcutDestination
+import com.bookverse.contacts.ui.navigation.TWO_PANE_TAB_PAGES
 import com.bookverse.contacts.ui.navigation.MainTabsScaffold
 import com.bookverse.contacts.ui.navigation.NavigationEffects
 import com.bookverse.contacts.ui.navigation.NavigationItem
 import com.bookverse.contacts.ui.navigation.ScreenTransitionLayer
 import com.bookverse.contacts.ui.navigation.SecondaryScreenContent
 import com.bookverse.contacts.ui.navigation.screenContentTransform
+import com.bookverse.contacts.ui.screens.tools.ToolsOptionsSheet
 import com.bookverse.contacts.ui.theme.ContactsAppTheme
 import com.bookverse.contacts.ui.theme.accentPalette
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
@@ -95,6 +106,9 @@ fun MainScreen(
     openContactDetails: Boolean = false,
     contactId: String? = null,
     contactsViewModel: ContactsViewModel,
+    historyStore: CallHistoryStore,
+    blockedNumbersViewModel: BlockedNumbersViewModel,
+    contactImportViewModel: ContactImportViewModel,
     contactTagViewModel: com.bookverse.contacts.ui.viewmodel.ContactTagViewModel,
     qrHistoryViewModel: QRHistoryViewModel,
     pomodoroViewModel: com.bookverse.contacts.ui.viewmodel.PomodoroViewModel,
@@ -174,6 +188,7 @@ fun MainScreen(
     }
     val mainTabRoutes = mainTabs.map { it.route }
     val isMainTab = mainTabRoutes.contains(currentScreen)
+    val widthClass = currentWindowWidthClass()
 
     LaunchedEffect(toolsOrder.toolsMenuHidden) {
         if (toolsOrder.toolsMenuHidden && currentScreen == NavigationItem.Extras.route) {
@@ -185,6 +200,7 @@ fun MainScreen(
     var editedContactId by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedContact by remember { mutableStateOf<Contact?>(null) }
     var addContactPhone by remember { mutableStateOf("") }
+    var contactDraft by remember { mutableStateOf(ContactDraft()) }
     var addContactCountry by remember { mutableStateOf<Country?>(null) }
     var contactBeingEdited by remember { mutableStateOf<Contact?>(null) }
     val dialerPhoneNumber = navState.dialerNumber
@@ -388,18 +404,13 @@ fun MainScreen(
         )
     }
 
-    LaunchedEffect(
-        activeCall?.id,
-        activeCall?.state,
-        incomingCallDisplay,
-        secondaryScreen
-    ) {
+    val incomingCallTurn = rememberIncomingCallTurn(activeCall, incomingCallDisplay)
+    LaunchedEffect(activeCall?.id, incomingCallTurn, secondaryScreen) {
         if (
-            incomingCallDisplay == IncomingCallDisplay.FULL_SCREEN &&
-            activeCall?.state == CallState.RINGING &&
+            incomingCallTurn == IncomingCallTurn.APP &&
             secondaryScreen != SecondaryScreen.INCOMING_CALL
         ) {
-            pendingIncomingId = activeCall.id
+            pendingIncomingId = activeCall?.id
             navigationViewModel.openSecondary(SecondaryScreen.INCOMING_CALL)
         }
     }
@@ -451,12 +462,19 @@ fun MainScreen(
         authMethod = passwordAuthMethod
     )
 
-    BackHandler {
+    val startupScreen by appSettingsViewModel.startupScreen.collectAsStateWithLifecycle()
+    val backHomeTab = remember(startupScreen, toolsOrder, passwordManagerEnabled) {
+        StartupDestinationPolicy.backHomeTab(
+            StartupDestinationPolicy.effectiveScreen(startupScreen, toolsOrder, passwordManagerEnabled),
+        )
+    }
+    var showToolsOptions by rememberSaveable { mutableStateOf(false) }
+    val handleBack: () -> Unit = {
         if (secondaryScreen != null) {
             navigationViewModel.navigateBack()
             backPressedOnce.value = false
-        } else if (currentScreen != NavigationItem.Favorites.route) {
-            navigationViewModel.navigateTo(NavigationItem.Favorites.route)
+        } else if (currentScreen != backHomeTab) {
+            navigationViewModel.navigateTo(backHomeTab)
             backPressedOnce.value = false
         } else {
             if (!backPressedOnce.value) {
@@ -471,6 +489,7 @@ fun MainScreen(
             }
         }
     }
+    BackHandler(onBack = handleBack)
 
     CompositionLocalProvider(com.bookverse.contacts.ui.components.LocalAppBarStateRegistry provides appBarStates) {
         CompositionLocalProvider(LocalAnimationSpeed provides animationSpeed) {
@@ -504,12 +523,17 @@ fun MainScreen(
                                     pagerState = pagerState,
                                     backgroundColor = backgroundColor,
                                     navigationViewModel = navigationViewModel,
+                                    onBack = handleBack,
+                                    onOpenToolsOptions = { showToolsOptions = true },
                                     mainTabs = mainTabs,
                                     favoritesGridState = favoritesGridState,
                                     contactsListState = contactsListState,
                                     historyListState = historyListState,
                                     extrasListState = extrasListState,
                                     contactsViewModel = contactsViewModel,
+                                    historyStore = historyStore,
+                                    blockedNumbersViewModel = blockedNumbersViewModel,
+                                    contactImportViewModel = contactImportViewModel,
                                     contactTagViewModel = contactTagViewModel,
                                     appSettingsViewModel = appSettingsViewModel,
                                     profileContact = profileContact,
@@ -518,7 +542,32 @@ fun MainScreen(
                                     onSelectContact = {
                                         selectedContact = it
                                         selectedContactId = it.id
-                                        navigationViewModel.openSecondary(SecondaryScreen.DETAIL)
+                                        if (!widthClass.showsTwoPanes || pagerState.currentPage !in TWO_PANE_TAB_PAGES) {
+                                            navigationViewModel.openSecondary(SecondaryScreen.DETAIL)
+                                        }
+                                    },
+                                    widthClass = widthClass,
+                                    detailPane = {
+                                        ContactDetailPane(
+                                            contact = selectedContact,
+                                            onClose = { selectedContact = null; selectedContactId = null },
+                                            onEditContact = {
+                                                navigationViewModel.openSecondary(SecondaryScreen.UPDATE_CONTACT)
+                                                contactBeingEdited = it
+                                                editedContactId = it.id
+                                            },
+                                            onCreateContactFrom = { draft, number ->
+                                                contactDraft = draft
+                                                addContactPhone = number
+                                                addContactCountry = null
+                                                navigationViewModel.openSecondary(SecondaryScreen.ADD_CONTACT)
+                                            },
+                                            appSettingsViewModel = appSettingsViewModel,
+                                            contactsViewModel = contactsViewModel,
+                                            historyStore = historyStore,
+                                            blockedNumbersViewModel = blockedNumbersViewModel,
+                                            contactTagViewModel = contactTagViewModel,
+                                        )
                                     },
                                     onOpenFavoritesOrder = {
                                         navigationViewModel.openSecondary(SecondaryScreen.FAVORITES_ORDER)
@@ -573,6 +622,9 @@ fun MainScreen(
                                     navigationViewModel = navigationViewModel,
                                     appSettingsViewModel = appSettingsViewModel,
                                     contactsViewModel = contactsViewModel,
+                                    historyStore = historyStore,
+                                    blockedNumbersViewModel = blockedNumbersViewModel,
+                                    contactImportViewModel = contactImportViewModel,
                                     callContactLookup = callContactLookup,
                                     holidaysViewModel = holidaysViewModel,
                                     qrHistoryViewModel = qrHistoryViewModel,
@@ -585,6 +637,8 @@ fun MainScreen(
                                     onSelectedContactChange = { selectedContact = it; selectedContactId = it?.id },
                                     contactBeingEdited = contactBeingEdited,
                                     onContactBeingEditedChange = { contactBeingEdited = it; editedContactId = it?.id },
+                                    contactDraft = contactDraft,
+                                    onContactDraftChange = { contactDraft = it },
                                     addContactPhone = addContactPhone,
                                     onAddContactPhoneChange = { addContactPhone = it },
                                     addContactCountry = addContactCountry,
@@ -617,6 +671,7 @@ fun MainScreen(
                                     onSelectedPasswordIdChange = { selectedPasswordId = it },
                                     onFontChange = onFontChange,
                                     settingsListState = settingsListState,
+                                    onOpenToolsOptions = { showToolsOptions = true },
                                 ) } }
                             } }
                         }
@@ -627,10 +682,26 @@ fun MainScreen(
                             StatusBarProtection(retroStatusBarColor)
                         }
 
+                        LaunchedEffect(isCallScreen) {
+                            if (isCallScreen) showToolsOptions = false
+                        }
+                        if (showToolsOptions && !isCallScreen) {
+                            ToolsOptionsSheet(
+                                appSettingsViewModel = appSettingsViewModel,
+                                onDismiss = { showToolsOptions = false },
+                                onOpenOrder = {
+                                    showToolsOptions = false
+                                    navigationViewModel.openSecondary(SecondaryScreen.TOOLS_ORDER)
+                                },
+                                onPresetSelected = { preset -> (app as App).container.funnelTelemetry.toolsPresetSelected(preset) },
+                            )
+                        }
+
                         CallStateBanner(
                             currentSecondaryScreen = secondaryScreen,
                             accentColor = accentColor,
                             callContactLookup = callContactLookup,
+                            callScreenOpening = incomingCallTurn == IncomingCallTurn.CALL_SCREEN,
                             onNavigate = { call ->
                                 if (call.state == CallState.DISCONNECTED) return@CallStateBanner
                                 // The user explicitly asked to return to the call, so a prior

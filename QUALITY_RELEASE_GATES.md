@@ -69,7 +69,7 @@ not an open FP-201 acceptance criterion.
 | File | Ceiling | First extraction target |
 | --- | ---: | --- |
 | SettingsScreen | 2,080 | remaining settings sections |
-| ContactsViewModel | 1,714 | import/export, block policy, QR/share operations |
+| ContactsViewModel | 1,208 | QR/share operations (call history, blocking and JSON import moved out in the world-class dialer plan) |
 | ContactDetailsScreen | 1,604 | edit fields and action dialogs |
 | NoteListScreen | 1,372 | selection toolbar |
 | DialerScreen | 1,127 | input/editor and action dispatch |
@@ -86,7 +86,7 @@ not an open FP-201 acceptance criterion.
 | DOM-04 | contact search ranking and tag filtering | `ContactSearchPolicyTest` |
 | DOM-05 | contact import validation and normalization | `ContactImportPolicyTest` |
 | DOM-06 | blocked-number identity across formatted/country variants | `BlockedNumberMatchPolicyTest`; provider mutation remains device-covered |
-| DOM-07 | Room migrations | exported-schema 2→29 through 7→29 and representative 28→29 preservation in `AppDatabaseMigrationTest` |
+| DOM-07 | Room migrations | `AppDatabaseMigrationTest` preserves user data from every legacy schema and across each manual migration up to the current exported schema |
 | DOM-08 | durable reminder decisions and receiver enqueue | reminder JVM and instrumentation suites |
 | DOM-09 | vault state and authenticated-encryption boundary | `PasswordsViewModelTest`, device `CryptoManagerTest` |
 
@@ -94,20 +94,20 @@ not an open FP-201 acceptance criterion.
 
 | ID | Flow | Deterministic check | Device evidence required |
 | --- | --- | --- | --- |
-| UI-01 | onboarding and limited mode | two-step and setup-controller tests; skip, denial, exact-alarm recovery, saved-state, contrast and large-text Compose tests | first-install system permission/role/exact-alarm deny and retry |
+| UI-01 | onboarding and limited mode | purpose, step and setup-controller tests; tools path without system requests; skip, denial, exact-alarm recovery, saved-state, contrast and large-text Compose tests | first-install system permission/role/exact-alarm deny and retry |
 | UI-02 | main tabs and tools visibility | single-state/saved-state tests; selected-tab/click/hidden-tools Compose semantics | physical rotation and process-death |
 | UI-03 | dialer search and input | search/index/limit plus edit/action policy tests; native paste/selection replacement; ContactsProvider-backed result UI dispatches the exact number through an explicit call seam | physical system call-role handoff |
 | UI-04 | contact create/edit/delete | repository/ViewModel tests; emulator-only Compose + real ContactsProvider create/edit/delete with scoped cleanup | physical permission and UI regression with owner-managed data |
 | UI-05 | call history search/delete/block | history projection/search tests; emulator-only local Room search/selection/delete with scoped cleanup; blocked-list empty/confirm UI tests | real CallLog provider rows and empty state |
-| UI-06 | tools presets | `ToolsOrderConfigTest`, `ToolsPresetSelectorTest` at compact width/200% font | Settings and limited-mode tool-customization entry points |
+| UI-06 | tools presets | `ToolsOrderConfigTest`, `ToolsPresetSelectorTest` at compact width/200% font, `ToolsOptionsSheetTest`, `StartupDestinationPolicyTest` | Settings and limited-mode tool-customization entry points |
 | UI-07 | protected-section unlock | vault ViewModel tests; PIN success/invalid/cancel and biometric state success/cancel/lockout UI tests; biometric terminal-error policy JVM tests | real system biometric prompt success/cancel and lockout |
 | UI-08 | neutral-first accent hierarchy | palette contrast tests across every configured seed and four surface schemes; source guard prevents raw seed collection and prop drilling through shared UI | representative light/AMOLED/dark-gray/dim screenshots with light, yellow, orange, dark-purple and blue-gray accents |
 
 `.github/workflows/instrumented.yml` runs `connectedCommunityDebugAndroidTest connectedDebugAndroidTest`
-and the incoming-call smoke on an Android 15 emulator for every push to `main`, for pull requests
+and the incoming-call smoke on an Android 15 and an Android 10 emulator, one job each, for every push to `main`, for pull requests
 that touch the call code, the manifest, the database or `release.properties`, and on demand. Each run
 leaves a summary on its page (tests per module, failed tests, emulator build and smoke result) and an
-`instrumented-evidence` artifact with the test reports, kept for 7 days; a failed smoke adds its
+`instrumented-evidence-android-<version>` artifact with the test reports, kept for 7 days; a failed smoke adds its
 Telecom, notification and logcat dumps, which only hold the synthetic call. It is not a required
 check. Before release, also run both tasks on the reference Android 15 device and the
 Android 17 emulator. Record device model, build fingerprint, test report, and sanitized screenshots.
@@ -139,6 +139,7 @@ stabilization. Capture the median of five runs and the worst observed run.
 | PERF-04 | favorites widget refresh | ≤ 500 ms | Glance migration: `FavoritesWidgetRenderingPerformanceTest` measures avatar preparation for 12 synthetic favorites; launcher/provider trace pending |
 | PERF-05 | reminder scheduling call | ≤ 100 ms caller time | Android 15 p90 11.562 ms over 20 cleaned samples |
 | PERF-06 | idle app private dirty memory after core navigation | ≤ 180 MB | Benchmark 27,564 KB; stabilization pending |
+| PERF-07 | contact provider load with 10,000 synthetic contacts (`ContactRepository.getContacts()`) | median ≤ 2,000 ms on the Android 15 emulator; physical budget pending | 2026-12-21, Test_Automation emulator, `ContactRepositoryProviderTest` with `-e contactScale 10000`: 3,249 ms median before the field projection, 1,649 ms after; physical run pending |
 
 The budgets are release gates after the first approved physical-device baseline. Do not relax a
 budget to hide a regression; document the cause and owner decision. Run

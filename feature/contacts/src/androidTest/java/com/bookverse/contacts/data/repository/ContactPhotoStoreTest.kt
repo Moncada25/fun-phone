@@ -47,6 +47,21 @@ class ContactPhotoStoreTest {
     }
 
     @Test
+    fun batchResolverMatchesSingleLookupsAndFallsBack() {
+        val saved = uniqueLookupKey("batch")
+        val missing = uniqueLookupKey("batch-missing")
+        val providerUri = Uri.parse("content://contacts/provider-photo")
+        assertTrue(store.saveContactPhoto(saved, jpegPhoto(Color.GREEN)))
+
+        val resolve = store.contactPhotoResolver()
+
+        assertEquals(store.resolveContactPhoto(saved, providerUri), resolve(saved, providerUri))
+        assertEquals(providerUri, resolve(missing, providerUri))
+        assertEquals(providerUri, resolve(null, providerUri))
+        assertEquals(null, resolve("", null))
+    }
+
+    @Test
     fun replacementChangesVersionAndUsesNewPixels() {
         val lookupKey = uniqueLookupKey("replace")
         assertTrue(store.saveContactPhoto(lookupKey, jpegPhoto(Color.RED)))

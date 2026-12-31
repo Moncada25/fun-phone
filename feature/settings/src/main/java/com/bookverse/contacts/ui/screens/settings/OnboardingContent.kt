@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.screens.settings
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
@@ -30,22 +31,18 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,21 +59,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.bookverse.contacts.data.model.ToolsOrderConfig
-import com.bookverse.contacts.data.model.ToolsPreset
 import com.bookverse.contacts.feature.settings.R
 import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.bookverse.contacts.ui.components.AppCard
-import com.bookverse.contacts.ui.components.AppCardDefaults
 import com.bookverse.contacts.ui.components.AppCardVariant
+import com.bookverse.contacts.ui.components.GroupedCard
 import com.bookverse.contacts.ui.components.IconTile
 import com.bookverse.contacts.ui.components.ListRowDefaults
+import com.bookverse.contacts.ui.components.RadioListRow
 import com.bookverse.contacts.ui.components.SectionHeader
 import com.bookverse.contacts.ui.components.SectionHeaderStyle
-import com.bookverse.contacts.ui.components.SwitchListRow
-import com.bookverse.contacts.ui.screens.tools.ToolsPresetSelector
-import com.bookverse.contacts.utils.ToolsRegistry
 import com.composables.icons.lucide.AlarmClock
 import com.composables.icons.lucide.ArrowLeft
 import com.composables.icons.lucide.Bell
@@ -101,10 +94,8 @@ internal fun OnboardingContent(
     onRequest: (PhoneStatusRequirement) -> Unit,
     onFinish: () -> Unit,
     onUseContactsOnly: () -> Unit = {},
-    toolsOrder: ToolsOrderConfig = ToolsOrderConfig.default(),
-    passwordManagerEnabled: Boolean = true,
-    onPresetSelected: (ToolsPreset) -> Unit = {},
-    onToolHiddenChanged: (String, Boolean) -> Unit = { _, _ -> },
+    purpose: OnboardingPurpose = OnboardingPurpose.PHONE,
+    onPurposeSelected: (OnboardingPurpose) -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     val welcome = step == OnboardingStep.WELCOME
@@ -133,7 +124,7 @@ internal fun OnboardingContent(
         ) {
             OnboardingHeader(
                 currentStep = if (welcome) 1 else 2,
-                totalSteps = 2,
+                totalSteps = if (purpose.needsPhoneSetup) 2 else 1,
                 onBack = if (welcome) null else onBack,
             )
             LazyColumn(
@@ -146,14 +137,10 @@ internal fun OnboardingContent(
                     item(key = "heading") {
                         WelcomeHero(compactHeight = compactHeight)
                     }
-                    item(key = "optional_tools") {
-                        OptionalToolsSection(
-                            toolsOrder = toolsOrder,
-                            passwordManagerEnabled = passwordManagerEnabled,
-                            onPresetSelected = onPresetSelected,
-                            onToolHiddenChanged = onToolHiddenChanged,
-                        )
+                    item(key = "purpose") {
+                        PurposeSection(selected = purpose, onSelected = onPurposeSelected)
                     }
+                    item(key = "benefits") { WelcomeBenefits() }
                 } else {
                     phoneSetupItems(setupState)
                 }
@@ -166,7 +153,9 @@ internal fun OnboardingContent(
             ) {
                 if (welcome || next == null) {
                     AppButton(
-                        text = stringResource(if (welcome) R.string.onboarding_get_started else R.string.onboarding_enter),
+                        text = stringResource(
+                            if (welcome && purpose.needsPhoneSetup) R.string.onboarding_get_started else R.string.onboarding_enter,
+                        ),
                         onClick = if (welcome) onNext else onFinish,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -282,42 +271,71 @@ private fun WelcomeHero(compactHeight: Boolean) {
                     }
                 }
             } else {
-                WelcomeAppIcon(size = 96.dp)
-                OpenSourceBadge(Modifier.padding(top = 28.dp))
-                WelcomeTitle(textAlign = textAlign, modifier = Modifier.padding(top = 16.dp))
-            }
-            Text(
-                stringResource(R.string.onboarding_welcome_subtitle),
-                style = MaterialTheme.typography.bodyLarge,
-                color = colors.onSurfaceVariant,
-                textAlign = textAlign,
-                modifier = Modifier.padding(
-                    top = 12.dp,
-                    start = if (compactHeight) 0.dp else 8.dp,
-                    end = if (compactHeight) 0.dp else 8.dp,
-                ),
-            )
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(top = 32.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp),
-            ) {
-                WelcomeValueRow(
-                    icon = Lucide.ShieldCheck,
-                    title = stringResource(R.string.onboarding_value_private_title),
-                    body = stringResource(R.string.onboarding_value_private_body),
-                )
-                WelcomeValueRow(
-                    icon = Lucide.Phone,
-                    title = stringResource(R.string.onboarding_value_calls_title),
-                    body = stringResource(R.string.onboarding_value_calls_body),
-                )
-                WelcomeValueRow(
-                    icon = Lucide.Palette,
-                    title = stringResource(R.string.onboarding_value_personal_title),
-                    body = stringResource(R.string.onboarding_value_personal_body),
-                )
+                WelcomeAppIcon(size = 72.dp)
+                OpenSourceBadge(Modifier.padding(top = 20.dp))
+                WelcomeTitle(textAlign = textAlign, modifier = Modifier.padding(top = 12.dp))
             }
         }
+    }
+}
+
+@Composable
+private fun PurposeSection(
+    selected: OnboardingPurpose,
+    onSelected: (OnboardingPurpose) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionHeader(
+            text = stringResource(R.string.onboarding_purpose_title),
+            style = SectionHeaderStyle.Title,
+        )
+        GroupedCard(
+            items = OnboardingPurpose.entries.map { purpose ->
+                {
+                    RadioListRow(
+                        title = stringResource(purposeTitleRes(purpose)),
+                        selected = purpose == selected,
+                        onClick = { onSelected(purpose) },
+                        supportingText = stringResource(purposeDescriptionRes(purpose)),
+                    )
+                }
+            },
+            modifier = Modifier.selectableGroup(),
+            dividerInset = 16.dp,
+        )
+    }
+}
+
+@StringRes
+internal fun purposeTitleRes(purpose: OnboardingPurpose): Int = when (purpose) {
+    OnboardingPurpose.PHONE -> R.string.onboarding_purpose_phone
+    OnboardingPurpose.TOOLS -> R.string.onboarding_purpose_tools
+    OnboardingPurpose.EVERYTHING -> R.string.onboarding_purpose_everything
+}
+
+@StringRes
+private fun purposeDescriptionRes(purpose: OnboardingPurpose): Int = when (purpose) {
+    OnboardingPurpose.PHONE -> R.string.onboarding_purpose_phone_description
+    OnboardingPurpose.TOOLS -> R.string.onboarding_purpose_tools_description
+    OnboardingPurpose.EVERYTHING -> R.string.onboarding_purpose_everything_description
+}
+
+@Composable
+private fun WelcomeBenefits() {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
+    ) {
+        WelcomeValueRow(
+            icon = Lucide.ShieldCheck,
+            title = stringResource(R.string.onboarding_value_private_title),
+            body = stringResource(R.string.onboarding_value_private_body),
+        )
+        WelcomeValueRow(
+            icon = Lucide.Palette,
+            title = stringResource(R.string.onboarding_value_personal_title),
+            body = stringResource(R.string.onboarding_value_personal_body),
+        )
     }
 }
 
@@ -498,77 +516,6 @@ private val DIALER_BENEFITS = listOf(
     PhoneStatusRequirement.CALL_LOG,
     PhoneStatusRequirement.NOTIFICATIONS,
 )
-
-@Composable
-private fun OptionalToolsSection(
-    toolsOrder: ToolsOrderConfig,
-    passwordManagerEnabled: Boolean,
-    onPresetSelected: (ToolsPreset) -> Unit,
-    onToolHiddenChanged: (String, Boolean) -> Unit,
-) {
-    var customChosen by rememberSaveable { mutableStateOf(false) }
-    val customSelected = customChosen || toolsOrder.matchingPreset() == null
-    val toolItems = remember(toolsOrder, passwordManagerEnabled) {
-        ToolsRegistry.getToolItems(
-            orderConfig = toolsOrder,
-            passwordManagerEnabled = passwordManagerEnabled,
-            includeHidden = true,
-        )
-    }
-    val colors = MaterialTheme.colorScheme
-
-    AppCard(
-        variant = AppCardVariant.Outlined,
-        contentPadding = PaddingValues(20.dp),
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            SectionHeader(
-                text = stringResource(R.string.onboarding_optional_tools_title),
-                style = SectionHeaderStyle.Title,
-                description = stringResource(R.string.onboarding_optional_tools_description),
-            )
-            ToolsPresetSelector(
-                toolsOrder = toolsOrder,
-                onPresetSelected = { preset ->
-                    customChosen = false
-                    onPresetSelected(preset)
-                },
-                modifier = Modifier.fillMaxWidth(),
-                customSelected = customSelected,
-                onCustomSelected = { customChosen = true },
-            )
-            if (customSelected) {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = AppCardDefaults.InnerShape,
-                    color = colors.surfaceContainerHigh,
-                    contentColor = colors.onSurface,
-                ) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        toolItems.forEachIndexed { index, toolItem ->
-                            if (index > 0) {
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(horizontal = 16.dp),
-                                    color = colors.outlineVariant,
-                                )
-                            }
-                            SwitchListRow(
-                                title = stringResource(toolItem.titleRes),
-                                supportingText = stringResource(toolItem.descriptionRes),
-                                leadingIcon = toolItem.icon,
-                                checked = toolItem.id !in toolsOrder.hiddenItems,
-                                onCheckedChange = { checked -> onToolHiddenChanged(toolItem.id, !checked) },
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
 
 @Composable
 private fun SetupRequirementRow(requirement: PhoneStatusRequirement, state: PhoneSetupUiState) {

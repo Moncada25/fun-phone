@@ -28,6 +28,26 @@ class OnboardingFlowControllerTest {
     }
 
     @Test
+    fun recreationRestoresTheChosenPurpose() {
+        val controller = OnboardingFlowController()
+        assertEquals(OnboardingPurpose.PHONE, controller.uiState.purpose)
+        controller.choose(OnboardingPurpose.EVERYTHING)
+        controller.moveTo(OnboardingStep.PHONE_SETUP)
+        val scope = object : SaverScope {
+            override fun canBeSaved(value: Any) = true
+        }
+        val saved = with(OnboardingFlowController.StateSaver) { scope.save(controller) }
+        val restored = OnboardingFlowController.StateSaver.restore(requireNotNull(saved))
+        assertEquals(OnboardingUiState(OnboardingStep.PHONE_SETUP, OnboardingPurpose.EVERYTHING), restored?.uiState)
+    }
+
+    @Test
+    fun stateSavedByThePreviousVersionKeepsItsStepForThePhone() {
+        val restored = OnboardingFlowController.StateSaver.restore("PHONE_SETUP")
+        assertEquals(OnboardingUiState(OnboardingStep.PHONE_SETUP, OnboardingPurpose.PHONE), restored?.uiState)
+    }
+
+    @Test
     fun unknownSavedStepFallsBackToWelcome() {
         val restored = OnboardingFlowController.StateSaver.restore("TOOLS_SETUP")
         assertEquals(OnboardingStep.WELCOME, restored?.uiState?.currentStep)

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Question / Pregunta
+    url: https://github.com/Moncada25/fun-phone/discussions/categories/q-a
+    about: Ask how something works. / Pregunta cómo funciona algo.
+  - name: Security problem / Problema de seguridad
+    url: https://github.com/Moncada25/fun-phone/blob/main/SECURITY.md
+    about: Report it privately, never in a public issue. / Repórtalo en privado, nunca en un issue público.

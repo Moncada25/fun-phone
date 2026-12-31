@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.screens.tools
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
@@ -13,32 +14,54 @@ import com.bookverse.contacts.ui.components.GroupedCard
 import com.bookverse.contacts.ui.components.RadioListRow
 import com.bookverse.contacts.ui.components.SectionHeader
 
+private data class PresetOption(
+    val preset: ToolsPreset,
+    @param:StringRes val titleRes: Int,
+    @param:StringRes val descriptionRes: Int,
+)
+
+private val presetOptions = listOf(
+    PresetOption(
+        ToolsPreset.ESSENTIAL_PHONE,
+        R.string.tools_preset_essential_phone,
+        R.string.tools_preset_essential_phone_description,
+    ),
+    PresetOption(
+        ToolsPreset.PHONE_AND_ORGANIZE,
+        R.string.tools_preset_phone_and_organize,
+        R.string.tools_preset_phone_and_organize_description,
+    ),
+    PresetOption(
+        ToolsPreset.EVERYTHING,
+        R.string.tools_preset_everything,
+        R.string.tools_preset_everything_description,
+    ),
+)
+
 @Composable
 fun ToolsPresetSelector(
     toolsOrder: ToolsOrderConfig,
     onPresetSelected: (ToolsPreset) -> Unit,
     modifier: Modifier = Modifier,
-    customSelected: Boolean = false,
-    onCustomSelected: (() -> Unit)? = null,
 ) {
-    val selectedPreset = toolsOrder.matchingPreset().takeUnless { customSelected }
-    val presetRows: List<@Composable () -> Unit> = ToolsPreset.entries.map { preset ->
+    val selectedPreset = if (toolsOrder.toolsMenuHidden) ToolsPreset.ESSENTIAL_PHONE else toolsOrder.matchingPreset()
+    val presetRows: List<@Composable () -> Unit> = presetOptions.map { option ->
         {
             RadioListRow(
-                title = stringResource(preset.titleRes()),
-                selected = selectedPreset == preset,
-                onClick = { onPresetSelected(preset) },
-                supportingText = stringResource(preset.descriptionRes()),
+                title = stringResource(option.titleRes),
+                selected = selectedPreset == option.preset,
+                onClick = { onPresetSelected(option.preset) },
+                supportingText = stringResource(option.descriptionRes),
             )
         }
     }
-    val customRow: List<@Composable () -> Unit> = if (selectedPreset == null || onCustomSelected != null) {
+    val customRow: List<@Composable () -> Unit> = if (selectedPreset == null) {
         listOf(
             {
                 RadioListRow(
                     title = stringResource(R.string.tools_preset_custom),
-                    selected = selectedPreset == null,
-                    onClick = { onCustomSelected?.invoke() },
+                    selected = true,
+                    onClick = {},
                     supportingText = stringResource(R.string.tools_preset_custom_description),
                 )
             },
@@ -58,16 +81,4 @@ fun ToolsPresetSelector(
             dividerInset = 16.dp,
         )
     }
-}
-
-private fun ToolsPreset.titleRes(): Int = when (this) {
-    ToolsPreset.ESSENTIAL_PHONE -> R.string.tools_preset_essential_phone
-    ToolsPreset.PHONE_AND_ORGANIZE -> R.string.tools_preset_phone_and_organize
-    ToolsPreset.EVERYTHING -> R.string.tools_preset_everything
-}
-
-private fun ToolsPreset.descriptionRes(): Int = when (this) {
-    ToolsPreset.ESSENTIAL_PHONE -> R.string.tools_preset_essential_phone_description
-    ToolsPreset.PHONE_AND_ORGANIZE -> R.string.tools_preset_phone_and_organize_description
-    ToolsPreset.EVERYTHING -> R.string.tools_preset_everything_description
 }

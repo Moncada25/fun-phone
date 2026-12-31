@@ -1,5 +1,8 @@
 package com.bookverse.contacts
 
+import com.bookverse.contacts.ui.viewmodel.ContactImportViewModel
+import com.bookverse.contacts.ui.viewmodel.BlockedNumbersViewModel
+import com.bookverse.contacts.ui.screens.history.CallHistoryViewModel
 import com.bookverse.contacts.utils.PhoneActions
 import android.content.Intent
 import android.os.Bundle
@@ -30,6 +33,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.bookverse.contacts.data.service.ContactSyncWorker
+import com.bookverse.contacts.domain.navigation.StartupDestinationPolicy
 import com.bookverse.contacts.domain.call.CallState
 import com.bookverse.contacts.domain.call.IncomingCallKeyAction
 import com.bookverse.contacts.domain.call.IncomingCallKeyPolicy
@@ -46,6 +50,7 @@ import com.bookverse.contacts.ui.activities.LocalizedAppCompatActivity
 import com.bookverse.contacts.security.AppLockSession
 import com.bookverse.contacts.ui.auth.AppLockGate
 import com.bookverse.contacts.ui.navigation.DynamicShortcuts
+import com.bookverse.contacts.ui.navigation.EXTRA_ADD_CALL
 import com.bookverse.contacts.ui.navigation.HomeShortcutDestination
 import com.bookverse.contacts.ui.navigation.NavigationItem
 import com.bookverse.contacts.ui.navigation.MissedCallRequest
@@ -93,6 +98,15 @@ class MainActivity : LocalizedAppCompatActivity() {
     }
     private val contactsViewModel: ContactsViewModel by viewModels {
         appContainer.contactsViewModelFactory
+    }
+    private val callHistoryViewModel: CallHistoryViewModel by viewModels {
+        appContainer.callHistoryViewModelFactory
+    }
+    private val blockedNumbersViewModel: BlockedNumbersViewModel by viewModels {
+        appContainer.blockedNumbersViewModelFactory
+    }
+    private val contactImportViewModel: ContactImportViewModel by viewModels {
+        appContainer.contactImportViewModelFactory
     }
     private val holidaysViewModel: HolidaysViewModel by viewModels {
         appContainer.holidaysViewModelFactory
@@ -276,11 +290,11 @@ class MainActivity : LocalizedAppCompatActivity() {
             }
 
             val startupScreen by settingsViewModel.startupScreen.collectAsStateWithLifecycle()
-            LaunchedEffect(startupScreen, isDataLoaded, openRecents) {
-                if (isDataLoaded) {
-                    navigationViewModel.setInitialRoute(startupScreen)
+            LaunchedEffect(startupScreen, isDataLoaded, hasCompletedOnboarding, openRecents) {
+                if (isDataLoaded && hasCompletedOnboarding) {
+                    applyStartupDestination(startupScreen)
                     if (openRecents) {
-                        navigationViewModel.navigateTo(NavigationItem.Recents.route)
+                        navigationViewModel.showMainTab(NavigationItem.Recents.route)
                         openRecents = false
                     }
                 }
@@ -351,6 +365,7 @@ class MainActivity : LocalizedAppCompatActivity() {
                                     OnboardingFlowScreen(onFinish = { limited, reviewPhoneStatus ->
                                         isLimitedMode = limited
                                         hasContactsAccess = PermissionUtils.hasContactsPermission(this@MainActivity)
+                                        applyStartupDestination(settingsViewModel.startupScreen.value)
                                         hasCompletedOnboarding = true
                                         saveOnboardingCompleted()
                                         if (reviewPhoneStatus) {
@@ -373,6 +388,9 @@ class MainActivity : LocalizedAppCompatActivity() {
                                         openContactDetails = openContactDetails,
                                         contactId = contactId,
                                         contactsViewModel = contactsViewModel,
+                                        historyStore = callHistoryViewModel,
+                                        blockedNumbersViewModel = blockedNumbersViewModel,
+                                        contactImportViewModel = contactImportViewModel,
                                         callContactLookup = callContactLookup,
                                         holidaysViewModel = holidaysViewModel,
                                         contactTagViewModel = contactTagViewModel,
@@ -628,6 +646,25 @@ class MainActivity : LocalizedAppCompatActivity() {
             }
     }
 
+    private fun applyStartupDestination(startupScreen: String) {
+        val destination = StartupDestinationPolicy.destination(
+            StartupDestinationPolicy.effectiveScreen(
+                startupScreen = startupScreen,
+                toolsOrder = settingsViewModel.toolsOrder.value,
+                passwordManagerEnabled = settingsViewModel.passwordManagerEnabled.value,
+            ),
+        )
+        navigationViewModel.setInitialRoute(
+            route = destination.tab,
+            secondaryScreen = destination.secondaryScreen.takeUnless { hasPendingExternalEntry() },
+        )
+    }
+
+    private fun hasPendingExternalEntry(): Boolean =
+        openFavoritesShortcut || openContactDetailsShortcut || homeShortcutDestination != null ||
+            openIncoming || openInCall || openAddCall || openRecents || openPomodoro ||
+            openNotesList || openNoteId != null
+
     private fun checkOnboardingStatus() {
         val prefs = getSharedPreferences("onboarding", MODE_PRIVATE)
         hasCompletedOnboarding = prefs.getBoolean("completed", false)
@@ -732,7 +769,6 @@ internal fun resolveCallRestoreTarget(call: UiCall?): CallRestoreTarget = when (
     CallState.DISCONNECTED, null -> CallRestoreTarget.NONE
 }
 
-internal const val EXTRA_ADD_CALL = "incall_add_call"
 private const val STATE_LEAVE_AFTER_CALL = "leave_after_call"
 private const val STATE_PENDING_SHORTCUTS = "pending_widget_and_shortcut_extras"
 

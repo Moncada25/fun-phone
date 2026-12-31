@@ -23,6 +23,17 @@ internal class ContactPhotoStore(context: Context) {
             ?.let { resolve(contactBaseName(it)) }
             ?: providerUri
 
+    fun contactPhotoResolver(): (lookupKey: String?, providerUri: Uri?) -> Uri? {
+        val storedNames = directory.list()?.toHashSet().orEmpty()
+        return { lookupKey, providerUri ->
+            lookupKey?.takeIf { it.isNotBlank() }
+                ?.let(::contactBaseName)
+                ?.takeIf { baseName -> SUPPORTED_EXTENSIONS.any { "$baseName.$it" in storedNames } }
+                ?.let(::resolve)
+                ?: providerUri
+        }
+    }
+
     fun resolveProfilePhoto(providerUri: Uri?): Uri? =
         resolve(PROFILE_BASE_NAME) ?: providerUri
 
@@ -53,7 +64,7 @@ internal class ContactPhotoStore(context: Context) {
                 val destination = File(directory, "$newBaseName.${source.extension}")
                 val previousTimestamp = existing?.lastModified() ?: 0L
                 moveReplacing(source, destination)
-                destination.setLastModified(maxOf(System.currentTimeMillis(), previousTimestamp + 1L))
+                StoredMediaVersion.stamp(destination, previousTimestamp)
                 filesFor(newBaseName)
                     .filter { it != destination }
                     .forEach(File::delete)
@@ -118,8 +129,7 @@ internal class ContactPhotoStore(context: Context) {
                     stream.fd.sync()
                 }
                 moveReplacing(temporary, destination)
-                val versionTimestamp = maxOf(System.currentTimeMillis(), previousTimestamp + 1L)
-                destination.setLastModified(versionTimestamp)
+                StoredMediaVersion.stamp(destination, previousTimestamp)
                 filesFor(baseName)
                     .filter { it != destination }
                     .forEach(File::delete)
@@ -165,7 +175,7 @@ internal class ContactPhotoStore(context: Context) {
     private fun contactBaseName(lookupKey: String): String =
         CONTACT_PREFIX + MessageDigest.getInstance("SHA-256")
             .digest(lookupKey.toByteArray(Charsets.UTF_8))
-            .joinToString(separator = "") { byte -> "%02x".format(byte) }
+            .toLowerHex()
 
     private companion object {
         const val DIRECTORY_NAME = "contact_photos"
@@ -175,4 +185,16 @@ internal class ContactPhotoStore(context: Context) {
         const val VERSION_QUERY = "v"
         val SUPPORTED_EXTENSIONS = listOf("jpg", "png")
     }
+}
+
+private const val HEX_DIGITS = "0123456789abcdef"
+
+internal fun ByteArray.toLowerHex(): String {
+    val chars = CharArray(size * 2)
+    forEachIndexed { index, byte ->
+        val value = byte.toInt() and 0xFF
+        chars[index * 2] = HEX_DIGITS[value ushr 4]
+        chars[index * 2 + 1] = HEX_DIGITS[value and 0x0F]
+    }
+    return String(chars)
 }

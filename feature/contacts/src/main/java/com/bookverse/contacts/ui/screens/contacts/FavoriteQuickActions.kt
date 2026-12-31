@@ -39,6 +39,7 @@ import com.bookverse.contacts.ui.components.OptionsDialog
 import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.rememberActionFanState
 import com.bookverse.contacts.ui.feedback.LocalUiMessagesActive
+import com.bookverse.contacts.ui.screens.history.CallHistoryStore
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.viewmodel.ContactsViewModel
 import com.bookverse.contacts.utils.ContactDisplay
@@ -73,6 +74,7 @@ internal fun rememberFavoriteQuickActions(
     favorites: List<Contact>,
     gridState: LazyGridState,
     contactsViewModel: ContactsViewModel,
+    history: CallHistoryStore,
     appSettingsViewModel: AppSettingsViewModel,
     phoneActions: PhoneActionLauncher,
     snackbar: AppSnackbarState,
@@ -90,7 +92,7 @@ internal fun rememberFavoriteQuickActions(
             FavoriteQuickAction.MESSAGE -> phoneActions.openSmsApp(context, number)
             FavoriteQuickAction.WHATSAPP -> {
                 phoneActions.openWhatsApp(context, number)
-                contactsViewModel.addRecentOperation(
+                history.addOperation(
                     contact = contact,
                     type = RecentType.WHATSAPP_OPEN,
                     target = number,

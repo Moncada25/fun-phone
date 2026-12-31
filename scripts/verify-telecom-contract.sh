@@ -164,9 +164,15 @@ print("Telecom manifest contract guard passed.")
 PY
 
 ringing_sources=(
-    "$repo_root/app/src/main/java/com/bookverse/contacts/ui/activities/IncomingCallActivity.kt"
-    "$repo_root/app/src/main/java/com/bookverse/contacts/utils/WakeUpHelper.kt"
+    "$repo_root/feature/calls/src/main/java/com/bookverse/contacts/ui/activities/IncomingCallActivity.kt"
+    "$repo_root/feature/calls/src/main/java/com/bookverse/contacts/utils/WakeUpHelper.kt"
 )
+for ringing_source in "${ringing_sources[@]}"; do
+    if [ ! -f "$ringing_source" ]; then
+        printf 'FAIL: the ringing surface source is missing: %s\n' "$ringing_source" >&2
+        exit 1
+    fi
+done
 if grep -n 'requestDismissKeyguard' "${ringing_sources[@]}" >&2; then
     printf 'FAIL: the ringing surface must show over the lock screen without requestDismissKeyguard, which opens the PIN bouncer (TELECOM_REGRESSION_MATRIX.md TEL-M03/TEL-M08).\n' >&2
     exit 1

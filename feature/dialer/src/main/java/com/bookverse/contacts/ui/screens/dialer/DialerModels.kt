@@ -16,7 +16,8 @@ internal data class NumberExistenceResult(
 internal data class DialerContactSearchIndex(
     val contact: Contact,
     val normalizedPhones: List<String>,
-    val primaryPhone: String
+    val primaryPhone: String,
+    val nameKeys: List<String> = emptyList(),
 )
 
 internal data class DialerSuggestionEntry(

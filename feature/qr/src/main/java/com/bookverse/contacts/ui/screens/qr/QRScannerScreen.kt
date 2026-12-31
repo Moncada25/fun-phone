@@ -4,6 +4,7 @@ import androidx.compose.material.icons.filled.CameraAlt
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.pm.PackageManager
+import android.util.Size
 import android.app.Activity
 import android.view.GestureDetector
 import android.view.MotionEvent
@@ -16,6 +17,8 @@ import androidx.camera.core.FocusMeteringAction
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
+import androidx.camera.core.resolutionselector.ResolutionSelector
+import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import com.bookverse.contacts.domain.qr.SharedContactParser
@@ -107,6 +110,15 @@ internal val QrGalleryImageTarget = ImageTarget(
     maxLongEdge = QR_GALLERY_MAX_LONG_EDGE,
     maxPixels = QR_GALLERY_MAX_LONG_EDGE.toLong() * QR_GALLERY_MAX_LONG_EDGE.toLong(),
 )
+
+private val QrAnalysisResolution = ResolutionSelector.Builder()
+    .setResolutionStrategy(
+        ResolutionStrategy(
+            Size(1280, 960),
+            ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER,
+        ),
+    )
+    .build()
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -512,6 +524,7 @@ fun QRCodeScanner(
                 it.surfaceProvider = view.surfaceProvider
             }
             val imageAnalysis = ImageAnalysis.Builder()
+                .setResolutionSelector(QrAnalysisResolution)
                 .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                 .build()
                 .also {

@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.screens.contacts
 
+import com.bookverse.contacts.ui.viewmodel.ContactImportViewModel
 import com.bookverse.contacts.ui.components.ContactAccountPromptSheet
 import com.bookverse.contacts.ui.components.rememberContactAccountPrompt
 import com.bookverse.contacts.ui.components.ContactAvatarText
@@ -75,7 +76,13 @@ import androidx.compose.ui.unit.sp
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.domain.contacts.ContactRecycleBinPolicy
 import com.bookverse.contacts.domain.contacts.ContactSearchPolicy
+import com.bookverse.contacts.domain.contacts.ContactSortOrder
 import com.bookverse.contacts.domain.contacts.ContactSortPolicy
+import com.bookverse.contacts.domain.contacts.sim.SimContactPolicy
+import com.bookverse.contacts.ui.components.SimBadge
+import androidx.compose.material.icons.filled.SimCard
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.bookverse.contacts.data.model.ContactAccount
 import com.bookverse.contacts.data.model.ContactTag
 import com.bookverse.contacts.ui.components.AppSnackbarHost
@@ -113,6 +120,7 @@ import com.bookverse.contacts.ui.components.StateAction
 fun ContactListScreen(
     contactsViewModel: ContactsViewModel,
     contactTagViewModel: ContactTagViewModel,
+    contactImportViewModel: ContactImportViewModel,
     onContactClick: (Contact) -> Unit,
     appSettingsViewModel: AppSettingsViewModel,
     listState: LazyListState = rememberLazyListState(),
@@ -136,8 +144,12 @@ fun ContactListScreen(
     val listDensity by appSettingsViewModel.listDensity.collectAsStateWithLifecycle()
     val isDeleting by contactsViewModel.isDeleting.collectAsStateWithLifecycle()
     val accounts by contactsViewModel.accounts.collectAsStateWithLifecycle()
-    val isImporting by contactsViewModel.isImporting.collectAsStateWithLifecycle()
-    val importResult by contactsViewModel.importResult.collectAsStateWithLifecycle()
+    val isVCardImporting by contactsViewModel.isImporting.collectAsStateWithLifecycle()
+    val isJsonImporting by contactImportViewModel.isImporting.collectAsStateWithLifecycle()
+    val isImporting = isVCardImporting || isJsonImporting
+    val importResult by contactImportViewModel.importResult.collectAsStateWithLifecycle()
+    val simState by contactsViewModel.sim.state.collectAsStateWithLifecycle()
+    val isDeletingFromSim by contactsViewModel.sim.deleting.collectAsStateWithLifecycle()
     val vCardResult by contactsViewModel.vCard.result.collectAsStateWithLifecycle()
     val sortOrder by appSettingsViewModel.contactSortOrder.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -159,6 +171,8 @@ fun ContactListScreen(
         }
     }
     UiMessageEffect(contactsViewModel.messages, snackbar)
+    UiMessageEffect(contactImportViewModel.messages, snackbar)
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { contactsViewModel.sim.refresh() }
 
     LaunchedEffect(contacts) {
         contactTagViewModel.reloadContactTags()
@@ -188,7 +202,7 @@ fun ContactListScreen(
         onResult = { uri ->
             if (uri != null) {
                 contactsViewModel.vCard.importFile(uri, defaultAccount) {
-                    contactsViewModel.importContacts(uri, defaultAccount)
+                    contactImportViewModel.importContacts(uri, defaultAccount)
                 }
             }
         }
@@ -217,24 +231,37 @@ fun ContactListScreen(
     }
 
     if (showDeleteConfirm) {
+        val selectedSimCount = selectedContacts.count(SimContactPolicy::isSimContactId)
+        val selectedPhoneCount = selectedContacts.size - selectedSimCount
         ConfirmDialog(
             onDismiss = { showDeleteConfirm = false },
             onConfirm = {
-                pendingDeleteCount = selectedContacts.size
+                pendingDeleteCount = selectedPhoneCount
                 showDeleteConfirm = false
                 contactsViewModel.deleteSelectedContacts()
             },
             title = stringResource(R.string.delete_contacts_title),
-            message = pluralStringResource(
-                R.plurals.delete_contacts_to_bin_message,
-                selectedContacts.size,
-                selectedContacts.size,
-                ContactRecycleBinPolicy.RETENTION_DAYS,
-            ),
+            message = listOfNotNull(
+                if (selectedPhoneCount > 0) {
+                    pluralStringResource(
+                        R.plurals.delete_contacts_to_bin_message,
+                        selectedPhoneCount,
+                        selectedPhoneCount,
+                        ContactRecycleBinPolicy.RETENTION_DAYS,
+                    )
+                } else {
+                    null
+                },
+                if (selectedSimCount > 0) {
+                    pluralStringResource(R.plurals.sim_contacts_delete_message, selectedSimCount, selectedSimCount)
+                } else {
+                    null
+                },
+            ).joinToString("\n\n"),
         )
     }
 
-    if (isDeleting) {
+    if (isDeleting || isDeletingFromSim) {
         LoaderDialog(
             message = stringResource(R.string.deleting_contacts),
         )
@@ -253,11 +280,19 @@ fun ContactListScreen(
         }
     }
 
-    val groupedContacts = remember(filteredContacts, searchQuery, sortOrder) {
-        if (searchQuery.isEmpty()) {
-            ContactSortPolicy.sections(filteredContacts, sortOrder)
-        } else {
-            emptyList()
+    val localAccountLabel = stringResource(CoreUiR.string.local_account)
+    val systemContactsLabel = stringResource(R.string.system_contacts)
+    val accountLabels = remember(accounts, simState.accounts, localAccountLabel) {
+        (accounts + simState.accounts).associate { account ->
+            account.name to if (account.isLocal) localAccountLabel else account.displayName
+        }
+    }
+    val groupedContacts = remember(filteredContacts, searchQuery, sortOrder, accountLabels, systemContactsLabel) {
+        when {
+            searchQuery.isNotEmpty() -> emptyList()
+            sortOrder == ContactSortOrder.ACCOUNT ->
+                ContactSortPolicy.accountSections(filteredContacts, accountLabels, systemContactsLabel)
+            else -> ContactSortPolicy.sections(filteredContacts, sortOrder)
         }
     }
 
@@ -538,7 +573,7 @@ fun ContactListScreen(
                                 .align(Alignment.CenterEnd)
                                 .padding(end = 8.dp),
                             accentColor = accentColor,
-                            isDate = false
+                            isDate = sortOrder == ContactSortOrder.ACCOUNT,
                         )
                     }
                 }
@@ -554,11 +589,11 @@ fun ContactListScreen(
 
             val knownAccountIds = accounts.map { it.name }.toSet()
             val unknownContactsCount = filteredContacts.count { contact ->
-                contact.accounts.orEmpty().none { it.name in knownAccountIds }
+                !SimContactPolicy.isSimContact(contact) &&
+                    contact.accounts.orEmpty().none { it.name in knownAccountIds }
             }
+            val shownSimContacts = ContactSearchPolicy.filterAndSort(simState.contacts, searchQuery, filteredContactIds)
             val accountsSheetTitle = stringResource(R.string.contacts_accounts_sheet_title)
-            val localAccountLabel = stringResource(CoreUiR.string.local_account)
-            val systemContactsLabel = stringResource(R.string.system_contacts)
             CountBreakdownSheet(
                 title = accountsSheetTitle,
                 rows = buildList {
@@ -572,12 +607,17 @@ fun ContactListScreen(
                                 } else {
                                     Icons.Default.ContactMail
                                 },
-                                label = if (account.isLocal) {
-                                    localAccountLabel
-                                } else {
-                                    account.displayName
-                                },
+                                label = accountLabels[account.name] ?: account.displayName,
                                 count = count,
+                            ),
+                        )
+                    }
+                    simState.accounts.forEach { account ->
+                        add(
+                            CountInfoRow(
+                                icon = Icons.Default.SimCard,
+                                label = account.displayName,
+                                count = shownSimContacts.count { account in it.accounts.orEmpty() },
                             ),
                         )
                     }
@@ -623,8 +663,8 @@ fun ContactListScreen(
                     importResult ?: 0,
                     importResult ?: 0,
                 ),
-                onDismiss = { contactsViewModel.clearImportResult() },
-                onButtonClick = { contactsViewModel.clearImportResult() },
+                onDismiss = { contactImportViewModel.clearImportResult() },
+                onButtonClick = { contactImportViewModel.clearImportResult() },
             )
         }
     }
@@ -750,6 +790,8 @@ fun ContactItem(
                     modifier = Modifier.weight(1f),
                 )
             }
+
+            if (SimContactPolicy.isSimContact(contact)) SimBadge()
 
             if (tags.isNotEmpty()) {
                 Row(

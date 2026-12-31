@@ -19,6 +19,7 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.lifecycle.ViewModelStore
+import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.settings.GlassEffects
@@ -46,6 +47,7 @@ import java.io.File
 import kotlin.math.abs
 import com.bookverse.contacts.feature.expenses.R as ExpensesR
 
+@SdkSuppress(minSdkVersion = 31)
 class SecondaryGlassScreensTest {
     @get:Rule val compose = createAndroidComposeRule<ComposeTestHostActivity>()
     private val models = ViewModelStore()

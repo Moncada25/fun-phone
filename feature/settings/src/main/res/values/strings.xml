@@ -297,7 +297,7 @@
     <string name="about_footer_message">Thanks for using Fun Phone.</string>
     <string name="tools_section_title">Tools</string>
     <string name="tools_section_description">Configure the visibility and order of extra tools</string>
-    <string name="tools_customize_description">Reorder and select which tools to show</string>
+    <string name="tools_customize_description">View, presets and order of the tools</string>
     <string name="startup_screen_title">Startup screen</string>
     <string name="startup_screen_description">Set the screen that will be shown when opening the app.</string>
     <string name="save_settings_title">Save settings</string>
@@ -320,10 +320,14 @@
         <item quantity="one">%d blocked</item>
         <item quantity="other">%d blocked</item>
     </plurals>
-    <string name="onboarding_welcome_title">Your phone, made simpler</string>
-    <string name="onboarding_welcome_subtitle">A clean, private dialer and contacts app made for everyday use.</string>
-    <string name="onboarding_optional_tools_title">Optional tools</string>
-    <string name="onboarding_optional_tools_description">Choose which extras appear in Fun Phone. You can change this later in Settings.</string>
+    <string name="onboarding_welcome_title">Private, and made your way</string>
+    <string name="onboarding_purpose_title">What do you want Fun Phone for?</string>
+    <string name="onboarding_purpose_phone">Phone and contacts</string>
+    <string name="onboarding_purpose_phone_description">Dialer, contacts and calls in your style, without extra tools.</string>
+    <string name="onboarding_purpose_tools">Notes, passwords and other tools</string>
+    <string name="onboarding_purpose_tools_description">Keep your phone app. No permissions needed to start.</string>
+    <string name="onboarding_purpose_everything">Everything</string>
+    <string name="onboarding_purpose_everything_description">Phone, contacts and every tool.</string>
     <string name="onboarding_step_count">Step %1$d of %2$d</string>
     <string name="onboarding_role_title">Make Fun Phone your phone app</string>
     <string name="onboarding_role_subtitle">This turns on calls, contacts, history and notifications. You can switch back in Android settings anytime.</string>
@@ -498,9 +502,7 @@
     <string name="about_footer_legal">%1$s · Licensed under %2$s</string>
     <string name="onboarding_badge_open_source">Free and open source</string>
     <string name="onboarding_value_private_title">Private by design</string>
-    <string name="onboarding_value_private_body">Contacts and calls stay on your device. No ads, no analytics.</string>
-    <string name="onboarding_value_calls_title">Calling, refined</string>
-    <string name="onboarding_value_calls_body">A fast dialer with T9 search, recents and dual SIM support.</string>
+    <string name="onboarding_value_private_body">Your calls, notes and passwords stay on your device. No ads, no analytics.</string>
     <string name="onboarding_value_personal_title">Make it yours</string>
     <string name="onboarding_value_personal_body">Themes, fonts and optional tools you can turn on anytime.</string>
     <string name="onboarding_footer_note">No account needed. You can change everything later.</string>
@@ -572,4 +574,18 @@
     <string name="call_background_image">Your image</string>
     <string name="call_background_image_description">Choose a photo from your gallery.</string>
     <string name="call_background_image_error">That image couldn\'t be used. Try another one.</string>
+    <string name="call_ringtone_description">Applies to every call, except from contacts that already have their own ringtone.</string>
+    <string name="call_ringtone_random">Random</string>
+    <string name="call_ringtone_random_description">Each call plays a different ringtone from your list</string>
+    <string name="call_ringtone_random_value">Random (%1$d)</string>
+    <string name="call_ringtone_included_hint">Mark the ones that can play</string>
+    <string name="call_ringtone_own_title">Your ringtones</string>
+    <string name="call_ringtone_own_description">Songs or sounds from your phone (maximum: %1$d). Fun Phone keeps its own copy.</string>
+    <string name="call_ringtone_add">Add from phone</string>
+    <string name="call_ringtone_adding">Adding…</string>
+    <string name="call_ringtone_remove">Remove %1$s</string>
+    <string name="call_ringtone_empty">With no ringtones in the list, the phone default plays.</string>
+    <string name="call_ringtone_add_error">Some files couldn\'t be added. Use audio files of up to %1$d MB.</string>
+    <string name="call_ringtone_limit">Your list is full (maximum: %1$d). Remove a ringtone to add another.</string>
+    <string name="sim_contacts_description">Copy the contacts on your SIM card to the phone or an account</string>
 </resources>

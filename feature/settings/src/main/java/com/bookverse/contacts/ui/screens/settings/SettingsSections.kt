@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.FontDownload
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.ManageAccounts
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material.icons.filled.SecurityUpdateGood
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
@@ -72,6 +73,7 @@ internal data class SettingsSectionsState(
     val defaultAccountValue: String,
     val blockedNumbersValue: String,
     val callAppearanceValue: String,
+    val callRingtoneValue: String,
     val callSimVisible: Boolean,
     val callSimValue: String,
     val spamFilterValue: String,
@@ -111,8 +113,10 @@ internal data class SettingsSectionsActions(
     val onDefaultAccount: () -> Unit,
     val onTagManager: () -> Unit,
     val onDuplicateContacts: () -> Unit,
+    val onSimContacts: () -> Unit,
     val onBlockedNumbers: () -> Unit,
     val onCallAppearance: () -> Unit,
+    val onCallRingtone: () -> Unit,
     val onCallOptions: () -> Unit,
     val onCallSim: () -> Unit,
     val onSpamFilter: () -> Unit,
@@ -233,6 +237,9 @@ internal fun buildSettingsSections(
             add(SettingsItemModel("default_account", Icons.Default.ManageAccounts, stringResource(R.string.default_account_title), stringResource(R.string.default_account_description), actions.onDefaultAccount, state.defaultAccountValue))
             add(SettingsItemModel("tags", Lucide.Tags, stringResource(CoreUiR.string.tag_manager_title), stringResource(R.string.tag_manager_description), actions.onTagManager))
             add(SettingsItemModel("duplicates", Lucide.UsersRound, stringResource(CoreUiR.string.duplicate_contacts_title), stringResource(R.string.duplicate_contacts_description), actions.onDuplicateContacts))
+            if (state.hasContactsPermission) {
+                add(SettingsItemModel("sim_contacts", Icons.Default.SimCard, stringResource(CoreUiR.string.sim_contacts_title), stringResource(R.string.sim_contacts_description), actions.onSimContacts))
+            }
             add(SettingsItemModel("contact_recycle_bin", Lucide.ArchiveRestore, stringResource(CoreUiR.string.contact_recycle_bin_title), stringResource(R.string.contact_recycle_bin_description), actions.onContactRecycleBin))
             add(SettingsItemModel("blocked", Icons.Default.AppBlocking, stringResource(R.string.blocked_numbers_title), stringResource(R.string.blocked_numbers_description), actions.onBlockedNumbers, state.blockedNumbersValue))
         },
@@ -255,6 +262,23 @@ internal fun buildSettingsSections(
                         stringResource(R.string.call_background_title),
                         stringResource(R.string.call_preview_title),
                     ) + callAppearanceOptions(state, actions).flatMap { listOf(it.title, it.description) },
+                ),
+            )
+            add(
+                SettingsItemModel(
+                    key = "call_ringtone",
+                    icon = Icons.Default.MusicNote,
+                    title = stringResource(CoreUiR.string.ringtone),
+                    description = stringResource(R.string.call_ringtone_description),
+                    onClick = actions.onCallRingtone,
+                    currentValue = state.callRingtoneValue,
+                    searchTerms = listOf(
+                        stringResource(R.string.call_ringtone_random),
+                        stringResource(R.string.call_ringtone_own_title),
+                        stringResource(CoreUiR.string.contact_ringtone_included),
+                        stringResource(CoreUiR.string.contact_ringtone_choose),
+                        stringResource(CoreUiR.string.contact_ringtone_silent),
+                    ),
                 ),
             )
             if (state.callSimVisible) {
