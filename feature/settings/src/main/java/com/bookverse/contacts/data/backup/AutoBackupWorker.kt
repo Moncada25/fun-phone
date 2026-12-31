@@ -13,6 +13,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.bookverse.contacts.domain.backup.AutoBackupFrequency
+import com.bookverse.contacts.domain.backup.AutoBackupPolicy
 import com.bookverse.contacts.domain.backup.AutoBackupResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -29,11 +30,13 @@ class AutoBackupWorker(
     override suspend fun doWork(): Result {
         val manager = (applicationContext as? AppBackupManagerProvider)?.appBackupManager ?: return Result.failure()
         val requestedByUser = inputData.getBoolean(KEY_REQUESTED_BY_USER, false)
-        val result = AutoBackupRunner(applicationContext, manager).run(requestedByUser) ?: return Result.success()
-        if (result == AutoBackupResult.FAILED && !requestedByUser && runAttemptCount < MAX_RETRIES) {
+        val outcome = AutoBackupRunner(applicationContext, manager).run(requestedByUser) ?: return Result.success()
+        if (outcome.result == AutoBackupResult.FAILED && !requestedByUser && runAttemptCount < MAX_RETRIES) {
             return Result.retry()
         }
-        AutoBackupNotifier(applicationContext).update(result)
+        if (AutoBackupPolicy.shouldNotify(outcome.previous, outcome.result)) {
+            AutoBackupNotifier(applicationContext).update(outcome.result)
+        }
         return Result.success()
     }
 

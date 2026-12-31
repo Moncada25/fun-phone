@@ -653,4 +653,7 @@
     <string name="spam_filter_schedule_note">Les heures suivent le fuseau horaire du téléphone. Android bloque toujours les numéros de votre liste de blocage.</string>
     <string name="flip_to_silence_title">Retourner pour couper la sonnerie</string>
     <string name="flip_to_silence_description">Poser le téléphone face contre table arrête la sonnerie. L\'appel n\'est pas refusé.</string>
+    <string name="auto_backup_contacts_missing_title">Vos contacts ne sont pas dans la sauvegarde</string>
+    <string name="auto_backup_contacts_missing">La dernière copie a été enregistrée sans contacts, car Fun Phone n\'a pas l\'autorisation de les lire. Les copies qui les contiennent sont conservées. Autorisez Contacts dans les réglages Android de l\'application.</string>
+    <string name="auto_backup_setup_interrupted">La configuration a été interrompue et rien n\'a été enregistré. Activez à nouveau la sauvegarde automatique.</string>
 </resources>

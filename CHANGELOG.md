@@ -23,10 +23,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   app says how to export them.
 - Notes: other apps can share text to Fun Phone with New note. It opens a note with that text, and the subject as
   its title, that you review and save. It also opens over the startup screen.
-- Backup: the full backup now includes contacts, without their photos or ringtones. Restoring adds only the ones
+- Backup: the full backup now includes contacts, also the ones without a number, but not their photos or ringtones. Restoring adds only the ones
   you don't have. Earlier backups still open.
 - Backup: automatic backup, off by default. Choose a folder, how often and how many copies to keep. Settings show
-  the last copy and its result, and a notification tells you if Fun Phone loses access to the folder. Passwords
+  the last copy and its result, and a notification tells you if Fun Phone loses access to the folder or to your
+  contacts. A copy without contacts never replaces the ones that have them. Passwords
   are included only if you turn that on.
 - Spam filter: block numbers by prefix or country, with or without the country code. Contacts and emergency
   numbers always ring.

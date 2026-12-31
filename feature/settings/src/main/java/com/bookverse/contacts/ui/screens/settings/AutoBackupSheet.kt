@@ -32,6 +32,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookverse.contacts.data.backup.autoBackupProblemRes
 import com.bookverse.contacts.domain.backup.AutoBackupFrequency
 import com.bookverse.contacts.domain.backup.AutoBackupPolicy
+import com.bookverse.contacts.domain.backup.AutoBackupResult
 import com.bookverse.contacts.feature.settings.R
 import com.bookverse.contacts.ui.auth.PasswordAuthState
 import com.bookverse.contacts.ui.components.AppButton
@@ -80,24 +81,16 @@ internal fun AutoBackupHost(
     val vaultAuthMethod by appSettingsViewModel.passwordAuthMethod.collectAsStateWithLifecycle()
     var askingPassphrase by remember { mutableStateOf(false) }
     var notice by rememberSaveable { mutableStateOf<Int?>(null) }
-    var turningOn by rememberSaveable { mutableStateOf(false) }
 
     val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        val cancelledSetup = uri == null && turningOn
-        turningOn = false
-        if (cancelledSetup) viewModel.turnOff()
-        if (uri != null) {
-            viewModel.useFolder(uri) { usable ->
-                if (!usable) notice = R.string.auto_backup_folder_unusable
-            }
-        }
+        if (uri == null) viewModel.cancelSetup() else viewModel.useFolder(uri) { problem -> notice = problem }
     }
 
     fun chooseFolder() {
         try {
             folderPicker.launch(null)
         } catch (_: ActivityNotFoundException) {
-            turningOn = false
+            viewModel.cancelSetup()
             notice = R.string.auto_backup_folder_unusable
         }
     }
@@ -115,14 +108,7 @@ internal fun AutoBackupHost(
             state = state,
             vaultEnabled = vaultEnabled,
             actions = AutoBackupActions(
-                onEnabledChange = { enabled ->
-                    if (enabled) {
-                        turningOn = true
-                        askingPassphrase = true
-                    } else {
-                        viewModel.turnOff()
-                    }
-                },
+                onEnabledChange = { enabled -> if (enabled) askingPassphrase = true else viewModel.turnOff() },
                 onChooseFolder = ::chooseFolder,
                 onFrequencyChange = viewModel::setFrequency,
                 onCopiesChange = viewModel::setCopiesToKeep,
@@ -143,21 +129,20 @@ internal fun AutoBackupHost(
             title = stringResource(R.string.full_backup_passphrase_new_title),
             message = stringResource(R.string.auto_backup_passphrase_message),
             confirm = true,
-            onDismiss = {
-                askingPassphrase = false
-                turningOn = false
-            },
+            onDismiss = { askingPassphrase = false },
             onSubmit = { passphrase ->
                 askingPassphrase = false
-                viewModel.savePassphrase(passphrase) { saved ->
-                    when {
-                        !saved -> {
-                            turningOn = false
-                            notice = R.string.auto_backup_passphrase_not_saved
+                if (state.settings.enabled) {
+                    viewModel.changePassphrase(passphrase) { saved ->
+                        notice = if (saved) {
+                            R.string.auto_backup_passphrase_changed
+                        } else {
+                            R.string.auto_backup_passphrase_not_saved
                         }
-                        turningOn -> chooseFolder()
-                        else -> notice = R.string.auto_backup_passphrase_changed
                     }
+                } else {
+                    viewModel.beginSetup(passphrase)
+                    chooseFolder()
                 }
             },
         )
@@ -310,7 +295,9 @@ private fun AutoBackupStatusCard(state: AutoBackupUiState, onBackUpNow: () -> Un
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (!PermissionUtils.hasPermission(LocalContext.current, Manifest.permission.READ_CONTACTS)) {
+            val contactsReadable =
+                PermissionUtils.hasPermission(LocalContext.current, Manifest.permission.READ_CONTACTS)
+            if (!contactsReadable && settings.lastResult != AutoBackupResult.CONTACTS_MISSING) {
                 Text(
                     text = stringResource(R.string.full_backup_contacts_skipped),
                     style = MaterialTheme.typography.bodySmall,

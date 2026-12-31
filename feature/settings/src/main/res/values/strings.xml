@@ -657,4 +657,7 @@
     <string name="spam_filter_schedule_note">The hours follow the time zone of the phone. Android always blocks the numbers in your blocked list.</string>
     <string name="flip_to_silence_title">Turn over to silence</string>
     <string name="flip_to_silence_description">Turning the phone face down stops the ringing. The call is not declined.</string>
+    <string name="auto_backup_contacts_missing_title">Your contacts are not in the backup</string>
+    <string name="auto_backup_contacts_missing">The last copy was saved without contacts because Fun Phone has no permission to read them. Copies that have them are kept. Allow Contacts in the Android settings of the app.</string>
+    <string name="auto_backup_setup_interrupted">The setup was interrupted, so nothing was saved. Turn on the automatic backup again.</string>
 </resources>

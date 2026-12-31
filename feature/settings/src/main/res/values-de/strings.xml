@@ -645,4 +645,7 @@
     <string name="spam_filter_schedule_note">Die Zeiten richten sich nach der Zeitzone des Telefons. Android blockiert die Nummern deiner Sperrliste immer.</string>
     <string name="flip_to_silence_title">Umdrehen zum Stummschalten</string>
     <string name="flip_to_silence_description">Mit dem Display nach unten verstummt das Klingeln. Der Anruf wird nicht abgelehnt.</string>
+    <string name="auto_backup_contacts_missing_title">Deine Kontakte fehlen in der Sicherung</string>
+    <string name="auto_backup_contacts_missing">Die letzte Kopie wurde ohne Kontakte gespeichert, weil Fun Phone sie nicht lesen darf. Kopien mit Kontakten bleiben erhalten. Erlaube Kontakte in den Android-Einstellungen der App.</string>
+    <string name="auto_backup_setup_interrupted">Die Einrichtung wurde unterbrochen, daher wurde nichts gespeichert. Schalte die automatische Sicherung erneut ein.</string>
 </resources>

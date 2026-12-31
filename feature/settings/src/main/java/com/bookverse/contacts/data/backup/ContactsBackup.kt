@@ -7,6 +7,7 @@ import com.bookverse.contacts.domain.contacts.ContactDraft
 import com.bookverse.contacts.domain.contacts.ContactDuplicatePolicy
 import com.bookverse.contacts.domain.contacts.ContactImportPolicy
 import com.bookverse.contacts.domain.contacts.ContactNamePolicy
+import com.bookverse.contacts.utils.DuplicateDetector
 import com.google.gson.annotations.SerializedName
 import contacts.core.entities.PhoneEntity
 
@@ -46,9 +47,19 @@ object ContactsBackupMapper {
         backup: ContactsBackup,
         existing: List<Contact>,
         account: ContactAccount,
+        existingEmails: Map<String, List<String>> = emptyMap(),
     ): List<ContactDraft> {
-        val drafts = backup.items.orEmpty().mapNotNull { item -> toDraft(item, account) }
-        return ContactDuplicatePolicy.plan(existing, drafts, ContactDraft::contact).unique
+        val (withNumber, withoutNumber) = backup.items.orEmpty()
+            .mapNotNull { item -> toDraft(item, account) }
+            .partition { it.contact.phones.isNotEmpty() }
+        val known = existing.map { PersonKey.of(it, existingEmails[it.id].orEmpty()) }
+            .plus(withNumber.map(PersonKey::of))
+            .toMutableList()
+        val missingWithoutNumber = withoutNumber.filter { draft ->
+            val key = PersonKey.of(draft)
+            known.none(key::isSamePerson).also { isNew -> if (isNew) known += key }
+        }
+        return ContactDuplicatePolicy.plan(existing, withNumber, ContactDraft::contact).unique + missingWithoutNumber
     }
 
     private fun toDraft(item: ContactBackup, account: ContactAccount): ContactDraft? {
@@ -68,6 +79,26 @@ object ContactsBackupMapper {
             socialMedia = item.links.orEmpty().filter(String::isNotBlank),
             notes = item.notes,
         )
-        return ContactImportPolicy.prepare(contact, account)?.let { ContactDraft(it, emails.drop(1)) }
+        val prepared = ContactImportPolicy.prepare(contact, account)
+            ?: contact.copy(name = contact.name.trim(), phones = emptyList(), accounts = listOf(account))
+                .takeIf { it.name.isNotEmpty() || emails.isNotEmpty() }
+        return prepared?.let { ContactDraft(it, emails.drop(1)) }
+    }
+
+    private class PersonKey(private val name: String, private val emails: Set<String>) {
+        fun isSamePerson(other: PersonKey): Boolean = name == other.name &&
+            ((emails.isEmpty() && other.emails.isEmpty()) || emails.any(other.emails::contains))
+
+        companion object {
+            fun of(draft: ContactDraft): PersonKey = of(draft.contact, draft.additionalEmails)
+
+            fun of(contact: Contact, additionalEmails: List<String>): PersonKey {
+                val emails = (listOfNotNull(contact.email) + additionalEmails)
+                    .map { it.trim().lowercase() }
+                    .filter(String::isNotEmpty)
+                val name = contact.name.ifBlank { emails.firstOrNull().orEmpty() }
+                return PersonKey(DuplicateDetector.normalizeName(name), emails.toSet())
+            }
+        }
     }
 }

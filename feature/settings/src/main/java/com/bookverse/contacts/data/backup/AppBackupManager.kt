@@ -13,6 +13,7 @@ import com.bookverse.contacts.data.expenses.ExpenseBudgetEntity
 import com.bookverse.contacts.data.expenses.ExpenseCategoryEntity
 import com.bookverse.contacts.data.expenses.ExpenseTransactionEntity
 import com.bookverse.contacts.data.expenses.ExpenseType
+import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.model.ContactAccount
 import com.bookverse.contacts.data.notes.Note
 import com.bookverse.contacts.data.notes.RecordingData
@@ -293,19 +294,25 @@ class AppBackupManager(
         }
     }
 
+    fun canReadContacts(): Boolean = PermissionUtils.hasPermission(appContext, Manifest.permission.READ_CONTACTS)
+
     private suspend fun readContacts(): ContactsBackup? {
-        if (!PermissionUtils.hasPermission(appContext, Manifest.permission.READ_CONTACTS)) return null
-        val contacts = contactRepository.getContacts()
-        val emails = contacts.mapNotNull { it.id.toLongOrNull() }
-            .chunked(EMAIL_LOOKUP_CHUNK)
-            .fold(emptyMap<String, List<String>>()) { found, ids -> found + contactRepository.getEmailAddresses(ids) }
+        if (!canReadContacts()) return null
+        val contacts = contactRepository.getContactsForBackup()
+        val emails = emailsOf(contacts)
         return ContactsBackup(contacts.map { ContactsBackupMapper.toBackup(it, emails[it.id].orEmpty()) })
     }
+
+    private suspend fun emailsOf(contacts: List<Contact>): Map<String, List<String>> =
+        contacts.mapNotNull { it.id.toLongOrNull() }
+            .chunked(EMAIL_LOOKUP_CHUNK)
+            .fold(emptyMap()) { found, ids -> found + contactRepository.getEmailAddresses(ids) }
 
     private suspend fun restoreContacts(backup: ContactsBackup): Int? {
         if (!PermissionUtils.hasContactsPermission(appContext)) return null
         val account = contactRepository.resolveWritableAccount(listOf(defaultContactAccount()))
-        val missing = ContactsBackupMapper.missingContacts(backup, contactRepository.getContacts(), account)
+        val existing = contactRepository.getContactsForBackup()
+        val missing = ContactsBackupMapper.missingContacts(backup, existing, account, emailsOf(existing))
         return missing.count { draft ->
             try {
                 contactRepository.insertContact(

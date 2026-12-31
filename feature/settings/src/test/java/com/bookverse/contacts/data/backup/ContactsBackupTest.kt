@@ -71,10 +71,59 @@ class ContactsBackupTest {
         val json = """{"items":[{"name":"Cut","phones":[{"number":"3000000004","type":"HOLOGRAM"},{}]},{"name":"None"},{}]}"""
         val backup = BackupPayload.decode(json.toByteArray(), ContactsBackup::class.java)
 
-        val draft = ContactsBackupMapper.missingContacts(backup, emptyList(), account).single()
+        val (cut, none) = ContactsBackupMapper.missingContacts(backup, emptyList(), account)
 
-        assertEquals("Cut", draft.contact.name)
-        assertEquals(listOf(ContactPhone("3000000004", null)), draft.contact.phones)
+        assertEquals("Cut", cut.contact.name)
+        assertEquals(listOf(ContactPhone("3000000004", null)), cut.contact.phones)
+        assertEquals("None", none.contact.name)
         assertTrue(ContactsBackupMapper.missingContacts(ContactsBackup(), emptyList(), account).isEmpty())
+    }
+
+    @Test
+    fun contactsWithoutANumberAreRestoredOnce() {
+        val people = listOf(
+            contact("Ana", email = "ana@example.com"),
+            contact("Ana", email = "other.ana@example.com"),
+            contact("Ñandú Club"),
+        )
+        val backup = roundTrip(
+            ContactsBackup(people.map { ContactsBackupMapper.toBackup(it, listOf("second.${it.email ?: "none"}")) }),
+        )
+
+        val restored = ContactsBackupMapper.missingContacts(backup, emptyList(), account)
+        assertEquals(people.map { it.name }, restored.map { it.contact.name })
+        assertEquals(listOf("second.ana@example.com"), restored.first().additionalEmails)
+
+        val stored = restored.mapIndexed { index, draft -> draft.contact.copy(id = "$index") }
+        assertTrue(ContactsBackupMapper.missingContacts(backup, stored, account).isEmpty())
+    }
+
+    @Test
+    fun aContactWithoutANumberMatchesAnyOfItsEmailsAlsoWhenItNowHasANumber() {
+        val saved = ContactsBackupMapper.toBackup(contact("Ana", email = "ana@example.com"), listOf("work@example.com"))
+        val backup = roundTrip(ContactsBackup(listOf(saved)))
+        val now = contact("ANA", "3000000001", email = "new@example.com")
+
+        assertTrue(
+            ContactsBackupMapper.missingContacts(
+                backup,
+                listOf(now),
+                account,
+                existingEmails = mapOf("9" to listOf("new@example.com", "Work@Example.com")),
+            ).isEmpty(),
+        )
+        assertEquals(1, ContactsBackupMapper.missingContacts(backup, listOf(now), account).size)
+    }
+
+    @Test
+    fun aNameAloneMatchesOnlyAnotherContactWithoutEmails() {
+        val backup = ContactsBackup(listOf(ContactBackup(name = "Club"), ContactBackup(name = " club ")))
+
+        assertEquals(1, ContactsBackupMapper.missingContacts(backup, emptyList(), account).size)
+        assertTrue(ContactsBackupMapper.missingContacts(backup, listOf(contact("Club")), account).isEmpty())
+        assertEquals(
+            1,
+            ContactsBackupMapper.missingContacts(backup, listOf(contact("Club", email = "c@example.com")), account).size,
+        )
     }
 }

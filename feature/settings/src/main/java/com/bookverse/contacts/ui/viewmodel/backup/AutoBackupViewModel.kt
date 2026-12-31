@@ -12,9 +12,12 @@ import com.bookverse.contacts.data.backup.AutoBackupFolder
 import com.bookverse.contacts.data.backup.AutoBackupNotifier
 import com.bookverse.contacts.data.backup.AutoBackupScheduler
 import com.bookverse.contacts.data.backup.AutoBackupStore
+import com.bookverse.contacts.domain.backup.AutoBackupFolderChoice
 import com.bookverse.contacts.domain.backup.AutoBackupFrequency
 import com.bookverse.contacts.domain.backup.AutoBackupResult
 import com.bookverse.contacts.domain.backup.AutoBackupSettings
+import com.bookverse.contacts.domain.backup.AutoBackupSetup
+import com.bookverse.contacts.feature.settings.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,6 +36,7 @@ data class AutoBackupUiState(
 
 class AutoBackupViewModel(application: Application) : AndroidViewModel(application) {
     private val store = AutoBackupStore(application)
+    private val setup = AutoBackupSetup()
     private val _uiState = MutableStateFlow(AutoBackupUiState())
     val uiState: StateFlow<AutoBackupUiState> = _uiState.asStateFlow()
 
@@ -50,18 +54,17 @@ class AutoBackupViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    fun savePassphrase(passphrase: CharArray, onResult: (Boolean) -> Unit) {
+    fun beginSetup(passphrase: CharArray) {
+        setup.begin(passphrase)
+    }
+
+    fun cancelSetup() {
+        setup.cancel()
+    }
+
+    fun changePassphrase(passphrase: CharArray, onResult: (Boolean) -> Unit) {
         viewModelScope.launch {
-            val saved = try {
-                store.savePassphrase(passphrase)
-                true
-            } catch (error: CancellationException) {
-                throw error
-            } catch (_: Exception) {
-                false
-            } finally {
-                passphrase.fill('\u0000')
-            }
+            val saved = protecting(passphrase) { store.changePassphrase(it) }
             val settings = store.current()
             if (saved && settings.enabled && settings.hasProblem) {
                 AutoBackupScheduler.runNow(getApplication(), requestedByUser = true)
@@ -70,27 +73,59 @@ class AutoBackupViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    fun useFolder(uri: Uri, onResult: (Boolean) -> Unit) {
+    fun useFolder(uri: Uri, onProblem: (Int) -> Unit) {
         viewModelScope.launch {
-            val previousSettings = store.current()
-            val previous = previousSettings.folderUri
+            val previous = store.current()
+            val chosen = AutoBackupFolder(getApplication(), uri)
             val usable = withContext(Dispatchers.IO) {
                 runCatching {
-                    AutoBackupFolder(getApplication(), uri).run {
-                        keepAccess()
-                        isWritable()
-                    }
+                    chosen.keepAccess()
+                    chosen.isWritable()
                 }.getOrDefault(false)
             }
-            if (usable) {
-                store.enable(uri.toString())
-                if (previous != null && previous != uri.toString()) folder(previous).releaseAccess()
+            val problem = when (setup.choiceFor(previous.enabled, usable)) {
+                AutoBackupFolderChoice.TURN_ON -> turnOn(uri)
+                AutoBackupFolderChoice.CHANGE_FOLDER -> {
+                    store.changeFolder(uri.toString())
+                    null
+                }
+                AutoBackupFolderChoice.ASK_PASSPHRASE -> R.string.auto_backup_setup_interrupted
+                AutoBackupFolderChoice.KEEP_CURRENT,
+                AutoBackupFolderChoice.STAY_OFF,
+                -> R.string.auto_backup_folder_unusable
+            }
+            setup.cancel()
+            if (problem == null) {
+                previous.folderUri?.takeIf { it != uri.toString() }?.let { folder(it).releaseAccess() }
                 AutoBackupNotifier(getApplication()).update(AutoBackupResult.SUCCESS)
                 AutoBackupScheduler.schedule(getApplication(), store.current().frequency)
-                AutoBackupScheduler.runNow(getApplication(), requestedByUser = previousSettings.hasProblem)
+                AutoBackupScheduler.runNow(getApplication(), requestedByUser = previous.hasProblem)
+            } else {
+                if (previous.folderUri != uri.toString()) chosen.releaseAccess()
+                onProblem(problem)
             }
-            onResult(usable)
         }
+    }
+
+    private suspend fun turnOn(uri: Uri): Int? {
+        val passphrase = setup.takePassphrase() ?: return R.string.auto_backup_setup_interrupted
+        val saved = protecting(passphrase) { store.enable(uri.toString(), it) }
+        return if (saved) null else R.string.auto_backup_passphrase_not_saved
+    }
+
+    private suspend fun protecting(passphrase: CharArray, save: suspend (CharArray) -> Unit): Boolean = try {
+        save(passphrase)
+        true
+    } catch (error: CancellationException) {
+        throw error
+    } catch (_: Exception) {
+        false
+    } finally {
+        passphrase.fill('\u0000')
+    }
+
+    override fun onCleared() {
+        setup.cancel()
     }
 
     fun turnOff() {

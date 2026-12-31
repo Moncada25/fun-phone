@@ -182,7 +182,8 @@ Nothing is backed up online. You create the files and choose where to keep them,
 Keep the passphrase safe: nobody can recover it for you. To move everything to another phone, or from
 the Google Play version to the community version, use the full backup and the settings one. Passwords are
 included only while the password manager is turned on. Contact photos and ringtones are not included.
-Restoring adds the contacts you don't have yet and leaves the others as they are.
+Restoring adds the contacts you don't have yet and leaves the others as they are. Contacts without a number,
+such as those with only an email, are included too.
 
 ### Automatic backup
 
@@ -196,6 +197,9 @@ week or month. It is off until you turn it on:
 You also decide how many copies to keep. Fun Phone deletes only its own old copies from this phone. Passwords
 stay out unless you turn on **Include passwords**. The same screen shows the date and result of the last copy,
 and a notification tells you if Fun Phone loses access to the folder.
+
+If Fun Phone can't read your contacts, it still saves the rest, warns you and keeps the copies that have them.
+Those copies without contacts have their own limit, the same number you chose.
 
 A folder on the same phone is lost with the phone. Copy the files somewhere else from time to time.
 

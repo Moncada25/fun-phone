@@ -73,7 +73,7 @@ class AutoBackupPolicyTest {
     @Test
     fun changingTheFolderForgetsTheLastCopyButKeepsTheOptions() {
         val preferences = mutablePreferencesOf()
-        AutoBackupStore.applyFolder(preferences, "content://a")
+        AutoBackupStore.applyEnable(preferences, "content://a", "ciphertext")
         AutoBackupStore.applyResult(preferences, AutoBackupResult.SUCCESS, now)
         AutoBackupStore.applyFolder(preferences, "content://a")
         assertEquals(now, AutoBackupStore.settingsFrom(preferences).lastSuccessAt)
@@ -89,6 +89,7 @@ class AutoBackupPolicyTest {
     @Test
     fun aFailureKeepsTheDateOfTheLastGoodCopy() {
         val preferences = mutablePreferencesOf()
+        AutoBackupStore.applyEnable(preferences, "content://a", "ciphertext")
         AutoBackupStore.applyResult(preferences, AutoBackupResult.SUCCESS, now)
         AutoBackupStore.applyResult(preferences, AutoBackupResult.FOLDER_UNAVAILABLE, now + day)
 
@@ -114,6 +115,67 @@ class AutoBackupPolicyTest {
         AutoBackupStore.applyDisable(preferences)
 
         assertNull(preferences[passphraseKey])
+        assertEquals(AutoBackupSettings(), AutoBackupStore.settingsFrom(preferences))
+    }
+
+    @Test
+    fun aCopyWithoutContactsIsAProblemAndIsNotRepeatedBeforeItsTime() {
+        val preferences = mutablePreferencesOf()
+        AutoBackupStore.applyEnable(preferences, "content://a", "ciphertext")
+        AutoBackupStore.applyResult(preferences, AutoBackupPolicy.resultFor(includesContacts = true), now)
+        AutoBackupStore.applyResult(preferences, AutoBackupPolicy.resultFor(includesContacts = false), now + 7 * day)
+
+        val settings = AutoBackupStore.settingsFrom(preferences)
+
+        assertEquals(AutoBackupResult.CONTACTS_MISSING, settings.lastResult)
+        assertTrue(settings.hasProblem)
+        assertNotNull(autoBackupProblemRes(settings.lastResult))
+        assertEquals("the last full copy keeps its date", now, settings.lastSuccessAt)
+        assertFalse(AutoBackupPolicy.isDue(now + 8 * day, settings.lastCopyAt, AutoBackupFrequency.WEEKLY))
+        assertTrue(AutoBackupPolicy.isDue(now + 14 * day, settings.lastCopyAt, AutoBackupFrequency.WEEKLY))
+    }
+
+    @Test
+    fun copiesWithoutContactsNeverPushOutTheOnesThatHaveThemAndHaveTheirOwnLimit() {
+        fun copies(year: Int, includesContacts: Boolean) = (1..5).map { month ->
+            val name = AutoBackupPolicy.fileName("ab12", LocalDateTime.of(year, month, 1, 0, 0), includesContacts)
+            StoredBackup("$year-$month", name)
+        }
+        val files = copies(2025, includesContacts = true) + copies(2026, includesContacts = false)
+
+        val afterPartial = AutoBackupPolicy.obsolete(files, "ab12", 3, includesContacts = false)
+        val afterFull = AutoBackupPolicy.obsolete(files, "ab12", 3, includesContacts = true)
+
+        assertEquals(listOf("2026-2", "2026-1"), afterPartial.map { it.id })
+        assertEquals(listOf("2025-2", "2025-1"), afterFull.map { it.id })
+    }
+
+    @Test
+    fun missingContactsAreAnnouncedOnceAndOtherProblemsEveryTime() {
+        val missing = AutoBackupResult.CONTACTS_MISSING
+        val lost = AutoBackupResult.FOLDER_UNAVAILABLE
+
+        assertTrue(AutoBackupPolicy.shouldNotify(null, missing))
+        assertTrue(AutoBackupPolicy.shouldNotify(AutoBackupResult.SUCCESS, missing))
+        assertFalse(AutoBackupPolicy.shouldNotify(missing, missing))
+        assertTrue(AutoBackupPolicy.shouldNotify(lost, lost))
+        assertTrue(AutoBackupPolicy.shouldNotify(missing, AutoBackupResult.SUCCESS))
+    }
+
+    @Test
+    fun thePassphraseIsStoredOnlyWhileTheBackupIsOn() {
+        val preferences = mutablePreferencesOf()
+
+        AutoBackupStore.applyPassphrase(preferences, "ciphertext")
+        assertFalse(AutoBackupStore.settingsFrom(preferences).hasPassphrase)
+
+        AutoBackupStore.applyEnable(preferences, "content://a", "ciphertext")
+        AutoBackupStore.applyPassphrase(preferences, "changed")
+        assertTrue(AutoBackupStore.settingsFrom(preferences).run { enabled && hasPassphrase })
+
+        AutoBackupStore.applyDisable(preferences)
+        AutoBackupStore.applyPassphrase(preferences, "late")
+        AutoBackupStore.applyResult(preferences, AutoBackupResult.FAILED, now)
         assertEquals(AutoBackupSettings(), AutoBackupStore.settingsFrom(preferences))
     }
 }

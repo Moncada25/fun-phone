@@ -189,7 +189,8 @@ Nada se respalda en internet. Tú creas los archivos y eliges dónde guardarlos,
 Guarda bien la frase: nadie puede recuperarla por ti. Para llevar todo a otro teléfono, o pasar de la
 versión de Google Play a la community, usa el respaldo completo y el de configuración. Las contraseñas se
 incluyen solo si el gestor de contraseñas está activado. Las fotos y los tonos de los contactos no se incluyen.
-Al restaurar se añaden los contactos que no tienes y los demás quedan como están.
+Al restaurar se añaden los contactos que no tienes y los demás quedan como están. También se incluyen los
+contactos sin número, como los que solo tienen correo.
 
 ### Copia automática
 
@@ -203,6 +204,9 @@ respaldo completo cada día, semana o mes. Está apagada hasta que la actives:
 También decides cuántas copias se conservan. Fun Phone solo borra sus propias copias antiguas de este teléfono.
 Las contraseñas quedan fuera si no activas **Incluir contraseñas**. La misma pantalla muestra la fecha y el
 resultado de la última copia, y una notificación te avisa si Fun Phone pierde el acceso a la carpeta.
+
+Si Fun Phone no puede leer tus contactos, guarda lo demás, te avisa y conserva las copias que sí los tienen. Las
+copias sin contactos tienen su propio límite, el mismo número que elegiste.
 
 Una carpeta del mismo teléfono se pierde con él. Copia los archivos a otro lugar de vez en cuando.
 

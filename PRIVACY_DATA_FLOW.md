@@ -75,7 +75,9 @@ The version after 3.23.0 replaces it with ZXing and removes the SDK and its `dat
   copied or deleted: the app reminds the user to delete it.
 - A scheduled backup can't ask for its passphrase, so the automatic backup stores it. The passphrase is encrypted with
   `CryptoManager` (AES-GCM with the data key that an Android Keystore key wraps) and only the ciphertext reaches the
-  settings DataStore. It is not part of the settings file, never reaches logs or saved state, and can't be decrypted
+  settings DataStore. It is stored in the same step that turns the option on: until
+  a usable folder is chosen it stays only in memory, and a setup that fails, is cancelled or loses its process stores
+  nothing. It is not part of the settings file, never reaches logs or saved state, and can't be decrypted
   after a device transfer, which makes the app ask for it again. Someone who can already run code as the app could
   use it, like the vault key; asking every time would not be automatic, and a key known only to the phone would make
   the copies useless on another one. Including the vault, or changing the passphrase while it is included, asks for

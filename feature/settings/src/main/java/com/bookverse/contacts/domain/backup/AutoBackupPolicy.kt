@@ -18,6 +18,7 @@ enum class AutoBackupFrequency(val days: Long) {
 
 enum class AutoBackupResult {
     SUCCESS,
+    CONTACTS_MISSING,
     FOLDER_UNAVAILABLE,
     PASSPHRASE_UNAVAILABLE,
     FAILED,
@@ -40,6 +41,9 @@ data class AutoBackupSettings(
     val lastResult: AutoBackupResult? = null,
     val lastSuccessAt: Long? = null,
 ) {
+    val lastCopyAt: Long?
+        get() = if (lastResult == AutoBackupResult.CONTACTS_MISSING) lastRunAt else lastSuccessAt
+
     val hasProblem: Boolean get() = lastResult != null && lastResult != AutoBackupResult.SUCCESS
 }
 
@@ -50,27 +54,41 @@ object AutoBackupPolicy {
     val COPY_OPTIONS = listOf(3, 5, 10)
 
     private const val PREFIX = "funphone-auto-"
+    private const val WITHOUT_CONTACTS = "-no-contacts"
     private const val MILLIS_PER_DAY = 24L * 60L * 60L * 1_000L
     private val stamp = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss", Locale.ROOT)
 
     fun copiesOrDefault(value: Int?): Int = value?.takeIf(COPY_OPTIONS::contains) ?: DEFAULT_COPIES
 
-    fun isDue(now: Long, lastSuccessAt: Long?, frequency: AutoBackupFrequency): Boolean {
-        val elapsed = now - (lastSuccessAt ?: return true)
+    fun isDue(now: Long, lastCopyAt: Long?, frequency: AutoBackupFrequency): Boolean {
+        val elapsed = now - (lastCopyAt ?: return true)
         val period = frequency.days * MILLIS_PER_DAY
         return elapsed < 0 || elapsed >= period - period / 4
     }
 
-    fun fileName(installationTag: String, createdAt: LocalDateTime): String =
-        "$PREFIX$installationTag-${stamp.format(createdAt)}.${BackupArchive.FILE_EXTENSION}"
+    fun resultFor(includesContacts: Boolean): AutoBackupResult =
+        if (includesContacts) AutoBackupResult.SUCCESS else AutoBackupResult.CONTACTS_MISSING
 
-    fun obsolete(files: List<StoredBackup>, installationTag: String, copiesToKeep: Int): List<StoredBackup> {
-        val own = Regex(
-            Regex.escape("$PREFIX$installationTag-") + "\\d{8}-\\d{6}" +
-                Regex.escape(".${BackupArchive.FILE_EXTENSION}"),
+    fun shouldNotify(previous: AutoBackupResult?, current: AutoBackupResult): Boolean =
+        current != AutoBackupResult.CONTACTS_MISSING || previous != AutoBackupResult.CONTACTS_MISSING
+
+    fun fileName(installationTag: String, createdAt: LocalDateTime, includesContacts: Boolean = true): String =
+        "$PREFIX$installationTag-${stamp.format(createdAt)}${ending(includesContacts)}"
+
+    fun obsolete(
+        files: List<StoredBackup>,
+        installationTag: String,
+        copiesToKeep: Int,
+        includesContacts: Boolean = true,
+    ): List<StoredBackup> {
+        val sameKind = Regex(
+            Regex.escape("$PREFIX$installationTag-") + "\\d{8}-\\d{6}" + Regex.escape(ending(includesContacts)),
         )
-        return files.filter { own.matches(it.name) }
+        return files.filter { sameKind.matches(it.name) }
             .sortedByDescending(StoredBackup::name)
             .drop(copiesToKeep.coerceAtLeast(1))
     }
+
+    private fun ending(includesContacts: Boolean): String =
+        (if (includesContacts) "" else WITHOUT_CONTACTS) + ".${BackupArchive.FILE_EXTENSION}"
 }

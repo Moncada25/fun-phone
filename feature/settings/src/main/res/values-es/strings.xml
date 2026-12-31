@@ -653,4 +653,7 @@
     <string name="spam_filter_schedule_note">El horario sigue la zona horaria del teléfono. Android siempre bloquea los números de tu lista de bloqueados.</string>
     <string name="flip_to_silence_title">Voltear para silenciar</string>
     <string name="flip_to_silence_description">Al poner el teléfono boca abajo deja de sonar. La llamada no se rechaza.</string>
+    <string name="auto_backup_contacts_missing_title">Tus contactos no están en la copia</string>
+    <string name="auto_backup_contacts_missing">La última copia se guardó sin contactos porque Fun Phone no tiene permiso para leerlos. Las copias que sí los tienen se conservan. Permite Contactos en los ajustes de Android de la app.</string>
+    <string name="auto_backup_setup_interrupted">La configuración se interrumpió y no se guardó nada. Activa otra vez la copia automática.</string>
 </resources>

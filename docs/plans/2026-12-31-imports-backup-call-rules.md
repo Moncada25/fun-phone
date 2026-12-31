@@ -48,6 +48,12 @@ de red ni agrega dependencias nuevas al catálogo.
   clave propia del teléfono (la copia no se abriría en otro).
 - **La rotación solo borra archivos propios**: el nombre lleva una marca de esta instalación, así que
   las copias manuales y las de otro teléfono en la misma carpeta se quedan.
+- **Una copia sin contactos no cuenta como completa.** Si falta el permiso se guarda lo demás con otro nombre de
+  archivo, se avisa una vez y esas copias rotan solo entre ellas. Así no expulsan a las que tienen contactos.
+- **La frase no se guarda hasta que hay carpeta.** Mientras se elige vive en memoria; se escribe en el mismo paso
+  que enciende la opción. Si el proceso muere, se pide otra vez.
+- **Los contactos sin número entran en la copia.** La regla de duplicados compara números, así que para ellos se
+  comparan nombre y correos.
 - **La bóveda se incluye solo si el usuario lo activa** tras autenticarse, apagado por defecto.
 - **Una copia sin notas se restaura sin error**, y los errores salen delante de la hoja: ambos fallos ya
   existían y con los contactos en la copia iban a verse más.

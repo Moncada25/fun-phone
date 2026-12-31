@@ -33,12 +33,18 @@ class AutoBackupStore(context: Context) {
 
     suspend fun current(): AutoBackupSettings = settings.first()
 
-    suspend fun enable(folderUri: String) {
-        dataStore.edit { applyFolder(it, folderUri); it[enabledKey] = true }
+    suspend fun enable(folderUri: String, passphrase: CharArray) {
+        val encrypted = encrypt(passphrase)
+        dataStore.edit { applyEnable(it, folderUri, encrypted) }
     }
 
-    suspend fun setFolder(folderUri: String) {
+    suspend fun changeFolder(folderUri: String) {
         dataStore.edit { applyFolder(it, folderUri) }
+    }
+
+    suspend fun changePassphrase(passphrase: CharArray) {
+        val encrypted = encrypt(passphrase)
+        dataStore.edit { applyPassphrase(it, encrypted) }
     }
 
     suspend fun disable() {
@@ -74,17 +80,15 @@ class AutoBackupStore(context: Context) {
         dataStore.edit { if (uri == null) it.remove(unfinishedKey) else it[unfinishedKey] = uri }
     }
 
-    suspend fun savePassphrase(passphrase: CharArray) = withContext(Dispatchers.IO) {
+    private suspend fun encrypt(passphrase: CharArray): String = withContext(Dispatchers.IO) {
         val buffer = Charsets.UTF_8.encode(CharBuffer.wrap(passphrase))
         val bytes = ByteArray(buffer.remaining()).also(buffer::get)
         buffer.array().fill(0)
         try {
-            val encrypted = checkNotNull(CryptoManager.encrypt(appContext, bytes))
-            dataStore.edit { it[passphraseKey] = Base64.encodeToString(encrypted, Base64.NO_WRAP) }
+            Base64.encodeToString(checkNotNull(CryptoManager.encrypt(appContext, bytes)), Base64.NO_WRAP)
         } finally {
             bytes.fill(0)
         }
-        Unit
     }
 
     suspend fun readPassphrase(): CharArray? = withContext(Dispatchers.IO) {
@@ -128,6 +132,16 @@ class AutoBackupStore(context: Context) {
             lastSuccessAt = preferences[lastSuccessKey],
         )
 
+        fun applyEnable(preferences: MutablePreferences, folderUri: String, encryptedPassphrase: String) {
+            applyFolder(preferences, folderUri)
+            preferences[enabledKey] = true
+            preferences[passphraseKey] = encryptedPassphrase
+        }
+
+        fun applyPassphrase(preferences: MutablePreferences, encryptedPassphrase: String) {
+            if (preferences[enabledKey] == true) preferences[passphraseKey] = encryptedPassphrase
+        }
+
         fun applyFolder(preferences: MutablePreferences, folderUri: String) {
             if (preferences[folderKey] == folderUri) return
             preferences[folderKey] = folderUri
@@ -147,6 +161,7 @@ class AutoBackupStore(context: Context) {
         }
 
         fun applyResult(preferences: MutablePreferences, result: AutoBackupResult, at: Long) {
+            if (preferences[enabledKey] != true) return
             preferences[lastRunKey] = at
             preferences[lastResultKey] = result.name
             if (result == AutoBackupResult.SUCCESS) preferences[lastSuccessKey] = at

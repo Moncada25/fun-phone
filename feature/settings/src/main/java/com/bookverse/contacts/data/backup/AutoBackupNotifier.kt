@@ -43,7 +43,7 @@ class AutoBackupNotifier(context: Context) {
         val message = strings.getString(messageRes)
         val notification = NotificationCompat.Builder(appContext, CHANNEL_ID)
             .setSmallIcon(CoreUiR.drawable.ic_notification_reminder)
-            .setContentTitle(strings.getString(R.string.auto_backup_problem_title))
+            .setContentTitle(strings.getString(autoBackupProblemTitleRes(result)))
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
             .setContentIntent(openSettings)
@@ -68,5 +68,14 @@ internal fun autoBackupProblemRes(result: AutoBackupResult?): Int? = when (resul
     AutoBackupResult.FOLDER_UNAVAILABLE -> R.string.auto_backup_folder_unavailable
     AutoBackupResult.PASSPHRASE_UNAVAILABLE -> R.string.auto_backup_passphrase_unavailable
     AutoBackupResult.FAILED -> R.string.auto_backup_failed
+    AutoBackupResult.CONTACTS_MISSING -> R.string.auto_backup_contacts_missing
     AutoBackupResult.SUCCESS, null -> null
 }
+
+@StringRes
+private fun autoBackupProblemTitleRes(result: AutoBackupResult): Int =
+    if (result == AutoBackupResult.CONTACTS_MISSING) {
+        R.string.auto_backup_contacts_missing_title
+    } else {
+        R.string.auto_backup_problem_title
+    }
