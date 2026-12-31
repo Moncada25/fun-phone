@@ -62,6 +62,10 @@ enum class HomeShortcutDestination(
         id = "new_note",
         secondaryScreen = SecondaryScreen.NOTE
     ),
+    SHARED_NOTE(
+        id = "shared_note",
+        secondaryScreen = SecondaryScreen.NOTE
+    ),
     NEW_EXPENSE(
         id = "new_expense",
         secondaryScreen = SecondaryScreen.EXPENSES,

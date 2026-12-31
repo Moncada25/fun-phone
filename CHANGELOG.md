@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   KeePassXC (CSV or XML), with folders, notes, addresses and two-step codes. Before saving, a review shows what
   will be added, what the vault already has and what is left out. KeePass databases (.kdbx) can't be opened: the
   app says how to export them.
+- Notes: other apps can share text to Fun Phone with New note. It opens a note with that text, and the subject as
+  its title, that you review and save. It also opens over the startup screen.
 
 ### Changed
 - Tools: the Phone + organize preset now shows passwords and expenses. People who already use it keep the

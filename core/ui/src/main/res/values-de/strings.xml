@@ -443,4 +443,5 @@
     <string name="contact_ringtone_pulse_description">Klar und dezent</string>
     <string name="contact_ringtone_fiesta_description">Marimba und Congas</string>
     <string name="sim_contacts_title">Von der SIM importieren</string>
+    <string name="share_add_note">Neue Notiz</string>
 </resources>

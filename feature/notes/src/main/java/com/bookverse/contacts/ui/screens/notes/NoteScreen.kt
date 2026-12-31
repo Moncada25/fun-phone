@@ -36,7 +36,9 @@ import com.bookverse.contacts.ui.components.AppButton
 import com.bookverse.contacts.ui.components.AppButtonVariant
 import com.mohamedrejeb.richeditor.ui.BasicRichTextEditor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -66,6 +68,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookverse.contacts.data.notes.Note
+import com.bookverse.contacts.domain.notes.NoteTitlePolicy
+import com.bookverse.contacts.domain.notes.SharedNoteDraft
 import com.bookverse.contacts.integration.NotesViewModelFactory
 import com.bookverse.contacts.ui.components.AppSnackbarHost
 import com.bookverse.contacts.ui.components.ColorPickerDialog
@@ -91,7 +95,10 @@ fun NoteScreen(
     note: Note?,
     onSave: (Note) -> Unit,
     onCancel: () -> Unit,
-    appSettingsViewModel: AppSettingsViewModel = viewModel()
+    appSettingsViewModel: AppSettingsViewModel = viewModel(),
+    draft: SharedNoteDraft? = null,
+    onDraftLoaded: () -> Unit = {},
+    editorHandle: NoteEditorHandle? = null,
 ) {
     val backgroundColor = MaterialTheme.colorScheme.background
     val textColor = MaterialTheme.colorScheme.onBackground
@@ -127,6 +134,7 @@ fun NoteScreen(
     var validationMessage by remember { mutableStateOf("") }
     var showMarkdownPreview by rememberSaveable { mutableStateOf(false) }
     var showMoreOptions by remember { mutableStateOf(false) }
+    var showSaveDraftDialog by rememberSaveable { mutableStateOf(false) }
     val snackbar = rememberAppSnackbarState()
     if (protectedDraft != null) com.bookverse.contacts.ui.auth.ReportDraftFailure(protectedDraft, snackbar)
     val imagePicker = LocalNoteImagePicker.current ?: rememberNoteImagePicker()
@@ -207,7 +215,7 @@ fun NoteScreen(
             showValidationDialog = true
             return
         }
-        val trimmedTitle = if (contentPlain.length > 30) contentPlain.take(30) else contentPlain
+        val trimmedTitle = NoteTitlePolicy.titleFor(contentPlain, note?.title ?: draft?.subject)
         val now = System.currentTimeMillis()
         val updatedNote = note?.copy(
             title = trimmedTitle,
@@ -236,7 +244,9 @@ fun NoteScreen(
     }
 
     fun handleBack() {
-        if (hasChanges()) {
+        if (draft != null && hasChanges()) {
+            showSaveDraftDialog = true
+        } else if (hasChanges()) {
             performSave()
         } else {
             cancelEditing()
@@ -252,6 +262,17 @@ fun NoteScreen(
 
     LaunchedEffect(note?.id, draftFields != null) {
         if (protectedDraft != null && draftFields == null) return@LaunchedEffect
+        if (note == null && draft != null) {
+            if (!editorLoaded) {
+                editorState.setText(draft.body)
+                editorLoaded = true
+                if (draft.shortened) {
+                    snackbar.show(resources.getString(R.string.note_shared_text_shortened), SnackbarType.Warning)
+                }
+                onDraftLoaded()
+            }
+            return@LaunchedEffect
+        }
         val html = draftFields?.get("html") ?: note?.content.orEmpty()
         if (protectedDraft != null || !editorLoaded) editorState.setHtml(html)
         editorLoaded = true
@@ -283,6 +304,13 @@ fun NoteScreen(
 
     BackHandler {
         handleBack()
+    }
+
+    val saveOpenNote by rememberUpdatedState({ if (hasChanges()) performSave() })
+    DisposableEffect(editorHandle) {
+        val save = { saveOpenNote() }
+        editorHandle?.attach(save)
+        onDispose { editorHandle?.detach(save) }
     }
 
     val scrollBehavior = com.bookverse.contacts.ui.components.rememberAppBarScrollBehavior(expandable = false)
@@ -376,6 +404,23 @@ fun NoteScreen(
                         )
                     }
                 }
+            }
+            if (showSaveDraftDialog) {
+                MessageDialog(
+                    title = stringResource(R.string.note_shared_save_title),
+                    message = stringResource(R.string.note_shared_save_message),
+                    buttonText = stringResource(CoreUiR.string.save),
+                    onButtonClick = {
+                        showSaveDraftDialog = false
+                        performSave()
+                    },
+                    secondaryButtonText = stringResource(CoreUiR.string.form_discard_action),
+                    onSecondaryButtonClick = {
+                        showSaveDraftDialog = false
+                        cancelEditing()
+                    },
+                    onDismiss = { showSaveDraftDialog = false },
+                )
             }
             if (showValidationDialog) {
                 MessageDialog(

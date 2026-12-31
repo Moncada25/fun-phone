@@ -123,6 +123,11 @@ herramienta tiene que estar visible.
 | **Pintar** | Ocho pinceles, formas, texto, desenfoque y collages | Guarda en tu galería |
 | **Juegos** | Fun Bird, Snake, Buscaminas, 2048, Rompecabezas, Tres en línea, Ahorcado, Breakout, Sudoku y Cartas de memoria | Funcionan sin conexión y guardan tus récords |
 
+### Enviar texto a Notas desde otra app
+
+En cualquier app, elige **Compartir** y después **Nota nueva**. Fun Phone abre una nota con ese texto, y con el
+asunto como título si lo hay. No se guarda hasta que tú lo decidas: si vuelves atrás, la app pregunta antes.
+
 ### Importar contraseñas de otra app
 
 En **Contraseñas**, abre el botón redondo y elige **Importar**. Puedes abrir estos archivos:

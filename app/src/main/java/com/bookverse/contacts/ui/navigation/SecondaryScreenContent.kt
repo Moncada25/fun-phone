@@ -29,6 +29,8 @@ import com.bookverse.contacts.ui.screens.tools.MenstrualCalendarScreen
 import com.bookverse.contacts.ui.screens.settings.PhoneStatusScreen
 import com.bookverse.contacts.ui.screens.qr.QRGeneratorScreen
 import com.bookverse.contacts.ui.screens.qr.QRScannerScreen
+import com.bookverse.contacts.domain.notes.SharedNoteDraft
+import com.bookverse.contacts.ui.screens.notes.NoteEditorHandle
 import com.bookverse.contacts.utils.SecondaryScreen
 import com.bookverse.contacts.ui.screens.settings.SettingsScreen
 import com.bookverse.contacts.ui.screens.tools.PomodoroScreen
@@ -121,6 +123,9 @@ fun SecondaryScreenContent(
     onDialerPhoneNumberChange: (String) -> Unit,
     editNoteData: Pair<Note?, List<ChecklistItem>>?,
     onEditNoteDataChange: (Pair<Note?, List<ChecklistItem>>?) -> Unit,
+    sharedNote: SharedNoteDraft?,
+    onSharedNoteLoaded: () -> Unit,
+    noteEditorHandle: NoteEditorHandle,
     editReminderData: Pair<Note?, ReminderData?>?,
     onEditReminderDataChange: (Pair<Note?, ReminderData?>?) -> Unit,
     newReminderDate: Long?,
@@ -328,9 +333,12 @@ fun SecondaryScreenContent(
             appSettingsViewModel = appSettingsViewModel
         )
 
-        SecondaryScreen.NOTE -> key(editNoteData?.first?.id) {
+        SecondaryScreen.NOTE -> key(sharedNote?.id ?: editNoteData?.first?.id) {
             NoteScreen(
-                note = editNoteData?.first,
+                note = editNoteData?.first.takeIf { sharedNote == null },
+                draft = sharedNote,
+                onDraftLoaded = onSharedNoteLoaded,
+                editorHandle = noteEditorHandle,
                 onSave = { note ->
                     if (note.id == 0L) notesViewModel.addNoteWithChecklist(
                         note,

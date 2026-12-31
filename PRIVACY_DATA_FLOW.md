@@ -82,6 +82,9 @@ The version after 3.23.0 replaces it with ZXing and removes the SDK and its `dat
   parsed on device to prefill the transaction form and dropped once consumed or after two
   minutes. It is never logged or written to saved state, and the form opens behind the sensitive
   sections lock.
+- Text shared to "New note" from another app is held in memory until the app opens, cut to 20,000 characters, and
+  fills a new note that is saved only when the user confirms it. Until then it lives in the note editor, whose
+  Android saved state keeps it across a recreation like any note being written. It is never logged.
 - Modern Notes, Password list and Expenses chrome renders a transient, local GPU backdrop of
   visible content. Authenticated content stays inside `ProtectedScreenHost` and its secure window;
   locking removes that content and its optical layer. Backgrounding drops the backdrop state.

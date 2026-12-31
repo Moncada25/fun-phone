@@ -31,6 +31,8 @@ de red ni agrega dependencias nuevas al catálogo.
   lista o la nota que estaba abierta. Si había una nota de texto con cambios, se guarda como al salir.
 - El asunto es la primera línea y el título. Una nota conserva su título mientras su primera línea
   siga siendo ese título.
+- **Volver atrás pregunta** si se guarda o se descarta un texto compartido: en las demás notas volver guarda, y
+  un texto que llega de otra app no debe guardarse solo.
 - El texto se corta en 20 000 caracteres, con aviso, para que quepa en el estado de la Activity.
 
 ### Copia automática
@@ -72,10 +74,10 @@ de red ni agrega dependencias nuevas al catálogo.
 - [x] Validation: unit tests de `:feature:vault`, localización, `assembleCommunityDebug`
 
 ### Phase 2: compartir texto hacia Notas
-- [ ] Contracts: `SharedNoteDraft`, `PendingSharedNote`, `HomeShortcutDestination.SHARED_NOTE`
-- [ ] Files: manifest, `AddNoteShareActivity`, `MainScreen`, `SecondaryScreenContent`, `NoteScreen`
-- [ ] Tests: política del texto y del título; instrumentado de arranque, app abierta y recreación
-- [ ] Validation: unit tests, `assembleCommunityDebug`, prueba en dispositivo con bloqueo de la app
+- [x] Contracts: `SharedNoteDraft`, `PendingSharedNote`, `HomeShortcutDestination.SHARED_NOTE`
+- [x] Files: manifest, `AddNoteShareActivity`, `MainScreen`, `SecondaryScreenContent`, `NoteScreen`
+- [x] Tests: política del texto y del título; instrumentado de arranque, app abierta y recreación
+- [x] Validation: unit tests, `assembleCommunityDebug`, prueba en dispositivo con bloqueo de la app
 
 ### Phase 3: copia automática cifrada con contactos
 - [ ] Contracts: `ContactsBackup`, `AutoBackupSettings`, `AutoBackupPolicy`, `AutoBackupWorker`

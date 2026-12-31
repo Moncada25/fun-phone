@@ -285,4 +285,7 @@
     <string name="notes_sort_modified">Date modified</string>
     <string name="notes_sort_created">Date created</string>
     <string name="notes_sort_title">Title</string>
+    <string name="note_shared_text_shortened">The text was too long, so only the first part is here</string>
+    <string name="note_shared_save_title">Save this note?</string>
+    <string name="note_shared_save_message">The text you shared isn\'t saved in Notes yet.</string>
 </resources>

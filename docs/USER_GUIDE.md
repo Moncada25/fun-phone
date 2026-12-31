@@ -117,6 +117,11 @@ to be visible.
 | **Paint** | Eight brushes, shapes, text, blur and collages | Saves to your gallery |
 | **Games** | Fun Bird, Snake, Minesweeper, 2048, Puzzle, Tic Tac Toe, Hangman, Breakout, Sudoku and Memory Cards | They work offline and keep your records |
 
+### Send text to Notes from another app
+
+In any app, choose **Share** and then **New note**. Fun Phone opens a note with that text, and with the subject
+as its title when there is one. It isn't saved until you say so: if you go back, the app asks first.
+
 ### Import passwords from another app
 
 In **Passwords**, open the round button and choose **Import**. You can open these files:

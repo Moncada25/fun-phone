@@ -135,6 +135,7 @@ repository/data boundaries across feature and core Gradle modules.
 - **NR-005**: Provide locking/unlock-all controls that respect biometric or PIN requirements configured in settings.
 - **NR-007**: Canvas notes (`Workspace` in code) combine rich text, to-dos, images, voice clips and one reminder as ordered blocks in a single document, with a floating format/insert bar, drag reordering, and full-backup support for their audio and reminder. The other note types are unchanged.
 - **NR-006**: Keep deleted notes in a recycle bin and offer a Quick Settings tile and widget for fast note capture.
+- **NR-007**: Receive plain text shared from other apps as a prefilled note, with the subject as its title, saved only after the user confirms.
 
 ### 3.3 Password Vault (PV)
 - **PV-001**: Encrypt credentials (`PasswordEntity`) with Tink + Android Keystore; decrypted values never persist outside memory.
