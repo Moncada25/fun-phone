@@ -478,7 +478,16 @@ fun SettingsScreen(
         onDismiss = { showProtectionBackup = false },
         appSettingsViewModel = appSettingsViewModel,
         passwordAuthState = passwordAuthState,
-        onMessage = { message, type -> snackbar.show(message = message, type = type) },
+    )
+    var showAutoBackup by rememberSaveable { mutableStateOf(false) }
+    val autoBackupViewModel = rememberAutoBackupViewModel()
+    val autoBackupState by autoBackupViewModel.uiState.collectAsStateWithLifecycle()
+    AutoBackupHost(
+        visible = showAutoBackup,
+        onDismiss = { showAutoBackup = false },
+        viewModel = autoBackupViewModel,
+        appSettingsViewModel = appSettingsViewModel,
+        passwordAuthState = passwordAuthState,
     )
     val passwordAuthMethod by appSettingsViewModel.passwordAuthMethod.collectAsStateWithLifecycle()
     val passwordManagerEnabled by appSettingsViewModel.passwordManagerEnabled.collectAsStateWithLifecycle()
@@ -571,6 +580,7 @@ fun SettingsScreen(
         surpriseEffectValue = stringResource(surpriseEffectLabelRes(surpriseEffect)),
         vibrationValue = vibrationLabel(vibrationPattern, vibrationDuration),
         defaultAccountValue = defaultAccountValue,
+        autoBackupValue = autoBackupValue(autoBackupState),
         blockedNumbersValue = blockedNumbersValue,
         callSimVisible = callSettings.hasMultipleSims,
         callSimValue = callSimValue,
@@ -710,6 +720,7 @@ fun SettingsScreen(
         onLanguage = { activeSheet = SettingsSheet.LANGUAGE },
         onAbout = onNavigateToAbout,
         onProtectionBackup = { showProtectionBackup = true },
+        onAutoBackup = { showAutoBackup = true },
     )
     val settingsSections = buildSettingsSections(state = sectionsState, actions = sectionsActions)
     val filteredSettings = filterSettingsItems(settingsSections, search)

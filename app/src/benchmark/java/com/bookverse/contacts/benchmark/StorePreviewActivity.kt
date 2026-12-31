@@ -3,8 +3,6 @@ package com.bookverse.contacts.benchmark
 import com.bookverse.contacts.ui.viewmodel.BlockedNumbersViewModel
 import com.bookverse.contacts.ui.viewmodel.ContactImportViewModel
 import com.bookverse.contacts.ui.screens.history.CallHistoryViewModel
-import com.bookverse.contacts.data.backup.AppBackupManager
-import com.bookverse.contacts.BuildConfig
 import com.bookverse.contacts.utils.PhoneActions
 import android.Manifest
 import android.content.pm.PackageManager
@@ -310,7 +308,7 @@ class StorePreviewActivity : FragmentActivity() {
             "games" -> GamesScreen({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, container.gameStatsRepository)
             "qr" -> QRGeneratorScreen({}, qrHistory)
             "welcome" -> OnboardingFlowScreen({ _, _ -> }, settings)
-            else -> SettingsScreen({}, settings, AppBackupManager(this, container.gameStatsRepository, BuildConfig.VERSION_NAME), contactsViewModel = contacts, blockedNumbersViewModel = blocking, contactImportViewModel = imports, notesViewModel = notes, listState = rememberLazyListState())
+            else -> SettingsScreen({}, settings, container.appBackupManager, contactsViewModel = contacts, blockedNumbersViewModel = blocking, contactImportViewModel = imports, notesViewModel = notes, listState = rememberLazyListState())
         }
     }
 

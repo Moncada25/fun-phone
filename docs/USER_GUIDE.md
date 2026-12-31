@@ -166,13 +166,29 @@ Nothing is backed up online. You create the files and choose where to keep them,
 
 | Backup | Contains | Format |
 |---|---|---|
-| **Full backup** | Passwords, notes, reminders, recordings, expenses, QR history, game statistics and cycle data | One file encrypted with your passphrase |
+| **Full backup** | Contacts, passwords, notes, reminders, recordings, expenses, QR history, game statistics and cycle data | One file encrypted with your passphrase |
 | **Contacts** | Your contacts | vCard or JSON, not encrypted |
 | **Settings** | App settings | JSON, not encrypted |
 
 Keep the passphrase safe: nobody can recover it for you. To move everything to another phone, or from
-the Google Play version to the community version, use all three. Passwords are included only while the
-password manager is turned on.
+the Google Play version to the community version, use the full backup and the settings one. Passwords are
+included only while the password manager is turned on. Contact photos and ringtones are not included.
+Restoring adds the contacts you don't have yet and leaves the others as they are.
+
+### Automatic backup
+
+In **Settings > Backup & restore > Automatic backup** you can let Fun Phone save the full backup every day,
+week or month. It is off until you turn it on:
+
+1. Choose a passphrase. Fun Phone keeps it encrypted on the phone to make the copies, and erases it when you
+   turn this off.
+2. Choose a folder. Fun Phone can only write there, and never goes online.
+
+You also decide how many copies to keep. Fun Phone deletes only its own old copies from this phone. Passwords
+stay out unless you turn on **Include passwords**. The same screen shows the date and result of the last copy,
+and a notification tells you if Fun Phone loses access to the folder.
+
+A folder on the same phone is lost with the phone. Copy the files somewhere else from time to time.
 
 ## Locks
 

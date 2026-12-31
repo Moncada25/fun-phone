@@ -128,6 +128,7 @@ object BackupPayload {
     const val MENSTRUAL = "menstrual.json"
     const val REMINDERS = "reminders.json"
     const val RECORDINGS = "recordings.json"
+    const val CONTACTS = "contacts.json"
     const val RECORDINGS_PREFIX = "recordings/"
     const val NOTES_PREFIX = "notes/"
 

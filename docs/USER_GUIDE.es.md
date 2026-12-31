@@ -172,13 +172,29 @@ Nada se respalda en internet. Tú creas los archivos y eliges dónde guardarlos,
 
 | Respaldo | Contiene | Formato |
 |---|---|---|
-| **Respaldo completo** | Contraseñas, notas, recordatorios, grabaciones, gastos, historial de QR, estadísticas de juegos y datos del ciclo | Un archivo cifrado con tu frase |
+| **Respaldo completo** | Contactos, contraseñas, notas, recordatorios, grabaciones, gastos, historial de QR, estadísticas de juegos y datos del ciclo | Un archivo cifrado con tu frase |
 | **Contactos** | Tus contactos | vCard o JSON, sin cifrar |
 | **Configuración** | Los ajustes de la app | JSON, sin cifrar |
 
 Guarda bien la frase: nadie puede recuperarla por ti. Para llevar todo a otro teléfono, o pasar de la
-versión de Google Play a la community, usa los tres. Las contraseñas se incluyen solo si el gestor de
-contraseñas está activado.
+versión de Google Play a la community, usa el respaldo completo y el de configuración. Las contraseñas se
+incluyen solo si el gestor de contraseñas está activado. Las fotos y los tonos de los contactos no se incluyen.
+Al restaurar se añaden los contactos que no tienes y los demás quedan como están.
+
+### Copia automática
+
+En **Ajustes > Copia de seguridad y restauración > Copia automática** puedes dejar que Fun Phone guarde el
+respaldo completo cada día, semana o mes. Está apagada hasta que la actives:
+
+1. Elige una frase. Fun Phone la conserva cifrada en el teléfono para hacer las copias y la borra cuando
+   apagas la opción.
+2. Elige una carpeta. Fun Phone solo puede escribir ahí, y nunca se conecta a internet.
+
+También decides cuántas copias se conservan. Fun Phone solo borra sus propias copias antiguas de este teléfono.
+Las contraseñas quedan fuera si no activas **Incluir contraseñas**. La misma pantalla muestra la fecha y el
+resultado de la última copia, y una notificación te avisa si Fun Phone pierde el acceso a la carpeta.
+
+Una carpeta del mismo teléfono se pierde con él. Copia los archivos a otro lugar de vez en cuando.
 
 ## Bloqueos
 

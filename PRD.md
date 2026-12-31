@@ -187,7 +187,8 @@ repository/data boundaries across feature and core Gradle modules.
 ### 3.10 Cloud, Sync & Backup (CB)
 - **CB-001**: Keep startup offline; no remote account, App Check or Firebase runtime.
 - **CB-002**: Keep photos and exports local; cloud backup is disabled. Preserve Android-authorized local device transfer rules.
-- **CB-003**: Provide a passphrase-encrypted full-app backup (`AppBackupManager`, vault optional) plus manual exports for contacts, passwords, notes and expenses.
+- **CB-003**: Provide a passphrase-encrypted full-app backup (`AppBackupManager`, contacts included, vault optional) plus manual exports for contacts, passwords, notes and expenses.
+- **CB-004**: Offer an optional periodic backup to a folder picked with the system picker, with frequency, copies to keep, last result and a notice when the folder or the passphrase is no longer available. Off by default, offline, and with the vault left out unless the user includes it.
 - **CB-004**: Schedule `ContactSyncWorker` to refresh cached contacts every six hours (plus manual triggers) when permissions allow.
 - **CB-005**: Persist settings via DataStore and maintain boot receivers to reschedule reminders and widgets after device restarts.
 

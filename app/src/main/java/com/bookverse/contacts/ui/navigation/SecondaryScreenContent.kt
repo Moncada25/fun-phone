@@ -4,8 +4,6 @@ import com.bookverse.contacts.ui.viewmodel.ContactImportViewModel
 import com.bookverse.contacts.ui.viewmodel.BlockedNumbersViewModel
 import com.bookverse.contacts.ui.screens.history.CallHistoryStore
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import com.bookverse.contacts.data.backup.AppBackupManager
 import com.bookverse.contacts.BuildConfig
 import com.bookverse.contacts.utils.PhoneActions
 import android.annotation.SuppressLint
@@ -152,14 +150,10 @@ fun SecondaryScreenContent(
     }
     when (screen) {
         SecondaryScreen.SETTINGS -> {
-            val backupContext = LocalContext.current
-            val appBackupManager = remember(backupContext) {
-                AppBackupManager(backupContext, appContainer.gameStatsRepository, BuildConfig.VERSION_NAME)
-            }
             SettingsScreen(
                 onBackClick = { navigationViewModel.navigateBack() },
                 appSettingsViewModel = appSettingsViewModel,
-                appBackupManager = appBackupManager,
+                appBackupManager = appContainer.appBackupManager,
                 onFontChange = onFontChange,
                 contactsViewModel = contactsViewModel,
                 blockedNumbersViewModel = blockedNumbersViewModel,

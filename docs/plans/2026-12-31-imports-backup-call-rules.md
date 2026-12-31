@@ -80,11 +80,11 @@ de red ni agrega dependencias nuevas al catálogo.
 - [x] Validation: unit tests, `assembleCommunityDebug`, prueba en dispositivo con bloqueo de la app
 
 ### Phase 3: copia automática cifrada con contactos
-- [ ] Contracts: `ContactsBackup`, `AutoBackupSettings`, `AutoBackupPolicy`, `AutoBackupWorker`
-- [ ] Files: `:feature:settings` `data/backup/`, `domain/backup/`, hojas de Ajustes; `AppContainer`
-- [ ] Tests: ida y vuelta de contactos, copia anterior, vencimiento, rotación, estados de error
-- [ ] Validation: unit tests, `verify-zero-collection.sh`, prueba en dispositivo con una carpeta real
-- [ ] Docs: `PRIVACY_DATA_FLOW.md`, `PRIVACY.md`/`.es.md`, `SECURITY`, `PLAY_DATA_SAFETY.md`, guías
+- [x] Contracts: `ContactsBackup`, `AutoBackupSettings`, `AutoBackupPolicy`, `AutoBackupWorker`
+- [x] Files: `:feature:settings` `data/backup/`, `domain/backup/`, hojas de Ajustes; `AppContainer`
+- [x] Tests: ida y vuelta de contactos, copia anterior, vencimiento, rotación, estados de error
+- [x] Validation: unit tests, `verify-zero-collection.sh`, prueba en dispositivo con una carpeta real
+- [x] Docs: `PRIVACY_DATA_FLOW.md`, `PRIVACY.md`/`.es.md`, `SECURITY`, `PLAY_DATA_SAFETY.md`, guías
 
 ### Phase 4: reglas de llamadas, volteo y devolver llamada
 - [ ] Contracts: `CallPrefixPolicy`, `CallScreeningSchedulePolicy`, `FlipToSilencePolicy`,

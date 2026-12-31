@@ -3,7 +3,7 @@
 [English](PRIVACY.md) · **Español**
 
 **Fecha de vigencia:** 2026-11-03\
-**Última actualización:** 2026-12-30\
+**Última actualización:** 2026-12-31\
 **Aplica a:** las versiones de Google Play y community de Fun Phone, desde la 3.18.0
 
 ## En resumen
@@ -26,6 +26,11 @@ guardan y procesan en el dispositivo. Esto incluye:
   contacto en ella.
 - **Bóveda y notas protegidas.** Se bloquean al salir de la app o apagar la pantalla. Sus borradores están cifrados y
   solo vuelven después de desbloquear.
+- **Respaldos.** El respaldo completo es un archivo cifrado con tu frase e incluye tus contactos. Si activas la copia
+  automática, Fun Phone guarda ese archivo en la carpeta que elijas, sin conectarse a internet. Para hacerlo sola,
+  conserva tu frase en el teléfono, cifrada con una clave que protege Android Keystore, y la borra cuando apagas la
+  opción. Las contraseñas se incluyen solo si lo pides. Si la carpeta es de una app que sincroniza archivos, esa app
+  puede subir el archivo cifrado según su propia política.
 
 El respaldo en la nube de Android está desactivado para la app. La transferencia entre dispositivos del propio Android,
 que tú autorizas, sigue funcionando.

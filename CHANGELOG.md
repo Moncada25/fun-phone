@@ -23,6 +23,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   app says how to export them.
 - Notes: other apps can share text to Fun Phone with New note. It opens a note with that text, and the subject as
   its title, that you review and save. It also opens over the startup screen.
+- Backup: the full backup now includes contacts, without their photos or ringtones. Restoring adds only the ones
+  you don't have. Earlier backups still open.
+- Backup: automatic backup, off by default. Choose a folder, how often and how many copies to keep. Settings show
+  the last copy and its result, and a notification tells you if Fun Phone loses access to the folder. Passwords
+  are included only if you turn that on.
 
 ### Changed
 - Tools: the Phone + organize preset now shows passwords and expenses. People who already use it keep the
@@ -42,6 +47,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   device and app information, an installation identifier and usage metrics to Google.
 
 ### Fixed
+- Backup: restoring a full backup without notes no longer ends in an error after adding everything else.
+- Backup: errors such as a wrong passphrase now appear in front of the backup sheet instead of behind it.
 - QR: text with a colon, such as "Meeting:5pm", is no longer offered as a link in the community version.
 - QR: web addresses with a port and no scheme, such as "example.com:8080", now open in the browser.
 

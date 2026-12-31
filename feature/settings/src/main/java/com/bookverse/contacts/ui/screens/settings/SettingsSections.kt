@@ -37,6 +37,7 @@ import com.composables.icons.lucide.AArrowUp
 import com.composables.icons.lucide.AlignJustify
 import com.composables.icons.lucide.ArchiveRestore
 import com.composables.icons.lucide.BadgeInfo
+import com.composables.icons.lucide.CalendarClock
 import com.composables.icons.lucide.DatabaseBackup
 import com.composables.icons.lucide.Download
 import com.composables.icons.lucide.FileInput
@@ -71,6 +72,7 @@ internal data class SettingsSectionsState(
     val surpriseEffectValue: String,
     val vibrationValue: String,
     val defaultAccountValue: String,
+    val autoBackupValue: String,
     val blockedNumbersValue: String,
     val callAppearanceValue: String,
     val callRingtoneValue: String,
@@ -148,6 +150,7 @@ internal data class SettingsSectionsActions(
     val onSaveSettings: () -> Unit,
     val onRestoreSettings: () -> Unit,
     val onProtectionBackup: () -> Unit,
+    val onAutoBackup: () -> Unit,
     val onStartupScreen: () -> Unit,
     val onLanguage: () -> Unit,
     val onAbout: () -> Unit,
@@ -336,6 +339,7 @@ internal fun buildSettingsSections(
             SettingsItemModel("save_settings", Lucide.Download, stringResource(R.string.save_settings_title), stringResource(R.string.save_settings_description), actions.onSaveSettings),
             SettingsItemModel("restore_settings", Lucide.Upload, stringResource(R.string.restore_settings_title), stringResource(R.string.restore_settings_description), actions.onRestoreSettings),
             SettingsItemModel("protection_backup", Lucide.DatabaseBackup, stringResource(R.string.full_backup_title), stringResource(R.string.protection_backup_description), actions.onProtectionBackup),
+            SettingsItemModel("auto_backup", Lucide.CalendarClock, stringResource(R.string.auto_backup_title), stringResource(R.string.auto_backup_description), actions.onAutoBackup, state.autoBackupValue),
         ),
     ),
     SettingsSectionModel(

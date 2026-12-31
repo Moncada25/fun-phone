@@ -33,7 +33,6 @@ import com.bookverse.contacts.ui.components.ButtonSheetScaffold
 import com.bookverse.contacts.ui.components.LoaderDialog
 import com.bookverse.contacts.ui.components.MessageDialog
 import com.bookverse.contacts.ui.components.PassphraseDialog
-import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -47,7 +46,6 @@ internal fun ProtectionBackupHost(
     onDismiss: () -> Unit,
     appSettingsViewModel: AppSettingsViewModel,
     passwordAuthState: PasswordAuthState,
-    onMessage: (String, SnackbarType) -> Unit,
     manager: AppBackupManager,
 ) {
     val resources = LocalResources.current
@@ -57,6 +55,7 @@ internal fun ProtectionBackupHost(
     var step by remember { mutableStateOf(BackupStep.IDLE) }
     var pendingPassphrase by remember { mutableStateOf<CharArray?>(null) }
     var pendingRestoreUri by remember { mutableStateOf<Uri?>(null) }
+    var failure by remember { mutableStateOf<String?>(null) }
     var resultSummary by remember { mutableStateOf<Pair<Boolean, AppBackupSummary>?>(null) }
 
     fun failureMessage(error: Exception, restoring: Boolean): String = resources.getString(
@@ -93,7 +92,7 @@ internal fun ProtectionBackupHost(
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                onMessage(failureMessage(error, restoring = false), SnackbarType.Error)
+                failure = failureMessage(error, restoring = false)
             } finally {
                 passphrase.fill('\u0000')
                 step = BackupStep.IDLE
@@ -174,7 +173,7 @@ internal fun ProtectionBackupHost(
                     } catch (error: CancellationException) {
                         throw error
                     } catch (error: Exception) {
-                        onMessage(failureMessage(error, restoring = true), SnackbarType.Error)
+                        failure = failureMessage(error, restoring = true)
                     } finally {
                         passphrase.fill('\u0000')
                         step = BackupStep.IDLE
@@ -188,6 +187,14 @@ internal fun ProtectionBackupHost(
         BackupStep.IDLE -> Unit
     }
 
+    failure?.let { message ->
+        MessageDialog(
+            title = message,
+            onButtonClick = { failure = null },
+            onDismiss = { failure = null },
+        )
+    }
+
     resultSummary?.let { (restored, summary) ->
         MessageDialog(
             title = stringResource(
@@ -196,6 +203,7 @@ internal fun ProtectionBackupHost(
             message = listOfNotNull(
                 stringResource(
                     R.string.full_backup_summary,
+                    summary.contacts,
                     summary.passwords,
                     summary.notes,
                     summary.reminders + summary.recordings,
@@ -204,9 +212,11 @@ internal fun ProtectionBackupHost(
                 ),
                 when {
                     summary.vaultSkipped -> stringResource(R.string.full_backup_vault_skipped)
+                    !summary.includesVault && restored -> stringResource(R.string.full_backup_no_passwords)
                     !summary.includesVault -> stringResource(R.string.full_backup_without_vault)
                     else -> null
                 },
+                if (summary.contactsSkipped) stringResource(R.string.full_backup_contacts_skipped) else null,
             ).joinToString(separator = "\n\n"),
             onButtonClick = { resultSummary = null },
             onDismiss = { resultSummary = null },
