@@ -19,8 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tools: the Phone + organize preset now shows passwords and expenses. People who already use it keep the
   tools they had, listed as Custom.
 - First run: the tool presets moved from the welcome to Settings.
-- Tools: the view, the presets and the tab switch are now in a Tool options sheet. Tool Order is its own screen,
-  only for arranging the tools and choosing which ones to show.
+- Tools: the view and the presets are now in a Tool options sheet. Tool Order is its own screen, only for
+  arranging the tools and choosing which ones to show.
 - Tools: when the app starts in Tools, Back exits from there instead of going to Favorites first. If the Tools
   tab is hidden, the app starts in Contacts.
 - App lock: with the app lock on, the password vault asks for its own unlock only after the app is unlocked.

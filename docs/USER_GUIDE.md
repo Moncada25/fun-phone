@@ -98,7 +98,8 @@ Filtered calls don't ring and appear in History as blocked.
 ## Tools
 
 Every tool is optional. In **Settings > Tools > Tool options** you choose a preset and a list or grid view.
-**Tool Order**, in the same place, arranges the tools and shows or hides each one.
+**Tool Order**, in the same place, arranges the tools and shows or hides each one. To remove the
+whole tab, choose the **Essential phone** preset or turn off **Show tools menu** in **Settings > Tools**.
 
 To open the app in Notes or Passwords, choose it in **Settings > General > Startup screen**. The tool has
 to be visible.

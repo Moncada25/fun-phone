@@ -182,8 +182,10 @@ Reemplazan lo que digan las secciones anteriores sobre estos puntos.
   herramientas» muestra todas, abre en la pestaña Herramientas y sigue sin pedir permisos. Teléfono y
   contactos dice que no trae herramientas extra; Todo suma las dos cosas.
 - **Se retira el preset de notas y contraseñas**, que solo existía para esa opción y nunca se publicó.
-- **Opciones y orden se separan, como en Favoritos**: `ToolsOptionsSheet` reúne pestaña, vista y presets;
+- **Opciones y orden se separan, como en Favoritos**: `ToolsOptionsSheet` reúne vista y presets;
   «Orden de herramientas» queda para acomodar y mostrar u ocultar.
+- **La hoja no lleva interruptor**: el preset «Teléfono esencial» ya oculta la pestaña y sale marcado
+  siempre que esté oculta, también si se apagó desde Ajustes.
 - **Si la app inicia en Herramientas, Atrás sale desde ahí**, y si esa pestaña está oculta inicia en
   Contactos.
 

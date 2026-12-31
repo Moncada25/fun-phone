@@ -258,11 +258,12 @@ lista filtrada y sin duplicados.
 - Los formularios muestran labels persistentes, errores cercanos al campo y una acción de envío
   inequívoca.
 - El teclado, selección de texto y autofill no deben romper acciones nativas esperadas.
-- La pestaña Herramientas se ve en lista o en cuadrícula (`ToolsViewMode`, lista por defecto). La vista,
-  los presets y la visibilidad de la pestaña se eligen en `ToolsOptionsSheet`, que se aloja en `MainScreen`
-  porque también se abre desde Ajustes y los avisos de permisos. El orden vive en su propia pantalla, que
-  usa la misma disposición para arrastrar; las columnas salen del
-  ancho y del tamaño de letra (`ToolsGridPolicy`), con una sola si la letra es muy grande.
+- La pestaña Herramientas se ve en lista o en cuadrícula (`ToolsViewMode`, lista por defecto). La vista y
+  los presets se eligen en `ToolsOptionsSheet`, que se aloja en `MainScreen` porque también se abre desde
+  Ajustes y los avisos de permisos. El preset Teléfono esencial oculta la pestaña, igual que el interruptor de
+  Ajustes, y sale marcado siempre que esté oculta. El orden vive en su propia
+  pantalla, que usa la misma disposición para arrastrar; las columnas salen del ancho y del tamaño de letra
+  (`ToolsGridPolicy`), con una sola si la letra es muy grande.
 - Los grids deben responder al ancho disponible; el número configurable de columnas nunca puede
   producir targets ilegibles o inaccesibles.
 

@@ -104,7 +104,8 @@ Las llamadas filtradas no suenan y aparecen en el Historial como bloqueadas.
 ## Herramientas
 
 Todas son opcionales. En **Ajustes > Herramientas > Opciones de herramientas** eliges un preset y la vista de
-lista o cuadrícula. **Orden de herramientas**, en el mismo lugar, las acomoda y muestra u oculta cada una.
+lista o cuadrícula. **Orden de herramientas**, en el mismo lugar, las acomoda y muestra u oculta cada una. Para
+quitar toda la pestaña, elige el preset **Teléfono esencial** o apaga **Mostrar menú de herramientas** en **Ajustes > Herramientas**.
 
 Para abrir la app en Notas o en Contraseñas, elígelo en **Ajustes > General > Pantalla inicial**. La
 herramienta tiene que estar visible.

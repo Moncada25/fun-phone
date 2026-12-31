@@ -32,13 +32,14 @@ class ToolsOptionsSheetTest {
     private val ordered = AtomicInteger()
 
     @Test
-    fun viewPresetAndTabAreChosenHereAndOrderingOpensApart() {
+    fun viewAndPresetAreChosenHereAndOrderingOpensApart() {
         compose.setContent {
             ContactsAppTheme(themeMode = ThemeMode.LIGHT) {
                 ToolsOptionsSheet(settings, onDismiss = {}, onOpenOrder = { ordered.incrementAndGet() }, onPresetSelected = {})
             }
         }
         compose.onNodeWithText(text(R.string.tools_customize_title)).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.tools_menu_visible_title)).assertDoesNotExist()
 
         click(ToolsR.string.tools_view_grid)
         compose.runOnIdle { assertEquals(ToolsViewMode.GRID, settings.toolsViewMode.value) }
