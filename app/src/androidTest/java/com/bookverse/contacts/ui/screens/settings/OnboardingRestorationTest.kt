@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.bookverse.contacts.ui.theme.ContactsAppTheme
+import com.bookverse.contacts.data.model.ToolsPreset
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
 import com.bookverse.contacts.ui.theme.DarkModeStyle
 import com.bookverse.contacts.ui.theme.ThemeMode
@@ -43,6 +44,29 @@ class OnboardingRestorationTest {
         composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
         composeRule.onNodeWithText(composeRule.activity.getString(SettingsR.string.onboarding_welcome_title)).assertIsDisplayed()
     }
+    @Test
+    fun toolsSavesEveryToolAndItsTabBeforeEntering() {
+        val finished = AtomicReference<Pair<Boolean, Boolean>>()
+        val settings = AppSettingsViewModel()
+        composeRule.setContent {
+            ContactsAppTheme(themeMode = ThemeMode.DARK, darkModeStyle = DarkModeStyle.AMOLED) {
+                OnboardingFlowScreen(
+                    onFinish = { limited, review ->
+                        assertEquals("extras", settings.startupScreen.value)
+                        assertEquals(ToolsPreset.EVERYTHING, settings.toolsOrder.value.matchingPreset())
+                        finished.set(limited to review)
+                    },
+                    settingsViewModel = settings,
+                )
+            }
+        }
+        composeRule.onNodeWithText(composeRule.activity.getString(SettingsR.string.onboarding_purpose_tools))
+            .performScrollTo().performClick()
+        composeRule.onNodeWithText(composeRule.activity.getString(SettingsR.string.onboarding_enter))
+            .performScrollTo().performClick()
+        assertEquals(false, finished.get().second)
+    }
+
     @Test
     fun cancelingAndroidRoleDialogReturnsToSetupAndCanFinishInLimitedMode() {
         assumeTrue(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)

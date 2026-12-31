@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
@@ -28,8 +29,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import com.bookverse.contacts.data.model.ToolsOrderConfig
-import com.bookverse.contacts.data.model.ToolsPreset
 import com.bookverse.contacts.feature.settings.R
 import com.bookverse.contacts.ui.components.PermissionBanner
 import com.bookverse.contacts.ui.theme.ContactsAppTheme
@@ -44,7 +43,6 @@ import java.io.File
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 import com.bookverse.contacts.core.ui.R as CoreUiR
-import com.bookverse.contacts.feature.tools.R as ToolsR
 
 class OnboardingFlowScreenTest {
     @get:Rule
@@ -250,57 +248,47 @@ class OnboardingFlowScreenTest {
     }
 
     @Test
-    fun welcomeOffersOptionalToolPresetsAndCustomVisibility() {
-        val selectedPreset = AtomicReference<ToolsPreset>()
-        show {
-            OnboardingContent(
-                step = OnboardingStep.WELCOME,
-                setupState = PhoneSetupUiState(missingRole()),
-                onNext = {},
-                onBack = {},
-                onRequest = {},
-                onFinish = {},
-                toolsOrder = ToolsOrderConfig.default(),
-                onPresetSelected = { selectedPreset.set(it) },
-            )
-        }
-        composeRule.onNodeWithTag("onboarding_body").performScrollToIndex(1)
-        node(R.string.onboarding_optional_tools_title).assertIsDisplayed()
-        click(ToolsR.string.tools_preset_everything)
-        assertEquals(ToolsPreset.EVERYTHING, selectedPreset.get())
+    fun welcomeAsksThePurposeWithThePhoneChosenAndVisibleWithoutScrolling() {
+        show { PurposeFlow() }
+        node(R.string.onboarding_purpose_title).assertIsDisplayed()
+        node(R.string.onboarding_purpose_phone).assertIsDisplayed().assertIsSelected()
+        node(R.string.onboarding_purpose_tools).assertIsDisplayed().assertIsNotSelected()
+        node(R.string.onboarding_purpose_everything).assertIsDisplayed().assertIsNotSelected()
+        composeRule.onNodeWithText(composeRule.activity.getString(R.string.onboarding_step_count, 1, 2)).assertIsDisplayed()
     }
 
     @Test
-    fun customToolsStaySelectedAndListedUntilAPresetReplacesThem() {
-        val enabledTool = AtomicReference<Pair<String, Boolean>>()
+    fun toolsEntersInOneStepWithoutAnySystemRequest() {
+        val requests = AtomicInteger()
+        val entered = AtomicReference<OnboardingPurpose>()
+        show { PurposeFlow(onRequest = { requests.incrementAndGet() }, onEnter = entered::set) }
+        click(R.string.onboarding_purpose_tools)
+        composeRule.onNodeWithText(composeRule.activity.getString(R.string.onboarding_step_count, 1, 1)).assertIsDisplayed()
+        click(R.string.onboarding_enter)
+        assertEquals(OnboardingPurpose.TOOLS, entered.get())
+        assertEquals(0, requests.get())
+    }
+
+    @Test
+    fun everythingContinuesToThePhoneSetup() {
+        show { PurposeFlow() }
+        click(R.string.onboarding_purpose_everything)
+        click(R.string.onboarding_get_started)
+        node(R.string.onboarding_allow_default).assertIsDisplayed()
+    }
+
+    @Test
+    fun compactLandscapeAtLargeFontKeepsEveryPurposeReachable() {
         show {
-            var order by remember { mutableStateOf(ToolsOrderConfig.default()) }
-            OnboardingContent(
-                step = OnboardingStep.WELCOME,
-                setupState = PhoneSetupUiState(missingRole()),
-                onNext = {},
-                onBack = {},
-                onRequest = {},
-                onFinish = {},
-                toolsOrder = order,
-                onPresetSelected = { order = order.applyPreset(it) },
-                onToolHiddenChanged = { id, hidden ->
-                    enabledTool.set(id to hidden)
-                    order = order.withToolHidden(id, hidden)
-                },
-            )
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2f)) {
+                Box(Modifier.size(width = 320.dp, height = 360.dp)) { PurposeFlow() }
+            }
         }
         composeRule.onNodeWithTag("onboarding_body").performScrollToIndex(1)
-        node(CoreUiR.string.paint_title).assertDoesNotExist()
-        click(ToolsR.string.tools_preset_custom)
-        node(ToolsR.string.tools_preset_custom).assertIsSelected()
-        click(CoreUiR.string.paint_title)
-        assertEquals("paint" to false, enabledTool.get())
-        click(CoreUiR.string.paint_title)
-        assertEquals("paint" to true, enabledTool.get())
-        node(ToolsR.string.tools_preset_custom).performScrollTo().assertIsSelected()
-        click(ToolsR.string.tools_preset_essential_phone)
-        node(CoreUiR.string.paint_title).assertDoesNotExist()
+        click(R.string.onboarding_purpose_tools)
+        node(R.string.onboarding_purpose_tools).assertIsSelected()
+        node(R.string.onboarding_enter).performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -326,6 +314,25 @@ class OnboardingFlowScreenTest {
         val light = maxOf(first.luminance(), second.luminance())
         val dark = minOf(first.luminance(), second.luminance())
         return (light + 0.05f) / (dark + 0.05f)
+    }
+
+    @Composable
+    private fun PurposeFlow(
+        onRequest: (PhoneStatusRequirement) -> Unit = {},
+        onEnter: (OnboardingPurpose) -> Unit = {},
+    ) {
+        val flow = rememberOnboardingFlowController()
+        val purpose = flow.uiState.purpose
+        OnboardingContent(
+            step = flow.uiState.currentStep,
+            setupState = PhoneSetupUiState(missingRole()),
+            onNext = { if (purpose.needsPhoneSetup) flow.moveTo(OnboardingStep.PHONE_SETUP) else onEnter(purpose) },
+            onBack = { flow.moveTo(OnboardingStep.WELCOME) },
+            onRequest = onRequest,
+            onFinish = { onEnter(purpose) },
+            purpose = purpose,
+            onPurposeSelected = flow::choose,
+        )
     }
 
     @Composable

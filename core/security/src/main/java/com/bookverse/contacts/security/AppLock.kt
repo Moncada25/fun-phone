@@ -151,6 +151,8 @@ object AppLockPolicy {
     fun shouldFailOpen(canAuthenticate: Boolean, deviceSecure: Boolean): Boolean =
         !canAuthenticate && !deviceSecure
 
+    fun holdsOtherPrompts(enabled: Boolean?, locked: Boolean): Boolean = enabled != false && locked
+
     fun recentsScreenshotEnabled(lockEnabled: Boolean?): Boolean = lockEnabled == false
 
     fun secureWindowRequired(lockEnabled: Boolean?, platformHidesRecents: Boolean): Boolean =

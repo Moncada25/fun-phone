@@ -294,7 +294,7 @@
     <string name="recent_calls_widget_card_description">Adicione o widget de chamadas recentes para retornar ligações da tela inicial.</string>
     <string name="expenses_widget_card_description">Adicione o widget de despesas para acompanhar o orçamento do mês na tela inicial.</string>
     <string name="theme_mode_label">Modo de exibição</string>
-    <string name="tools_customize_description">Reordene e escolha quais ferramentas mostrar</string>
+    <string name="tools_customize_description">Visualização, predefinições e ordem das ferramentas</string>
     <string name="tools_section_description">Configure a visibilidade e a ordem das ferramentas extras</string>
     <string name="tools_section_title">Ferramentas</string>
     <string name="phone_status_current_state">Estado atual: %1$s</string>
@@ -320,10 +320,14 @@
         <item quantity="many">%d bloqueados</item>
         <item quantity="other">%d bloqueados</item>
     </plurals>
-    <string name="onboarding_welcome_title">Seu telefone, mais simples</string>
-    <string name="onboarding_welcome_subtitle">Um discador e gerenciador de contatos limpo e privado, feito para o dia a dia.</string>
-    <string name="onboarding_optional_tools_title">Ferramentas opcionais</string>
-    <string name="onboarding_optional_tools_description">Escolha quais extras aparecem no Fun Phone. Você poderá mudar isso depois em Configurações.</string>
+    <string name="onboarding_welcome_title">Privado e do seu jeito</string>
+    <string name="onboarding_purpose_title">Para que você quer usar o Fun Phone?</string>
+    <string name="onboarding_purpose_phone">Telefone e contatos</string>
+    <string name="onboarding_purpose_phone_description">Discador, contatos e chamadas com o seu estilo, sem ferramentas extras.</string>
+    <string name="onboarding_purpose_tools">Notas, senhas e outras ferramentas</string>
+    <string name="onboarding_purpose_tools_description">Mantenha seu app de telefone. Não pede permissões para começar.</string>
+    <string name="onboarding_purpose_everything">Tudo</string>
+    <string name="onboarding_purpose_everything_description">Telefone, contatos e todas as ferramentas.</string>
     <string name="onboarding_step_count">Etapa %1$d de %2$d</string>
     <string name="onboarding_role_title">Faça do Fun Phone seu app de telefone</string>
     <string name="onboarding_role_subtitle">Com isso você ativa chamadas, contatos, histórico e notificações. Você pode voltar atrás quando quiser nas configurações do Android.</string>
@@ -491,9 +495,7 @@
     <string name="about_footer_legal">%1$s · Licenciado sob %2$s</string>
     <string name="onboarding_badge_open_source">Gratuito e de código aberto</string>
     <string name="onboarding_value_private_title">Privado por design</string>
-    <string name="onboarding_value_private_body">Seus contatos e chamadas ficam no seu dispositivo. Sem anúncios nem análises.</string>
-    <string name="onboarding_value_calls_title">Chamadas, aprimoradas</string>
-    <string name="onboarding_value_calls_body">Um discador rápido com busca T9, recentes e suporte a dois chips.</string>
+    <string name="onboarding_value_private_body">Suas chamadas, notas e senhas ficam no seu dispositivo. Sem anúncios nem análises.</string>
     <string name="onboarding_value_personal_title">Do seu jeito</string>
     <string name="onboarding_value_personal_body">Temas, fontes e ferramentas opcionais que você ativa quando quiser.</string>
     <string name="onboarding_footer_note">Não precisa de conta. Você pode mudar tudo depois.</string>

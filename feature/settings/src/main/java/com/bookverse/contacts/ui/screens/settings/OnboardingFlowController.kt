@@ -12,7 +12,10 @@ import androidx.compose.runtime.setValue
 enum class OnboardingStep { WELCOME, PHONE_SETUP }
 
 @Immutable
-data class OnboardingUiState(val currentStep: OnboardingStep = OnboardingStep.WELCOME)
+data class OnboardingUiState(
+    val currentStep: OnboardingStep = OnboardingStep.WELCOME,
+    val purpose: OnboardingPurpose = OnboardingPurpose.PHONE,
+)
 
 @Stable
 class OnboardingFlowController internal constructor(initialState: OnboardingUiState = OnboardingUiState()) {
@@ -23,13 +26,24 @@ class OnboardingFlowController internal constructor(initialState: OnboardingUiSt
         uiState = uiState.copy(currentStep = step)
     }
 
+    fun choose(purpose: OnboardingPurpose) {
+        uiState = uiState.copy(purpose = purpose)
+    }
+
     companion object {
+        private const val SEPARATOR = ":"
+
         val StateSaver = Saver<OnboardingFlowController, String>(
-            save = { it.uiState.currentStep.name },
-            restore = { name ->
-                OnboardingFlowController(OnboardingUiState(
-                    OnboardingStep.entries.firstOrNull { it.name == name } ?: OnboardingStep.WELCOME,
-                ))
+            save = { "${it.uiState.currentStep.name}$SEPARATOR${it.uiState.purpose.name}" },
+            restore = { saved ->
+                val step = saved.substringBefore(SEPARATOR)
+                val purpose = saved.substringAfter(SEPARATOR, missingDelimiterValue = "")
+                OnboardingFlowController(
+                    OnboardingUiState(
+                        currentStep = OnboardingStep.entries.firstOrNull { it.name == step } ?: OnboardingStep.WELCOME,
+                        purpose = OnboardingPurpose.entries.firstOrNull { it.name == purpose } ?: OnboardingPurpose.PHONE,
+                    ),
+                )
             },
         )
     }

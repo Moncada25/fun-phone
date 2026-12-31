@@ -318,7 +318,7 @@
     <!-- Tools Visibility -->
     <string name="tools_menu_visible_title">Show tools menu</string>
     <string name="tools_menu_visible_description">Enable or disable the tools tab in the navigation bar</string>
-    <string name="tools_customize_title">Customize tools</string>
+    <string name="tools_customize_title">Tool options</string>
 
     <!-- Onboarding Steps -->
 

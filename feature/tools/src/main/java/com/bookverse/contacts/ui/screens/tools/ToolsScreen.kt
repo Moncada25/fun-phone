@@ -3,14 +3,19 @@ package com.bookverse.contacts.ui.screens.tools
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Tune
@@ -23,9 +28,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.bookverse.contacts.data.model.ToolAction
+import com.bookverse.contacts.data.model.ToolsViewMode
+import com.bookverse.contacts.domain.tools.ToolsGridPolicy
 import com.bookverse.contacts.ui.auth.PasswordAuthDialogs
 import com.bookverse.contacts.ui.auth.rememberPasswordAuthState
 import com.bookverse.contacts.ui.components.MainTopBar
@@ -49,7 +57,7 @@ fun ToolsScreen(
     onNavigateToPaint: () -> Unit,
     onNavigateToPasswords: () -> Unit,
     onNavigateToExpenseManager: () -> Unit,
-    onNavigateToToolsReorder: () -> Unit,
+    onOpenOptions: () -> Unit,
     onNavigateToPomodoro: () -> Unit,
     appSettingsViewModel: AppSettingsViewModel,
     listState: LazyListState
@@ -60,6 +68,7 @@ fun ToolsScreen(
     val authMethod by appSettingsViewModel.passwordAuthMethod.collectAsStateWithLifecycle()
     val sensitiveSectionsLockEnabled by appSettingsViewModel.sensitiveSectionsLockEnabled.collectAsStateWithLifecycle()
     val toolsOrder by appSettingsViewModel.toolsOrder.collectAsStateWithLifecycle()
+    val viewMode by appSettingsViewModel.toolsViewMode.collectAsStateWithLifecycle()
 
     val toolItems = remember(toolsOrder, passwordManagerEnabled) {
         ToolsRegistry.getToolItems(toolsOrder, passwordManagerEnabled)
@@ -119,7 +128,7 @@ fun ToolsScreen(
                     IconAction(
                         imageVector = Icons.Default.Tune,
                         contentDescription = stringResource(CoreUiR.string.tools_customize_title),
-                        onClick = onNavigateToToolsReorder
+                        onClick = onOpenOptions
                     )
                     IconAction(
                         imageVector = Icons.Default.Settings,
@@ -130,11 +139,12 @@ fun ToolsScreen(
             )
         }
     ) { paddingValues ->
-        Box(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(bottom = paddingValues.calculateBottomPadding())
         ) {
+            val columns = ToolsGridPolicy.columns((maxWidth - 32.dp).value, LocalDensity.current.fontScale)
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
@@ -143,19 +153,37 @@ fun ToolsScreen(
                 contentPadding = PaddingValues(top = paddingValues.calculateTopPadding(), bottom = com.bookverse.contacts.ui.components.LocalMainContentBottomPadding.current),
                 state = listState
             ) {
-                item {
-                    OutlinedListCard(
-                        items = toolItems.map { toolItem ->
-                            {
-                                OutlinedListRow(
-                                    icon = toolItem.icon,
-                                    title = stringResource(toolItem.titleRes),
-                                    summary = stringResource(toolItem.descriptionRes),
+                if (viewMode == ToolsViewMode.GRID) {
+                    items(toolItems.chunked(columns), key = { row -> row.first().id }) { row ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+                            horizontalArrangement = Arrangement.spacedBy(ToolsGridPolicy.SPACING_DP.dp),
+                        ) {
+                            row.forEach { toolItem ->
+                                ToolGridTile(
+                                    toolItem = toolItem,
                                     onClick = { executeToolAction(toolItem.action) },
+                                    modifier = Modifier.weight(1f).fillMaxHeight(),
                                 )
                             }
-                        },
-                    )
+                            repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                        }
+                    }
+                } else {
+                    item {
+                        OutlinedListCard(
+                            items = toolItems.map { toolItem ->
+                                {
+                                    OutlinedListRow(
+                                        icon = toolItem.icon,
+                                        title = stringResource(toolItem.titleRes),
+                                        summary = stringResource(toolItem.descriptionRes),
+                                        onClick = { executeToolAction(toolItem.action) },
+                                    )
+                                }
+                            },
+                        )
+                    }
                 }
 
                 item {

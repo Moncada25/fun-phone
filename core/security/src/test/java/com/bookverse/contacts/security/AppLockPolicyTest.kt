@@ -22,6 +22,14 @@ class AppLockPolicyTest {
     }
 
     @Test
+    fun otherPromptsWaitWhileTheAppIsLockedOrTheSettingIsUnknown() {
+        assertTrue(AppLockPolicy.holdsOtherPrompts(enabled = true, locked = true))
+        assertTrue(AppLockPolicy.holdsOtherPrompts(enabled = null, locked = true))
+        assertFalse(AppLockPolicy.holdsOtherPrompts(enabled = true, locked = false))
+        assertFalse(AppLockPolicy.holdsOtherPrompts(enabled = false, locked = true))
+    }
+
+    @Test
     fun coversContentUntilTheSettingIsKnown() {
         assertEquals(AppLockSurface.COVER, surface(enabled = null))
         assertEquals(AppLockSurface.COVER, surface(enabled = null, locked = false))

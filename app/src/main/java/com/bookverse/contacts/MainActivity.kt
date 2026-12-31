@@ -33,6 +33,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.bookverse.contacts.data.service.ContactSyncWorker
+import com.bookverse.contacts.domain.navigation.StartupDestinationPolicy
 import com.bookverse.contacts.domain.call.CallState
 import com.bookverse.contacts.domain.call.IncomingCallKeyAction
 import com.bookverse.contacts.domain.call.IncomingCallKeyPolicy
@@ -289,11 +290,11 @@ class MainActivity : LocalizedAppCompatActivity() {
             }
 
             val startupScreen by settingsViewModel.startupScreen.collectAsStateWithLifecycle()
-            LaunchedEffect(startupScreen, isDataLoaded, openRecents) {
-                if (isDataLoaded) {
-                    navigationViewModel.setInitialRoute(startupScreen)
+            LaunchedEffect(startupScreen, isDataLoaded, hasCompletedOnboarding, openRecents) {
+                if (isDataLoaded && hasCompletedOnboarding) {
+                    applyStartupDestination(startupScreen)
                     if (openRecents) {
-                        navigationViewModel.navigateTo(NavigationItem.Recents.route)
+                        navigationViewModel.showMainTab(NavigationItem.Recents.route)
                         openRecents = false
                     }
                 }
@@ -364,6 +365,7 @@ class MainActivity : LocalizedAppCompatActivity() {
                                     OnboardingFlowScreen(onFinish = { limited, reviewPhoneStatus ->
                                         isLimitedMode = limited
                                         hasContactsAccess = PermissionUtils.hasContactsPermission(this@MainActivity)
+                                        applyStartupDestination(settingsViewModel.startupScreen.value)
                                         hasCompletedOnboarding = true
                                         saveOnboardingCompleted()
                                         if (reviewPhoneStatus) {
@@ -643,6 +645,25 @@ class MainActivity : LocalizedAppCompatActivity() {
                 }
             }
     }
+
+    private fun applyStartupDestination(startupScreen: String) {
+        val destination = StartupDestinationPolicy.destination(
+            StartupDestinationPolicy.effectiveScreen(
+                startupScreen = startupScreen,
+                toolsOrder = settingsViewModel.toolsOrder.value,
+                passwordManagerEnabled = settingsViewModel.passwordManagerEnabled.value,
+            ),
+        )
+        navigationViewModel.setInitialRoute(
+            route = destination.tab,
+            secondaryScreen = destination.secondaryScreen.takeUnless { hasPendingExternalEntry() },
+        )
+    }
+
+    private fun hasPendingExternalEntry(): Boolean =
+        openFavoritesShortcut || openContactDetailsShortcut || homeShortcutDestination != null ||
+            openIncoming || openInCall || openAddCall || openRecents || openPomodoro ||
+            openNotesList || openNoteId != null
 
     private fun checkOnboardingStatus() {
         val prefs = getSharedPreferences("onboarding", MODE_PRIVATE)

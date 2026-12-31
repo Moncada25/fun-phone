@@ -39,10 +39,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.bookverse.contacts.App
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.ui.components.DialerFloatingActionButton
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.domain.contacts.ContactInputPolicy
+import com.bookverse.contacts.domain.navigation.StartupDestinationPolicy
 import com.bookverse.contacts.data.notes.ChecklistItem
 import com.bookverse.contacts.data.notes.Note
 import com.bookverse.contacts.data.notes.NoteLookup
@@ -76,6 +78,7 @@ import com.bookverse.contacts.ui.navigation.NavigationItem
 import com.bookverse.contacts.ui.navigation.ScreenTransitionLayer
 import com.bookverse.contacts.ui.navigation.SecondaryScreenContent
 import com.bookverse.contacts.ui.navigation.screenContentTransform
+import com.bookverse.contacts.ui.screens.tools.ToolsOptionsSheet
 import com.bookverse.contacts.ui.theme.ContactsAppTheme
 import com.bookverse.contacts.ui.theme.accentPalette
 import com.bookverse.contacts.ui.viewmodel.AppSettingsViewModel
@@ -459,12 +462,19 @@ fun MainScreen(
         authMethod = passwordAuthMethod
     )
 
-    BackHandler {
+    val startupScreen by appSettingsViewModel.startupScreen.collectAsStateWithLifecycle()
+    val backHomeTab = remember(startupScreen, toolsOrder, passwordManagerEnabled) {
+        StartupDestinationPolicy.backHomeTab(
+            StartupDestinationPolicy.effectiveScreen(startupScreen, toolsOrder, passwordManagerEnabled),
+        )
+    }
+    var showToolsOptions by rememberSaveable { mutableStateOf(false) }
+    val handleBack: () -> Unit = {
         if (secondaryScreen != null) {
             navigationViewModel.navigateBack()
             backPressedOnce.value = false
-        } else if (currentScreen != NavigationItem.Favorites.route) {
-            navigationViewModel.navigateTo(NavigationItem.Favorites.route)
+        } else if (currentScreen != backHomeTab) {
+            navigationViewModel.navigateTo(backHomeTab)
             backPressedOnce.value = false
         } else {
             if (!backPressedOnce.value) {
@@ -479,6 +489,7 @@ fun MainScreen(
             }
         }
     }
+    BackHandler(onBack = handleBack)
 
     CompositionLocalProvider(com.bookverse.contacts.ui.components.LocalAppBarStateRegistry provides appBarStates) {
         CompositionLocalProvider(LocalAnimationSpeed provides animationSpeed) {
@@ -512,6 +523,8 @@ fun MainScreen(
                                     pagerState = pagerState,
                                     backgroundColor = backgroundColor,
                                     navigationViewModel = navigationViewModel,
+                                    onBack = handleBack,
+                                    onOpenToolsOptions = { showToolsOptions = true },
                                     mainTabs = mainTabs,
                                     favoritesGridState = favoritesGridState,
                                     contactsListState = contactsListState,
@@ -658,6 +671,7 @@ fun MainScreen(
                                     onSelectedPasswordIdChange = { selectedPasswordId = it },
                                     onFontChange = onFontChange,
                                     settingsListState = settingsListState,
+                                    onOpenToolsOptions = { showToolsOptions = true },
                                 ) } }
                             } }
                         }
@@ -666,6 +680,21 @@ fun MainScreen(
                             secondaryScreen == SecondaryScreen.IN_CALL
                         if (accentBarStyle != AccentBarStyle.MODERN && !isCallScreen) {
                             StatusBarProtection(retroStatusBarColor)
+                        }
+
+                        LaunchedEffect(isCallScreen) {
+                            if (isCallScreen) showToolsOptions = false
+                        }
+                        if (showToolsOptions && !isCallScreen) {
+                            ToolsOptionsSheet(
+                                appSettingsViewModel = appSettingsViewModel,
+                                onDismiss = { showToolsOptions = false },
+                                onOpenOrder = {
+                                    showToolsOptions = false
+                                    navigationViewModel.openSecondary(SecondaryScreen.TOOLS_ORDER)
+                                },
+                                onPresetSelected = { preset -> (app as App).container.funnelTelemetry.toolsPresetSelected(preset) },
+                            )
                         }
 
                         CallStateBanner(

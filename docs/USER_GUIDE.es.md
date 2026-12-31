@@ -24,9 +24,10 @@ el [changelog](../CHANGELOG.md) (en inglés).
 
 1. Instala Fun Phone desde una de las [opciones de descarga](../README.es.md#descarga). Necesita Android
    10 o superior.
-2. Elige qué herramientas opcionales quieres: **Teléfono esencial**, **Teléfono + organizar**, **Todo** o
-   tu propia selección. Puedes cambiarlo después.
-3. Toca **Usar Fun Phone para llamadas** y acepta la solicitud de Android. Si prefieres conservar tu app
+2. Elige para qué quieres Fun Phone: **Teléfono y contactos**, **Notas, contraseñas y otras
+   herramientas** o **Todo**. La segunda te lleva directo a las herramientas, sin pedir permisos. Puedes
+   cambiarlo después.
+3. Para las llamadas, toca **Usar Fun Phone para llamadas** y acepta la solicitud de Android. Si prefieres conservar tu app
    de teléfono actual, elige **Usar solo mis contactos**.
 
 **Ajustes > General > Estado del Dispositivo** muestra qué está listo y qué falta, y te lleva a cada
@@ -102,7 +103,12 @@ Las llamadas filtradas no suenan y aparecen en el Historial como bloqueadas.
 
 ## Herramientas
 
-Todas son opcionales. Muéstralas, ocúltalas y ordénalas en **Ajustes > Herramientas**.
+Todas son opcionales. En **Ajustes > Herramientas > Opciones de herramientas** eliges un preset y la vista de
+lista o cuadrícula. **Orden de herramientas**, en el mismo lugar, las acomoda y muestra u oculta cada una. Para
+quitar toda la pestaña, elige el preset **Teléfono esencial** o apaga **Mostrar menú de herramientas** en **Ajustes > Herramientas**.
+
+Para abrir la app en Notas o en Contraseñas, elígelo en **Ajustes > General > Pantalla inicial**. La
+herramienta tiene que estar visible.
 
 | Herramienta | Qué hace | Conviene saber |
 |---|---|---|

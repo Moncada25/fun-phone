@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -85,6 +86,23 @@ class ToolsPresetSelectorTest {
     }
 
     @Test
+    fun aHiddenToolsTabCountsAsEssentialPhoneAndNotAsCustom() {
+        composeRule.runOnUiThread {
+            ComposeTestContent.show {
+                MaterialTheme {
+                    ToolsPresetSelector(
+                        toolsOrder = ToolsOrderConfig.default().applyPreset(ToolsPreset.EVERYTHING).withMenuHidden(true),
+                        onPresetSelected = {},
+                    )
+                }
+            }
+        }
+
+        composeRule.onNodeWithText(composeRule.activity.getString(ToolsR.string.tools_preset_essential_phone)).assertIsSelected()
+        composeRule.onNodeWithText(composeRule.activity.getString(ToolsR.string.tools_preset_custom)).assertDoesNotExist()
+    }
+
+    @Test
     fun customConfigurationShowsSelectedCustomPreset() {
         val customToolsOrder = ToolsOrderConfig.default()
             .applyPreset(ToolsPreset.EVERYTHING)
@@ -113,7 +131,7 @@ class ToolsPresetSelectorTest {
             ComposeTestContent.show {
                 MaterialTheme(colorScheme = colors) {
                     ToolsPresetSelector(
-                        toolsOrder = ToolsOrderConfig.default().applyPreset(ToolsPreset.ESSENTIAL_PHONE),
+                        toolsOrder = ToolsOrderConfig.default().applyPreset(ToolsPreset.PHONE_AND_ORGANIZE),
                         onPresetSelected = {},
                     )
                 }
@@ -121,8 +139,8 @@ class ToolsPresetSelectorTest {
         }
 
         listOf(
-            ToolsR.string.tools_preset_essential_phone to colors.onSurface,
-            ToolsR.string.tools_preset_essential_phone_description to colors.onSurfaceVariant,
+            ToolsR.string.tools_preset_phone_and_organize to colors.onSurface,
+            ToolsR.string.tools_preset_phone_and_organize_description to colors.onSurfaceVariant,
             ToolsR.string.tools_preset_everything to colors.onSurface,
             ToolsR.string.tools_preset_everything_description to colors.onSurfaceVariant,
         ).forEach { (label, expectedColor) ->

@@ -32,12 +32,14 @@ repository/data boundaries across feature and core Gradle modules.
 ### 1.3 Current Capabilities
 - Two distributions: `play` (adds the native In-App Review client) and `community` (no Google
   libraries). They install side by side and do not share data.
-- Two-step onboarding: a concise welcome with contact/call benefits, followed by guided phone setup.
+- Onboarding by purpose: a concise welcome asks what Fun Phone is for. Phone and contacts (preselected) and
+  Everything continue to a guided phone setup; Notes, passwords and other tools enters the app on Tools,
+  with every tool visible, in limited mode and without asking for any permission. The answer sets the visible tools and the startup screen.
   Setup asks for one step, the default phone role, and explains the access list Android may show;
   only permissions still missing afterwards are listed. People who keep their phone app can use only
   their contacts. Each requirement is requested only after an explicit tap; users can continue immediately
-  in limited mode and recover through Device Status. The welcome also offers optional tool presets
-  and custom visibility, with the same choices preserved in Settings.
+  in limited mode and recover through Device Status. Tool presets, custom visibility and the startup
+  screen (a tab, Notes or Passwords) stay in Settings.
 - Limited-mode guidance links to Device Status and tool customization without automatically
   requesting access or changing tool visibility. Setup is reconciled on return from Android Settings
   and Device Status, including notification channels, exact-alarm access for birthday reminders,

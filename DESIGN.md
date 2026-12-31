@@ -72,10 +72,10 @@ flowchart TD
 Las superficies del sistema pueden entrar sin recorrer la navegación principal. Deben restaurar el
 contexto correcto y ofrecer una salida clara.
 
-El onboarding tiene dos pasos: una bienvenida breve y una configuración guiada. La bienvenida
-explica que las herramientas son opcionales y conserva los presets de herramientas (incluido el
-modo personalizado) para elegirlas desde el primer uso; la misma selección permanece disponible
-en Ajustes. La configuración pide un solo paso, el rol de teléfono, y explica qué activa y qué lista
+La bienvenida hace una sola pregunta: para qué se quiere la app. Teléfono y contactos viene elegido y,
+como Todo, sigue a una configuración guiada; Notas, contraseñas y otras herramientas entra directo a
+Herramientas, sin pedir permisos, y el indicador muestra un solo paso. La respuesta fija las herramientas visibles y la pantalla
+inicial al terminar, no al tocarla. Los presets y el modo personalizado se eligen en Ajustes. La configuración pide un solo paso, el rol de teléfono, y explica qué activa y qué lista
 de accesos puede mostrar Android; solo enumera los permisos que falten después. Quien no quiera
 cambiar su app de teléfono puede usar solo sus contactos. Las alarmas exactas no se piden aquí: los
 recordatorios de cumpleaños las ofrecen en la ficha del contacto. Cada acción se inicia con una
@@ -239,7 +239,7 @@ La expansión responde a la tarea de cada destino, no a la mera presencia de scr
 | Explorar: Contactos, Favoritos, Historial, Herramientas, catálogo de Juegos | Compacto inicial, expandible al tirar desde el inicio | Acercar título y acciones sin quitar espacio al recorrer contenido. |
 | Consultar: detalle de contacto, perfil, Ajustes, Estado del teléfono, Acerca de, gastos y calendarios | Compacto inicial, expandible | Mantener continuidad con las listas y facilitar el acceso a las acciones de consulta. |
 | Administrar listas: notas, contraseñas, carpetas, papeleras, etiquetas y duplicados | Compacto inicial, expandible; fijo durante búsqueda/selección cuando aplique | Recorrer colecciones conservando las acciones contextuales estables. |
-| Ordenar herramientas | Compacto inicial, expandible durante scroll; inmóvil durante el arrastre de una herramienta | Es también un catálogo largo de presets y visibilidad. El arrastre no debe desplazar los destinos de colocación. |
+| Ordenar herramientas | Compacto inicial, expandible durante scroll; inmóvil durante el arrastre de una herramienta | Es una lista larga con el interruptor de cada herramienta. El arrastre no debe desplazar los destinos de colocación. |
 | Crear/editar contacto o perfil, Nota, Checklist, contraseña, recordatorio y grabación | Compacto fijo | Priorizar campos, teclado, selección de texto y acciones de edición sin moverlos al cambiar de dirección. |
 | Ordenar favoritos | Compacto fijo | La tarea principal es colocar tarjetas en una cuadrícula; mantener referencias espaciales estables. |
 | Marcador, QR, voz, Pomodoro, Paint, collage y partidas | Compacto fijo | Reservar espacio y estabilidad para entrada, cámara, lienzo o controles interactivos. |
@@ -258,6 +258,12 @@ lista filtrada y sin duplicados.
 - Los formularios muestran labels persistentes, errores cercanos al campo y una acción de envío
   inequívoca.
 - El teclado, selección de texto y autofill no deben romper acciones nativas esperadas.
+- La pestaña Herramientas se ve en lista o en cuadrícula (`ToolsViewMode`, lista por defecto). La vista y
+  los presets se eligen en `ToolsOptionsSheet`, que se aloja en `MainScreen` porque también se abre desde
+  Ajustes y los avisos de permisos. El preset Teléfono esencial oculta la pestaña, igual que el interruptor de
+  Ajustes, y sale marcado siempre que esté oculta. El orden vive en su propia
+  pantalla, que usa la misma disposición para arrastrar; las columnas salen del ancho y del tamaño de letra
+  (`ToolsGridPolicy`), con una sola si la letra es muy grande.
 - Los grids deben responder al ancho disponible; el número configurable de columnas nunca puede
   producir targets ilegibles o inaccesibles.
 

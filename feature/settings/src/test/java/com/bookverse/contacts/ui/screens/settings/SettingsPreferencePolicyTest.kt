@@ -2,6 +2,9 @@ package com.bookverse.contacts.ui.screens.settings
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
+import com.bookverse.contacts.data.model.ToolsOrderConfig
+import com.bookverse.contacts.data.model.ToolsPreset
+import com.bookverse.contacts.domain.navigation.StartupDestinationPolicy
 import com.bookverse.contacts.feature.settings.R
 import com.bookverse.contacts.settings.FONT_SCALE_MAX_PERCENT
 import com.bookverse.contacts.settings.FONT_SCALE_MIN_PERCENT
@@ -28,6 +31,15 @@ class SettingsPreferencePolicyTest {
         assertEquals(R.string.call_answer_style_ring, callAnswerStyleLabelRes("ring"))
         assertEquals(R.string.vibration_pattern_simple, vibrationPatternLabelRes("unknown"))
         assertNotEquals(startupScreenLabelRes("favorites"), startupScreenLabelRes("contacts"))
+    }
+
+    @Test
+    fun shouldGiveEveryOfferedStartupScreenADistinctLabel() {
+        val everything = ToolsOrderConfig.default().applyPreset(ToolsPreset.EVERYTHING)
+        val options = StartupDestinationPolicy.options(everything, passwordManagerEnabled = true)
+
+        assertEquals(listOf("favorites", "contacts", "history", "extras", "notes", "passwords"), options)
+        assertEquals(options.size, options.map(::startupScreenLabelRes).toSet().size)
     }
 
     @Test
