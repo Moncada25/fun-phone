@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- About: the feature grid is smaller and each feature shows its name. Tapping one explains it in a fixed panel
+  instead of a floating bubble. It now includes the spam filter, call backgrounds, ringtones, the encrypted
+  backup and the locks.
+
 ## [3.23.1] - 2026-12-31
 
 ### Added

@@ -87,33 +87,30 @@ import com.bookverse.contacts.ui.components.SnackbarType
 import com.bookverse.contacts.ui.components.rememberAppBarScrollBehavior
 import com.bookverse.contacts.ui.components.rememberAppSnackbarState
 import com.bookverse.contacts.utils.ContactUtils
-import com.composables.icons.lucide.Accessibility
 import com.composables.icons.lucide.ArrowUpRight
 import com.composables.icons.lucide.Bug
-import com.composables.icons.lucide.CheckCheck
 import com.composables.icons.lucide.CodeXml
 import com.composables.icons.lucide.ContactRound
 import com.composables.icons.lucide.Copy
+import com.composables.icons.lucide.DatabaseBackup
 import com.composables.icons.lucide.GitPullRequest
 import com.composables.icons.lucide.Globe
+import com.composables.icons.lucide.Grip
 import com.composables.icons.lucide.Heart
-import com.composables.icons.lucide.History
-import com.composables.icons.lucide.Import
+import com.composables.icons.lucide.Image
 import com.composables.icons.lucide.LayoutGrid
+import com.composables.icons.lucide.Lock
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Mail
-import com.composables.icons.lucide.Merge
+import com.composables.icons.lucide.Music
 import com.composables.icons.lucide.Palette
 import com.composables.icons.lucide.PhoneCall
-import com.composables.icons.lucide.PhoneIncoming
 import com.composables.icons.lucide.Rocket
 import com.composables.icons.lucide.Scale
-import com.composables.icons.lucide.Search
 import com.composables.icons.lucide.Share2
-import com.composables.icons.lucide.ShieldCheck
+import com.composables.icons.lucide.ShieldBan
 import com.composables.icons.lucide.Star
 import com.composables.icons.lucide.Wrench
-import com.composables.icons.lucide.Zap
 import kotlinx.coroutines.launch
 import java.time.Year
 
@@ -168,22 +165,66 @@ fun AboutScreen(
     }
 
     val features = listOf(
-        FeatureItem(stringResource(R.string.about_feature_dialer), Lucide.PhoneCall),
-        FeatureItem(stringResource(R.string.about_feature_t9_search), Lucide.Search),
-        FeatureItem(stringResource(R.string.about_feature_call_controls), Lucide.PhoneIncoming),
-        FeatureItem(stringResource(R.string.about_feature_call_history), Lucide.History),
-        FeatureItem(stringResource(R.string.about_feature_contacts), Lucide.ContactRound),
-        FeatureItem(stringResource(R.string.about_feature_favorites), Lucide.Star),
-        FeatureItem(stringResource(R.string.about_feature_dual_sim), Lucide.Copy),
-        FeatureItem(stringResource(R.string.about_feature_default_phone), Lucide.CheckCheck),
-        FeatureItem(stringResource(R.string.about_feature_local_privacy), Lucide.ShieldCheck),
-        FeatureItem(stringResource(R.string.about_feature_import_export), Lucide.Import),
-        FeatureItem(stringResource(R.string.about_feature_duplicates), Lucide.Merge),
-        FeatureItem(stringResource(R.string.about_feature_accessibility), Lucide.Accessibility),
-        FeatureItem(stringResource(R.string.about_feature_customization), Lucide.Palette),
-        FeatureItem(stringResource(R.string.about_feature_shortcuts), Lucide.Zap),
-        FeatureItem(stringResource(R.string.about_feature_widgets), Lucide.LayoutGrid),
-        FeatureItem(stringResource(R.string.about_feature_optional_tools), Lucide.Wrench),
+        FeatureItem(
+            label = stringResource(R.string.about_feature_calls_title),
+            detail = stringResource(R.string.about_feature_calls_detail),
+            icon = Lucide.PhoneCall,
+        ),
+        FeatureItem(
+            label = stringResource(R.string.about_feature_dialer_title),
+            detail = stringResource(R.string.about_feature_dialer_detail),
+            icon = Lucide.Grip,
+        ),
+        FeatureItem(
+            label = stringResource(CoreUiR.string.tab_contacts),
+            detail = stringResource(R.string.about_feature_contacts_detail),
+            icon = Lucide.ContactRound,
+        ),
+        FeatureItem(
+            label = stringResource(R.string.about_feature_favorites_title),
+            detail = stringResource(R.string.about_feature_favorites_detail),
+            icon = Lucide.Star,
+        ),
+        FeatureItem(
+            label = stringResource(R.string.about_feature_spam_filter_title),
+            detail = stringResource(R.string.about_feature_spam_filter_detail),
+            icon = Lucide.ShieldBan,
+        ),
+        FeatureItem(
+            label = stringResource(R.string.about_feature_backgrounds_title),
+            detail = stringResource(R.string.about_feature_backgrounds_detail),
+            icon = Lucide.Image,
+        ),
+        FeatureItem(
+            label = stringResource(R.string.about_feature_ringtones_title),
+            detail = stringResource(R.string.about_feature_ringtones_detail),
+            icon = Lucide.Music,
+        ),
+        FeatureItem(
+            label = stringResource(R.string.about_feature_style_title),
+            detail = stringResource(R.string.about_feature_style_detail),
+            icon = Lucide.Palette,
+        ),
+        FeatureItem(
+            label = stringResource(R.string.about_feature_tools_title),
+            detail = stringResource(R.string.about_feature_tools_detail),
+            icon = Lucide.Wrench,
+        ),
+        FeatureItem(
+            label = stringResource(R.string.about_feature_widgets_title),
+            detail = stringResource(R.string.about_feature_widgets_detail),
+            icon = Lucide.LayoutGrid,
+        ),
+        FeatureItem(
+            label = stringResource(R.string.about_feature_backup_title),
+            detail = stringResource(R.string.about_feature_backup_detail),
+            icon = Lucide.DatabaseBackup,
+        ),
+        FeatureItem(
+            label = stringResource(R.string.about_feature_privacy_title),
+            detail = stringResource(R.string.about_feature_privacy_detail),
+            icon = Lucide.Lock,
+        ),
     )
     val scrollBehavior = rememberAppBarScrollBehavior()
     val snackbar = rememberAppSnackbarState()
@@ -369,7 +410,7 @@ fun AboutScreen(
                         AboutCard {
                             FeaturesGroup(
                                 features = features,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 20.dp),
+                                modifier = Modifier.padding(8.dp),
                             )
                         }
                     }
