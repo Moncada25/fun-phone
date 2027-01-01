@@ -26,6 +26,7 @@ import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
 import com.bookverse.contacts.domain.call.AudioRoute
 import com.bookverse.contacts.domain.call.CallRingtone
+import com.bookverse.contacts.domain.call.CallScreeningVerdict
 import com.bookverse.contacts.domain.call.CallState
 import com.bookverse.contacts.domain.call.ContactRingtone
 import com.bookverse.contacts.domain.call.IncomingCallDisplay
@@ -522,6 +523,11 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
                 call.disconnect()
             }
         }
+        callDependencies.screenedCallRecorder.record(
+            number = number,
+            startedAtMillis = call.details.creationTimeMillis,
+            verdict = CallScreeningVerdict.BLOCK_LISTED,
+        )
 
         try {
             val contactForLog = callDependencies.contactRepository.findContactByPhoneNumber(number)

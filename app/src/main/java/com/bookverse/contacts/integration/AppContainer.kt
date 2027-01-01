@@ -5,6 +5,7 @@ import android.content.Context
 import com.bookverse.contacts.BuildConfig
 import com.bookverse.contacts.data.backup.AppBackupManager
 import com.bookverse.contacts.data.contacts.ContactRecycleBin
+import com.bookverse.contacts.data.db.AppDatabase
 import com.bookverse.contacts.data.repository.BlockedNumbersStore
 import com.bookverse.contacts.data.repository.CalendarRepository
 import com.bookverse.contacts.data.repository.ContactCacheRepository
@@ -13,6 +14,7 @@ import com.bookverse.contacts.data.repository.ContactRepository
 import com.bookverse.contacts.data.repository.DataStoreGameStatsRepository
 import com.bookverse.contacts.data.repository.HolidaysRepository
 import com.bookverse.contacts.data.repository.RepositoryBlockedNumbersGateway
+import com.bookverse.contacts.data.repository.ScreenedCallsRepository
 import com.bookverse.contacts.data.sim.SimContactDirectory
 import com.bookverse.contacts.data.sim.SimPhonebooks
 import com.bookverse.contacts.domain.telemetry.FunnelTelemetry
@@ -22,11 +24,15 @@ import com.bookverse.contacts.domain.holidays.HolidaySource
 import com.bookverse.contacts.service.CallRepository
 import com.bookverse.contacts.service.DefaultCallRepository
 import com.bookverse.contacts.service.MissedCallContactLookup
+import com.bookverse.contacts.service.ScreenedCallRecorder
 import com.bookverse.contacts.settings.AppSettingsStore
 import com.bookverse.contacts.settings.Countries
 import com.bookverse.contacts.settings.DataStoreAppSettingsStore
 import com.bookverse.contacts.utils.ConnectivityChecker
 import java.time.YearMonth
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 interface IntegrityProvider {
     suspend fun initialize()
@@ -58,6 +64,12 @@ class AppContainer(
     }
     val missedCallContactLookup: MissedCallContactLookup by lazy {
         RepositoryMissedCallContactLookup(contactRepository)
+    }
+    val screenedCallRecorder by lazy {
+        ScreenedCallRecorder(
+            store = ScreenedCallsRepository { AppDatabase.getInstance(appContext).screenedCallDao() },
+            processScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+        )
     }
     val holidaySource: HolidaySource by lazy {
         RepositoryHolidaySource(

@@ -48,6 +48,7 @@ app testing.
 | TEL-A17 | Turning the phone face down silences the ringer once without rejecting the call; a phone already face down keeps ringing, and the sensor is registered only while a call rings or vibrates | `FlipToSilenceDetectorTest`, `CallRingerTest`; the real movement remains device-only TEL-M12 | `DONE` |
 | TEL-A18 | Remind me in the missed-call notification opens a prefilled reminder only from the app's own notification entry | `LaunchIntentTrustPolicyTest`, `CallBackReminderPolicyTest` | `DONE` |
 | TEL-A19 | An incoming call from a number that is not a contact shows at most two facts from the call log and the carrier verification, without delaying the ringer; hidden numbers, internet addresses and an unreadable call log claim nothing | `CallerContextPolicyTest`, `CallerFactsLoaderTest`, `IncomingCallerFactsTest`; the notification and the timing remain device-only TEL-M14 | JVM tests `DONE`; the Compose test has not run yet |
+| TEL-A20 | A filtered call is answered to Android first and its reason is saved afterwards, outside the service; a failed save changes nothing for the call, and a call seen by both services keeps one reason | `ScreenedCallRecorderTest`, `ScreenedCallsRepositoryTest`, `ScreenedCallsSchemaTest`, `ScreenedCallDaoTest`, `AppDatabaseMigrationTest` | JVM tests `DONE`; the database tests have not run yet |
 
 ## Manual scenario matrix
 

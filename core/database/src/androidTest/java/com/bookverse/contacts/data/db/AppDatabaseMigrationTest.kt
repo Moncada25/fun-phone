@@ -263,6 +263,46 @@ class AppDatabaseMigrationTest {
     }
 
     @Test
+    fun migrateRealSchema33To34AddsScreenedCallsAndKeepsUserData() {
+        migrationHelper.createDatabase(SCREENED_CALLS_SCHEMA_DB, 33).use { database ->
+            database.execSQL(
+                """
+                INSERT INTO notes
+                    (id, title, content, timestamp, isChecklist, isReminder, isRecording, folderId)
+                VALUES
+                    (801, 'before-screened-calls', 'keep-me', 1234, 0, 0, 0, NULL)
+                """.trimIndent(),
+            )
+            database.execSQL(
+                """
+                INSERT INTO recent_operations
+                    (id, contact_id, contact_name, contact_phones, contact_isFavorite,
+                     contact_isBlocked, contact_socialMedia, date, type, target)
+                VALUES
+                    (802, '', 'Blocked Caller', '[]', 0, 1, '[]', 5000, 'CALL_BLOCKED', '+15550100')
+                """.trimIndent(),
+            )
+        }
+
+        migrationHelper.runMigrationsAndValidate(SCREENED_CALLS_SCHEMA_DB, 34, true).use { database ->
+            database.query("SELECT title, content FROM notes WHERE id = 801").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("before-screened-calls", cursor.getString(0))
+                assertEquals("keep-me", cursor.getString(1))
+            }
+            database.query("SELECT type, target FROM recent_operations WHERE id = 802").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("CALL_BLOCKED", cursor.getString(0))
+                assertEquals("+15550100", cursor.getString(1))
+            }
+            database.query("SELECT COUNT(*) FROM screened_calls").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(0, cursor.getInt(0))
+            }
+        }
+    }
+
+    @Test
     fun migrateEveryLegacySchema2Through7To29PreservesAvailableUserData() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         for (version in 2..7) {
@@ -550,6 +590,7 @@ class AppDatabaseMigrationTest {
         const val CONTACT_BIN_SCHEMA_DB = "contact-recycle-bin-migration"
         const val VAULT_NOTES_SCHEMA_DB = "vault-notes-migration"
         const val WORKSPACE_SCHEMA_DB = "workspace-migration"
+        const val SCREENED_CALLS_SCHEMA_DB = "screened-calls-migration"
         const val LEGACY_NOTE_ID = 501L
         const val LEGACY_CHECKLIST_ID = 502L
         const val LEGACY_RECENT_ID = 503L

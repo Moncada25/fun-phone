@@ -8,6 +8,7 @@ import com.bookverse.contacts.domain.review.ReviewEligibilityStore
 import com.bookverse.contacts.service.CallDependencies
 import com.bookverse.contacts.service.CallRepository
 import com.bookverse.contacts.service.MissedCallContactLookup
+import com.bookverse.contacts.service.ScreenedCallRecorder
 import com.bookverse.contacts.ui.viewmodel.ContactsViewModel
 import com.bookverse.contacts.utils.PhoneActions
 
@@ -15,6 +16,7 @@ class AppCallDependencies(private val container: AppContainer) : CallDependencie
     override val callRepository: CallRepository get() = container.callRepository
     override val contactRepository: ContactRepository get() = container.contactRepository
     override val missedCallContactLookup: MissedCallContactLookup get() = container.missedCallContactLookup
+    override val screenedCallRecorder: ScreenedCallRecorder get() = container.screenedCallRecorder
     override val appSettingsViewModelFactory: ViewModelProvider.Factory get() = container.appSettingsViewModelFactory
     override val contactsViewModelFactory: ViewModelProvider.Factory get() = container.contactsViewModelFactory
 

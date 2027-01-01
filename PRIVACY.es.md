@@ -22,6 +22,9 @@ guardan y procesan en el dispositivo. Esto incluye:
 
 - **Fondos de llamada y tonos.** Las fotos y sonidos que eliges se copian al almacenamiento privado de la app. No
   forman parte de las exportaciones de contactos.
+- **Llamadas filtradas.** Cuando el filtro de spam bloquea o silencia una llamada, la app guarda su número, su hora y
+  la regla que actuó, para poder explicarlo. Conserva como máximo 500 llamadas de los últimos 90 días, y no forman
+  parte de ningún archivo de respaldo.
 - **Contactos de la SIM.** Se leen para mostrarlos en la app. La SIM solo cambia cuando guardas, editas o borras un
   contacto en ella.
 - **Bóveda y notas protegidas.** Se bloquean al salir de la app o apagar la pantalla. Sus borradores están cifrados y

@@ -1,6 +1,7 @@
 # Que cada persona sepa por qué suena o se filtra un número y pueda corregirlo en un toque
 
-Estado: aprobado el 2026-12-31. Fase 1 implementada; falta probarla en un emulador y con llamadas reales.
+Estado: aprobado el 2026-12-31. Fases 1 y 2 implementadas; falta probarlas en un emulador y con
+llamadas reales.
 Base: Moncada25/fun-phone#169, ya en `main`, que añadió prefijos, horarios, voltear para silenciar y
 "Recordarme". Hallazgos hechos por lectura del código; nada se ejecutó en un dispositivo.
 
@@ -121,14 +122,24 @@ Notas de la fase 1:
 - `check.sh` sin `--full` compara commits, así que omite Gradle si los cambios no tienen commit.
 
 ### Phase 2: el teléfono recuerda por qué filtró cada llamada
-- [ ] Contracts: entidad `ScreenedCall`, `ScreenedCallDao`, `AppDatabase` +1 con `AutoMigration` y schema
-      exportado; `ScreenedCallRecorder` en `AppContainer`
-- [ ] Files: `:core:database`; `:feature:calls` `FunPhoneCallScreeningService` y el rechazo de bloqueados
-      en `FunPhoneInCallService`
-- [ ] Tests: migración instrumentada con filas previas, retención, motivo desconocido, responder aunque
-      falle el guardado, y una sola fila cuando actúan los dos servicios
-- [ ] Validation: `:core:database:connectedDebugAndroidTest`, `verify-telecom-contract.sh`
-- [ ] Docs: `PRIVACY_DATA_FLOW.md`, `PRIVACY.md` y `PRIVACY.es.md`
+- [x] Contracts: entidad `ScreenedCall`, `ScreenedCallDao`, `AppDatabase` +1 con `AutoMigration` y schema
+      exportado; `ScreenedCallsRepository` y `ScreenedCallRecorder` en `AppContainer`
+- [x] Files: `:core:database`; `CallScreeningVerdict.storedReason`; `:feature:calls`
+      `FunPhoneCallScreeningService` y el rechazo de bloqueados en `FunPhoneInCallService`
+- [x] Tests: retención, motivo desconocido, guardado que falla y una sola fila cuando actúan los dos
+      servicios; la migración y el DAO tienen test instrumentado, que compila pero no se ha ejecutado
+- [ ] Validation: `./scripts/check.sh --full` pasa. Falta `:core:database:connectedDebugAndroidTest`, que
+      necesita un emulador
+- [x] Docs: `PRIVACY_DATA_FLOW.md`, `PRIVACY.md` y `PRIVACY.es.md`
+
+Notas de la fase 2:
+
+- Si una llamada se silencia y además está bloqueada, queda el motivo del bloqueo, sin importar cuál se
+  guarde primero.
+- La limpieza de 90 días corre también al iniciar la app: si el filtro deja de actuar, los datos viejos
+  se borran igual.
+- `verify-quality-contract.sh` congela la versión de Room: pasa de 33 a 34 y exige el test y el esquema nuevos.
+- Falta medir con una llamada real que la hora guardada coincida con la del Historial, antes de la fase 3.
 
 ### Phase 3: el Historial explica el filtrado y permite siempre un número
 - [ ] Contracts: `ScreeningReasonMatcher`, `CallScreeningSettings.allowedNumbers`, `CallLogEntry` con
@@ -138,14 +149,14 @@ Notas de la fase 1:
       `:feature:settings` hoja de números permitidos
 - [ ] Tests: unión por número y hora, dos llamadas seguidas, ocultas, prioridad de permitido frente a cada
       regla, bloquear uno permitido, borrar una entrada borra su motivo
-- [ ] Validation: `./scripts/check.sh`, `assembleCommunityDebug`, Compose del Historial; TEL-A20 y TEL-M15
+- [ ] Validation: `./scripts/check.sh`, `assembleCommunityDebug`, Compose del Historial; TEL-A21 y TEL-M15
 
 ### Phase 4: pausar el filtro mientras se espera una llamada
 - [ ] Contracts: `ScreeningPausePolicy`, `CallScreeningSettings.pausedUntil`
 - [ ] Files: `CallPreferences`, `FunPhoneCallScreeningService`; `CallSettingsSheets`, `SettingsSections` y
       `CallSettingsViewModel`
 - [ ] Tests: antes, durante y al vencer; reloj atrasado y adelantado; pausa junto con horario
-- [ ] Validation: `./scripts/check.sh`, Compose de la hoja; TEL-A21 y TEL-M16
+- [ ] Validation: `./scripts/check.sh`, Compose de la hoja; TEL-A22 y TEL-M16
 
 ### Phase 5: elegir Suave, Equilibrado o Estricto
 - [ ] Contracts: `CallScreeningLevel` y `CallScreeningLevelPolicy`; escritura de todas las reglas en una
@@ -162,7 +173,7 @@ Notas de la fase 1:
       `MainScreen` y destino de la hoja; `:feature:settings` interruptor
 - [ ] Tests: cuándo se avisa y cuándo no, prefijo propuesto en forma nacional e internacional, entrada
       externa no confiable, recreación de la hoja
-- [ ] Validation: `./scripts/check.sh`, `verify-telecom-contract.sh`; TEL-A22 y TEL-M17
+- [ ] Validation: `./scripts/check.sh`, `verify-telecom-contract.sh`; TEL-A23 y TEL-M17
 
 Cada fase actualiza `CHANGELOG.md`, `PRD.md`, `docs/USER_GUIDE.md` y `docs/USER_GUIDE.es.md` si cambia lo
 que describen.

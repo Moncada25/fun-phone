@@ -10,6 +10,7 @@ interface CallDependencies {
     val callRepository: CallRepository
     val contactRepository: ContactRepository
     val missedCallContactLookup: MissedCallContactLookup
+    val screenedCallRecorder: ScreenedCallRecorder
     val appSettingsViewModelFactory: ViewModelProvider.Factory
     val contactsViewModelFactory: ViewModelProvider.Factory
 

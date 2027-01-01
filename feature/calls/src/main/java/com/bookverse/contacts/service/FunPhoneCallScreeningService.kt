@@ -104,6 +104,7 @@ class FunPhoneCallScreeningService : CallScreeningService() {
         }.build()
         try {
             respondToCall(callDetails, response)
+            callDependencies.screenedCallRecorder.record(number, callDetails.creationTimeMillis, verdict)
             DiagnosticLog.debug(
                 when {
                     verdict.blocksCall -> DiagnosticEvent.CALL_SCREENING_BLOCKED
