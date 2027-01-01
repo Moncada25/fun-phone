@@ -1,8 +1,8 @@
 # Que cada persona sepa por qué suena o se filtra un número y pueda corregirlo en un toque
 
-Estado: plan pendiente de aprobación. Base: Moncada25/fun-phone#169, que añade prefijos, horarios,
-voltear para silenciar y "Recordarme". No se empieza hasta que esté en `main`: toca los mismos archivos
-del filtro. Hallazgos hechos por lectura del código de esa rama; nada se ejecutó en un dispositivo.
+Estado: aprobado el 2026-12-31. Fase 1 implementada; falta probarla en un emulador y con llamadas reales.
+Base: Moncada25/fun-phone#169, ya en `main`, que añadió prefijos, horarios, voltear para silenciar y
+"Recordarme". Hallazgos hechos por lectura del código; nada se ejecutó en un dispositivo.
 
 Sin permisos nuevos, rutas de red ni dependencias. Room suma una tabla (fase 2). Nada de esto graba,
 contesta ni transcribe llamadas: Android reserva ese audio para apps preinstaladas.
@@ -105,14 +105,20 @@ contesta ni transcribe llamadas: Android reserva ese audio para apps preinstalad
 Dos pull requests: el primero con las fases 1 a 4 y el segundo con la 5 y la 6. Un commit por fase.
 
 ### Phase 1: al sonar un desconocido se ve si ya hubo llamadas con ese número
-- [ ] Contracts: `CallerContext` y `CallerContextPolicy` (puros), `CallerHistorySource`,
-      `UiCall.callerContext`; textos y plurales en cinco idiomas
-- [ ] Files: `:core:ui` `domain/call/`; `:feature:calls` `FunPhoneInCallService`, `CallRepository`,
-      `IncomingCallScreen`, notificación entrante
-- [ ] Tests: orden y máximo de datos, límites de 7 días, sin permiso, fallo y número oculto; Compose con
-      texto al 200 %
-- [ ] Validation: `./scripts/check.sh`, `verify-telecom-contract.sh`, `smoke-emulator-incoming-call.sh`;
-      filas nuevas TEL-A19 y TEL-M14
+- [x] Contracts: `CallerFact` y `CallerContextPolicy` (puros), `CallerHistorySource`,
+      `UiCall.callerFacts`; textos y plurales en cinco idiomas
+- [x] Files: `:core:ui` `domain/call/` e `IncomingCallLayout`; `:feature:calls` `FunPhoneInCallService`,
+      `CallRepository`, `IncomingCallScreen` e `IncomingCallService`
+- [x] Tests: orden y máximo de datos, límites de 7 días, sin permiso, número oculto y dirección de
+      internet; el de Compose con texto al 200 % compila, pero no se ha ejecutado
+- [ ] Validation: `./scripts/check.sh --full` y `verify-telecom-contract.sh` pasan. Faltan
+      `IncomingCallerFactsTest` y `smoke-emulator-incoming-call.sh`, que necesitan un emulador, y TEL-M14
+
+Notas de la fase 1:
+
+- Si el registro no se puede leer, no se afirma nada; la verificación del operador se muestra igual.
+- Una llamada recibida hace más de 7 días no da ningún dato: ni "reciente" ni "sin llamadas anteriores".
+- `check.sh` sin `--full` compara commits, así que omite Gradle si los cambios no tienen commit.
 
 ### Phase 2: el teléfono recuerda por qué filtró cada llamada
 - [ ] Contracts: entidad `ScreenedCall`, `ScreenedCallDao`, `AppDatabase` +1 con `AutoMigration` y schema

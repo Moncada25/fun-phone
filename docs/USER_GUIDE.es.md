@@ -43,6 +43,9 @@ Estas opciones están en **Ajustes > Llamadas**.
   mantener presionado. Esta última solo actúa cuando se llena su anillo, así que un roce no hace nada.
 - **Cuando entra una llamada:** una ventana emergente sobre lo que estás haciendo o pantalla completa.
   Con pantalla completa también puedes contestar y rechazar con las teclas de volumen.
+- **Números que no tienes guardados:** la llamada muestra si llamaste a ese número, cuántas veces te llamó en
+  los últimos 7 días o que no hay llamadas con él en tu historial. También dice si tu operador verificó el
+  número, donde el operador lo hace. Fun Phone debe ser tu app de teléfono.
 - **Respuestas rápidas:** rechaza con un mensaje. Puedes editar la lista.
 - **Durante la llamada:** silenciar, teclado, altavoz, Bluetooth, espera, añadir otra llamada y
   combinarlas.

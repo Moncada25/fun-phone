@@ -516,4 +516,14 @@
     <string name="share_add_note">New note</string>
     <string name="missed_call_action_remind">Remind me</string>
     <string name="call_back_reminder_title">Call back %1$s</string>
+    <string name="caller_context_verification_failed">Your carrier couldn’t verify this number. It may be fake.</string>
+    <string name="caller_context_verified">Number verified by your carrier</string>
+    <string name="caller_context_no_previous_calls">No previous calls in your history</string>
+    <string name="caller_context_dialed_today">You called this number today</string>
+    <string name="caller_context_dialed_yesterday">You called this number yesterday</string>
+    <string name="caller_context_dialed_on">You called this number on %1$s</string>
+    <plurals name="caller_context_recent_calls">
+        <item quantity="one">Called you %1$d time in the last %2$d days</item>
+        <item quantity="other">Called you %1$d times in the last %2$d days</item>
+    </plurals>
 </resources>

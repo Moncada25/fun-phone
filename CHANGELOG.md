@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Calls: when a number that isn't in your contacts calls, the call screen and its notification show whether you
+  called it, how many times it called you in the last 7 days, or that your history has no calls with it. They
+  also say when your carrier verified the number or couldn't. It is read on the phone and needs no new permission.
+
 ## [3.23.1] - 2026-12-31
 
 ### Added

@@ -43,6 +43,9 @@ These options are in **Settings > Calls**.
   when its ring fills, so a stray tap does nothing.
 - **When a call comes in:** a pop-up over what you are doing, or full screen. With full screen, you can
   also answer and decline with the volume keys.
+- **Numbers you don't have saved:** the call shows whether you called that number, how many times it called you
+  in the last 7 days, or that your history has no calls with it. It also says if your carrier verified the
+  number, where the carrier does that. Fun Phone must be your phone app.
 - **Quick replies:** decline with a message. You can edit the list.
 - **During a call:** mute, keypad, speaker, Bluetooth, hold, add a call and merge calls.
 - **SIM for calls:** always use one SIM or choose it for each call. It depends on the phone and carrier.

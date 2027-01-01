@@ -1,6 +1,7 @@
 package com.bookverse.contacts.ui.screens.calls
 
 import com.bookverse.contacts.domain.call.CallBackgroundPreset
+import com.bookverse.contacts.domain.call.CallerFact
 import com.bookverse.contacts.domain.call.IncomingSwipeAction
 import com.bookverse.contacts.domain.call.IncomingSwipePolicy
 import com.bookverse.contacts.domain.call.RingingPulsePolicy
@@ -73,14 +74,17 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -119,6 +123,7 @@ fun IncomingCallLayout(
     backgroundPreset: CallBackgroundPreset? = null,
     appearance: IncomingCallAppearance = IncomingCallAppearance(),
     drawBackdrop: Boolean = true,
+    callerFacts: List<CallerFact> = emptyList(),
 ) {
     var backgroundLoadFailed by remember(backgroundUri) { mutableStateOf(false) }
     val hasBackgroundImage = backgroundUri != null && !backgroundLoadFailed
@@ -179,6 +184,7 @@ fun IncomingCallLayout(
                 compactHeight = compactHeight,
                 palette = palette,
                 nameAtTop = appearance.nameAtTop,
+                callerFacts = callerFacts,
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
@@ -279,6 +285,7 @@ private fun IncomingIdentity(
     compactHeight: Boolean,
     palette: CallPalette,
     nameAtTop: Boolean,
+    callerFacts: List<CallerFact>,
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(
@@ -333,6 +340,40 @@ private fun IncomingIdentity(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+            if (callerFacts.isNotEmpty()) {
+                CallerFacts(
+                    facts = callerFacts,
+                    palette = palette,
+                    modifier = Modifier.padding(start = 8.dp, top = 12.dp, end = 8.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CallerFacts(
+    facts: List<CallerFact>,
+    palette: CallPalette,
+    modifier: Modifier = Modifier,
+) {
+    val resources = LocalResources.current
+    Column(
+        modifier = modifier
+            .testTag(INCOMING_CALLER_FACTS_TAG)
+            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        facts.forEach { fact ->
+            val isWarning = fact == CallerFact.VerificationFailed
+            Text(
+                text = fact.text(resources),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = if (isWarning) FontWeight.SemiBold else null,
+                color = if (isWarning) palette.content else palette.contentVariant,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }
@@ -998,6 +1039,7 @@ const val CALL_ANSWER_STYLE_HOLD = "hold"
 const val CALL_ANSWER_STYLE_DEFAULT = CALL_ANSWER_STYLE_RING
 
 const val INCOMING_ANSWER_TAG = "incoming_answer"
+const val INCOMING_CALLER_FACTS_TAG = "incoming_caller_facts"
 const val INCOMING_REJECT_TAG = "incoming_reject"
 const val INCOMING_SLIDER_TAG = "incoming_slider"
 const val INCOMING_VERTICAL_SLIDER_TAG = "incoming_vertical_slider"

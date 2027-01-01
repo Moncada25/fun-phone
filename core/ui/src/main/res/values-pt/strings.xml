@@ -454,4 +454,15 @@
     <string name="share_add_note">Nova nota</string>
     <string name="missed_call_action_remind">Lembrar-me</string>
     <string name="call_back_reminder_title">Retornar a ligação de %1$s</string>
+    <string name="caller_context_verification_failed">Sua operadora não conseguiu verificar este número. Ele pode ser falso.</string>
+    <string name="caller_context_verified">Número verificado pela sua operadora</string>
+    <string name="caller_context_no_previous_calls">Nenhuma chamada anterior no seu histórico</string>
+    <string name="caller_context_dialed_today">Você ligou para este número hoje</string>
+    <string name="caller_context_dialed_yesterday">Você ligou para este número ontem</string>
+    <string name="caller_context_dialed_on">Você ligou para este número em %1$s</string>
+    <plurals name="caller_context_recent_calls">
+        <item quantity="one">Ligou para você %1$d vez nos últimos %2$d dias</item>
+        <item quantity="many">Ligou para você %1$d vezes nos últimos %2$d dias</item>
+        <item quantity="other">Ligou para você %1$d vezes nos últimos %2$d dias</item>
+    </plurals>
 </resources>

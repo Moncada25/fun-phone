@@ -8,6 +8,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.IBinder
@@ -20,7 +21,9 @@ import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
 import com.bookverse.contacts.domain.call.CallState
+import com.bookverse.contacts.domain.call.CallerFact
 import com.bookverse.contacts.ui.activities.IncomingCallActivity
+import com.bookverse.contacts.ui.screens.calls.text
 import com.bookverse.contacts.utils.ContactUtils
 import com.bookverse.contacts.utils.ContactUtils.asCircular
 import com.bookverse.contacts.utils.GradientUtils
@@ -117,13 +120,15 @@ class IncomingCallService : Service() {
     private var isDestroyed = false
     private var caller: Caller? = null
     private var postedQuiet: Boolean? = null
+    private var postedFacts: List<CallerFact> = emptyList()
 
     private class Caller(val callId: String, val number: String, val displayName: String, val avatar: Bitmap?)
 
     override fun onCreate() {
         super.onCreate()
         CallNotificationChannels.ensureCreated(this)
-        serviceScope.launch { requestedAlert.collect { applyRequestedAlert() } }
+        serviceScope.launch { requestedAlert.collect { refreshNotification() } }
+        serviceScope.launch { DefaultCallRepository.calls.collect { refreshNotification() } }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -222,9 +227,10 @@ class IncomingCallService : Service() {
         if (canUpdate(newCaller.callId)) runCatching { post(newCaller) }
     }
 
-    private fun applyRequestedAlert() = synchronized(foregroundLock) {
+    private fun refreshNotification() = synchronized(foregroundLock) {
         val current = caller ?: return@synchronized
-        if (canUpdate(current.callId) && isQuietRequested(current.callId) != postedQuiet) {
+        val changed = isQuietRequested(current.callId) != postedQuiet || callerFacts(current.callId) != postedFacts
+        if (canUpdate(current.callId) && changed) {
             runCatching { post(current) }
         }
     }
@@ -235,13 +241,18 @@ class IncomingCallService : Service() {
     private fun isQuietRequested(callId: String): Boolean =
         requestedAlert.value?.let { it.callId == callId && it.quiet } == true
 
+    private fun callerFacts(callId: String): List<CallerFact> =
+        DefaultCallRepository.calls.value.firstOrNull { it.id == callId }?.callerFacts.orEmpty()
+
     private fun post(newCaller: Caller) {
         val quiet = isQuietRequested(newCaller.callId)
+        val facts = callerFacts(newCaller.callId)
         val notification = createIncomingCallNotification(
             callId = newCaller.callId,
             number = newCaller.number,
             displayName = newCaller.displayName,
             avatarBitmap = newCaller.avatar,
+            facts = facts,
             quiet = quiet,
             alertAgain = postedQuiet == true && !quiet,
         )
@@ -253,6 +264,7 @@ class IncomingCallService : Service() {
         )
         caller = newCaller
         postedQuiet = quiet
+        postedFacts = facts
     }
 
     @SuppressLint("FullScreenIntentPolicy")
@@ -261,6 +273,7 @@ class IncomingCallService : Service() {
         number: String,
         displayName: String,
         avatarBitmap: Bitmap?,
+        facts: List<CallerFact>,
         quiet: Boolean,
         alertAgain: Boolean,
     ): Notification {
@@ -328,9 +341,7 @@ class IncomingCallService : Service() {
             .setColorized(true)
             .setColor(gradientColors.first())
             .setContentTitle(displayName)
-            .setContentText(
-                LocaleController.localizedContext(this).getString(R.string.recent_type_call_received),
-            )
+            .setContentText(incomingCallText(facts, LocaleController.localizedContext(this).resources))
             .setStyle(
                 NotificationCompat.CallStyle.forIncomingCall(
                     person,
@@ -341,6 +352,13 @@ class IncomingCallService : Service() {
             .build()
     }
 }
+
+private fun incomingCallText(facts: List<CallerFact>, resources: Resources): String =
+    if (facts.isEmpty()) {
+        resources.getString(R.string.recent_type_call_received)
+    } else {
+        facts.joinToString(" · ") { it.text(resources).removeSuffix(".") }
+    }
 
 internal fun incomingCallDisplayName(
     prefilledName: String?,
