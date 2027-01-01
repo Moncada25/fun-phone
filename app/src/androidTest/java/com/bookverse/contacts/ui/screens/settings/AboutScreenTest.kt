@@ -10,7 +10,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
@@ -51,27 +51,24 @@ class AboutScreenTest {
         composeRule.onNodeWithText(string(SettingsR.string.about_features_title)).assertIsDisplayed()
 
         listOf(
-            SettingsR.string.about_feature_dialer,
-            SettingsR.string.about_feature_t9_search,
-            SettingsR.string.about_feature_call_controls,
-            SettingsR.string.about_feature_call_history,
-            SettingsR.string.about_feature_contacts,
-            SettingsR.string.about_feature_favorites,
-            SettingsR.string.about_feature_dual_sim,
-            SettingsR.string.about_feature_default_phone,
-            SettingsR.string.about_feature_local_privacy,
-            SettingsR.string.about_feature_import_export,
-            SettingsR.string.about_feature_duplicates,
-            SettingsR.string.about_feature_accessibility,
-            SettingsR.string.about_feature_customization,
-            SettingsR.string.about_feature_shortcuts,
-            SettingsR.string.about_feature_widgets,
-            SettingsR.string.about_feature_optional_tools,
-        ).forEach { featureRes ->
-            composeRule
-                .onNode(hasScrollAction())
-                .performScrollToNode(hasContentDescription(string(featureRes)))
-            composeRule.onNodeWithContentDescription(string(featureRes)).assertIsDisplayed()
+            SettingsR.string.about_feature_calls_title to SettingsR.string.about_feature_calls_detail,
+            SettingsR.string.about_feature_dialer_title to SettingsR.string.about_feature_dialer_detail,
+            R.string.tab_contacts to SettingsR.string.about_feature_contacts_detail,
+            SettingsR.string.about_feature_favorites_title to SettingsR.string.about_feature_favorites_detail,
+            SettingsR.string.about_feature_spam_filter_title to SettingsR.string.about_feature_spam_filter_detail,
+            SettingsR.string.about_feature_backgrounds_title to SettingsR.string.about_feature_backgrounds_detail,
+            SettingsR.string.about_feature_ringtones_title to SettingsR.string.about_feature_ringtones_detail,
+            SettingsR.string.about_feature_style_title to SettingsR.string.about_feature_style_detail,
+            SettingsR.string.about_feature_tools_title to SettingsR.string.about_feature_tools_detail,
+            SettingsR.string.about_feature_widgets_title to SettingsR.string.about_feature_widgets_detail,
+            SettingsR.string.about_feature_backup_title to SettingsR.string.about_feature_backup_detail,
+            SettingsR.string.about_feature_privacy_title to SettingsR.string.about_feature_privacy_detail,
+        ).forEach { (titleRes, detailRes) ->
+            val tile = hasText(string(titleRes)) and hasClickAction()
+            scrollTo(tile)
+            composeRule.onNode(tile).performClick().assertIsSelected()
+            scrollTo(detailRes)
+            composeRule.onNodeWithText(string(detailRes)).assertIsDisplayed()
         }
 
         scrollTo(supportSectionTitle())

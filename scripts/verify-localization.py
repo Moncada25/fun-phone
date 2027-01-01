@@ -27,6 +27,7 @@ PLURAL_QUANTITIES_BY_LOCALE = {
 # Exact values are allowed only when the value itself and its locale scope are listed.
 # translatable="false" remains the preferred declaration for non-user-facing values.
 EXACT_VALUE_ALLOWLIST: Dict[str, Tuple[str, Set[str], str]] = {
+    "about_feature_widgets_title": ("Widgets", ALL_LOCALES, "Android platform term"),
     "about_feedback": ("Feedback", ALL_LOCALES, "established UX loanword"),
     "accent_usage_retro": ("Retro", ALL_LOCALES, "style label"),
     "auth_method_pin": ("PIN", ALL_LOCALES, "authentication acronym"),
