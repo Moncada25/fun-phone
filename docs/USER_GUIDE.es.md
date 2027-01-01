@@ -107,7 +107,11 @@ ningún número se consulta en internet.
 | Números parecidos al tuyo | Números casi idénticos a los de tu perfil. Tus contactos siguen sonando |
 | Números que no están en contactos | Números desconocidos. Puedes dejar que suenen en silencio, o permitir los que llamaste hace poco y las llamadas repetidas |
 
-Las llamadas filtradas no suenan y aparecen en el Historial como bloqueadas.
+Las llamadas filtradas no suenan y aparecen en el Historial como bloqueadas, con la regla que las detuvo. Si una
+fue un error, tócala y elige **Permitir siempre este número**: el filtro la dejará pasar desde entonces. Si tu
+operador no pudo verificar el número, la app te avisa antes. La lista está en **Números permitidos siempre**,
+dentro del filtro de spam. Un número que bloqueas siempre queda bloqueado. Las llamadas filtradas antes de esta
+versión no muestran el motivo.
 
 **Horario del filtro** hace que las reglas actúen solo a ciertas horas, con hasta cuatro tramos y los días de
 cada uno. Un tramo puede terminar al día siguiente, como de 10 p. m. a 7 a. m. El horario sigue la zona horaria

@@ -39,4 +39,11 @@
     <string name="keypad_action_call_voicemail">Llamar al buzón de voz</string>
     <string name="keypad_action_speed_dial">Marcación rápida %1$d</string>
     <string name="history_remind_call_back">Recordarme devolver la llamada</string>
+    <string name="history_allow_number">Permitir siempre este número</string>
+    <string name="history_stop_allowing_number">Dejar de permitir siempre este número</string>
+    <string name="history_number_allowed">El filtro de spam dejará pasar a %1$s. Puedes deshacerlo en Ajustes.</string>
+    <string name="history_number_not_allowed">No se pudo agregar el número. Puede que la lista esté llena: quita uno en el filtro de spam.</string>
+    <string name="history_number_stopped_allowing">%1$s vuelve a pasar por el filtro de spam.</string>
+    <string name="history_allow_spoofed_title">¿Permitir un número que podría ser falso?</string>
+    <string name="history_allow_spoofed_message">Tu operador no pudo verificar este número, así que alguien podría usarlo para hacerse pasar por otra persona. Si lo permites, el filtro de spam dejará pasar todas las llamadas que lo muestren.</string>
 </resources>

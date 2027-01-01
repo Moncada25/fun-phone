@@ -526,4 +526,11 @@
         <item quantity="one">Called you %1$d time in the last %2$d days</item>
         <item quantity="other">Called you %1$d times in the last %2$d days</item>
     </plurals>
+    <string name="screening_reason_blocked_list">On your blocked list</string>
+    <string name="screening_reason_hidden_number">Hidden number</string>
+    <string name="screening_reason_prefix">Blocked prefix or country</string>
+    <string name="screening_reason_failed_verification">Failed your carrier’s check</string>
+    <string name="screening_reason_neighbor_number">Similar to your number</string>
+    <string name="screening_reason_not_in_contacts">Not in your contacts</string>
+    <string name="screening_reason_silenced_not_in_contacts">Silenced: not in your contacts</string>
 </resources>

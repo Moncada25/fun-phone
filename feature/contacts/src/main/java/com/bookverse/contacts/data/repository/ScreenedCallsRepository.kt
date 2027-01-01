@@ -24,6 +24,10 @@ class ScreenedCallsRepository(
         prune()
     }
 
+    suspend fun latestFirst(): List<ScreenedCall> = dao.latestFirst()
+
+    suspend fun delete(ids: Collection<Long>) = dao.deleteByIds(ids.toList())
+
     override suspend fun prune() {
         dao.deleteOlderThan(now() - RETENTION_MILLIS)
         dao.keepLatest(MAX_CALLS)

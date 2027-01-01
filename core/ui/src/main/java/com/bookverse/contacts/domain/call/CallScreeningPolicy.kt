@@ -27,6 +27,7 @@ data class CallScreeningSettings(
     val blockPrefixes: Boolean = false,
     val blockedPrefixes: List<String> = emptyList(),
     val schedule: CallScreeningSchedule = CallScreeningSchedule(),
+    val allowedNumbers: List<String> = emptyList(),
 ) {
     val anyRuleEnabled: Boolean
         get() = enabledRuleCount > 0
@@ -108,6 +109,7 @@ object CallScreeningPolicy {
         resemblesOwnNumber: (String) -> Boolean = { false },
         matchesBlockedPrefix: (String) -> Boolean = { false },
         isWithinSchedule: Boolean = true,
+        isAlwaysAllowed: (String) -> Boolean = { false },
     ): CallScreeningVerdict {
         if (!isIncoming || !settings.anyRuleEnabled || !isWithinSchedule) return CallScreeningVerdict.ALLOW
         if (isHiddenNumber(number, presentationAllowed)) {
@@ -121,6 +123,7 @@ object CallScreeningPolicy {
         if (settings.blockListedNumbers && isOnBlockedList(visibleNumber)) {
             return CallScreeningVerdict.BLOCK_LISTED
         }
+        if (isAlwaysAllowed(visibleNumber)) return CallScreeningVerdict.ALLOW
         val inContacts by lazy { isInContacts(visibleNumber) }
         if (settings.blocksByPrefix && matchesBlockedPrefix(visibleNumber) && inContacts == false) {
             return CallScreeningVerdict.BLOCK_PREFIX

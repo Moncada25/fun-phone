@@ -1,6 +1,6 @@
 # Que cada persona sepa por qué suena o se filtra un número y pueda corregirlo en un toque
 
-Estado: aprobado el 2026-12-31. Fases 1 y 2 implementadas; falta probarlas en un emulador y con
+Estado: aprobado el 2026-12-31. Fases 1 a 3 implementadas; falta probarlas en un emulador y con
 llamadas reales.
 Base: Moncada25/fun-phone#169, ya en `main`, que añadió prefijos, horarios, voltear para silenciar y
 "Recordarme". Hallazgos hechos por lectura del código; nada se ejecutó en un dispositivo.
@@ -103,7 +103,7 @@ contesta ni transcribe llamadas: Android reserva ese audio para apps preinstalad
 
 ## Phases
 
-Dos pull requests: el primero con las fases 1 a 4 y el segundo con la 5 y la 6. Un commit por fase.
+Dos pull requests: el primero con las fases 1 a 3 y el segundo con la 4, la 5 y la 6. Un commit por fase.
 
 ### Phase 1: al sonar un desconocido se ve si ya hubo llamadas con ese número
 - [x] Contracts: `CallerFact` y `CallerContextPolicy` (puros), `CallerHistorySource`,
@@ -142,14 +142,23 @@ Notas de la fase 2:
 - Falta medir con una llamada real que la hora guardada coincida con la del Historial, antes de la fase 3.
 
 ### Phase 3: el Historial explica el filtrado y permite siempre un número
-- [ ] Contracts: `ScreeningReasonMatcher`, `CallScreeningSettings.allowedNumbers`, `CallLogEntry` con
-      `BLOCK_REASON`, `RecentOperation` con el motivo como dato `@Ignore`
-- [ ] Files: `CallScreeningPolicy`, `CallPreferences`; `:feature:dialer` `AndroidCallLogSource`,
+- [x] Contracts: `ScreeningReasonMatcher`, `AllowedNumbersPolicy`, `CallScreeningSettings.allowedNumbers`,
+      `CallLogEntry.systemReason` con `BLOCK_REASON`, `RecentOperation.screening` como dato `@Ignore`
+- [x] Files: `CallScreeningPolicy`, `CallPreferences`; `:feature:dialer` `AndroidCallLogSource`,
       `CallHistoryViewModel`, `HistoryScreen`, `HistoryDetailActions`; `:core:ui` `HistoryItem`;
-      `:feature:settings` hoja de números permitidos
-- [ ] Tests: unión por número y hora, dos llamadas seguidas, ocultas, prioridad de permitido frente a cada
-      regla, bloquear uno permitido, borrar una entrada borra su motivo
-- [ ] Validation: `./scripts/check.sh`, `assembleCommunityDebug`, Compose del Historial; TEL-A21 y TEL-M15
+      `:feature:contacts` `BlockedNumbersStore`; `:feature:settings` hoja de números permitidos
+- [x] Tests: unión por número y hora, dos llamadas seguidas, ocultas, prioridad de permitido frente a cada
+      regla, bloquear uno permitido, borrar una entrada borra su motivo; los de Compose compilan, pero no
+      se han ejecutado
+- [ ] Validation: `./scripts/check.sh --full` y `assembleCommunityDebug` pasan. Faltan los tests de Compose,
+      que necesitan un emulador, y TEL-M15
+
+Notas de la fase 3:
+
+- El mantenedor pidió seguir sin medir antes la hora con una llamada real. Si no coincide en menos de un
+  minuto, el Historial se ve como antes, sin motivo: nunca muestra uno equivocado de otro número.
+- "Permitir siempre" solo sale si la regla fue de Fun Phone. Si filtró Android u otra app, permitirlo aquí
+  no cambiaría nada.
 
 ### Phase 4: pausar el filtro mientras se espera una llamada
 - [ ] Contracts: `ScreeningPausePolicy`, `CallScreeningSettings.pausedUntil`

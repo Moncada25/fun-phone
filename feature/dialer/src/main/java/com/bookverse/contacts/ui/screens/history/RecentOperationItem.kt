@@ -1,5 +1,6 @@
 package com.bookverse.contacts.ui.screens.history
 
+import com.bookverse.contacts.ui.screens.calls.labelRes
 import com.bookverse.contacts.ui.components.ContactAvatarText
 import com.bookverse.contacts.utils.ContactDisplay
 import com.bookverse.contacts.utils.PhoneActionLauncher
@@ -86,7 +87,7 @@ fun RecentOperationItem(
             recentNumbersMatch(phone.number, operation.target)
         }?.type ?: operation.contact.phones.firstOrNull()?.type
     }
-    val phoneTypeLabel = getPhoneTypeLabel(phoneType)
+    val detailLabel = operation.screening?.labelRes()?.let { stringResource(it) } ?: getPhoneTypeLabel(phoneType)
     val timeLabel = remember(timeFormat, operation.date) { timeFormat.format(Date(operation.date)) }
     val phoneNumber = remember(operation.target, operation.contact.phones) {
         operation.target.ifBlank {
@@ -134,7 +135,7 @@ fun RecentOperationItem(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = phoneTypeLabel,
+                    text = detailLabel,
                     color = secondaryTextColor,
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,

@@ -3,6 +3,7 @@ package com.bookverse.contacts.ui.screens.history
 import com.bookverse.contacts.data.model.Contact
 import com.bookverse.contacts.data.model.RecentOperation
 import com.bookverse.contacts.data.model.RecentType
+import com.bookverse.contacts.domain.call.CallScreeningVerdict
 import kotlinx.coroutines.flow.Flow
 
 data class CallLogEntry(
@@ -11,6 +12,7 @@ data class CallLogEntry(
     val date: Long,
     val duration: Long,
     val type: RecentType,
+    val systemReason: CallScreeningVerdict? = null,
 )
 
 interface CallLogSource {
@@ -27,6 +29,20 @@ interface LocalHistorySource {
     suspend fun add(operation: RecentOperation)
 
     suspend fun delete(ids: List<Long>)
+}
+
+interface ScreeningReasonSource {
+    suspend fun records(): List<ScreenedCallRecord>
+
+    suspend fun delete(ids: Collection<Long>)
+}
+
+interface AllowedNumbersSource {
+    val numbers: Flow<List<String>>
+
+    suspend fun add(number: String): Boolean
+
+    suspend fun remove(number: String)
 }
 
 interface HistoryContactNames {

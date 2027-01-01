@@ -39,4 +39,11 @@
     <string name="keypad_action_call_voicemail">Call voicemail</string>
     <string name="keypad_action_speed_dial">Speed dial %1$d</string>
     <string name="history_remind_call_back">Remind me to call back</string>
+    <string name="history_allow_number">Always allow this number</string>
+    <string name="history_stop_allowing_number">Stop always allowing this number</string>
+    <string name="history_number_allowed">The spam filter will let %1$s through. You can undo it in Settings.</string>
+    <string name="history_number_not_allowed">The number couldn’t be added. The list may be full: remove one in the spam filter.</string>
+    <string name="history_number_stopped_allowing">%1$s follows the spam filter again.</string>
+    <string name="history_allow_spoofed_title">Allow a number that may be fake?</string>
+    <string name="history_allow_spoofed_message">Your carrier couldn’t verify this number, so someone may be using it to pretend to be another person. If you allow it, the spam filter will let through every call that shows it.</string>
 </resources>

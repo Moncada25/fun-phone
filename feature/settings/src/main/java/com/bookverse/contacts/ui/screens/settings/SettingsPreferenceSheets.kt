@@ -44,6 +44,7 @@ internal enum class SettingsSheet {
     SPAM_FILTER,
     SPAM_PREFIXES,
     SPAM_SCHEDULE,
+    SPAM_ALLOWED,
     SPEED_DIAL,
     QUICK_REPLIES,
     HOME_SHORTCUTS,

@@ -115,6 +115,7 @@ internal fun CallScreeningSheet(
     onRequestRole: () -> Unit,
     onOpenPrefixes: () -> Unit,
     onOpenSchedule: () -> Unit,
+    onOpenAllowed: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     SettingsSheetScaffold(
@@ -216,6 +217,7 @@ internal fun CallScreeningSheet(
                 settings = settings,
                 onOpenPrefixes = onOpenPrefixes,
                 onOpenSchedule = onOpenSchedule,
+                onOpenAllowed = onOpenAllowed,
             )
             Text(
                 text = stringResource(R.string.spam_filter_history_note),

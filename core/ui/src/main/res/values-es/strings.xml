@@ -514,4 +514,11 @@
         <item quantity="many">Te llamó %1$d veces en los últimos %2$d días</item>
         <item quantity="other">Te llamó %1$d veces en los últimos %2$d días</item>
     </plurals>
+    <string name="screening_reason_blocked_list">En tu lista de bloqueados</string>
+    <string name="screening_reason_hidden_number">Número oculto</string>
+    <string name="screening_reason_prefix">Prefijo o país bloqueado</string>
+    <string name="screening_reason_failed_verification">No pasó la verificación de tu operador</string>
+    <string name="screening_reason_neighbor_number">Parecido a tu número</string>
+    <string name="screening_reason_not_in_contacts">No está en tus contactos</string>
+    <string name="screening_reason_silenced_not_in_contacts">En silencio: no está en tus contactos</string>
 </resources>

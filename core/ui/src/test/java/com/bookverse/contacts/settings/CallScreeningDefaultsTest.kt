@@ -1,6 +1,7 @@
 package com.bookverse.contacts.settings
 
 import androidx.datastore.preferences.core.mutablePreferencesOf
+import com.bookverse.contacts.domain.call.AllowedNumbersPolicy
 import com.bookverse.contacts.domain.call.CallScreeningOption
 import com.bookverse.contacts.domain.call.CallScreeningSchedule
 import com.bookverse.contacts.domain.call.ScreeningWindow
@@ -55,6 +56,29 @@ class CallScreeningDefaultsTest {
         assertEquals(listOf("+44", "601"), settings.blockedPrefixes)
         assertEquals(false, settings.blocksByPrefix)
     }
+
+    @Test
+    fun allowedNumbersAreStoredOnceAndCanBeRemoved() {
+        assertEquals(true, CallPreferences.applyAllowNumber(prefs, "+57 300 555-0100"))
+        assertEquals(true, CallPreferences.applyAllowNumber(prefs, "+573005550100"))
+        assertEquals(false, CallPreferences.applyAllowNumber(prefs, "alice@example.com"))
+        assertEquals(listOf("+573005550100"), allowedNumbers())
+
+        CallPreferences.applyRemoveAllowedNumbers(prefs) { it == "+573005550100" }
+
+        assertEquals(emptyList<String>(), allowedNumbers())
+    }
+
+    @Test
+    fun aFullListOfAllowedNumbersRejectsANewOne() {
+        repeat(AllowedNumbersPolicy.MAX_NUMBERS) { CallPreferences.applyAllowNumber(prefs, "${3_000_000 + it}") }
+
+        assertEquals(false, CallPreferences.applyAllowNumber(prefs, "4000000"))
+        assertEquals(true, CallPreferences.applyAllowNumber(prefs, "3000000"))
+        assertEquals(AllowedNumbersPolicy.MAX_NUMBERS, allowedNumbers().size)
+    }
+
+    private fun allowedNumbers() = CallPreferences.screeningSettingsFrom(prefs).allowedNumbers
 
     @Test
     fun theScheduleIsOffByDefaultAndIsStoredWhole() {

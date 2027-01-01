@@ -50,6 +50,15 @@ class ScreenedCallDaoTest {
         assertEquals(listOf("at 3000", "at 2000"), reasons())
     }
 
+    @Test
+    fun onlyTheChosenCallsAreDeleted() = runBlocking {
+        listOf(1_000L, 2_000L).forEach { dao.insertOrReplace(call(startedAt = it, reason = "at $it")) }
+
+        dao.deleteByIds(listOf(dao.latestFirst().first().id))
+
+        assertEquals(listOf("at 1000"), reasons())
+    }
+
     private suspend fun reasons() = dao.latestFirst().map(ScreenedCall::reason)
 
     private fun call(startedAt: Long, reason: String) =

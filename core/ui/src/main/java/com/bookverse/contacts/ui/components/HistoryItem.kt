@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.HideSource
 import androidx.compose.material.icons.filled.Whatsapp
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -35,6 +36,7 @@ import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.data.model.RecentOperation
 import com.bookverse.contacts.data.model.RecentType
 import com.bookverse.contacts.settings.LocaleController
+import com.bookverse.contacts.ui.screens.calls.labelRes
 import com.bookverse.contacts.utils.ContactDisplay.toRelativeDate
 import java.util.Date
 
@@ -92,6 +94,14 @@ fun HistoryItem(
                     contentDescription = label,
                     tint = secondaryTextColor,
                     modifier = Modifier.size(16.dp)
+                )
+            }
+
+            operation.screening?.labelRes()?.let { reason ->
+                Text(
+                    text = stringResource(reason),
+                    color = secondaryTextColor,
+                    style = MaterialTheme.typography.bodyMedium,
                 )
             }
 

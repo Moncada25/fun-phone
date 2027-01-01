@@ -99,6 +99,21 @@ class BlockedNumbersViewModelTest {
     }
 
     @Test
+    fun onlyASuccessfulBlockReportsTheNumbersItBlocked() = runTest(dispatcher) {
+        val gateway = FakeGateway()
+        val reported = mutableListOf<List<String>>()
+        val store = BlockedNumbersStore(gateway, onBlocked = { reported += it })
+
+        store.blockNumber("5550199")
+        store.setContactBlocked(ANA, blocked = true)
+        store.setContactBlocked(ANA, blocked = false)
+        gateway.succeed = false
+        store.blockNumber("5550198")
+
+        assertEquals(listOf(listOf("5550199"), ANA.phones.map { it.number }), reported)
+    }
+
+    @Test
     fun beforeTheFirstLoadContactsKeepTheirOwnFlag() {
         val blockedAna = ANA.copy(isBlocked = true)
 

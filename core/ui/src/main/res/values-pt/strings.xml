@@ -465,4 +465,11 @@
         <item quantity="many">Ligou para você %1$d vezes nos últimos %2$d dias</item>
         <item quantity="other">Ligou para você %1$d vezes nos últimos %2$d dias</item>
     </plurals>
+    <string name="screening_reason_blocked_list">Na sua lista de bloqueados</string>
+    <string name="screening_reason_hidden_number">Número oculto</string>
+    <string name="screening_reason_prefix">Prefixo ou país bloqueado</string>
+    <string name="screening_reason_failed_verification">Não passou na verificação da sua operadora</string>
+    <string name="screening_reason_neighbor_number">Parecido com o seu número</string>
+    <string name="screening_reason_not_in_contacts">Não está nos seus contatos</string>
+    <string name="screening_reason_silenced_not_in_contacts">Em silêncio: não está nos seus contatos</string>
 </resources>

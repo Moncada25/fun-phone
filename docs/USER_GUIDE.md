@@ -101,7 +101,10 @@ is looked up online.
 | Numbers that look like yours | Numbers almost identical to the ones in your profile. Your contacts still ring |
 | Numbers not in contacts | Unknown numbers. You can let them ring silently, or allow numbers you called recently and repeated calls |
 
-Filtered calls don't ring and appear in History as blocked.
+Filtered calls don't ring and appear in History as blocked, with the rule that stopped them. If one was a
+mistake, tap it and choose **Always allow this number**: the filter lets it through from then on. If your carrier
+couldn't verify the number, the app warns you first. The list is in **Always allowed numbers**, inside the spam
+filter. A number you block always stays blocked. Calls filtered before this version don't show the reason.
 
 **Filter hours** makes the rules act only at certain times, with up to four time ranges and the days of each
 one. A range can end the next day, such as from 10 PM to 7 AM. The hours follow the time zone of the phone.

@@ -86,6 +86,9 @@ class FunPhoneCallScreeningService : CallScreeningService() {
                     !isEmergencyNumber(number)
             },
             isWithinSchedule = CallScreeningSchedulePolicy.isActive(settings.schedule, ZonedDateTime.now()),
+            isAlwaysAllowed = { number ->
+                settings.allowedNumbers.any { BlockedNumberMatchPolicy.isSameSubscriber(it, number) }
+            },
         )
     }
 

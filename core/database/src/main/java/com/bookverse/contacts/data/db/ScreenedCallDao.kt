@@ -17,6 +17,9 @@ interface ScreenedCallDao {
     @Query("SELECT * FROM screened_calls ORDER BY startedAt DESC, id DESC")
     suspend fun latestFirst(): List<ScreenedCall>
 
+    @Query("DELETE FROM screened_calls WHERE id IN (:ids)")
+    suspend fun deleteByIds(ids: List<Long>)
+
     @Query("DELETE FROM screened_calls WHERE startedAt < :oldestKept")
     suspend fun deleteOlderThan(oldestKept: Long)
 

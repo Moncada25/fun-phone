@@ -68,6 +68,10 @@ class ScreenedCallsRepositoryTest {
 
         override suspend fun latestFirst() = calls.sortedByDescending(ScreenedCall::startedAt)
 
+        override suspend fun deleteByIds(ids: List<Long>) {
+            calls = calls.filterNot { it.id in ids }
+        }
+
         override suspend fun deleteOlderThan(oldestKept: Long) {
             calls = calls.filter { it.startedAt >= oldestKept }
         }

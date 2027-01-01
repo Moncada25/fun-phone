@@ -39,4 +39,11 @@
     <string name="keypad_action_call_voicemail">Mailbox anrufen</string>
     <string name="keypad_action_speed_dial">Kurzwahl %1$d</string>
     <string name="history_remind_call_back">An Rückruf erinnern</string>
+    <string name="history_allow_number">Diese Nummer immer zulassen</string>
+    <string name="history_stop_allowing_number">Diese Nummer nicht mehr immer zulassen</string>
+    <string name="history_number_allowed">Der Spamfilter lässt %1$s durch. Du kannst das in den Einstellungen rückgängig machen.</string>
+    <string name="history_number_not_allowed">Die Nummer konnte nicht hinzugefügt werden. Vielleicht ist die Liste voll: Entferne eine im Spamfilter.</string>
+    <string name="history_number_stopped_allowing">Für %1$s gilt wieder der Spamfilter.</string>
+    <string name="history_allow_spoofed_title">Eine möglicherweise gefälschte Nummer zulassen?</string>
+    <string name="history_allow_spoofed_message">Dein Mobilfunkanbieter konnte diese Nummer nicht prüfen. Jemand könnte sich damit als eine andere Person ausgeben. Wenn du sie zulässt, lässt der Spamfilter alle Anrufe mit dieser Nummer durch.</string>
 </resources>

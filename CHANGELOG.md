@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Calls: when a number that isn't in your contacts calls, the call screen and its notification show whether you
   called it, how many times it called you in the last 7 days, or that your history has no calls with it. They
   also say when your carrier verified the number or couldn't. It is read on the phone and needs no new permission.
+- History: a call stopped by the spam filter says why, such as a blocked prefix, a number that isn't in your
+  contacts or a number similar to yours. It applies to calls filtered from this version on.
+- Spam filter: **Always allow this number** in a filtered call lets that number through from then on. Numbers you
+  blocked stay blocked, and the list is in Settings > Calls > Spam filter.
 
 ### Changed
 - About: the feature grid is smaller and each feature shows its name. Tapping one explains it in a fixed panel

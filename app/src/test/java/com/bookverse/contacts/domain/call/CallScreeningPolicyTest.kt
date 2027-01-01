@@ -25,6 +25,7 @@ class CallScreeningPolicyTest {
         resemblesOwn: Boolean = false,
         matchesPrefix: Boolean = false,
         isWithinSchedule: Boolean = true,
+        alwaysAllowed: Boolean = false,
     ) = CallScreeningPolicy.screen(
         settings = settings,
         isIncoming = isIncoming,
@@ -38,6 +39,7 @@ class CallScreeningPolicyTest {
         resemblesOwnNumber = { resemblesOwn },
         matchesBlockedPrefix = { matchesPrefix },
         isWithinSchedule = isWithinSchedule,
+        isAlwaysAllowed = { alwaysAllowed },
     )
 
     @Test
@@ -50,6 +52,31 @@ class CallScreeningPolicyTest {
             CallScreeningVerdict.ALLOW,
             screen(defaults, number = null, presentationAllowed = false, onBlockedList = true, inContacts = false),
         )
+    }
+
+    @Test
+    fun anAllowedNumberPassesEveryRuleExceptTheBlockedList() {
+        val settings = CallScreeningSettings(
+            blockListedNumbers = true,
+            blockNumbersNotInContacts = true,
+            blockFailedVerification = true,
+            blockNeighborNumbers = true,
+            blockPrefixes = true,
+            blockedPrefixes = listOf("310"),
+        )
+        fun filtered(alwaysAllowed: Boolean, onBlockedList: Boolean = false) = screen(
+            settings,
+            onBlockedList = onBlockedList,
+            inContacts = false,
+            verification = CallerVerification.FAILED,
+            resemblesOwn = true,
+            matchesPrefix = true,
+            alwaysAllowed = alwaysAllowed,
+        )
+
+        assertEquals(CallScreeningVerdict.BLOCK_PREFIX, filtered(alwaysAllowed = false))
+        assertEquals(CallScreeningVerdict.ALLOW, filtered(alwaysAllowed = true))
+        assertEquals(CallScreeningVerdict.BLOCK_LISTED, filtered(alwaysAllowed = true, onBlockedList = true))
     }
 
     @Test

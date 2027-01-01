@@ -456,4 +456,11 @@
         <item quantity="one">Hat dich %1$d-mal in den letzten %2$d Tagen angerufen</item>
         <item quantity="other">Hat dich %1$d-mal in den letzten %2$d Tagen angerufen</item>
     </plurals>
+    <string name="screening_reason_blocked_list">Auf deiner Sperrliste</string>
+    <string name="screening_reason_hidden_number">Unterdrückte Nummer</string>
+    <string name="screening_reason_prefix">Gesperrte Vorwahl oder gesperrtes Land</string>
+    <string name="screening_reason_failed_verification">Prüfung deines Anbieters nicht bestanden</string>
+    <string name="screening_reason_neighbor_number">Ähnlich wie deine Nummer</string>
+    <string name="screening_reason_not_in_contacts">Nicht in deinen Kontakten</string>
+    <string name="screening_reason_silenced_not_in_contacts">Stumm: nicht in deinen Kontakten</string>
 </resources>

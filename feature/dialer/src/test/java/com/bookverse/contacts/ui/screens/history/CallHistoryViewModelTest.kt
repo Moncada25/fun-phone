@@ -5,6 +5,8 @@ import com.bookverse.contacts.data.model.ContactPhone
 import com.bookverse.contacts.data.model.RecentOperation
 import com.bookverse.contacts.data.model.RecentOperationSource
 import com.bookverse.contacts.data.model.RecentType
+import com.bookverse.contacts.data.model.ScreeningNote
+import com.bookverse.contacts.domain.call.CallScreeningVerdict
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -176,12 +178,113 @@ class CallHistoryViewModelTest {
         assertTrue(viewModel.uiState.value.selectedKeys.isEmpty())
     }
 
+    @Test
+    fun filteredCallsSayWhichRuleActed() = runTest(dispatcher) {
+        val callLog = FakeCallLog(
+            entry(1, "555010001", 500_000),
+            entry(2, "555010002", 300_000).copy(systemReason = CallScreeningVerdict.BLOCK_LISTED),
+            entry(3, "555010003", 100_000),
+        )
+        val reasons = FakeReasons(record(7, "555010001", 500_400, CallScreeningVerdict.BLOCK_PREFIX))
+        val viewModel = viewModel(callLog, pageSize = 5, reasons = reasons)
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf(ScreeningNote("prefix", true), ScreeningNote("blocked_list", false), null),
+            viewModel.uiState.value.callLogs.map { it.screening },
+        )
+    }
+
+    @Test
+    fun theHistoryStillLoadsWhenTheReasonsCannotBeRead() = runTest(dispatcher) {
+        val reasons = FakeReasons().apply { readable = false }
+        val viewModel = viewModel(FakeCallLog(entry(1, "555010001", 100)), reasons = reasons)
+        advanceUntilIdle()
+
+        assertEquals(listOf(1L), viewModel.uiState.value.callLogs.map { it.id })
+    }
+
+    @Test
+    fun deletingACallForgetsOnlyItsReason() = runTest(dispatcher) {
+        val callLog = FakeCallLog(entry(1, "555010001", 500_000), entry(2, "555010001", 300_000))
+        val reasons = FakeReasons(
+            record(7, "555010001", 500_000, CallScreeningVerdict.BLOCK_PREFIX),
+            record(8, "555010001", 300_000, CallScreeningVerdict.BLOCK_PREFIX),
+        )
+        val viewModel = viewModel(callLog, pageSize = 5, reasons = reasons)
+        advanceUntilIdle()
+
+        viewModel.deleteOperations(viewModel.uiState.value.callLogs.filter { it.id == 1L })
+        advanceUntilIdle()
+
+        assertEquals(listOf(8L), reasons.saved.map { it.id })
+    }
+
+    @Test
+    fun aLocalBlockIsExplainedAndItsReasonIsDeletedWithIt() = runTest(dispatcher) {
+        val blocked = local(1, 500_900).copy(type = RecentType.CALL_BLOCKED, target = "555010001")
+        val reasons = FakeReasons(record(7, "555010001", 500_000, CallScreeningVerdict.BLOCK_LISTED))
+        val viewModel = viewModel(FakeCallLog(), local = FakeLocalHistory(listOf(blocked)), reasons = reasons)
+        advanceUntilIdle()
+        val shown = viewModel.uiState.value.localOperations
+        assertEquals(listOf(ScreeningNote("blocked_list", true)), shown.map { it.screening })
+
+        viewModel.deleteOperations(shown)
+        advanceUntilIdle()
+
+        assertTrue(reasons.saved.isEmpty())
+    }
+
+    @Test
+    fun allowedNumbersReachTheScreen() = runTest(dispatcher) {
+        val viewModel = viewModel(FakeCallLog())
+        val results = mutableListOf<Boolean>()
+
+        viewModel.allowNumber("555010001", results::add)
+        advanceUntilIdle()
+        assertEquals(listOf(true), results)
+        assertEquals(listOf("555010001"), viewModel.uiState.value.allowedNumbers)
+
+        viewModel.stopAllowingNumber("555010001")
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.allowedNumbers.isEmpty())
+    }
+
     private fun viewModel(
         callLog: FakeCallLog,
         local: FakeLocalHistory = FakeLocalHistory(emptyList()),
         names: FakeNames = FakeNames(emptyMap()),
         pageSize: Int = 2,
-    ) = CallHistoryViewModel(callLog, local, names, pageSize = pageSize, now = { NOW })
+        reasons: FakeReasons = FakeReasons(),
+        allowed: FakeAllowedNumbers = FakeAllowedNumbers(),
+    ) = CallHistoryViewModel(callLog, local, names, reasons, allowed, pageSize = pageSize, now = { NOW })
+
+    private class FakeReasons(vararg initial: ScreenedCallRecord) : ScreeningReasonSource {
+        val saved = initial.toMutableList()
+        var readable = true
+
+        override suspend fun records(): List<ScreenedCallRecord> {
+            check(readable) { "database closed" }
+            return saved.toList()
+        }
+
+        override suspend fun delete(ids: Collection<Long>) {
+            saved.removeAll { it.id in ids }
+        }
+    }
+
+    private class FakeAllowedNumbers : AllowedNumbersSource {
+        override val numbers = MutableStateFlow(emptyList<String>())
+
+        override suspend fun add(number: String): Boolean {
+            numbers.value = numbers.value + number
+            return true
+        }
+
+        override suspend fun remove(number: String) {
+            numbers.value = numbers.value - number
+        }
+    }
 
     private class FakeCallLog(vararg initial: CallLogEntry) : CallLogSource {
         val entries = initial.toMutableList()
@@ -239,6 +342,9 @@ class CallHistoryViewModelTest {
 
         fun entry(id: Long, number: String?, date: Long) =
             CallLogEntry(id = id, number = number, date = date, duration = 30, type = RecentType.CALL_RECEIVED)
+
+        fun record(id: Long, number: String, startedAt: Long, verdict: CallScreeningVerdict) =
+            ScreenedCallRecord(id, number, startedAt, verdict)
 
         fun contact(id: String, name: String) = Contact(id = id, name = name, phones = listOf(ContactPhone("555", null)))
 
