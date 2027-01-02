@@ -13,6 +13,7 @@ data class CallLogEntry(
     val duration: Long,
     val type: RecentType,
     val systemReason: CallScreeningVerdict? = null,
+    val simLabel: String? = null,
 )
 
 interface CallLogSource {

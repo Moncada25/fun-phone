@@ -16,5 +16,6 @@ data class UiCall(
     val parentId: String? = null,
     val canMerge: Boolean = false,
     val canRespondViaText: Boolean = false,
+    val simLabel: String? = null,
     val callerFacts: List<CallerFact> = emptyList(),
 )

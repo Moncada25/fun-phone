@@ -52,6 +52,7 @@ import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.automirrored.filled.PhoneCallback
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.CallEnd
+import androidx.compose.material.icons.filled.SimCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -124,6 +125,7 @@ fun IncomingCallLayout(
     appearance: IncomingCallAppearance = IncomingCallAppearance(),
     drawBackdrop: Boolean = true,
     callerFacts: List<CallerFact> = emptyList(),
+    simLabel: String? = null,
 ) {
     var backgroundLoadFailed by remember(backgroundUri) { mutableStateOf(false) }
     val hasBackgroundImage = backgroundUri != null && !backgroundLoadFailed
@@ -171,6 +173,13 @@ fun IncomingCallLayout(
                     text = stringResource(R.string.recent_type_call_received),
                     style = MaterialTheme.typography.titleSmall,
                     color = palette.contentVariant,
+                )
+            }
+            if (simLabel != null) {
+                ReceivingSim(
+                    label = simLabel,
+                    palette = palette,
+                    modifier = Modifier.padding(top = if (compactHeight) 4.dp else 8.dp),
                 )
             }
 
@@ -271,6 +280,34 @@ fun IncomingCallLayout(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun ReceivingSim(
+    label: String,
+    palette: CallPalette,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(
+            imageVector = Icons.Default.SimCard,
+            contentDescription = null,
+            tint = palette.contentVariant,
+            modifier = Modifier.size(18.dp),
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = palette.contentVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.testTag(INCOMING_SIM_TAG),
+        )
     }
 }
 
@@ -1040,6 +1077,7 @@ const val CALL_ANSWER_STYLE_DEFAULT = CALL_ANSWER_STYLE_RING
 
 const val INCOMING_ANSWER_TAG = "incoming_answer"
 const val INCOMING_CALLER_FACTS_TAG = "incoming_caller_facts"
+const val INCOMING_SIM_TAG = "incoming_sim"
 const val INCOMING_REJECT_TAG = "incoming_reject"
 const val INCOMING_SLIDER_TAG = "incoming_slider"
 const val INCOMING_VERTICAL_SLIDER_TAG = "incoming_vertical_slider"

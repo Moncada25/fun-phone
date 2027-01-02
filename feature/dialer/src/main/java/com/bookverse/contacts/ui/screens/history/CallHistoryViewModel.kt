@@ -244,6 +244,7 @@ class CallHistoryViewModel(
                     target = target,
                     time = entry.duration,
                     source = RecentOperationSource.CALL_LOG,
+                    simLabel = entry.simLabel,
                 ),
                 number = number,
                 systemReason = entry.systemReason,

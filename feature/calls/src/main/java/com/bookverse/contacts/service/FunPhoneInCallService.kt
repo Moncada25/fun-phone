@@ -449,6 +449,8 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
                 return@launch
             }
 
+            serviceScope.launch { showReceivingSim(call, id) }
+
             val fullScreen = readIncomingCallSetting(fallback = false) {
                 AppSettingsViewModel.incomingCallDisplay(applicationContext) == IncomingCallDisplay.FULL_SCREEN
             }
@@ -478,6 +480,17 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
             val knownCaller = callerLookup.await()
             enrichIncomingCall(call, id, knownCaller)
             if (knownCaller == null) showCallerFacts(call, id, number)
+        }
+    }
+
+    private suspend fun showReceivingSim(call: Call, id: String) {
+        val accountId = call.details.accountHandle?.let(PhoneAccountDirectory::accountId) ?: return
+        val label = PhoneAccountDirectory.simLabels(this)[accountId] ?: return
+        withContext(Dispatchers.Main) {
+            val ringingCall = DefaultCallRepository.calls.value
+                .firstOrNull { it.id == id && it.state == CallState.RINGING }
+                ?: return@withContext
+            DefaultCallRepository.upsert(id, ringingCall.copy(simLabel = label), call)
         }
     }
 

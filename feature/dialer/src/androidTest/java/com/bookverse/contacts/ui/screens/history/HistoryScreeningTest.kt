@@ -49,6 +49,21 @@ class HistoryScreeningTest {
         rule.onNodeWithText(resources.getString(R.string.history_stop_allowing_number)).assertIsDisplayed()
     }
 
+    @Test
+    fun aCallShowsTheSimItUsed() {
+        rule.setContent {
+            MaterialTheme {
+                HistoryItem(
+                    operation = filteredCall().copy(simLabel = "SIM 2 · Movistar"),
+                    textColor = MaterialTheme.colorScheme.onSurface,
+                    secondaryTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        rule.onNodeWithText("SIM 2 · Movistar").assertIsDisplayed()
+    }
+
     private fun filteredCall() = RecentOperation(
         contact = Contact(id = "", name = "+1 555 0100", phones = emptyList()),
         date = 1_800_000_000_000L,

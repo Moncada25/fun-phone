@@ -50,11 +50,12 @@ app testing.
 | TEL-A19 | An incoming call from a number that is not a contact shows at most two facts from the call log and the carrier verification, without delaying the ringer; hidden numbers, internet addresses and an unreadable call log claim nothing | `CallerContextPolicyTest`, `CallerFactsLoaderTest`, `IncomingCallerFactsTest`; the notification and the timing remain device-only TEL-M14 | JVM tests `DONE`; the Compose test has not run yet |
 | TEL-A20 | A filtered call is answered to Android first and its reason is saved afterwards, outside the service; a failed save changes nothing for the call, and a call seen by both services keeps one reason | `ScreenedCallRecorderTest`, `ScreenedCallsRepositoryTest`, `ScreenedCallsSchemaTest`, `ScreenedCallDaoTest`, `AppDatabaseMigrationTest` | JVM tests `DONE`; the database tests have not run yet |
 | TEL-A21 | History shows the rule that stopped each call, never one reason for two calls; an always allowed number passes every rule except the blocked list, and blocking it removes it from the allowed ones | `ScreeningReasonMatcherTest`, `CallHistoryViewModelTest`, `HistoryScreeningPolicyTest`, `CallScreeningPolicyTest`, `CallScreeningDefaultsTest`, `BlockedNumbersViewModelTest`, `HistoryScreeningTest` | JVM tests `DONE`; the Compose test has not run yet |
+| TEL-A24 | With two or more active SIMs, the incoming call, its notification and History name the SIM of each call by its slot and name, without delaying the ringer; with one SIM, an unknown account or names that don't tell the SIMs apart, nothing is shown | `SimLabelPolicyTest`, `CallNotificationIdentityTest`, `CallHistoryViewModelTest`, `IncomingCallerFactsTest`, `HistoryScreeningTest`; the real SIM slots remain device-only TEL-M18 | JVM tests `DONE`; the Compose tests have not run yet |
 
 ## Manual scenario matrix
 
 Record `PASS`, `FAIL`, `BLOCKED`, or `N/A`, plus evidence in the device table. Every supported release
-must cover TEL-M01–TEL-M10 on the primary physical device, and TEL-M11–TEL-M15 when the release changes those features. TEL-M05, TEL-M06, and TEL-M07 cannot be
+must cover TEL-M01–TEL-M10 on the primary physical device, and TEL-M11–TEL-M15 and TEL-M18 when the release changes those features. TEL-M05, TEL-M06, and TEL-M07 cannot be
 signed off without the matching hardware/carrier setup.
 
 | ID | Scenario | Required observation |
@@ -74,6 +75,7 @@ signed off without the matching hardware/carrier setup.
 | TEL-M13 | Remind me from a missed call and from History | The missed notification clears, the reminder opens with the name, the number and a time one hour later, nothing is saved until the user confirms, and the saved reminder arrives without extra buttons |
 | TEL-M14 | Incoming call from a number without calls, from one that called this week, from one you called and from a contact, with Full screen and with Pop-up, unlocked and locked | The phone rings without waiting for the facts; they appear on the call screen and in the notification without a second alert, and match History; the contact shows none; after answering, the call works as before |
 | TEL-M15 | A call stopped by each active rule, one silenced, one hidden and one from a blocked number; then Always allow this number and a second call, with and without the country code; then block that number | History shows the right rule for each call; the allowed number rings, and stops ringing once it is blocked; deleting the entry leaves no reason behind |
+| TEL-M18 | On a phone with two active SIMs, receive a call on each one, unlocked and locked, with Full screen and with Pop-up, and make one from each; then turn one SIM off | The call screen and the notification name the SIM that rings, matching the slot in Android's settings, without a second alert; History shows the same SIM for each call, also for earlier ones; with one SIM active no label is shown |
 
 ## Required OS/OEM release rows
 

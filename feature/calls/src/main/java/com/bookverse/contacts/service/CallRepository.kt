@@ -46,6 +46,7 @@ object DefaultCallRepository : CallRepository {
                     displayName = mergedAudio.displayName ?: existing.displayName,
                     photoUri = mergedAudio.photoUri ?: existing.photoUri,
                     avatarBytes = mergedAudio.avatarBytes ?: existing.avatarBytes,
+                    simLabel = mergedAudio.simLabel ?: existing.simLabel,
                     callerFacts = mergedAudio.callerFacts.ifEmpty { existing.callerFacts },
                 )
                 set(idx, merged)
