@@ -56,6 +56,22 @@ class CallHistoryViewModelTest {
     }
 
     @Test
+    fun eachCallKeepsTheSimItUsed() = runTest(dispatcher) {
+        val callLog = FakeCallLog(
+            entry(1, "555 0101", 300).copy(simLabel = "SIM 1 · Claro"),
+            entry(2, "555 0101", 200).copy(simLabel = "SIM 2 · Movistar"),
+            entry(3, "555 0101", 100),
+        )
+        val viewModel = viewModel(callLog, pageSize = 5)
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf("SIM 1 · Claro", "SIM 2 · Movistar", null),
+            viewModel.uiState.value.callLogs.map { it.simLabel },
+        )
+    }
+
+    @Test
     fun loadMoreAppendsOlderPageUntilTheLogEnds() = runTest(dispatcher) {
         val callLog = FakeCallLog(*(1L..5L).map { entry(it, "55500$it", 1_000 - it) }.toTypedArray())
         val viewModel = viewModel(callLog)

@@ -105,6 +105,14 @@ fun HistoryItem(
                 )
             }
 
+            operation.simLabel?.let { simLabel ->
+                Text(
+                    text = simLabel,
+                    color = secondaryTextColor,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+
             Text(
                 text = operation.target,
                 color = secondaryTextColor,

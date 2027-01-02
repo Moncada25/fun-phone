@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   also say when your carrier verified the number or couldn't. It is read on the phone and needs no new permission.
 - History: a call stopped by the spam filter says why, such as a blocked prefix, a number that isn't in your
   contacts or a number similar to yours. It applies to calls filtered from this version on.
+- Calls: with two active SIM cards, the incoming call screen, its notification and History show which SIM each call
+  used, such as SIM 1 and the carrier name. Calls made or received before this version show it too while that SIM
+  is still active. Android 10 shows only the name of the SIM.
 - Spam filter: **Always allow this number** in a filtered call lets that number through from then on. Numbers you
   blocked stay blocked, and the list is in Settings > Calls > Spam filter.
 

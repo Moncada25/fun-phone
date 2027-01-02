@@ -120,9 +120,11 @@ class IncomingCallService : Service() {
     private var isDestroyed = false
     private var caller: Caller? = null
     private var postedQuiet: Boolean? = null
-    private var postedFacts: List<CallerFact> = emptyList()
+    private var postedDetails = CallDetails()
 
     private class Caller(val callId: String, val number: String, val displayName: String, val avatar: Bitmap?)
+
+    private data class CallDetails(val simLabel: String? = null, val facts: List<CallerFact> = emptyList())
 
     override fun onCreate() {
         super.onCreate()
@@ -229,7 +231,7 @@ class IncomingCallService : Service() {
 
     private fun refreshNotification() = synchronized(foregroundLock) {
         val current = caller ?: return@synchronized
-        val changed = isQuietRequested(current.callId) != postedQuiet || callerFacts(current.callId) != postedFacts
+        val changed = isQuietRequested(current.callId) != postedQuiet || callDetails(current.callId) != postedDetails
         if (canUpdate(current.callId) && changed) {
             runCatching { post(current) }
         }
@@ -241,18 +243,20 @@ class IncomingCallService : Service() {
     private fun isQuietRequested(callId: String): Boolean =
         requestedAlert.value?.let { it.callId == callId && it.quiet } == true
 
-    private fun callerFacts(callId: String): List<CallerFact> =
-        DefaultCallRepository.calls.value.firstOrNull { it.id == callId }?.callerFacts.orEmpty()
+    private fun callDetails(callId: String): CallDetails =
+        DefaultCallRepository.calls.value.firstOrNull { it.id == callId }
+            ?.let { CallDetails(it.simLabel, it.callerFacts) }
+            ?: CallDetails()
 
     private fun post(newCaller: Caller) {
         val quiet = isQuietRequested(newCaller.callId)
-        val facts = callerFacts(newCaller.callId)
+        val details = callDetails(newCaller.callId)
         val notification = createIncomingCallNotification(
             callId = newCaller.callId,
             number = newCaller.number,
             displayName = newCaller.displayName,
             avatarBitmap = newCaller.avatar,
-            facts = facts,
+            details = details,
             quiet = quiet,
             alertAgain = postedQuiet == true && !quiet,
         )
@@ -264,7 +268,7 @@ class IncomingCallService : Service() {
         )
         caller = newCaller
         postedQuiet = quiet
-        postedFacts = facts
+        postedDetails = details
     }
 
     @SuppressLint("FullScreenIntentPolicy")
@@ -273,7 +277,7 @@ class IncomingCallService : Service() {
         number: String,
         displayName: String,
         avatarBitmap: Bitmap?,
-        facts: List<CallerFact>,
+        details: CallDetails,
         quiet: Boolean,
         alertAgain: Boolean,
     ): Notification {
@@ -341,7 +345,7 @@ class IncomingCallService : Service() {
             .setColorized(true)
             .setColor(gradientColors.first())
             .setContentTitle(displayName)
-            .setContentText(incomingCallText(facts, LocaleController.localizedContext(this).resources))
+            .setContentText(incomingCallText(details, LocaleController.localizedContext(this).resources))
             .setStyle(
                 NotificationCompat.CallStyle.forIncomingCall(
                     person,
@@ -351,14 +355,22 @@ class IncomingCallService : Service() {
             )
             .build()
     }
+
+    private fun incomingCallText(details: CallDetails, resources: Resources): String = incomingCallText(
+        simLabel = details.simLabel,
+        facts = details.facts.map { it.text(resources) },
+        receivedLabel = resources.getString(R.string.recent_type_call_received),
+    )
 }
 
-private fun incomingCallText(facts: List<CallerFact>, resources: Resources): String =
-    if (facts.isEmpty()) {
-        resources.getString(R.string.recent_type_call_received)
+internal fun incomingCallText(simLabel: String?, facts: List<String>, receivedLabel: String): String {
+    val parts = if (facts.isEmpty()) {
+        listOfNotNull(receivedLabel, simLabel)
     } else {
-        facts.joinToString(" · ") { it.text(resources).removeSuffix(".") }
+        listOfNotNull(simLabel) + facts.map { it.removeSuffix(".") }
     }
+    return parts.joinToString(" · ")
+}
 
 internal fun incomingCallDisplayName(
     prefilledName: String?,

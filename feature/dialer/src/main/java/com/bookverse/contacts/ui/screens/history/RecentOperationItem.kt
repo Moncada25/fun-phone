@@ -87,7 +87,8 @@ fun RecentOperationItem(
             recentNumbersMatch(phone.number, operation.target)
         }?.type ?: operation.contact.phones.firstOrNull()?.type
     }
-    val detailLabel = operation.screening?.labelRes()?.let { stringResource(it) } ?: getPhoneTypeLabel(phoneType)
+    val callLabel = operation.screening?.labelRes()?.let { stringResource(it) } ?: getPhoneTypeLabel(phoneType)
+    val detailLabel = listOfNotNull(callLabel, operation.simLabel).joinToString(" · ")
     val timeLabel = remember(timeFormat, operation.date) { timeFormat.format(Date(operation.date)) }
     val phoneNumber = remember(operation.target, operation.contact.phones) {
         operation.target.ifBlank {

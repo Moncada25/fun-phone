@@ -734,6 +734,9 @@ ejemplo, así que no se mantiene una copia aparte.
 - Entrante sin contacto: bajo el número van como máximo dos datos de `CallerContextPolicy`, en
   `bodyMedium` y como live region. Aparecen cuando llegan, sin retrasar el timbre ni mover los botones.
   La verificación fallida es la única que va en `content` y seminegrita.
+- Con dos o más SIM activas, `SimLabelPolicy` nombra la de cada llamada («SIM 1 · Claro»): en la entrante va bajo
+  el encabezado, con ícono y en `bodyMedium`; en la notificación y en la fila del Historial, dentro del texto
+  secundario; en el detalle, en su propia línea. Con una sola SIM no se muestra nada.
 - Ajustes › Llamadas reúne todo el aspecto en la hoja Apariencia de llamadas: estilo de respuesta,
   Círculo dorado (solo con el estilo Círculo), Nombre arriba y fondo, sin muestra de color. Dos
   botones fijos al pie abren `IncomingCallPreviewDialog` e `InCallPreviewDialog` con lo elegido,

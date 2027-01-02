@@ -1,15 +1,20 @@
 package com.bookverse.contacts.service
 
 import android.annotation.SuppressLint
+import android.content.ComponentName
 import android.content.Context
+import android.os.Build
 import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
+import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
 import com.bookverse.contacts.core.ui.R
 import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
 import com.bookverse.contacts.domain.call.SimAccount
+import com.bookverse.contacts.domain.call.SimLabelPolicy
+import com.bookverse.contacts.domain.call.SimLine
 import com.bookverse.contacts.domain.call.SimPreference
 import com.bookverse.contacts.domain.call.SipAddressPolicy
 import com.bookverse.contacts.settings.CallPreferences
@@ -26,6 +31,12 @@ import java.util.concurrent.atomic.AtomicLong
 object PhoneAccountDirectory {
     fun accountId(handle: PhoneAccountHandle): String =
         "${handle.componentName.flattenToShortString()}#${handle.id}"
+
+    fun accountId(componentName: String?, handleId: String?): String? {
+        val component = componentName?.let(ComponentName::unflattenFromString) ?: return null
+        if (handleId.isNullOrBlank()) return null
+        return "${component.flattenToShortString()}#$handleId"
+    }
 
     fun schemeFor(target: String): String =
         if (SipAddressPolicy.isSipAddress(target)) PhoneAccount.SCHEME_SIP else PhoneAccount.SCHEME_TEL
@@ -72,6 +83,39 @@ object PhoneAccountDirectory {
             val detail = account?.address?.schemeSpecificPart?.takeIf { it.isNotBlank() }
                 ?: account?.shortDescription?.toString()?.takeIf { it.isNotBlank() && it != label }
             SimAccount(id = accountId(handle), label = label, detail = detail)
+        }
+    }
+
+    fun simLabels(context: Context): Map<String, String> = try {
+        val handles = enabledHandles(context) { it.hasCapabilities(PhoneAccount.CAPABILITY_SIM_SUBSCRIPTION) }
+        if (handles.size < 2) {
+            emptyMap()
+        } else {
+            val telecomManager = context.getSystemService(TelecomManager::class.java)
+            val lines = handles.map { handle ->
+                SimLine(
+                    accountId = accountId(handle),
+                    slotIndex = slotIndex(context, handle),
+                    name = telecomManager?.getPhoneAccount(handle)?.label?.toString(),
+                )
+            }
+            SimLabelPolicy.labels(lines) { number -> context.getString(R.string.sim_slot_label, number) }
+        }
+    } catch (_: RuntimeException) {
+        DiagnosticLog.warning(DiagnosticEvent.CALL_SIM_ACCOUNTS_UNAVAILABLE)
+        emptyMap()
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun slotIndex(context: Context, handle: PhoneAccountHandle): Int? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+        return try {
+            context.getSystemService(TelephonyManager::class.java)
+                ?.getSubscriptionId(handle)
+                ?.let(SubscriptionManager::getSlotIndex)
+                ?.takeIf { it >= 0 }
+        } catch (_: RuntimeException) {
+            null
         }
     }
 

@@ -49,6 +49,8 @@ These options are in **Settings > Calls**.
 - **Quick replies:** decline with a message. You can edit the list.
 - **During a call:** mute, keypad, speaker, Bluetooth, hold, add a call and merge calls.
 - **SIM for calls:** always use one SIM or choose it for each call. It depends on the phone and carrier.
+- **Which SIM a call used:** with two active SIMs, the incoming call, its notification and History show it, such as
+  **SIM 1** and the carrier name. Android 10 shows only the name. Calls from a SIM you removed don't show it.
 - **Turn over to silence:** in **Call options**, off by default. Turning the phone face down stops the ringing
   without declining the call. If the phone was already face down, it rings as usual.
 

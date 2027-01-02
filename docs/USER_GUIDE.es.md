@@ -51,6 +51,9 @@ Estas opciones están en **Ajustes > Llamadas**.
   combinarlas.
 - **SIM para llamadas:** usa siempre una SIM o elígela en cada llamada. Depende del teléfono y del
   operador.
+- **Qué SIM usó una llamada:** con dos SIM activas, la llamada entrante, su notificación y el Historial la
+  muestran, por ejemplo **SIM 1** y el nombre del operador. Android 10 solo muestra el nombre. Las llamadas de una
+  SIM que quitaste no la muestran.
 - **Voltear para silenciar:** en **Opciones de llamada**, apagado por defecto. Al poner el teléfono boca abajo
   deja de sonar sin rechazar la llamada. Si ya estaba boca abajo, suena como siempre.
 
