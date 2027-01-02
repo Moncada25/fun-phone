@@ -59,7 +59,7 @@
     <string name="hangman_letter_correct">Richtig</string>
     <string name="hangman_letter_incorrect">Falsch</string>
     <string name="hangman_letter_used_state">Verwendet, %1$s</string>
-    <string name="hangman_feedback_correct">Guter Versuch!</string>
+    <string name="hangman_feedback_correct">Richtig geraten!</string>
     <string name="hangman_feedback_incorrect">Dieser Buchstabe kommt im Wort nicht vor.</string>
     <string name="hangman_feedback_duplicate">Diesen Buchstaben hast du bereits versucht.</string>
     <string name="hangman_category_label">Kategorie</string>
@@ -80,10 +80,10 @@
     <string name="hangman_custom_word_error_empty">Gib mindestens einen Buchstaben ein.</string>
     <string name="hangman_custom_word_error_length">Das Wort darf nicht länger als 20 Zeichen sein.</string>
     <string name="hangman_custom_word_confirm">Spielen</string>
-    <string name="hangman_instructions_text">Errate das Wort Buchstabe für Buchstabe. Du hast 7 Versuche, bevor der Galgen vollständig ist. Viel Glück!</string>
+    <string name="hangman_instructions_text">Errate das Wort Buchstabe für Buchstabe. Du hast 7 Versuche, bevor der Galgen vollständig ist.</string>
     <string name="puzzle_instructions_numbers">Sortiere die Kacheln von 1 bis 15, beginne oben links und gehe horizontal vor. Du kannst nur Kacheln bewegen, die an die leere Fläche angrenzen. Löse das Puzzle so schnell und mit so wenigen Zügen wie möglich!</string>
     <string name="puzzle_instructions_image">Wähle ein Foto, schneide es quadratisch zu und schiebe die Kacheln um die leere Fläche, bis das Bild mit möglichst wenigen Zügen und in kürzester Zeit wiederhergestellt ist.</string>
-    <string name="tictactoe_instructions_text">Platziere deine Steine auf dem Brett, um vor deinem Gegner eine horizontale, vertikale oder diagonale Linie zu bilden. Nachdem du deine drei Steine platziert hast, musst du die bestehenden bewegen, um die Linie zu formen. Viel Glück!</string>
+    <string name="tictactoe_instructions_text">Platziere deine Steine auf dem Brett, um vor deinem Gegner eine horizontale, vertikale oder diagonale Linie zu bilden. Nachdem du deine drei Steine platziert hast, musst du die bestehenden bewegen, um die Linie zu formen.</string>
     <string name="tictactoe_mode_two_players">Spieler vs. Spieler</string>
     <string name="tictactoe_mode_two_players_description">Zwei Spieler wechseln sich auf diesem Gerät ab.</string>
     <string name="tictactoe_mode_vs_cpu">Spieler vs. KI</string>
@@ -170,7 +170,7 @@
     <string name="minesweeper_win_message">Glückwunsch! Du hast alle Minen gefunden!</string>
     <string name="minesweeper_game_over">Boom! Du hast eine Mine getroffen</string>
     <string name="sudoku_title">Sudoku</string>
-    <string name="sudoku_instructions_text">Fülle das Brett mit den Zahlen 1 bis 9, ohne sie in Zeilen, Spalten oder 3×3-Blöcken zu wiederholen. Wähle ein Feld und gib unten die Zahl ein. Du kannst ein Feld löschen, wenn du dich vertust. Viel Glück!</string>
+    <string name="sudoku_instructions_text">Fülle das Brett mit den Zahlen 1 bis 9, ohne sie in Zeilen, Spalten oder 3×3-Blöcken zu wiederholen. Wähle ein Feld und gib unten die Zahl ein. Du kannst ein Feld löschen, wenn du dich vertust.</string>
     <string name="sudoku_difficulty_easy">Leicht</string>
     <string name="sudoku_difficulty_medium">Mittel</string>
     <string name="sudoku_difficulty_hard">Schwer</string>

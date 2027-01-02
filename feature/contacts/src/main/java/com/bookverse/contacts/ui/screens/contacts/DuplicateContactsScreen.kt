@@ -25,7 +25,6 @@ import androidx.compose.material3.MaterialTheme
 import com.bookverse.contacts.feature.contacts.R
 import com.bookverse.contacts.core.ui.R as CoreUiR
 import com.bookverse.contacts.ui.components.AppScreenScaffold as Scaffold
-import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -185,7 +184,6 @@ fun DuplicateContactsScreen(
                     EmptyState(
                         title = stringResource(R.string.no_duplicates_found),
                         icon = Icons.Default.CheckCircle,
-                        description = stringResource(R.string.no_duplicates_hint),
                         primaryAction = StateAction(
                             label = stringResource(R.string.scan_duplicates),
                             onClick = { duplicateContactsViewModel.scanForDuplicates(contacts) },
@@ -262,19 +260,15 @@ private fun DuplicateGroupCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                SuggestionChip(
-                    onClick = {},
-                    label = {
-                        Text(
-                            text = when (group.matchType) {
-                                MatchType.EXACT_NAME -> stringResource(R.string.match_exact_name)
-                                MatchType.SIMILAR_NAME -> stringResource(R.string.match_similar_name)
-                                MatchType.PHONE_MATCH -> stringResource(R.string.match_phone)
-                                MatchType.NAME_AND_PHONE -> stringResource(R.string.match_name_and_phone)
-                            },
-                            style = MaterialTheme.typography.labelMedium,
-                        )
+                Text(
+                    text = when (group.matchType) {
+                        MatchType.EXACT_NAME -> stringResource(R.string.match_exact_name)
+                        MatchType.SIMILAR_NAME -> stringResource(R.string.match_similar_name)
+                        MatchType.PHONE_MATCH -> stringResource(R.string.match_phone)
+                        MatchType.NAME_AND_PHONE -> stringResource(R.string.match_name_and_phone)
                     },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
                     text = stringResource(R.string.confidence_label, (group.confidence * 100).toInt()),

@@ -20,6 +20,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About: the feature grid is smaller and each feature shows its name. Tapping one explains it in a fixed panel
   instead of a floating bubble. It now includes the spam filter, call backgrounds, ringtones, the encrypted
   backup and the locks.
+- Settings: 14 rows whose description only repeated the title no longer show it. Search still finds them by words
+  such as "typography" or "merge".
+- Device Status: it lists only the permissions that are missing, or "All set" when there is nothing left to do.
+- Expenses: the counters that repeated nearby numbers or added little are gone from Categories, Budgets, a
+  category's linked transactions and recent transactions.
+- Duplicate contacts: the reason for a match is plain text, because it looked like a button and did nothing.
+- Games: the instructions of Hangman, Tic-tac-toe and Sudoku are shorter.
+
+### Fixed
+- Hangman: in Spanish, German and Portuguese, a correct letter no longer shows a message that reads as a miss.
 
 ## [3.23.1] - 2026-12-31
 

@@ -208,7 +208,6 @@
     <string name="scan_duplicates">Nach Duplikaten suchen</string>
     <string name="scanning_duplicates">Suche nach Duplikaten…</string>
     <string name="no_duplicates_found">Keine Duplikate gefunden!</string>
-    <string name="no_duplicates_hint">Alle deine Kontakte sind eindeutig</string>
     <string name="merge_contacts">Zusammenführen</string>
     <string name="ignore_duplicates">Ignorieren</string>
     <string name="select_primary_contact">Hauptkontakt auswählen</string>

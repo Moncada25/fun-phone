@@ -168,7 +168,7 @@ internal fun filterSettingsItems(
 
     return items.filter { item ->
         item.title.contains(query, ignoreCase = true) ||
-            item.description.contains(query, ignoreCase = true) ||
+            item.description?.contains(query, ignoreCase = true) == true ||
             item.currentValue?.contains(query, ignoreCase = true) == true ||
             item.searchTerms.any { it.contains(query, ignoreCase = true) }
     }
@@ -184,7 +184,7 @@ internal fun buildSettingsSections(
         title = stringResource(R.string.appearance),
         description = stringResource(R.string.appearance_description),
         items = listOf(
-            SettingsItemModel("theme", Icons.Default.DarkMode, stringResource(R.string.theme), stringResource(R.string.theme_description), actions.onTheme, state.themeValue),
+            SettingsItemModel("theme", Icons.Default.DarkMode, stringResource(R.string.theme), null, actions.onTheme, state.themeValue, searchTerms = listOf(stringResource(R.string.theme_light), stringResource(R.string.theme_dark), stringResource(R.string.theme_system), stringResource(R.string.dark_mode_style_label))),
             SettingsItemModel(
                 key = "accent_style",
                 icon = Icons.Default.Tune,
@@ -200,10 +200,10 @@ internal fun buildSettingsSections(
                 ),
             ),
             SettingsItemModel("accent_color", Icons.Default.ColorLens, stringResource(R.string.accent_color), stringResource(R.string.accent_color_description), actions.onAccentColor, state.accentColorValue),
-            SettingsItemModel("launcher_icon", Icons.Default.Apps, stringResource(R.string.launcher_icon_title), stringResource(R.string.launcher_icon_description), actions.onLauncherIcon, state.launcherIconValue),
-            SettingsItemModel("font", Icons.Default.FontDownload, stringResource(R.string.font_type), stringResource(R.string.font_type_description), actions.onFont, state.fontValue),
-            SettingsItemModel("font_scale", Lucide.AArrowUp, stringResource(R.string.font_scale), stringResource(R.string.font_scale_description), actions.onFontScale, state.fontScaleValue),
-            SettingsItemModel("list_density", Lucide.AlignJustify, stringResource(R.string.list_density), stringResource(R.string.list_density_description), actions.onListDensity, state.listDensityValue),
+            SettingsItemModel("launcher_icon", Icons.Default.Apps, stringResource(R.string.launcher_icon_title), null, actions.onLauncherIcon, state.launcherIconValue, searchTerms = listOf(stringResource(R.string.launcher_icon_sheet_subtitle))),
+            SettingsItemModel("font", Icons.Default.FontDownload, stringResource(R.string.font_type), null, actions.onFont, state.fontValue, searchTerms = listOf(stringResource(R.string.search_terms_font))),
+            SettingsItemModel("font_scale", Lucide.AArrowUp, stringResource(R.string.font_scale), null, actions.onFontScale, state.fontScaleValue, searchTerms = listOf(stringResource(R.string.search_terms_font_scale))),
+            SettingsItemModel("list_density", Lucide.AlignJustify, stringResource(R.string.list_density), null, actions.onListDensity, state.listDensityValue, searchTerms = listOf(stringResource(R.string.list_density_increase))),
             SettingsItemModel(
                 key = "animations",
                 icon = Icons.Default.Transform,
@@ -238,16 +238,16 @@ internal fun buildSettingsSections(
         description = stringResource(R.string.contacts_accounts_section_description),
         items = buildList {
             if (state.hasContactsPermission) {
-                add(SettingsItemModel("profile", Icons.Outlined.PersonOutline, stringResource(CoreUiR.string.profile_item), stringResource(R.string.profile_description), actions.onProfile))
+                add(SettingsItemModel("profile", Icons.Outlined.PersonOutline, stringResource(CoreUiR.string.profile_item), null, actions.onProfile, searchTerms = listOf(stringResource(R.string.search_terms_profile))))
             }
             add(SettingsItemModel("default_account", Icons.Default.ManageAccounts, stringResource(R.string.default_account_title), stringResource(R.string.default_account_description), actions.onDefaultAccount, state.defaultAccountValue))
-            add(SettingsItemModel("tags", Lucide.Tags, stringResource(CoreUiR.string.tag_manager_title), stringResource(R.string.tag_manager_description), actions.onTagManager))
-            add(SettingsItemModel("duplicates", Lucide.UsersRound, stringResource(CoreUiR.string.duplicate_contacts_title), stringResource(R.string.duplicate_contacts_description), actions.onDuplicateContacts))
+            add(SettingsItemModel("tags", Lucide.Tags, stringResource(CoreUiR.string.tag_manager_title), null, actions.onTagManager, searchTerms = listOf(stringResource(R.string.search_terms_tags))))
+            add(SettingsItemModel("duplicates", Lucide.UsersRound, stringResource(CoreUiR.string.duplicate_contacts_title), null, actions.onDuplicateContacts, searchTerms = listOf(stringResource(R.string.search_terms_duplicates))))
             if (state.hasContactsPermission) {
                 add(SettingsItemModel("sim_contacts", Icons.Default.SimCard, stringResource(CoreUiR.string.sim_contacts_title), stringResource(R.string.sim_contacts_description), actions.onSimContacts))
             }
             add(SettingsItemModel("contact_recycle_bin", Lucide.ArchiveRestore, stringResource(CoreUiR.string.contact_recycle_bin_title), stringResource(R.string.contact_recycle_bin_description), actions.onContactRecycleBin))
-            add(SettingsItemModel("blocked", Icons.Default.AppBlocking, stringResource(R.string.blocked_numbers_title), stringResource(R.string.blocked_numbers_description), actions.onBlockedNumbers, state.blockedNumbersValue))
+            add(SettingsItemModel("blocked", Icons.Default.AppBlocking, stringResource(R.string.blocked_numbers_title), null, actions.onBlockedNumbers, state.blockedNumbersValue, searchTerms = listOf(stringResource(R.string.blocked_numbers_add_title), stringResource(R.string.blocked_numbers_unblock_confirmation_title))))
         },
     ),
     SettingsSectionModel(
@@ -267,7 +267,7 @@ internal fun buildSettingsSections(
                         stringResource(R.string.call_answer_style_title),
                         stringResource(R.string.call_background_title),
                         stringResource(R.string.call_preview_title),
-                    ) + callAppearanceOptions(state, actions).flatMap { listOf(it.title, it.description) },
+                    ) + callAppearanceOptions(state, actions).flatMap { listOfNotNull(it.title, it.description) + it.searchTerms },
                 ),
             )
             add(
@@ -288,7 +288,7 @@ internal fun buildSettingsSections(
                 ),
             )
             if (state.callSimVisible) {
-                add(SettingsItemModel("call_sim", Icons.Default.SimCard, stringResource(R.string.call_sim_title), stringResource(R.string.call_sim_description), actions.onCallSim, state.callSimValue))
+                add(SettingsItemModel("call_sim", Icons.Default.SimCard, stringResource(R.string.call_sim_title), null, actions.onCallSim, state.callSimValue, searchTerms = listOf(stringResource(R.string.call_sim_sheet_subtitle))))
             }
             add(SettingsItemModel("spam_filter", Lucide.ShieldBan, stringResource(R.string.spam_filter_title), stringResource(R.string.spam_filter_description), actions.onSpamFilter, state.spamFilterValue))
             add(SettingsItemModel("speed_dial", Lucide.PhoneForwarded, stringResource(R.string.speed_dial_title), stringResource(R.string.speed_dial_description), actions.onSpeedDial, state.speedDialValue))
@@ -350,10 +350,10 @@ internal fun buildSettingsSections(
         title = stringResource(R.string.general_section),
         description = stringResource(R.string.general_section_description),
         items = listOf(
-            SettingsItemModel("startup", Icons.Default.Home, stringResource(R.string.startup_screen_title), stringResource(R.string.startup_screen_description), actions.onStartupScreen, state.startupScreenValue),
-            SettingsItemModel("language", Lucide.Languages, stringResource(R.string.app_language_title), stringResource(R.string.app_language_description), actions.onLanguage, state.languageValue),
+            SettingsItemModel("startup", Icons.Default.Home, stringResource(R.string.startup_screen_title), null, actions.onStartupScreen, state.startupScreenValue, searchTerms = listOf(stringResource(R.string.search_terms_startup))),
+            SettingsItemModel("language", Lucide.Languages, stringResource(R.string.app_language_title), null, actions.onLanguage, state.languageValue),
             SettingsItemModel("phone_status", Icons.Default.SecurityUpdateGood, stringResource(R.string.status_resume), stringResource(R.string.phone_status_description), actions.onPhoneStatus),
-            SettingsItemModel("about", Lucide.BadgeInfo, stringResource(R.string.about_title_item), stringResource(R.string.about_description), actions.onAbout),
+            SettingsItemModel("about", Lucide.BadgeInfo, stringResource(R.string.about_title_item), null, actions.onAbout, searchTerms = listOf(stringResource(R.string.about_developer_title), stringResource(R.string.about_developer_email), stringResource(R.string.about_license))),
         ),
     ),
 )
@@ -406,7 +406,7 @@ internal fun callOptionItems(
     state.flipToSilenceEnabled?.let { enabled ->
         add(SettingsItemModel("flip_to_silence", Lucide.BellOff, stringResource(R.string.flip_to_silence_title), stringResource(R.string.flip_to_silence_description), {}, toggle = SettingsToggleModel(enabled, actions.onFlipToSilenceChanged)))
     }
-    add(SettingsItemModel("dtmf", Lucide.Volume2, stringResource(R.string.dtmf_tones_title), stringResource(R.string.dtmf_tones_description), {}, toggle = SettingsToggleModel(state.dtmfTonesEnabled, actions.onDtmfTonesChanged)))
+    add(SettingsItemModel("dtmf", Lucide.Volume2, stringResource(R.string.dtmf_tones_title), null, {}, toggle = SettingsToggleModel(state.dtmfTonesEnabled, actions.onDtmfTonesChanged), searchTerms = listOf(stringResource(R.string.search_terms_dtmf))))
 }
 
 @Composable
@@ -437,7 +437,7 @@ private fun callOptionsItem(
             options.count { it.toggle?.checked == true },
             options.size,
         ),
-        searchTerms = options.flatMap { listOf(it.title, it.description) } + listOf(
+        searchTerms = options.flatMap { listOfNotNull(it.title, it.description) + it.searchTerms } + listOf(
             stringResource(R.string.incoming_call_display_title),
             stringResource(R.string.incoming_call_display_pop_up),
             stringResource(R.string.incoming_call_display_full_screen),
@@ -462,7 +462,7 @@ private fun contactsBackupItem(actions: SettingsSectionsActions): SettingsItemMo
         title = stringResource(R.string.contacts_backup_title),
         description = stringResource(R.string.contacts_backup_description),
         onClick = actions.onContactsBackup,
-        searchTerms = options.flatMap { listOf(it.title, it.description) } + listOf(
+        searchTerms = options.flatMap { listOfNotNull(it.title, it.description) + it.searchTerms } + listOf(
             stringResource(R.string.incoming_call_display_title),
             stringResource(R.string.incoming_call_display_pop_up),
             stringResource(R.string.incoming_call_display_full_screen),

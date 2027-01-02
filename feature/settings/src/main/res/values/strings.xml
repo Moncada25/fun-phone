@@ -4,7 +4,6 @@
     <string name="onboarding_tagline">Your private dialer with intuitive contact management and useful tools.</string>
     <string name="onboarding_get_started">Get started</string>
     <string name="blocked_numbers_title">Blocked numbers</string>
-    <string name="blocked_numbers_description">Manage the numbers you block through Fun Phone.</string>
     <plurals name="blocked_numbers_title_count">
         <item quantity="one">Blocked number (%d)</item>
         <item quantity="other">Blocked numbers (%d)</item>
@@ -103,7 +102,6 @@
     <string name="font_pacifico">Pacifico</string>
     <string name="font_great_vibes">Great Vibes</string>
     <string name="font_pixelify_sans">Pixelify Sans</string>
-    <string name="color_default">Default</string>
     <string name="expand">Expand</string>
     <string name="collapse">Collapse</string>
     <string name="fast">Fast</string>
@@ -116,9 +114,7 @@
     <string name="status_resume">Permissions status</string>
     <string name="no_default_dialer">No default yet</string>
     <string name="phone_status_current_state">Current state: %1$s</string>
-    <string name="phone_status_state_ready">Ready</string>
-    <string name="phone_status_ready_title">Phone setup complete</string>
-    <string name="phone_status_ready_description">Fun Phone has the role and core permissions needed for contacts and calls.</string>
+    <string name="phone_status_ready_title">All set</string>
     <string name="phone_status_reason_default_dialer">Required so Fun Phone can handle incoming and outgoing calls through Android’s protected dialer role.</string>
     <string name="call_notifications">Call notifications</string>
     <string name="phone_status_reason_notifications">Required to answer or reject incoming calls and return to an ongoing call after leaving Fun Phone.</string>
@@ -212,7 +208,6 @@
     <string name="decline_with_volume_title">Decline with volume</string>
     <string name="decline_with_volume_description">Allows declining the call with the volume down key.</string>
     <string name="dtmf_tones_title">Dial tones</string>
-    <string name="dtmf_tones_description">Sound when dialing numbers</string>
     <string name="call_options_title">Call options</string>
     <string name="call_options_description">Pop-up or full screen, volume keys and dial tones</string>
     <string name="call_options_value">%1$d of %2$d on</string>
@@ -224,8 +219,6 @@
     <string name="speed_dial_not_assigned">Not assigned</string>
     <string name="speed_dial_configure">Configure speed dial</string>
     <string name="app_language_title">App language</string>
-    <string name="app_language_description">Choose the language Fun Phone uses.</string>
-    <string name="theme_description">Switch between light, dark, or follow the system automatically.</string>
     <string name="dark_mode_style_label">Dark style</string>
     <string name="dark_style_amoled">AMOLED</string>
     <string name="dark_style_amoled_desc">Pure black, ideal for OLED screens</string>
@@ -235,14 +228,11 @@
     <string name="dark_style_dim_desc">Low contrast, greater visual comfort</string>
     <string name="theme_mode_label">Mode</string>
     <string name="accent_color_description">Choose a signature color used selectively for primary actions and active states.</string>
-    <string name="font_type_description">Change the typeface used across the interface.</string>
     <string name="font_scale">Font size</string>
-    <string name="font_scale_description">Adjust the text size throughout the app.</string>
     <string name="font_scale_value">%d%%</string>
     <string name="font_scale_decrease">Decrease font size</string>
     <string name="font_scale_increase">Increase font size</string>
     <string name="list_density">List density</string>
-    <string name="list_density_description">Adjust the spacing and size of list items.</string>
     <string name="list_density_compact">Compact</string>
     <string name="list_density_normal">Normal</string>
     <string name="list_density_spacious">Spacious</string>
@@ -285,8 +275,6 @@
     <string name="share_contacts_description">Share that JSON backup with another app or device.</string>
     <string name="restore_contacts_description">Import contacts from an existing JSON backup.</string>
     <string name="phone_status_description">Review critical permissions and confirm Fun Phone is the default dialer.</string>
-    <string name="profile_description">Manage your personal information within Fun Phone.</string>
-    <string name="about_description">App information and developer contact.</string>
     <string name="password_manager_switch">Show or hide the encrypted password manager.</string>
     <string name="security_settings">Security &amp; privacy</string>
     <string name="security_settings_description">Biometrics, passwords, and section locks</string>
@@ -306,7 +294,6 @@
     <string name="tools_section_description">Configure the visibility and order of extra tools</string>
     <string name="tools_customize_description">View, presets and order of the tools</string>
     <string name="startup_screen_title">Startup screen</string>
-    <string name="startup_screen_description">Set the screen that will be shown when opening the app.</string>
     <string name="save_settings_title">Save settings</string>
     <string name="save_settings_description">Export all app settings to a JSON file</string>
     <string name="restore_settings_title">Restore settings</string>
@@ -315,8 +302,6 @@
     <string name="settings_imported_successfully">Settings restored successfully</string>
     <string name="settings_export_error">Error exporting settings</string>
     <string name="settings_import_error">Error importing settings</string>
-    <string name="tag_manager_description">Manage tags to organize your contacts</string>
-    <string name="duplicate_contacts_description">Find and merge duplicate contacts</string>
     <string name="font_preview_text">Fun Phone preview</string>
     <string name="font_sample_glyphs" translatable="false">Aa</string>
     <plurals name="settings_assigned_count">
@@ -390,7 +375,6 @@
     <string name="color_graphite">Graphite</string>
     <string name="color_monochrome">Black &amp; white</string>
     <string name="call_sim_title">SIM for calls</string>
-    <string name="call_sim_description">Choose which SIM places your calls</string>
     <string name="call_sim_sheet_subtitle">Pick a default SIM or decide on every call.</string>
     <string name="call_sim_ask_every_time">Ask every time</string>
     <string name="call_sim_ask_every_time_description">Choose the SIM when you place each call</string>
@@ -515,7 +499,6 @@
     <string name="onboarding_value_personal_body">Themes, fonts and optional tools you can turn on anytime.</string>
     <string name="onboarding_footer_note">No account needed. You can change everything later.</string>
     <string name="launcher_icon_title">App icon</string>
-    <string name="launcher_icon_description">Choose how Fun Phone looks on your home screen and app drawer.</string>
     <string name="launcher_icon_sheet_subtitle">The new icon is applied when you leave Fun Phone. Your launcher may take a few seconds to refresh, and if the icon disappears from your home screen, add it again from the app drawer.</string>
     <string name="launcher_icon_classic">Classic</string>
     <string name="launcher_icon_classic_description">The original contact book. Default.</string>
@@ -676,4 +659,11 @@
         <item quantity="one">%1$d number</item>
         <item quantity="other">%1$d numbers</item>
     </plurals>
+    <string name="search_terms_profile">personal information</string>
+    <string name="search_terms_tags">organize</string>
+    <string name="search_terms_duplicates">find, merge</string>
+    <string name="search_terms_font">typeface, typography</string>
+    <string name="search_terms_font_scale">text size</string>
+    <string name="search_terms_startup">open the app</string>
+    <string name="search_terms_dtmf">sound, dialing</string>
 </resources>

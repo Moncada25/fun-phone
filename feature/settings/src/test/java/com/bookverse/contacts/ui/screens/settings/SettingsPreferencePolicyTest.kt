@@ -92,6 +92,28 @@ class SettingsPreferencePolicyTest {
     }
 
     @Test
+    fun shouldFindSettingsWithoutDescriptionByTheirSearchTerms() {
+        val section = SettingsSectionModel(
+            key = "appearance",
+            title = "Appearance",
+            description = "Visual options",
+            items = listOf(
+                SettingsItemModel(
+                    key = "font",
+                    icon = Icons.Default.Settings,
+                    title = "Font type",
+                    description = null,
+                    onClick = {},
+                    searchTerms = listOf("typeface, typography"),
+                ),
+            ),
+        )
+
+        assertEquals("font", filterSettingsItems(listOf(section), "typography").single().key)
+        assertEquals(emptyList<SettingsItemModel>(), filterSettingsItems(listOf(section), "wallpaper"))
+    }
+
+    @Test
     fun shouldFindMergedSettingsByTheNamesOfTheOptionsTheyNowContain() {
         val section = SettingsSectionModel(
             key = "calls",

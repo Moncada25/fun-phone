@@ -53,6 +53,21 @@ class SettingsComponentsTest {
     }
 
     @Test
+    fun itemWithoutDescriptionDisplaysTitleAndCurrentValue() {
+        composeRule.setContent {
+            MaterialTheme {
+                SettingsItemRow(
+                    item = testSection().items.single().copy(description = null),
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Theme option").assertIsDisplayed()
+        composeRule.onNodeWithText("System · AMOLED").assertIsDisplayed()
+        composeRule.onNodeWithText("Controls the visual theme").assertDoesNotExist()
+    }
+
+    @Test
     fun toggleRowChangesStateOnlyOncePerClick() {
         val changes = AtomicInteger(0)
         composeRule.setContent {

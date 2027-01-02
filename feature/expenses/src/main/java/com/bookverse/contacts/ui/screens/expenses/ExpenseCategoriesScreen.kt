@@ -118,7 +118,6 @@ fun ExpenseCategoriesScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             CategoriesHeader(
-                totalCount = categories.size,
                 incomeCount = categories.count { it.type == ExpenseType.INCOME },
                 expenseCount = categories.count { it.type == ExpenseType.EXPENSE },
                 incomeColor = accentColor,
@@ -219,7 +218,6 @@ fun ExpenseCategoriesScreen(
 
 @Composable
 private fun CategoriesHeader(
-    totalCount: Int,
     incomeCount: Int,
     expenseCount: Int,
     incomeColor: Color,
@@ -233,7 +231,6 @@ private fun CategoriesHeader(
             ExpenseCardHeader(
                 icon = Lucide.Tags,
                 title = stringResourceSafe(R.string.expense_categories_title),
-                trailing = { ExpenseCountBadge(count = totalCount) },
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -346,7 +343,6 @@ private fun LinkedCategoryTransactions(
                     } else {
                         null
                     },
-                    trailing = { ExpenseCountBadge(count = transactions.size) },
                 )
             }
         }

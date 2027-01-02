@@ -3,7 +3,6 @@
     <string name="onboarding_tagline">Votre composeur privé avec gestion intuitive des contacts et outils facultatifs.</string>
     <string name="onboarding_get_started">Commencer</string>
     <string name="blocked_numbers_title">Numéros bloqués</string>
-    <string name="blocked_numbers_description">Gérez les numéros que vous bloquez via Fun Phone.</string>
     <plurals name="blocked_numbers_title_count">
         <item quantity="one">Numéro bloqué (%d)</item>
         <item quantity="many">Numéros bloqués (%d)</item>
@@ -97,7 +96,6 @@
     <string name="font_pacifico">Pacifico</string>
     <string name="font_great_vibes">Great Vibes</string>
     <string name="font_pixelify_sans">Pixelify Sans</string>
-    <string name="color_default">Par défaut</string>
     <string name="expand">Développer</string>
     <string name="collapse">Réduire</string>
     <string name="fast">Rapide</string>
@@ -191,7 +189,6 @@
     <string name="decline_with_volume_title">Refuser avec le volume</string>
     <string name="decline_with_volume_description">Permet de refuser avec la touche volume bas.</string>
     <string name="dtmf_tones_title">Tons de numérotation</string>
-    <string name="dtmf_tones_description">Son lors de la numérotation</string>
     <string name="call_options_title">Options d’appel</string>
     <string name="call_options_description">Fenêtre pop-up ou plein écran, touches de volume et tonalités de numérotation</string>
     <string name="call_options_value">%1$d sur %2$d activées</string>
@@ -203,17 +200,12 @@
     <string name="speed_dial_not_assigned">Non affecté</string>
     <string name="speed_dial_configure">Configurer la numérotation rapide</string>
     <string name="app_language_title">Langue de l\'app</string>
-    <string name="app_language_description">Choisissez la langue utilisée par Fun Phone.</string>
-    <string name="theme_description">Basculez entre clair, sombre ou suivez le système automatiquement.</string>
     <string name="accent_color_description">Choisissez une couleur distinctive utilisée avec modération pour les actions principales et les états actifs.</string>
-    <string name="font_type_description">Changez la police utilisée dans l\'interface.</string>
     <string name="font_scale">Taille de la police</string>
-    <string name="font_scale_description">Ajustez la taille du texte dans toute l\'app.</string>
     <string name="font_scale_value">%d %%</string>
     <string name="font_scale_decrease">Réduire la taille de la police</string>
     <string name="font_scale_increase">Augmenter la taille de la police</string>
     <string name="list_density">Densité de la liste</string>
-    <string name="list_density_description">Ajustez l\'espacement et la taille des éléments de la liste.</string>
     <string name="list_density_compact">Compacte</string>
     <string name="list_density_normal">Normale</string>
     <string name="list_density_spacious">Aérée</string>
@@ -255,8 +247,6 @@
     <string name="share_contacts_description">Partagez cette sauvegarde JSON avec une autre app ou un autre appareil.</string>
     <string name="restore_contacts_description">Importez des contacts depuis une sauvegarde JSON existante.</string>
     <string name="phone_status_description">Vérifiez les autorisations critiques et confirmez que Fun Phone est le composeur par défaut.</string>
-    <string name="profile_description">Gérez vos informations personnelles dans Fun Phone.</string>
-    <string name="about_description">Informations sur l\'app et contact du développeur.</string>
     <string name="password_manager_switch">Afficher ou masquer le gestionnaire de mots de passe chiffré.</string>
     <string name="security_settings">Sécurité et confidentialité</string>
     <string name="security_settings_description">Biométrie, mots de passe et verrouillage des sections</string>
@@ -273,7 +263,6 @@
     <string name="about_share_title">Partager Fun Phone</string>
     <string name="about_footer_message">Merci d\'utiliser Fun Phone.</string>
     <string name="startup_screen_title">Écran de démarrage</string>
-    <string name="startup_screen_description">Définissez l\'écran affiché à l\'ouverture de l\'app.</string>
     <string name="save_settings_title">Enregistrer les paramètres</string>
     <string name="save_settings_description">Exporter tous les paramètres de l\'app dans un fichier JSON</string>
     <string name="restore_settings_title">Restaurer les paramètres</string>
@@ -282,8 +271,6 @@
     <string name="settings_imported_successfully">Paramètres restaurés avec succès</string>
     <string name="settings_export_error">Erreur lors de l\'export des paramètres</string>
     <string name="settings_import_error">Erreur lors de l\'import des paramètres</string>
-    <string name="tag_manager_description">Gérez des étiquettes pour organiser vos contacts</string>
-    <string name="duplicate_contacts_description">Trouver et fusionner les contacts en double</string>
     <string name="calls_section">Appels</string>
     <string name="calls_section_description">Style de réponse, numérotation rapide et options d\'appel</string>
     <string name="contacts_accounts_section">Contacts et comptes</string>
@@ -305,9 +292,7 @@
     <string name="tools_section_description">Configurez la visibilité et l\'ordre des outils supplémentaires</string>
     <string name="tools_section_title">Outils</string>
     <string name="phone_status_current_state">État actuel : %1$s</string>
-    <string name="phone_status_state_ready">Prêt</string>
-    <string name="phone_status_ready_title">Configuration du téléphone terminée</string>
-    <string name="phone_status_ready_description">Fun Phone possède le rôle et les autorisations essentielles nécessaires aux contacts et aux appels.</string>
+    <string name="phone_status_ready_title">Tout est prêt</string>
     <string name="phone_status_reason_default_dialer">Nécessaire pour que Fun Phone gère les appels entrants et sortants via le rôle de composeur protégé d\'Android.</string>
     <string name="call_notifications">Notifications d’appel</string>
     <string name="phone_status_reason_notifications">Nécessaires pour répondre ou refuser les appels entrants et revenir à un appel en cours après avoir quitté Fun Phone.</string>
@@ -390,7 +375,6 @@
     <string name="color_graphite">Gris graphite</string>
     <string name="color_monochrome">Noir et blanc</string>
     <string name="call_sim_title">SIM pour les appels</string>
-    <string name="call_sim_description">Choisissez la SIM utilisée pour vos appels</string>
     <string name="call_sim_sheet_subtitle">Choisissez une SIM par défaut ou décidez à chaque appel.</string>
     <string name="call_sim_ask_every_time">Toujours demander</string>
     <string name="call_sim_ask_every_time_description">Choisir la SIM à chaque appel</string>
@@ -509,7 +493,6 @@
     <string name="onboarding_value_personal_body">Thèmes, polices et outils facultatifs à activer quand vous voulez.</string>
     <string name="onboarding_footer_note">Aucun compte requis. Vous pourrez tout modifier plus tard.</string>
     <string name="launcher_icon_title">Icône de l\'app</string>
-    <string name="launcher_icon_description">Choisissez l\'apparence de Fun Phone sur votre écran d\'accueil et dans le tiroir d\'applications.</string>
     <string name="launcher_icon_sheet_subtitle">La nouvelle icône s\'applique quand vous quittez Fun Phone. Votre lanceur peut mettre quelques secondes à se mettre à jour et, si l\'icône disparaît de votre écran d\'accueil, ajoutez-la à nouveau depuis le tiroir d\'applications.</string>
     <string name="launcher_icon_classic">Classique</string>
     <string name="launcher_icon_classic_description">Le carnet de contacts d\'origine. Par défaut.</string>
@@ -673,4 +656,11 @@
         <item quantity="many">%1$d numéros</item>
         <item quantity="other">%1$d numéros</item>
     </plurals>
+    <string name="search_terms_profile">informations personnelles</string>
+    <string name="search_terms_tags">organiser, gérer</string>
+    <string name="search_terms_duplicates">trouver, fusionner</string>
+    <string name="search_terms_font">typographie, caractères</string>
+    <string name="search_terms_font_scale">taille du texte</string>
+    <string name="search_terms_startup">ouvrir l\'application</string>
+    <string name="search_terms_dtmf">son, composer</string>
 </resources>

@@ -16,6 +16,22 @@ class PhoneStatusStateTest {
     }
 
     @Test
+    fun missingRequirementsListOnlyWhatIsNotGranted() {
+        assertEquals(emptyList<PhoneStatusRequirement>(), phoneStatus().missingRequirements)
+        assertEquals(
+            listOf(PhoneStatusRequirement.CONTACTS, PhoneStatusRequirement.EXACT_ALARMS),
+            phoneStatus(hasContactsPermission = false, hasExactAlarmsPermission = false).missingRequirements,
+        )
+    }
+
+    @Test
+    fun setupIsCompleteOnlyWithEveryRequirementAndCallScreening() {
+        assertTrue(phoneStatus().isSetupComplete)
+        assertFalse(phoneStatus(hasCallScreening = false).isSetupComplete)
+        assertFalse(phoneStatus(hasExactAlarmsPermission = false).isSetupComplete)
+    }
+
+    @Test
     fun nextRequirementUsesTheCoreSetupPriority() {
         val state = phoneStatus(
             isDefaultDialer = true,
@@ -64,6 +80,7 @@ class PhoneStatusStateTest {
         hasCallPhonePermission: Boolean = true,
         hasCallNotifications: Boolean = true,
         hasExactAlarmsPermission: Boolean = true,
+        hasCallScreening: Boolean = true,
     ) = PhoneStatusUiState(
         isDefaultDialer = isDefaultDialer,
         hasCallNotifications = hasCallNotifications,
@@ -72,5 +89,6 @@ class PhoneStatusStateTest {
         hasPhoneStatePermission = hasPhoneStatePermission,
         hasCallPhonePermission = hasCallPhonePermission,
         hasExactAlarmsPermission = hasExactAlarmsPermission,
+        hasCallScreening = hasCallScreening,
     )
 }

@@ -36,6 +36,12 @@ data class PhoneStatusUiState(
     val allRequirementsGranted: Boolean
         get() = coreRequirementsGranted && hasExactAlarmsPermission
 
+    val isSetupComplete: Boolean
+        get() = allRequirementsGranted && hasCallScreening
+
+    val missingRequirements: List<PhoneStatusRequirement>
+        get() = PhoneStatusRequirement.entries.filterNot(::isGranted)
+
     val nextCoreRequirement: PhoneStatusRequirement?
         get() = nextRequirement.takeIf { it != PhoneStatusRequirement.EXACT_ALARMS }
 

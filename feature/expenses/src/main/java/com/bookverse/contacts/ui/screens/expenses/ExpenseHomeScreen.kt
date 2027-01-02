@@ -162,7 +162,6 @@ fun ExpenseHomeScreen(
                 SectionHeader(
                     text = stringResource(R.string.expense_recent_transactions_title),
                     style = SectionHeaderStyle.Title,
-                    trailing = { ExpenseCountBadge(count = transactions.size) },
                 )
             }
         }

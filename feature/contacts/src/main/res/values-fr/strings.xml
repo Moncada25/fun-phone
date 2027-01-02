@@ -212,7 +212,6 @@
     <string name="scan_duplicates">Rechercher des doublons</string>
     <string name="scanning_duplicates">Recherche des doublons…</string>
     <string name="no_duplicates_found">Aucun doublon trouvé !</string>
-    <string name="no_duplicates_hint">Tous vos contacts sont uniques</string>
     <string name="merge_contacts">Fusionner</string>
     <string name="ignore_duplicates">Ignorer</string>
     <string name="select_primary_contact">Sélectionner le contact principal</string>

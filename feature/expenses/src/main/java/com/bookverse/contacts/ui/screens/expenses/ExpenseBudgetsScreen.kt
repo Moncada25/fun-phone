@@ -69,7 +69,6 @@ fun ExpenseBudgetsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         BudgetsHeader(
-            count = budgets.size,
             canCreate = availableExpenseCategories.isNotEmpty(),
             description = when {
                 expenseCategories.isEmpty() -> {
@@ -160,7 +159,6 @@ fun ExpenseBudgetsScreen(
 
 @Composable
 private fun BudgetsHeader(
-    count: Int,
     canCreate: Boolean,
     description: String,
     onCreate: () -> Unit,
@@ -173,7 +171,6 @@ private fun BudgetsHeader(
             ExpenseCardHeader(
                 icon = Lucide.PiggyBank,
                 title = stringResourceSafe(R.string.expense_budgets_title),
-                trailing = { ExpenseCountBadge(count = count) },
             )
             Text(
                 text = description,

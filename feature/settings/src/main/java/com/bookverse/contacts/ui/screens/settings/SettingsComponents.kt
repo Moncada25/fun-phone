@@ -63,7 +63,7 @@ internal data class SettingsItemModel(
     val key: String,
     val icon: ImageVector,
     val title: String,
-    val description: String,
+    val description: String?,
     val onClick: () -> Unit,
     val currentValue: String? = null,
     val toggle: SettingsToggleModel? = null,
@@ -236,13 +236,15 @@ private fun SettingsItemContent(
                         }
                     },
                 )
-                Text(
-                    text = item.description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                if (item.description != null) {
+                    Text(
+                        text = item.description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
 
             when {

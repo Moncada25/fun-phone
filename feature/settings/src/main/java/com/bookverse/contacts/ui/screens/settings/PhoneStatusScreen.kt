@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.SecurityUpdateGood
 import androidx.compose.material.icons.filled.SystemSecurityUpdateWarning
@@ -105,59 +104,28 @@ fun PhoneStatusScreen(
                                 tint = MaterialTheme.colorScheme.primary
                             )
                             Text(
-                                stringResource(R.string.status_resume),
+                                stringResource(
+                                    if (uiState.isSetupComplete) {
+                                        R.string.phone_status_ready_title
+                                    } else {
+                                        R.string.status_resume
+                                    },
+                                ),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
 
-                        FlowRow(mainAxisSpacing = 8.dp, crossAxisSpacing = 8.dp) {
-                            StatusChip(
-                                label = if (uiState.isDefaultDialer) {
-                                    stringResource(R.string.color_default)
-                                } else {
-                                    stringResource(R.string.no_default_dialer)
-                                },
-                                check = uiState.isDefaultDialer
-                            )
-                            StatusChip(
-                                label = stringResource(R.string.call_notifications),
-                                check = uiState.hasCallNotifications
-                            )
-                            StatusChip(
-                                label = stringResource(CoreUiR.string.tab_contacts),
-                                check = uiState.hasContactsPermission
-                            )
-                            StatusChip(
-                                label = stringResource(R.string.call_log),
-                                check = uiState.hasCallLogPermission
-                            )
-                            StatusChip(
-                                label = stringResource(R.string.phone_state),
-                                check = uiState.hasPhoneStatePermission
-                            )
-                            StatusChip(
-                                label = stringResource(R.string.calls),
-                                check = uiState.hasCallPhonePermission
-                            )
-                            StatusChip(
-                                label = stringResource(R.string.onboarding_requirement_exact_alarms),
-                                check = uiState.hasExactAlarmsPermission
-                            )
-                            StatusChip(
-                                label = stringResource(R.string.call_screening_title),
-                                check = uiState.hasCallScreening
-                            )
+                        if (uiState.missingRequirements.size > 1) {
+                            FlowRow(mainAxisSpacing = 8.dp, crossAxisSpacing = 8.dp) {
+                                uiState.missingRequirements.forEach { requirement ->
+                                    MissingRequirementChip(label = requirementTitle(requirement))
+                                }
+                            }
                         }
 
-                        if (nextRequirement == null) {
-                            RequirementStatusCard(
-                                title = stringResource(R.string.phone_status_ready_title),
-                                reason = stringResource(R.string.phone_status_ready_description),
-                                state = stringResource(R.string.phone_status_state_ready)
-                            )
-                        } else {
+                        if (nextRequirement != null) {
                             val nextOutcome = setup.controller.uiState.outcome(nextRequirement)
                             RequirementStatusCard(
                                 title = requirementTitle(nextRequirement),
@@ -190,29 +158,21 @@ fun PhoneStatusScreen(
                             )
                         }
 
-                        RequirementStatusCard(
-                            title = stringResource(R.string.call_screening_title),
-                            reason = stringResource(
-                                when {
-                                    uiState.hasCallScreening ->
-                                        R.string.call_screening_active_description
-                                    uiState.canRequestCallScreening ->
+                        if (!uiState.hasCallScreening) {
+                            RequirementStatusCard(
+                                title = stringResource(R.string.call_screening_title),
+                                reason = stringResource(
+                                    if (uiState.canRequestCallScreening) {
                                         R.string.call_screening_inactive_description
-                                    else -> R.string.call_screening_unavailable_description
-                                },
-                            ),
-                            state = stringResource(
-                                if (uiState.hasCallScreening) {
-                                    R.string.call_screening_active
-                                } else {
-                                    R.string.call_screening_inactive
-                                },
-                            ),
-                            action = requestCallScreeningRole.takeIf {
-                                !uiState.hasCallScreening && uiState.canRequestCallScreening
-                            },
-                            actionLabel = stringResource(R.string.call_screening_enable_action),
-                        )
+                                    } else {
+                                        R.string.call_screening_unavailable_description
+                                    },
+                                ),
+                                state = stringResource(R.string.call_screening_inactive),
+                                action = requestCallScreeningRole.takeIf { uiState.canRequestCallScreening },
+                                actionLabel = stringResource(R.string.call_screening_enable_action),
+                            )
+                        }
                     }
                 }
             }
@@ -310,26 +270,24 @@ private fun RequirementStatusCard(
 }
 
 @Composable
-private fun StatusChip(label: String, check: Boolean) {
+private fun MissingRequirementChip(label: String) {
     val colors = MaterialTheme.colorScheme
-    val containerColor = if (check) colors.primaryContainer else colors.surfaceContainerHighest
-    val labelColor = if (check) colors.onPrimaryContainer else colors.onSurface
 
     AssistChip(
         onClick = {},
-        label = { Text(text = label, color = labelColor) },
+        label = { Text(text = label, color = colors.onSurface) },
         leadingIcon = {
             Box(
                 Modifier
                     .size(18.dp)
                     .clip(CircleShape)
-                    .background(if (check) colors.primary else colors.error),
+                    .background(colors.error),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    if (check) Icons.Default.Check else Icons.Default.Close,
+                    Icons.Default.Close,
                     contentDescription = null,
-                    tint = if (check) colors.onPrimary else colors.onError,
+                    tint = colors.onError,
                     modifier = Modifier.size(12.dp)
                 )
             }
@@ -337,9 +295,9 @@ private fun StatusChip(label: String, check: Boolean) {
         enabled = false,
         shape = RoundedCornerShape(999.dp),
         colors = AssistChipDefaults.assistChipColors(
-            containerColor = containerColor,
-            disabledContainerColor = containerColor,
-            disabledLabelColor = labelColor,
+            containerColor = colors.surfaceContainerHighest,
+            disabledContainerColor = colors.surfaceContainerHighest,
+            disabledLabelColor = colors.onSurface,
         )
     )
 }
