@@ -454,4 +454,22 @@
     <string name="share_add_note">Nouvelle note</string>
     <string name="missed_call_action_remind">Me le rappeler</string>
     <string name="call_back_reminder_title">Rappeler %1$s</string>
+    <string name="caller_context_verification_failed">Votre opérateur n’a pas pu vérifier ce numéro. Il est peut-être faux.</string>
+    <string name="caller_context_verified">Numéro vérifié par votre opérateur</string>
+    <string name="caller_context_no_previous_calls">Aucun appel antérieur dans votre historique</string>
+    <string name="caller_context_dialed_today">Vous avez appelé ce numéro aujourd’hui</string>
+    <string name="caller_context_dialed_yesterday">Vous avez appelé ce numéro hier</string>
+    <string name="caller_context_dialed_on">Vous avez appelé ce numéro le %1$s</string>
+    <plurals name="caller_context_recent_calls">
+        <item quantity="one">Vous a appelé %1$d fois ces %2$d derniers jours</item>
+        <item quantity="many">Vous a appelé %1$d fois ces %2$d derniers jours</item>
+        <item quantity="other">Vous a appelé %1$d fois ces %2$d derniers jours</item>
+    </plurals>
+    <string name="screening_reason_blocked_list">Dans votre liste de numéros bloqués</string>
+    <string name="screening_reason_hidden_number">Numéro masqué</string>
+    <string name="screening_reason_prefix">Préfixe ou pays bloqué</string>
+    <string name="screening_reason_failed_verification">Échec de la vérification de votre opérateur</string>
+    <string name="screening_reason_neighbor_number">Semblable à votre numéro</string>
+    <string name="screening_reason_not_in_contacts">Absent de vos contacts</string>
+    <string name="screening_reason_silenced_not_in_contacts">En silence : absent de vos contacts</string>
 </resources>

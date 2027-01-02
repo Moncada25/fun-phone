@@ -5,6 +5,7 @@ import android.content.Context
 import com.bookverse.contacts.BuildConfig
 import com.bookverse.contacts.data.backup.AppBackupManager
 import com.bookverse.contacts.data.contacts.ContactRecycleBin
+import com.bookverse.contacts.data.db.AppDatabase
 import com.bookverse.contacts.data.repository.BlockedNumbersStore
 import com.bookverse.contacts.data.repository.CalendarRepository
 import com.bookverse.contacts.data.repository.ContactCacheRepository
@@ -13,8 +14,10 @@ import com.bookverse.contacts.data.repository.ContactRepository
 import com.bookverse.contacts.data.repository.DataStoreGameStatsRepository
 import com.bookverse.contacts.data.repository.HolidaysRepository
 import com.bookverse.contacts.data.repository.RepositoryBlockedNumbersGateway
+import com.bookverse.contacts.data.repository.ScreenedCallsRepository
 import com.bookverse.contacts.data.sim.SimContactDirectory
 import com.bookverse.contacts.data.sim.SimPhonebooks
+import com.bookverse.contacts.domain.contacts.BlockedNumberMatchPolicy
 import com.bookverse.contacts.domain.telemetry.FunnelTelemetry
 import com.bookverse.contacts.domain.holidays.CalendarEventSource
 import com.bookverse.contacts.domain.holidays.HolidayPreferences
@@ -22,11 +25,16 @@ import com.bookverse.contacts.domain.holidays.HolidaySource
 import com.bookverse.contacts.service.CallRepository
 import com.bookverse.contacts.service.DefaultCallRepository
 import com.bookverse.contacts.service.MissedCallContactLookup
+import com.bookverse.contacts.service.ScreenedCallRecorder
 import com.bookverse.contacts.settings.AppSettingsStore
+import com.bookverse.contacts.settings.CallPreferences
 import com.bookverse.contacts.settings.Countries
 import com.bookverse.contacts.settings.DataStoreAppSettingsStore
 import com.bookverse.contacts.utils.ConnectivityChecker
 import java.time.YearMonth
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 interface IntegrityProvider {
     suspend fun initialize()
@@ -59,6 +67,15 @@ class AppContainer(
     val missedCallContactLookup: MissedCallContactLookup by lazy {
         RepositoryMissedCallContactLookup(contactRepository)
     }
+    private val screenedCallsRepository by lazy {
+        ScreenedCallsRepository { AppDatabase.getInstance(appContext).screenedCallDao() }
+    }
+    val screenedCallRecorder by lazy {
+        ScreenedCallRecorder(
+            store = screenedCallsRepository,
+            processScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+        )
+    }
     val holidaySource: HolidaySource by lazy {
         RepositoryHolidaySource(
             repository = HolidaysRepository(),
@@ -79,7 +96,14 @@ class AppContainer(
         AppSettingsViewModelFactory(settingsStore)
     }
     val blockedNumbersStore: BlockedNumbersStore by lazy {
-        BlockedNumbersStore(RepositoryBlockedNumbersGateway(contactRepository, ContactCacheRepository(appContext)))
+        BlockedNumbersStore(
+            gateway = RepositoryBlockedNumbersGateway(contactRepository, ContactCacheRepository(appContext)),
+            onBlocked = { numbers ->
+                CallPreferences.removeAllowedNumbers(appContext) { allowed ->
+                    numbers.any { BlockedNumberMatchPolicy.isSameSubscriber(allowed, it) }
+                }
+            },
+        )
     }
     val contactsViewModelFactory by lazy {
         ContactsViewModelFactory(
@@ -98,7 +122,7 @@ class AppContainer(
         ContactImportViewModelFactory(application, contactRepository)
     }
     val callHistoryViewModelFactory by lazy {
-        CallHistoryViewModelFactory(application, contactRepository, simContactDirectory)
+        CallHistoryViewModelFactory(application, contactRepository, simContactDirectory, screenedCallsRepository)
     }
     val contactRecycleBinViewModelFactory by lazy {
         ContactRecycleBinViewModelFactory(contactRecycleBin)

@@ -164,6 +164,7 @@ fun IncomingCallScreen(
                 onDragOffsetChange = { dragOffset = it },
                 onDraggingChange = { isDragging = it },
                 appearance = incomingCallAppearance,
+                callerFacts = if (contactSnapshot == null) presentedCall?.callerFacts.orEmpty() else emptyList(),
             )
         }
         if (background != null) {

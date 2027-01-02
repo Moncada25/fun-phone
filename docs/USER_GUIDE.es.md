@@ -43,6 +43,9 @@ Estas opciones están en **Ajustes > Llamadas**.
   mantener presionado. Esta última solo actúa cuando se llena su anillo, así que un roce no hace nada.
 - **Cuando entra una llamada:** una ventana emergente sobre lo que estás haciendo o pantalla completa.
   Con pantalla completa también puedes contestar y rechazar con las teclas de volumen.
+- **Números que no tienes guardados:** la llamada muestra si llamaste a ese número, cuántas veces te llamó en
+  los últimos 7 días o que no hay llamadas con él en tu historial. También dice si tu operador verificó el
+  número, donde el operador lo hace. Fun Phone debe ser tu app de teléfono.
 - **Respuestas rápidas:** rechaza con un mensaje. Puedes editar la lista.
 - **Durante la llamada:** silenciar, teclado, altavoz, Bluetooth, espera, añadir otra llamada y
   combinarlas.
@@ -104,7 +107,11 @@ ningún número se consulta en internet.
 | Números parecidos al tuyo | Números casi idénticos a los de tu perfil. Tus contactos siguen sonando |
 | Números que no están en contactos | Números desconocidos. Puedes dejar que suenen en silencio, o permitir los que llamaste hace poco y las llamadas repetidas |
 
-Las llamadas filtradas no suenan y aparecen en el Historial como bloqueadas.
+Las llamadas filtradas no suenan y aparecen en el Historial como bloqueadas, con la regla que las detuvo. Si una
+fue un error, tócala y elige **Permitir siempre este número**: el filtro la dejará pasar desde entonces. Si tu
+operador no pudo verificar el número, la app te avisa antes. La lista está en **Números permitidos siempre**,
+dentro del filtro de spam. Un número que bloqueas siempre queda bloqueado. Las llamadas filtradas antes de esta
+versión no muestran el motivo.
 
 **Horario del filtro** hace que las reglas actúen solo a ciertas horas, con hasta cuatro tramos y los días de
 cada uno. Un tramo puede terminar al día siguiente, como de 10 p. m. a 7 a. m. El horario sigue la zona horaria

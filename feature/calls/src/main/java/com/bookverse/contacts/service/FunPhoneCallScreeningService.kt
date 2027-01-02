@@ -3,12 +3,10 @@ package com.bookverse.contacts.service
 import android.Manifest
 import android.content.Context
 import android.net.Uri
-import android.os.Build
 import android.provider.CallLog
 import android.provider.ContactsContract
 import android.telecom.Call
 import android.telecom.CallScreeningService
-import android.telecom.Connection
 import android.telecom.TelecomManager
 import android.telephony.TelephonyManager
 import com.bookverse.contacts.data.repository.BlockedNumberLookup
@@ -19,7 +17,6 @@ import com.bookverse.contacts.domain.call.CallPrefixPolicy
 import com.bookverse.contacts.domain.call.CallScreeningPolicy
 import com.bookverse.contacts.domain.call.CallScreeningSchedulePolicy
 import com.bookverse.contacts.domain.call.CallScreeningVerdict
-import com.bookverse.contacts.domain.call.CallerVerification
 import com.bookverse.contacts.domain.call.NeighborNumberPolicy
 import com.bookverse.contacts.domain.contacts.BlockedNumberMatchPolicy
 import com.bookverse.contacts.settings.CallPreferences
@@ -89,6 +86,9 @@ class FunPhoneCallScreeningService : CallScreeningService() {
                     !isEmergencyNumber(number)
             },
             isWithinSchedule = CallScreeningSchedulePolicy.isActive(settings.schedule, ZonedDateTime.now()),
+            isAlwaysAllowed = { number ->
+                settings.allowedNumbers.any { BlockedNumberMatchPolicy.isSameSubscriber(it, number) }
+            },
         )
     }
 
@@ -107,6 +107,7 @@ class FunPhoneCallScreeningService : CallScreeningService() {
         }.build()
         try {
             respondToCall(callDetails, response)
+            callDependencies.screenedCallRecorder.record(number, callDetails.creationTimeMillis, verdict)
             DiagnosticLog.debug(
                 when {
                     verdict.blocksCall -> DiagnosticEvent.CALL_SCREENING_BLOCKED
@@ -126,17 +127,6 @@ class FunPhoneCallScreeningService : CallScreeningService() {
     } catch (_: UnsupportedOperationException) {
         false
     }
-
-    private fun callerVerification(callDetails: Call.Details): CallerVerification =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            when (callDetails.callerNumberVerificationStatus) {
-                Connection.VERIFICATION_STATUS_PASSED -> CallerVerification.PASSED
-                Connection.VERIFICATION_STATUS_FAILED -> CallerVerification.FAILED
-                else -> CallerVerification.NOT_VERIFIED
-            }
-        } else {
-            CallerVerification.NOT_VERIFIED
-        }
 
     private fun hasCallLogEntry(context: Context, number: String, since: Long, outgoing: Boolean): Boolean {
         if (!PermissionUtils.hasPermission(context, Manifest.permission.READ_CALL_LOG)) return false

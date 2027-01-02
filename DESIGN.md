@@ -731,6 +731,9 @@ ejemplo, así que no se mantiene una copia aparte.
   (`RingingPulsePolicy`). Dejan de latir al arrastrar. El latido invita al gesto, así que los
   botones, que se tocan, no lo llevan; el círculo ya se anima con sus gotas. Conservan las
   acciones de accesibilidad Contestar y Rechazar, y los horizontales respetan RTL.
+- Entrante sin contacto: bajo el número van como máximo dos datos de `CallerContextPolicy`, en
+  `bodyMedium` y como live region. Aparecen cuando llegan, sin retrasar el timbre ni mover los botones.
+  La verificación fallida es la única que va en `content` y seminegrita.
 - Ajustes › Llamadas reúne todo el aspecto en la hoja Apariencia de llamadas: estilo de respuesta,
   Círculo dorado (solo con el estilo Círculo), Nombre arriba y fondo, sin muestra de color. Dos
   botones fijos al pie abren `IncomingCallPreviewDialog` e `InCallPreviewDialog` con lo elegido,

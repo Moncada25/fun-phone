@@ -14,6 +14,7 @@ data class RecentOperation(
     val target: String,
     val time: Long? = null,
     @Ignore val source: RecentOperationSource = RecentOperationSource.LOCAL,
+    @Ignore val screening: ScreeningNote? = null,
 ) {
     constructor(
         id: Long,

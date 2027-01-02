@@ -67,6 +67,7 @@ class App : Application(), CallDependenciesProvider, AppBackupManagerProvider {
         ShareCacheFiles.schedulePurge(this)
         ReminderBootWorker.enqueueReschedule(this)
         backgroundScope.launch { AutoBackupScheduler.ensureScheduled(this@App) }
+        container.screenedCallRecorder.pruneOldCalls()
         WidgetSync.start(this)
         LauncherIconBackgroundApplier.register(
             application = this,

@@ -446,4 +446,21 @@
     <string name="share_add_note">Neue Notiz</string>
     <string name="missed_call_action_remind">Erinnern</string>
     <string name="call_back_reminder_title">%1$s zurückrufen</string>
+    <string name="caller_context_verification_failed">Dein Mobilfunkanbieter konnte diese Nummer nicht prüfen. Sie ist möglicherweise gefälscht.</string>
+    <string name="caller_context_verified">Nummer von deinem Mobilfunkanbieter geprüft</string>
+    <string name="caller_context_no_previous_calls">Keine früheren Anrufe in deinem Verlauf</string>
+    <string name="caller_context_dialed_today">Du hast diese Nummer heute angerufen</string>
+    <string name="caller_context_dialed_yesterday">Du hast diese Nummer gestern angerufen</string>
+    <string name="caller_context_dialed_on">Du hast diese Nummer am %1$s angerufen</string>
+    <plurals name="caller_context_recent_calls">
+        <item quantity="one">Hat dich %1$d-mal in den letzten %2$d Tagen angerufen</item>
+        <item quantity="other">Hat dich %1$d-mal in den letzten %2$d Tagen angerufen</item>
+    </plurals>
+    <string name="screening_reason_blocked_list">Auf deiner Sperrliste</string>
+    <string name="screening_reason_hidden_number">Unterdrückte Nummer</string>
+    <string name="screening_reason_prefix">Gesperrte Vorwahl oder gesperrtes Land</string>
+    <string name="screening_reason_failed_verification">Prüfung deines Anbieters nicht bestanden</string>
+    <string name="screening_reason_neighbor_number">Ähnlich wie deine Nummer</string>
+    <string name="screening_reason_not_in_contacts">Nicht in deinen Kontakten</string>
+    <string name="screening_reason_silenced_not_in_contacts">Stumm: nicht in deinen Kontakten</string>
 </resources>

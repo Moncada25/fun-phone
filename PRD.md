@@ -119,9 +119,9 @@ repository/data boundaries across feature and core Gradle modules.
 - **CD-002**: Normalize search across all stored fields with <500 ms response for 10k contacts.
 - **CD-003**: Manage favorites grid (custom columns/count, drag reorder, pinned profile) and keep widget/data store state in sync.
 - **CD-004**: Provide call history merging Room `RecentOperation` entries with CallLog data, including swipe actions (call, block, share) and smart filters.
-- **CD-005**: Deliver Compose incoming/in-call surfaces with DTMF keypad, mute, hold, swap, conference, SIM choice, speaker/Bluetooth/wired routing, reply with a message, and proximity-based screen control.
+- **CD-005**: Deliver Compose incoming/in-call surfaces with DTMF keypad, mute, hold, swap, conference, SIM choice, speaker/Bluetooth/wired routing, reply with a message, on-device context for numbers that are not contacts (earlier calls and carrier verification), and proximity-based screen control.
 - **CD-006**: Support contact export/import through vCard intents, local JSON files with local photo references, and QR codes; enable batch share flows.
-- **CD-007**: Allow blocking/unblocking phone numbers via the platform blocked-number APIs with conflict detection and undo feedback, and screen incoming calls on the device (`FunPhoneCallScreeningService`) with user-configured spam filtering, including number prefixes and countries, and optional hours for the rules.
+- **CD-007**: Allow blocking/unblocking phone numbers via the platform blocked-number APIs with conflict detection and undo feedback, and screen incoming calls on the device (`FunPhoneCallScreeningService`) with user-configured spam filtering, including number prefixes and countries, and optional hours for the rules. History shows the rule that stopped each call and can always allow its number.
 - **CD-008**: Operate offline through Room-based caches (populated by `ContactSyncWorker`) and degraded “limited mode” when contacts permission is missing.
 - **CD-009**: Surface Phone Status diagnostics including default dialer request, permission checks, and quick links to OS settings.
 - **CD-010**: Find duplicate contacts locally (with ignorable pairs) and keep deleted contacts in a recoverable recycle bin.

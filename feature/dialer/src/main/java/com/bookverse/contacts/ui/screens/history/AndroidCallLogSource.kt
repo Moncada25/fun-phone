@@ -31,6 +31,7 @@ class AndroidCallLogSource(context: Context) : CallLogSource {
             val dateIndex = cursor.getColumnIndexOrThrow(CallLog.Calls.DATE)
             val durationIndex = cursor.getColumnIndexOrThrow(CallLog.Calls.DURATION)
             val typeIndex = cursor.getColumnIndexOrThrow(CallLog.Calls.TYPE)
+            val blockReasonIndex = cursor.getColumnIndexOrThrow(CallLog.Calls.BLOCK_REASON)
             while (cursor.moveToNext()) {
                 entries += CallLogEntry(
                     id = cursor.getLong(idIndex),
@@ -38,6 +39,7 @@ class AndroidCallLogSource(context: Context) : CallLogSource {
                     date = cursor.getLong(dateIndex),
                     duration = cursor.getLong(durationIndex),
                     type = recentTypeForCallLogType(cursor.getInt(typeIndex)),
+                    systemReason = systemScreeningReason(cursor.getInt(blockReasonIndex)),
                 )
             }
         }
@@ -59,6 +61,7 @@ class AndroidCallLogSource(context: Context) : CallLogSource {
             CallLog.Calls.DATE,
             CallLog.Calls.DURATION,
             CallLog.Calls.TYPE,
+            CallLog.Calls.BLOCK_REASON,
         )
     }
 }

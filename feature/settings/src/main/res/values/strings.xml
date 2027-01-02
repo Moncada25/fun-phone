@@ -667,4 +667,13 @@
     <string name="auto_backup_contacts_missing_title">Your contacts are not in the backup</string>
     <string name="auto_backup_contacts_missing">The last copy was saved without contacts because Fun Phone has no permission to read them. Copies that have them are kept. Allow Contacts in the Android settings of the app.</string>
     <string name="auto_backup_setup_interrupted">The setup was interrupted, so nothing was saved. Turn on the automatic backup again.</string>
+    <string name="spam_filter_allowed_title">Always allowed numbers</string>
+    <string name="spam_filter_allowed_none">None</string>
+    <string name="spam_filter_allowed_subtitle">The spam filter lets these numbers through. Numbers you blocked stay blocked.</string>
+    <string name="spam_filter_allowed_empty">To add one, open a filtered call in History and choose Always allow this number.</string>
+    <string name="spam_filter_allowed_remove">Remove %1$s</string>
+    <plurals name="spam_filter_allowed_count">
+        <item quantity="one">%1$d number</item>
+        <item quantity="other">%1$d numbers</item>
+    </plurals>
 </resources>

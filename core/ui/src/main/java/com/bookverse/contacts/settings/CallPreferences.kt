@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.bookverse.contacts.domain.call.AllowedNumbersPolicy
 import com.bookverse.contacts.domain.call.CallBackgroundChoice
 import com.bookverse.contacts.domain.call.CallRingtone
 import com.bookverse.contacts.domain.call.CallRingtoneSettings
@@ -42,6 +43,7 @@ object CallPreferences {
     private val prefixesKey = stringSetPreferencesKey("call_screening_prefixes")
     private val scheduleEnabledKey = booleanPreferencesKey("call_screening_schedule_enabled")
     private val scheduleWindowsKey = stringPreferencesKey("call_screening_schedule_windows")
+    private val allowedNumbersKey = stringSetPreferencesKey("call_screening_allowed_numbers")
     private val flipToSilenceKey = booleanPreferencesKey("call_flip_to_silence")
 
     private val quickRepliesKey = stringPreferencesKey("reject_quick_replies")
@@ -188,6 +190,23 @@ object CallPreferences {
         AppDataStore.getDataStore(context.applicationContext).edit { prefs -> applySchedule(prefs, schedule) }
     }
 
+    fun allowedNumbers(context: Context): Flow<List<String>> =
+        AppDataStore.getDataStore(context.applicationContext).data
+            .map { prefs -> AllowedNumbersPolicy.decode(prefs[allowedNumbersKey]) }
+            .distinctUntilChanged()
+
+    suspend fun addAllowedNumber(context: Context, number: String): Boolean {
+        var added = false
+        AppDataStore.getDataStore(context.applicationContext).edit { prefs -> added = applyAllowNumber(prefs, number) }
+        return added
+    }
+
+    suspend fun removeAllowedNumbers(context: Context, matches: (String) -> Boolean) {
+        AppDataStore.getDataStore(context.applicationContext).edit { prefs ->
+            applyRemoveAllowedNumbers(prefs, matches)
+        }
+    }
+
     fun flipToSilence(context: Context): Flow<Boolean> =
         AppDataStore.getDataStore(context.applicationContext).data
             .map { prefs -> prefs[flipToSilenceKey] ?: false }
@@ -203,6 +222,19 @@ object CallPreferences {
         if (current.size >= CallPrefixPolicy.MAX_PREFIXES) return
         if (current.isEmpty()) prefs[blockPrefixesKey] = true
         prefs[prefixesKey] = current.toSet() + normalized
+    }
+
+    internal fun applyAllowNumber(prefs: MutablePreferences, number: String): Boolean {
+        val normalized = AllowedNumbersPolicy.normalize(number) ?: return false
+        val current = AllowedNumbersPolicy.decode(prefs[allowedNumbersKey])
+        if (normalized in current) return true
+        if (current.size >= AllowedNumbersPolicy.MAX_NUMBERS) return false
+        prefs[allowedNumbersKey] = current.toSet() + normalized
+        return true
+    }
+
+    internal fun applyRemoveAllowedNumbers(prefs: MutablePreferences, matches: (String) -> Boolean) {
+        prefs[allowedNumbersKey] = AllowedNumbersPolicy.decode(prefs[allowedNumbersKey]).filterNot(matches).toSet()
     }
 
     internal fun applySchedule(prefs: MutablePreferences, schedule: CallScreeningSchedule) {
@@ -245,5 +277,6 @@ object CallPreferences {
             enabled = prefs[scheduleEnabledKey] ?: false,
             windows = CallScreeningSchedulePolicy.decodeWindows(prefs[scheduleWindowsKey]),
         ),
+        allowedNumbers = AllowedNumbersPolicy.decode(prefs[allowedNumbersKey]),
     )
 }

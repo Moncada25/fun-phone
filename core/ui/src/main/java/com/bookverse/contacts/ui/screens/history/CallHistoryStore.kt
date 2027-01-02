@@ -14,6 +14,7 @@ data class CallHistoryUiState(
     val isLoading: Boolean = false,
     val isLoadingMore: Boolean = false,
     val hasMore: Boolean = false,
+    val allowedNumbers: List<String> = emptyList(),
 )
 
 interface CallHistoryStore {
@@ -34,4 +35,8 @@ interface CallHistoryStore {
     fun clearSelection()
 
     fun selectAll(operations: List<RecentOperation>)
+
+    fun allowNumber(number: String, onResult: (Boolean) -> Unit)
+
+    fun stopAllowingNumber(number: String)
 }

@@ -45,7 +45,8 @@ object DefaultCallRepository : CallRepository {
                 val merged = mergedAudio.copy(
                     displayName = mergedAudio.displayName ?: existing.displayName,
                     photoUri = mergedAudio.photoUri ?: existing.photoUri,
-                    avatarBytes = mergedAudio.avatarBytes ?: existing.avatarBytes
+                    avatarBytes = mergedAudio.avatarBytes ?: existing.avatarBytes,
+                    callerFacts = mergedAudio.callerFacts.ifEmpty { existing.callerFacts },
                 )
                 set(idx, merged)
             } else add(uiCall)

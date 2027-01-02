@@ -60,6 +60,7 @@ internal fun CallScreeningExtraRows(
     settings: CallScreeningSettings,
     onOpenPrefixes: () -> Unit,
     onOpenSchedule: () -> Unit,
+    onOpenAllowed: () -> Unit,
 ) {
     GroupedCard(
         dividerInset = 16.dp,
@@ -86,8 +87,76 @@ internal fun CallScreeningExtraRows(
                     onClick = onOpenSchedule,
                 )
             },
+            {
+                ListRow(
+                    title = stringResource(R.string.spam_filter_allowed_title),
+                    supportingText = if (settings.allowedNumbers.isEmpty()) {
+                        stringResource(R.string.spam_filter_allowed_none)
+                    } else {
+                        pluralStringResource(
+                            R.plurals.spam_filter_allowed_count,
+                            settings.allowedNumbers.size,
+                            settings.allowedNumbers.size,
+                        )
+                    },
+                    modifier = Modifier.testTag(SPAM_ALLOWED_TAG),
+                    trailing = { ListRowChevron() },
+                    onClick = onOpenAllowed,
+                )
+            },
         ),
     )
+}
+
+@Composable
+internal fun CallAllowedNumbersSheet(
+    numbers: List<String>,
+    onRemove: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    SettingsSheetScaffold(
+        title = stringResource(R.string.spam_filter_allowed_title),
+        subtitle = stringResource(R.string.spam_filter_allowed_subtitle),
+        onDismiss = onDismiss,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (numbers.isNotEmpty()) {
+                GroupedCard(
+                    dividerInset = 16.dp,
+                    items = numbers.map { number ->
+                        {
+                            ListRow(
+                                title = number,
+                                trailing = {
+                                    IconButton(onClick = { onRemove(number) }) {
+                                        Icon(
+                                            imageVector = Icons.Default.Delete,
+                                            contentDescription = stringResource(
+                                                R.string.spam_filter_allowed_remove,
+                                                number,
+                                            ),
+                                        )
+                                    }
+                                },
+                            )
+                        }
+                    },
+                )
+            }
+            Text(
+                text = stringResource(R.string.spam_filter_allowed_empty),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+        }
+    }
 }
 
 @Composable
@@ -362,4 +431,5 @@ internal const val SPAM_PREFIXES_MANAGE_TAG = "spam_prefixes_manage"
 internal const val SPAM_PREFIX_INPUT_TAG = "spam_prefix_input"
 internal const val SPAM_PREFIX_ADD_TAG = "spam_prefix_add"
 internal const val SPAM_SCHEDULE_TAG = "spam_schedule"
+internal const val SPAM_ALLOWED_TAG = "spam_allowed"
 internal const val SPAM_SCHEDULE_SWITCH_TAG = "spam_schedule_switch"

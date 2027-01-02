@@ -26,6 +26,7 @@ import com.bookverse.contacts.diagnostics.DiagnosticEvent
 import com.bookverse.contacts.diagnostics.DiagnosticLog
 import com.bookverse.contacts.domain.call.AudioRoute
 import com.bookverse.contacts.domain.call.CallRingtone
+import com.bookverse.contacts.domain.call.CallScreeningVerdict
 import com.bookverse.contacts.domain.call.CallState
 import com.bookverse.contacts.domain.call.ContactRingtone
 import com.bookverse.contacts.domain.call.IncomingCallDisplay
@@ -64,6 +65,7 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
     private val startedOutgoingCallIds = mutableSetOf<String>()
     private var openingCallScreenFor: String? = null
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val callerHistory: CallerHistorySource by lazy { CallLogCallerHistory(this) }
 
     @Volatile
     private var availableEndpoints: List<CallEndpoint> = emptyList()
@@ -473,7 +475,27 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
                 )
             }
 
-            enrichIncomingCall(call, id, callerLookup.await())
+            val knownCaller = callerLookup.await()
+            enrichIncomingCall(call, id, knownCaller)
+            if (knownCaller == null) showCallerFacts(call, id, number)
+        }
+    }
+
+    private suspend fun showCallerFacts(call: Call, id: String, number: String) {
+        try {
+            if (withContext(Dispatchers.Main) { knownCallerName(id) } != null) return
+            val facts = loadCallerFacts(number, callerVerification(call.details), callerHistory)
+            if (facts.isEmpty()) return
+            withContext(Dispatchers.Main) {
+                val ringingCall = DefaultCallRepository.calls.value
+                    .firstOrNull { it.id == id && it.state == CallState.RINGING && it.displayName == null }
+                    ?: return@withContext
+                DefaultCallRepository.upsert(id, ringingCall.copy(callerFacts = facts), call)
+            }
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (_: Exception) {
+            DiagnosticLog.warning(DiagnosticEvent.CALL_CALLER_FACTS_FAILED)
         }
     }
 
@@ -501,6 +523,11 @@ class FunPhoneInCallService : InCallService(), CallEndpointSource {
                 call.disconnect()
             }
         }
+        callDependencies.screenedCallRecorder.record(
+            number = number,
+            startedAtMillis = call.details.creationTimeMillis,
+            verdict = CallScreeningVerdict.BLOCK_LISTED,
+        )
 
         try {
             val contactForLog = callDependencies.contactRepository.findContactByPhoneNumber(number)

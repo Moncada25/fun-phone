@@ -27,6 +27,7 @@ data class CallScreeningSettings(
     val blockPrefixes: Boolean = false,
     val blockedPrefixes: List<String> = emptyList(),
     val schedule: CallScreeningSchedule = CallScreeningSchedule(),
+    val allowedNumbers: List<String> = emptyList(),
 ) {
     val anyRuleEnabled: Boolean
         get() = enabledRuleCount > 0
@@ -63,15 +64,15 @@ enum class CallerVerification {
     NOT_VERIFIED,
 }
 
-enum class CallScreeningVerdict {
-    ALLOW,
-    BLOCK_LISTED,
-    BLOCK_HIDDEN,
-    BLOCK_PREFIX,
-    BLOCK_FAILED_VERIFICATION,
-    BLOCK_NEIGHBOR_NUMBER,
-    BLOCK_NOT_IN_CONTACTS,
-    SILENCE_NOT_IN_CONTACTS,
+enum class CallScreeningVerdict(val storedReason: String?) {
+    ALLOW(null),
+    BLOCK_LISTED("blocked_list"),
+    BLOCK_HIDDEN("hidden_number"),
+    BLOCK_PREFIX("prefix"),
+    BLOCK_FAILED_VERIFICATION("failed_verification"),
+    BLOCK_NEIGHBOR_NUMBER("neighbor_number"),
+    BLOCK_NOT_IN_CONTACTS("not_in_contacts"),
+    SILENCE_NOT_IN_CONTACTS("silenced_not_in_contacts"),
     ;
 
     val blocksCall: Boolean
@@ -79,6 +80,11 @@ enum class CallScreeningVerdict {
 
     val silencesCall: Boolean
         get() = this == SILENCE_NOT_IN_CONTACTS
+
+    companion object {
+        fun fromStoredReason(reason: String?): CallScreeningVerdict? =
+            reason?.let { stored -> entries.firstOrNull { it.storedReason == stored } }
+    }
 }
 
 object CallScreeningPolicy {
@@ -103,6 +109,7 @@ object CallScreeningPolicy {
         resemblesOwnNumber: (String) -> Boolean = { false },
         matchesBlockedPrefix: (String) -> Boolean = { false },
         isWithinSchedule: Boolean = true,
+        isAlwaysAllowed: (String) -> Boolean = { false },
     ): CallScreeningVerdict {
         if (!isIncoming || !settings.anyRuleEnabled || !isWithinSchedule) return CallScreeningVerdict.ALLOW
         if (isHiddenNumber(number, presentationAllowed)) {
@@ -116,6 +123,7 @@ object CallScreeningPolicy {
         if (settings.blockListedNumbers && isOnBlockedList(visibleNumber)) {
             return CallScreeningVerdict.BLOCK_LISTED
         }
+        if (isAlwaysAllowed(visibleNumber)) return CallScreeningVerdict.ALLOW
         val inContacts by lazy { isInContacts(visibleNumber) }
         if (settings.blocksByPrefix && matchesBlockedPrefix(visibleNumber) && inContacts == false) {
             return CallScreeningVerdict.BLOCK_PREFIX

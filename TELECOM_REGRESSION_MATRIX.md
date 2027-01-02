@@ -47,11 +47,14 @@ app testing.
 | TEL-A16 | With filter hours on, the rules act only inside a range; a range that crosses midnight belongs to the day it starts and follows the current time zone, daylight saving included | `CallScreeningSchedulePolicyTest` | `DONE` |
 | TEL-A17 | Turning the phone face down silences the ringer once without rejecting the call; a phone already face down keeps ringing, and the sensor is registered only while a call rings or vibrates | `FlipToSilenceDetectorTest`, `CallRingerTest`; the real movement remains device-only TEL-M12 | `DONE` |
 | TEL-A18 | Remind me in the missed-call notification opens a prefilled reminder only from the app's own notification entry | `LaunchIntentTrustPolicyTest`, `CallBackReminderPolicyTest` | `DONE` |
+| TEL-A19 | An incoming call from a number that is not a contact shows at most two facts from the call log and the carrier verification, without delaying the ringer; hidden numbers, internet addresses and an unreadable call log claim nothing | `CallerContextPolicyTest`, `CallerFactsLoaderTest`, `IncomingCallerFactsTest`; the notification and the timing remain device-only TEL-M14 | JVM tests `DONE`; the Compose test has not run yet |
+| TEL-A20 | A filtered call is answered to Android first and its reason is saved afterwards, outside the service; a failed save changes nothing for the call, and a call seen by both services keeps one reason | `ScreenedCallRecorderTest`, `ScreenedCallsRepositoryTest`, `ScreenedCallsSchemaTest`, `ScreenedCallDaoTest`, `AppDatabaseMigrationTest` | JVM tests `DONE`; the database tests have not run yet |
+| TEL-A21 | History shows the rule that stopped each call, never one reason for two calls; an always allowed number passes every rule except the blocked list, and blocking it removes it from the allowed ones | `ScreeningReasonMatcherTest`, `CallHistoryViewModelTest`, `HistoryScreeningPolicyTest`, `CallScreeningPolicyTest`, `CallScreeningDefaultsTest`, `BlockedNumbersViewModelTest`, `HistoryScreeningTest` | JVM tests `DONE`; the Compose test has not run yet |
 
 ## Manual scenario matrix
 
 Record `PASS`, `FAIL`, `BLOCKED`, or `N/A`, plus evidence in the device table. Every supported release
-must cover TEL-M01–TEL-M10 on the primary physical device, and TEL-M11–TEL-M13 when the release changes those features. TEL-M05, TEL-M06, and TEL-M07 cannot be
+must cover TEL-M01–TEL-M10 on the primary physical device, and TEL-M11–TEL-M15 when the release changes those features. TEL-M05, TEL-M06, and TEL-M07 cannot be
 signed off without the matching hardware/carrier setup.
 
 | ID | Scenario | Required observation |
@@ -69,6 +72,8 @@ signed off without the matching hardware/carrier setup.
 | TEL-M11 | Spam filter by prefix or country and filter hours, with a real call from a number outside the contacts and one from a contact with the same prefix | The first is rejected and appears in History as blocked, also when the carrier delivers it without the country code; the contact rings; outside the filter hours both ring |
 | TEL-M12 | Turn over to silence with the screen on, off and locked, and with the phone already face down when the call arrives | Turning it over stops sound and vibration, the call keeps ringing for the caller and can still be answered; the phone that was already face down rings; with the option off nothing changes |
 | TEL-M13 | Remind me from a missed call and from History | The missed notification clears, the reminder opens with the name, the number and a time one hour later, nothing is saved until the user confirms, and the saved reminder arrives without extra buttons |
+| TEL-M14 | Incoming call from a number without calls, from one that called this week, from one you called and from a contact, with Full screen and with Pop-up, unlocked and locked | The phone rings without waiting for the facts; they appear on the call screen and in the notification without a second alert, and match History; the contact shows none; after answering, the call works as before |
+| TEL-M15 | A call stopped by each active rule, one silenced, one hidden and one from a blocked number; then Always allow this number and a second call, with and without the country code; then block that number | History shows the right rule for each call; the allowed number rings, and stops ringing once it is blocked; deleting the entry leaves no reason behind |
 
 ## Required OS/OEM release rows
 

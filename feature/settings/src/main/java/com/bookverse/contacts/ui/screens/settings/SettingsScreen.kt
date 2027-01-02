@@ -1074,6 +1074,7 @@ fun SettingsScreen(
             onRequestRole = requestCallScreeningRole,
             onOpenPrefixes = { activeSheet = SettingsSheet.SPAM_PREFIXES },
             onOpenSchedule = { activeSheet = SettingsSheet.SPAM_SCHEDULE },
+            onOpenAllowed = { activeSheet = SettingsSheet.SPAM_ALLOWED },
             onDismiss = dismissSheet,
         )
     }
@@ -1083,6 +1084,13 @@ fun SettingsScreen(
             homeCallingCode = callSettings.homeCallingCode,
             onAdd = callSettingsViewModel::addBlockedPrefix,
             onRemove = callSettingsViewModel::removeBlockedPrefix,
+            onDismiss = { activeSheet = SettingsSheet.SPAM_FILTER },
+        )
+    }
+    if (activeSheet == SettingsSheet.SPAM_ALLOWED) {
+        CallAllowedNumbersSheet(
+            numbers = callSettings.screeningSettings.allowedNumbers,
+            onRemove = callSettingsViewModel::removeAllowedNumber,
             onDismiss = { activeSheet = SettingsSheet.SPAM_FILTER },
         )
     }

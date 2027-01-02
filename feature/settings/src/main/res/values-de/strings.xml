@@ -655,4 +655,13 @@
     <string name="auto_backup_contacts_missing_title">Deine Kontakte fehlen in der Sicherung</string>
     <string name="auto_backup_contacts_missing">Die letzte Kopie wurde ohne Kontakte gespeichert, weil Fun Phone sie nicht lesen darf. Kopien mit Kontakten bleiben erhalten. Erlaube Kontakte in den Android-Einstellungen der App.</string>
     <string name="auto_backup_setup_interrupted">Die Einrichtung wurde unterbrochen, daher wurde nichts gespeichert. Schalte die automatische Sicherung erneut ein.</string>
+    <string name="spam_filter_allowed_title">Immer zugelassene Nummern</string>
+    <string name="spam_filter_allowed_none">Keine</string>
+    <string name="spam_filter_allowed_subtitle">Der Spamfilter lässt diese Nummern durch. Gesperrte Nummern bleiben gesperrt.</string>
+    <string name="spam_filter_allowed_empty">Öffne zum Hinzufügen einen gefilterten Anruf im Verlauf und wähle Diese Nummer immer zulassen.</string>
+    <string name="spam_filter_allowed_remove">%1$s entfernen</string>
+    <plurals name="spam_filter_allowed_count">
+        <item quantity="one">%1$d Nummer</item>
+        <item quantity="other">%1$d Nummern</item>
+    </plurals>
 </resources>

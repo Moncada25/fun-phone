@@ -39,4 +39,11 @@
     <string name="keypad_action_call_voicemail">Appeler la messagerie vocale</string>
     <string name="keypad_action_speed_dial">Numérotation rapide %1$d</string>
     <string name="history_remind_call_back">Me rappeler de rappeler</string>
+    <string name="history_allow_number">Toujours autoriser ce numéro</string>
+    <string name="history_stop_allowing_number">Ne plus toujours autoriser ce numéro</string>
+    <string name="history_number_allowed">Le filtre antispam laissera passer %1$s. Vous pouvez l’annuler dans les réglages.</string>
+    <string name="history_number_not_allowed">Impossible d’ajouter le numéro. La liste est peut-être pleine : supprimez-en un dans le filtre antispam.</string>
+    <string name="history_number_stopped_allowing">%1$s passe de nouveau par le filtre antispam.</string>
+    <string name="history_allow_spoofed_title">Autoriser un numéro peut-être faux ?</string>
+    <string name="history_allow_spoofed_message">Votre opérateur n’a pas pu vérifier ce numéro : quelqu’un l’utilise peut-être pour se faire passer pour une autre personne. Si vous l’autorisez, le filtre antispam laissera passer tous les appels qui l’affichent.</string>
 </resources>

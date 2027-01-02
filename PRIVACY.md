@@ -21,6 +21,10 @@ and processed on the device. This includes:
 
 - **Call backgrounds and ringtones.** The photos and sounds you choose are copied to the app's private storage.
   They are not part of contact exports.
+- **Filtered calls.** When the spam filter blocks or silences a call, the app saves its number, its time and the rule
+  that acted, to explain it. It keeps at most 500 calls from the last 90 days, and they are not part of any backup
+  file. Deleting a call in History deletes its reason. The numbers you always allow are kept in the app settings until
+  you remove them.
 - **SIM card contacts.** They are read to show them in the app. The SIM changes only when you save, edit or
   delete a contact on it.
 - **Vault and protected notes.** They lock when you leave the app or turn off the screen. Their drafts are

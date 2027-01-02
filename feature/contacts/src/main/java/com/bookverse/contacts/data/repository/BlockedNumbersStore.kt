@@ -33,7 +33,10 @@ interface BlockedNumbersGateway {
     suspend fun unblockNumber(number: String): Boolean
 }
 
-class BlockedNumbersStore(private val gateway: BlockedNumbersGateway) {
+class BlockedNumbersStore(
+    private val gateway: BlockedNumbersGateway,
+    private val onBlocked: suspend (List<String>) -> Unit = {},
+) {
     private val _state = MutableStateFlow(ContactBlockState())
     val state: StateFlow<ContactBlockState> = _state.asStateFlow()
 
@@ -48,6 +51,7 @@ class BlockedNumbersStore(private val gateway: BlockedNumbersGateway) {
         val success = runCatching {
             if (blocked) gateway.blockContact(contact) else gateway.unblockContact(contact)
         }.getOrDefault(false)
+        if (success && blocked) runCatching { onBlocked(contact.phones.map { it.number }) }
         if (success) runCatching { refresh() }
         _state.update { it.copy(pending = it.pending - contact.id) }
         return success
@@ -55,6 +59,7 @@ class BlockedNumbersStore(private val gateway: BlockedNumbersGateway) {
 
     suspend fun blockNumber(number: String): Boolean {
         val success = runCatching { gateway.blockNumber(number) }.getOrDefault(false)
+        if (success) runCatching { onBlocked(listOf(number)) }
         if (success) runCatching { refresh() }
         return success
     }

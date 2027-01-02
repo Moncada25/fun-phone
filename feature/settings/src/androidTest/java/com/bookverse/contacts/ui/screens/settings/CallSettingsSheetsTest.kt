@@ -9,10 +9,12 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.test.platform.app.InstrumentationRegistry
 import com.bookverse.contacts.domain.call.CallScreeningOption
 import com.bookverse.contacts.domain.call.CallScreeningSettings
 import com.bookverse.contacts.domain.call.SimAccount
@@ -202,6 +204,28 @@ class CallSettingsSheetsTest {
         assertEquals(CallScreeningOption.BLOCK_PREFIXES to false, toggled.get())
     }
 
+    @Test
+    fun anAllowedNumberCanBeRemovedFromItsSheet() {
+        val removed = AtomicReference<String>()
+        testContent.show {
+            MaterialTheme {
+                CallAllowedNumbersSheet(
+                    numbers = listOf("+573005550100", "+573005550199"),
+                    onRemove = removed::set,
+                    onDismiss = {},
+                )
+            }
+        }
+        val resources = InstrumentationRegistry.getInstrumentation().targetContext.resources
+
+        composeRule.onNodeWithText("+573005550100").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(
+            resources.getString(R.string.spam_filter_allowed_remove, "+573005550199"),
+        ).performClick()
+
+        assertEquals("+573005550199", removed.get())
+    }
+
     private fun showScreeningSheet(
         settings: CallScreeningSettings,
         roleActive: Boolean = true,
@@ -221,6 +245,7 @@ class CallSettingsSheetsTest {
                     onRequestRole = onRequestRole,
                     onOpenPrefixes = onOpenPrefixes,
                     onOpenSchedule = {},
+                    onOpenAllowed = {},
                     onDismiss = {},
                 )
             }

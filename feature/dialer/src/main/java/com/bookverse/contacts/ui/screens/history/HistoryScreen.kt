@@ -349,6 +349,9 @@ fun HistoryScreen(
             } else emptyList()
         }
 
+    val allowNumberFlow = rememberAllowNumberFlow(history, snackbar)
+    AllowSpoofedNumberDialog(allowNumberFlow)
+
     if (showDeleteConfirm) {
         ConfirmDialog(
             onDismiss = { showDeleteConfirm = false },
@@ -833,6 +836,15 @@ fun HistoryScreen(
                         },
                         modifier = Modifier.weight(1f),
                         destructive = true,
+                    )
+                }
+                if (!contactIsBlocked) {
+                    HistoryAllowNumber(
+                        flow = allowNumberFlow,
+                        operations = contactOperations,
+                        primaryNumber = primaryNumber,
+                        allowedNumbers = historyState.allowedNumbers,
+                        onDone = { showBottomSheet = false },
                     )
                 }
                 if (onRemindToCallBack != null && !primaryNumber.isNullOrBlank()) {

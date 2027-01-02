@@ -110,6 +110,10 @@ class CallSettingsViewModel(application: Application) : AndroidViewModel(applica
         viewModelScope.launch { CallPreferences.removeBlockedPrefix(getApplication(), prefix) }
     }
 
+    fun removeAllowedNumber(number: String) {
+        viewModelScope.launch { CallPreferences.removeAllowedNumbers(getApplication()) { it == number } }
+    }
+
     fun setScreeningSchedule(schedule: CallScreeningSchedule) {
         viewModelScope.launch { CallPreferences.setScreeningSchedule(getApplication(), schedule) }
     }

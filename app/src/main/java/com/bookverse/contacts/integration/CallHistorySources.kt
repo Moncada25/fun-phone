@@ -7,12 +7,16 @@ import com.bookverse.contacts.data.model.RecentOperation
 import com.bookverse.contacts.data.repository.ContactCacheRepository
 import com.bookverse.contacts.data.repository.ContactRepository
 import com.bookverse.contacts.data.repository.RecentOperationsRepository
+import com.bookverse.contacts.data.repository.ScreenedCallsRepository
 import com.bookverse.contacts.data.sim.SimContactDirectory
+import com.bookverse.contacts.domain.call.CallScreeningVerdict
 import com.bookverse.contacts.domain.contacts.ContactInputPolicy
 import com.bookverse.contacts.domain.contacts.sim.SimContactPolicy
 import com.bookverse.contacts.settings.LocaleController
 import com.bookverse.contacts.ui.screens.history.HistoryContactNames
 import com.bookverse.contacts.ui.screens.history.LocalHistorySource
+import com.bookverse.contacts.ui.screens.history.ScreenedCallRecord
+import com.bookverse.contacts.ui.screens.history.ScreeningReasonSource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -27,6 +31,23 @@ class RepositoryLocalHistorySource(
     override suspend fun add(operation: RecentOperation) = repository.addRecentOperation(operation)
 
     override suspend fun delete(ids: List<Long>) = repository.deleteRecentOperationsByIds(ids)
+}
+
+class RepositoryScreeningReasons(
+    private val repository: ScreenedCallsRepository,
+) : ScreeningReasonSource {
+    override suspend fun records(): List<ScreenedCallRecord> = repository.latestFirst().mapNotNull { call ->
+        CallScreeningVerdict.fromStoredReason(call.reason)?.let { verdict ->
+            ScreenedCallRecord(
+                id = call.id,
+                number = call.number,
+                startedAtMillis = call.startedAt,
+                verdict = verdict,
+            )
+        }
+    }
+
+    override suspend fun delete(ids: Collection<Long>) = repository.delete(ids)
 }
 
 class CachedHistoryContactNames(

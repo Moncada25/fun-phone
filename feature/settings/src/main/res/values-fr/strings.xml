@@ -663,4 +663,14 @@
     <string name="auto_backup_contacts_missing_title">Vos contacts ne sont pas dans la sauvegarde</string>
     <string name="auto_backup_contacts_missing">La dernière copie a été enregistrée sans contacts, car Fun Phone n\'a pas l\'autorisation de les lire. Les copies qui les contiennent sont conservées. Autorisez Contacts dans les réglages Android de l\'application.</string>
     <string name="auto_backup_setup_interrupted">La configuration a été interrompue et rien n\'a été enregistré. Activez à nouveau la sauvegarde automatique.</string>
+    <string name="spam_filter_allowed_title">Numéros toujours autorisés</string>
+    <string name="spam_filter_allowed_none">Aucun</string>
+    <string name="spam_filter_allowed_subtitle">Le filtre antispam laisse passer ces numéros. Ceux que vous avez bloqués le restent.</string>
+    <string name="spam_filter_allowed_empty">Pour en ajouter un, ouvrez un appel filtré dans l’historique et choisissez Toujours autoriser ce numéro.</string>
+    <string name="spam_filter_allowed_remove">Supprimer %1$s</string>
+    <plurals name="spam_filter_allowed_count">
+        <item quantity="one">%1$d numéro</item>
+        <item quantity="many">%1$d numéros</item>
+        <item quantity="other">%1$d numéros</item>
+    </plurals>
 </resources>

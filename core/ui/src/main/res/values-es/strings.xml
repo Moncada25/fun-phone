@@ -503,4 +503,22 @@
     <string name="share_add_note">Nota nueva</string>
     <string name="missed_call_action_remind">Recordarme</string>
     <string name="call_back_reminder_title">Devolver la llamada a %1$s</string>
+    <string name="caller_context_verification_failed">Tu operador no pudo verificar este número. Podría ser falso.</string>
+    <string name="caller_context_verified">Número verificado por tu operador</string>
+    <string name="caller_context_no_previous_calls">Sin llamadas anteriores en tu historial</string>
+    <string name="caller_context_dialed_today">Llamaste a este número hoy</string>
+    <string name="caller_context_dialed_yesterday">Llamaste a este número ayer</string>
+    <string name="caller_context_dialed_on">Llamaste a este número el %1$s</string>
+    <plurals name="caller_context_recent_calls">
+        <item quantity="one">Te llamó %1$d vez en los últimos %2$d días</item>
+        <item quantity="many">Te llamó %1$d veces en los últimos %2$d días</item>
+        <item quantity="other">Te llamó %1$d veces en los últimos %2$d días</item>
+    </plurals>
+    <string name="screening_reason_blocked_list">En tu lista de bloqueados</string>
+    <string name="screening_reason_hidden_number">Número oculto</string>
+    <string name="screening_reason_prefix">Prefijo o país bloqueado</string>
+    <string name="screening_reason_failed_verification">No pasó la verificación de tu operador</string>
+    <string name="screening_reason_neighbor_number">Parecido a tu número</string>
+    <string name="screening_reason_not_in_contacts">No está en tus contactos</string>
+    <string name="screening_reason_silenced_not_in_contacts">En silencio: no está en tus contactos</string>
 </resources>
